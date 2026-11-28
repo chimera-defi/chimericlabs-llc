@@ -1,13 +1,13 @@
 {
  "carried": [],
- "data_through": "2026-11-26",
+ "data_through": "2026-11-28",
  "projects": [
   {
-   "commits_all_refs": 9058,
-   "commits_landed": 6779,
+   "commits_all_refs": 9067,
+   "commits_landed": 6784,
    "first": "2026-06-12",
    "label": "Claudefolio",
-   "last": "2026-11-26",
+   "last": "2026-11-28",
    "repos": {}
   },
   {
@@ -19,11 +19,11 @@
    "repos": {}
   },
   {
-   "commits_all_refs": 1408,
-   "commits_landed": 787,
+   "commits_all_refs": 1504,
+   "commits_landed": 832,
    "first": "2026-04-06",
    "label": "Other private work",
-   "last": "2026-11-26",
+   "last": "2026-11-28",
    "repos": {}
   },
   {
@@ -47,23 +47,23 @@
    }
   },
   {
-   "commits_all_refs": 897,
-   "commits_landed": 378,
+   "commits_all_refs": 900,
+   "commits_landed": 380,
    "first": "2026-06-08",
    "label": "crss",
-   "last": "2026-11-23",
+   "last": "2026-11-28",
    "repos": {
-    "chimera-defi/claude-remote-session-skill": 897
+    "chimera-defi/claude-remote-session-skill": 900
    }
   },
   {
-   "commits_all_refs": 782,
-   "commits_landed": 453,
+   "commits_all_refs": 784,
+   "commits_landed": 454,
    "first": "2026-03-20",
    "label": "Agent skills",
-   "last": "2026-11-26",
+   "last": "2026-11-27",
    "repos": {
-    "chimera-defi/delegate-skill": 67,
+    "chimera-defi/delegate-skill": 69,
     "chimera-defi/devin-delegate": 155,
     "chimera-defi/grok-delegate": 15,
     "chimera-defi/kimi-delegate-skill": 125,
@@ -82,23 +82,23 @@
    }
   },
   {
-   "commits_all_refs": 530,
-   "commits_landed": 316,
+   "commits_all_refs": 557,
+   "commits_landed": 331,
    "first": "2026-03-30",
    "label": "This site",
-   "last": "2026-11-26",
+   "last": "2026-11-28",
    "repos": {
-    "chimera-defi/chimericlabs-llc": 530
+    "chimera-defi/chimericlabs-llc": 557
    }
   },
   {
-   "commits_all_refs": 503,
-   "commits_landed": 284,
+   "commits_all_refs": 521,
+   "commits_landed": 298,
    "first": "2026-10-22",
    "label": "DispatchBench",
-   "last": "2026-11-25",
+   "last": "2026-11-27",
    "repos": {
-    "chimera-defi/dispatchbench": 503
+    "chimera-defi/dispatchbench": 521
    }
   },
   {

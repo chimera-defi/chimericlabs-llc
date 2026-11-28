@@ -1,6 +1,6 @@
 {
   "schema": "token-usage-v5",
-  "updated": "2026-11-26",
+  "updated": "2026-11-28",
   "all_branch_commits": 15691,
   "row_fields": [
     "date",
@@ -5182,20 +5182,20 @@
     [
       "2026-11-26",
       "claude_transcripts:advisor",
-      919575,
-      96014,
+      1268532,
+      114708,
       0,
       0,
-      9
+      12
     ],
     [
       "2026-11-26",
       "claude_transcripts:claude-desktop",
-      304,
-      58072,
-      181556,
-      17142426,
-      119
+      806,
+      166601,
+      906278,
+      48179663,
+      325
     ],
     [
       "2026-11-26",
@@ -5209,38 +5209,38 @@
     [
       "2026-11-26",
       "claude_transcripts:cli",
-      1462,
-      364874,
-      3281479,
-      65832684,
-      648
+      2074,
+      492536,
+      5137042,
+      92806369,
+      920
     ],
     [
       "2026-11-26",
       "claude_transcripts:cli:sidechain",
-      150,
-      114444,
-      585298,
-      4106880,
-      67
+      228,
+      137555,
+      769281,
+      6223843,
+      105
     ],
     [
       "2026-11-26",
       "claude_transcripts:sdk-cli",
-      750,
-      140085,
-      1511159,
-      27670113,
-      345
+      922,
+      177861,
+      2088828,
+      35751626,
+      419
     ],
     [
       "2026-11-26",
       "claude_transcripts:sdk-cli:sidechain",
-      348,
-      150135,
-      1359545,
-      11706061,
-      167
+      400,
+      168236,
+      1465923,
+      13823765,
+      193
     ],
     [
       "2026-11-26",
@@ -5251,6 +5251,143 @@
       1469696,
       null,
       1604569
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:advisor",
+      625000,
+      73527,
+      0,
+      0,
+      7
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:claude-desktop",
+      400,
+      55997,
+      176723,
+      23514816,
+      158
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:claude-desktop:sidechain",
+      98,
+      140537,
+      441286,
+      2227372,
+      47
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:cli",
+      892,
+      240123,
+      2142742,
+      48208679,
+      414
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:cli:sidechain",
+      428,
+      226423,
+      1138347,
+      10496242,
+      210
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:sdk-cli",
+      8,
+      2584,
+      261530,
+      249338,
+      4
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:unattributed",
+      0,
+      0,
+      0,
+      0,
+      30
+    ],
+    [
+      "2026-11-27",
+      "codex_corrected",
+      73021,
+      2652,
+      0,
+      450432,
+      null,
+      496525
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:advisor",
+      215247,
+      23464,
+      0,
+      0,
+      3
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:claude-desktop",
+      182,
+      39997,
+      426511,
+      12129397,
+      78
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:claude-desktop:sidechain",
+      76,
+      46339,
+      241621,
+      1890227,
+      36
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:cli",
+      338,
+      83842,
+      652315,
+      15180458,
+      150
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:cli:sidechain",
+      286,
+      118054,
+      643961,
+      7674667,
+      137
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:unattributed",
+      0,
+      0,
+      0,
+      0,
+      35
+    ],
+    [
+      "2026-11-28",
+      "codex_corrected",
+      45915,
+      1181,
+      0,
+      237440,
+      null,
+      252180
     ]
   ],
   "isolated_observations": [
@@ -5337,7 +5474,7 @@
       "cache_read": null,
       "output": null,
       "unassigned": null,
-      "total": 35116120716
+      "total": 35320170453
     },
     "codex": {
       "fresh_input": null,
@@ -5345,15 +5482,15 @@
       "cache_read": null,
       "output": null,
       "unassigned": null,
-      "total": 28253858035
+      "total": 28254606740
     }
   },
   "claude_ledger_composition": {
-    "fresh_input": 91226450,
-    "cache_write": 1160795436,
-    "cache_read": 30474432180,
-    "output": 248563503,
-    "total": 31975017569,
+    "fresh_input": 92419778,
+    "cache_write": 1170368787,
+    "cache_read": 30666330478,
+    "output": 249948263,
+    "total": 32179067306,
     "unassigned": 0
   },
   "claude_audit_composition": {
@@ -5366,13 +5503,13 @@
   },
   "claude_measured": {
     "from": "2026-07-10",
-    "through": "2026-11-26",
+    "through": "2026-11-28",
     "note": "raw (fresh+cache write+cache read+output), per day max of the 2026-10-29 audit and the ledger, 2026-07-10..data_through; excludes anything before 2026-07-10 (not on disk) and the 2026-06..09 gaps; NOT lifetime. Ledger alone undercounts 2026-09-11..30 by ~3.1B because transcripts for those days were pruned after the audit.",
     "early_recovery": 709248815
   },
   "codex_correction": {
     "old_total": 263589031928,
-    "raw_final_cumulative": 261496154812,
+    "raw_final_cumulative": 261496965453,
     "handoff_final_counters": 261320000000,
     "inherited_tokens": 233200000000,
     "forked_sessions": 747
@@ -5872,7 +6009,17 @@
     [
       "2026-11-26",
       "0",
-      "17458888.450"
+      "25547197.750"
+    ],
+    [
+      "2026-11-27",
+      "0",
+      "11640977.175"
+    ],
+    [
+      "2026-11-28",
+      "0",
+      "5151987.725"
     ]
   ],
   "fable_window": {
@@ -5906,22 +6053,22 @@
     "claude_from": "2026-09-07",
     "token_start": "2026-05-24",
     "split_start": "2026-10-18",
-    "claude_through": "2026-11-26",
-    "corrected_codex_through": "2026-11-26"
+    "claude_through": "2026-11-28",
+    "corrected_codex_through": "2026-11-28"
   },
   "sources": {
     "source-1": "fbe74cca7d3eafe7d17d42d3b75a2b9d6e16032f6985c071f4bd83c12574bbc4",
-    "source-2": "daa9532809b4ce1981ed4042aa055f17088e364a47968cb4c21ad9fa4ecf1a4d",
+    "source-2": "1e78c8c124b0314d6e9d889266a048ecc03c5fac1bdb803e6147cfa47ba9f94e",
     "source-3": "3a550a23d40ae492432e764be93154ac7fa9f28db0f8a0d3d1aaac3e0f6c63aa",
-    "source-4": "1a5fd6e87df47d057004080900956311f6189f2857d8ebf356f4fd9e61a189e4",
+    "source-4": "c48f6c1c5dcf7c6ff3d25ab989d8962dfdf1e39dad4424a780ad20415483a16e",
     "source-5": "9951a41b3ea317c312c13d4319af3296f1bc20bdb05dbfea8eeb0d1a21fd8212",
-    "source-6": "b6a9055c52136ea81a2641f6de9efa1c923202046a8e3d6ce0bbb1d1a036ad68",
-    "source-7": "bff841b0f30cfaf1e5ed3d6cbaa1e570ec8b86ebeebda88e65e9afe795f46691",
-    "source-8": "b8a07aae65e8ff17a300c0f1fb0632a5b30ec7da9bcea68892781d15407c0cf2",
-    "source-9": "83e42145828d8ab3d7e58fd054d0168a37bff48c11fca6767af72629376e419f",
-    "source-10": "7b380de7145b7ddebdc3ce130b25b9dc00b4eaed5ac26c111062e6b454732655",
-    "source-11": "e57de2a7d6927fe0681f8beff16001ce648be9bf07db3e005885af3578554fbc",
-    "source-12": "158cee4d1a6fe2d325e769933211d72d1cad9ae3a7de243390f24ad188353c2d",
+    "source-6": "52b0c06308b652030ad0d9e42085285b30492091f8373e69950482ac7fc9397a",
+    "source-7": "a37e912c7a6cb4d571bb586e6a06de651e99566639816dd42ea321b542d64548",
+    "source-8": "5b9ce29bade04909e426fa2eae9db8e286df17bfc0b920fd67e60e8e1bb31978",
+    "source-9": "f521b129c635cf66b9c83ee9d48718753dd5b2d9eab8f758a7abf31762004f5b",
+    "source-10": "0ac73e7b37a2cbacf5d54eb1f4f203e748aa6ce1d5d167804c68bac1ad30d6fc",
+    "source-11": "bb681f702f0179a510a800ea3a1bdd2800340e2664577fac06808e3fa60b1c55",
+    "source-12": "3b5817d62f3cfc746c970470b998214fff59d1873276dffca1870de5af5814ba",
     "source-13": "f9ffc0ee562dad632406ab53d6752974f0f7ffc94db9db232be203723c7211ac",
     "source-14": "d78f79f2e8c4335e9f5b306837cfa526ccaaa671ca806a4b837d78212a0cfe4f",
     "source-15": "96033e967ab4154f25906d7478cba61e4680f9e6d78c9474325ff6d1f0fd6995",
@@ -5929,28 +6076,28 @@
     "source-17": "67af1548064a6ead4a07ede8180fd0fc2f3f743c84cca477935744249298d530",
     "source-18": "0ac22fbc853051b1dc1194000c23259eb2c4824cb1e58183b47430cbe5ecf9fa",
     "source-19": "a2994395b11c8fa0f1976c1406e17897e2e2e108d7de61c54ee9a7c0566da38f",
-    "source-20": "280235fc20c0cfa6540b82cdf93617b70fcceeb613f37001850df27dbef01ecb",
-    "source-21": "7bf0b52c914b5908cf019f85273b7d3c28f2f9f1a57858a260a9577e71aea48a",
+    "source-20": "36b6d7c29b1c5a72fc64e3a6b4fe55f42b5198ba7de0d7feed6a8db7bf0f48f5",
+    "source-21": "03602bfcb11c561c3b607fe5f26ca28f525d2bce05cc41d93051ff086b77b331",
     "source-22": "644903bd6382ed4b894b46024c6e14751d280252784e20d3cd030d305dfcfe74",
     "source-23": "95228c7489e2edbac3cb60d1be5e85be42b359286eb696f1ae2d526534b0d49b",
-    "source-24": "7ab0f37838e40dca7b20de20d73310677f16db19693898797c2a6fcbdce44d7c",
+    "source-24": "3167e056d9a296081d6182fc8586fa4a7157e0a1d7764e5848bfc7d9b52e8eee",
     "source-25": "55e6f01e7b2c9450b7a9e70f233c7c8471b12f6a2cb5b42d0883de773eaadc7a",
-    "source-26": "f82ab05e53681e53011772cde20101649a280f37b2ba413aea1635f1dec84238",
-    "source-27": "1e8f8c9869a53d447e025f893829ed4cb80adf6908d401b1b5d01719499a8e0c",
+    "source-26": "584b67c0b45b801707d353c64230f7ebded3fc50ed78a42924dcfb4e6ea87749",
+    "source-27": "f3c43abef80960aabfddd823355fe4cc22f1d271f7a94ed94a5149857a41c021",
     "source-28": "a8c21fda504d89f04c60866c122592dd9cbd082eea3251c5eab5ecda4802433a",
     "source-29": "01cd0ac449d4efff69be43af1c652798f3d27f062a26a3dee490362742a85065",
-    "source-30": "681639c16b981bd347b51c0e39221efc370ec59c72fef69d0712fdd6f8322c71",
-    "source-31": "ee3e138de8d2fb03c679022d03662327995616a08828f57ed992b36a7c285f16",
-    "source-32": "daf309233db79f4aaf9d768d77c68678f496cdd4ef3c7ee85b1879684431403a",
+    "source-30": "0547cfd7d5c3d9422e33223b166edc228465c600647fd63f5d699e595877e0f1",
+    "source-31": "8a5403b3d30ee35bb60344d9c4380508cec1d94b1dc3bc2aefc8d23ccd27ed39",
+    "source-32": "bee3611f31e95d102e9d2ea0de95fa0828d6fadf594f19cb7e949c674e8dee69",
     "source-33": "4c37d8c97f699eb0488ef4e39f3f668e6f4f763a50ff228d03ff4d29061f40ed",
     "source-34": "2e8438d750ff716c4923286b08ee6b75ba04f6a9f004da8d7ff30142b2ce39f6",
     "source-35": "38774aeace09945f275c60258df739a62cdcde67a2120bf716e8f5f920767757",
-    "source-36": "5b1f55251abdd48601b51bcc9adccbd36d542e02894da800fd29e9b64647ef8c",
-    "source-37": "bceb25ebd570c51a0647eeab05094b4d7fdcda36f3a48402126602f1b0be8771",
-    "source-38": "d2ba67313fa6b1e61e0945fa8d100c2f957d4249729e51e01674661fc5657043"
+    "source-36": "8b86c1413fb82de42fe8b670199f55fa417a169d882bc63563cf0a3dc4063a62",
+    "source-37": "0d8106711f4f53b55d4c3b4f0f0bbac24a3fa1565b20a38c0d19157fb98dd58c",
+    "source-38": "406413ed8641c6913ff0dd6547b39fd3125cbb070921fa01cff327170b57ee7d"
   },
   "bus_activity": {
-    "through": "2026-11-26",
+    "through": "2026-11-28",
     "coverage": {
       "bus_start": "2026-08-25",
       "first_claude": "2026-09-04",
@@ -9833,13 +9980,13 @@
         "2026-11-26",
         "received",
         "chatgpt",
-        13
+        15
       ],
       [
         "2026-11-26",
         "received",
         "claude",
-        23
+        60
       ],
       [
         "2026-11-26",
@@ -9863,13 +10010,91 @@
         "2026-11-26",
         "sent",
         "claude",
-        11
+        36
       ],
       [
         "2026-11-26",
         "sent",
         "other",
+        28
+      ],
+      [
+        "2026-11-27",
+        "received",
+        "chatgpt",
+        5
+      ],
+      [
+        "2026-11-27",
+        "received",
+        "claude",
+        40
+      ],
+      [
+        "2026-11-27",
+        "sent",
+        "automation",
+        6
+      ],
+      [
+        "2026-11-27",
+        "sent",
+        "chatgpt",
+        5
+      ],
+      [
+        "2026-11-27",
+        "sent",
+        "claude",
+        21
+      ],
+      [
+        "2026-11-27",
+        "sent",
+        "other",
+        13
+      ],
+      [
+        "2026-11-28",
+        "received",
+        "automation",
+        1
+      ],
+      [
+        "2026-11-28",
+        "received",
+        "chatgpt",
         14
+      ],
+      [
+        "2026-11-28",
+        "received",
+        "claude",
+        20
+      ],
+      [
+        "2026-11-28",
+        "sent",
+        "automation",
+        11
+      ],
+      [
+        "2026-11-28",
+        "sent",
+        "chatgpt",
+        8
+      ],
+      [
+        "2026-11-28",
+        "sent",
+        "claude",
+        8
+      ],
+      [
+        "2026-11-28",
+        "sent",
+        "other",
+        8
       ]
     ]
   },
@@ -9887,19 +10112,19 @@
     "entrypoint": [
       [
         "cli",
-        20874208541
+        20992297995
       ],
       [
         "desktop",
-        8233777965
+        8306980534
       ],
       [
         "sdk-cli",
-        2763282977
+        2774735802
       ],
       [
         "advisor",
-        97073103
+        98377992
       ],
       [
         "unknown",
@@ -9909,21 +10134,21 @@
     "actor": [
       [
         "Main",
-        19806916251
+        19981113654
       ],
       [
         "Subagent",
-        12168101318
+        12197953652
       ]
     ],
     "model": [
       [
         "opus-5-5",
-        14282578439
+        14323657675
       ],
       [
         "sonnet-5-5",
-        8885896467
+        9043623281
       ],
       [
         "sonnet-5",
@@ -9931,11 +10156,11 @@
       ],
       [
         "haiku-5-5",
-        1532892823
+        1535668906
       ],
       [
         "fable-5-2",
-        1371972129
+        1374439733
       ],
       [
         "fable-5-1",
@@ -9964,12 +10189,12 @@
     ],
     "project": [
       [
-        "Other projects (487)",
-        16436401502
+        "Other projects (497)",
+        16559029727
       ],
       [
         "Session tooling",
-        7819081391
+        7889272849
       ],
       [
         "Orchestrator",
@@ -9985,7 +10210,7 @@
       ],
       [
         "MCP tooling",
-        925436545
+        928785371
       ],
       [
         "Bus follower",
@@ -9993,7 +10218,7 @@
       ],
       [
         "Benchmarks",
-        431018105
+        438899333
       ],
       [
         "Usage audit",
@@ -10001,36 +10226,36 @@
       ]
     ]
   },
-  "who_total": 31975017569,
+  "who_total": 32179067306,
   "range_summaries": {
     "all": [
-      19806916251,
-      12168101318,
-      28253858035,
+      19981113654,
+      12197953652,
+      28254606740,
       3850351962
     ],
     "90": [
-      19789784486,
-      12168101318,
-      8496762678,
+      19963981889,
+      12197953652,
+      8285562337,
       3141103147
     ],
     "30": [
-      11647241976,
-      3963425734,
-      2231772426,
+      11408644110,
+      3835084500,
+      1935746105,
       0
     ],
     "7": [
-      3228297793,
-      1750733569,
-      61452242,
+      2772963656,
+      1342682130,
+      22929352,
       0
     ],
     "since": [
-      19789784486,
-      12168101318,
-      7059260942,
+      19963981889,
+      12197953652,
+      7060009647,
       3141103147
     ]
   },
@@ -10123,13 +10348,13 @@
     {
       "name": "Grok log",
       "tag": "OVERLAPS",
-      "raw": 82480779,
+      "raw": 85822744,
       "source": "grok_requests_daily.csv"
     },
     {
       "name": "Benchmark",
       "tag": "OVERLAPS",
-      "raw": 83876769,
+      "raw": 90672443,
       "source": "dispatchbench_requests_daily.csv"
     },
     {
@@ -10260,8 +10485,8 @@
         [
           "2026-11",
           "advisor",
-          783,
-          95785107,
+          796,
+          97089996,
           0,
           0,
           0.0
@@ -10269,28 +10494,28 @@
         [
           "2026-11",
           "claude-desktop",
-          39699,
-          36440432,
-          231212423,
-          5066556052,
+          40274,
+          36833089,
+          233223286,
+          5137355101,
           95.0
         ],
         [
           "2026-11",
           "cli",
-          65257,
-          57596287,
-          267868055,
-          7003714023,
-          95.6
+          66493,
+          58418136,
+          274484966,
+          7114364717,
+          95.5
         ],
         [
           "2026-11",
           "sdk-cli",
-          20536,
-          35927891,
-          130055466,
-          1631789452,
+          20640,
+          35986584,
+          131001043,
+          1642238007,
           90.8
         ],
         [
@@ -10463,11 +10688,11 @@
         ],
         [
           "2026-11-23",
-          23645,
-          61618336,
-          115379902,
-          2538834614,
-          37,
+          25573,
+          64196424,
+          124953253,
+          2730732912,
+          35,
           62,
           30,
           6
@@ -10981,49 +11206,49 @@
         ],
         [
           "2026-11",
-          804,
-          632,
+          817,
+          644,
           35,
-          971,
-          1936
+          987,
+          2014
         ]
       ]
     }
   ],
-  "data_through": "2026-11-26 09:16:25 UTC",
-  "partial_today": "2026-11-26",
+  "data_through": "2026-11-28 18:07:22 UTC",
+  "partial_today": "2026-11-28",
   "recent_coverage": {
     "Claude": {
-      "2026-11-25": true,
-      "2026-11-26": true
+      "2026-11-27": true,
+      "2026-11-28": true
     },
     "Codex": {
-      "2026-11-25": true,
-      "2026-11-26": true
+      "2026-11-27": true,
+      "2026-11-28": true
     }
   },
   "last7": {
-    "data_through": "2026-11-26T09:16:25Z",
-    "window": "2026-11-19..2026-11-25 (last 7 complete UTC days)",
-    "partial_today": "2026-11-26",
+    "data_through": "2026-11-28T18:07:22Z",
+    "window": "2026-11-21..2026-11-27 (last 7 complete UTC days)",
+    "partial_today": "2026-11-28",
     "claude": {
-      "fresh_input": 63562667,
-      "output": 41673506,
-      "cache_write": 215749566,
-      "cache_read": 4658045623,
-      "weighted": 546934822,
+      "fresh_input": 54401375,
+      "output": 32776372,
+      "cache_write": 173618181,
+      "cache_read": 3854849858,
+      "weighted": 448573896,
       "weighting": "input+cache_write+output+cache_read*0.05 (opus/sonnet-5.5; 0.025 fable; 0.1 other)",
-      "raw": 4979031362
+      "raw": 4115645786
     },
     "codex": {
-      "fresh_input": 4795187,
-      "cached_input": 56312549,
-      "output": 344506,
-      "total_own": 61452242,
+      "fresh_input": 1937329,
+      "cached_input": 20893963,
+      "output": 98060,
+      "total_own": 22929352,
       "weighted": "NOT_ESTABLISHED (no published Codex cache weights)"
     },
-    "start": "2026-11-19",
-    "end": "2026-11-25"
+    "start": "2026-11-21",
+    "end": "2026-11-27"
   },
   "other_sources": [
     {
@@ -11065,161 +11290,6 @@
   ],
   "mcp_callers": [],
   "last7_rows": [
-    [
-      "2026-11-19",
-      "claude_transcripts:advisor",
-      4921223,
-      372118,
-      0,
-      0,
-      41
-    ],
-    [
-      "2026-11-19",
-      "claude_transcripts:claude-desktop",
-      2036,
-      630540,
-      5397993,
-      124497754,
-      862
-    ],
-    [
-      "2026-11-19",
-      "claude_transcripts:claude-desktop:sidechain",
-      1674,
-      893020,
-      4357886,
-      79421057,
-      813
-    ],
-    [
-      "2026-11-19",
-      "claude_transcripts:cli",
-      2566,
-      649723,
-      4216457,
-      145256883,
-      1161
-    ],
-    [
-      "2026-11-19",
-      "claude_transcripts:cli:sidechain",
-      2440,
-      961790,
-      4656927,
-      86707483,
-      1166
-    ],
-    [
-      "2026-11-19",
-      "claude_transcripts:sdk-cli",
-      2298,
-      1863303,
-      12388864,
-      29397497,
-      1147
-    ],
-    [
-      "2026-11-19",
-      "claude_transcripts:unattributed",
-      0,
-      0,
-      0,
-      0,
-      1
-    ],
-    [
-      "2026-11-19",
-      "codex_corrected",
-      886504,
-      88958,
-      0,
-      21102464,
-      null,
-      21705615
-    ],
-    [
-      "2026-11-20",
-      "claude_transcripts:advisor",
-      6115897,
-      459735,
-      0,
-      0,
-      54
-    ],
-    [
-      "2026-11-20",
-      "claude_transcripts:claude-desktop",
-      1050,
-      315323,
-      2930391,
-      67110937,
-      458
-    ],
-    [
-      "2026-11-20",
-      "claude_transcripts:claude-desktop:sidechain",
-      310,
-      122093,
-      663588,
-      13846578,
-      151
-    ],
-    [
-      "2026-11-20",
-      "claude_transcripts:cli",
-      3910,
-      1058844,
-      5605382,
-      224504600,
-      1794
-    ],
-    [
-      "2026-11-20",
-      "claude_transcripts:cli:sidechain",
-      2852,
-      1132952,
-      6168800,
-      101315882,
-      1349
-    ],
-    [
-      "2026-11-20",
-      "claude_transcripts:sdk-cli",
-      1702,
-      795365,
-      2819240,
-      76658711,
-      753
-    ],
-    [
-      "2026-11-20",
-      "claude_transcripts:sdk-cli:sidechain",
-      3138,
-      1641370,
-      7521796,
-      136407870,
-      1475
-    ],
-    [
-      "2026-11-20",
-      "claude_transcripts:unattributed",
-      0,
-      0,
-      0,
-      0,
-      857
-    ],
-    [
-      "2026-11-20",
-      "codex_corrected",
-      2308546,
-      175742,
-      0,
-      25956992,
-      null,
-      18918369
-    ],
     [
       "2026-11-21",
       "claude_transcripts:advisor",
@@ -11599,6 +11669,152 @@
       6515328,
       null,
       15572379
+    ],
+    [
+      "2026-11-26",
+      "claude_transcripts:advisor",
+      1268532,
+      114708,
+      0,
+      0,
+      12
+    ],
+    [
+      "2026-11-26",
+      "claude_transcripts:claude-desktop",
+      806,
+      166601,
+      906278,
+      48179663,
+      325
+    ],
+    [
+      "2026-11-26",
+      "claude_transcripts:claude-desktop:sidechain",
+      16,
+      2354,
+      67959,
+      447774,
+      8
+    ],
+    [
+      "2026-11-26",
+      "claude_transcripts:cli",
+      2074,
+      492536,
+      5137042,
+      92806369,
+      920
+    ],
+    [
+      "2026-11-26",
+      "claude_transcripts:cli:sidechain",
+      228,
+      137555,
+      769281,
+      6223843,
+      105
+    ],
+    [
+      "2026-11-26",
+      "claude_transcripts:sdk-cli",
+      922,
+      177861,
+      2088828,
+      35751626,
+      419
+    ],
+    [
+      "2026-11-26",
+      "claude_transcripts:sdk-cli:sidechain",
+      400,
+      168236,
+      1465923,
+      13823765,
+      193
+    ],
+    [
+      "2026-11-26",
+      "codex_corrected",
+      264171,
+      15602,
+      0,
+      1469696,
+      null,
+      1604569
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:advisor",
+      625000,
+      73527,
+      0,
+      0,
+      7
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:claude-desktop",
+      400,
+      55997,
+      176723,
+      23514816,
+      158
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:claude-desktop:sidechain",
+      98,
+      140537,
+      441286,
+      2227372,
+      47
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:cli",
+      892,
+      240123,
+      2142742,
+      48208679,
+      414
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:cli:sidechain",
+      428,
+      226423,
+      1138347,
+      10496242,
+      210
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:sdk-cli",
+      8,
+      2584,
+      261530,
+      249338,
+      4
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:unattributed",
+      0,
+      0,
+      0,
+      0,
+      30
+    ],
+    [
+      "2026-11-27",
+      "codex_corrected",
+      73021,
+      2652,
+      0,
+      450432,
+      null,
+      496525
     ]
   ],
   "tool_results": [
@@ -16589,20 +16805,20 @@
     [
       "2026-11-26",
       "claude_transcripts:advisor",
-      919575,
-      96014,
+      1268532,
+      114708,
       0,
       0,
-      9
+      12
     ],
     [
       "2026-11-26",
       "claude_transcripts:claude-desktop",
-      304,
-      58072,
-      181556,
-      17142426,
-      119
+      806,
+      166601,
+      906278,
+      48179663,
+      325
     ],
     [
       "2026-11-26",
@@ -16616,38 +16832,155 @@
     [
       "2026-11-26",
       "claude_transcripts:cli",
-      1462,
-      364874,
-      3281479,
-      65832684,
-      648
+      2074,
+      492536,
+      5137042,
+      92806369,
+      920
     ],
     [
       "2026-11-26",
       "claude_transcripts:cli:sidechain",
-      150,
-      114444,
-      585298,
-      4106880,
-      67
+      228,
+      137555,
+      769281,
+      6223843,
+      105
     ],
     [
       "2026-11-26",
       "claude_transcripts:sdk-cli",
-      750,
-      140085,
-      1511159,
-      27670113,
-      345
+      922,
+      177861,
+      2088828,
+      35751626,
+      419
     ],
     [
       "2026-11-26",
       "claude_transcripts:sdk-cli:sidechain",
-      348,
-      150135,
-      1359545,
-      11706061,
-      167
+      400,
+      168236,
+      1465923,
+      13823765,
+      193
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:advisor",
+      625000,
+      73527,
+      0,
+      0,
+      7
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:claude-desktop",
+      400,
+      55997,
+      176723,
+      23514816,
+      158
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:claude-desktop:sidechain",
+      98,
+      140537,
+      441286,
+      2227372,
+      47
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:cli",
+      892,
+      240123,
+      2142742,
+      48208679,
+      414
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:cli:sidechain",
+      428,
+      226423,
+      1138347,
+      10496242,
+      210
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:sdk-cli",
+      8,
+      2584,
+      261530,
+      249338,
+      4
+    ],
+    [
+      "2026-11-27",
+      "claude_transcripts:unattributed",
+      0,
+      0,
+      0,
+      0,
+      30
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:advisor",
+      215247,
+      23464,
+      0,
+      0,
+      3
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:claude-desktop",
+      182,
+      39997,
+      426511,
+      12129397,
+      78
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:claude-desktop:sidechain",
+      76,
+      46339,
+      241621,
+      1890227,
+      36
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:cli",
+      338,
+      83842,
+      652315,
+      15180458,
+      150
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:cli:sidechain",
+      286,
+      118054,
+      643961,
+      7674667,
+      137
+    ],
+    [
+      "2026-11-28",
+      "claude_transcripts:unattributed",
+      0,
+      0,
+      0,
+      0,
+      35
     ]
   ],
   "composition_as_first_measured": {
@@ -16657,7 +16990,7 @@
       "cache_read": null,
       "output": null,
       "unassigned": null,
-      "total": 35116120716
+      "total": 35320170453
     },
     "codex": {
       "fresh_input": 5583035694,
@@ -16670,38 +17003,38 @@
   },
   "ranges_as_first_measured": {
     "all": [
-      19806916251,
-      12168101318,
+      19981113654,
+      12197953652,
       263994077611,
       3850351962
     ],
     "90": [
-      19789784486,
-      12168101318,
-      10367866819,
+      19963981889,
+      12197953652,
+      9698165465,
       3141103147
     ],
     "30": [
-      11647241976,
-      3963425734,
-      698197497,
+      11408644110,
+      3835084500,
+      405045683,
       0
     ],
     "7": [
-      3228297793,
-      1750733569,
+      2772963656,
+      1342682130,
       0,
       0
     ],
     "since": [
-      19789784486,
-      12168101318,
+      19963981889,
+      12197953652,
       6929426675,
       3141103147
     ],
     "exclude": [
-      19806916251,
-      12168101318,
+      19981113654,
+      12197953652,
       12119357910,
       3850351962
     ]
@@ -16974,17 +17307,17 @@
           "week_start": "2026-11-23",
           "partial": false,
           "raw": [
-            0.3397292927363116,
-            0.5702281113727392,
-            0.017123368607075088,
-            0.0729192272838741,
+            0.33005683640521205,
+            0.5843971461141515,
+            0.016877490275003657,
+            0.06866852720563278,
             0.0
           ],
           "weighted": [
-            0.27206807429885405,
-            0.5013910664987429,
-            0.04059883117985999,
-            0.18594202802254306,
+            0.2690388327277036,
+            0.512166043590043,
+            0.04077054068021886,
+            0.17802458300203453,
             0.0
           ]
         }
@@ -17836,9 +18169,9 @@
       {
         "week_start": "2026-11-23",
         "actor": "all",
-        "added": 36104,
-        "removed": 5504,
-        "lines_touched": 41608
+        "added": 40562,
+        "removed": 6155,
+        "lines_touched": 46717
       }
     ],
     "daily": [
@@ -20785,16 +21118,30 @@
       {
         "date": "2026-11-25",
         "actor": "all",
-        "added": 8942,
-        "removed": 1562,
-        "lines_touched": 10504
+        "added": 9019,
+        "removed": 1596,
+        "lines_touched": 10615
       },
       {
         "date": "2026-11-26",
         "actor": "all",
-        "added": 4490,
-        "removed": 583,
-        "lines_touched": 5073
+        "added": 6096,
+        "removed": 890,
+        "lines_touched": 6986
+      },
+      {
+        "date": "2026-11-27",
+        "actor": "all",
+        "added": 1805,
+        "removed": 172,
+        "lines_touched": 1977
+      },
+      {
+        "date": "2026-11-28",
+        "actor": "all",
+        "added": 970,
+        "removed": 138,
+        "lines_touched": 1108
       }
     ]
   },
@@ -30537,8 +30884,8 @@
       "commits_landed_claude_codex": "0",
       "commits_landed_other": "0",
       "commits_landed_human": "0",
-      "commits_all_refs": "270",
-      "commits_merge": "102",
+      "commits_all_refs": "269",
+      "commits_merge": "101",
       "code_added": "15434",
       "code_removed": "2293",
       "code_touched": "17727",
@@ -30600,17 +30947,17 @@
     {
       "date": "2026-11-25",
       "day_status": "complete",
-      "commits_landed": "155",
-      "commits_landed_claude": "154",
+      "commits_landed": "163",
+      "commits_landed_claude": "160",
       "commits_landed_codex": "0",
       "commits_landed_claude_codex": "0",
-      "commits_landed_other": "1",
+      "commits_landed_other": "3",
       "commits_landed_human": "0",
-      "commits_all_refs": "274",
-      "commits_merge": "87",
-      "code_added": "8942",
-      "code_removed": "1562",
-      "code_touched": "10504",
+      "commits_all_refs": "277",
+      "commits_merge": "89",
+      "code_added": "9019",
+      "code_removed": "1596",
+      "code_touched": "10615",
       "all_added_raw": "115256",
       "all_removed_raw": "11860",
       "tokens_claude": "1032349302",
@@ -30622,24 +30969,70 @@
     },
     {
       "date": "2026-11-26",
-      "day_status": "partial",
-      "commits_landed": "43",
-      "commits_landed_claude": "40",
+      "day_status": "complete",
+      "commits_landed": "67",
+      "commits_landed_claude": "52",
       "commits_landed_codex": "0",
       "commits_landed_claude_codex": "0",
-      "commits_landed_other": "3",
-      "commits_landed_human": "0",
-      "commits_all_refs": "85",
-      "commits_merge": "33",
-      "code_added": "4490",
-      "code_removed": "583",
-      "code_touched": "5073",
-      "all_added_raw": "64341",
-      "all_removed_raw": "1509",
-      "tokens_claude": "135741517",
+      "commits_landed_other": "8",
+      "commits_landed_human": "7",
+      "commits_all_refs": "131",
+      "commits_merge": "49",
+      "code_added": "6096",
+      "code_removed": "890",
+      "code_touched": "6986",
+      "all_added_raw": "91654",
+      "all_removed_raw": "3810",
+      "tokens_claude": "210201180",
       "tokens_codex": "1604569",
       "tokens_other": "0",
-      "tokens_total": "137346086",
+      "tokens_total": "211805749",
+      "claude_token_status": "measured",
+      "codex_token_status": "measured"
+    },
+    {
+      "date": "2026-11-27",
+      "day_status": "complete",
+      "commits_landed": "32",
+      "commits_landed_claude": "32",
+      "commits_landed_codex": "0",
+      "commits_landed_claude_codex": "0",
+      "commits_landed_other": "0",
+      "commits_landed_human": "0",
+      "commits_all_refs": "59",
+      "commits_merge": "26",
+      "code_added": "1805",
+      "code_removed": "172",
+      "code_touched": "1977",
+      "all_added_raw": "2380",
+      "all_removed_raw": "225",
+      "tokens_claude": "90223092",
+      "tokens_codex": "496525",
+      "tokens_other": "0",
+      "tokens_total": "90719617",
+      "claude_token_status": "measured",
+      "codex_token_status": "measured"
+    },
+    {
+      "date": "2026-11-28",
+      "day_status": "partial",
+      "commits_landed": "18",
+      "commits_landed_claude": "18",
+      "commits_landed_codex": "0",
+      "commits_landed_claude_codex": "0",
+      "commits_landed_other": "0",
+      "commits_landed_human": "0",
+      "commits_all_refs": "48",
+      "commits_merge": "29",
+      "code_added": "970",
+      "code_removed": "138",
+      "code_touched": "1108",
+      "all_added_raw": "1129",
+      "all_removed_raw": "192",
+      "tokens_claude": "39366982",
+      "tokens_codex": "252180",
+      "tokens_other": "0",
+      "tokens_total": "39619162",
       "claude_token_status": "measured",
       "codex_token_status": "measured"
     }
@@ -34428,20 +34821,38 @@
     {
       "date": "2026-11-25",
       "human": 0,
-      "claude": 154,
-      "codex": 0,
-      "claude_codex": 0,
-      "other": 1,
-      "total": 155
-    },
-    {
-      "date": "2026-11-26",
-      "human": 0,
-      "claude": 40,
+      "claude": 160,
       "codex": 0,
       "claude_codex": 0,
       "other": 3,
-      "total": 43
+      "total": 163
+    },
+    {
+      "date": "2026-11-26",
+      "human": 7,
+      "claude": 52,
+      "codex": 0,
+      "claude_codex": 0,
+      "other": 8,
+      "total": 67
+    },
+    {
+      "date": "2026-11-27",
+      "human": 0,
+      "claude": 32,
+      "codex": 0,
+      "claude_codex": 0,
+      "other": 0,
+      "total": 32
+    },
+    {
+      "date": "2026-11-28",
+      "human": 0,
+      "claude": 18,
+      "codex": 0,
+      "claude_codex": 0,
+      "other": 0,
+      "total": 18
     }
   ],
   "commit_log": {
@@ -34578,13 +34989,13 @@
       },
       {
         "date": "2026-11-01",
-        "human": 120,
-        "claude": 2402,
+        "human": 127,
+        "claude": 2470,
         "codex": 34,
         "claude_codex": 49,
-        "other": 80,
-        "total": 2685,
-        "days": 26
+        "other": 87,
+        "total": 2767,
+        "days": 28
       }
     ],
     "events": [
@@ -34600,12 +35011,12 @@
   },
   "mcp": {
     "summary": {
-      "calls_completed": 185093,
-      "request_failed": 2205,
+      "calls_completed": 185403,
+      "request_failed": 2211,
       "transport_failed": 9445,
       "tools": 65,
       "first": "2026-08-24",
-      "last": "2026-11-26"
+      "last": "2026-11-28"
     },
     "coverage": [
       [
@@ -34687,8 +35098,8 @@
     "months": "June to October",
     "sessions": 43,
     "own_tokens": 347244558,
-    "lifetime": 28253858035,
-    "share": 1.2290164322686277,
+    "lifetime": 28254606740,
+    "share": 1.2289838651635043,
     "commits": 667,
     "note": "Node-operations campaign, June to October: 43 Codex sessions, about 0.35B own tokens (about 1% of the Codex measured total); 667 commits in that period.",
     "public": true
@@ -34696,14 +35107,14 @@
   "public": true,
   "traffic": {
     "schema": 1,
-    "built": "2026-11-26",
+    "built": "2026-11-28",
     "coverage": {
       "transcripts": {
-        "files": 7700,
+        "files": 7774,
         "first": "2026-09-23",
-        "last": "2026-11-26",
+        "last": "2026-11-28",
         "fable_first": "2026-09-24",
-        "fable_last": "2026-11-26",
+        "fable_last": "2026-11-27",
         "gaps": [
           "Advisor-tool calls are not separate transcripts, so Fable-as-advisor is not counted.",
           "Only transcripts mirrored from this host; laptop Claude not included.",
@@ -34712,38 +35123,38 @@
       },
       "bus": {
         "first": "2026-08-25",
-        "last": "2026-11-26",
-        "messages": 16529
+        "last": "2026-11-28",
+        "messages": 16646
       },
       "mcp": {
         "first": "2026-08-24",
-        "last": "2026-11-26"
+        "last": "2026-11-28"
       }
     },
     "invocations_by_model": {
       "opus-5-5": {
-        "runs": 1064,
-        "messages": 217915,
-        "subagent_runs": 520,
-        "main_sessions": 544
+        "runs": 1084,
+        "messages": 218780,
+        "subagent_runs": 536,
+        "main_sessions": 548
       },
       "sonnet-5-5": {
-        "runs": 2706,
-        "messages": 156006,
-        "subagent_runs": 1783,
-        "main_sessions": 923
+        "runs": 2732,
+        "messages": 158361,
+        "subagent_runs": 1802,
+        "main_sessions": 930
       },
       "fable": {
-        "runs": 662,
-        "messages": 39306,
-        "subagent_runs": 581,
+        "runs": 663,
+        "messages": 39332,
+        "subagent_runs": 582,
         "main_sessions": 81
       }
     },
     "fable_invokers": [
       [
         "Claude opus-5-5 session, via Agent tool",
-        394
+        395
       ],
       [
         "Claude sonnet-5-5 session, via Agent tool",
@@ -34773,7 +35184,7 @@
     "fable_paths": [
       [
         "Agent tool (subagent)",
-        581
+        582
       ],
       [
         "desktop session",
@@ -34795,7 +35206,7 @@
     "fable_subagent_types": [
       [
         "reviewer subagent",
-        488
+        489
       ],
       [
         "model override on general-purpose",
@@ -34863,24 +35274,24 @@
       ],
       [
         "2026-11-23",
-        32,
-        134,
-        396
+        33,
+        154,
+        422
       ]
     ],
     "bus": {
       "sent": [
         [
           "ChatGPT",
-          3952
-        ],
-        [
-          "Claude sessions",
-          2786
+          3965
         ],
         [
           "Other",
-          2724
+          2794
+        ],
+        [
+          "Claude sessions",
+          2794
         ],
         [
           "Agent Host",
@@ -34888,7 +35299,7 @@
         ],
         [
           "Scheduled jobs",
-          1797
+          1810
         ],
         [
           "Codex",
@@ -34896,7 +35307,7 @@
         ],
         [
           "Claude launchers",
-          628
+          630
         ],
         [
           "Another consumer",
@@ -34912,25 +35323,25 @@
         ],
         [
           "Orchestrator agent",
-          83
+          94
         ]
       ],
       "received": [
         [
           "ChatGPT",
-          6525
+          6546
         ],
         [
           "Claude sessions",
-          3127
+          3134
         ],
         [
           "Claude launchers",
-          2831
+          2892
         ],
         [
           "Other",
-          2058
+          2085
         ],
         [
           "ChatGPT/Codex research roles",
@@ -34942,7 +35353,7 @@
         ],
         [
           "Agent Host",
-          430
+          431
         ],
         [
           "Another consumer",
@@ -35006,7 +35417,7 @@
     },
     "other_paths": {
       "bus_posts_naming_fable_model": 1,
-      "mcp_coordination_post_calls": 5796,
+      "mcp_coordination_post_calls": 5809,
       "launch_commands_naming_fable": {
         "claude": 8
       }
