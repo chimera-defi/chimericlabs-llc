@@ -9,12 +9,12 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-11-26",
+ "data_through": "2026-11-28",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 9058
+   "n": 9067
   },
   {
    "colour": "var(--data-2)",
@@ -34,12 +34,12 @@
   {
    "colour": "var(--data-5)",
    "label": "crss",
-   "n": 897
+   "n": 900
   },
   {
    "colour": "var(--data-6)",
    "label": "Agent skills",
-   "n": 782
+   "n": 784
   },
   {
    "colour": "var(--data-7)",
@@ -49,12 +49,12 @@
   {
    "colour": "var(--data-8)",
    "label": "This site",
-   "n": 530
+   "n": 557
   },
   {
    "colour": "var(--data-9)",
    "label": "DispatchBench",
-   "n": 503
+   "n": 521
   },
   {
    "colour": "var(--data-10)",
@@ -79,7 +79,7 @@
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 1408
+   "n": 1504
   }
  ],
  "months": [
@@ -162,11 +162,11 @@
    "n": 3535
   },
   {
-   "days": 26,
+   "days": 28,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4174
+   "n": 4329
   }
  ],
- "total": 19272
+ "total": 19427
 }
