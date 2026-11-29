@@ -1,7 +1,7 @@
 #!/usr/bin/env python3 -I
 """Write research/trading-bot-contract/data.json from the read-only on-chain sweep. No network, no model calls.
 usage: trading_bot_export.py ONCHAIN_DIR      (ONCHAIN_DIR = the private research repo's onchain folder, after multiday.py and topfill.py)
-Reads multiday.json (one row per 7,200-block window, newest first), topfill.json and flows.json (the studied day, 15 Nov).
+Reads multiday.json (one row per 7,200-block window), topfill.json, flows.json, strategy.json and day.json (the studied day, 14 Nov), history.jsonl.
 Every number the page shows comes out of this file: build.py renders the page from it and refuses a missing key.
 Same shape as research/data/meta.json: top-level generated_at, and a meta block with rows, first, last, sources, method."""
 import datetime as dt, json, random, statistics, sys
