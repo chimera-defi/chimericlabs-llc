@@ -30,7 +30,6 @@
 .bench a:focus-visible, .toc a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .bench code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
 .meta { font-size: 13px; color: var(--ds-muted); font-feature-settings: 'tnum' 1; }
-.u-face { --c: var(--data-claude); } .u-plate { --c: var(--data-codex); } .u-prop { --c: var(--data-grok); } .u-bulk { --c: var(--data-pipeline); } .u-ref { --c: var(--data-sonnet); } .u-var { --c: var(--data-effort-high); }
 .dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c); }
 .toc { position: sticky; top: 56px; z-index: 40; background: color-mix(in srgb, var(--color-bg) 94%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-divider); }
 .toc ol { list-style: none; margin: 0 auto; padding: 0 var(--ds-pad); max-width: var(--ds-max); display: flex; gap: var(--space-6); overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
@@ -62,7 +61,7 @@
 .pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--gap-m); }
 .pics.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .pic { margin: 0; display: flex; flex-direction: column; gap: var(--gap-s); }
-.pic img, .gpair img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
+.pic img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
 .pic figcaption { display: flex; flex-direction: column; font-size: 14px; }
 .pic figcaption b { font-weight: 500; color: var(--color-text); }
 .pic figcaption span { font-size: 13px; color: var(--ds-muted); font-feature-settings: 'tnum' 1; }
@@ -80,14 +79,6 @@
 .rep.jump { color: var(--data-claude); font-weight: 500; }
 .rep.move { color: var(--color-text); }
 .rep.same { color: var(--ds-muted); }
-.odd { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--gap-s); }
-.odd p { margin: 0; }
-.odd li { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--gap-m); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-sm); font-size: 14px; align-items: flex-start; }
-.glist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--gap-m); }
-.gcard { display: flex; flex-direction: column; gap: var(--gap-s); padding: var(--gap-m); }
-.gcard h3 { font-size: 16px; } .gcard p { margin: 0; }
-.gpair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-s); }
-.gpair figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: 13px; color: var(--ds-muted); }
 .files { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-2) var(--gap-m); font-size: 14px; }
 .files a { display: inline-flex; align-items: center; min-height: 44px; }
 details { border-top: 1px solid var(--color-divider); padding-block: var(--gap-s); }
@@ -132,7 +123,6 @@ details > * + * { margin-top: var(--gap-s); }
 .pic.strip img{aspect-ratio:auto}
 .prompts-body{max-height:min(75vh,42rem);overflow:auto;overscroll-behavior:contain;padding-right:var(--space-2)}
 .prompts pre{margin:0;overflow:auto;padding:var(--space-3);border-radius:var(--radius-md);background:var(--color-surface);border:1px solid var(--color-divider);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.stub{font-size:15px}
 .see{margin-top:var(--gap-m)}
 .pick td.num{white-space:nowrap}
 @media (max-width:640px){.pick,.pick tbody{display:block;width:100%}.pick thead{display:none}.pick tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-1) var(--space-3);padding-block:var(--space-3);border-bottom:1px solid var(--color-divider)}.pick th,.pick td{display:block;padding:0;border:0;text-align:left;min-width:0}.pick tbody th{grid-column:1/-1;font-weight:500}.pick td:last-child{grid-column:1/-1;color:var(--ds-muted)}.pick td.num{white-space:normal;text-align:right}.pick caption{display:block}}
@@ -157,7 +147,7 @@ details > * + * { margin-top: var(--gap-s); }
 <article class="bench" id="article">
 
 <header class="sec" style="padding-top:0">
-<p class="ds-kicker" style="margin:0">Benchmark &middot; <time datetime="2026-11-22">22 Nov 2026</time> &middot; 5 min read</p>
+<p class="ds-kicker" style="margin:0">Benchmark &middot; <time datetime="2026-11-22">22 Nov 2026</time>, updated <time datetime="2026-11-29">29 Nov 2026</time> &middot; 12 min read</p>
 <h1>Video model bench: when a clip beats code motion</h1>
 <p class="lede">For anyone deciding when a short animated film needs a video model, and when code motion is enough.</p>
 </header>
@@ -169,7 +159,7 @@ details > * + * { margin-top: var(--gap-s); }
 <section class="sec" id="verdict" aria-labelledby="h-verdict">
 <h2 id="h-verdict">Verdict</h2>
 <div class="card tldr">
-<p class="meta"><strong>Note, 29 Nov:</strong> newer rechecks disagree with the pick below. On 25 Nov Seedance 2.5 at 720p scored 3.72 against veo3.1-fast's 2.83, and veo3.1-fast was billed $0.60 per 8 s on 26 and 27 Nov, against $0.14 on 25 Nov, which puts Seedance at 0.73 times veo's cost per usable clip, if its 25 Nov price still holds (not rechecked) (<a href="#recheck">recheck</a>). The pick below is unchanged until the operator decides.</p>
+<p class="meta"><strong>Note, 29 Nov:</strong> newer rechecks disagree with the pick below. On 25 Nov Seedance 2.5 at 720p scored 3.72 against veo3.1-fast's 2.83, and veo3.1-fast was billed $0.60 per 8 s on 26 and 27 Nov, against $0.14 on 25 Nov, which puts Seedance at 0.73 times veo's cost per usable clip, if its 25 Nov price still holds (not rechecked) (<a href="#recheck">recheck</a>). The pick below is unchanged until the operator decides. The recheck scores run 1 to 5 from three judges, so they do not compare directly with the 0 to 5 one-reviewer scores in the main tables and charts.</p>
 <p>Animate in code. Buy <strong class="key">veo3.1-fast at $0.60 for 8 s</strong> (billed 26 and 27 Nov; $0.14 through 25 Nov) only for a face or hand that must change.</p>
 <ul>
 <li>Cut 9 used <strong class="key">3 of 5 veo takes</strong>, $1.09 with its gpt-image-2.6-flare keyframes. Code did the rest of the 43.8 s.</li>
