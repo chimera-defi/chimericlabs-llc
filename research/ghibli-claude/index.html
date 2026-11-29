@@ -73,7 +73,7 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 </video>
 <p class="figcap">Cut 14, 43.8 s.</p>
 <p class="small">Download: <a href="cut14-1080p.mp4">1080p (67 MB)</a> &middot; <a href="cut14-720p.mp4">720p (27 MB)</a></p>
-<nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Every prop has a part</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Every other cut (18 and 15 not shipped)</a></li><li><a href="#code">Code</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Source and data</a></li></ol></nav>
+<nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Every prop has a part</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Every other cut (18 and 15 not shipped)</a></li><li><a href="#code">Code, and who wrote this</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Source and data</a></li></ol></nav>
 
 <p>We set out to rebuild a 38.5 second Ghibli-style film as layered generated art animated in JavaScript at 60 fps, for less than a hand-made animation would cost. The twist is a giant white wolf, a nod to Princess Mononoke.</p>
 <ul>
@@ -170,12 +170,12 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 
 <h2 id="built">How it was built</h2>
 <ul>
-<li>The best cut, cut 14, is cut 12 with three repainted images; cut 12 is cut 10 with a polish pass; cut 10 is cut 9 with its train rebuilt in code. Every cut is in the postscript.</li>
+<li>The best cut, cut 14, is cut 12 with code fixes (via cut 13) and three repainted images; cut 12 is cut 10 with a polish pass; cut 10 is cut 9 with its train rebuilt in code. Every cut is in the postscript.</li>
 <li>Shots with real motion use short generated clips (veo3.1-fast) from one set of keyframes. The train is drawn in code as one rigid object on the measured rails. Timing, sound, the stamp, scraps and ripples stay in code.</li>
-<li>About 70 plates and sprites came from ChatGPT Instant on a $20 plan, until the image credits ran out. Later fixes used gpt-image-2 and gpt-image-2.6-flare through the API.</li>
+<li>About 70 plates and sprites came from ChatGPT Instant on a $20 plan, until the image credits ran out. Later fixes used gpt-image-2 and gpt-image-2.6-flare through the API, and one gpt-image-2.6-sunburst call for cut 14.</li>
 <li>A deterministic canvas engine of about 130 lines draws them: the same inputs give the same frame, every time.</li>
 <li>Each shot is one scene file. Claude Sonnet 5.5 and Haiku 5.5 builders were fanned out, one per scene.</li>
-<li>Independent Fable 5.2 review rounds compared our frames, one by one, against the original film and sent back fixes. Cuts 10, 12 and 14 were chosen by blind reviews.</li>
+<li>Independent Fable 5.2 review rounds compared our frames, one by one, against the original film and sent back fixes. Cuts 10 and 12 were chosen by blind reviews; cut 14 had one and cut 15 lost to it.</li>
 <li>Playwright renders the frames and ffmpeg encodes them.</li>
 </ul>
 
