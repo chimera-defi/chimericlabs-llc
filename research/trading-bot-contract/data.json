@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-11-29T01:38:44+00:00",
+ "generated_at": "2026-11-29T02:08:38+00:00",
  "meta": {
-  "generated_at": "2026-11-29T01:38:44+00:00",
+  "generated_at": "2026-11-29T02:08:38+00:00",
   "updated": "29 Nov 2026",
   "rows": 23,
   "first": "2026-11-01",
@@ -727,6 +727,50 @@
    "hi": 163714,
    "cost": 111178,
    "net": -23076
+  },
+  "binance": {
+   "own_n": 7540,
+   "own_bp": 3.3,
+   "own_gain": 41901,
+   "own_net": -22468,
+   "own_cost": 64369,
+   "fam_n": 4179,
+   "fam_net": 2675,
+   "out_n": 659,
+   "out_share": 59,
+   "out_bp": 7.0,
+   "out_gain": 69704
+  },
+  "daytab": {
+   "txs": 18052,
+   "volume": 188168182.5510859,
+   "markout": -91741,
+   "loss_bp": 4.9,
+   "ci": [
+    -136678,
+    -35530
+   ],
+   "cost": 116615,
+   "net": -208356
+  },
+  "row": {
+   "day": "14 Nov",
+   "start_utc": "2026-11-14 01:01",
+   "blocks": [
+    26409800,
+    26416999
+   ],
+   "all": 40619,
+   "own": -23076,
+   "family": -17934,
+   "outside": 81630,
+   "trades": 25315,
+   "volume_usd": 467609739,
+   "family_cost": 39878,
+   "top_size": 1024430,
+   "all_ex": 40619,
+   "outside_ex": 81630,
+   "is_fill_day": false
   }
  }
 }

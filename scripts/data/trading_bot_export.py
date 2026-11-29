@@ -67,6 +67,16 @@ for c, o, t in zip(curves, own_pts, sd['net_after_costs']):
     c['with_trend'] = t['usd']
 p5 = next(p for p in own_pts if p['h_min'] == 5)           # its own swaps at 5 min, before tips and gas
 own5 = dict(gain=p5['markout_usd'], lo=p5['ci95_hours_usd'][0], hi=p5['ci95_hours_usd'][1], cost=own_cost, net=round(p5['markout_usd'] - own_cost))
+# the Binance check (strategy.json, 4_cex_lead): WETH/stable swaps only, Binance 1-second price at the trade, stable = 1 USDT
+cx = json.load(open(SRC / 'strategy.json'))['4_cex_lead']
+z = lambda b: b['markout_vs_binance']['+0s']
+ow, fam, out = cx['WETH_vs_ETHUSDT_after_costs'], cx['family_WETH_vs_ETHUSDT_after_costs'], cx['outside_WETH_vs_ETHUSDT']
+binance = dict(own_n=ow['n'], own_bp=round(z(ow)['usd_weighted_bp'], 1), own_gain=round(z(ow)['usd_total']), own_net=round(z(ow)['after_costs_usd_total']),
+               own_cost=round(z(ow)['usd_total'] - z(ow)['after_costs_usd_total']), fam_n=fam['n'], fam_net=round(z(fam)['after_costs_usd_total']),
+               out_n=out['n'], out_share=round(100 * out['share_better_than_binance_at_block_time']), out_bp=round(out['gap_bp_usd_weighted'], 1), out_gain=round(z(out)['usd_total']))
+dt_ = json.load(open(SRC / 'day.json'))['trades']['operator']      # day table: every operator-sent swap, 15-minute prices allowed
+daytab = dict(txs=dt_['txs'], volume=dt_['volume_usd'], markout=round(dt_['markout_usd']), loss_bp=round(-dt_['markout_bps'], 1), ci=[round(x) for x in dt_['markout_ci95']],
+              cost=round(dt_['tips_usd'] + dt_['gas_usd']), net=round(dt_['markout_usd'] - dt_['tips_usd'] - dt_['gas_usd']))
 data = dict(
     generated_at=now,
     meta=dict(generated_at=now, updated=dt.date.today().strftime("%-d %b %Y"), rows=len(rows), first=WIN[0]['utc'][0][:10], last=WIN[-1]['utc'][0][:10],
@@ -79,7 +89,8 @@ data = dict(
     fill=dict(top, gain_share=round(top['gain_defillama_h300_detrended'] / sum(r['all'] for r in rows), 2), label_day=day(next(r for r in WIN if r['top_fill']['hash'] == fill['hash'])), day_all=next(r['all'] for r in rows if r['is_fill_day']), day_ex=next(r['all_ex'] for r in rows if r['is_fill_day'])),
     lifetime=lifetime,
     horizons={h: dict(mean=md['summary'][k]['mean'], ci95=[round(x) for x in md['summary'][k]['mean_ci95_days']], up=md['summary'][k]['days_positive']) for h, k in (('m0', 'net_h0'), ('m60', 'net_h3600'))},
-    studied_day=dict(label=next(r['day'] for r in rows if r['blocks'][1] == 26416999), trades=sd['net_trades'], volume_usd=sd['net_volume_usd'], curves=curves, own5=own5),
+    studied_day=dict(label=next(r['day'] for r in rows if r['blocks'][1] == 26416999), trades=sd['net_trades'], volume_usd=sd['net_volume_usd'], curves=curves, own5=own5, binance=binance, daytab=daytab,
+                     row=next(r for r in rows if r['blocks'][1] == 26416999)),
 )
 OUT.write_text(json.dumps(data, indent=1) + '\n')
 # join the shared data layer (research/data/): one CSV of the daily rows, one "trading_bot" section in meta.json (read-modify-write)
