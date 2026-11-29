@@ -36,7 +36,7 @@
 .tablewrap table { min-width: 640px; }
 .art td.num, .art th.num { text-align: right; white-space: nowrap; }
 </style>
-<style>.art-toc ol{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-3);padding:0;margin:var(--space-4) 0}.art-toc a{color:var(--ink-2)}.art-toc a:hover{color:var(--ink)}</style>
+<style>.art-toc{margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);border:1px solid var(--line,currentColor);border-radius:6px}.art-toc .toc-h{margin:0 0 var(--space-2);font-weight:700}.art-toc ol{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);padding:0;margin:0}.art-toc a{color:var(--ink-2)}.art-toc a:hover{color:var(--ink)}</style>
 <style>details.ps{border:1px solid var(--line);border-radius:8px;padding:1rem}details.ps>summary{cursor:pointer;font-weight:600}details.ps>:not(summary){margin-top:1rem}</style>
 </head>
 <body>
@@ -77,10 +77,10 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 </video>
 <p class="figcap">Cut 14, 43.8 s.</p>
 <p class="small">Download: <a href="cut14-1080p.mp4">1080p (67 MB)</a> &middot; <a href="cut14-720p.mp4">720p (27 MB)</a></p>
+<nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Every prop has a part</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Every other cut (18 and 15 not shipped)</a></li><li><a href="#code">Code</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Source and data</a></li></ol></nav>
+
 <p>We set out to rebuild a 38.5 second Ghibli-style film as layered generated art animated in JavaScript at 60 fps, for less than a hand-made animation would cost. The twist is a giant white wolf, a nod to Princess Mononoke.</p>
 <p>The best cut is above; the cost and method follow. Every other published cut and attempt, down to the first three versions, is in the collapsed postscript at the end, newest first. The original GPT-6.2 Astra film is not hosted here. The image models behind the art are compared in <a href="../image-model-bench/">the image model bench</a>, and the video models behind the veo clips in <a href="../video-model-bench/">the video model bench</a>.</p>
-
-<nav class="art-toc" aria-label="On this page"><ol><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Every prop has a part</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Every other cut</a></li><li><a href="#code">Code</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Source and data</a></li></ol></nav>
 
 <h2 id="cost">What it cost</h2>
 <p><strong>$9.95 of API in all, and 18.6% of a week's Claude use on our host.</strong> The film itself took $4.82 of the API spend; the model probes behind the two bench pages took the other $5.13. ChatGPT Instant images and Claude tokens ran on flat plans, $20 and $200 a month (prices as stated by the operator). On a plan an extra image or token costs $0 until the plan's limit; past the limit the job stops until it resets. Video has no plan route in our setup, so video is API price only.</p>
