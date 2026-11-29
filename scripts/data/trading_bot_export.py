@@ -65,6 +65,8 @@ own_cost = sd['curves_detrended']['operator']['cost_usd']
 for c, o, t in zip(curves, own_pts, sd['net_after_costs']):
     c['own'] = round(o['markout_usd'] - own_cost)
     c['with_trend'] = t['usd']
+p5 = next(p for p in own_pts if p['h_min'] == 5)           # its own swaps at 5 min, before tips and gas
+own5 = dict(gain=p5['markout_usd'], lo=p5['ci95_hours_usd'][0], hi=p5['ci95_hours_usd'][1], cost=own_cost, net=round(p5['markout_usd'] - own_cost))
 data = dict(
     generated_at=now,
     meta=dict(generated_at=now, updated=dt.date.today().strftime("%-d %b %Y"), rows=len(rows), first=WIN[0]['utc'][0][:10], last=WIN[-1]['utc'][0][:10],
@@ -77,7 +79,7 @@ data = dict(
     fill=dict(top, gain_share=round(top['gain_defillama_h300_detrended'] / sum(r['all'] for r in rows), 2), label_day=day(next(r for r in WIN if r['top_fill']['hash'] == fill['hash'])), day_all=next(r['all'] for r in rows if r['is_fill_day']), day_ex=next(r['all_ex'] for r in rows if r['is_fill_day'])),
     lifetime=lifetime,
     horizons={h: dict(mean=md['summary'][k]['mean'], ci95=[round(x) for x in md['summary'][k]['mean_ci95_days']], up=md['summary'][k]['days_positive']) for h, k in (('m0', 'net_h0'), ('m60', 'net_h3600'))},
-    studied_day=dict(label=next(r['day'] for r in rows if r['blocks'][1] == 26416999), trades=sd['net_trades'], volume_usd=sd['net_volume_usd'], curves=curves),
+    studied_day=dict(label=next(r['day'] for r in rows if r['blocks'][1] == 26416999), trades=sd['net_trades'], volume_usd=sd['net_volume_usd'], curves=curves, own5=own5),
 )
 OUT.write_text(json.dumps(data, indent=1) + '\n')
 # join the shared data layer (research/data/): one CSV of the daily rows, one "trading_bot" section in meta.json (read-modify-write)
