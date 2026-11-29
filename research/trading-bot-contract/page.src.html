@@ -1,5 +1,6 @@
 <!--need: sets.all.all.mean > 0 and sets.all.all_ex.mean > 0-->
 <!--need: sets.all.all.ci95.0 < 0 and sets.all.own.mean < 0 and sets.all.family.mean > 0-->
+<!--need: studied_day.own5.lo > 0 and studied_day.own5.cost > studied_day.own5.gain and studied_day.own5.net < 0-->
 <!--need: sets.all.top3_share > 50 and horizons.m0.mean < 0 and horizons.m60.mean > 0 and sets.all.all.median < 0 and fill.aave_liquidation and fill.bot_weth < 0-->
 <!--need: fill.size_usd > 20000000 and fill.gain_defillama_h300_detrended > 0 and fill.day_ex < 0-->
 <!doctype html>
@@ -345,7 +346,7 @@
 <figcaption class="figcap">All three gain within five minutes. Band: the own-swap 95% range, hours resampled. Basis points before tips and gas, day trend removed. Only trades with 5-minute prices on every leg.</figcaption>
 </figure>
 <p><strong>Fact.</strong> Its own swaps came to −4.5 bp at the trade. After five minutes they stood at +5.1 bp. After an hour they stood at +5.0 bp.</p>
-<p>The five-minute gain is +$88k. That is smaller than the swaps' own tips and gas. Its range stays above zero, at +$25k to +$164k. We resample whole hours, because trades in one hour share one price move.</p>
+<p>Before tips and gas, the five-minute gain of its own swaps is {{studied_day.own5.gain|k}}. Their tips and gas were {{studied_day.own5.cost|ku}}, more than that gain, so after costs the own swaps stand at {{studied_day.own5.net|k}}. The range of the gain stays above zero, at {{studied_day.own5.lo|k}} to {{studied_day.own5.hi|k}}. (The all-trades figure after costs, in <a href="#q4">how much it made</a>, is {{studied_day.curves.1.all|k}}.) We resample whole hours, because trades in one hour share one price move.</p>
 <p>DefiLlama's 5-minute price lags Binance. That is why own swaps look negative at the trade and positive minutes later (inference).</p>
 <figure class="fl-card fig">
 <h3>Own swaps against Binance, by time after the trade</h3>
