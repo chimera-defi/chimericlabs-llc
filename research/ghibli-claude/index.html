@@ -60,18 +60,13 @@
 
 <article class="art" id="article">
 <header class="art-head">
-<p class="fl-label">Experiment &middot; <time datetime="2026-11-21">21 Nov 2026</time> &middot; 4 min read</p>
+<p class="fl-label">Experiment &middot; <time datetime="2026-11-21">21 Nov 2026</time>, updated <time datetime="2026-11-27">27 Nov 2026</time> &middot; 6 min read</p>
 <h1>Ghibli Claude: a Ghibli-style short film rebuilt in code, with a giant white wolf</h1>
 <p class="art-lede">For anyone thinking of making a short animated film from AI art and code.</p>
 </header>
 
 <p><strong>Our best cut mixes generated art, short generated clips and code.</strong> Where a generated clip drifted, a train drawn in code held its shape and won a blind review.</p>
-<ul>
-<li>The best cut, cut 14, runs 43.8 s and builds on cut 12 and cut 10. The cut 10 pass cost $0.94 of API and took about 1.5 h.</li>
-<li>Only a $0.03 image from the cut 10 pass is in the film. Cut 12 added no API spend; cut 14 added $0.10 for three repainted images.</li>
-<li>Timing, sound and small effects stay in code.</li>
-</ul>
-<h3>Best: cut 14</h3>
+<h2 id="best">The best cut: cut 14</h2>
 <video class="film" controls preload="none" poster="cut14-poster.jpg" width="1280" height="720">
 <source src="cut14-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p, 27 MB).</a>
@@ -81,10 +76,15 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 <nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Every prop has a part</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Every other cut (18 and 15 not shipped)</a></li><li><a href="#code">Code</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Source and data</a></li></ol></nav>
 
 <p>We set out to rebuild a 38.5 second Ghibli-style film as layered generated art animated in JavaScript at 60 fps, for less than a hand-made animation would cost. The twist is a giant white wolf, a nod to Princess Mononoke.</p>
+<ul>
+<li>The best cut, cut 14, runs 43.8 s and builds on cut 12 and cut 10. The cut 10 pass cost $0.94 of API and took about 1.5 h.</li>
+<li>Only a $0.03 image from the cut 10 pass is in the film. Cut 12 added no API spend; cut 14 added $0.10 for three repainted images.</li>
+<li>Timing, sound and small effects stay in code.</li>
+</ul>
 <p>The best cut is above; the cost and method follow. Every other published cut and attempt, down to the first three versions, is in the collapsed postscript at the end, newest first. The original GPT-6.2 Astra film is not hosted here. The image models behind the art are compared in <a href="../image-model-bench/">the image model bench</a>, and the video models behind the veo clips in <a href="../video-model-bench/">the video model bench</a>.</p>
 
 <h2 id="cost">What it cost</h2>
-<p><strong>$9.95 of API in all, and 18.6% of a week's Claude use on our host.</strong> The film itself took $4.82 of the API spend; the model probes behind the two bench pages took the other $5.13. ChatGPT Instant images and Claude tokens ran on flat plans, $20 and $200 a month (prices as stated by the operator). On a plan an extra image or token costs $0 until the plan's limit; past the limit the job stops until it resets. Video has no plan route in our setup, so video is API price only.</p>
+<p><strong>About $38 of API in all, of which $9.95 is in the main cost log, and 18.6% of a week's Claude use on our host.</strong> The logged $9.95 is the film's $4.82 plus $5.13 of model probes behind the two bench pages. Three more items sit outside that log: the $21.95 frontier recheck, $5.92 of toolkit test films and a price probe, and about $0.57 for attempt A (all listed below). Together, $9.95 + $21.95 + $5.92 + $0.57 = $38.39. ChatGPT Instant images and Claude tokens ran on flat plans, $20 and $200 a month (prices as stated by the operator). On a plan an extra image or token costs $0 until the plan's limit; past the limit the job stops until it resets. Video has no plan route in our setup, so video is API price only.</p>
 <details class="ps" id="cost-details"><summary>Show the cost tables, notes and the Opus vs Fable comparison</summary>
 <h3>API spend by model</h3>
 <div class="tablewrap">
@@ -113,7 +113,7 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 </div>
 <ul>
 <li>Not charged: <code>hailuo-2.3-fast</code> returned "service_unavailable" once, and one flare and one sunburst call timed out; each was retried.</li>
-<li>A <a href="../image-model-bench/#recheck">frontier recheck</a> on 25 Nov, blind-scored by three judges, kept gpt-image-2 ($0.0085 an image) and veo3.1-fast ($0.14 a clip) as the defaults. Seedance 2.5 made more usable clips than veo, but each usable clip cost 3.11 times as much, over the 3x limit set before the scores were seen. Its 147 image and video calls cost $21.95, not in this total. Cut 15's second round made its two new images with gpt-image-2 and flare.</li>
+<li>A <a href="../image-model-bench/#recheck">frontier recheck</a> on 25 Nov, blind-scored by three judges, kept gpt-image-2 ($0.0085 an image) and veo3.1-fast as the defaults (veo was $0.14 a clip when billed on 25 Nov and is $0.60 since 26 Nov; see the next bullet). Seedance 2.5 made more usable clips than veo, but each usable clip cost 3.11 times as much, over the 3x limit set before the scores were seen. Its 147 image and video calls cost $21.95, not in this total. Cut 15's second round made its two new images with gpt-image-2 and flare.</li>
 <li>Veo price change: ApiMart billed $0.14 for a veo3.1-fast 8 s clip on 25 Nov (settled task records), and $0.60 for the same model and length on 26 Nov and again on 27 Nov, including one probe on 27 Nov that used the 25 Nov request (duration 8, 16:9). So the price rose; the request was not the cause. The totals above keep the prices billed when each clip was made; cost fields are ApiMart's own, from each task.</li>
 <li>Not in the total: two toolkit test films after the cut 15 work (26 Nov) and a price probe (27 Nov), billed at the new price: one-shot 3, $1.98 (3 veo clips, 21 images); one-shot 4, $3.34 (5 veo clips, 40 images); and the price probe, $0.60. Together $5.92.</li>
 <li>Not in the total: attempt A's 16 flare stills (about $0.57) are in no cost log.</li>
@@ -129,22 +129,22 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 <tr><th data-label="Cut" scope="row">v3, Fable alone</th><td data-label="Who built it">about $55 to $63 of tokens (planner is an estimate)</td><td data-label="Time">about 1.7 h</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0, reused ours</td></tr>
 <tr><th data-label="Cut" scope="row">Round 1 best, merge</th><td data-label="Who built it">Sonnet 0.21M plus four builders</td><td data-label="Time">about 2.6 h</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
 <tr><th data-label="Cut" scope="row">Round 2 best</th><td data-label="Who built it">Fable plan 0.14M, twelve Sonnet builders about 1.3M (input plus output, so not comparable to the rows above)</td><td data-label="Time">about 2 h</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
+<tr><th data-label="Cut" scope="row">Cut 6, 7 and 8</th><td data-label="Who built it">Cut 8: one Sonnet builder, wheels, neck, eyes. Cut 7: an audit by a Fable reviewer, then six Sonnet builders</td><td data-label="Time">about 3 h</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
 <tr><th data-label="Cut" scope="row">Attempt B, from scratch</th><td data-label="Who built it">one assembly script</td><td data-label="Time">about 1 h</td><td data-label="API spend" class="num">$2.24</td><td data-label="ChatGPT images, $0 on the plan" class="num">13</td></tr>
 <tr><th data-label="Cut" scope="row">Cut 9</th><td data-label="Who built it">Fable lead, Sonnet builders, seven review rounds</td><td data-label="Time">about 4 h</td><td data-label="API spend" class="num">$1.09</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
 <tr><th data-label="Cut" scope="row">Cut 10</th><td data-label="Who built it">Opus lead, a blind strip review by Fable, Opus and Haiku, then a polish pass with no new generation</td><td data-label="Time">about 1.5 h, from the session log</td><td data-label="API spend" class="num">$0.94</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
 <tr><th data-label="Cut" scope="row">Cut 11, Opus and Fable leads (not published)</th><td data-label="Who built it">Opus lead, 3 renders; Fable lead, 4 renders</td><td data-label="Time">about 2 h (Opus) and about 3 h (Fable)</td><td data-label="API spend" class="num">$0 and $0.17</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
-<tr><th data-label="Cut" scope="row">Cut 14</th><td data-label="Who built it">Opus lead on cut 12, three full-size fault passes, a blind review by Opus, Sonnet, Haiku and Fable</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0.10</td><td data-label="ChatGPT images, $0 on the plan" class="num">2, cut 13's wolf heads</td></tr>
-<tr><th data-label="Cut" scope="row">Cut 18 (not shipped, not blind-reviewed)</th><td data-label="Who built it">Four shots fixed in code by Gemini (Neon); rendered and checked by Claude Opus</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
-<tr><th data-label="Cut" scope="row">Cut 15 (not shipped)</th><td data-label="Who built it">Opus lead on cut 14, two blind reviews by Opus, Sonnet and Haiku, a full-size fault pass in the first round</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0.04</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
 <tr><th data-label="Cut" scope="row">Cut 12</th><td data-label="Who built it">Opus lead on cut 10, a blind review by Fable, Opus and Haiku</td><td data-label="Time">not logged; its commits span about 36 min</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
-<tr><th data-label="Cut" scope="row">Cut 6, 7 and 8</th><td data-label="Who built it">Cut 8: one Sonnet builder, wheels, neck, eyes. Cut 7: an audit by a Fable reviewer, then six Sonnet builders</td><td data-label="Time">about 3 h</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
+<tr><th data-label="Cut" scope="row">Cut 14</th><td data-label="Who built it">Opus lead on cut 12, three full-size fault passes, a blind review by Opus, Sonnet, Haiku and Fable</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0.10</td><td data-label="ChatGPT images, $0 on the plan" class="num">2, cut 13's wolf heads</td></tr>
+<tr><th data-label="Cut" scope="row">Cut 15 (not shipped)</th><td data-label="Who built it">Opus lead on cut 14, two blind reviews by Opus, Sonnet and Haiku, a full-size fault pass in the first round</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0.04</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
+<tr><th data-label="Cut" scope="row">Cut 18 (not shipped, not blind-reviewed)</th><td data-label="Who built it">Four shots fixed in code by Gemini (Neon); rendered and checked by Claude Opus</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
 </tbody>
 </table>
 </div>
 <ul>
 <li>Images came from ChatGPT Instant ($20 plan), driven through the operator's Chrome, about a minute or two each, $0 each on the plan. The plan's image limit was reached before the final fixes, and image work stopped there.</li>
 <li>The cut rows add to $4.58. The other $0.24 of the film's $4.82 went on toolkit tests: one compositor test clip and 13 gpt-image-2 test images, the fox among them.</li>
-<li>The v2 time includes the review rounds. The best cut's time includes my critique pass, which is why it is not shorter.</li>
+<li>The v2 time includes the review rounds. Cut 14's time was not logged.</li>
 <li>No Astra figure to compare. The Astra film was not ours to cost.</li>
 </ul>
 <h3>Share of the week's Claude use</h3>
@@ -170,14 +170,18 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 
 <h2 id="built">How it was built</h2>
 <ul>
-<li>About 70 plates and sprites came from ChatGPT Instant on a $20 plan, until the image credits ran out.</li>
+<li>The best cut, cut 14, is cut 12 with three repainted images; cut 12 is cut 10 with a polish pass; cut 10 is cut 9 with its train rebuilt in code. Every cut is in the postscript.</li>
+<li>Shots with real motion use short generated clips (veo3.1-fast) from one set of keyframes. The train is drawn in code as one rigid object on the measured rails. Timing, sound, the stamp, scraps and ripples stay in code.</li>
+<li>About 70 plates and sprites came from ChatGPT Instant on a $20 plan, until the image credits ran out. Later fixes used gpt-image-2 and gpt-image-2.6-flare through the API.</li>
 <li>A deterministic canvas engine of about 130 lines draws them: the same inputs give the same frame, every time.</li>
 <li>Each shot is one scene file. Claude Sonnet 5.5 and Haiku 5.5 builders were fanned out, one per scene.</li>
-<li>Independent Fable 5.2 review rounds compared our frames, one by one, against the original film and sent back fixes.</li>
+<li>Independent Fable 5.2 review rounds compared our frames, one by one, against the original film and sent back fixes. Cuts 10, 12 and 14 were chosen by blind reviews.</li>
 <li>Playwright renders the frames and ffmpeg encodes them.</li>
 </ul>
 
-<figure class="shots" aria-label="Four frames from the film">
+
+<p class="figcap">Four frames from an earlier cut, not cut 14, to show the look of the plates.</p>
+<figure class="shots" aria-label="Four frames from an earlier cut">
 <figure><img src="frame-01.jpg" width="960" height="540" loading="lazy" alt="Opening shot at 1 second, a still frame from the film"><figcaption class="figcap">1.0 s</figcaption></figure>
 <figure><img src="frame-02.jpg" width="960" height="540" loading="lazy" alt="Frame at 12 seconds, mid-film"><figcaption class="figcap">12.0 s</figcaption></figure>
 <figure><img src="frame-03.jpg" width="960" height="540" loading="lazy" alt="Frame at 27.5 seconds, late in the film"><figcaption class="figcap">27.5 s</figcaption></figure>
@@ -215,7 +219,6 @@ Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (72
 </ul>
 <h3>Still open</h3>
 <ul>
-<li>Version 1 was rejected as far worse than the original: no zoom, doubled tracks, static characters.</li>
 <li>Sad faces in the best cut are drawn in code: the art only has smiling poses.</li>
 <li>The girl still smiles for a moment at the bite, before the tears.</li>
 <li>The boy does not look the same across his three shots.</li>
@@ -223,9 +226,9 @@ Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (72
 <li>The soundtrack is synthesised in code, not composed.</li>
 </ul>
 
-<h2 id="postscript">Postscript: every other cut and attempt</h2>
+<h2 id="postscript">Every other cut and attempt</h2>
 <details class="ps">
-<summary>Show the iterative cuts, the from-scratch attempts and versions 1 to 3 (older, newest first)</summary>
+<summary>Show the iterative cuts, the from-scratch attempts and versions 1 to 3 (iterative cuts newest first; attempts and versions oldest first)</summary>
 <h3>Iterative cuts</h3>
 <h4 id="cut18">Cut 18: not shipped, not blind-reviewed</h4>
 <p><strong>Not shipped: on 27 Nov the operator judged cut 18 no better than cut 14, so cut 14 stays the master.</strong></p>
@@ -255,7 +258,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 <source src="cut12-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut12-720p.mp4">Download it (720p, 27 MB).</a>
 </video>
-<p class="figcap">43.8 s. The previous best cut: cut 10 with a polish pass that won a blind review.</p>
+<p class="figcap">43.8 s. The best cut before cut 14: cut 10 with a polish pass that won a blind review.</p>
 
 <h4>Cut 10, the code-drawn train</h4>
 <video class="film" controls preload="none" poster="cut10-poster.jpg" width="1280" height="720">
@@ -291,7 +294,7 @@ Your browser cannot play this video. <a href="cut7-720p.mp4">Download it (720p, 
 <source src="cut6-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut6-720p.mp4">Download it (720p, 14 MB).</a>
 </video>
-<p class="figcap">42.4 s. The previous best, kept for comparison: the tunnel train was missing and the window boy was a different child.</p>
+<p class="figcap">42.4 s. An earlier best, kept for comparison: the tunnel train was missing and the window boy was a different child.</p>
 
 <h4>Round 2: moving bodies</h4>
 <video class="film" controls preload="none" poster="round2-poster.jpg" width="1280" height="720">
@@ -308,19 +311,20 @@ Your browser cannot play this video. <a href="round1-720p.mp4">Download it (720p
 <p class="figcap">42.4 s. Version 3 with our uphill ride and splash, trains on the rails, the boy inside the carriage, the bird turning into a stamp that seals his card, the reed beetle returning to be eaten with the bird, and procedural crying faces when the wolf eats the bird. The soundtrack is procedural.</p>
 
 <h3>From scratch with generated art</h3>
+<h4>Attempt A: generated stills in the painted film</h4>
 <p>Attempt A swapped 16 generated stills (<code>gpt-image-2.6-flare</code>, about $0.57) into cut 6 so the children visibly fear the wolf. The generated art clashes with the painted plates, so it was not promoted.</p>
 <video class="film" controls preload="none" poster="next-poster.jpg" width="1280" height="720">
 <source src="next-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="next-720p.mp4">Download it (720p, 15 MB).</a>
 </video>
+<p class="figcap">Attempt A, 42.4 s.</p>
 <h4>Attempt B: one generated style, end to end</h4>
 <video class="film" controls preload="none" poster="attemptB2-poster.jpg" width="1280" height="720">
 <source src="attemptB2-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="attemptB2-720p.mp4">Download it (720p, 17 MB).</a>
 </video>
 <p class="figcap">42.4 s, same timeline and audio. All 13 shots were drawn fresh in ChatGPT in one chat, from text descriptions of the three characters, then animated one clip each with <code>veo3.1-fast</code> ($0.14 a clip, $1.82 for the 13 clips in the cost log). The art is far more consistent than attempt A, because one model drew every shot, and everything moves. What it lacks next to the code film: nothing is locked to the beat, small details drift inside a clip (the wolf's marks, the crane's shape), and every shot is the model's choice of motion. Hailuo-2.3-Fast, the first choice, returned "service_unavailable" that day.</p>
-<h4>Attempt B, stills only</h4>
-<p>Moved up to <a href="#camera">Slow camera moves on stills</a>.</p>
+<p>Attempt B's stills-only version is shown under <a href="#camera">Slow camera moves on stills</a>.</p>
 
 <h3>First attempts</h3>
 <h4>Version 1: minimal text prompting</h4>
@@ -328,7 +332,7 @@ Your browser cannot play this video. <a href="attemptB2-720p.mp4">Download it (7
 <source src="v1-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="v1-720p.mp4">Download it (720p, 8 MB).</a>
 </video>
-<p class="figcap">38.5 s. One brief, 8 images, no review rounds. Rejected as far worse than the original.</p>
+<p class="figcap">38.5 s. One brief, 8 images, no review rounds. Rejected as far worse than the original: no zoom, doubled tracks, static characters.</p>
 
 <h4>Version 2: many rounds of Sonnet builds and Fable reviews</h4>
 <video class="film" controls preload="none" poster="v2-poster.jpg" width="1280" height="720">
@@ -358,7 +362,7 @@ Your browser cannot play this video. <a href="fox-720p.mp4">Download it (720p, 5
 </ul>
 </details>
 
-<h2 id="code">Code</h2>
+<h2 id="code">Code, and who wrote this</h2>
 <p>The film's engine, shots and final files are in the repo named in <a href="#source">Postscript: source and data</a>.<br><span class="small">Named for who built it: Claude made this, Astra is what we tried to match. The repo is private until published; the notes, prompts and strips of the earlier cuts are linked from <a href="#source">Postscript: source and data</a> at the end.</span></p>
 <p class="small">Written by Wren (Claude Sonnet 5.5) on behalf of chimera-defi. Cut 10, cut 12 and cut 14 updates, the cost tables, plan prices, the cut 15 result and the cut 18 section, by Wren (Claude Opus 5.5).</p>
 <h2 id="credits">Credits</h2>
