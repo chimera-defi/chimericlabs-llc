@@ -67,6 +67,8 @@
 .use h3 { display: flex; align-items: center; gap: var(--gap-s); }
 .scroll { overflow-x: auto; }
 .table th, .table td { white-space: nowrap; }
+#recheck .table th,#recheck .table td,#spend .table th,#spend .table td,#data .table th,#data .table td{white-space:normal;vertical-align:top}
+#recheck .table .num,#spend .table .num,#data .table .num{white-space:nowrap}
 .table tbody th { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 400; color: var(--color-text); text-align: left; }
 .table caption { text-align: left; margin-bottom: var(--gap-s); }
 .table .num { text-align: right; font-feature-settings: 'tnum' 1; }
@@ -161,6 +163,7 @@ details > * + * { margin-top: var(--gap-s); }
 <section class="sec" id="verdict" aria-labelledby="h-verdict">
 <h2 id="h-verdict">Verdict</h2>
 <div class="card tldr">
+<p class="meta"><strong>Note, 29 Nov:</strong> the newer 25 Nov recheck disagrees with the pick below. Blind, three judges, eight tasks: gpt-image-2 scored 4.43 with 16 of 16 usable; flare scored 3.89 with 11 of 16 (<a href="#recheck">recheck</a>). The pick below is unchanged until the operator decides.</p>
 <p>Use <strong class="key">gpt-image-2.6-flare at $0.0265</strong> an image for faces, plates and cut-out props. Use <strong class="key">gpt-image-2 at $0.0085</strong> when cost matters.</p>
 <ul>
 <li>Only <strong class="key">4 of 17</strong> scored models sit on the cost-quality frontier. The other 13 cost more or score lower.</li>
@@ -484,7 +487,7 @@ beaten on this chart" aria-label="z-image-turbo, $0.0100 per image, 4.8 s median
 <figure class="pic miss"><img src="img/pair-gpt-image-2.6-sunburst.jpg" width="640" height="360" loading="lazy" alt="The same girl on a platform with a gold frame border copied from the reference"><figcaption><b>gpt-image-2.6-sunburst</b><span>$0.030 &middot; score 3, copied the border</span></figcaption></figure>
 </div>
 <details><summary>Round 2 test: six models, one reference</summary>
-<img src="sheet-ref.jpg" width="1280" height="512" loading="lazy" alt="Contact sheet of six models given the same reference image" style="width:100%;height:auto;border-radius:var(--radius-md)">
+<img src="sheet-ref.jpg" width="1280" height="512" loading="lazy" alt="Contact sheet of six models given the same reference image" style="aspect-ratio:1280 / 512;width:100%;height:auto;border-radius:var(--radius-md)">
 </details>
 </section>
 
@@ -850,7 +853,7 @@ beaten on this chart" aria-label="ChatGPT Instant, $0.0133 per image (model: $20
 <div class="scroll"><table class="table"><caption class="meta">2026-11-23, run4.py writing results5.json. Scored by Wren (Claude Opus 5.5) beside the pass 2 and pass 4 images. Real alpha is the measured check in alpha.py.</caption><thead><tr><th scope="col">Model</th><th scope="col" class="num">OK</th><th scope="col" class="num">Avg seconds</th><th scope="col" class="num">API price per image (avg)</th><th scope="col">Effective price on a plan</th><th scope="col" class="num">Style</th><th scope="col" class="num">Emotion</th><th scope="col" class="num">Text-free</th><th scope="col" class="num">Edge</th><th scope="col">Real alpha</th></tr></thead><tbody><tr><th scope="row">flux-3-image-klein</th><td class="num">4 of 4</td><td class="num">13</td><td class="num">0.0072</td><td>API only</td><td class="num">4</td><td class="num">4</td><td class="num">5</td><td class="num">2</td><td>no</td></tr><tr><th scope="row">mai-image-2.7-flash</th><td class="num">4 of 4</td><td class="num">16</td><td class="num">0.0081</td><td>API only</td><td class="num">4</td><td class="num">4</td><td class="num">5</td><td class="num">2</td><td>no</td></tr><tr><th scope="row">z-image-turbo</th><td class="num">4 of 4</td><td class="num">7</td><td class="num">0.0100</td><td>API only</td><td class="num">3</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td>no</td></tr></tbody></table></div>
 </details>
 <details><summary>Contact sheets, pass 2</summary>
-<div class="pics two"><img src="sheet-fear.jpg" width="1280" height="768" loading="lazy" alt="Contact sheet of fear scene outputs, one tile per model" style="width:100%;height:auto;border-radius:var(--radius-md)"><img src="sheet-wolf.jpg" width="1280" height="768" loading="lazy" alt="Contact sheet of wolf and viaduct plates, one tile per model" style="width:100%;height:auto;border-radius:var(--radius-md)"><img src="sheet-props.jpg" width="1280" height="768" loading="lazy" alt="Contact sheet of prop sheets with alpha shown on a dark background" style="width:100%;height:auto;border-radius:var(--radius-md)"></div>
+<div class="pics two"><img src="sheet-fear.jpg" width="1280" height="768" loading="lazy" alt="Contact sheet of fear scene outputs, one tile per model" style="aspect-ratio:1280 / 768;width:100%;height:auto;border-radius:var(--radius-md)"><img src="sheet-wolf.jpg" width="1280" height="768" loading="lazy" alt="Contact sheet of wolf and viaduct plates, one tile per model" style="width:100%;height:auto;border-radius:var(--radius-md)"><img src="sheet-props.jpg" width="1280" height="768" loading="lazy" alt="Contact sheet of prop sheets with alpha shown on a dark background" style="width:100%;height:auto;border-radius:var(--radius-md)"></div>
 </details>
 </section>
 
