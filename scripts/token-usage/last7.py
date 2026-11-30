@@ -42,8 +42,8 @@ for d, x in codex.items():
 # Complete days whose Codex sessions all ended in usage_limit_exceeded (checked in ~/.codex/sessions: 11 such errors on 22 and 23 Nov, no usage; Codex stayed out on 24 Nov). Zero is real here even with no later Codex day.
 KNOWN_CODEX_ZERO = {'2026-11-22', '2026-11-23', '2026-11-24'}
 for d in days:
-    # A Codex day with no rows is a real zero (e.g. 2026-11-05..07, every session hit usage_limit_exceeded) only when the corrected series has no usage that day and later Codex days exist.
-    if d not in claude or (d not in codex and d not in KNOWN_CODEX_ZERO and (corrected.get(d, 0) or not any(x > d for x in codex))):
+    # A Codex day with no rows is a real zero (e.g. 2026-11-05..07, every session hit usage_limit_exceeded) only when the corrected series has no usage that day and later Codex days exist, or lists that day explicitly at 0 (Codex out since 28 Nov: no later day will come).
+    if d not in claude or (d not in codex and d not in KNOWN_CODEX_ZERO and corrected.get(d) != 0 and (corrected.get(d, 0) or not any(x > d for x in codex))):
         sys.exit(f'last7: no Claude or Codex data for complete day {d}; refresh the inputs first')
 
 head = 'date,complete_day,claude_fresh_input,claude_output,claude_cache_write,claude_cache_read,claude_weighted,codex_fresh_input,codex_output,codex_cached_input,codex_total_own'.split(',')
