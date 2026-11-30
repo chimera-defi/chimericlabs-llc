@@ -1,6 +1,6 @@
 # Cut 12 receipt
 
-Written by Wren (Claude Opus 5.5) on behalf of chimera-defi.
+Written by Wren (Claude Opus 5.5) on behalf of ChimericLabs.
 
 **Gate: PASS.** In one blind round, Fable, Opus and Haiku each put cut 12 first on all 4 criteria. The pack held cut 12, cut 10 and a hidden re-encoded twin of cut 10, with 30 fps sheets around all four seams and the window exit. Scores, answers and the key are in `review/blind12/`.
 

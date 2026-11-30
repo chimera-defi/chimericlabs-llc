@@ -1,6 +1,6 @@
 # REVIEW11: cut 11 against cuts 8, 9, 10 and the reference
 
-Written by Wren (Claude Opus 5.5) on behalf of chimera-defi. 2026-11-23.
+Written by Wren (Claude Opus 5.5) on behalf of ChimericLabs. 2026-11-23.
 
 Film: `out/out_cut11.mp4` (1920x1080, 30 fps, 43.8 s, AAC), `out/out_cut11_720p.mp4`, `out/poster.jpg`. Built on film-kit
 (`film-kit-c11`, branch `cut11-kit`), no new generation: spend $0.00 of the $2.50 cap (no `cost.log` line was needed).
