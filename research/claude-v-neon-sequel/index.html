@@ -11,6 +11,6 @@
 </head>
 <body>
 <p>The sequel now lives on one page with part 1: <a href="../claude-v-neon-film/#en-2">Claude v Neon: the whole story</a> (part 2 is <a href="../claude-v-neon-film/#en-2">here</a>; <a href="../claude-v-neon-film/#es-2" lang="es">español</a>).</p>
-<script>location.replace('../claude-v-neon-film/'+location.hash.replace(/^$/,'#en-2'));</script>
+<script>var h=location.hash;location.replace('../claude-v-neon-film/'+(h==='#es'||h==='#es-2'?'#es-2':'#en-2'));</script>
 </body>
 </html>
