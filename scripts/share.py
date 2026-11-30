@@ -229,7 +229,7 @@ def watch_page(root, p, info, v):
            f'<meta name="description" content="{esc(vi["desc"])}">\n<link rel="canonical" href="{url_of(root, d / "index.html")}">\n'
            f'{icon.group(0) if icon else ""}\n{fonts}<link rel="stylesheet" href="{pre}assets/field-lab/tokens.css">\n'
            f'<link rel="stylesheet" href="{pre}assets/field-lab/field-lab.css">\n<link rel="stylesheet" href="{pre}assets/site.css">\n'
-           f'<link rel="stylesheet" href="{pre}assets/article.css">\n<style>.film {{ display: block; width: 100%; height: auto; border: 1px solid var(--line); }}</style>\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
+           f'<link rel="stylesheet" href="{pre}assets/article.css">\n<style>.art h1 + .film {{ margin-top: var(--space-4, 1.5rem); }} .film {{ display: block; width: 100%; height: auto; border: 1px solid var(--line); }}</style>\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
            f'{nav}\n<main class="art-wrap">\n<nav class="art-crumb" aria-label="Breadcrumb"><a href="{back}{"#" + v["anchor"] if v["anchor"] else ""}">'
            f'&larr; {esc(info["title"])}</a></nav>\n<article class="art" id="article">\n<h1{lang}>{esc(v["title"])}</h1>\n'
            f'<video class="film" controls preload="none" poster="{rel_poster}" width="{v["w"]}" height="{v["h"]}"{lang}>\n'
@@ -309,21 +309,22 @@ def size(f):
 
 
 def crop2(src, dst, play=False):
+    """The whole frame, scaled to the card's height on the site's dark ground, so no caption is cut."""
     from PIL import Image, ImageDraw
     im = Image.open(src).convert("RGB")
-    h = min(im.height, im.width // 2)
-    im = im.crop((0, (im.height - h) // 2, im.width, (im.height - h) // 2 + h))
-    if im.width > CARD_W:
-        im = im.resize((CARD_W, CARD_H), Image.LANCZOS)
+    h = min(CARD_H, im.height)
+    im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+    card = Image.new("RGB", (h * 2, h), "#0A1311")
+    card.paste(im, ((card.width - im.width) // 2, 0))
     if play:
-        r, (cx, cy) = im.height // 8, (im.width // 2, im.height // 2)
-        ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        r, (cx, cy) = h // 8, (card.width // 2, h // 2)
+        ov = Image.new("RGBA", card.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
         d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(0, 0, 0, 150))
         d.polygon([(cx - r // 3, cy - r // 2), (cx - r // 3, cy + r // 2), (cx + r // 2, cy)], fill=(255, 255, 255, 235))
-        im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
+        card = Image.alpha_composite(card.convert("RGBA"), ov).convert("RGB")
     dst.parent.mkdir(parents=True, exist_ok=True)
-    im.save(dst, quality=88, optimize=True)
+    card.save(dst, quality=88, optimize=True)
 
 
 def text_card(title, dst):
