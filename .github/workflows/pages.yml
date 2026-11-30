@@ -32,6 +32,9 @@ jobs:
       - name: Building page numbers match research/data
         run: python3 scripts/build_building_page.py --check
 
+      - name: Pages carry share tags, a share bar and a page per video
+        run: python3 scripts/share.py check .
+
       - name: Prepare site artifact
         run: |
           mkdir -p _site
@@ -48,6 +51,14 @@ jobs:
 
       - name: Page numbers agree with research/data
         run: python3 scripts/data/check_data.py
+
+      - name: Share tags, share bars and video pages
+        # Also covers the mirrored eth2 articles and DispatchBench, which only exist in _site.
+        run: |
+          sudo apt-get install -y -qq python3-pil
+          python3 scripts/share.py cards _site
+          python3 scripts/share.py apply _site
+          python3 scripts/share.py check _site
 
       - name: Every page is linked from the home page
         run: python3 scripts/check_orphans.py _site

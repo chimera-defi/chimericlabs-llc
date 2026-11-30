@@ -5,12 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video model bench: 15 image-to-video models, and where code motion is enough</title>
 <meta name="description" content="Nine image-to-video models on one gateway: cost, time and a 0 to 5 score for identity, motion and clean output, plus what veo3.1-fast did in our Ghibli film. Small samples, one reviewer.">
-<meta property="og:title" content="Video model bench: what 15 image-to-video models cost, and when to use one">
-<meta property="og:description" content="16 test clips, a cost-quality frontier, and the 5 veo3.1-fast takes behind cut 9 of our film. Small samples.">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://chimericlabs.xyz/research/video-model-bench/">
-<meta property="og:image" content="https://chimericlabs.xyz/research/video-model-bench/img/cut9-tunnel.jpg">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://chimericlabs.xyz/research/video-model-bench/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
 <link rel="stylesheet" href="../../design-system/styles.css">
@@ -128,6 +122,24 @@ details > * + * { margin-top: var(--gap-s); }
 @media (max-width:640px){.pick,.pick tbody{display:block;width:100%}.pick thead{display:none}.pick tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-1) var(--space-3);padding-block:var(--space-3);border-bottom:1px solid var(--color-divider)}.pick th,.pick td{display:block;padding:0;border:0;text-align:left;min-width:0}.pick tbody th{grid-column:1/-1;font-weight:500}.pick td:last-child{grid-column:1/-1;color:var(--ds-muted)}.pick td.num{white-space:normal;text-align:right}.pick caption{display:block}}
 @media (max-width:640px){.ex-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:var(--space-1)}.ex-chips .btn{flex:none}}
 </style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="Video model bench: what 15 image-to-video models cost, and when to use one">
+<meta property="og:description" content="16 test clips, a cost-quality frontier, and the 5 veo3.1-fast takes behind cut 9 of our film. Small samples.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/video-model-bench/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-video-model-bench.jpg?v=d68ed2ef">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Video model bench: what 15 image-to-video models cost, and when to use one">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Video model bench: what 15 image-to-video models cost, and when to…">
+<meta name="twitter:description" content="16 test clips, a cost-quality frontier, and the 5 veo3.1-fast takes behind cut 9 of our film. Small samples.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-video-model-bench.jpg?v=d68ed2ef">
+<meta name="twitter:image:alt" content="Video model bench: what 15 image-to-video models cost, and when to use one">
+<link rel="stylesheet" href="../../assets/share.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
 </head>
 <body class="ds-page">
 <div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">&larr; Chimeric Labs</a></div></div>
@@ -198,7 +210,23 @@ details > * + * { margin-top: var(--gap-s); }
 <section class="sec" id="recheck" aria-labelledby="h-recheck">
 <h2 id="h-recheck">Frontier recheck, 25 Nov 2026</h2>
 <p>Seven video models ran three shots from the Ghibli films: a still scene, a camera move over reeds, and the boy on the train. Seedance 2.5 and veo3.1-fast ran each shot twice. <strong class="key">Seedance 2.5 at 720p scored 3.72 against veo's 2.83, with 5 of 6 clips usable against 2 of 6</strong>. It still misses the rule we set before unblinding: <strong class="key">$1.31 per usable clip is 3.11 times veo's $0.42</strong>, and the limit was 3. On those 25 Nov prices veo3.1-fast stayed the kit default. veo3.1-fast was billed $0.60 per 8 s on 26 and 27 Nov (settled task records). At that price veo costs $1.80 per usable clip and Seedance's $1.31 is 0.73 times it, inside the limit; Seedance's own price has not been rechecked since 25 Nov, so the kit default is not changed here. Only veo3.1-fast was rebilled: every other price on this page is as billed on its test date. Seedance 2.5 is the better clip when a shot is worth about $1.</p>
-<div class="vgrid"><div class="vcell"><h3>seedance-2.5 (720p)</h3><p class="meta">$1.089 per clip &middot; judges 2 / 4 / 4</p><video aria-label="seedance-2.5 720p, reeds and beetle, camera move" controls preload="none" muted loop playsinline poster="video/f1125/v2_camera_seedance-2.5-720p.jpg" width="640" height="360"><source src="video/f1125/v2_camera_seedance-2.5-720p.mp4" type="video/mp4"></video><p class="meta">Camera move, 720p, 5 s: the beetle and the train stay solid</p></div><div class="vcell"><h3>veo3.1-fast</h3><p class="meta">$0.140 per clip, billed 25 Nov &middot; judges 1 / 1 / 4</p><video aria-label="veo3.1-fast, reeds and beetle, camera move" controls preload="none" muted loop playsinline poster="video/f1125/v2_camera_veo3.1-fast.jpg" width="640" height="360"><source src="video/f1125/v2_camera_veo3.1-fast.mp4" type="video/mp4"></video><p class="meta">Camera move, 720p, 8 s: the beetle grows wings and changes shape</p></div></div>
+<div class="vgrid"><div class="vcell"><h3>seedance-2.5 (720p)</h3><p class="meta">$1.089 per clip &middot; judges 2 / 4 / 4</p><video aria-label="seedance-2.5 720p, reeds and beetle, camera move" controls preload="none" muted loop playsinline poster="video/f1125/v2_camera_seedance-2.5-720p.jpg" width="640" height="360"><source src="video/f1125/v2_camera_seedance-2.5-720p.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.5 720p, reeds and beetle, camera move">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/v2_camera_seedance-2.5-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=seedance-2.5%20720p%2C%20reeds%20and%20beetle%2C%20camera%20move&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fv2_camera_seedance-2.5-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/v2_camera_seedance-2.5-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Camera move, 720p, 5 s: the beetle and the train stay solid</p></div><div class="vcell"><h3>veo3.1-fast</h3><p class="meta">$0.140 per clip, billed 25 Nov &middot; judges 1 / 1 / 4</p><video aria-label="veo3.1-fast, reeds and beetle, camera move" controls preload="none" muted loop playsinline poster="video/f1125/v2_camera_veo3.1-fast.jpg" width="640" height="360"><source src="video/f1125/v2_camera_veo3.1-fast.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share veo3.1-fast, reeds and beetle, camera move">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/v2_camera_veo3.1-fast/">Video page</a>
+<a href="https://x.com/intent/post?text=veo3.1-fast%2C%20reeds%20and%20beetle%2C%20camera%20move&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fv2_camera_veo3.1-fast%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/v2_camera_veo3.1-fast/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Camera move, 720p, 8 s: the beetle grows wings and changes shape</p></div></div>
 <div class="scroll"><table class="table"><caption class="meta">Blind, three judges, every clip pooled. Score is the mean overall, 1 to 5. Usable: 2 of 3 judges gave 4 or more. API $ per usable is the model's spend on its scored clips divided by its usable count. Prices are API prices; video has no plan route through the gateway in our setup, so no plan makes it cheaper there (two Google Flow clips on a Plus plan are in the data table).</caption>
 <thead><tr><th scope="col">Model</th><th scope="col" class="num">API price per clip</th><th scope="col" class="num">Clips</th><th scope="col" class="num">Mean</th><th scope="col" class="num">Usable</th><th scope="col" class="num">API $ per usable</th></tr></thead><tbody>
 <tr><th scope="row">seedance-2.5 (720p)</th><td class="num">$1.089</td><td class="num">6</td><td class="num"><b>3.72</b></td><td class="num">5 of 6</td><td class="num">$1.31</td></tr>
@@ -216,7 +244,63 @@ details > * + * { margin-top: var(--gap-s); }
 <li>Judges saw 8 frames from the first 5 s of each clip, or from all 8 s in the 8 s test, not playback.</li>
 <li>These numbers replace the first recheck's, which ran one clip each and Seedance at 480p. Total spend on the 30 scored clips: $17.82.</li></ul>
 <details><summary>Every clip, by shot</summary>
-<div class="vgrid"><div class="vcell"><h3>seedance-2.5 (720p), 8 s test</h3><p class="meta">$1.737 per clip &middot; judges 4 / 3 / 3</p><video aria-label="seedance-2.5 720p 8 s, boy on the train" controls preload="none" muted loop playsinline poster="video/f1125/v3_action_seedance-2.5-720p-8s.jpg" width="640" height="360"><source src="video/f1125/v3_action_seedance-2.5-720p-8s.mp4" type="video/mp4"></video><p class="meta">Boy on the train, 720p, 8 s</p></div><div class="vcell"><h3>veo3.1-fast</h3><p class="meta">$0.140 per clip, billed 25 Nov &middot; judges 2 / 3 / 4</p><video aria-label="veo3.1-fast, boy on the train" controls preload="none" muted loop playsinline poster="video/f1125/v3_action_veo3.1-fast.jpg" width="640" height="360"><source src="video/f1125/v3_action_veo3.1-fast.mp4" type="video/mp4"></video><p class="meta">Boy on the train, veo3.1-fast, 8 s</p></div><div class="vcell"><h3>seedance-2.5 (720p)</h3><p class="meta">$1.089 per clip &middot; judges 4 / 5 / 4</p><video aria-label="seedance-2.5 720p, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_seedance-2.5-720p.jpg" width="640" height="360"><source src="video/f1125/v1_organic_seedance-2.5-720p.mp4" type="video/mp4"></video><p class="meta">Still scene, 720p, 5 s</p></div><div class="vcell"><h3>veo3.1-fast</h3><p class="meta">$0.140 per clip, billed 25 Nov &middot; judges 4 / 4 / 4</p><video aria-label="veo3.1-fast, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_veo3.1-fast.jpg" width="640" height="360"><source src="video/f1125/v1_organic_veo3.1-fast.mp4" type="video/mp4"></video><p class="meta">Still scene, veo3.1-fast, 8 s</p></div><div class="vcell"><h3>gemini-omni-1.2-flash</h3><p class="meta">$0.280 per clip &middot; judges 5 / 4 / 3</p><video aria-label="gemini-omni-1.2-flash, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_gemini-omni-1.2-flash.jpg" width="640" height="360"><source src="video/f1125/v1_organic_gemini-omni-1.2-flash.mp4" type="video/mp4"></video><p class="meta">Still scene, 720p, 5 s: holds the locked camera</p></div><div class="vcell"><h3>MiniMax-H3</h3><p class="meta">$0.286 per clip &middot; judges 2 / 4 / 3</p><video aria-label="MiniMax-H3, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_MiniMax-H3.jpg" width="640" height="360"><source src="video/f1125/v1_organic_MiniMax-H3.mp4" type="video/mp4"></video><p class="meta">Still scene, 768P, 5 s: moves the locked camera</p></div><div class="vcell"><h3>wan3.0-video</h3><p class="meta">$0.329 per clip &middot; judges 3 / 3 / 4</p><video aria-label="wan3.0-video, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_wan3.0-video.jpg" width="640" height="360"><source src="video/f1125/v1_organic_wan3.0-video.mp4" type="video/mp4"></video><p class="meta">Still scene, 720p, 5 s: holds the locked camera</p></div></div>
+<div class="vgrid"><div class="vcell"><h3>seedance-2.5 (720p), 8 s test</h3><p class="meta">$1.737 per clip &middot; judges 4 / 3 / 3</p><video aria-label="seedance-2.5 720p 8 s, boy on the train" controls preload="none" muted loop playsinline poster="video/f1125/v3_action_seedance-2.5-720p-8s.jpg" width="640" height="360"><source src="video/f1125/v3_action_seedance-2.5-720p-8s.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.5 720p 8 s, boy on the train">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/v3_action_seedance-2.5-720p-8s/">Video page</a>
+<a href="https://x.com/intent/post?text=seedance-2.5%20720p%208%20s%2C%20boy%20on%20the%20train&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fv3_action_seedance-2.5-720p-8s%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/v3_action_seedance-2.5-720p-8s/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy on the train, 720p, 8 s</p></div><div class="vcell"><h3>veo3.1-fast</h3><p class="meta">$0.140 per clip, billed 25 Nov &middot; judges 2 / 3 / 4</p><video aria-label="veo3.1-fast, boy on the train" controls preload="none" muted loop playsinline poster="video/f1125/v3_action_veo3.1-fast.jpg" width="640" height="360"><source src="video/f1125/v3_action_veo3.1-fast.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share veo3.1-fast, boy on the train">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/v3_action_veo3.1-fast/">Video page</a>
+<a href="https://x.com/intent/post?text=veo3.1-fast%2C%20boy%20on%20the%20train&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fv3_action_veo3.1-fast%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/v3_action_veo3.1-fast/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy on the train, veo3.1-fast, 8 s</p></div><div class="vcell"><h3>seedance-2.5 (720p)</h3><p class="meta">$1.089 per clip &middot; judges 4 / 5 / 4</p><video aria-label="seedance-2.5 720p, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_seedance-2.5-720p.jpg" width="640" height="360"><source src="video/f1125/v1_organic_seedance-2.5-720p.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.5 720p, still scene">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/v1_organic_seedance-2.5-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=seedance-2.5%20720p%2C%20still%20scene&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fv1_organic_seedance-2.5-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/v1_organic_seedance-2.5-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Still scene, 720p, 5 s</p></div><div class="vcell"><h3>veo3.1-fast</h3><p class="meta">$0.140 per clip, billed 25 Nov &middot; judges 4 / 4 / 4</p><video aria-label="veo3.1-fast, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_veo3.1-fast.jpg" width="640" height="360"><source src="video/f1125/v1_organic_veo3.1-fast.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share veo3.1-fast, still scene">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/v1_organic_veo3.1-fast/">Video page</a>
+<a href="https://x.com/intent/post?text=veo3.1-fast%2C%20still%20scene&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fv1_organic_veo3.1-fast%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/v1_organic_veo3.1-fast/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Still scene, veo3.1-fast, 8 s</p></div><div class="vcell"><h3>gemini-omni-1.2-flash</h3><p class="meta">$0.280 per clip &middot; judges 5 / 4 / 3</p><video aria-label="gemini-omni-1.2-flash, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_gemini-omni-1.2-flash.jpg" width="640" height="360"><source src="video/f1125/v1_organic_gemini-omni-1.2-flash.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share gemini-omni-1.2-flash, still scene">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/v1_organic_gemini-omni-1.2-flash/">Video page</a>
+<a href="https://x.com/intent/post?text=gemini-omni-1.2-flash%2C%20still%20scene&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fv1_organic_gemini-omni-1.2-flash%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/v1_organic_gemini-omni-1.2-flash/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Still scene, 720p, 5 s: holds the locked camera</p></div><div class="vcell"><h3>MiniMax-H3</h3><p class="meta">$0.286 per clip &middot; judges 2 / 4 / 3</p><video aria-label="MiniMax-H3, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_MiniMax-H3.jpg" width="640" height="360"><source src="video/f1125/v1_organic_MiniMax-H3.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share MiniMax-H3, still scene">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/v1_organic_MiniMax-H3/">Video page</a>
+<a href="https://x.com/intent/post?text=MiniMax-H3%2C%20still%20scene&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fv1_organic_MiniMax-H3%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/v1_organic_MiniMax-H3/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Still scene, 768P, 5 s: moves the locked camera</p></div><div class="vcell"><h3>wan3.0-video</h3><p class="meta">$0.329 per clip &middot; judges 3 / 3 / 4</p><video aria-label="wan3.0-video, still scene" controls preload="none" muted loop playsinline poster="video/f1125/v1_organic_wan3.0-video.jpg" width="640" height="360"><source src="video/f1125/v1_organic_wan3.0-video.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share wan3.0-video, still scene">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/v1_organic_wan3.0-video/">Video page</a>
+<a href="https://x.com/intent/post?text=wan3.0-video%2C%20still%20scene&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fv1_organic_wan3.0-video%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/v1_organic_wan3.0-video/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Still scene, 720p, 5 s: holds the locked camera</p></div></div>
 <div class="scroll"><table class="table"><caption class="meta">One row per clip. Judges listed Fable / Opus / Haiku. Prices are as billed on 25 Nov; veo3.1-fast was $0.60 per clip on 26 and 27 Nov.</caption>
 <thead><tr><th scope="col">Shot</th><th scope="col">Model</th><th scope="col" class="num">API price per clip</th><th scope="col">Size, length</th><th scope="col" class="num">Score</th><th scope="col" class="num">Judges</th><th scope="col">Usable</th></tr></thead><tbody>
 <tr><td>Still scene</td><th scope="row">seedance-2.5 (720p)</th><td class="num">1.089</td><td>720p, 5 s</td><td class="num">4.33</td><td class="num">4 / 5 / 4</td><td>yes</td></tr>
@@ -572,9 +656,137 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <section class="sec" id="clips" aria-labelledby="h-clips">
 <h2 id="h-clips">The 16 clips we paid for</h2>
 <p class="meta">All 16 test clips from the spike, re-encoded at 640 px for the page ($4.90 in all; veo3.1-quality and wan2.7 have only the boy clip). The picked model, veo3.1-fast, is open below. Click to play.</p>
-<div class="vgrid"><div class="vcell"><h4>veo3.1-fast</h4><p class="meta">$0.14, 7.9 s per clip, as billed then ($0.60 on 26 and 27 Nov)</p><video controls preload="none" muted loop playsinline poster="video/veo31f_boy.jpg" width="640" height="360"><source src="video/veo31f_boy.mp4" type="video/mp4"></video><p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/veo31f_wolf.jpg" width="640" height="360"><source src="video/veo31f_wolf.mp4" type="video/mp4"></video><p class="meta">Wolf push-in</p></div></div>
+<div class="vgrid"><div class="vcell"><h4>veo3.1-fast</h4><p class="meta">$0.14, 7.9 s per clip, as billed then ($0.60 on 26 and 27 Nov)</p><video controls preload="none" muted loop playsinline poster="video/veo31f_boy.jpg" width="640" height="360"><source src="video/veo31f_boy.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share veo3.1-fast: Boy reaches for the bird">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/veo31f_boy/">Video page</a>
+<a href="https://x.com/intent/post?text=veo3.1-fast%3A%20Boy%20reaches%20for%20the%20bird&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fveo31f_boy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/veo31f_boy/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/veo31f_wolf.jpg" width="640" height="360"><source src="video/veo31f_wolf.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share veo3.1-fast: Wolf push-in">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/veo31f_wolf/">Video page</a>
+<a href="https://x.com/intent/post?text=veo3.1-fast%3A%20Wolf%20push-in&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fveo31f_wolf%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/veo31f_wolf/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Wolf push-in</p></div></div>
 <details><summary>The other 14 clips, 8 models; click one to play</summary>
-<div class="vgrid"><div class="vcell"><h4>MiniMax-Hailuo-2.3-Fast</h4><p class="meta">$0.149, 5.9 s per clip</p><video controls preload="none" muted loop playsinline poster="video/hail23f_boy.jpg" width="640" height="360"><source src="video/hail23f_boy.mp4" type="video/mp4"></video><p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/hail23f_wolf.jpg" width="640" height="360"><source src="video/hail23f_wolf.mp4" type="video/mp4"></video><p class="meta">Wolf push-in</p></div><div class="vcell"><h4>kling-v3 (std)</h4><p class="meta">$0.336, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/klv3_boy.jpg" width="640" height="360"><source src="video/klv3_boy.mp4" type="video/mp4"></video><p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/klv3_wolf.jpg" width="640" height="360"><source src="video/klv3_wolf.mp4" type="video/mp4"></video><p class="meta">Wolf push-in</p></div><div class="vcell"><h4>kling-v4-flash</h4><p class="meta">$0.429, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/klv4f_boy.jpg" width="640" height="360"><source src="video/klv4f_boy.mp4" type="video/mp4"></video><p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/klv4f_wolf.jpg" width="640" height="360"><source src="video/klv4f_wolf.mp4" type="video/mp4"></video><p class="meta">Wolf push-in</p></div><div class="vcell"><h4>veo3.1-quality</h4><p class="meta">$1.00, 8 s per clip</p><video controls preload="none" muted loop playsinline poster="video/veo31q_boy.jpg" width="640" height="360"><source src="video/veo31q_boy.mp4" type="video/mp4"></video><p class="meta">Boy reaches for the bird</p></div><div class="vcell"><h4>seedance-2.0</h4><p class="meta">$0.33, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/sd20_boy.jpg" width="640" height="360"><source src="video/sd20_boy.mp4" type="video/mp4"></video><p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/sd20_wolf.jpg" width="640" height="360"><source src="video/sd20_wolf.mp4" type="video/mp4"></video><p class="meta">Wolf push-in</p></div><div class="vcell"><h4>seedance-2.5-flash</h4><p class="meta">$0.318, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/sd25f_boy.jpg" width="640" height="360"><source src="video/sd25f_boy.mp4" type="video/mp4"></video><p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/sd25f_wolf.jpg" width="640" height="360"><source src="video/sd25f_wolf.mp4" type="video/mp4"></video><p class="meta">Wolf push-in</p></div><div class="vcell"><h4>wan2.6-i2v-flash</h4><p class="meta">$0.084, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/wan26f_boy.jpg" width="640" height="360"><source src="video/wan26f_boy.mp4" type="video/mp4"></video><p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/wan26f_wolf.jpg" width="640" height="360"><source src="video/wan26f_wolf.mp4" type="video/mp4"></video><p class="meta">Wolf push-in</p></div><div class="vcell"><h4>wan2.7</h4><p class="meta">$0.332, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/wan27_boy.jpg" width="640" height="360"><source src="video/wan27_boy.mp4" type="video/mp4"></video><p class="meta">Boy reaches for the bird</p></div></div>
+<div class="vgrid"><div class="vcell"><h4>MiniMax-Hailuo-2.3-Fast</h4><p class="meta">$0.149, 5.9 s per clip</p><video controls preload="none" muted loop playsinline poster="video/hail23f_boy.jpg" width="640" height="360"><source src="video/hail23f_boy.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share MiniMax-Hailuo-2.3-Fast: Boy reaches for the bird">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/hail23f_boy/">Video page</a>
+<a href="https://x.com/intent/post?text=MiniMax-Hailuo-2.3-Fast%3A%20Boy%20reaches%20for%20the%20bird&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fhail23f_boy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/hail23f_boy/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/hail23f_wolf.jpg" width="640" height="360"><source src="video/hail23f_wolf.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share MiniMax-Hailuo-2.3-Fast: Wolf push-in">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/hail23f_wolf/">Video page</a>
+<a href="https://x.com/intent/post?text=MiniMax-Hailuo-2.3-Fast%3A%20Wolf%20push-in&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fhail23f_wolf%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/hail23f_wolf/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Wolf push-in</p></div><div class="vcell"><h4>kling-v3 (std)</h4><p class="meta">$0.336, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/klv3_boy.jpg" width="640" height="360"><source src="video/klv3_boy.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share kling-v3 (std): Boy reaches for the bird">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/klv3_boy/">Video page</a>
+<a href="https://x.com/intent/post?text=kling-v3%20%28std%29%3A%20Boy%20reaches%20for%20the%20bird&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fklv3_boy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/klv3_boy/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/klv3_wolf.jpg" width="640" height="360"><source src="video/klv3_wolf.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share kling-v3 (std): Wolf push-in">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/klv3_wolf/">Video page</a>
+<a href="https://x.com/intent/post?text=kling-v3%20%28std%29%3A%20Wolf%20push-in&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fklv3_wolf%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/klv3_wolf/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Wolf push-in</p></div><div class="vcell"><h4>kling-v4-flash</h4><p class="meta">$0.429, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/klv4f_boy.jpg" width="640" height="360"><source src="video/klv4f_boy.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share kling-v4-flash: Boy reaches for the bird">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/klv4f_boy/">Video page</a>
+<a href="https://x.com/intent/post?text=kling-v4-flash%3A%20Boy%20reaches%20for%20the%20bird&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fklv4f_boy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/klv4f_boy/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/klv4f_wolf.jpg" width="640" height="360"><source src="video/klv4f_wolf.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share kling-v4-flash: Wolf push-in">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/klv4f_wolf/">Video page</a>
+<a href="https://x.com/intent/post?text=kling-v4-flash%3A%20Wolf%20push-in&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fklv4f_wolf%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/klv4f_wolf/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Wolf push-in</p></div><div class="vcell"><h4>veo3.1-quality</h4><p class="meta">$1.00, 8 s per clip</p><video controls preload="none" muted loop playsinline poster="video/veo31q_boy.jpg" width="640" height="360"><source src="video/veo31q_boy.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share veo3.1-quality">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/veo31q_boy/">Video page</a>
+<a href="https://x.com/intent/post?text=veo3.1-quality&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fveo31q_boy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/veo31q_boy/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy reaches for the bird</p></div><div class="vcell"><h4>seedance-2.0</h4><p class="meta">$0.33, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/sd20_boy.jpg" width="640" height="360"><source src="video/sd20_boy.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.0: Boy reaches for the bird">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/sd20_boy/">Video page</a>
+<a href="https://x.com/intent/post?text=seedance-2.0%3A%20Boy%20reaches%20for%20the%20bird&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fsd20_boy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/sd20_boy/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/sd20_wolf.jpg" width="640" height="360"><source src="video/sd20_wolf.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.0: Wolf push-in">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/sd20_wolf/">Video page</a>
+<a href="https://x.com/intent/post?text=seedance-2.0%3A%20Wolf%20push-in&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fsd20_wolf%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/sd20_wolf/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Wolf push-in</p></div><div class="vcell"><h4>seedance-2.5-flash</h4><p class="meta">$0.318, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/sd25f_boy.jpg" width="640" height="360"><source src="video/sd25f_boy.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.5-flash: Boy reaches for the bird">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/sd25f_boy/">Video page</a>
+<a href="https://x.com/intent/post?text=seedance-2.5-flash%3A%20Boy%20reaches%20for%20the%20bird&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fsd25f_boy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/sd25f_boy/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/sd25f_wolf.jpg" width="640" height="360"><source src="video/sd25f_wolf.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.5-flash: Wolf push-in">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/sd25f_wolf/">Video page</a>
+<a href="https://x.com/intent/post?text=seedance-2.5-flash%3A%20Wolf%20push-in&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fsd25f_wolf%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/sd25f_wolf/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Wolf push-in</p></div><div class="vcell"><h4>wan2.6-i2v-flash</h4><p class="meta">$0.084, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/wan26f_boy.jpg" width="640" height="360"><source src="video/wan26f_boy.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share wan2.6-i2v-flash: Boy reaches for the bird">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/wan26f_boy/">Video page</a>
+<a href="https://x.com/intent/post?text=wan2.6-i2v-flash%3A%20Boy%20reaches%20for%20the%20bird&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fwan26f_boy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/wan26f_boy/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy reaches for the bird</p><video controls preload="none" muted loop playsinline poster="video/wan26f_wolf.jpg" width="640" height="360"><source src="video/wan26f_wolf.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share wan2.6-i2v-flash: Wolf push-in">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/wan26f_wolf/">Video page</a>
+<a href="https://x.com/intent/post?text=wan2.6-i2v-flash%3A%20Wolf%20push-in&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fwan26f_wolf%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/wan26f_wolf/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Wolf push-in</p></div><div class="vcell"><h4>wan2.7</h4><p class="meta">$0.332, 5 s per clip</p><video controls preload="none" muted loop playsinline poster="video/wan27_boy.jpg" width="640" height="360"><source src="video/wan27_boy.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share wan2.7">
+<span class="share-h">Share</span>
+<a href="../../watch/research-video-model-bench/wan27_boy/">Video page</a>
+<a href="https://x.com/intent/post?text=wan2.7&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-video-model-bench%2Fwan27_boy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-video-model-bench/wan27_boy/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<p class="meta">Boy reaches for the bird</p></div></div>
 </details>
 <div class="scroll"><table class="table"><caption class="meta">One run per cell.</caption><thead><tr><th scope="col">Model</th><th scope="col" class="num">API price per clip</th><th scope="col">Length</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row">wan2.6-i2v-flash</th><td class="num">0.084</td><td>5 s</td><td>Cheapest; the train changed colour and shape</td></tr>
@@ -806,6 +1018,12 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 </aside>
 <p class="byline">Written by Wren (Claude Opus 5.5) on behalf of ChimericLabs.</p>
 </article>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Video%20model%20bench%3A%20what%2015%20image-to-video%20models%20cost%2C%20and%20when%20to%20use%20one&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fvideo-model-bench%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/video-model-bench/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
 </main>
 <footer class="ds-footer"><div><span>ChimericLabs LLC &middot; Wyoming</span><div class="ds-row"><a href="../../research.html">&larr; Research</a><a href="../image-model-bench/">Image bench &rarr;</a></div></div></footer>
 <script type="module">

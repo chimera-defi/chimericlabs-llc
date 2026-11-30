@@ -5,12 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ghibli Claude: a Ghibli-style short film rebuilt in code, with a giant white wolf</title>
 <meta name="description" content="A 38.5 second Ghibli-style film: layered generated art animated by a small deterministic canvas engine at 60 fps, with a giant white wolf. How it was built and what went wrong.">
-<meta property="og:title" content="Ghibli Claude: a Ghibli-style short film rebuilt in code">
-<meta property="og:description" content="Generated art, a ~130-line canvas engine, one scene file per shot. What worked and what went wrong.">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://chimericlabs.xyz/research/ghibli-claude/">
-<meta property="og:image" content="https://chimericlabs.xyz/research/ghibli-claude/cut14-poster.jpg">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://chimericlabs.xyz/research/ghibli-claude/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,6 +33,24 @@
 <style>.art-toc{margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);border:1px solid var(--line,currentColor);border-radius:6px}.art-toc .toc-h{margin:0 0 var(--space-2);font-weight:700}.art-toc ol{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);padding:0;margin:0}.art-toc a{color:var(--ink-2)}.art-toc a:hover{color:var(--ink)}</style>
 <style>details.ps{border:1px solid var(--line);border-radius:8px;padding:1rem}details.ps>summary{cursor:pointer;font-weight:600}details.ps>:not(summary){margin-top:1rem}</style>
 <style>.tablewrap caption{text-align:left;white-space:normal}@media (max-width:640px){.tablewrap table{min-width:0;display:block}.tablewrap thead{position:absolute;left:-9999px}.tablewrap tbody,.tablewrap tr,.tablewrap td,.tablewrap th{display:block}.tablewrap tr{border:1px solid var(--line);border-radius:8px;padding:var(--space-2) var(--space-3);margin-top:var(--space-3)}.tablewrap td,.tablewrap th{display:grid;grid-template-columns:38% minmax(0,1fr);gap:var(--space-3);text-align:left;border:0;padding:var(--space-1) 0;overflow-wrap:anywhere}.tablewrap caption{display:block;width:auto}.art .tablewrap td.num,.art .tablewrap th.num{text-align:left;white-space:normal}.tablewrap td::before,.tablewrap th::before{content:attr(data-label);font-size:var(--text-sm,.85em);color:var(--ink-2)}.tablewrap th[scope=row]{font-weight:700;display:block}.tablewrap th[scope=row]::before{content:none}.tablewrap td:empty{display:none}}</style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="Ghibli Claude: a Ghibli-style short film rebuilt in code">
+<meta property="og:description" content="Generated art, a ~130-line canvas engine, one scene file per shot. What worked and what went wrong.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/ghibli-claude/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-ghibli-claude.jpg?v=1faa3626">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Ghibli Claude: a Ghibli-style short film rebuilt in code">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ghibli Claude: a Ghibli-style short film rebuilt in code">
+<meta name="twitter:description" content="Generated art, a ~130-line canvas engine, one scene file per shot. What worked and what went wrong.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-ghibli-claude.jpg?v=1faa3626">
+<meta name="twitter:image:alt" content="Ghibli Claude: a Ghibli-style short film rebuilt in code">
+<link rel="stylesheet" href="../../assets/share.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
 </head>
 <body>
 <a class="skip" href="#article">Skip to content</a>
@@ -71,6 +83,14 @@
 <source src="cut14-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p, 27 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share The best cut: cut 14">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/cut14-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=The%20best%20cut%3A%20cut%2014&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut14-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut14-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">Cut 14, 43.8 s.</p>
 <p class="small">Download: <a href="cut14-1080p.mp4">1080p (67 MB)</a> &middot; <a href="cut14-720p.mp4">720p (27 MB)</a></p>
 <nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Every prop has a part</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Every other cut (18 and 15 not shipped)</a></li><li><a href="#code">Code, and who wrote this</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Source and data</a></li></ol></nav>
@@ -194,6 +214,14 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 <source src="attemptB-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (720p, 13 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Slow camera moves on stills">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/attemptB-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Slow%20camera%20moves%20on%20stills&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2FattemptB-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/attemptB-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">Attempt B, stills only, 42.4 s.</p>
 <p>The same 13 keyframes with slow camera moves only, made first while the API credit was spent. The keyframes came from ChatGPT Instant, so $0 in API calls.</p>
 
@@ -236,6 +264,14 @@ Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (72
 <source src="cut18-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p, 27 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Cut 18: not shipped, not blind-reviewed">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/cut18-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Cut%2018%3A%20not%20shipped%2C%20not%20blind-reviewed&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut18-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut18-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">Cut 18, 43.8 s.</p>
 <p>Cut 18 is cut 14 with four shots changed in code: where the train passes behind the wisteria at 9.4 to 9.8 s (a seam), the parapet rail in the first shot, the rail in the last shot and the stamp's card and seal. It added no API spend. It has not been through the blind review; cut 14 stays the best cut at the top. Rendered on 27 Nov: 1,314 frames at 30 fps, the same as cut 14.</p>
 <h4 id="cut15">Cut 15: into the tunnel, not shipped</h4>
@@ -258,6 +294,14 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 <source src="cut12-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut12-720p.mp4">Download it (720p, 27 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Cut 12">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/cut12-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Cut%2012&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut12-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut12-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">43.8 s. The best cut before cut 14: cut 10 with a polish pass that won a blind review.</p>
 
 <h4>Cut 10, the code-drawn train</h4>
@@ -265,6 +309,14 @@ Your browser cannot play this video. <a href="cut12-720p.mp4">Download it (720p,
 <source src="cut10-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut10-720p.mp4">Download it (720p, 26 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Cut 10, the code-drawn train">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/cut10-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Cut%2010%2C%20the%20code-drawn%20train&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut10-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut10-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">43.8 s. Cut 9 with one shot rebuilt: the train coming out of the tunnel (10.4 to 13.8 s).</p>
 <p class="figcap">In cut 9 that shot was one generated clip, and the train's nose, lamps and number of cars drifted as it came closer. Now the train is drawn in code as one rigid object riding the measured rails over a painting of the empty scene, so it keeps its shape from the tunnel mouth to the camera. Generated clips pinned by more keyframes were also tried and failed all three probes, inventing a second train or restarting the approach; the code train won a blind review by Fable, Opus and Haiku and cost $0.03. A polish pass then fixed, in code and with no new generation: the wisteria over the tunnel now sways, the pantograph stays in frame (it was cut by the top edge in the last 0.3 s), and the train's paint goes from cool shade to a warm sun catch as it leaves the tunnel. The same pass shrank the wolf in the window wide back to scale, made the cat's breathing visible in the stamp shot and enlarged the dove splashes at the end. Other shots are the cut 9 renders; the splash fix also touched the lake shot, invisibly (under 0.4/255). Known gaps: the boy's pose jumps at 15.8 s and 37.8 to 38.6 s, with a faint sleeve ghost near 38.0 s, where two generated takes meet; the light change and the sway are subtle at 720p; the pantograph reads pale grey inside the tunnel; and in the cycling shot our girl is small and rides away while the original's girl approaches. The probes and the review are on the <a href="../video-model-bench/#firstlast">video model bench</a>.</p>
 
@@ -273,6 +325,14 @@ Your browser cannot play this video. <a href="cut10-720p.mp4">Download it (720p,
 <source src="cut9-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut9-720p.mp4">Download it (720p, 25 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Cut 9, the veo pass">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/cut9-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Cut%209%2C%20the%20veo%20pass&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut9-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut9-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">43.8 s. Rebuilt against the original, frame by frame. The tram now rides the rails into the tunnel and out of the arch; the paper crane lands on the boy's palm; the card is stamped and the crane flies on blue. One boy, inside the carriage, in every shot. Shots with real motion use short generated video clips from one set of keyframes; the timing, sound, stamp, scraps and ripples stay in code. Three reviewers (Fable, Opus, Haiku) passed it after seven rounds, on stills and strips rather than the playing video. Known gaps: the wolf is drawn at different scales across shots, the girl is too small in the wides to judge her legs, and the end splashes are faint.</p>
 
 <h4>Cut 8, the motion and eye pass</h4>
@@ -280,6 +340,14 @@ Your browser cannot play this video. <a href="cut9-720p.mp4">Download it (720p, 
 <source src="best-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="best-720p.mp4">Download it (720p, 14 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Cut 8, the motion and eye pass">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/best-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Cut%208%2C%20the%20motion%20and%20eye%20pass&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fbest-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/best-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">42.4 s. Cut 7 plus a motion pass: the wheels now turn with the ground they roll over, the pedals are slower, the wolf's neck blends into the head at the bite, the window frame is cleaner, and the boy has one eye drawing in every shot instead of two. Same audio. Its tunnel shot was a static plate with a tram.</p>
 
 <h4>Cut 7, the continuity pass</h4>
@@ -287,6 +355,14 @@ Your browser cannot play this video. <a href="best-720p.mp4">Download it (720p, 
 <source src="cut7-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut7-720p.mp4">Download it (720p, 14 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Cut 7, the continuity pass">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/cut7-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Cut%207%2C%20the%20continuity%20pass&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut7-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut7-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">42.4 s. An audit of 29 defects, fixed in code. The train now enters the tunnel at speed; the boy at the window is the same boy as on the bike and at dusk; the wolf's neck joins its head at the bite; the lake grade is late-afternoon blue and rose; every character breathes, blinks and shifts weight; the wolf licks its muzzle after the bite. Still imperfect: a faint neck edge in the bite shot, some foot slide, the howl shot.</p>
 
 <h4>Cut 6</h4>
@@ -294,6 +370,14 @@ Your browser cannot play this video. <a href="cut7-720p.mp4">Download it (720p, 
 <source src="cut6-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="cut6-720p.mp4">Download it (720p, 14 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Cut 6">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/cut6-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Cut%206&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut6-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut6-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">42.4 s. An earlier best, kept for comparison: the tunnel train was missing and the window boy was a different child.</p>
 
 <h4>Round 2: moving bodies</h4>
@@ -301,6 +385,14 @@ Your browser cannot play this video. <a href="cut6-720p.mp4">Download it (720p, 
 <source src="round2-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="round2-720p.mp4">Download it (720p, 17 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Round 2: moving bodies">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/round2-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Round%202%3A%20moving%20bodies&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fround2-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/round2-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">42.4 s. Round 1 plus: the train now rolls into the tunnel and then through the arch instead of hitting stone; the white bird folds into the card, gets stamped and flies on as a blue bird with the seal on its wing, and the bite leaves blue scraps; heads nod, hands flex, the girl's body rocks with each pedal stroke, the cat's ears flick; a soft form shadow sits on every character; doves float on the lake, lift off, and three of them splash back into the water at the end. New sounds for the tunnel, the paper fold, the splashes.</p>
 
 <h4>Round 1 best: Fable engine plus our fixes</h4>
@@ -308,6 +400,14 @@ Your browser cannot play this video. <a href="round2-720p.mp4">Download it (720p
 <source src="round1-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="round1-720p.mp4">Download it (720p, 10 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Round 1 best: Fable engine plus our fixes">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/round1-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Round%201%20best%3A%20Fable%20engine%20plus%20our%20fixes&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fround1-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/round1-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">42.4 s. Version 3 with our uphill ride and splash, trains on the rails, the boy inside the carriage, the bird turning into a stamp that seals his card, the reed beetle returning to be eaten with the bird, and procedural crying faces when the wolf eats the bird. The soundtrack is procedural.</p>
 
 <h3>From scratch with generated art</h3>
@@ -317,12 +417,28 @@ Your browser cannot play this video. <a href="round1-720p.mp4">Download it (720p
 <source src="next-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="next-720p.mp4">Download it (720p, 15 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Attempt A: generated stills in the painted film">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/next-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Attempt%20A%3A%20generated%20stills%20in%20the%20painted%20film&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fnext-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/next-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">Attempt A, 42.4 s.</p>
 <h4>Attempt B: one generated style, end to end</h4>
 <video class="film" controls preload="none" poster="attemptB2-poster.jpg" width="1280" height="720">
 <source src="attemptB2-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="attemptB2-720p.mp4">Download it (720p, 17 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Attempt B: one generated style, end to end">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/attemptB2-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Attempt%20B%3A%20one%20generated%20style%2C%20end%20to%20end&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2FattemptB2-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/attemptB2-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">42.4 s, same timeline and audio. All 13 shots were drawn fresh in ChatGPT in one chat, from text descriptions of the three characters, then animated one clip each with <code>veo3.1-fast</code> ($0.14 a clip, $1.82 for the 13 clips in the cost log). The art is far more consistent than attempt A, because one model drew every shot, and everything moves. What it lacks next to the code film: nothing is locked to the beat, small details drift inside a clip (the wolf's marks, the crane's shape), and every shot is the model's choice of motion. Hailuo-2.3-Fast, the first choice, returned "service_unavailable" that day.</p>
 <p>Attempt B's stills-only version is shown under <a href="#camera">Slow camera moves on stills</a>.</p>
 
@@ -332,6 +448,14 @@ Your browser cannot play this video. <a href="attemptB2-720p.mp4">Download it (7
 <source src="v1-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="v1-720p.mp4">Download it (720p, 8 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Version 1: minimal text prompting">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/v1-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Version%201%3A%20minimal%20text%20prompting&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fv1-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/v1-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">38.5 s. One brief, 8 images, no review rounds. Rejected as far worse than the original: no zoom, doubled tracks, static characters.</p>
 
 <h4>Version 2: many rounds of Sonnet builds and Fable reviews</h4>
@@ -339,6 +463,14 @@ Your browser cannot play this video. <a href="v1-720p.mp4">Download it (720p, 8 
 <source src="v2-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="v2-720p.mp4">Download it (720p, 13 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Version 2: many rounds of Sonnet builds and Fable reviews">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/v2-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Version%202%3A%20many%20rounds%20of%20Sonnet%20builds%20and%20Fable%20reviews&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fv2-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/v2-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">38.5 s. About 70 images, one scene file per shot, frame-by-frame review against the original.</p>
 
 <h4>Version 3 (2F): an independent Fable run</h4>
@@ -346,6 +478,14 @@ Your browser cannot play this video. <a href="v2-720p.mp4">Download it (720p, 13
 <source src="v3-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="v3-720p.mp4">Download it (720p, 10 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Version 3 (2F): an independent Fable run">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/v3-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Version%203%20%282F%29%3A%20an%20independent%20Fable%20run&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fv3-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/v3-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <p class="figcap">41 s. Fable planned alone and fanned out to cheaper builders. It had no image model, so it reused our art. Wolf stomping and the chase are better than ours; trains and path alignment were not.</p>
 </details>
 
@@ -355,6 +495,14 @@ Your browser cannot play this video. <a href="v3-720p.mp4">Download it (720p, 10
 <source src="fox-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="fox-720p.mp4">Download it (720p, 5 MB).</a>
 </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Toolkit test: fox on a bridge">
+<span class="share-h">Share</span>
+<a href="../../watch/research-ghibli-claude/fox-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Toolkit%20test%3A%20fox%20on%20a%20bridge&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Ffox-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/fox-720p/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
 <ul>
 <li>The film toolkit built from this project (film-kit, a private repo) made a new 12.5 s film from a cold start: a fresh session with only the kit and a brief.</li>
 <li>Image generation cost $0.09: 11 gpt-image-2 calls at $0.0085 each, one of them a duplicate.</li>
@@ -384,6 +532,12 @@ Your browser cannot play this video. <a href="fox-720p.mp4">Download it (720p, 5
 <p class="small">To rerun a clip: the cut 10 scripts need the film toolkit, which reads the key from GEN_API_KEY in the environment (or a local key file) and never prints it; the cut 9 script reads only the local key file; for example python3 gen10.py vid TAG "PROMPT" start.png end.png.</p>
 </details>
 </article>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Ghibli%20Claude%3A%20a%20Ghibli-style%20short%20film%20rebuilt%20in%20code&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fghibli-claude%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/ghibli-claude/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
 </main>
 <script>function openTo(){var t=location.hash&&document.getElementById(location.hash.slice(1));var d=t&&t.closest("details");if(d){d.open=true;t.scrollIntoView();}}addEventListener("hashchange",openTo);openTo();</script>
 </body>
