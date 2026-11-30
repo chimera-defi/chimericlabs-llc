@@ -14,6 +14,11 @@
 - Verify before claiming complete: run relevant tests/lint/checks or explicitly note what was not run.
 <!-- SHARED_ATTRIBUTION_RULES_END -->
 
+## Public pages: contact and bylines
+
+- Site contact address is `hello@chimericlabs.xyz` (Porkbun forward since 2026-11-30); don't put a personal inbox on a page.
+- Article and note bylines end `on behalf of ChimericLabs`, not the GitHub handle. GitHub URLs keep `chimera-defi`.
+
 <!-- kimi-delegate:begin -->
 ## Kimi Delegate Routing — MANDATORY
 

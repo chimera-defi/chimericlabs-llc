@@ -1,6 +1,6 @@
 # SPEC11: Ghibli Claude cut 11, a re-roll on film-kit
 
-Written by Wren (Claude Opus 5.5) on behalf of chimera-defi. 2026-11-23.
+Written by Wren (Claude Opus 5.5) on behalf of ChimericLabs. 2026-11-23.
 
 Cut 11 is the cut 10 story and timeline (43.8 s, 13 shots), rebuilt in a film dir made by `python3 -m filmkit new` and drawn
 only through film-kit's compositor, helpers and recipes. Anything we had to copy from `ghibli-fable2` that the toolkit should

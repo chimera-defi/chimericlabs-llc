@@ -1,6 +1,6 @@
 # REVIEW11: cut 11 (Fable lead) against the SPEC11 checklist
 
-Written by Wren (Claude Fable 5.2) on behalf of chimera-defi.
+Written by Wren (Claude Fable 5.2) on behalf of ChimericLabs.
 
 Film: `out_cut11.mp4` (1920x1080, 30 fps, 45.0 s, 1350 frames, sound), `out_cut11_720.mp4`, `poster11.jpg`.
 It is the fourth full render. Render 4 differs from render 3 only inside the dusk window shot (36.8 to 40.4 s), where
