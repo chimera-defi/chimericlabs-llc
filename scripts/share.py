@@ -168,9 +168,10 @@ def image_url(root, p):
 
 def tags(root, p, info, extra=""):
     t, d, u, img = info["title"], info["desc"], url_of(root, p), image_url(root, p)
+    dims = size(root / card_rel(root, p)) or (CARD_W, CARD_H)
     pairs = [("property", "og:site_name", "ChimericLabs"), ("property", "og:title", t), ("property", "og:description", d),
              ("property", "og:type", info["type"]), ("property", "og:url", u), ("property", "og:image", img),
-             ("property", "og:image:width", str(CARD_W)), ("property", "og:image:height", str(CARD_H)),
+             ("property", "og:image:width", str(dims[0])), ("property", "og:image:height", str(dims[1])),
              ("property", "og:image:alt", t), ("name", "twitter:card", "summary_large_image"),
              ("name", "twitter:title", shorten(t, 70)), ("name", "twitter:description", shorten(d, 200)),
              ("name", "twitter:image", img), ("name", "twitter:image:alt", t)]
