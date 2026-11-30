@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""Share tags, share bars and one page per video, from one source.
+
+  share.py cards SITE_DIR   make the 2:1 card image each page and video needs (skips ones that exist)
+  share.py apply SITE_DIR   write the og/twitter tags and share bars, and the /watch/ page for each video
+  share.py check SITE_DIR   fail when a page lacks the tags, a card image that loads, or the share bar
+
+SITE_DIR is the repo root or CI's built _site. Pages are found with check_orphans.is_page, so redirect stubs
+are skipped. Titles and descriptions come only from text already on the page. X crawls the raw HTML: it
+ignores #fragments and runs no JavaScript, so a video is shared through its own page under /watch/.
+"""
+import hashlib
+import html
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+from urllib.parse import quote
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from check_orphans import is_page  # noqa: E402
+
+SITE = "https://chimericlabs.xyz"
+SKIP = {".git", ".github", ".claude", "scripts", "skills", "docs", "copy", "node_modules", "_site"}
+SKIP_FILES = {  # iframe fragments (*.card.html) are skipped too
+    "page.src.html", "section10-snippet.html", "chart_hover.html"}
+CARD_W, CARD_H = 1200, 600  # 2:1, the ratio X documents for summary_large_image
+BLOCK = re.compile(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", re.S)
+BAR = re.compile(r"<!-- share:bar(?: [^>]*)? -->.*?<!-- /share:bar -->\n?", re.S)
+OLD_META = re.compile(r'[ \t]*<meta\s+(?:property="og:[^"]*"|name="twitter:[^"]*")\s+content="[^"]*"\s*/?>[ \t]*\n?')
+VIDEO = re.compile(r"<video\b([^>]*)>(.*?)</video>", re.S)
+unesc, esc = html.unescape, lambda s: html.escape(s, quote=True)
+
+
+def text(s):
+    return re.sub(r"\s+", " ", unesc(re.sub(r"<[^>]+>", " ", s))).strip()
+
+
+def attr(tag, name):
+    m = re.search(rf'\b{name}="([^"]*)"', tag)
+    return unesc(m.group(1)) if m else None
+
+
+def meta(src, key):
+    m = re.search(rf'<meta\s+(?:property|name)="{re.escape(key)}"\s+content="([^"]*)"', src)
+    return unesc(m.group(1)) if m else None
+
+
+def pages(root):
+    for p in sorted(root.rglob("*.html")):
+        rel = p.relative_to(root)
+        if SKIP & set(rel.parts[:-1]) or rel.name in SKIP_FILES or rel.name.endswith(".card.html") or not is_page(p):
+            continue
+        yield p
+
+
+def url_of(root, p):
+    rel = p.relative_to(root).as_posix()
+    rel = rel[: -len("index.html")] if rel.endswith("index.html") else rel
+    return f"{SITE}/{rel}"
+
+
+def card_rel(root, p):
+    """Where a page's card lives, relative to the site root; a watch page keeps its own beside it."""
+    rel = p.relative_to(root).as_posix()
+    if rel.startswith("watch/"):
+        return pathlib.PurePosixPath(rel).parent.as_posix() + "/card.jpg"
+    slug = re.sub(r"(^|/)index\.html$|\.html$", "", rel).replace("/", "-") or "home"
+    return f"assets/cards/{slug or 'home'}.jpg"
+
+
+def shorten(s, n):
+    return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0].rstrip(",;:. ") + "…"
+
+
+def page_info(root, p):
+    raw = p.read_text()
+    src = BAR.sub("", raw)  # offsets of videos must not count bars written by an earlier run
+    title = meta(src, "og:title") or text(re.search(r"<title>(.*?)</title>", src, re.S).group(1))
+    desc = meta(src, "og:description") or meta(src, "description")
+    if not desc:  # a page with no description: its first paragraph, already on the page
+        body = re.search(r"<(?:article|main)\b.*", src, re.S)
+        para = re.search(r"<p\b[^>]*>(.*?)</p>", body.group(0) if body else src, re.S)
+        desc = text(para.group(1)) if para else ""
+    desc = desc or title
+    return {"src": src, "title": title, "desc": desc, "og_image": meta(src, "og:image"),
+            "type": meta(src, "og:type") or ("website" if p.parent == root else "article")}
+
+
+CAP = re.compile(r'<p\b[^>]*class="(?:meta|figcap)[^"]*"[^>]*>(.*?)</p>', re.S)
+EDGE = re.compile(r'<h[1-4]\b|<summary\b|<video\b|class="vcell"|</?details\b')
+
+
+def caption(src, prev_end, start, end):
+    """The caption after the video, up to the next heading or video; else the one before it, in the same cell."""
+    nxt = EDGE.search(src, end)
+    m = CAP.search(src, end, nxt.start() if nxt else len(src))
+    if m:
+        return text(m.group(1))
+    edges = list(EDGE.finditer(src, prev_end, start))
+    m = CAP.search(src, edges[-1].start() if edges else prev_end, start)
+    return text(m.group(1)) if m else None
+
+
+def videos(src):
+    """Each shareable video in a page: its mp4, poster, title and caption, all from the page's own text."""
+    marks = [(m.start(), "h", text(m.group(2))) for m in re.finditer(r"<(h[1-4])\b[^>]*>(.*?)</\1>", src, re.S)]
+    marks += [(m.start(), "s", text(m.group(1))) for m in re.finditer(r"<summary\b[^>]*>(.*?)</summary>", src, re.S)]
+    marks.sort()
+    out, prev_end = [], 0
+    for m in VIDEO.finditer(src):
+        tag, inner = m.group(1), m.group(2)
+        if "autoplay" in tag:  # decorative outro loop, not a film
+            prev_end = m.end()
+            continue
+        mp4 = re.search(r'<source\b[^>]*src="([^"]+\.mp4)"', inner)
+        poster = attr(tag, "poster")
+        if not (mp4 and poster):
+            sys.exit(f"video without an mp4 and a poster near char {m.start()}")
+        title = attr(tag, "aria-label")
+        if not title:  # nearest heading, or summary of the details it sits in, before it
+            for pos, kind, t in reversed(marks):
+                if pos < m.start() and (kind == "h" or src.rfind("<details", 0, m.start()) > src.rfind("</details>", 0, m.start())):
+                    title = t
+                    break
+        cap = caption(src, prev_end, m.start(), m.end())
+        anchor = re.findall(r'<h[1-4]\b[^>]*\bid="([^"]+)"', src[:m.start()])
+        out.append({"mp4": mp4.group(1), "poster": poster, "title": title, "caption": cap,
+                    "w": attr(tag, "width") or "1280", "h": attr(tag, "height") or "720",
+                    "lang": attr(tag, "lang"), "anchor": anchor[-1] if anchor else None, "end": m.end()})
+        prev_end = m.end()
+        if not title:
+            sys.exit(f"video {mp4.group(1)} has no aria-label, heading or summary to title it")
+    return out
+
+
+def stem(v):
+    return pathlib.PurePosixPath(v["mp4"]).stem
+
+
+def rel_prefix(root, p):
+    return "../" * (len(p.relative_to(root).parts) - 1)
+
+
+def tweet_url(url, title):
+    return f"https://x.com/intent/post?text={quote(title)}&url={quote(url, safe='')}"
+
+
+def bar(url, title, label, video_page=None):
+    mark = f"<!-- share:bar{' video' if video_page else ''} -->"
+    link = f'<a href="{esc(video_page)}">Video page</a>\n' if video_page else ""
+    return (f'{mark}<div class="share" role="group" aria-label="{esc(label)}">\n<span class="share-h">Share</span>\n{link}'
+            f'<a href="{esc(tweet_url(url, title))}" target="_blank" rel="noopener noreferrer">Share on X</a>\n'
+            f'<button type="button" data-copy="{esc(url)}" hidden>Copy link</button>\n</div>\n<!-- /share:bar -->\n')
+
+
+def image_url(root, p):
+    f = root / card_rel(root, p)
+    if not f.exists():
+        sys.exit(f"no card image {f.relative_to(root)}: run `share.py cards` first")
+    return f"{SITE}/{card_rel(root, p)}?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}"
+
+
+def tags(root, p, info, extra=""):
+    t, d, u, img = info["title"], info["desc"], url_of(root, p), image_url(root, p)
+    pairs = [("property", "og:site_name", "ChimericLabs"), ("property", "og:title", t), ("property", "og:description", d),
+             ("property", "og:type", info["type"]), ("property", "og:url", u), ("property", "og:image", img),
+             ("property", "og:image:width", str(CARD_W)), ("property", "og:image:height", str(CARD_H)),
+             ("property", "og:image:alt", t), ("name", "twitter:card", "summary_large_image"),
+             ("name", "twitter:title", t), ("name", "twitter:description", shorten(d, 200)),
+             ("name", "twitter:image", img), ("name", "twitter:image:alt", t)]
+    body = "".join(f'<meta {k}="{n}" content="{esc(v)}">\n' for k, n, v in pairs) + extra
+    pre = rel_prefix(root, p)
+    return (f'<!-- share:meta -->\n{body}<link rel="stylesheet" href="{pre}assets/share.css">\n'
+            f'<script type="module" src="{pre}assets/share.js"></script>\n<!-- /share:meta -->\n')
+
+
+def put_block(src, block):
+    src = BLOCK.sub("", OLD_META.sub("", src))
+    return src.replace("</head>", block + "</head>", 1)
+
+
+def put_bars(src, page_bar, vbars):
+    src = BAR.sub("", src)
+    for end, b in sorted(vbars, reverse=True):
+        src = src[:end] + "\n" + b + src[end:]
+    for anchor in ("</main>", "<footer", "</body>"):
+        if anchor in src:
+            return src.replace(anchor, page_bar + anchor, 1)
+    sys.exit("no </main>, <footer or </body> to put the share bar before")
+
+
+def watch_dir(root, p, v):
+    return root / "watch" / re.sub(r"(^|/)index\.html$|\.html$", "", p.relative_to(root).as_posix()).replace("/", "-") / stem(v)
+
+
+def watch_page(root, p, info, v):
+    d = watch_dir(root, p, v)
+    parent = url_of(root, p)
+    t = v["title"] if v["title"].lower() in info["title"].lower() or info["title"].lower() in v["title"].lower() \
+        else f'{v["title"]} — {info["title"]}'
+    vi = {"title": t, "desc": v["caption"] or info["desc"], "type": "video.other"}
+    base = p.parent.relative_to(root).as_posix()
+    mp4 = f"{SITE}/{base + '/' if base != '.' else ''}{v['mp4']}"
+    pre = "../../../"
+    rel_mp4 = f"{pre}{base + '/' if base != '.' else ''}{v['mp4']}"
+    rel_poster = f"{pre}{base + '/' if base != '.' else ''}{v['poster']}"
+    vtags = (f'<meta property="og:video" content="{mp4}">\n<meta property="og:video:secure_url" content="{mp4}">\n'
+             f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{v["w"]}">\n'
+             f'<meta property="og:video:height" content="{v["h"]}">\n')
+    head = re.search(r"<head>(.*?)</head>", info["src"], re.S).group(1)
+    icon = re.search(r'<link rel="icon"[^>]*>', head)
+    fonts = "".join(re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>\n', head))
+    nav = re.search(r'<header class="site-header">.*?</header>', info["src"], re.S)
+    nav = re.sub(r'href="(?!https?:|#|mailto:)(?:\.\./)*([^"]*)"', rf'href="{pre}\1"', nav.group(0)) if nav else ""
+    nav = nav.replace(' aria-current="page"', "")
+    lang = f' lang="{v["lang"]}"' if v["lang"] else ""
+    back = f'{pre}{base + "/" if base != "." else ""}{"" if p.name == "index.html" else p.name}'
+    doc = (f'<!doctype html>\n<html lang="{v["lang"] or "en"}">\n<head>\n<meta charset="utf-8">\n'
+           f'<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>{esc(t)}</title>\n'
+           f'<meta name="description" content="{esc(vi["desc"])}">\n<link rel="canonical" href="{url_of(root, d / "index.html")}">\n'
+           f'{icon.group(0) if icon else ""}\n{fonts}<link rel="stylesheet" href="{pre}assets/field-lab/tokens.css">\n'
+           f'<link rel="stylesheet" href="{pre}assets/field-lab/field-lab.css">\n<link rel="stylesheet" href="{pre}assets/site.css">\n'
+           f'<link rel="stylesheet" href="{pre}assets/article.css">\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
+           f'{nav}\n<main class="art-wrap">\n<nav class="art-crumb" aria-label="Breadcrumb"><a href="{back}{"#" + v["anchor"] if v["anchor"] else ""}">'
+           f'&larr; {esc(info["title"])}</a></nav>\n<article class="art" id="article">\n<h1{lang}>{esc(v["title"])}</h1>\n'
+           f'<video class="film" controls preload="none" poster="{rel_poster}" width="{v["w"]}" height="{v["h"]}"{lang}>\n'
+           f'<source src="{rel_mp4}" type="video/mp4">\n</video>\n</article>\n</main>\n</body>\n</html>\n')
+    return d, doc, vi, vtags
+
+
+def apply(root):
+    made = []
+    for p in list(pages(root)):
+        if "watch" in p.relative_to(root).parts[:1]:
+            continue
+        info = page_info(root, p)
+        for v in videos(info["src"]):
+            d, doc, vi, vtags = watch_page(root, p, info, v)
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(doc)
+            made.append((d / "index.html", vi, vtags))
+    for f, vi, vtags in made:
+        f.write_text(put_block(f.read_text(), tags(root, f, vi, vtags)))
+        f.write_text(put_bars(f.read_text(), bar(url_of(root, f), vi["title"], "Share this video"), []))
+    for p in pages(root):
+        if "watch" in p.relative_to(root).parts[:1]:
+            continue
+        info = page_info(root, p)
+        vbars = [(v["end"], bar(url_of(root, watch_dir(root, p, v) / "index.html"), v["title"], f'Share {v["title"]}',
+                                rel_prefix(root, p) + watch_dir(root, p, v).relative_to(root).as_posix() + "/"))
+                 for v in videos(info["src"])]
+        src = put_bars(info["src"], bar(url_of(root, p), info["title"], "Share this page"), vbars)
+        p.write_text(put_block(src, tags(root, p, info)))
+    print(f"{len(made)} video pages, {sum(1 for _ in pages(root))} pages")
+
+
+def check(root):
+    bad = []
+    for p in pages(root):
+        rel, src = p.relative_to(root), p.read_text()
+        info = page_info(root, p)
+        want = {"og:title": info["title"], "og:url": url_of(root, p), "twitter:card": "summary_large_image"}
+        for k, v in want.items():
+            if (meta(src, k) or "").strip() != v:
+                bad.append(f"{rel}: {k} is {meta(src, k)!r}, want {v!r}")
+        for k in ("og:description", "twitter:title", "twitter:description", "twitter:image", "og:image", "twitter:image:alt"):
+            if not meta(src, k):
+                bad.append(f"{rel}: missing {k}")
+        img = (meta(src, "twitter:image") or "").split("?")[0]
+        if img != f"{SITE}/{card_rel(root, p)}":
+            bad.append(f"{rel}: twitter:image {img} is not this page's card {card_rel(root, p)}")
+        elif not (root / card_rel(root, p)).exists():
+            bad.append(f"{rel}: card image {card_rel(root, p)} is missing")
+        elif (dims := size(root / card_rel(root, p))) and not (dims[0] >= 300 and abs(dims[0] / dims[1] - 2) < 0.02):
+            bad.append(f"{rel}: card is {dims}, want 2:1 and at least 300 wide")
+        if not BAR.search(src):
+            bad.append(f"{rel}: no share bar")
+        for v in videos(src) if "watch" not in rel.parts[:1] else []:
+            w = watch_dir(root, p, v) / "index.html"
+            if not w.exists():
+                bad.append(f"{rel}: video {v['mp4']} has no page {w.relative_to(root)}")
+    print("\n".join(bad) or f"share tags ok on {sum(1 for _ in pages(root))} pages")
+    return 1 if bad else 0
+
+
+def size(f):
+    try:
+        from PIL import Image
+        with Image.open(f) as im:
+            return im.size
+    except ImportError:
+        return None
+
+
+def crop2(src, dst, play=False):
+    from PIL import Image, ImageDraw
+    im = Image.open(src).convert("RGB")
+    h = min(im.height, im.width // 2)
+    im = im.crop((0, (im.height - h) // 2, im.width, (im.height - h) // 2 + h))
+    if im.width > CARD_W:
+        im = im.resize((CARD_W, CARD_H), Image.LANCZOS)
+    if play:
+        r, (cx, cy) = im.height // 8, (im.width // 2, im.height // 2)
+        ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(0, 0, 0, 150))
+        d.polygon([(cx - r // 3, cy - r // 2), (cx - r // 3, cy + r // 2), (cx + r // 2, cy)], fill=(255, 255, 255, 235))
+        im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    im.save(dst, quality=88, optimize=True)
+
+
+def text_card(title, dst):
+    """The page's own title on the site's dark ground, drawn by headless Chrome (the host has only DejaVu)."""
+    page = (f'<body style="margin:0;width:{CARD_W}px;height:{CARD_H}px;background:#0A1311;color:#E6EFEA;display:flex;'
+            f'align-items:center;border-left:24px solid #FF6A3A;box-sizing:border-box;padding:0 72px;'
+            f'font:800 {72 if len(title) < 50 else 56 if len(title) < 90 else 44}px/1.12 \'Archivo\',\'DejaVu Sans\',sans-serif">'
+            f'<div>{esc(title)}</div></body>')
+    with tempfile.TemporaryDirectory() as tmp:
+        f, png = pathlib.Path(tmp) / "c.html", pathlib.Path(tmp) / "c.png"
+        f.write_text(f'<meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&display=block" rel="stylesheet">{page}')
+        subprocess.run(["google-chrome", "--headless=new", "--no-sandbox", "--hide-scrollbars", "--virtual-time-budget=4000",
+                        f"--window-size={CARD_W},{CARD_H}", f"--screenshot={png}", f.as_uri()],
+                       check=True, capture_output=True, timeout=60)
+        from PIL import Image
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        Image.open(png).convert("RGB").save(dst, quality=88, optimize=True)
+
+
+def cards(root):
+    n = 0
+    for p in pages(root):
+        if "watch" in p.relative_to(root).parts[:1]:
+            continue
+        info = page_info(root, p)
+        for v in videos(info["src"]):
+            d = watch_dir(root, p, v)
+            if not (d / "card.jpg").exists():
+                crop2(p.parent / v["poster"], d / "card.jpg", play=True)
+                n += 1
+        dst = root / card_rel(root, p)
+        if not dst.exists():
+            own = info["og_image"] and p.parent / info["og_image"].replace(SITE + "/" + p.parent.relative_to(root).as_posix() + "/", "")
+            if own and own.exists() and any(v['poster'] == own.name for v in videos(info['src'])):  # a video's poster, else the title
+                crop2(own, dst)
+            else:
+                text_card(re.sub(r"\s+", " ", info["title"]), dst)
+            n += 1
+    print(f"{n} cards written")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("cards", "apply", "check"):
+        sys.exit(__doc__)
+    r = pathlib.Path(sys.argv[2]).resolve()
+    sys.exit({"cards": cards, "apply": apply, "check": check}[sys.argv[1]](r) or 0)
