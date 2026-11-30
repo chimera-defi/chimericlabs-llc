@@ -55,7 +55,7 @@ jobs:
       - name: Share tags, share bars and video pages
         # Also covers the mirrored eth2 articles and DispatchBench, which only exist in _site.
         run: |
-          pip install --quiet pillow
+          sudo apt-get install -y -qq python3-pil
           python3 scripts/share.py cards _site
           python3 scripts/share.py apply _site
           python3 scripts/share.py check _site

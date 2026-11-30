@@ -26,8 +26,9 @@ SKIP = {".git", ".github", ".claude", "scripts", "skills", "docs", "copy", "node
 SKIP_FILES = {  # iframe fragments (*.card.html) are skipped too
     "page.src.html", "section10-snippet.html", "chart_hover.html"}
 CARD_W, CARD_H = 1200, 600  # 2:1, the ratio X documents for summary_large_image
+BUNDLED = 'type="__bundler/template"'
 BLOCK = re.compile(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", re.S)
-BAR = re.compile(r"<!-- share:bar(?: [^>]*)? -->.*?<!-- /share:bar -->\n?", re.S)
+BAR = re.compile(r"\n<!-- share:bar video -->.*?<!-- /share:bar -->\n|<!-- share:bar -->.*?<!-- /share:bar -->\n", re.S)
 OLD_META = re.compile(r'[ \t]*<meta\s+(?:property="og:[^"]*"|name="twitter:[^"]*")\s+content="[^"]*"\s*/?>[ \t]*\n?')
 VIDEO = re.compile(r"<video\b([^>]*)>(.*?)</video>", re.S)
 unesc, esc = html.unescape, lambda s: html.escape(s, quote=True)
@@ -105,8 +106,9 @@ def caption(src, prev_end, start, end):
 
 def videos(src):
     """Each shareable video in a page: its mp4, poster, title and caption, all from the page's own text."""
-    marks = [(m.start(), "h", text(m.group(2))) for m in re.finditer(r"<(h[1-4])\b[^>]*>(.*?)</\1>", src, re.S)]
-    marks += [(m.start(), "s", text(m.group(1))) for m in re.finditer(r"<summary\b[^>]*>(.*?)</summary>", src, re.S)]
+    marks = [(m.start(), "h", text(m.group(3)), attr(m.group(2), "id")) for m in re.finditer(r"<(h[1-4])\b([^>]*)>(.*?)</\1>", src, re.S)]
+    for m in re.finditer(r"<summary\b[^>]*>(.*?)</summary>", src, re.S):
+        marks.append((m.start(), "s", text(m.group(1)), attr(src[src.rfind("<details", 0, m.start()):m.start()], "id")))
     marks.sort()
     out, prev_end = [], 0
     for m in VIDEO.finditer(src):
@@ -118,20 +120,22 @@ def videos(src):
         poster = attr(tag, "poster")
         if not (mp4 and poster):
             sys.exit(f"video without an mp4 and a poster near char {m.start()}")
-        title = attr(tag, "aria-label")
-        if not title:  # nearest heading, or summary of the details it sits in, before it
-            for pos, kind, t in reversed(marks):
-                if pos < m.start() and (kind == "h" or src.rfind("<details", 0, m.start()) > src.rfind("</details>", 0, m.start())):
-                    title = t
-                    break
+        title, anchor = attr(tag, "aria-label"), None
+        for pos, kind, t, hid in reversed(marks):  # nearest heading, or summary of the details it sits in, before it
+            if pos < m.start() and (kind == "h" or src.rfind("<details", 0, m.start()) > src.rfind("</details>", 0, m.start())):
+                title, anchor = title or t, hid
+                break
         cap = caption(src, prev_end, m.start(), m.end())
-        anchor = re.findall(r'<h[1-4]\b[^>]*\bid="([^"]+)"', src[:m.start()])
         out.append({"mp4": mp4.group(1), "poster": poster, "title": title, "caption": cap,
                     "w": attr(tag, "width") or "1280", "h": attr(tag, "height") or "720",
-                    "lang": attr(tag, "lang"), "anchor": anchor[-1] if anchor else None, "end": m.end()})
+                    "lang": attr(tag, "lang"), "anchor": anchor, "end": m.end()})
         prev_end = m.end()
         if not title:
             sys.exit(f"video {mp4.group(1)} has no aria-label, heading or summary to title it")
+    titles = [v["title"] for v in out]
+    for v in out:  # two videos with one title: tell them apart by their caption
+        if titles.count(v["title"]) > 1 and v["caption"]:
+            v["title"] = f'{v["title"]}: {v["caption"]}'
     return out
 
 
@@ -168,7 +172,7 @@ def tags(root, p, info, extra=""):
              ("property", "og:type", info["type"]), ("property", "og:url", u), ("property", "og:image", img),
              ("property", "og:image:width", str(CARD_W)), ("property", "og:image:height", str(CARD_H)),
              ("property", "og:image:alt", t), ("name", "twitter:card", "summary_large_image"),
-             ("name", "twitter:title", t), ("name", "twitter:description", shorten(d, 200)),
+             ("name", "twitter:title", shorten(t, 70)), ("name", "twitter:description", shorten(d, 200)),
              ("name", "twitter:image", img), ("name", "twitter:image:alt", t)]
     body = "".join(f'<meta {k}="{n}" content="{esc(v)}">\n' for k, n, v in pairs) + extra
     pre = rel_prefix(root, p)
@@ -183,6 +187,8 @@ def put_block(src, block):
 
 def put_bars(src, page_bar, vbars):
     src = BAR.sub("", src)
+    if BUNDLED in src:  # the page lives inside a JSON string; a bar there would break it
+        return src
     for end, b in sorted(vbars, reverse=True):
         src = src[:end] + "\n" + b + src[end:]
     for anchor in ("</main>", "<footer", "</body>"):
@@ -210,11 +216,12 @@ def watch_page(root, p, info, v):
              f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{v["w"]}">\n'
              f'<meta property="og:video:height" content="{v["h"]}">\n')
     head = re.search(r"<head>(.*?)</head>", info["src"], re.S).group(1)
-    icon = re.search(r'<link rel="icon"[^>]*>', head)
+    icon = re.search(r'<link rel="icon"[^\n]*', head)
     fonts = "".join(re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>\n', head))
-    nav = re.search(r'<header class="site-header">.*?</header>', info["src"], re.S)
-    nav = re.sub(r'href="(?!https?:|#|mailto:)(?:\.\./)*([^"]*)"', rf'href="{pre}\1"', nav.group(0)) if nav else ""
-    nav = nav.replace(' aria-current="page"', "")
+    links = "".join(f'<a href="{pre}{h}" class="site-nav-link">{n}</a>\n' for h, n in
+                    (("portfolio.html", "Portfolio"), ("research.html", "Research"), ("index.html#services", "Services")))
+    nav = (f'<header class="site-header">\n<div class="site-header-inner">\n<a href="{pre}index.html" class="site-brand inline-flex">ChimericLabs</a>\n'
+           f'<nav class="site-nav" aria-label="Primary">\n{links}</nav>\n</div>\n</header>')
     lang = f' lang="{v["lang"]}"' if v["lang"] else ""
     back = f'{pre}{base + "/" if base != "." else ""}{"" if p.name == "index.html" else p.name}'
     doc = (f'<!doctype html>\n<html lang="{v["lang"] or "en"}">\n<head>\n<meta charset="utf-8">\n'
@@ -222,7 +229,7 @@ def watch_page(root, p, info, v):
            f'<meta name="description" content="{esc(vi["desc"])}">\n<link rel="canonical" href="{url_of(root, d / "index.html")}">\n'
            f'{icon.group(0) if icon else ""}\n{fonts}<link rel="stylesheet" href="{pre}assets/field-lab/tokens.css">\n'
            f'<link rel="stylesheet" href="{pre}assets/field-lab/field-lab.css">\n<link rel="stylesheet" href="{pre}assets/site.css">\n'
-           f'<link rel="stylesheet" href="{pre}assets/article.css">\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
+           f'<link rel="stylesheet" href="{pre}assets/article.css">\n<style>.film {{ display: block; width: 100%; height: auto; border: 1px solid var(--line); }}</style>\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
            f'{nav}\n<main class="art-wrap">\n<nav class="art-crumb" aria-label="Breadcrumb"><a href="{back}{"#" + v["anchor"] if v["anchor"] else ""}">'
            f'&larr; {esc(info["title"])}</a></nav>\n<article class="art" id="article">\n<h1{lang}>{esc(v["title"])}</h1>\n'
            f'<video class="film" controls preload="none" poster="{rel_poster}" width="{v["w"]}" height="{v["h"]}"{lang}>\n'
@@ -231,13 +238,16 @@ def watch_page(root, p, info, v):
 
 
 def apply(root):
-    made = []
+    made, seen = [], set()
     for p in list(pages(root)):
         if "watch" in p.relative_to(root).parts[:1]:
             continue
         info = page_info(root, p)
         for v in videos(info["src"]):
             d, doc, vi, vtags = watch_page(root, p, info, v)
+            if d in seen:
+                sys.exit(f"two videos named {stem(v)} on {p}: one page would overwrite the other")
+            seen.add(d)
             d.mkdir(parents=True, exist_ok=True)
             (d / "index.html").write_text(doc)
             made.append((d / "index.html", vi, vtags))
@@ -275,8 +285,12 @@ def check(root):
             bad.append(f"{rel}: card image {card_rel(root, p)} is missing")
         elif (dims := size(root / card_rel(root, p))) and not (dims[0] >= 300 and abs(dims[0] / dims[1] - 2) < 0.02):
             bad.append(f"{rel}: card is {dims}, want 2:1 and at least 300 wide")
-        if not BAR.search(src):
+        if meta(src, "twitter:title") != shorten(meta(src, "og:title") or "", 70) or meta(src, "twitter:image") != meta(src, "og:image"):
+            bad.append(f"{rel}: twitter:title or twitter:image does not match the og tags")
+        if BUNDLED not in src and "<!-- share:bar -->" not in src:
             bad.append(f"{rel}: no share bar")
+        if "watch" not in rel.parts[:1] and src.count("<!-- share:bar video -->") != len(videos(src)):
+            bad.append(f"{rel}: a video has no share bar")
         for v in videos(src) if "watch" not in rel.parts[:1] else []:
             w = watch_dir(root, p, v) / "index.html"
             if not w.exists():
