@@ -981,7 +981,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">122</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">123</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-01">2026-12-01</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -999,6 +999,14 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Sonnet 5.5 (builder for the portfolio lead, watcher update)</td>
+<td data-label="What">Two years of daily closes for one index fund, to compute 20-day volatility for the core-size watcher in a dry run</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. One dry run of the updated watcher in the evening. Only the last 21 closes feed the number. No rule was fitted, scored or picked from it. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
 <td data-label="Kind">looked</td>
