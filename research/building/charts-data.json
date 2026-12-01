@@ -9,62 +9,62 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-11-30",
+ "data_through": "2026-12-01",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 9117
+   "n": 8483
   },
   {
    "colour": "var(--data-2)",
-   "label": "Trading tools",
-   "n": 1608
+   "label": "Staking tools",
+   "n": 1262
   },
   {
    "colour": "var(--data-3)",
-   "label": "Staking tools",
-   "n": 1333
+   "label": "Trading tools",
+   "n": 1236
   },
   {
    "colour": "var(--data-4)",
    "label": "Experiments monorepo",
-   "n": 1039
+   "n": 1022
   },
   {
    "colour": "var(--data-5)",
    "label": "crss",
-   "n": 906
+   "n": 877
   },
   {
    "colour": "var(--data-6)",
    "label": "Agent skills",
-   "n": 784
+   "n": 758
   },
   {
    "colour": "var(--data-7)",
-   "label": "SharedStake",
-   "n": 622
+   "label": "This site",
+   "n": 637
   },
   {
    "colour": "var(--data-8)",
-   "label": "This site",
-   "n": 597
+   "label": "Intelex",
+   "n": 491
   },
   {
    "colour": "var(--data-9)",
    "label": "DispatchBench",
-   "n": 521
+   "n": 478
   },
   {
    "colour": "var(--data-10)",
-   "label": "Intelex",
-   "n": 494
+   "label": "Wallet Radar",
+   "n": 477
   },
   {
    "colour": "var(--data-11)",
-   "label": "Wallet Radar",
-   "n": 488
+   "label": "SharedStake",
+   "n": 453
   },
   {
    "colour": "var(--data-12)",
@@ -74,12 +74,12 @@
   {
    "colour": "var(--data-effort-medium)",
    "label": "Other public",
-   "n": 168
+   "n": 157
   },
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 1686
+   "n": 2016
   }
  ],
  "months": [
@@ -129,44 +129,50 @@
    "days": 31,
    "days_in_month": 31,
    "month": "2026-05",
-   "n": 697
+   "n": 687
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-06",
-   "n": 1610
+   "n": 1556
   },
   {
    "days": 31,
    "days_in_month": 31,
    "month": "2026-07",
-   "n": 1426
+   "n": 1389
   },
   {
    "days": 31,
    "days_in_month": 31,
    "month": "2026-08",
-   "n": 2133
+   "n": 1779
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-09",
-   "n": 3538
+   "n": 2903
   },
   {
    "days": 31,
    "days_in_month": 31,
    "month": "2026-10",
-   "n": 3535
+   "n": 3135
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4612
+   "n": 4851
+  },
+  {
+   "days": 1,
+   "days_in_month": 31,
+   "month": "2026-12",
+   "n": 235
   }
  ],
- "total": 19710
+ "total": 18694
 }
