@@ -981,7 +981,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">116</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">118</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-01">2026-12-01</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -999,6 +999,22 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">ChatGPT (advisory peer, via connector)</td>
+<td data-label="What">Recomputed one-, three- and six-month returns against a biotech fund for 11 biotech names, from the biotech lane&#x27;s one-year price file (window 2025-12-01 to 2026-11-30)</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. Descriptive relative-strength fields for the research-only biotech ranking. No 2025-26 return was used to fit, score or pick a rule. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio research, biotech replacement ranking)</td>
+<td data-label="What">One year of daily closes and volumes for 16 biotech and obesity stocks plus two funds (intraday, market open), for 50-day and 200-day trend, three-month return and dollar volume reads</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. Descriptive trend and liquidity fields for a research-only ranking of replacement candidates. No 2025-26 return was used to fit, score or pick a rule. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
 <td data-label="Kind">looked</td>
