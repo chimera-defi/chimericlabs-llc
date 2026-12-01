@@ -981,7 +981,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">121</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">122</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-01">2026-12-01</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -999,6 +999,14 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio research, biotech replacement ranking)</td>
+<td data-label="What">A second read of the same one-year daily closes and volumes for the same 16 stocks plus two funds and the benchmark, at the 12-01 close, to replace the intraday read in the final ranking</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. Descriptive trend and liquidity fields for the research-only ranking; the earlier intraday read was stamped 18:06-18:08Z (not about 18:10Z as the row above says). No 2025-26 return was used to fit, score or pick a rule. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
 <td data-label="Kind">looked</td>
