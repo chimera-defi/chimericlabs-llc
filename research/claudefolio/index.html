@@ -981,7 +981,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">118</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">121</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-01">2026-12-01</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -999,6 +999,30 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">ChatGPT (advisory peer, via connector)</td>
+<td data-label="What">60 broker-feed sessions per name with the next five completed bars, for dip fills and the 5-session return after a 3% dip on 8 stocks and funds</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. Descriptive; overlapping windows, no out-of-sample test. Its passive tiers are treated as an unvalidated proposal and nothing was tuned on them. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio research, fill-frequency recheck)</td>
+<td data-label="What">Daily lows, opens and closes for the last 60 completed sessions of 12 stocks and funds, to measure how often limits below the price were reached</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. Descriptive limit-placement frequencies for an operator-requested re-underwrite. No 2025-26 return was used to fit, score or pick a rule. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Sonnet (portfolio research, execution study)</td>
+<td data-label="What">Six months of daily bars and 59 days of 5-minute bars for 11 stocks and funds, for daily range, open-to-low dips and how often resting limits were reached</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. Descriptive execution statistics for limit placement on an operator-requested re-underwrite. No 2025-26 return was used to fit, score or pick a rule. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-01">2026-12-01</time></th>
 <td data-label="Kind">looked</td>
