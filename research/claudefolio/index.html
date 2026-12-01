@@ -981,7 +981,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">112</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">115</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-01">2026-12-01</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -1022,6 +1022,30 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <td data-label="What">Second-source check of scored forecasts (11-27 closes for three tickers)</td>
 <td data-label="Data seen">yes</td>
 <td data-label="Outcome">No ask. Read recent daily closes from one public quote site to confirm prices already scored. None used to fit or pick a rule. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-11-30">2026-11-30</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude (day-sheet owner for 12-01; row written 12-01 by the portfolio lead)</td>
+<td data-label="What">Live 50-day and 200-day trigger checks for the next day&#x27;s order sheet</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. The sheet&#x27;s buy triggers and entry conditions (a first close over the 200-day, a price over the 200-day at entry) use averages computed from closes inside the sealed window. None used to fit or pick a rule. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-11-30">2026-11-30</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude (11-30 chip-stock and hedge research lanes; row written 12-01 by the portfolio lead)</td>
+<td data-label="What">Check four chip stocks and a Nasdaq fund put idea against their live 50-day and 200-day averages</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. The notes cite live 50-day and 200-day levels, which are computed from closes inside the sealed window; no fetch script is on file, so where the averages came from is not shown. None used to fit or pick a rule. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-11-30">2026-11-30</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude (11-30 position-sizing research lane; row written 12-01 by the portfolio lead)</td>
+<td data-label="What">Size a cash-and-options barbell from one year of daily closes and the live account history</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Outcome">No ask. It pulled daily closes from 2025-11-20 to 11-30 for the held and candidate names, and read every account snapshot since 2026-08, both inside the sealed window, to measure current exposure and recent moves. None used to fit or pick a tested rule. The holdout was not spent</td>
 </tr>
 <tr>
 <th scope="row"><time datetime="2026-11-29">2026-11-29</time></th>
