@@ -346,6 +346,13 @@ def main():
         r = ranges[key]
         return (r[0] + r[1]) / 1e9, r[2] / 1e9
 
+    # film and video work: Claude session logs of the film and Ghibli folders (scripts/data/film_tokens.py), numbers only
+    with open(os.path.join(args.data, "film_tokens.json"), encoding="utf-8") as fh:
+        film = json.load(fh)
+    raw = lambda t: t["fresh_input"] + t["output"] + t["cache_write"] + t["cache_read"]
+    film_all, film_kit, film_ghibli = (raw(film["overall"]) / 1e9, raw(film["groups"]["film"]) / 1e9,
+                                       raw(film["groups"]["ghibli"]) / 1e9)
+    film_7 = sum(raw(v) for d, v in film["days"].items() if "2026-11-24" <= d <= "2026-11-30") / 1e9
     since_claude, since_codex = window("since")
     d30_claude, d30_codex = window("30")
     d7_claude, d7_codex = window("7")
@@ -353,7 +360,9 @@ def main():
         '<div class="article-grid">',
         f'<article class="card"><h3>Claude</h3><p class="token-n">{since_claude:.1f} billion tokens</p><p>Observed over the same dates for both tools, {SAME_WINDOW_START} to {tok["updated"]} (last day partial). Raw, cache reads included; {ranges["since"][3] / 1e9:.1f} billion tokens from recovered logs are left out.</p></article>',
         f'<article class="card"><h3>Codex</h3><p class="token-n">{since_codex:.1f} billion tokens</p><p>Same dates, {SAME_WINDOW_START} to {tok["updated"]}. Raw tokens Codex used itself on this server, cached input included.</p></article>',
+        f'<article class="card"><h3>Film and video</h3><p class="token-n">{film_all:.2f} billion tokens</p><p>Claude on the films, from {film["first_day"]} to {film["last_day"]}: {film_kit:.2f} billion on FilmKit and the map films, {film_ghibli:.2f} billion on the Ghibli and Astra films. Raw, cache reads included.</p></article>',
         '</div>',
+        f'<p>Film and video took {film_7:.2f} billion of Claude\'s {d7_claude:.1f} billion tokens in the last 7 days.</p>',
         f'<p>Same comparison, shorter windows: last 30 days, Claude {d30_claude:.1f} billion and Codex {d30_codex:.1f} billion; last 7 days, Claude {d7_claude:.1f} billion and Codex {d7_codex:.1f} billion.</p>',
         '<p><a href="../token-usage/">The full token usage study →</a></p>',
         '<p><a href="../../dispatchbench/">DispatchBench: how we pick which model builds what →</a></p>',
@@ -362,6 +371,7 @@ def main():
         f"<li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to {data_through}. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>",
         f"<li>Restated on 2026-11-24: the 3 November page said 16,792 commits through 3 November; the same dates now count {at_nov3:,}. The old sweep read every ref, including 646 pre-rewrite backup refs in the experiments monorepo (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo had no clone on this server for part of the refresh; both were restored from an archive and are counted. Counts that rose on the same dates (This site 201 to 266, SpecForge 345 to 347, other private work +13, Claudefolio +2) come from counting each commit once across clones and branches; the +65 for this site was not traced further.</li>",
         "<li>Claude tokens: local session logs, deduplicated per message, taking the larger of the 2026-10-29 audit and the daily ledger for each day. The totals above come from the token usage study (research/token-usage), over the dates where both tools are measured.</li>",
+        "<li>Film and video tokens: Claude session logs of the film and Ghibli folders on this server, deduplicated per message, counted the same way. The film card sits inside the Claude total, not beside it.</li>",
         "<li>Codex tokens: every local session log, counting only each session's own use, not the history it inherited from a parent session.</li>",
         "<li>Not counted: ChatGPT chat usage, which has no token meter we can read, and small Grok, Devin and Kimi runs.</li>",
         "<li>No invoice-backed dollar total exists yet. That is why the page shows tokens.</li>",
