@@ -50,6 +50,10 @@ echo "== 5/6 build twice (traffic needs the first build's MCP totals), verify, l
 ( cd "$PAGE" && python3 -I build_v5.py && python3 -I build_v5.py --public )
 # tokens in the daily table must come from this build's data.json, so build the table again and rebuild
 python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unified.csv" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv"
+# the note at step 4b compared against the previous build's data; redo it now that this build's data.json and daily table exist
+git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$PAGE/handoff/.old_data.json"
+python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
+rm -f "$PAGE/handoff/.old_data.json"
 # section 10: who talks to Fable and how (bus + transcripts); the second build reads these two handoff files
 python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_callers.json" --mcp-data "$PAGE/data.json" --snippet "$PAGE/handoff/section10-snippet.html"
 ( cd "$PAGE" && python3 -I build_v5.py && python3 -I build_v5.py --public && python3 -I check_v5.py && python3 -I public_leak_scan.py )
