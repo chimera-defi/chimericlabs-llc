@@ -55,6 +55,7 @@ python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_cal
 ( cd "$PAGE" && python3 -I build_v5.py && python3 -I build_v5.py --public && python3 -I check_v5.py && python3 -I public_leak_scan.py )
 echo "== 6/6 copy into repo and run the repo's own check"
 cp "$PAGE/public/index.html" "$REPO/research/token-usage/index.html"
+python3 -I "$REPO/scripts/share.py" apply "$REPO" >/dev/null   # the generator page has no share tags or bar; Deploy Pages fails without them
 cp "$PAGE/public/data.json" "$REPO/research/token-usage/data.json"
 echo "== 6b traffic block into data.json (paused consumer masked: its name never ships), snippet copy"
 python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_callers.json" --merge "$REPO/research/token-usage/data.json" --snippet "$REPO/research/token-usage/section10-snippet.html"

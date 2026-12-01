@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Where our AI tokens went</title><meta name="description" content="Measured Claude and Codex token use across our hosts: raw counts, where the weight sits, and what to cut."><meta property="og:title" content="Where our AI tokens went"><meta property="og:description" content="Measured Claude and Codex token use across our hosts: raw counts, where the weight sits, and what to cut."><meta property="og:type" content="article"><meta property="og:url" content="https://chimericlabs.xyz/research/token-usage/"><meta name="twitter:card" content="summary"><link rel="canonical" href="https://chimericlabs.xyz/research/token-usage/"><style id="theme-css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Where our AI tokens went</title><meta name="description" content="Measured Claude and Codex token use across our hosts: raw counts, where the weight sits, and what to cut."><link rel="canonical" href="https://chimericlabs.xyz/research/token-usage/"><style id="theme-css">
 
 
 :root {
@@ -495,7 +495,25 @@ __CSS_AT__media(min-width:760px){.article-donut .donut-wrap{grid-template-column
 :root[data-theme=light]{color-scheme:light;--color-bg:var(--color-neutral-100);--color-surface:var(--color-neutral-100);--color-text:var(--color-neutral-900);--bg:var(--color-bg);--paper:var(--color-surface);--ink:var(--color-text);--muted:var(--color-neutral-700);--line:var(--color-neutral-500);--track:var(--color-neutral-200);--band:var(--color-neutral-200);--accent:var(--color-accent-100);--nav-text:var(--color-accent-800);--status-partly:var(--status-amber-light);--status-measured:var(--status-green-light)}
 
 .ds-topbar a{color:var(--ink);text-decoration:underline}.answer{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--color-accent);border-radius:12px}.page-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0 24px}.page-tools .updated{margin:0}.ds-h1{margin-bottom:0}
-</style></head><body class="ds-page"><div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a></div></div><header class="ds-header"><nav class="nav" aria-label="Primary"><a href="../../" class="nav-brand">ChimericLabs</a><a href="../../portfolio.html" class="ds-optional">Portfolio</a><a href="../../research.html">Research</a><a href="../../#services" class="ds-optional">Services</a><a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a></nav></header><main>
+</style><!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="Where our AI tokens went">
+<meta property="og:description" content="Measured Claude and Codex token use across our hosts: raw counts, where the weight sits, and what to cut.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/token-usage/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-token-usage.jpg?v=d7f1402d">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Where our AI tokens went">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Where our AI tokens went">
+<meta name="twitter:description" content="Measured Claude and Codex token use across our hosts: raw counts, where the weight sits, and what to cut.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-token-usage.jpg?v=d7f1402d">
+<meta name="twitter:image:alt" content="Where our AI tokens went">
+<link rel="stylesheet" href="../../assets/share.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+</head><body class="ds-page"><div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a></div></div><header class="ds-header"><nav class="nav" aria-label="Primary"><a href="../../" class="nav-brand">ChimericLabs</a><a href="../../portfolio.html" class="ds-optional">Portfolio</a><a href="../../research.html">Research</a><a href="../../#services" class="ds-optional">Services</a><a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a></nav></header><main>
 <span class="ds-kicker">Lab notes · 2026-12-01</span><h1 class="ds-h1" id="page-title">Where our AI tokens went</h1>
 <div class="page-tools"><p class="updated"><span data-claim="updated">Data through 2026-12-01 16:57:08 UTC</span></p><button id="theme" type="button" aria-label="Switch color theme">Dark theme</button></div>
 <p id="tile-filtered" class="filtered" hidden></p><div class="tiles" id="tiles"><article class="tile raw-tile"><a class="tile-number" href="#tile-source-1" aria-label="Source 1: Claude">1</a><div class="tile-label" id="tile-claude-label" data-range-label="all">Claude · Measured raw</div><p class="big" id="tile-claude-raw"><span class="numeric" data-exact="37378529068" data-kind="count" title="37,378,529,068">37.4B</span></p><small id="tile-claude-coverage" data-source="coverage-claude">Since 2026-07-10. A floor.</small></article><article class="tile raw-tile"><a class="tile-number" href="#tile-source-2" aria-label="Source 2: Codex">2</a><div class="tile-label" id="tile-codex-label" data-range-label="all">Codex · Own raw</div><p class="big" id="tile-codex-raw"><span data-claim="tile_codex"><span class="numeric" data-exact="28254606740" data-kind="count" title="28,254,606,740">28.3B</span></span></p><small id="tile-codex-coverage" data-source="coverage-codex">Own tokens since 2026-05-24</small></article>
@@ -1215,4 +1233,10 @@ function wireAll(){document.querySelectorAll(SVGS).forEach(function(s){if(s.quer
 wireAll();var mo=new MutationObserver(wireAll);CHARTS.forEach(function(c){var n=document.getElementById(c);if(n)mo.observe(n,{childList:true,subtree:true})})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()
 })();
-</script></main><footer class="ds-footer"><div><span>ChimericLabs LLC · Wyoming</span><div class="ds-row"><a href="../../research.html">← Research</a><a href="../building/">What we&#x27;ve been building →</a></div></div></footer></body></html>
+</script><!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Where%20our%20AI%20tokens%20went&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Ftoken-usage%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/token-usage/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main><footer class="ds-footer"><div><span>ChimericLabs LLC · Wyoming</span><div class="ds-row"><a href="../../research.html">← Research</a><a href="../building/">What we&#x27;ve been building →</a></div></div></footer></body></html>
