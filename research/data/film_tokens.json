@@ -1,0 +1,137 @@
+{
+  "days": {
+    "2026-11-20": {
+      "fresh_input": 1608,
+      "output": 727220,
+      "cache_write": 2217778,
+      "cache_read": 73267573,
+      "weighted": 6641623.55,
+      "records": 777
+    },
+    "2026-11-21": {
+      "fresh_input": 120,
+      "output": 24287,
+      "cache_write": 253157,
+      "cache_read": 4053998,
+      "weighted": 480263.9,
+      "records": 58
+    },
+    "2026-11-22": {
+      "fresh_input": 1124,
+      "output": 814910,
+      "cache_write": 3358509,
+      "cache_read": 45160251,
+      "weighted": 6377617.575,
+      "records": 453
+    },
+    "2026-11-23": {
+      "fresh_input": 738,
+      "output": 253781,
+      "cache_write": 1277677,
+      "cache_read": 32552912,
+      "weighted": 3119089.95,
+      "records": 299
+    },
+    "2026-11-24": {
+      "fresh_input": 3906,
+      "output": 1466252,
+      "cache_write": 6471721,
+      "cache_read": 186809377,
+      "weighted": 17461217.575,
+      "records": 1825
+    },
+    "2026-11-25": {
+      "fresh_input": 3068,
+      "output": 1153514,
+      "cache_write": 6946456,
+      "cache_read": 130262525,
+      "weighted": 14954583.725,
+      "records": 1378
+    },
+    "2026-11-26": {
+      "fresh_input": 292,
+      "output": 71470,
+      "cache_write": 1616567,
+      "cache_read": 7281565,
+      "weighted": 2107167.15,
+      "records": 137
+    },
+    "2026-11-27": {
+      "fresh_input": 82,
+      "output": 29089,
+      "cache_write": 178875,
+      "cache_read": 5085162,
+      "weighted": 462831.55,
+      "records": 40
+    },
+    "2026-11-28": {
+      "fresh_input": 746,
+      "output": 235454,
+      "cache_write": 1979478,
+      "cache_read": 24209657,
+      "weighted": 3717300.4,
+      "records": 366
+    },
+    "2026-11-29": {
+      "fresh_input": 972,
+      "output": 372112,
+      "cache_write": 1453504,
+      "cache_read": 52730729,
+      "weighted": 4050467.9,
+      "records": 458
+    },
+    "2026-11-30": {
+      "fresh_input": 3556,
+      "output": 1461904,
+      "cache_write": 7530971,
+      "cache_read": 196886987,
+      "weighted": 16679888.425,
+      "records": 1640
+    },
+    "2026-12-01": {
+      "fresh_input": 3400,
+      "output": 1032023,
+      "cache_write": 4295263,
+      "cache_read": 168770620,
+      "weighted": 13766139.05,
+      "records": 1594
+    }
+  },
+  "groups": {
+    "film": {
+      "fresh_input": 13560,
+      "output": 4980848,
+      "cache_write": 23856484,
+      "cache_read": 659799251,
+      "weighted": 60097500.65,
+      "records": 6367
+    },
+    "ghibli": {
+      "fresh_input": 6052,
+      "output": 2661168,
+      "cache_write": 13723472,
+      "cache_read": 267272105,
+      "weighted": 29720690.1,
+      "records": 2658
+    },
+    "video bench": {
+      "fresh_input": 0,
+      "output": 0,
+      "cache_write": 0,
+      "cache_read": 0,
+      "weighted": 0,
+      "records": 0
+    }
+  },
+  "overall": {
+    "fresh_input": 19612,
+    "output": 7642016,
+    "cache_write": 37579956,
+    "cache_read": 927071356,
+    "weighted": 89818190.75,
+    "records": 9025
+  },
+  "records": 9025,
+  "first_day": "2026-11-20",
+  "last_day": "2026-12-01"
+}

@@ -409,7 +409,9 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- gen:tokens --><div class="article-grid">
 <article class="card"><h3>Claude</h3><p class="token-n">34.2 billion tokens</p><p>Observed over the same dates for both tools, 2026-09-07 to 2026-12-01 (last day partial). Raw, cache reads included; 3.1 billion tokens from recovered logs are left out.</p></article>
 <article class="card"><h3>Codex</h3><p class="token-n">7.1 billion tokens</p><p>Same dates, 2026-09-07 to 2026-12-01. Raw tokens Codex used itself on this server, cached input included.</p></article>
+<article class="card"><h3>Film and video</h3><p class="token-n">0.97 billion tokens</p><p>Claude on the films, from 2026-11-20 to 2026-12-01: 0.69 billion on FilmKit and the map films, 0.28 billion on the Ghibli and Astra films. Raw, cache reads included.</p></article>
 </div>
+<p>Film and video took 0.63 billion of Claude's 3.6 billion tokens in the last 7 days.</p>
 <p>Same comparison, shorter windows: last 30 days, Claude 16.0 billion and Codex 0.8 billion; last 7 days, Claude 3.6 billion and Codex 0.0 billion.</p>
 <p><a href="../token-usage/">The full token usage study →</a></p>
 <p><a href="../../dispatchbench/">DispatchBench: how we pick which model builds what →</a></p><!-- /gen:tokens -->
@@ -424,6 +426,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to 2026-12-01. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>
 <li>Restated on 2026-11-24: the 3 November page said 16,792 commits through 3 November; the same dates now count 14,041. The old sweep read every ref, including 646 pre-rewrite backup refs in the experiments monorepo (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo had no clone on this server for part of the refresh; both were restored from an archive and are counted. Counts that rose on the same dates (This site 201 to 266, SpecForge 345 to 347, other private work +13, Claudefolio +2) come from counting each commit once across clones and branches; the +65 for this site was not traced further.</li>
 <li>Claude tokens: local session logs, deduplicated per message, taking the larger of the 2026-10-29 audit and the daily ledger for each day. The totals above come from the token usage study (research/token-usage), over the dates where both tools are measured.</li>
+<li>Film and video tokens: Claude session logs of the film and Ghibli folders on this server, deduplicated per message, counted the same way. The film card sits inside the Claude total, not beside it.</li>
 <li>Codex tokens: every local session log, counting only each session's own use, not the history it inherited from a parent session.</li>
 <li>Not counted: ChatGPT chat usage, which has no token meter we can read, and small Grok, Devin and Kimi runs.</li>
 <li>No invoice-backed dollar total exists yet. That is why the page shows tokens.</li>
