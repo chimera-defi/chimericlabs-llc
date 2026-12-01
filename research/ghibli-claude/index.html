@@ -72,33 +72,33 @@
 
 <article class="art" id="article">
 <header class="art-head">
-<p class="fl-label">Experiment &middot; <time datetime="2026-11-21">21 Nov 2026</time>, updated <time datetime="2026-11-29">29 Nov 2026</time> &middot; 6 min read</p>
+<p class="fl-label">Experiment &middot; <time datetime="2026-11-21">21 Nov 2026</time>, updated <time datetime="2026-12-01">1 Dec 2026</time> &middot; 6 min read</p>
 <h1>Ghibli Claude: a Ghibli-style short film rebuilt in code, with a giant white wolf</h1>
 <p class="art-lede">For anyone thinking of making a short animated film from AI art and code.</p>
 </header>
 
 <p><strong>Our best cut mixes generated art, short generated clips and code.</strong> Where a generated clip drifted, a train drawn in code held its shape and won a blind review.</p>
-<h2 id="best">The best cut: cut 14</h2>
-<video class="film" controls preload="none" poster="cut14-poster.jpg" width="1280" height="720">
-<source src="cut14-720p.mp4" type="video/mp4">
-Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p, 27 MB).</a>
+<h2 id="best">The best cut: cut 18</h2>
+<video class="film" controls preload="none" poster="cut18-poster.jpg" width="1280" height="720">
+<source src="cut18-720p.mp4" type="video/mp4">
+Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p, 27 MB).</a>
 </video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share The best cut: cut 14">
+<!-- share:bar video --><div class="share" role="group" aria-label="Share The best cut: cut 18">
 <span class="share-h">Share</span>
-<a href="../../watch/research-ghibli-claude/cut14-720p/">Video page</a>
-<a href="https://x.com/intent/post?text=The%20best%20cut%3A%20cut%2014&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut14-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut14-720p/" hidden>Copy link</button>
+<a href="../../watch/research-ghibli-claude/cut18-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=The%20best%20cut%3A%20cut%2018&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut18-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut18-720p/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
 
-<p class="figcap">Cut 14, 43.8 s.</p>
-<p class="small">Download: <a href="cut14-1080p.mp4">1080p (67 MB)</a> &middot; <a href="cut14-720p.mp4">720p (27 MB)</a></p>
-<nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Every prop has a part</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Every other cut (18 and 15 not shipped)</a></li><li><a href="#code">Code, and who wrote this</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Source and data</a></li></ol></nav>
+<p class="figcap">Cut 18, 43.8 s.</p>
+<p class="small">Download: <a href="cut18-1080p.mp4">1080p (67 MB)</a> &middot; <a href="cut18-720p.mp4">720p (27 MB)</a></p>
+<nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Every prop has a part</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Every other cut</a></li><li><a href="#code">Code, and who wrote this</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Source and data</a></li></ol></nav>
 
 <p>We set out to rebuild a 38.5 second Ghibli-style film as layered generated art animated in JavaScript at 60 fps, for less than a hand-made animation would cost. The twist is a giant white wolf, a nod to Princess Mononoke.</p>
 <ul>
-<li>The best cut, cut 14, runs 43.8 s and builds on cut 12 and cut 10. The cut 10 pass cost $0.94 of API and took about 1.5 h.</li>
-<li>Only a $0.03 image from the cut 10 pass is in the film. Cut 12 added no API spend; cut 14 added $0.10 for three repainted images.</li>
+<li>The best cut, cut 18, runs 43.8 s and builds on cut 14, cut 12 and cut 10. The cut 10 pass cost $0.94 of API and took about 1.5 h.</li>
+<li>Only a $0.03 image from the cut 10 pass is in the film. Cut 12 added no API spend; cut 14 added $0.10 for three repainted images; cut 18 added no new API spend.</li>
 <li>Timing, sound and small effects stay in code.</li>
 </ul>
 <p>The best cut is above; the cost and method follow. Every other published cut and attempt, down to the first three versions, is in the collapsed postscript at the end (cuts newest first; attempts and versions oldest first). The original GPT-6.2 Astra film is not hosted here. The image models behind the art are compared in <a href="../image-model-bench/">the image model bench</a>, and the video models behind the veo clips in <a href="../video-model-bench/">the video model bench</a>.</p>
@@ -156,8 +156,8 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 <tr><th data-label="Cut" scope="row">Cut 11, Opus and Fable leads (not published)</th><td data-label="Who built it">Opus lead, 3 renders; Fable lead, 4 renders</td><td data-label="Time">about 2 h (Opus) and about 3 h (Fable)</td><td data-label="API spend" class="num">$0 and $0.17</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
 <tr><th data-label="Cut" scope="row">Cut 12</th><td data-label="Who built it">Opus lead on cut 10, a blind review by Fable, Opus and Haiku</td><td data-label="Time">not logged; its commits span about 36 min</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
 <tr><th data-label="Cut" scope="row">Cut 14</th><td data-label="Who built it">Opus lead on cut 12, three full-size fault passes, a blind review by Opus, Sonnet, Haiku and Fable</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0.10</td><td data-label="ChatGPT images, $0 on the plan" class="num">2, cut 13's wolf heads</td></tr>
-<tr><th data-label="Cut" scope="row">Cut 15 (not shipped)</th><td data-label="Who built it">Opus lead on cut 14, two blind reviews by Opus, Sonnet and Haiku, a full-size fault pass in the first round</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0.04</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
-<tr><th data-label="Cut" scope="row">Cut 18 (not shipped, not blind-reviewed)</th><td data-label="Who built it">Four shots fixed in code by Gemini (Neon); rendered and checked by Claude Opus</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
+<tr><th data-label="Cut" scope="row">Cut 15</th><td data-label="Who built it">Opus lead on cut 14, two blind reviews by Opus, Sonnet and Haiku, a full-size fault pass in the first round</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0.04</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
+<tr><th data-label="Cut" scope="row">Cut 18</th><td data-label="Who built it">Four shots fixed in code by Gemini Neon; two Seedance 2.5 takes from the video model bench; rendered and checked by Claude Opus; a blind gate by Opus and Sonnet</td><td data-label="Time">not logged</td><td data-label="API spend" class="num">$0 new</td><td data-label="ChatGPT images, $0 on the plan" class="num">0</td></tr>
 </tbody>
 </table>
 </div>
@@ -190,17 +190,17 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 
 <h2 id="built">How it was built</h2>
 <ul>
-<li>The best cut, cut 14, is cut 12 with code fixes (via cut 13) and three repainted images; cut 12 is cut 10 with a polish pass; cut 10 is cut 9 with its train rebuilt in code. Every cut is in the postscript.</li>
+<li>The best cut, cut 18, is cut 14 with four shots fixed in code (the train's pass behind the wisteria at 9.4 to 9.8 s, the rails in the first and last shots, and the stamp's card and seal) and two Seedance 2.5 takes of the boy, at the window and at dusk, from the earlier video model bench; it runs 1,314 frames at 30 fps, the same as cut 14. Cut 14 is cut 12 with code fixes (via cut 13) and three repainted images; cut 12 is cut 10 with a polish pass; cut 10 is cut 9 with its train rebuilt in code. Every cut is in the postscript.</li>
 <li>Shots with real motion use short generated clips (veo3.1-fast) from one set of keyframes. The train is drawn in code as one rigid object on the measured rails. Timing, sound, the stamp, scraps and ripples stay in code.</li>
-<li>About 70 plates and sprites came from ChatGPT Instant on a $20 plan, until the image credits ran out. Later fixes used gpt-image-2 and gpt-image-2.6-flare through the API, and one gpt-image-2.6-sunburst call for cut 14.</li>
+<li>About 70 plates and sprites came from ChatGPT Instant on a $20 plan, until the image credits ran out. Later fixes used gpt-image-2 and gpt-image-2.6-flare through the API, and one gpt-image-2.6-sunburst call for cut 14. Cut 18's code fixes were written by Gemini Neon.</li>
 <li>A deterministic canvas engine of about 130 lines draws them: the same inputs give the same frame, every time.</li>
 <li>Each shot is one scene file. Claude Sonnet 5.5 and Haiku 5.5 builders were fanned out, one per scene.</li>
-<li>Independent Fable 5.2 review rounds compared our frames, one by one, against the original film and sent back fixes. Cuts 10 and 12 were chosen by blind reviews; cut 14 had one and cut 15 lost to it.</li>
+<li>Independent Fable 5.2 review rounds compared our frames, one by one, against the original film and sent back fixes. Cuts 10 and 12 were chosen by blind reviews; cut 14 had one and cut 15 lost to it. Cut 18 went through a blind gate against cut 14: Opus and Sonnet each put it first on all 4 criteria, and no judge put it below a hidden copy of cut 14.</li>
 <li>Playwright renders the frames and ffmpeg encodes them.</li>
 </ul>
 
 
-<p class="figcap">Four frames from an earlier cut, not cut 14, to show the look of the plates.</p>
+<p class="figcap">Four frames from an earlier cut, not cut 18, to show the look of the plates.</p>
 <figure class="shots" aria-label="Four frames from an earlier cut">
 <figure><img src="frame-01.jpg" width="960" height="540" loading="lazy" alt="Opening shot at 1 second, a still frame from the film"><figcaption class="figcap">1.0 s</figcaption></figure>
 <figure><img src="frame-02.jpg" width="960" height="540" loading="lazy" alt="Frame at 12 seconds, mid-film"><figcaption class="figcap">12.0 s</figcaption></figure>
@@ -242,6 +242,7 @@ Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (72
 <li><strong>Red-white smear at 9.1 s (render).</strong> Cause: the train layer was blurred linearly while the plate crossfaded between sharp and blurred copies, so the plate went sharp first. Fix: the train's blur now follows a quadratic curve (cut 14).</li>
 <li><strong>Wolf going grey at the window edge (grade).</strong> Cause: the vignette greyed the white fur as he left the frame. Fix: the wolf's brightness, contrast and saturation are lifted back near the edge (cut 13).</li>
 <li><strong>One-frame eye snap at 15.7 s (timing).</strong> Cause: a ghost crossfade frame inside the generated take. Fix: that frame is replaced by a half-closed lid (cut 13), which also fixed the next shot, because it plays the same take backwards.</li>
+<li><strong>Seam where the train passes behind the wisteria at 9.4 to 9.8 s (alignment).</strong> Cut 15's reviewers faulted it and we confirmed it at full size. Fix: that shot is changed in code (cut 18).</li>
 <li><strong>Train changing shape out of the tunnel (alignment).</strong> In cut 9 the train was one generated clip from one keyframe, so its nose, lamps and car count drifted. Fix: the train is drawn in code as one rigid object on the measured rails (cut 10).</li>
 <li><strong>Torn knees (rig).</strong> Legs move by frame swap, not as a separate part: cutting a thigh tore at the knee. Some seams at the neck and wrist are faint but there.</li>
 </ul>
@@ -249,7 +250,6 @@ Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (72
 <ul>
 <li>Sad faces in the best cut are drawn in code: the art only has smiling poses.</li>
 <li>The girl still smiles for a moment at the bite, before the tears.</li>
-<li>The boy does not look the same across his three shots.</li>
 <li>We judge it worse than the original GPT-6.2 Astra cut: motion, shading and emotion all fall short.</li>
 <li>The soundtrack is synthesised in code, not composed.</li>
 </ul>
@@ -258,24 +258,23 @@ Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (72
 <details class="ps">
 <summary>Show the iterative cuts, the from-scratch attempts and versions 1 to 3 (iterative cuts newest first; attempts and versions oldest first)</summary>
 <h3>Iterative cuts</h3>
-<h4 id="cut18">Cut 18: not shipped, not blind-reviewed</h4>
-<p><strong>Not shipped: on 27 Nov the operator judged cut 18 no better than cut 14, so cut 14 stays the master.</strong></p>
-<video class="film" controls preload="none" poster="cut18-poster.jpg" width="1280" height="720">
-<source src="cut18-720p.mp4" type="video/mp4">
-Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p, 27 MB).</a>
+<h4 id="cut14">Cut 14: the best cut until cut 18</h4>
+<video class="film" controls preload="none" poster="cut14-poster.jpg" width="1280" height="720">
+<source src="cut14-720p.mp4" type="video/mp4">
+Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p, 27 MB).</a>
 </video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share Cut 18: not shipped, not blind-reviewed">
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Cut 14: the best cut until cut 18">
 <span class="share-h">Share</span>
-<a href="../../watch/research-ghibli-claude/cut18-720p/">Video page</a>
-<a href="https://x.com/intent/post?text=Cut%2018%3A%20not%20shipped%2C%20not%20blind-reviewed&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut18-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut18-720p/" hidden>Copy link</button>
+<a href="../../watch/research-ghibli-claude/cut14-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Cut%2014%3A%20the%20best%20cut%20until%20cut%2018&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-ghibli-claude%2Fcut14-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-ghibli-claude/cut14-720p/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
 
-<p class="figcap">Cut 18, 43.8 s.</p>
-<p>Cut 18 is cut 14 with four shots changed in code: where the train passes behind the wisteria at 9.4 to 9.8 s (a seam), the parapet rail in the first shot, the rail in the last shot and the stamp's card and seal. It added no API spend. It has not been through the blind review; cut 14 stays the best cut at the top. Rendered on 27 Nov: 1,314 frames at 30 fps, the same as cut 14.</p>
-<h4 id="cut15">Cut 15: into the tunnel, not shipped</h4>
-<p><strong>Cut 14 stays the final cut.</strong> Cut 15 fixed the tunnel entry but lost both of its blind reviews on 25 Nov. The rule was the same each time: it ships only if it wins the blind review and a full-size side by side finds it no worse than cut 14. The second review was the last one allowed, so the work stopped there.</p>
+<p class="figcap">Cut 14, 43.8 s.</p>
+<p>Cut 12 with code fixes (via cut 13) and three repainted images; it won a blind review by Opus, Sonnet, Haiku and Fable. Download: <a href="cut14-1080p.mp4">1080p (67 MB)</a> &middot; <a href="cut14-720p.mp4">720p (27 MB)</a>.</p>
+<h4 id="cut15">Cut 15: into the tunnel</h4>
+<p>Cut 15 fixed the tunnel entry but lost both of its blind reviews on 25 Nov. The rule was the same each time: it ships only if it wins the blind review and a full-size side by side finds it no worse than cut 14. The second review was the last one allowed, so the work stopped there; cut 14 stayed the best cut until cut 18.</p>
 <ul>
 <li>What changed: the train goes into the tunnel, cut at the portal with a matte taken from the plate and a dark interior. The rails are measured from the plate; the two contacts the audit found over 1.5 px (2.23 and 1.84 px) are fixed. Attempt B's eased camera moves are on the stamp, window, bell and lick shots.</li>
 <li>First round, blind review: cut 15 against cut 14 and a hidden copy of cut 14, 57 sheets per judge. Cut 15 came first for none of the three judges. Opus scored all three 27 and could not tell them apart. Sonnet gave cut 15 26 and the copy 27; Haiku 24 and 28. The copy is the same picture as cut 14, so those gaps are judge noise.</li>
@@ -512,11 +511,11 @@ Your browser cannot play this video. <a href="fox-720p.mp4">Download it (720p, 5
 
 <h2 id="code">Code, and who wrote this</h2>
 <p>The film's engine, shots and final files are in the repo named in <a href="#source">Postscript: source and data</a>.<br><span class="small">Named for who built it: Claude made this, Astra is what we tried to match. The repo is private until published; the notes, prompts and strips of the earlier cuts are linked from <a href="#source">Postscript: source and data</a> at the end.</span></p>
-<p class="small">Written by Wren (Claude Sonnet 5.5) on behalf of ChimericLabs. Cut 10, cut 12 and cut 14 updates, the cost tables, plan prices, the cut 15 result and the cut 18 section, by Wren (Claude Opus 5.5).</p>
+<p class="small">Written by Wren (Claude Sonnet 5.5) on behalf of ChimericLabs. Cut 10, cut 12 and cut 14 updates, the cost tables, plan prices, the cut 15 result and the cut 18 update, by Wren (Claude Opus 5.5).</p>
 <h2 id="credits">Credits</h2>
 <ul>
 <li>Original film and idea: GPT-6.2 Astra, shared by <a href="https://x.com/reach_vb/status/2123663632190021985" target="_blank" rel="noreferrer">@reach_vb on X</a>. We recreated it; it is not hosted here.</li>
-<li>Code, builds and reviews: Claude (Sonnet 5.5, Opus 5.5, Haiku 5.5, Fable 5.2).</li>
+<li>Code, builds and reviews: Claude (Sonnet 5.5, Opus 5.5, Haiku 5.5, Fable 5.2). Cut 18 code fixes: Gemini Neon; its two boy takes: Seedance 2.5.</li>
 <li>Art: ChatGPT Instant. Sound: synthesised in code.</li>
 </ul>
 <video class="film outro" autoplay muted loop playsinline poster="outro-poster.jpg" width="1280" height="720" aria-label="Animated outro">
