@@ -13,6 +13,7 @@ bash scripts/token-usage/refresh.sh                       # a full run: --quick 
 python3 scripts/data/check_data.py --fresh
 python3 scripts/build_building_page.py            # regenerate: it follows research/data
 python3 scripts/build_building_page.py --check
+python3 scripts/share.py check .                  # Deploy Pages runs this; a page without share tags blocks the deploy after the merge
 git add -A
 [ -n "$(git status --porcelain)" ] || { echo "nothing changed"; exit 0; }
 OUT=$(git diff --cached --name-only -- . ':!research' ':!docs')
