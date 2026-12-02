@@ -203,6 +203,7 @@ def watch_dir(root, p, v):
 
 
 def watch_page(root, p, info, v):
+    tall = ' .film { max-width: 26rem; margin-inline: auto; }' if int(v['h']) > int(v['w']) else ''  # portrait video: keep it on screen
     d = watch_dir(root, p, v)
     parent = url_of(root, p)
     t = v["title"] if v["title"].lower() in info["title"].lower() or info["title"].lower() in v["title"].lower() \
@@ -230,7 +231,7 @@ def watch_page(root, p, info, v):
            f'<meta name="description" content="{esc(vi["desc"])}">\n<link rel="canonical" href="{url_of(root, d / "index.html")}">\n'
            f'{icon.group(0) if icon else ""}\n{fonts}<link rel="stylesheet" href="{pre}assets/field-lab/tokens.css">\n'
            f'<link rel="stylesheet" href="{pre}assets/field-lab/field-lab.css">\n<link rel="stylesheet" href="{pre}assets/site.css">\n'
-           f'<link rel="stylesheet" href="{pre}assets/article.css">\n<style>.art h1 + .film {{ margin-top: var(--space-4, 1.5rem); }} .film {{ display: block; width: 100%; height: auto; border: 1px solid var(--line); }}</style>\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
+           f'<link rel="stylesheet" href="{pre}assets/article.css">\n<style>.art h1 + .film {{ margin-top: var(--space-4, 1.5rem); }} .film {{ display: block; width: 100%; height: auto; border: 1px solid var(--line); }}{tall}</style>\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
            f'{nav}\n<main class="art-wrap">\n<nav class="art-crumb" aria-label="Breadcrumb"><a href="{back}{"#" + v["anchor"] if v["anchor"] else ""}">'
            f'&larr; {esc(info["title"])}</a></nav>\n<article class="art" id="article">\n<h1{lang}>{esc(v["title"])}</h1>\n'
            f'<video class="film" controls preload="none" poster="{rel_poster}" width="{v["w"]}" height="{v["h"]}"{lang}>\n'
