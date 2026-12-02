@@ -158,7 +158,7 @@ details > * + * { margin-top: var(--gap-s); }
 <header class="sec" style="padding-top:0">
 <p class="ds-kicker" style="margin:0">Benchmark &middot; <time datetime="2026-11-22">22 Nov 2026</time>, updated <time datetime="2026-11-29">29 Nov 2026</time> &middot; 12 min read</p>
 <h1>Video model bench: when a clip beats code motion</h1>
-<p class="lede">Animate in code. Use <strong class="key">veo3.1-fast at $0.60 for 8 s</strong> (billed 26 and 27 Nov) only when a face or hand needs to change.</p>
+<p class="lede">Animate in code. Use generated clips only when a face or hand needs to change.</p>
 </header>
 <nav class="toc" aria-label="On this page"><ol>
 <li><a href="#verdict">Verdict</a></li><li><a href="#explore">Explore</a></li><li><a href="#recheck">Recheck 25 Nov</a></li><li><a href="#method">Method</a></li><li><a href="#frontier">Frontier</a></li><li><a href="#speed">Speed</a></li><li><a href="#clips">The 16 clips</a></li><li><a href="#data">All models</a></li><li><a href="#cut9">In the film</a></li><li><a href="#firstlast">First+last frames</a></li><li><a href="#film">Film cost</a></li><li><a href="#spend">Spend</a></li><li><a href="#next">Test next</a></li><li><a href="#limits">Limits</a></li><li><a href="#prompts">Prompts</a></li><li><a href="#updates">Update log</a></li><li><a href="#source">Sources</a></li><li><a href="../image-model-bench/">Image bench</a></li>
@@ -167,7 +167,7 @@ details > * + * { margin-top: var(--gap-s); }
 <section class="sec" id="verdict" aria-labelledby="h-verdict">
 <h2 id="h-verdict">Verdict</h2>
 <div class="card tldr">
-<p class="meta"><strong>29 Nov:</strong> <a href="#recheck">Seedance 2.5 scored higher in the recheck</a>. At the later veo price, Seedance would cost 0.73 times as much per usable clip, within the limit if its 25 Nov price still holds. The kit still defaults to veo until that price is checked and the operator decides.</p>
+<p class="meta"><strong>29 Nov:</strong> <a href="#recheck">Seedance 2.5 scored higher in the recheck</a>. veo3.1-fast cost $0.14 per 8 s through 25 Nov and was billed $0.60 on 26 and 27 Nov. At $0.60, Seedance would cost 0.73 times as much per usable clip, below the limit of 3 times veo’s cost set before unblinding, if Seedance’s 25 Nov price still holds. The kit still defaults to veo until that price is checked and the operator decides.</p>
 <div class="scroll"><table class="table pick"><caption class="meta">Original bench: one reviewer scored one or two clips per model from 0 to 5.</caption><thead><tr><th scope="col">When you need</th><th scope="col">Pick</th><th scope="col" class="num">API price</th><th scope="col">Measured</th></tr></thead><tbody>
 <tr><th scope="row">Camera moves, folds, a landing, breathing, a train entering a tunnel</th><td>Code</td><td class="num">$0 a re-render</td><td>Cut 9 did all of these in code. Code fixes are repeatable. A new clip is another roll.</td></tr>
 <tr><th scope="row">A rigid object moving through depth: a train coming out of a tunnel on its rails</th><td>Code over an empty still plate</td><td class="num">$0.03 for the plate</td><td>Won a blind 3-reviewer strip review in cut 10. <a href="#firstlast">See the test</a>.</td></tr>
@@ -199,8 +199,8 @@ details > * + * { margin-top: var(--gap-s); }
 <section class="sec" id="recheck" aria-labelledby="h-recheck">
 <h2 id="h-recheck">Frontier recheck, 25 Nov 2026</h2>
 <p><strong class="key">3.72 for Seedance 2.5 at 720p, against 2.83 for veo3.1-fast</strong>. Seedance yielded 5 of 6 usable clips against veo’s 2 of 6.</p>
-<p><strong class="key">$1.31 per usable Seedance clip</strong> was 3.11 times veo’s $0.42 on 25 Nov, above the limit of 3.</p>
-<p>Veo cost $1.80 per usable clip after it was billed $0.60 per 8 s on 26 and 27 Nov. Other prices are from their test dates. Seedance 2.5 is the better clip when a shot is worth about $1.</p>
+<p><strong class="key">$1.31 per usable Seedance clip</strong> was 3.11 times veo’s $0.42 on 25 Nov, above the limit of 3 times veo’s cost set before unblinding. Veo stayed the kit default.</p>
+<p>At the $0.60 per 8 s billed on 26 and 27 Nov, veo cost $1.80 per usable clip. Seedance would cost 0.73 times as much if its 25 Nov price still holds, but that price was not rechecked. Only veo was rebilled. All other prices are from their test dates.</p>
 <div class="vgrid"><div class="vcell"><h3>seedance-2.5 (720p)</h3><p class="meta">$1.089 per clip &middot; judges 2 / 4 / 4</p><video aria-label="seedance-2.5 720p, reeds and beetle, camera move" controls preload="none" muted loop playsinline poster="video/f1125/v2_camera_seedance-2.5-720p.jpg" width="640" height="360"><source src="video/f1125/v2_camera_seedance-2.5-720p.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.5 720p, reeds and beetle, camera move">
 <span class="share-h">Share</span>
@@ -547,7 +547,7 @@ identity 4.5, motion 2.5, clean 3.5
 beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per second, 74 s median to finish (2 runs), quality 3.50 of 5, identity 4.5, motion 2.5, clean 3.5, 10 Flow credits per clip at $0.025 each (plan credits, not an API bill); boy and wolf, 92 s and 56 s or less to finish (10 s polls); style and face held; boy subtle motion; wolf drifts wider instead of pushing in, thin streaks; small Veo watermark, beaten on this chart"/>
 <text class="pl2" data-model="veo3.1-lite (Flow, Plus plan)" x="293.0" y="255.0" text-anchor="start">veo3.1-lite (Flow, Plus plan)</text>
 </svg>
-<figcaption>Hover a dot for the model, time, cost and scores.</figcaption>
+<figcaption>Hover a dot for the model, time, cost and scores. Generation times come from one or two clips per model and are a rough guide.</figcaption>
 </figure>
 <figure class="chart" id="f-cvc">
 <svg viewBox="0 0 900 540" role="img" aria-labelledby="cvct cvcd" id="cvc"><title id="cvct">Cost against seconds per clip</title><desc id="cvcd">Video models: cost per second of video against generation time. Lower left is better.</desc>
@@ -919,11 +919,11 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <section class="sec" id="limits" aria-labelledby="h-limits">
 <h2 id="h-limits">Limits</h2>
 <ul>
-<li>A lucky draw can skew the results. veo3.1-quality and wan2.7 have only the boy clip.</li>
-<li>One reviewer judged the scores in 0.5 steps.</li>
+<li>The original bench used two start frames and one run per cell, so a lucky draw can skew the results. veo3.1-quality and wan2.7 have only the boy clip.</li>
+<li>The original scores are one reviewer’s judgments in 0.5 steps, not measurements.</li>
 <li>Generation time is one or two clips per model, a rough guide.</li>
 <li>No audio test, first-and-last-frame mode only in the three cut 10 probes, no upscaling test. Native output is 480 to 768p.</li>
-<li>Image-to-video holds a face for 5 to 8 s. Each shot needs its own good start frame to keep the face consistent across cuts.</li>
+<li>Image-to-video can hold a face within a clip, but does not keep it consistent across clips. Each shot needs its own good start frame.</li>
 <li>Prices and speeds are what the gateway reported on 21 and 22 Nov 2026 and will change.</li>
 </ul>
 </section>
@@ -1002,6 +1002,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <section class="sec" id="source" aria-labelledby="h-source">
 <h2 id="h-source">Sources</h2>
 <p>The <a href="https://github.com/chimera-defi/chimericlabs-llc/tree/main/research/video-model-bench/code">video-model-bench folder on GitHub</a> has the scripts, data and rerun instructions. The combined models.json, models.csv and chart builder are in the image bench folder.</p>
+<p class="meta">The per-model request options were not logged, so a rerun needs them from each model’s API docs. The film clips require the private film toolkit.</p>
 </section>
 
 <aside class="card see" aria-label="See also">
