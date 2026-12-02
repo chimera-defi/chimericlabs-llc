@@ -28,6 +28,8 @@
 .outro { margin-top: var(--space-5); }
 .tablewrap { overflow-x: auto; }
 .tablewrap table { min-width: 640px; }
+.art .metric { margin: var(--space-4) 0 0; }
+.art .metric meter { display: block; width: min(100%, 24rem); }
 .art td.num, .art th.num { text-align: right; white-space: nowrap; }
 </style>
 <style>.art-toc{margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);border:1px solid var(--line,currentColor);border-radius:6px}.art-toc .toc-h{margin:0 0 var(--space-2);font-weight:700}.art-toc ol{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);padding:0;margin:0}.art-toc a{color:var(--ink-2)}.art-toc a:hover{color:var(--ink)}</style>
@@ -74,10 +76,11 @@
 <header class="art-head">
 <p class="fl-label">Experiment &middot; <time datetime="2026-11-21">21 Nov 2026</time>, updated <time datetime="2026-12-01">1 Dec 2026</time> &middot; 6 min read</p>
 <h1>Ghibli Claude: a Ghibli-style short film rebuilt in code, with a giant white wolf</h1>
-<p class="art-lede">For anyone thinking of making a short animated film from AI art and code.</p>
+<p class="art-lede">Our best cut mixes generated art and clips with animation in code. The train held its shape when we drew it in code, and that shot won a blind review.</p>
 </header>
 
-<p><strong>Our best cut mixes generated art, short generated clips and code.</strong> Where a generated clip drifted, a train drawn in code held its shape and won a blind review.</p>
+<nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#best">Cut 18</a></li><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Plot details</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Other cuts</a></li><li><a href="#code">Code and byline</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Sources</a></li></ol></nav>
+
 <h2 id="best">The best cut: cut 18</h2>
 <video class="film" controls preload="none" poster="cut18-poster.jpg" width="1280" height="720">
 <source src="cut18-720p.mp4" type="video/mp4">
@@ -93,19 +96,19 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 
 <p class="figcap">Cut 18, 43.8 s.</p>
 <p class="small">Download: <a href="cut18-1080p.mp4">1080p (67 MB)</a> &middot; <a href="cut18-720p.mp4">720p (27 MB)</a></p>
-<nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Every prop has a part</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Every other cut</a></li><li><a href="#code">Code, and who wrote this</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Source and data</a></li></ol></nav>
-
-<p>We set out to rebuild a 38.5 second Ghibli-style film as layered generated art animated in JavaScript at 60 fps, for less than a hand-made animation would cost. The twist is a giant white wolf, a nod to Princess Mononoke.</p>
-<ul>
-<li>The best cut, cut 18, runs 43.8 s and builds on cut 14, cut 12 and cut 10. The cut 10 pass cost $0.94 of API and took about 1.5 h.</li>
-<li>Only a $0.03 image from the cut 10 pass is in the film. Cut 12 added no API spend; cut 14 added $0.10 for three repainted images; cut 18 added no new API spend.</li>
-<li>Timing, sound and small effects stay in code.</li>
-</ul>
-<p>The best cut is above; the cost and method follow. Every other published cut and attempt, down to the first three versions, is in the collapsed postscript at the end (cuts newest first; attempts and versions oldest first). The original GPT-6.2 Astra film is not hosted here. The image models behind the art are compared in <a href="../image-model-bench/">the image model bench</a>, and the video models behind the veo clips in <a href="../video-model-bench/">the video model bench</a>.</p>
-
 <h2 id="cost">What it cost</h2>
-<p><strong>About $38 of API in all, of which $9.95 is in the main cost log, and 18.6% of a week's Claude use on our host.</strong> The logged $9.95 is the film's $4.82 plus $5.13 of model probes behind the two bench pages. Three more items sit outside that log: the $21.95 frontier recheck, $5.92 of toolkit test films and a price probe, and about $0.57 for attempt A (all listed below). Together, $9.95 + $21.95 + $5.92 + $0.57 = $38.39. ChatGPT Instant images and Claude tokens ran on flat plans, $20 and $200 a month (prices as stated by the operator). On a plan an extra image or token costs $0 until the plan's limit; past the limit the job stops until it resets. Video has no plan route in our setup, so video is API price only.</p>
-<details class="ps" id="cost-details"><summary>Show the cost tables, notes and the Opus vs Fable comparison</summary>
+<figure class="metric">
+<figcaption id="api-spend"><strong>About $38 in API charges.</strong> The main log accounts for $9.95.</figcaption>
+<meter min="0" max="38.39" value="9.95" aria-labelledby="api-spend"></meter>
+</figure>
+<figure class="metric">
+<figcaption id="claude-share"><strong>18.6% of a week's Claude use</strong> on our host.</figcaption>
+<meter min="0" max="100" value="18.6" aria-labelledby="claude-share"></meter>
+</figure>
+<details class="ps" id="cost-details"><summary>Cost breakdown and Opus vs Fable</summary>
+<p>The $9.95 in the main log covers $4.82 for the film and $5.13 for the two model benches.</p>
+<p>The frontier recheck ($21.95), toolkit tests and price probe ($5.92), and attempt A (about $0.57) bring it to $38.39.</p>
+<p>The operator reported flat monthly plans of $20 for ChatGPT Instant and $200 for Claude. Extra images or tokens cost $0 until the limit, then work pauses until it resets. Video was API only.</p>
 <h3>API spend by model</h3>
 <div class="tablewrap">
 <table>
@@ -133,7 +136,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 </div>
 <ul>
 <li>Not charged: <code>hailuo-2.3-fast</code> returned "service_unavailable" once, and one flare and one sunburst call timed out; each was retried.</li>
-<li>A <a href="../image-model-bench/#recheck">frontier recheck</a> on 25 Nov, blind-scored by three judges, kept gpt-image-2 ($0.0085 an image) and veo3.1-fast as the defaults (veo was $0.14 a clip when billed on 25 Nov and is $0.60 since 26 Nov; see the next bullet). Seedance 2.5 made more usable clips than veo, but each usable clip cost 3.11 times as much, over the 3x limit set before the scores were seen. Its 147 image and video calls cost $21.95, not in this total. Cut 15's second round made its two new images with gpt-image-2 and flare.</li>
+<li>A frontier recheck on 25 Nov, blind-scored by three judges, kept gpt-image-2 ($0.0085 an image) and veo3.1-fast as the defaults (veo was $0.14 a clip when billed on 25 Nov and is $0.60 since 26 Nov; see the next bullet). Seedance 2.5 made more usable clips than veo, but each usable clip cost 3.11 times as much, over the 3x limit set before the scores were seen. Its 147 image and video calls cost $21.95, not in this total. Cut 15's second round made its two new images with gpt-image-2 and flare.</li>
 <li>Veo price change: ApiMart billed $0.14 for a veo3.1-fast 8 s clip on 25 Nov (settled task records), and $0.60 for the same model and length on 26 Nov and again on 27 Nov, including one probe on 27 Nov that used the 25 Nov request (duration 8, 16:9). So the price rose; the request was not the cause. The totals above keep the prices billed when each clip was made; cost fields are ApiMart's own, from each task.</li>
 <li>Not in the total: two toolkit test films after the cut 15 work (26 Nov) and a price probe (27 Nov), billed at the new price: one-shot 3, $1.98 (3 veo clips, 21 images); one-shot 4, $3.34 (5 veo clips, 40 images); and the price probe, $0.60. Together $5.92.</li>
 <li>Not in the total: attempt A's 16 stills (8 flare, 8 flux; about $0.57) are in no cost log.</li>
@@ -164,8 +167,8 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 <ul>
 <li>Images came from ChatGPT Instant ($20 plan), driven through the operator's Chrome, about a minute or two each, $0 each on the plan.</li>
 <li>The cut rows add to $4.58. The other $0.24 of the film's $4.82 went on toolkit tests: one compositor test clip and 13 gpt-image-2 test images, the fox among them.</li>
-<li>The v2 time includes the review rounds. Cut 14's time was not logged.</li>
-<li>No Astra figure to compare. The Astra film was not ours to cost.</li>
+<li>The v2 time includes review rounds.</li>
+<li>We did not cost the Astra film.</li>
 </ul>
 <h3>Share of the week's Claude use</h3>
 <div class="tablewrap">
@@ -183,24 +186,25 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 </tbody>
 </table>
 </div>
-<p class="small">The share is of all Claude use on our host that week, weighted by usage-audit, not of the plan's weekly limit, which the tool does not report. The weights count input and cache reads as well as output, so a share does not follow output tokens alone. The toolkit row is not part of the film total. On the $200 plan these tokens cost $0 each until the weekly limit; past it the work stops. The API price column says not counted because usage-audit gives no dollar figure. Counted on 25 Nov, while cut 15 was still running, so cut 15's second round is not in it. The sessions that wrote this page are not included.</p>
-<h3>Opus vs Fable, same brief</h3>
-<p>For cut 11, an Opus lead and a Fable lead rebuilt the cut 10 film from the same brief, at the same time, on our film toolkit. The operator's neutral blind ranking put cut 10 first, the Opus cut 11 second and the Fable cut 11 third. The Fable cut had the richest beats and a fidelity score of 8, but more visible defects: a flat wolf head layered into the bike, an off-model boy at dusk and a see-through wolf. It spent $0.17 of API against $0, and took about 3 h against 2 h. It also gated itself more strictly: it wrote a pass limit for each check before the work and reported three checks as failed. Head to head, neither lead won clearly: an Opus judge put the Opus cut first on three of four criteria, and a Haiku judge put the Fable cut first on all four, by what it called a small motion edge.</p>
+<p class="small">Usage-audit weights input, cache reads and output. It gives the share of all Claude use on our host that week, with no plan-limit or API price figure. The film total excludes the toolkit, the sessions that wrote this page, and cut 15’s second round, which was still in progress when we counted on 25 Nov.</p>
+<h3>Opus vs Fable</h3>
+<p>Opus and Fable leads each rebuilt cut 10 from the same brief at the same time, using the film toolkit. In the operator’s blind ranking, cut 10 came first, Opus’s cut 11 second and Fable’s third.</p>
+<p>The Fable cut had the richest beats and scored 8 for fidelity, but had more visible defects. The wolf’s head looked flat on the bike, the boy looked different at dusk, and the wolf was see-through. Fable set stricter pass limits before the work and reported three failed checks.</p>
+<p>Neither lead won clearly with the model judges. An Opus judge preferred the Opus cut on three of four criteria. A Haiku judge picked Fable’s on all four, citing slightly better motion.</p>
 </details>
 
 <h2 id="built">How it was built</h2>
-<ul>
-<li>The best cut, cut 18, is cut 14 with four shots fixed in code (the train's pass behind the wisteria at 9.4 to 9.8 s, the rails in the first and last shots, and the stamp's card and seal) and two Seedance 2.5 takes of the boy, at the window and at dusk, from the earlier video model bench; it runs 1,314 frames at 30 fps, the same as cut 14. Cut 14 is cut 12 with code fixes (via cut 13) and three repainted images; cut 12 is cut 10 with a polish pass; cut 10 is cut 9 with its train rebuilt in code. Every cut is in the postscript.</li>
-<li>Shots with real motion use short generated clips (veo3.1-fast) from one set of keyframes. The train is drawn in code as one rigid object on the measured rails. Timing, sound, the stamp, scraps and ripples stay in code.</li>
-<li>About 70 plates and sprites came from ChatGPT Instant on a $20 plan, until the image credits ran out. Later fixes used gpt-image-2 and gpt-image-2.6-flare through the API, and one gpt-image-2.6-sunburst call for cut 14. Cut 18's code fixes were written by Gemini Neon.</li>
-<li>A deterministic canvas engine of about 130 lines draws them: the same inputs give the same frame, every time.</li>
-<li>Each shot is one scene file. Claude Sonnet 5.5 and Haiku 5.5 builders were fanned out, one per scene.</li>
-<li>Independent Fable 5.2 review rounds compared our frames, one by one, against the original film and sent back fixes. Cuts 10 and 12 were chosen by blind reviews; cut 14 had one and cut 15 lost to it. Cut 18 went through a blind gate against cut 14: Opus and Sonnet each put it first on all 4 criteria, and no judge put it below a hidden copy of cut 14.</li>
-<li>Playwright renders the frames and ffmpeg encodes them.</li>
-</ul>
+<p>Moving shots use short veo3.1-fast clips from one set of keyframes. We drew the train in code on measured rails. Code also handles timing, sound, the stamp, scraps and ripples.</p>
+<details class="ps">
+<summary>Build and review notes</summary>
+<p>We set out to rebuild a 38.5 second Ghibli-style film with layers of generated art in JavaScript at 60 fps, for less than a hand-made animation would cost. The giant white wolf is a nod to <i>Princess Mononoke</i>.</p>
+<p>Cut 18 keeps cut 14’s 1,314 frames at 30 fps. Gemini Neon fixed four shots in code: the pass behind the wisteria, the rails in the first and last shots, and the stamp’s card and seal. Two Seedance 2.5 clips from the video model bench show the boy at the window and at dusk.</p>
+<p>Opus and Sonnet both put cut 18 first on all 4 criteria. Neither put it below a hidden copy of cut 14.</p>
+<p>ChatGPT Instant supplied about 70 backgrounds and sprites until the image credits ran out. Later fixes used gpt-image-2 and gpt-image-2.6-flare via API, plus one gpt-image-2.6-sunburst call for cut 14.</p>
+<p>Fable 5.2 independently reviewed each frame against the original and sent back fixes. Claude Sonnet 5.5 and Haiku 5.5 builders worked one per scene file. About 130 lines of canvas code draw the same frame from the same inputs. Playwright renders the frames and ffmpeg encodes them.</p>
+</details>
 
-
-<p class="figcap">Four frames from an earlier cut, not cut 18, to show the look of the plates.</p>
+<p class="figcap">Four frames from an earlier cut.</p>
 <figure class="shots" aria-label="Four frames from an earlier cut">
 <figure><img src="frame-01.jpg" width="960" height="540" loading="lazy" alt="Opening shot at 1 second, a still frame from the film"><figcaption class="figcap">1.0 s</figcaption></figure>
 <figure><img src="frame-02.jpg" width="960" height="540" loading="lazy" alt="Frame at 12 seconds, mid-film"><figcaption class="figcap">12.0 s</figcaption></figure>
@@ -209,7 +213,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 </figure>
 
 <h3 id="camera">Slow camera moves on stills</h3>
-<p>Attempt B's stills-only version (13 keyframes, no generated motion) showed that slow camera moves over a still look great. Cut 15 added eased camera moves like these to four shots; it did not pass review (<a href="#cut15">in the postscript</a>).</p>
+<p>The stills worked with camera movement alone. <a href="#cut15">Cut 15</a> tried these eased moves in four shots and lost both reviews.</p>
 <video class="film" controls preload="none" poster="attemptB-poster.jpg" width="1280" height="720">
 <source src="attemptB-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (720p, 13 MB).</a>
@@ -223,31 +227,30 @@ Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (72
 <!-- /share:bar -->
 
 <p class="figcap">Attempt B, stills only, 42.4 s.</p>
-<p>The same 13 keyframes with slow camera moves only, made first while the API credit was spent. The keyframes came from ChatGPT Instant, so $0 in API calls.</p>
+<p>We made this first while out of API credit. Its 13 ChatGPT Instant keyframes cost $0 in API calls.</p>
 
-<h2 id="props">Every prop has a part</h2>
+<h2 id="props">Plot details</h2>
 <ul>
 <li>The beetle on the first shot lands on the girl's handlebar, and the wolf takes it with the bird. A wing speck drops out at the lick.</li>
 <li>The swallows are the first sign of the wolf: they scatter as it lands at the window.</li>
-<li>The blue stamped bird is planted when the white bird flattens into the card, and pays off when it is bitten; the blue scraps fall into the boy's hand at dusk.</li>
+<li>The white bird flattens into the card. When the wolf bites the blue stamped bird, its scraps fall into the boy's hand at dusk.</li>
 <li>The lake doves float at 20 s and lift off; three splash back into the lake at the end.</li>
-<li>Clouds, grass and motes are mood only. The full list is in the repo.</li>
+<li>Clouds, grass and motes set the mood. The repo has the full list.</li>
 </ul>
 
 <h2 id="wrong">What went wrong</h2>
-<h3>In the code</h3>
 <ul>
-<li><strong>Paper shards over faces (occlusion).</strong> In cut 12 the blue shards flew across the girl's face and the wolf's eye. Cause: the bite shot drew the shard bursts in front of the girl, and the lick shot sent its near-camera scraps straight through the wolf's face. Fix: the bursts are drawn behind the girl (cut 13), and the scraps fly in lanes above and below the face (cut 14).</li>
-<li><strong>Pink smudge on the wolf's cheek (keying).</strong> In cut 14's second render the tongue had been painted out in code, and the hole fill left a smudge. Fix: a tongueless repaint registered to the old outline (overlap 0.961) is the base, with a clean tongue layer cut from the original on top.</li>
-<li><strong>Red-white smear at 9.1 s (render).</strong> Cause: the train layer was blurred linearly while the plate crossfaded between sharp and blurred copies, so the plate went sharp first. Fix: the train's blur now follows a quadratic curve (cut 14).</li>
-<li><strong>Wolf going grey at the window edge (grade).</strong> Cause: the vignette greyed the white fur as he left the frame. Fix: the wolf's brightness, contrast and saturation are lifted back near the edge (cut 13).</li>
-<li><strong>One-frame eye snap at 15.7 s (timing).</strong> Cause: a ghost crossfade frame inside the generated take. Fix: that frame is replaced by a half-closed lid (cut 13), which also fixed the next shot, because it plays the same take backwards.</li>
-<li><strong>Seam where the train passes behind the wisteria at 9.4 to 9.8 s (alignment).</strong> Cut 15's reviewers faulted it and we confirmed it at full size. Fix: that shot is changed in code (cut 18).</li>
-<li><strong>Train changing shape out of the tunnel (alignment).</strong> In cut 9 the train was one generated clip from one keyframe, so its nose, lamps and car count drifted. Fix: the train is drawn in code as one rigid object on the measured rails (cut 10).</li>
+<li><strong>Scraps covered faces.</strong> In cut 12, shards from the bite covered the girl’s face. Near-camera scraps from the lick crossed the wolf’s eye. Cut 13 drew the shards behind the girl. Cut 14 routed scraps above and below the wolf’s face.</li>
+<li><strong>Pink smudge on the wolf’s cheek.</strong> The fill where we painted out the tongue left a mark in cut 14’s second render. We used a repaint without the tongue that matched the old outline (overlap 0.961) and layered the original tongue back in.</li>
+<li><strong>Red-white smear at 9.1 s.</strong> The background faded between sharp and blurred, but the train’s blur changed at a constant rate. The background sharpened first. Cut 14 switched the train to a quadratic blur curve.</li>
+<li><strong>Grey fur at the window edge.</strong> The vignette dulled the white fur as the wolf left the frame. Cut 13 raised its brightness, contrast and saturation near the edge.</li>
+<li><strong>One-frame eye snap at 15.7 s.</strong> Cut 13 replaced a stray crossfade frame with a half-closed lid. That fixed the next shot too, since it plays the same clip backwards.</li>
+<li><strong>Seam behind the wisteria at 9.4 to 9.8 s.</strong> Cut 15’s reviewers spotted it, and we saw it at full size. Cut 18 fixed it in code.</li>
+<li><strong>The train changed shape outside the tunnel.</strong> In cut 9 its nose, lamps and car count drifted in a generated clip from one keyframe. Cut 10 drew it as one rigid object.</li>
 </ul>
 <h2 id="postscript">Every other cut and attempt</h2>
 <details class="ps">
-<summary>Show the iterative cuts, the from-scratch attempts and versions 1 to 3 (iterative cuts newest first; attempts and versions oldest first)</summary>
+<summary>Cuts newest first, then attempts and versions 1 to 3 oldest first</summary>
 <h3>Iterative cuts</h3>
 <h4 id="cut14">Cut 14: the best cut until cut 18</h4>
 <video class="film" controls preload="none" poster="cut14-poster.jpg" width="1280" height="720">
@@ -265,7 +268,7 @@ Your browser cannot play this video. <a href="cut14-720p.mp4">Download it (720p,
 <p class="figcap">Cut 14, 43.8 s.</p>
 <p>Cut 12 with code fixes (via cut 13) and three repainted images; it won a blind review by Opus, Sonnet, Haiku and Fable. Download: <a href="cut14-1080p.mp4">1080p (67 MB)</a> &middot; <a href="cut14-720p.mp4">720p (27 MB)</a>.</p>
 <h4 id="cut15">Cut 15: into the tunnel</h4>
-<p>Cut 15 fixed the tunnel entry but lost both of its blind reviews on 25 Nov. The rule was the same each time: it ships only if it wins the blind review and a full-size side by side finds it no worse than cut 14. The second review was the last one allowed, so the work stopped there; cut 14 stayed the best cut until cut 18.</p>
+<p>Cut 15 lost both blind reviews on 25 Nov. It needed to win and match or beat cut 14 at full size. Work stopped at the second review, as planned.</p>
 <ul>
 <li>What changed: the train goes into the tunnel, cut at the portal with a matte taken from the plate and a dark interior. The rails are measured from the plate; the two contacts the audit found over 1.5 px (2.23 and 1.84 px) are fixed. Attempt B's eased camera moves are on the stamp, window, bell and lick shots.</li>
 <li>First round, blind review: cut 15 against cut 14 and a hidden copy of cut 14, 57 sheets per judge. Cut 15 came first for none of the three judges. Opus scored all three 27 and could not tell them apart. Sonnet gave cut 15 26 and the copy 27; Haiku 24 and 28. The copy is the same picture as cut 14, so those gaps are judge noise.</li>
@@ -308,7 +311,9 @@ Your browser cannot play this video. <a href="cut10-720p.mp4">Download it (720p,
 <!-- /share:bar -->
 
 <p class="figcap">43.8 s. Cut 9 with one shot rebuilt: the train coming out of the tunnel (10.4 to 13.8 s).</p>
-<p class="figcap">In cut 9 that shot was one generated clip, and the train's nose, lamps and number of cars drifted as it came closer. Now the train is drawn in code as one rigid object riding the measured rails over a painting of the empty scene, so it keeps its shape from the tunnel mouth to the camera. Generated clips pinned by more keyframes were also tried and failed all three probes, inventing a second train or restarting the approach; the code train won a blind review by Fable, Opus and Haiku and cost $0.03. A polish pass then fixed, in code and with no new generation: the wisteria over the tunnel now sways, the pantograph stays in frame (it was cut by the top edge in the last 0.3 s), and the train's paint goes from cool shade to a warm sun catch as it leaves the tunnel. The same pass shrank the wolf in the window wide back to scale, made the cat's breathing visible in the stamp shot and enlarged the dove splashes at the end. Other shots are the cut 9 renders; the splash fix also touched the lake shot, invisibly (under 0.4/255). Known gaps: the boy's pose jumps at 15.8 s and 37.8 to 38.6 s, with a faint sleeve ghost near 38.0 s, where two generated takes meet; the light change and the sway are subtle at 720p; the pantograph reads pale grey inside the tunnel; and in the cycling shot our girl is small and rides away while the original's girl approaches. The probes and the review are on the <a href="../video-model-bench/#firstlast">video model bench</a>.</p>
+<p class="figcap">In cut 9 that shot was one generated clip, and the train's nose, lamps and number of cars drifted as it came closer. The code-drawn train holds its shape from the tunnel mouth to the camera over a painting of the empty scene. Clips with more keyframes failed all three probes, adding a train or restarting the approach. The code version won a blind review by Fable, Opus and Haiku. Only a $0.03 image from the cut 10 pass made it into the film.</p>
+<p class="figcap">With no new generation, the polish pass added wisteria sway, kept the pantograph in frame for the last 0.3 s and warmed the train’s paint as it left the tunnel. It restored the wolf’s scale in the wide window shot, made the cat’s breath visible and enlarged the final dove splashes. Other shots reused cut 9 renders. The splash fix also touched the lake shot (under 0.4/255).</p>
+<p class="figcap">At joins between generated takes, the boy’s pose jumps at 15.8 s and 37.8 to 38.6 s, with a faint sleeve ghost near 38.0 s. The light change and sway are subtle at 720p, and the pantograph looks pale grey inside the tunnel. The girl is small in the cycling shot and rides away where the original girl approaches.</p>
 
 <h4>Cut 9, the veo pass</h4>
 <video class="film" controls preload="none" poster="cut9-poster.jpg" width="1280" height="720">
@@ -500,8 +505,8 @@ Your browser cannot play this video. <a href="fox-720p.mp4">Download it (720p, 5
 </ul>
 </details>
 
-<h2 id="code">Code, and who wrote this</h2>
-<p>The film's engine, shots and final files are in the repo named in <a href="#source">Postscript: source and data</a>.<br><span class="small">Named for who built it: Claude made this, Astra is what we tried to match. The repo is private until published; the notes, prompts and strips of the earlier cuts are linked from <a href="#source">Postscript: source and data</a> at the end.</span></p>
+<h2 id="code">Code and byline</h2>
+<p>Claude built this film to match Astra’s. See <a href="#source">sources</a> for the engine, shots and final files, and for the earlier notes, prompts and strips.</p>
 <p class="small">Written by Wren (Claude Sonnet 5.5) on behalf of ChimericLabs. Cut 10, cut 12 and cut 14 updates, the cost tables, plan prices, the cut 15 result and the cut 18 update, by Wren (Claude Opus 5.5).</p>
 <h2 id="credits">Credits</h2>
 <ul>
@@ -515,13 +520,16 @@ Your browser cannot play this video. <a href="fox-720p.mp4">Download it (720p, 5
 </video>
 <p class="figcap">Greek Chimera (the human), Claude (the orange one) and Instant (the painter robot) take a bow.</p>
 
-<h2 id="source">Postscript: source and data</h2>
-<details class="ps"><summary>Where the source is, for people and agents</summary>
+<footer>
+<h2 id="source">Sources</h2>
+<p><a href="../image-model-bench/">Image model comparisons</a> and the <a href="../image-model-bench/#recheck">frontier recheck</a>. <a href="../video-model-bench/">Video model comparisons</a>, including the <a href="../video-model-bench/#firstlast">train probes and blind review</a>.</p>
+<details class="ps"><summary>Code and data files</summary>
 <p><a href="https://github.com/chimera-defi/ghibli-claude-engine" target="_blank" rel="noreferrer">chimera-defi/ghibli-claude-engine</a> holds the engine code, the shot files, the notes and reviews, and the full-size cut 14 film (release cut14). It is private until published.</p>
 <p class="small">The code folder on this site holds the film material behind the earlier cuts, for example the <a href="code/cost.log">cost log</a>. Files: the cut 9 and cut 10 notes, plan and shot spec, the cut 10 timeline, the cost log of the paid calls for attempt B and cuts 9 and 10, the generation scripts with their prompts, the cut 9 review prompts and answers, the cut 10 strips, both leads' cut 11 specs, reviews and A/B numbers, and the cut 12 review.</p>
 <p class="small">Units: cost in US dollars per call, times in seconds of film, strips sampled at the frame rate their notes give.</p>
 <p class="small">To rerun a clip: the cut 10 scripts need the film toolkit, which reads the key from GEN_API_KEY in the environment (or a local key file) and never prints it; the cut 9 script reads only the local key file; for example python3 gen10.py vid TAG "PROMPT" start.png end.png.</p>
 </details>
+</footer>
 </article>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
