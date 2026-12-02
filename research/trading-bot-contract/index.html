@@ -250,7 +250,7 @@
 <h2 id="hq1">1. How one trade makes money</h2>
 <p class="point">The bot keeps gains in tokens. Its operator keys, quote fillers and the firm’s other contracts can all trade its inventory.</p>
 <figure class="fl-card fig">
-<h3>Path 1: a profitable own swap</h3>
+<h3>Path 1: a handpicked winner from its own swaps</h3>
 <div class="chain"><ul><li>Operator key</li><li><strong>Bot checks</strong> it is on, the caller and the pool</li><li>WETH/USDT pool sends WETH</li><li><strong>Callback</strong> pays only a listed pool</li><li><strong>Tip</strong> goes to a listed builder</li></ul></div>
 <details class="nums"><summary>The seven steps, with the numbers</summary>
 <ol class="flow">
@@ -378,7 +378,7 @@
 <p>Every size group loses at the trade. Thirty minutes later, with the trend removed, the small swaps and the largest gain. The group up to $8k is flat, at +0.1 bp.</p>
 <div class="scroll"><table class="bt"><thead><tr><th class="txt">Swap size</th><th>Volume</th><th>At the trade</th><th>30 minutes later, trend removed</th></tr></thead><tbody><tr><td class="txt">up to $1k</td><td>$2.2M</td><td>−7.6 bp<span class="bar" style="--z:53.3%;--l:7.8%;--w:45.5%" aria-hidden="true"><i class="neg"></i></span></td><td>+7.8 bp<span class="bar" style="--z:53.3%;--l:53.3%;--w:46.7%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">up to $3k</td><td>$6.8M</td><td>−8.9 bp<span class="bar" style="--z:53.3%;--l:0.0%;--w:53.3%" aria-hidden="true"><i class="neg"></i></span></td><td>+4.6 bp<span class="bar" style="--z:53.3%;--l:53.3%;--w:27.5%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">up to $8k</td><td>$18.5M</td><td>−7.9 bp<span class="bar" style="--z:53.3%;--l:6.0%;--w:47.3%" aria-hidden="true"><i class="neg"></i></span></td><td>+0.1 bp<span class="bar" style="--z:53.3%;--l:53.3%;--w:0.6%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">over $8k</td><td>$150.1M</td><td>−4.0 bp<span class="bar" style="--z:53.3%;--l:29.3%;--w:24.0%" aria-hidden="true"><i class="neg"></i></span></td><td>+5.4 bp<span class="bar" style="--z:53.3%;--l:53.3%;--w:32.3%" aria-hidden="true"><i class="pos"></i></span></td></tr></tbody></table></div>
 <p class="figcap">Own swaps in four size groups, before tips and gas. Only swaps priced at the trade and thirty minutes later count. So the volume differs from the curves' $172.6M.</p>
-<h3 class="sub">Who uses the bot</h3>
+<h3 class="sub">What it is, and what it isn't</h3>
 <p>We read it as the on-chain inventory wallet of a professional market maker (inference). Its keys swap on Uniswap and Curve and tip builders. Solvers and fillers pull its tokens through allowances. Funds arrive from exchange hot wallets and leave to Binance and Circle deposit addresses.</p>
 <p>A source comment calls it an “MEV bot and contract wallet” (line 81). Explorer tags say “Market Maker” and “MEV Bot”. Tags are third-party (<a href="#fn7">note 7</a>).</p>
 <p>The bot is neither a drainer nor a honeypot. Outsiders cannot withdraw its funds.</p>
@@ -526,7 +526,7 @@
 </details>
 
 <details class="hood" id="money"><summary>How it makes money <span class="sum-b">Three engines, then the evidence and its limits.</span></summary>
-<p class="point">The bot makes markets with its own inventory. Outside fills of its quotes earn the gain. Its own swaps gain before tips and gas (<a href="#q2">where the edge comes from</a>).</p>
+<p class="point">The bot makes markets with its own inventory. Outside fills of its quotes earn the gain. In the <a href="#q2">Binance comparison</a>, its own swaps gained before tips and gas but lost after those costs.</p>
 <ul class="engines">
 <li><p><strong>Its own swaps.</strong> Operators trade against listed AMM pools. They pay builders for a place in the block. That is consistent with arbitrage between centralized exchanges and on-chain pools, or with inventory rebalancing.</p></li>
 <li><p><strong>Fills for others.</strong> Solvers and fillers use the bot as a quote source. They work on CoW Protocol, UniswapX and aggregators. The firm's other contracts also swap its tokens, and pay for it. They pull its tokens through allowances, or check a signed quote with EIP-1271.</p></li>
@@ -700,7 +700,7 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 <h3 class="sub" id="method">Method</h3>
 <p>Figures come from the linked sources or read-only RPC calls.</p>
 <ul><li><strong>Roles.</strong> We decoded every Safe <code>execTransaction</code> to the registry. We replayed propose, execute and revoke in order. Then we called the bot's own getter for every replayed holder.</li><li><strong>Flows.</strong> We pulled every ERC-20 <code>Transfer</code> log to or from the bot in the window. Then we fetched each transaction and its receipt. A transaction is a swap if the bot both sent and received tokens. It is funding if it only received, and a payout if it only sent.</li><li><strong>Markout.</strong> For each swap: dollars in minus dollars out, at 5-minute prices. A positive value means the bot gained. In the day tables the range is a bootstrap over transactions.</li><li><strong>Gain over time.</strong> The answers above price each trade again at later minutes. Their ranges resample whole hours, because trades in one hour share one price move. They remove each token's day trend. So a falling market isn't read as skill.</li><li><strong>Tips and gas.</strong> The tip is the first argument of each swap function. Gas is gas used times the effective gas price. Outside callers pay their own gas, so it is not counted. The firm's other contracts pay theirs and tip builders, and both are counted.</li><li><strong>Inventory.</strong> <code>getAllApprovedTokens</code> plus <code>balanceOf</code> and <code>decimals</code> at each snapshot block, priced at that block's time.</li></ul>
-<p><strong>Rerun it.</strong> Our scripts are private. With read-only RPC calls, Blockscout transfers and DefiLlama’s 5-minute prices, you can reproduce the figures using <a href="#method">this method</a>.</p>
+<p><strong>Rerun it.</strong> Our scripts are private. You can follow the steps above with read-only RPC calls, Blockscout transfers and DefiLlama’s 5-minute prices.</p>
 <p><strong>Correction.</strong> An earlier version left out the firm's other contracts' tips and gas. It showed one day. This one counts them over 30 days, through 2026-11-30.</p>
 </details>
 
@@ -744,7 +744,7 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 <li id="fn4">It uses OpenZeppelin's <code>safeApprove</code>. That refuses to move one nonzero allowance to another. <a href="#s4">↩</a></li>
 <li id="fn5">On a local copy of mainnet, the stop took 14.3 million gas. A block holds 60 million. Our readable copy took 14.43 million against 14.34 million. <a href="#s5">↩</a></li>
 <li id="fn6"><a href="https://sourcify.dev/#/lookup/0x51C72848c68a965f66FA7a88855F9f7784502a7F">Sourcify</a> and Blockscout both list it as a <a href="https://docs.sourcify.dev/docs/full-vs-partial-match/">partial match</a>. The code matches. The comments and names don't. <a href="#s7">↩</a></li>
-<li id="fn7">The <a href="https://www.openlabelsinitiative.org/">Open Labels Initiative</a> tags the bot “Wintermute_1” and a funder “Wintermute 4”. Anyone can propose these community tags. The <a href="https://docs.blockscout.com/devs/apis/rest">Blockscout metadata service</a> carries them as leads for identification. Etherscan blocks automated link checks, so our explorer links go to Blockscout. Every address is the same on both. <a href="#q2">↩</a></li>
+<li id="fn7">The <a href="https://www.openlabelsinitiative.org/">Open Labels Initiative</a> tags the bot “Wintermute_1” and a funder “Wintermute 4”. The <a href="https://docs.blockscout.com/devs/apis/rest">Blockscout metadata service</a> carries these community tags. Anyone can propose a tag, so treat them as leads, not proof of who runs the bot. Etherscan blocks automated link checks, so our explorer links go to Blockscout. Every address is the same on both. <a href="#q2">↩</a></li>
 <li id="fn8">They hold the bot's spender role. For the Swap Router, 5,842 of 7,501 transactions sit next to the bot's own. Their tips and gas are counted in <a href="#q4">how much it made</a>. <a href="#contract">↩</a></li>
 </ol>
 <div class="refs-g">
