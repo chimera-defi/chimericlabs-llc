@@ -382,10 +382,11 @@ def main():
     method = "\n".join([
         f"<li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to {data_through}. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>",
         '<li>Private repos are unnamed, under “Trading tools” or “Other private work”.</li>',
-        f'<li>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is {at_nov3:,}.'
-        '<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p>'
-        '<p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266 and SpecForge from 345 to 347.</p>'
-        '<p>Other private work rose +13 and Claudefolio +2. The +65 for this site was not traced further.</p></li>',
+        '<li>\n'
+        f'<p>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is {at_nov3:,}.</p>\n'
+        '<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p>\n'
+        '<p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266. The +65 for this site was not traced further. SpecForge went from 345 to 347. Other private work gained 13 commits and Claudefolio gained 2.</p>\n'
+        '</li>',
         "<li>Claude tokens come from local session logs in the token usage study. I count each message once and use the higher daily total from the 2026-10-29 audit or the daily ledger.</li>",
         "<li>I count film and video tokens the same way, using local Claude logs from the film and Ghibli folders.</li>",
         "<li>For Codex I count each local session’s own use. I leave out history inherited from its parent session.</li>",

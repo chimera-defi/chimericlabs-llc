@@ -171,7 +171,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <li>18,694 commits since October 2025 across public and private work.</li>
 <li>8,483 commits from Claudefolio, the biggest project.</li>
 <!-- /gen:hero-bullets --></ul>
-      <aside class="article-takeaway">A small group of AI agents has written most of this code since June 2026.</aside>
+      <aside class="article-takeaway">A small group of AI agents has written most of this code since June 2026. I plan and review the work and make the decisions.</aside>
       <!-- gen:donut --><figure class="article-chart article-donut">
 <h3>Commits by project</h3>
 <div class="donut-wrap">
@@ -336,7 +336,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 </article>
 <article class="card">
-<h3>Wren</h3><p>Our take on Claude Duet runs Claude Code on a server, accessible from a phone or ChatGPT. One agent coordinates the work. Cheaper models do most of it.</p>
+<h3>Wren</h3><p>Wren runs Claude Code on a server, accessible from a phone or ChatGPT. It’s our take on Claude Duet. One agent coordinates the work. Cheaper models do most of it.</p>
 <div class="article-tags"><span class="tag">Claude Code</span><span class="tag">tmux</span>
 </div><p class="ds-meta">2026-06 → now · private setup, no repo</p>
 <div class="article-links"><a href="../wren/">Read the write-up →</a>
@@ -404,7 +404,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <div class="hr">
 </div>
 <section class="ds-section ds-wrap article-stack" id="tokens">
-<h2 class="ds-title">AI token use</h2><p class="ds-lede">Most tokens are cheap re-reads.</p>
+<h2 class="ds-title">AI token use</h2><p class="ds-lede">Most tokens are cheap re-reads. At list prices, re-reads cost about a twentieth as much as fresh input.</p>
+<p>I pay flat monthly plans, so these numbers measure usage, not billed spend.</p>
 <!-- gen:tokens --><div class="article-grid">
 <article class="card"><h3>Claude</h3><p class="token-n">34.2 billion tokens</p><span class="token-bar" style="--token-share: 100.00%" aria-hidden="true"></span></article>
 <article class="card"><h3>Codex</h3><p class="token-n">7.1 billion tokens</p><span class="token-bar" style="--token-share: 20.63%" aria-hidden="true"></span></article>
@@ -417,13 +418,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <details>
 <summary>How I counted</summary>
 <ul class="article-list">
-<li>I plan and review the work and make the decisions.</li>
 <li>AI models read and write in tokens. A token is about three-quarters of a word.</li>
-<li>Re-reads cost about a twentieth of fresh input at list prices. I pay flat monthly plans.</li>
 <!-- gen:method -->
 <li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to 2026-12-01. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>
 <li>Private repos are unnamed, under “Trading tools” or “Other private work”.</li>
-<li>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is 14,041.<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p><p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266 and SpecForge from 345 to 347.</p><p>Other private work rose +13 and Claudefolio +2. The +65 for this site was not traced further.</p></li>
+<li>
+<p>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is 14,041.</p>
+<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p>
+<p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266. The +65 for this site was not traced further. SpecForge went from 345 to 347. Other private work gained 13 commits and Claudefolio gained 2.</p>
+</li>
 <li>Claude tokens come from local session logs in the token usage study. I count each message once and use the higher daily total from the 2026-10-29 audit or the daily ledger.</li>
 <li>I count film and video tokens the same way, using local Claude logs from the film and Ghibli folders.</li>
 <li>For Codex I count each local session’s own use. I leave out history inherited from its parent session.</li>
@@ -435,7 +438,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <details>
 <summary>Limits</summary>
 <ul class="article-list">
-<li>Commit counts include agent commits and measure only activity.</li>
+<li>Commit counts include merge commits and agent commits. They measure activity, not value.</li>
 <li>Early months are partial: some old session logs are gone.</li>
 </ul>
 </details>
