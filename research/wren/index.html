@@ -148,6 +148,7 @@
         </figure>
 
         <h2 id="duet">Wren vs. Duet</h2>
+        <p>These scores compare claims from the <a href="https://claude.com/product/claude-duet" target="_blank" rel="noreferrer">Claude Duet page</a> as read on 1 November 2026. This is not a benchmark. Duet is more polished and works out of the box. Access was still waitlist-only at the time of the comparison.</p>
         <div class="wren-seg" id="view-toggle" role="group" aria-label="Which view to show" hidden>
           <button type="button" class="btn btn-secondary btn-toggle" data-view="claims" aria-pressed="true">What Duet claims</button>
           <button type="button" class="btn btn-secondary btn-toggle" data-view="all" aria-pressed="false">Everything we do</button>
@@ -163,7 +164,6 @@
           </div>
           <details class="wren-details">
             <summary>Compare each claim</summary>
-            <p>The scores compare product claims from Duet’s page as read on 1 November 2026. Duet is more polished and needs no setup. It was waitlist-only.</p>
             <div class="wren-cmp" id="cmp" role="table" aria-label="Wren against each claim on Claude Duet's page">
               <div class="head" role="row"><span role="columnheader">Claim</span><span role="columnheader">Duet</span><span role="columnheader">Wren</span><span role="columnheader">Status</span></div>
               <div role="row"><b role="cell">Morning brief</b><span role="cell"><span class="lab">Duet</span>Briefs you every morning, drafts next steps, then goes quiet.</span><span role="cell"><span class="lab">Wren</span>ChatGPT reads markets at open and close on a server schedule. Hermes, OpenClaw and Wren send alerts. Kepler gets briefs from the MCP to read aloud.</span><span role="cell"><span class="wren-chip c-par">Parity</span></span></div>
@@ -171,7 +171,7 @@
               <div role="row"><b role="cell">Memory and skills carry over</b><span role="cell"><span class="lab">Duet</span>Memory, skills and apps from the Claude app, from the first message.</span><span role="cell"><span class="lab">Wren</span>Skills, notes and checkpoints shared by every agent. See <a href="#memory">Memory</a>.</span><span role="cell"><span class="wren-chip c-ahead">Ahead</span></span></div>
               <div role="row"><b role="cell">One thread</b><span role="cell"><span class="lab">Duet</span>Your history is in one thread.</span><span role="cell"><span class="lab">Wren</span>Each thread keeps its own history. All share one memory.</span><span role="cell"><span class="wren-chip c-part">Partial</span></span></div>
               <div role="row"><b role="cell">Works while you're away</b><span role="cell"><span class="lab">Duet</span>Messages you when it's done or needs a decision; knows what can wait.</span><span role="cell"><span class="lab">Wren</span>Timers and cron mostly run upkeep. <a class="wren-trigger" href="jobs/">See the jobs</a>. Linnet posts a read-only jobs and alerts digest twice daily.</span><span role="cell"><span class="wren-chip c-par">Parity</span></span></div>
-              <div role="row"><b role="cell">Its own computer</b><span role="cell"><span class="lab">Duet</span>Its own cloud computer.</span><div role="cell"><span class="lab">Wren</span>We control our own server. <button type="button" class="wren-trigger" popovertarget="wren-specs">Computer specs</button></div><span role="cell"><span class="wren-chip c-ahead">Ahead</span></span></div>
+              <div role="row"><b role="cell">Its own computer</b><span role="cell"><span class="lab">Duet</span>Its own cloud computer.</span><div role="cell"><span class="lab">Wren</span>Ahead on control, not proven on size. <button type="button" class="wren-trigger" popovertarget="wren-specs">Computer specs</button></div><span role="cell"><span class="wren-chip c-ahead">Ahead</span></span></div>
               <div role="row"><b role="cell">Model</b><span role="cell"><span class="lab">Duet</span>Powered by Opus 5.5.</span><span role="cell"><span class="lab">Wren</span>Opus 5.5 and cheaper models. See <button type="button" class="wren-trigger" popovertarget="wren-routing">routing by job</button>.</span><span role="cell"><span class="wren-chip c-par">Parity</span></span></div>
               <div role="row"><b role="cell">Text or voice</b><span role="cell"><span class="lab">Duet</span>Text or voice, with no setup.</span><span role="cell"><span class="lab">Wren</span>Dictation, Telegram voice notes and Claude's voice chat.</span><span role="cell"><span class="wren-chip c-par">Parity</span></span></div>
               <div role="row"><b role="cell">Docs, sheets, decks, dashboards</b><span role="cell"><span class="lab">Duet</span>Returns a doc, sheet or deck; builds a dashboard that refreshes daily.</span><span role="cell"><span class="lab">Wren</span>Claude's file skills make docs, sheets and decks. Wren also makes published pages, self-refreshing dashboards, code, sites and data tools.</span><span role="cell"><span class="wren-chip c-ahead">Ahead</span></span></div>
@@ -181,7 +181,7 @@
               <div role="row"><b role="cell">Approval before action</b><span role="cell"><span class="lab">Duet</span>Asks you before sending messages or paying.</span><span role="cell"><span class="lab">Wren</span>You accept every order in ChatGPT. For some other actions, Telegram asks for approval and treats silence as no.</span><span role="cell"><span class="wren-chip c-part">Partial</span></span></div>
               <div role="row"><b role="cell">Private logins and approvals</b><span role="cell"><span class="lab">Duet</span>Approvals, logins and safety checks run on its own cloud computer.</span><span role="cell"><span class="lab">Wren</span>Credentials stay on our server. A rule tells agents to leave them alone. There is no technical lock.</span><span role="cell"><span class="wren-chip c-part">Partial</span></span></div>
               <div role="row"><b role="cell">See and steer it</b><span role="cell"><span class="lab">Duet</span>Shows its work as it goes; you can steer.</span><span role="cell"><span class="lab">Wren</span>Each session runs in tmux, opened from a terminal, the Claude app or ChatGPT.</span><span role="cell"><span class="wren-chip c-par">Parity</span></span></div>
-              <div role="row"><b role="cell">Phone app</b><span role="cell"><span class="lab">Duet</span>An iOS and Android app, plus web.</span><span role="cell"><span class="lab">Wren</span>Wren has no app of its own.</span><span role="cell"><span class="wren-chip c-par">Parity</span></span></div>
+              <div role="row"><b role="cell">Phone app</b><span role="cell"><span class="lab">Duet</span>An iOS and Android app, plus web.</span><span role="cell"><span class="lab">Wren</span>Wren has no app of its own. You can reach it through the Telegram, Claude and ChatGPT apps.</span><span role="cell"><span class="wren-chip c-par">Parity</span></span></div>
             </div>
           </details>
         </div>
@@ -375,10 +375,10 @@
           <div class="wren-tile"><b>About four cents</b>One brief.</div>
         </div>
         <p>These are API list-price estimates. Wren uses our existing Claude Max, Codex and ChatGPT plans. Duet shares Pro, Max and Ultra limits.</p>
+        <p>We priced the heavy week by hand on 26 October 2026 and haven't repriced it since.</p>
         <details class="wren-details">
           <summary>Usage assumptions and API prices</summary>
           <p>Opus re-reading long context across many sessions accounts for most of our heavy week. A light day means a daily brief, a few errands and one or two long jobs.</p>
-          <p>We priced the heavy week by hand on 26 October 2026, using the list prices below. The estimate is unchanged.</p>
           <p>Per million tokens (input / cached read / output):</p>
           <ul class="wren-list">
             <li>Opus 5.5 · $4 / $0.20 / $20</li>
@@ -391,7 +391,7 @@
         <ul class="wren-list">
           <li>Use the strong model to plan and check. Cheaper models can read and build.</li>
           <li>Rerun the checks before accepting a helper's work.</li>
-          <li>Credit the tools you borrow. We took the persona, lesson hook and rules about what to remember from Hermes and OpenClaw. Add tools only when a failure repeats.</li>
+          <li>Borrow openly, then add only what fixes a recurring failure. From Hermes and OpenClaw we borrowed the persona, the lesson hook and rules about what not to remember.</li>
           <li>Retest each hook and rule for each new model. Drop what no longer helps.</li>
           <li>On your own server, you choose what runs, where it runs and what needs approval.</li>
         </ul>
@@ -424,12 +424,12 @@
             <button type="button" class="btn btn-secondary" popovertarget="wren-specs" popovertargetaction="hide" autofocus>Close</button>
           </div>
           <ul class="wren-sub">
-            <li><b>Wren</b> runs on our <a href="#made-of">dedicated server</a>.</li>
+            <li><b>Wren's <a href="#made-of">dedicated server</a></b> with root access. Intel Core i7-8700, 6 cores and 12 threads, 3.2 GHz base and 4.6 GHz max. 62 GB RAM and 2.8 TB of NVMe storage in RAID0.</li>
             <li><b>Kepler</b> reports a cloud box with 9 vCPUs, 10 GB RAM and a 31 GB disk. It gives no physical core count, CPU model or clocks.</li>
             <li><b>MacBook M1 Max</b> with Claude desktop computer use. 10 cores and 10 threads (8 performance, 2 efficiency). Max clock 3.2 GHz. Apple lists no base clock.</li>
             <li>The MacBook has 64 GB RAM. GPU options are 24 or 32 cores. Our GPU count is unknown.</li>
           </ul>
-          <p>Duet publishes no specs.</p>
+          <p>Duet publishes no specs. Wren is ahead on control, not proven on size.</p>
         </div>
 
         <footer id="sources">
