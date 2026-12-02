@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What we&#x27;ve been building</title>
+  <meta name="description" content="Thirteen months of side projects at Chimeric Labs: what each one is, when it happened, and the AI tokens behind it." />
+  <link rel="canonical" href="https://chimericlabs.xyz/research/building/" />
+  <link rel="stylesheet" href="../../design-system/styles.css" />
+  <style>
+:root {
+  --data-1: var(--data-codex); --data-2: var(--data-pipeline);
+  --data-3: var(--data-grok); --data-4: var(--data-claude);
+  --article-type: calc(var(--space-1) * 5);
+  --article-small: calc(var(--space-1) * 4.65);
+  --article-heading: calc(var(--space-1) * 7.5);
+}
+.article-stack { display: grid; gap: var(--space-8); }
+.article-stack > * { min-width: 0; }
+.article-hero { padding-top: var(--ds-section-y); }
+.article-hero .ds-lede { margin: 0; }
+.article-takeaway { padding: var(--space-8); background: var(--color-surface); border: 1px solid var(--color-divider); border-radius: var(--radius-md); font-size: var(--space-6); }
+.article-list { padding-left: var(--space-8); display: grid; gap: var(--space-3); overflow-wrap: anywhere; }
+.article-list > li { min-width: 0; overflow-wrap: anywhere; }
+.article-toc { padding-block: var(--space-8); border-block: 1px solid var(--color-divider); }
+.article-toc ul { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); list-style: none; padding: 0; }
+.article-toc a { display: inline-flex; padding-block: var(--space-3); }
+.article-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-8) * 15)), 1fr)); gap: var(--space-8); }
+.article-grid h3 { font-size: var(--article-heading); }
+.article-grid .ds-meta { margin-top: 0; }
+.article-tags { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.article-links { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: auto; }
+.article-timeline { grid-template-columns: 1fr; gap: var(--space-8); margin-top: 0; }
+.article-timeline li { display: grid; grid-template-columns: calc(var(--space-8) * 5) 1fr; gap: var(--space-8); border-left: 1px solid var(--color-divider); padding-left: var(--space-6); }
+.article-timeline li::before { display: none; }
+.ds-when { color: var(--color-text); font-variant-numeric: tabular-nums; }
+.article-pipeline { grid-template-columns: 1fr; margin-top: 0; gap: var(--space-6); }
+.article-pipeline li { display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-6); }
+.article-pipeline li::before { margin: 0; }
+.article-notice { margin: 0; display: grid; gap: var(--space-4); }
+.article-notice h3 { font-size: var(--space-6); }
+.article-chart { display: grid; gap: var(--space-6); }
+.article-chart h3 { font-size: var(--article-heading); }
+.article-chart figcaption { color: var(--ds-muted); font-size: var(--article-type); margin: 0; }
+.article-chart svg { display: block; width: 100%; height: auto; font-family: var(--font-body); }
+.article-chart text { fill: var(--color-text); font-family: var(--font-body); font-size: var(--article-type); }
+.article-chart .chart-small { font-size: var(--article-small); }
+.article-chart .chart-on-bar { fill: var(--color-bg); }
+.article-chart .chart-grid { stroke: var(--data-grid); stroke-width: 1; }
+.article-chart .data-1 { fill: var(--data-1); }
+.article-chart .data-2 { fill: var(--data-2); }
+.article-chart .data-3 { fill: var(--data-3); }
+.article-chart .data-4 { fill: var(--data-4); }
+.article-chart .data-muted { fill: var(--data-effort-medium); }
+.article-legend { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); font-size: var(--article-type); }
+.article-legend span { display: inline-flex; align-items: center; gap: var(--space-3); }
+.article-legend i { width: var(--space-4); height: var(--space-4); background: var(--data-1); }
+.article-legend .swatch-muted { background: var(--data-effort-medium); }
+.article-legend .swatch-2 { background: var(--data-2); }
+.article-legend .swatch-3 { background: var(--data-3); }
+.article-legend .swatch-4 { background: var(--data-4); }
+.article-chart .ds-diagram { overflow: visible; }
+.article-chart .ds-diagram svg { min-width: 0; }
+.article-chart .ds-edge { stroke: var(--data-1); }
+.article-chart .ds-arrow { fill: var(--data-1); }
+.article-chart .node-key-sub { fill: var(--color-accent-200); }
+.article-chart .chart-mobile { display: none; }
+.article-chart .node-title { font-weight: var(--font-heading-weight); }
+details { padding: var(--space-6); border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
+summary { cursor: pointer; padding-block: var(--space-2); }
+details > :not(summary) { margin-top: var(--space-6); }
+.table { width: 100%; table-layout: fixed; }
+.table th, .table td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
+:root {
+  --data-5: var(--data-sol); --data-6: var(--data-sonnet); --data-7: color-mix(in srgb, var(--data-grok) 45%, var(--data-claude)); --data-8: color-mix(in srgb, var(--data-sonnet) 50%, var(--data-pipeline));
+  --data-9: #6cbf84; /* mid-tone: the near-white effort colour vanished on the light theme */ --data-10: #2a8f9c; /* teal: the pale luna blue was 1.6:1 on the light theme */ --data-11: var(--data-frontier); --data-12: #d9b95c; /* opaque: the beaten colour is 7% alpha and vanished as a slice */
+}
+.donut-wrap { display: grid; gap: var(--space-8); grid-template-columns: 1fr; justify-items: center; }
+.article-donut svg { width: min(100%, calc(var(--space-8) * 9)); }
+.donut-total { font-size: var(--article-heading) !important; font-weight: var(--font-heading-weight); }
+.donut-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); width: 100%; font-size: var(--article-type); }
+.donut-legend li { display: grid; grid-template-columns: var(--space-4) 1fr auto; gap: var(--space-3); align-items: center; }
+.donut-legend .swatch { width: var(--space-4); height: var(--space-4); border-radius: var(--radius-sm); }
+.donut-n { font-variant-numeric: tabular-nums; color: var(--ds-muted); }
+@media (min-width: 760px) { .donut-wrap { grid-template-columns: auto 1fr; justify-items: stretch; align-items: center; } }
+.article-bars svg { max-width: calc(var(--space-8) * 24); }
+.bars-bar { fill: var(--data-1); }
+.bars-partial { fill-opacity: .55; stroke: var(--data-1); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.bars-grid { stroke: var(--color-divider); stroke-width: 1; }
+.bars-base { stroke: var(--ds-muted); stroke-width: 2; stroke-dasharray: 6 4; }
+.article-bars text { fill: var(--ds-muted); }
+.article-legend .swatch-bars { background: var(--data-1); }
+.article-legend .swatch-base { width: var(--space-6); height: 0; border-top: 2px dashed var(--ds-muted); background: none; }
+.token-n { font-size: var(--article-heading); font-weight: var(--font-heading-weight); font-variant-numeric: tabular-nums; margin: 0; }
+.token-bar { display: block; height: var(--space-2); background: var(--color-divider); }
+.token-bar::before { content: ""; display: block; width: var(--token-share); height: 100%; background: var(--data-1); }
+/* gen:donut-css *//* /gen:donut-css */
+@media (max-width: 700px) {
+  .article-chart .chart-desktop { display: none; }
+  .article-chart .chart-mobile { display: block; }
+  .article-timeline li { grid-template-columns: 1fr; gap: var(--space-2); }
+  .article-fleet-table thead { display: none; }
+  .article-fleet-table tr, .article-fleet-table th, .article-fleet-table td { display: block; width: 100%; }
+  .article-fleet-table tr { padding-block: var(--space-4); border-bottom: 1px solid var(--color-divider); }
+  .article-fleet-table td { padding-top: var(--space-2); }
+  .article-fleet-table td::before { content: attr(data-label) ": "; color: var(--ds-muted); }
+  .ds-header .nav { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body class="ds-page">
+  <div class="ds-topbar">
+<div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a>
+</div>
+</div>
+  <header class="ds-header">
+    <nav class="nav" aria-label="Primary">
+      <a href="../../" class="nav-brand">ChimericLabs</a>
+      <a href="../../portfolio.html" class="ds-optional">Portfolio</a>
+      <a href="../../research.html">Research</a>
+      <a href="../../#services" class="ds-optional">Services</a>
+      <a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <section class="ds-wrap ds-hero article-hero article-stack" aria-labelledby="page-title">
+      <span class="ds-kicker"><!-- gen:kicker --><!-- /gen:kicker --></span>
+      <h1 class="ds-h1" id="page-title">What we&#x27;ve been building</h1>
+      <nav class="article-toc" aria-label="Contents">
+        <ul>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#timeline">Timeline</a></li>
+          <li><a href="#tokens">AI token use</a></li>
+        </ul>
+      </nav>
+      <ul class="article-list"><!-- gen:hero-bullets --><!-- /gen:hero-bullets --></ul>
+      <aside class="article-takeaway">A small group of AI agents has written most of this code since June 2026. I plan and review the work and make the decisions.</aside>
+      <!-- gen:donut --><!-- /gen:donut -->
+      <!-- gen:monthly --><!-- /gen:monthly -->
+    </section>
+    <section class="ds-section ds-wrap article-stack" id="projects">
+<h2 class="ds-title">Projects</h2>
+<div class="article-grid">
+<article class="card">
+<h3>Claudefolio</h3><p>A portfolio research platform any AI agent can connect to. It checks data and order sheets, and agents review the work. A human approves every trade.</p>
+<div class="article-tags"><span class="tag">Python</span><span class="tag">DuckDB</span><span class="tag">MCP</span>
+</div><!-- gen:card-meta-claudefolio --><!-- /gen:card-meta-claudefolio -->
+<div class="article-links"><a href="../claudefolio/">How it works →</a>
+</div>
+</article>
+<article class="card">
+<h3>Agent Host</h3><p>The server that lets ChatGPT and Claude run tools and long jobs on my machine.</p>
+<div class="article-tags"><span class="tag">Python</span><span class="tag">MCP</span><span class="tag">SQLite</span>
+</div><p class="ds-meta">2026-08-22 → now · private code, counted in other private work</p>
+<div class="article-links"><a href="../claudefolio/#agent-host">How it works →</a>
+</div>
+</article>
+<article class="card">
+<h3>Experiments monorepo</h3><p>Small apps, agent experiments and research notes.</p>
+<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Python</span><span class="tag">Markdown</span>
+</div><!-- gen:card-meta-experiments --><!-- /gen:card-meta-experiments -->
+<div class="article-links"><a href="https://github.com/chimera-defi/Etc-mono-repo" rel="noreferrer">GitHub →</a>
+</div>
+</article>
+<article class="card">
+<h3>eth2-quickstart</h3><p>One script sets up an Ethereum validator node: 13 clients, MEV and hardening. Agents can drive it through a skill, an MCP server and a JSON CLI.</p>
+<div class="article-tags"><span class="tag">Bash</span><span class="tag">MCP</span>
+</div><!-- gen:card-meta-eth2 --><!-- /gen:card-meta-eth2 -->
+<div class="article-links"><a href="https://eth2quickstart.com" rel="noreferrer">Site →</a><a href="https://github.com/chimera-defi/eth2-quickstart" rel="noreferrer">GitHub</a>
+</div>
+</article>
+<article class="card">
+<h3>crss</h3><p>Keeps Claude Code sessions alive on a server, reachable from a phone.</p>
+<div class="article-tags"><span class="tag">Bash</span><span class="tag">Python</span><span class="tag">tmux</span>
+</div><!-- gen:card-meta-crss --><!-- /gen:card-meta-crss -->
+<div class="article-links"><a href="../wren/">Read about Wren →</a><a href="https://github.com/chimera-defi/claude-remote-session-skill">GitHub</a>
+</div>
+</article>
+<article class="card">
+<h3>SharedStake</h3><p>The liquid staking app and contracts. Agents now help keep the old code base current.</p>
+<div class="article-tags"><span class="tag">Vue</span><span class="tag">Solidity</span>
+</div><!-- gen:card-meta-sharedstake --><!-- /gen:card-meta-sharedstake -->
+<div class="article-links"><a href="https://github.com/SharedStake/SharedStake-ui" rel="noreferrer">UI on GitHub →</a><a href="https://github.com/chimera-defi/SharedDeposit" rel="noreferrer">Contracts</a>
+</div>
+</article>
+<article class="card">
+<h3>Intelex</h3><p>ETHGlobal Cannes 2026 entry. A marketplace for spare AI agent capacity. Buyers fund milestones, and a human reviews each payout.</p>
+<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Hackathon</span>
+</div><!-- gen:card-meta-intelex --><!-- /gen:card-meta-intelex -->
+<div class="article-links"><a href="https://github.com/chimera-defi/ethglobal-cannes-2026-intelligence-exchange" rel="noreferrer">GitHub →</a>
+</div>
+</article>
+<article class="card">
+<h3>Wallet Radar</h3><p>Compares 161 crypto wallets, cards and ramps for developers, with scores you can rerun.</p>
+<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Next.js</span>
+</div><!-- gen:card-meta-walletradar --><!-- /gen:card-meta-walletradar -->
+<div class="article-links"><a href="https://walletradar.org">walletradar.org →</a><a href="https://github.com/chimera-defi/walletradar">GitHub</a>
+</div>
+</article>
+<article class="card">
+<h3>Agent skills</h3><p>token-reduce saves tokens on file searches. The delegate skills give Devin, Codex or Grok jobs with clear limits, checks and logs.</p>
+<div class="article-tags"><span class="tag">Bash</span><span class="tag">Python</span>
+</div><!-- gen:card-meta-skills --><!-- /gen:card-meta-skills -->
+<div class="article-links"><a href="https://github.com/chimera-defi/token-reduce-skill" rel="noreferrer">token-reduce →</a><a href="https://github.com/chimera-defi/delegate-skill" rel="noreferrer">Delegate skills</a>
+</div>
+</article>
+<article class="card">
+<h3>SpecForge</h3><p>Turns ideas into specs, then checks them before you build. You can review each AI edit as a patch.</p>
+<div class="article-tags"><span class="tag">TypeScript</span>
+</div><!-- gen:card-meta-specforge --><!-- /gen:card-meta-specforge -->
+<div class="article-links"><a href="https://github.com/chimera-defi/specforge" rel="noreferrer">GitHub →</a>
+</div>
+</article>
+<article class="card">
+<h3>DispatchBench</h3><p>Tests which AI model should do each coding job, and at what cost.</p>
+<div class="article-tags"><span class="tag">Python</span><span class="tag">HTML</span>
+</div><!-- gen:card-meta-dispatchbench --><!-- /gen:card-meta-dispatchbench -->
+<div class="article-links"><a href="../../dispatchbench/">Read the report →</a><a href="https://github.com/chimera-defi/dispatchbench">GitHub</a>
+</div>
+</article>
+<article class="card">
+<h3>Wren</h3><p>Wren runs Claude Code on a server, accessible from a phone or ChatGPT. It’s our take on Claude Duet. One agent coordinates the work. Cheaper models do most of it.</p>
+<div class="article-tags"><span class="tag">Claude Code</span><span class="tag">tmux</span>
+</div><p class="ds-meta">2026-06 → now · private setup, no repo</p>
+<div class="article-links"><a href="../wren/">Read the write-up →</a>
+</div>
+</article>
+<article class="card">
+<h3>Questrade UI adapter</h3><p>Lets AI agents trade on Questrade through a browser, behind the human approval gate. Aims to match our IBKR MCP. Work in progress.</p>
+<div class="article-tags"><span class="tag">Python</span><span class="tag">Playwright</span>
+</div><p class="ds-meta">2026-09-11 → 2026-10-24 · private code, counted in other private work</p>
+</article>
+<article class="card">
+<h3>This site</h3><p>Where the lab shows its work.</p>
+<div class="article-tags"><span class="tag">HTML</span><span class="tag">CSS</span>
+</div><!-- gen:card-meta-site --><!-- /gen:card-meta-site -->
+<div class="article-links"><a href="../../">Home →</a>
+</div>
+</article>
+</div><p class="ds-meta">Also in the workspace: GBrain memory, a few forks and small experiments. <a href="../../portfolio.html">Full list</a></p>
+</section>
+<div class="hr">
+</div>
+<section class="ds-section ds-wrap article-stack" id="timeline">
+<h2 class="ds-title">Timeline</h2>
+<ol class="ds-steps article-timeline">
+<li><time class="ds-when" datetime="2025-11-24">2025-11-24</time><p>— Wallet Radar starts in the experiments monorepo.</p>
+</li>
+<li><time class="ds-when" datetime="2026-03-20">2026-03-20</time><p>— token-reduce: cheaper file search for agents.</p>
+</li>
+<li><time class="ds-when" datetime="2026-03-30">2026-03-30</time><p>— This site goes up.</p>
+</li>
+<li><time class="ds-when" datetime="2026-04-03">2026-04-03</time><p>— Intelex starts, for ETHGlobal Cannes.</p>
+</li>
+<li><time class="ds-when" datetime="2026-04-30">2026-04-30</time><p>— SpecForge starts.</p>
+</li>
+<li><time class="ds-when" datetime="2026-05-16">2026-05-16</time><p>— First delegate skill: Kimi. Devin follows on 2026-05-28.</p>
+</li>
+<li><time class="ds-when" datetime="2026-06-08">2026-06-08</time><p>— crss: Claude Code sessions that survive on a server.</p>
+</li>
+<li><time class="ds-when" datetime="2026-06-12">2026-06-12</time><p>— Claudefolio starts.</p>
+</li>
+<li><time class="ds-when" datetime="2026-08-22">2026-08-22</time><p>— Agent Host: ChatGPT gets tools on the server.</p>
+</li>
+<li><time class="ds-when" datetime="2026-10-06">2026-10-06</time><p>— Agent Host simplified to long-running tasks.</p>
+</li>
+<li><time class="ds-when" datetime="2026-10-22">2026-10-22</time><p>— DispatchBench starts. Its results set who builds what.</p>
+</li>
+<li><time class="ds-when" datetime="2026-10-23">2026-10-23</time><p>— Claudefolio review workflow lands.</p>
+</li>
+<li><time class="ds-when" datetime="2026-10-25">2026-10-25</time><p>— Agent Host learns resumable file transfers.</p>
+</li>
+<li><time class="ds-when" datetime="2026-10-26">2026-10-26</time><p>— eth2-quickstart gets an agent skill and MCP server.</p>
+</li>
+<li><time class="ds-when" datetime="2026-10-27">2026-10-27</time><p>— Order sheets show side-by-side decisions for the human.</p>
+</li>
+<li><time class="ds-when" datetime="2026-10-28">2026-10-28</time><p>— Token-use audit across local session logs.</p>
+</li>
+<li><time class="ds-when" datetime="2026-11-01">2026-11-01</time><p>— Commit and token counts refreshed.</p>
+</li>
+<li><time class="ds-when" datetime="2026-11-03">2026-11-03</time><p>— Counts refreshed again, from rerunnable scripts.</p>
+</li>
+<li><time class="ds-when" datetime="2026-11-24">2026-11-24</time><p>— Counts refreshed from one shared data folder, and the page now says which months are partial.</p>
+</li>
+</ol>
+</section>
+<div class="hr">
+</div>
+<section class="ds-section ds-wrap article-stack" id="tokens">
+<h2 class="ds-title">AI token use</h2><p class="ds-lede">Most tokens are cheap re-reads. At list prices, re-reads cost about a twentieth as much as fresh input.</p>
+<p>I pay flat monthly plans, so these numbers measure usage, not billed spend.</p>
+<!-- gen:tokens --><!-- /gen:tokens -->
+<details>
+<summary>How I counted</summary>
+<ul class="article-list">
+<li>AI models read and write in tokens. A token is about three-quarters of a word.</li>
+<!-- gen:method --><!-- /gen:method -->
+</ul>
+</details>
+<details>
+<summary>Limits</summary>
+<ul class="article-list">
+<li>Commit counts include merge commits and agent commits. They measure activity, not value.</li>
+<li>Early months are partial: some old session logs are gone.</li>
+</ul>
+</details>
+</section>
+<div class="hr">
+</div>
+  </main>
+  <footer class="ds-footer">
+<div><span>ChimericLabs LLC · Wyoming</span>
+<div class="ds-row"><a href="../../research.html">← Research</a><a href="../token-usage/">Token usage study</a><a href="../../dispatchbench/">DispatchBench</a><a href="../claudefolio/">How Claudefolio works →</a>
+</div>
+</div></footer>
+</body>
+</html>
