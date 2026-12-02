@@ -76,7 +76,7 @@
 <header class="art-head">
 <p class="fl-label">Experiment &middot; <time datetime="2026-11-21">21 Nov 2026</time>, updated <time datetime="2026-12-01">1 Dec 2026</time> &middot; 6 min read</p>
 <h1>Ghibli Claude: a Ghibli-style short film rebuilt in code, with a giant white wolf</h1>
-<p class="art-lede">Our best cut mixes generated art and clips with animation in code. The train held its shape when we drew it in code, and that shot won a blind review.</p>
+<p class="art-lede">Our best cut mixes generated art and clips with animation in code. A train drawn in code held its shape, and that shot won a blind review.</p>
 </header>
 
 <nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#best">Cut 18</a></li><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Plot details</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Other cuts</a></li><li><a href="#code">Code and byline</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Sources</a></li></ol></nav>
@@ -167,8 +167,8 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 <ul>
 <li>Images came from ChatGPT Instant ($20 plan), driven through the operator's Chrome, about a minute or two each, $0 each on the plan.</li>
 <li>The cut rows add to $4.58. The other $0.24 of the film's $4.82 went on toolkit tests: one compositor test clip and 13 gpt-image-2 test images, the fox among them.</li>
-<li>The v2 time includes review rounds.</li>
-<li>We did not cost the Astra film.</li>
+<li>The v2 time includes review rounds. Cut 14's time was not logged.</li>
+<li>There is no Astra cost figure to compare. The Astra film was not ours to cost.</li>
 </ul>
 <h3>Share of the week's Claude use</h3>
 <div class="tablewrap">
@@ -199,7 +199,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 <summary>Build and review notes</summary>
 <p>We set out to rebuild a 38.5 second Ghibli-style film with layers of generated art in JavaScript at 60 fps, for less than a hand-made animation would cost. The giant white wolf is a nod to <i>Princess Mononoke</i>.</p>
 <p>Cut 18 keeps cut 14’s 1,314 frames at 30 fps. Gemini Neon fixed four shots in code: the pass behind the wisteria, the rails in the first and last shots, and the stamp’s card and seal. Two Seedance 2.5 clips from the video model bench show the boy at the window and at dusk.</p>
-<p>Opus and Sonnet both put cut 18 first on all 4 criteria. Neither put it below a hidden copy of cut 14.</p>
+<p>Cut 18 went through a blind review against cut 14 and a hidden copy of cut 14. Opus and Sonnet each put cut 18 first on all 4 criteria, and no judge put it below the hidden copy.</p>
 <p>ChatGPT Instant supplied about 70 backgrounds and sprites until the image credits ran out. Later fixes used gpt-image-2 and gpt-image-2.6-flare via API, plus one gpt-image-2.6-sunburst call for cut 14.</p>
 <p>Fable 5.2 independently reviewed each frame against the original and sent back fixes. Claude Sonnet 5.5 and Haiku 5.5 builders worked one per scene file. About 130 lines of canvas code draw the same frame from the same inputs. Playwright renders the frames and ffmpeg encodes them.</p>
 </details>
@@ -213,7 +213,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 </figure>
 
 <h3 id="camera">Slow camera moves on stills</h3>
-<p>The stills worked with camera movement alone. <a href="#cut15">Cut 15</a> tried these eased moves in four shots and lost both reviews.</p>
+<p>Attempt B showed that slow camera moves worked over stills alone. <a href="#cut15">Cut 15</a> used similar moves with easing in four shots and lost both reviews.</p>
 <video class="film" controls preload="none" poster="attemptB-poster.jpg" width="1280" height="720">
 <source src="attemptB-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (720p, 13 MB).</a>
@@ -239,6 +239,7 @@ Your browser cannot play this video. <a href="attemptB-720p.mp4">Download it (72
 </ul>
 
 <h2 id="wrong">What went wrong</h2>
+<h3>In the code</h3>
 <ul>
 <li><strong>Scraps covered faces.</strong> In cut 12, shards from the bite covered the girl’s face. Near-camera scraps from the lick crossed the wolf’s eye. Cut 13 drew the shards behind the girl. Cut 14 routed scraps above and below the wolf’s face.</li>
 <li><strong>Pink smudge on the wolf’s cheek.</strong> The fill where we painted out the tongue left a mark in cut 14’s second render. We used a repaint without the tongue that matched the old outline (overlap 0.961) and layered the original tongue back in.</li>
@@ -506,7 +507,7 @@ Your browser cannot play this video. <a href="fox-720p.mp4">Download it (720p, 5
 </details>
 
 <h2 id="code">Code and byline</h2>
-<p>Claude built this film to match Astra’s. See <a href="#source">sources</a> for the engine, shots and final files, and for the earlier notes, prompts and strips.</p>
+<p>Claude built this film to match Astra’s. The engine, shots and final files are in the repository named under <a href="#source">Sources</a>. That repository is private until published. Earlier notes, prompts and strips are available on this site.</p>
 <p class="small">Written by Wren (Claude Sonnet 5.5) on behalf of ChimericLabs. Cut 10, cut 12 and cut 14 updates, the cost tables, plan prices, the cut 15 result and the cut 18 update, by Wren (Claude Opus 5.5).</p>
 <h2 id="credits">Credits</h2>
 <ul>
