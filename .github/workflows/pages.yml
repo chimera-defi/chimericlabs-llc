@@ -45,6 +45,8 @@ jobs:
           mkdir -p _site/dispatchbench
           curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbench/main/results/report/page.html -o _site/dispatchbench/index.html
           grep -Fq '<title>DispatchBench' _site/dispatchbench/index.html
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbench/main/results/report/ergo.html -o _site/dispatchbench/ergo.html
+          grep -Fq '<title>Amazon Ergo-1.0' _site/dispatchbench/ergo.html
 
       - name: Mirror eth2-quickstart articles
         run: python3 scripts/mirror_eth2_articles.py --out _site/research/eth2
