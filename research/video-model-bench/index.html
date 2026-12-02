@@ -26,7 +26,7 @@
 .meta { font-size: 13px; color: var(--ds-muted); font-feature-settings: 'tnum' 1; }
 .dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c); }
 .toc { position: sticky; top: 56px; z-index: 40; background: color-mix(in srgb, var(--color-bg) 94%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-divider); }
-.toc ol { list-style: none; margin: 0 auto; padding: 0 var(--ds-pad); max-width: var(--ds-max); display: flex; gap: var(--space-6); overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
+.toc ol { list-style: none; margin: var(--gap-m) 0 0; padding: 0; display: flex; gap: var(--space-6); overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
 .toc a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 14px; color: var(--color-text); text-decoration: none; }
 .toc a:hover { color: var(--color-accent-300); }
 .toc a.on { color: var(--color-accent-300); }
@@ -152,41 +152,30 @@ details > * + * { margin-top: var(--gap-s); }
 <a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a>
 </nav>
 </header>
-<nav class="toc" aria-label="On this page"><ol>
-<li><a href="#verdict">Verdict</a></li><li><a href="#explore">Explore</a></li><li><a href="#recheck">Recheck 25 Nov</a></li><li><a href="#method">Method</a></li><li><a href="#frontier">Frontier</a></li><li><a href="#speed">Speed</a></li><li><a href="#clips">The 16 clips</a></li><li><a href="#data">All models</a></li><li><a href="#cut9">In the film</a></li><li><a href="#firstlast">First+last frames</a></li><li><a href="#film">Film cost</a></li><li><a href="#spend">Spend</a></li><li><a href="#next">Test next</a></li><li><a href="#limits">Limits</a></li><li><a href="#prompts">Prompts</a></li><li><a href="#updates">Update log</a></li><li><a href="#source">Postscript</a></li><li><a href="../image-model-bench/">Image bench</a></li>
-</ol></nav>
 <main class="ds-wrap">
 <article class="bench" id="article">
 
 <header class="sec" style="padding-top:0">
 <p class="ds-kicker" style="margin:0">Benchmark &middot; <time datetime="2026-11-22">22 Nov 2026</time>, updated <time datetime="2026-11-29">29 Nov 2026</time> &middot; 12 min read</p>
 <h1>Video model bench: when a clip beats code motion</h1>
-<p class="lede">For anyone deciding when a short animated film needs a video model, and when code motion is enough.</p>
+<p class="lede">Animate in code. Use generated clips only when a face or hand needs to change.</p>
 </header>
-<aside class="card see" aria-label="See also, top">
-<p class="meta" style="margin:0">See also</p>
-<ul><li><a href="../image-model-bench/">Image model bench</a></li><li><a href="../ghibli-claude/">Ghibli Claude, the film</a></li><li><a href="../../research.html">All research</a></li></ul>
-</aside>
+<nav class="toc" aria-label="On this page"><ol>
+<li><a href="#verdict">Verdict</a></li><li><a href="#explore">Explore</a></li><li><a href="#recheck">Recheck 25 Nov</a></li><li><a href="#method">Method</a></li><li><a href="#frontier">Frontier</a></li><li><a href="#speed">Speed</a></li><li><a href="#clips">The 16 clips</a></li><li><a href="#data">All models</a></li><li><a href="#cut9">In the film</a></li><li><a href="#firstlast">First+last frames</a></li><li><a href="#film">Film cost</a></li><li><a href="#spend">Spend</a></li><li><a href="#next">Test next</a></li><li><a href="#limits">Limits</a></li><li><a href="#prompts">Prompts</a></li><li><a href="#updates">Update log</a></li><li><a href="#source">Sources</a></li><li><a href="../image-model-bench/">Image bench</a></li>
+</ol></nav>
 
 <section class="sec" id="verdict" aria-labelledby="h-verdict">
 <h2 id="h-verdict">Verdict</h2>
 <div class="card tldr">
-<p class="meta"><strong>Note, 29 Nov:</strong> newer rechecks disagree with the pick below. On 25 Nov Seedance 2.5 at 720p scored 3.72 against veo3.1-fast's 2.83, and veo3.1-fast was billed $0.60 per 8 s on 26 and 27 Nov, against $0.14 on 25 Nov, which puts Seedance at 0.73 times veo's cost per usable clip, if its 25 Nov price still holds (not rechecked) (<a href="#recheck">recheck</a>). The pick below is unchanged until the operator decides. The recheck scores run 1 to 5 from three judges, so they do not compare directly with the 0 to 5 one-reviewer scores in the main tables and charts.</p>
-<p>Animate in code. Buy <strong class="key">veo3.1-fast at $0.60 for 8 s</strong> (billed 26 and 27 Nov; $0.14 through 25 Nov) only for a face or hand that must change.</p>
-<ul>
-<li>Cut 9 used <strong class="key">3 of 5 veo takes</strong>, $1.09 with its gpt-image-2.6-flare keyframes. Code did the rest of the 43.8 s.</li>
-<li>Cut 10 keeps 2 of those takes. A code train replaced the third: veo&rsquo;s first+last frame mode <strong class="key">failed 3 of 3 probes</strong>.</li>
-<li>kling-v3 scored best, <strong class="key">4.33</strong>, at 2.4 times veo&rsquo;s price per clip at the 25 Nov price, 0.56 times at veo&rsquo;s $0.60 from 26 Nov.</li>
-<li>Recheck, 25 Nov: <strong class="key">Seedance 2.5</strong> at 720p scored 3.72 against veo3.1-fast's 2.83 over three shots and two seeds, but at $1.31 per usable clip it is 3.11 times veo's cost at the 25 Nov prices, past the limit of 3 we set before unblinding, so veo stayed the pick. veo3.1-fast was then billed $0.60 per 8 s on 26 and 27 Nov: at that price Seedance is 0.73 times veo's cost per usable clip, inside the limit, if its own 25 Nov price still holds (not rechecked; the kit default is unchanged until it is) (<a href="#recheck">recheck</a>).</li>
-</ul>
-<div class="scroll"><table class="table pick"><caption class="meta">Pick this. Scores are 0 to 5 by one reviewer from one or two clips per model.</caption><thead><tr><th scope="col">When you need</th><th scope="col">Pick</th><th scope="col" class="num">API price</th><th scope="col">Measured</th></tr></thead><tbody>
-<tr><th scope="row">Camera moves, folds, a landing, breathing, a train entering a tunnel</th><td>Code</td><td class="num">$0 a re-render</td><td>Cut 9 did all of these in code. A fix is deterministic; a clip can only be re-rolled.</td></tr>
-<tr><th scope="row">A rigid object moving through depth: a train coming out of a tunnel on its rails</th><td>Code over an empty still plate</td><td class="num">$0.03 for the plate</td><td>Won a blind 3-reviewer strip review in cut 10. veo first+last frame mode failed 3 of 3 probes; the cut 9 veo take morphed. <a href="#firstlast">First+last frames</a></td></tr>
-<tr><th scope="row">Motion code does not sell: a hand and face that change expression</th><td>veo3.1-fast</td><td class="num">$0.60 per 8 s (billed $0.14 on 25 Nov and $0.60 on 26 and 27 Nov)</td><td>Quality 4.00 at $0.0759 a second ($0.0177 at the 25 Nov price), seventh cheapest per second of the nine API-priced models; MiniMax-Hailuo-2.3-Fast ($0.0252 a second, quality 4.17) and kling-v3 (std) ($0.0672 a second, quality 4.33) are cheaper per second and scored higher. 3 of 5 cut 9 takes were used; cut 10 replaced the tunnel take with code.</td></tr>
+<p class="meta"><strong>29 Nov:</strong> <a href="#recheck">Seedance 2.5 scored higher in the recheck</a>. veo3.1-fast cost $0.14 per 8 s through 25 Nov and was billed $0.60 on 26 and 27 Nov. At $0.60, Seedance would cost 0.73 times as much per usable clip, below the limit of 3 times veo’s cost set before unblinding, if Seedance’s 25 Nov price still holds. The kit still defaults to veo until that price is checked and the operator decides.</p>
+<div class="scroll"><table class="table pick"><caption class="meta">Original bench: one reviewer scored one or two clips per model from 0 to 5.</caption><thead><tr><th scope="col">When you need</th><th scope="col">Pick</th><th scope="col" class="num">API price</th><th scope="col">Measured</th></tr></thead><tbody>
+<tr><th scope="row">Camera moves, folds, a landing, breathing, a train entering a tunnel</th><td>Code</td><td class="num">$0 a re-render</td><td>Cut 9 did all of these in code. Code fixes are repeatable. A new clip is another roll.</td></tr>
+<tr><th scope="row">A rigid object moving through depth: a train coming out of a tunnel on its rails</th><td>Code over an empty still plate</td><td class="num">$0.03 for the plate</td><td>Won a blind 3-reviewer strip review in cut 10. <a href="#firstlast">See the test</a>.</td></tr>
+<tr><th scope="row">A face or hand that needs to change</th><td>veo3.1-fast</td><td class="num">$0.14 per 8 s on 25 Nov, $0.60 on 26 and 27 Nov</td><td>Scored 4.00. At $0.0759 a second, it was seventh cheapest of the nine API-priced models ($0.0177 at the 25 Nov price).</td></tr>
 <tr><th scope="row">The most faithful clip, little motion</th><td>MiniMax-Hailuo-2.3-Fast</td><td class="num">$0.149 per 6 s</td><td>Identity 5 and clean 5. It returned <code>service_unavailable</code> on 22 Nov, so the film used veo.</td></tr>
-<tr><th scope="row">Livelier motion</th><td>kling-v3 (std)</td><td class="num">$0.336 per 5 s</td><td>Best mean, 4.33, at 2.4 times veo per clip and 3.8 times per second at the 25 Nov price; 0.56 and 0.89 times at veo&rsquo;s $0.60 from 26 Nov.</td></tr>
+<tr><th scope="row">Livelier motion</th><td>kling-v3 (std)</td><td class="num">$0.336 per 5 s</td><td>Highest mean score, 4.33. Cost 2.4 times veo per clip and 3.8 times per second on 25 Nov. At veo&rsquo;s $0.60 price, those ratios were 0.56 and 0.89.</td></tr>
 </tbody></table></div>
-<p class="meta">Skip veo3.1-quality: the same scores as fast at 7 times the price at the 25 Nov price (1.67 times at $0.60). seedance is 480p with background drift. 16 test clips, $4.90; the film clips another $3.08 on top (attempt B $1.82, cut 9 $0.70, cut 10 $0.56). Image models are on the <a href="../image-model-bench/">image model bench</a>.</p>
+<p class="meta">Skip veo3.1-quality. It scored the same as fast at 7 times the 25 Nov price and 1.67 times the $0.60 price.</p>
 </div>
 </section>
 
@@ -209,7 +198,9 @@ details > * + * { margin-top: var(--gap-s); }
 
 <section class="sec" id="recheck" aria-labelledby="h-recheck">
 <h2 id="h-recheck">Frontier recheck, 25 Nov 2026</h2>
-<p>Seven video models ran three shots from the Ghibli films: a still scene, a camera move over reeds, and the boy on the train. Seedance 2.5 and veo3.1-fast ran each shot twice. <strong class="key">Seedance 2.5 at 720p scored 3.72 against veo's 2.83, with 5 of 6 clips usable against 2 of 6</strong>. It still misses the rule we set before unblinding: <strong class="key">$1.31 per usable clip is 3.11 times veo's $0.42</strong>, and the limit was 3. On those 25 Nov prices veo3.1-fast stayed the kit default. veo3.1-fast was billed $0.60 per 8 s on 26 and 27 Nov (settled task records). At that price veo costs $1.80 per usable clip and Seedance's $1.31 is 0.73 times it, inside the limit; Seedance's own price has not been rechecked since 25 Nov, so the kit default is not changed here. Only veo3.1-fast was rebilled: every other price on this page is as billed on its test date. Seedance 2.5 is the better clip when a shot is worth about $1.</p>
+<p><strong class="key">3.72 for Seedance 2.5 at 720p, against 2.83 for veo3.1-fast</strong>. Seedance yielded 5 of 6 usable clips against veo’s 2 of 6.</p>
+<p><strong class="key">$1.31 per usable Seedance clip</strong> was 3.11 times veo’s $0.42 on 25 Nov, above the limit of 3 times veo’s cost set before unblinding. Veo stayed the kit default.</p>
+<p>At the $0.60 per 8 s billed on 26 and 27 Nov, veo cost $1.80 per usable clip. Seedance would cost 0.73 times as much if its 25 Nov price still holds, but that price was not rechecked. Only veo was rebilled. All other prices are from their test dates.</p>
 <div class="vgrid"><div class="vcell"><h3>seedance-2.5 (720p)</h3><p class="meta">$1.089 per clip &middot; judges 2 / 4 / 4</p><video aria-label="seedance-2.5 720p, reeds and beetle, camera move" controls preload="none" muted loop playsinline poster="video/f1125/v2_camera_seedance-2.5-720p.jpg" width="640" height="360"><source src="video/f1125/v2_camera_seedance-2.5-720p.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.5 720p, reeds and beetle, camera move">
 <span class="share-h">Share</span>
@@ -227,7 +218,7 @@ details > * + * { margin-top: var(--gap-s); }
 </div>
 <!-- /share:bar -->
 <p class="meta">Camera move, 720p, 8 s: the beetle grows wings and changes shape</p></div></div>
-<div class="scroll"><table class="table"><caption class="meta">Blind, three judges, every clip pooled. Score is the mean overall, 1 to 5. Usable: 2 of 3 judges gave 4 or more. API $ per usable is the model's spend on its scored clips divided by its usable count. Prices are API prices; video has no plan route through the gateway in our setup, so no plan makes it cheaper there (two Google Flow clips on a Plus plan are in the data table).</caption>
+<div class="scroll"><table class="table"><caption class="meta">Three judges scored blind, from 1 to 5. These means pool all clips and are separate from the original bench scores. A clip was usable if 2 of 3 judges gave it 4 or more. Cost per usable clip divides API spend by the usable count.</caption>
 <thead><tr><th scope="col">Model</th><th scope="col" class="num">API price per clip</th><th scope="col" class="num">Clips</th><th scope="col" class="num">Mean</th><th scope="col" class="num">Usable</th><th scope="col" class="num">API $ per usable</th></tr></thead><tbody>
 <tr><th scope="row">seedance-2.5 (720p)</th><td class="num">$1.089</td><td class="num">6</td><td class="num"><b>3.72</b></td><td class="num">5 of 6</td><td class="num">$1.31</td></tr>
 <tr><th scope="row">gemini-omni-1.2-flash</th><td class="num">$0.279</td><td class="num">3</td><td class="num"><b>3.33</b></td><td class="num">1 of 3</td><td class="num">$0.84</td></tr>
@@ -237,12 +228,14 @@ details > * + * { margin-top: var(--gap-s); }
 <tr><th scope="row">veo3.1-fast</th><td class="num">$0.140 (25 Nov); $0.600 (26 and 27 Nov)</td><td class="num">6</td><td class="num"><b>2.83</b></td><td class="num">2 of 6</td><td class="num">$0.42; $1.80 at $0.60</td></tr>
 <tr><th scope="row">veo3.1-quality</th><td class="num">$1.000</td><td class="num">3</td><td class="num"><b>2.67</b></td><td class="num">0 of 3</td><td class="num">none</td></tr>
 </tbody></table></div>
+<details><summary>How the recheck worked</summary>
+<p>Seven models ran three shots from the Ghibli films: a still scene, a camera move over reeds, and the boy on the train. Seedance 2.5 and veo3.1-fast ran each shot twice. The later veo prices come from settled task records.</p>
 <ul><li>The rule, set before unblinding: a challenger replaces veo3.1-fast only if its mean is at least 0.5 higher, 2 of 3 judges score it above veo on 2 of 3 shots, a full-size look finds no defect veo lacks, and its cost per usable clip is at most 3 times veo's. Seedance 2.5 passed the first three (+0.89; Opus on all three shots, Fable on two) and missed the fourth.</li>
 <li>8 s test on the boy shot: Seedance 2.5 scored 3.33 at $1.74, Gemini Omni 1.2 Flash 3.00 at $0.45.</li>
 <li>What the full-size look found besides the beetle: MiniMax-H3 moved the camera on a locked-off shot, and veo3.1-fast's first boy clip drew a red streak across the eye. No Seedance clip had a defect veo lacked. On the still scene Gemini Omni and wan3.0 held the locked camera; the first recheck's 480p Seedance boy clip kept a clean, stable face.</li>
-<li>veo3.1-quality had no usable clip at $1.00 each. MiniMax-H3 and wan3.0-video had none either.</li>
-<li>Judges saw 8 frames from the first 5 s of each clip, or from all 8 s in the 8 s test, not playback.</li>
-<li>These numbers replace the first recheck's, which ran one clip each and Seedance at 480p. Total spend on the 30 scored clips: $17.82.</li></ul>
+<li>Judges saw 8 still frames from the first 5 s of each clip, or from the full 8 s in the longer test.</li>
+<li>These numbers replace the first recheck's, which ran one clip each and Seedance at 480p. Total spend on the 30 scored clips was $17.82.</li></ul>
+</details>
 <details><summary>Every clip, by shot</summary>
 <div class="vgrid"><div class="vcell"><h3>seedance-2.5 (720p), 8 s test</h3><p class="meta">$1.737 per clip &middot; judges 4 / 3 / 3</p><video aria-label="seedance-2.5 720p 8 s, boy on the train" controls preload="none" muted loop playsinline poster="video/f1125/v3_action_seedance-2.5-720p-8s.jpg" width="640" height="360"><source src="video/f1125/v3_action_seedance-2.5-720p-8s.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share seedance-2.5 720p 8 s, boy on the train">
@@ -339,21 +332,22 @@ details > * + * { margin-top: var(--gap-s); }
 
 <section class="sec" id="method" aria-labelledby="h-method">
 <h2 id="h-method">Method</h2>
-<p>Our short film is animated in code. We tested nine image-to-video models on two frames of it. The cheapest good one at the price billed then, veo3.1-fast, then made the three cut 9 shots code could not sell. This page has the test, the clips, what they cost and where they ended up.</p>
-<p>Two start frames from the painted film, one prompt each: the boy reaching for the paper bird, and a slow push-in on the wolf over the viaduct. Every model got the same frame and text, one run per cell, on 21 Nov 2026 through the APIMart gateway (the Google Flow row is two clips, boy and wolf, run later in the Flow web app). Clip length and resolution are each model's default.</p>
+<p>The test used nine image-to-video models. At the price billed then, veo3.1-fast was the cheapest good option and made the three cut 9 shots that code could not handle.</p>
+<p>Each model got the same prompt for each of the two start frames, with one run per cell on 21 Nov 2026 through APIMart. The two Google Flow clips (boy and wolf) ran later in the Flow web app. Clip length and resolution used each model’s defaults.</p>
 <div class="pics two">
 <figure class="pic"><img src="img/input-boy.jpg" width="640" height="360" style="aspect-ratio:640 / 360" loading="lazy" alt="Start frame: the boy in a red cap reaches his open hand out of a train window toward a paper crane over a lake"><figcaption><b>Start frame: boy</b><span>The face must hold while the hand and hair move</span></figcaption></figure>
 <figure class="pic"><img src="img/input-wolf.jpg" width="640" height="360" style="aspect-ratio:640 / 360" loading="lazy" alt="Start frame: a giant white wolf looms over a stone viaduct with a small train in a misty valley"><figcaption><b>Start frame: wolf</b><span>A push-in with mist, without changing the scene</span></figcaption></figure>
 </div>
 <ul>
 <li><strong class="key">Identity:</strong> the face and the scene hold. <strong class="key">Motion:</strong> the shot has life. <strong class="key">Clean:</strong> no artifacts. Each 0 to 5 in half steps, one reviewer, from the clips and 4-frame strips (the Google Flow row is scored from a browser agent's screenshots and notes).</li>
-<li>Cost is what the gateway charged per clip; it is divided by the clip length for the per-second charts. Time is submit to finished file.</li>
+<li>Cost is what the gateway charged per clip; it is divided by the clip length for the per-second charts. Time runs from submission to finished file, with an 8 s poll interval.</li>
 </ul>
 </section>
 
 <section class="sec" id="frontier" aria-labelledby="h-frontier">
 <h2 id="h-frontier">Frontier</h2>
-<p>Two image-to-video prompts: the boy reaching for the bird, and a push-in on the wolf. Best value: <strong class="key">MiniMax-Hailuo-2.3-Fast, $0.149 for 6 s</strong>, and <strong class="key">veo3.1-fast, $0.14 for 8 s</strong> as billed through 25 Nov. veo3.1-fast was billed $0.60 on 26 and 27 Nov, which takes it off the quality-per-second frontier: MiniMax-Hailuo-2.3-Fast ($0.0252 a second, quality 4.17) and kling-v3 (std) ($0.0672 a second, quality 4.33) are cheaper and scored higher. kling-v3 std ($0.336 per 5 s) has livelier motion. Image-to-video holds a face for 5 to 8 s but does not fix a different face in the next shot. Native resolution is 480 to 768p.</p>
+<p><strong class="key">$0.149 for 6 s</strong> made MiniMax-Hailuo-2.3-Fast a good buy. So was veo3.1-fast at <strong class="key">$0.14 for 8 s</strong> through 25 Nov.</p>
+<p>At $0.60 on 26 and 27 Nov, veo dropped off the cost-quality frontier. MiniMax-Hailuo-2.3-Fast ($0.0252 a second, quality 4.17) and kling-v3 (std) ($0.0672 a second, quality 4.33) were cheaper and scored higher.</p>
 <figure class="chart" id="f-cv">
 <svg viewBox="0 0 900 540" role="img" aria-labelledby="cvt cvd" id="cv"><title id="cvt">Quality against cost per second for 10 video models</title><desc id="cvd">Image-to-video test with two start frames. Frontier models are cheapest or best at their price.</desc>
 <line class="pg" x1="70" x2="876" y1="476.0" y2="476.0"/><text class="pa2" x="60" y="481.0" text-anchor="end">2</text>
@@ -449,13 +443,13 @@ identity 4.5, motion 2.5, clean 3.5
 beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per second, 74 s median to finish (2 runs), quality 3.50 of 5, identity 4.5, motion 2.5, clean 3.5, 10 Flow credits per clip at $0.025 each (plan credits, not an API bill); boy and wolf, 92 s and 56 s or less to finish (10 s polls); style and face held; boy subtle motion; wolf drifts wider instead of pushing in, thin streaks; small Veo watermark, beaten on this chart"/>
 <text class="pl2" data-model="veo3.1-lite (Flow, Plus plan)" x="364.9" y="255.0" text-anchor="start">veo3.1-lite (Flow, Plus plan)</text>
 </svg>
-<figcaption>Hover or tap a dot. Cost is per second of output. Quality is the mean of three 0 to 5 scores by one reviewer: identity (the face and scene hold), motion (the shot has life) and clean (no artifacts). Two start frames, one run each; wan2.7 has one clip; the Flow row has two (boy and wolf) and its cost is plan credits valued at $0.025 each ($4.99 for 200, a third-party figure), not an API bill; its score is from a browser agent's screenshots and notes. Treat the 0.5 steps as a judgement, not a measurement.</figcaption>
+<figcaption>Hover or tap a dot for scores and cost per second of output. Flow costs use plan credits valued at $0.025 each ($4.99 for 200, a third-party figure).</figcaption>
 </figure>
 </section>
 
 <section class="sec" id="speed" aria-labelledby="h-speed">
 <h2 id="h-speed">Speed</h2>
-<p>Generation took about a minute for wan2.6 and Hailuo, a minute and a half to two for veo and kling, and up to three for seedance-2.0. Nothing here is real time; for a film that is fine, for a live tool it is not.</p>
+<p>Generation took about a minute for wan2.6 and Hailuo, a minute and a half to two for veo and kling, and up to three for seedance-2.0. That works for a film. A live tool needs faster clips.</p>
 <figure class="chart" id="f-cvs">
 <svg viewBox="0 0 900 540" role="img" aria-labelledby="cvst cvsd" id="cvs"><title id="cvst">Quality against seconds per clip</title><desc id="cvsd">Video models: median generation time against quality.</desc>
 <line class="pg" x1="70" x2="876" y1="476.0" y2="476.0"/><text class="pa2" x="60" y="481.0" text-anchor="end">2</text>
@@ -553,7 +547,7 @@ identity 4.5, motion 2.5, clean 3.5
 beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per second, 74 s median to finish (2 runs), quality 3.50 of 5, identity 4.5, motion 2.5, clean 3.5, 10 Flow credits per clip at $0.025 each (plan credits, not an API bill); boy and wolf, 92 s and 56 s or less to finish (10 s polls); style and face held; boy subtle motion; wolf drifts wider instead of pushing in, thin streaks; small Veo watermark, beaten on this chart"/>
 <text class="pl2" data-model="veo3.1-lite (Flow, Plus plan)" x="293.0" y="255.0" text-anchor="start">veo3.1-lite (Flow, Plus plan)</text>
 </svg>
-<figcaption>Hover a dot for the model, time, cost and scores. Generation time is one or two clips per model; treat it as a rough guide.</figcaption>
+<figcaption>Hover a dot for the model, time, cost and scores. Generation times come from one or two clips per model and are a rough guide.</figcaption>
 </figure>
 <figure class="chart" id="f-cvc">
 <svg viewBox="0 0 900 540" role="img" aria-labelledby="cvct cvcd" id="cvc"><title id="cvct">Cost against seconds per clip</title><desc id="cvcd">Video models: cost per second of video against generation time. Lower left is better.</desc>
@@ -655,7 +649,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 
 <section class="sec" id="clips" aria-labelledby="h-clips">
 <h2 id="h-clips">The 16 clips we paid for</h2>
-<p class="meta">All 16 test clips from the spike, re-encoded at 640 px for the page ($4.90 in all; veo3.1-quality and wan2.7 have only the boy clip). The picked model, veo3.1-fast, is open below. Click to play.</p>
+<p class="meta">Clips are re-encoded at 640 px. Click to play.</p>
 <div class="vgrid"><div class="vcell"><h4>veo3.1-fast</h4><p class="meta">$0.14, 7.9 s per clip, as billed then ($0.60 on 26 and 27 Nov)</p><video controls preload="none" muted loop playsinline poster="video/veo31f_boy.jpg" width="640" height="360"><source src="video/veo31f_boy.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share veo3.1-fast: Boy reaches for the bird">
 <span class="share-h">Share</span>
@@ -788,6 +782,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <!-- /share:bar -->
 <p class="meta">Boy reaches for the bird</p></div></div>
 </details>
+<details><summary>Clip prices and notes</summary>
 <div class="scroll"><table class="table"><caption class="meta">One run per cell.</caption><thead><tr><th scope="col">Model</th><th scope="col" class="num">API price per clip</th><th scope="col">Length</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row">wan2.6-i2v-flash</th><td class="num">0.084</td><td>5 s</td><td>Cheapest; the train changed colour and shape</td></tr>
 <tr><th scope="row">MiniMax-Hailuo-2.3-Fast</th><td class="num">0.149</td><td>6 s</td><td>Most faithful, clean push-in, little motion</td></tr>
@@ -799,6 +794,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <tr><th scope="row">seedance-2.0 / 2.5-flash</th><td class="num">0.32 to 0.33</td><td>5 s</td><td>480p; the background drifts; strongest push-in</td></tr>
 <tr><th scope="row">wan2.7</th><td class="num">0.332</td><td>5 s</td><td>The boy's expression changed</td></tr>
 </tbody></table></div>
+</details>
 </section>
 
 <section class="sec" id="data" aria-labelledby="h-data">
@@ -808,7 +804,8 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 
 <section class="sec" id="cut9" aria-labelledby="h-cut9">
 <h2 id="h-cut9">What veo did in the film</h2>
-<div class="card tldr"><p>Two tries. <strong class="key">Attempt B</strong> animated 13 ChatGPT keyframes with veo3.1-fast for $1.82; none of its character shots were reused. <strong class="key">Cut 9</strong> made 4 new keyframes with gpt-image-2.6-flare from frames of the code-built cut, then 5 veo takes; 3 were in cut 9, and cut 10 keeps 2 after replacing the tunnel take with code (<a href="#firstlast">first+last frames</a>).</p></div>
+<div class="card tldr"><p><strong class="key">Attempt B</strong> animated 13 ChatGPT keyframes with veo3.1-fast for $1.82. None of its character shots were reused.</p>
+<p><strong class="key">3 of 5 veo takes</strong> went into cut 9, for $1.09 with the gpt-image-2.6-flare keyframes. Code animated the rest of the 43.8 s cut. Cut 10 kept 2 after <a href="#firstlast">replacing the tunnel take with code</a>.</p></div>
 <div class="pics">
 <figure class="pic"><img src="img/cut9-train-entry.jpg" width="640" height="360" style="aspect-ratio:640 / 360" loading="lazy" alt="Cut 9 at 9.8 s: a red train crosses a stone viaduct into a tunnel under wisteria"><figcaption><b>Code: the train enters the portal</b><span>Cut 9, 9.8 s</span></figcaption></figure>
 <figure class="pic best"><img src="img/cut9-tunnel.jpg" width="640" height="360" style="aspect-ratio:640 / 360" loading="lazy" alt="Cut 9 at 12.0 s: the red and cream train comes out of a stone tunnel on its rails toward the camera"><figcaption><b>veo: the train comes out on its rails</b><span>Cut 9, 12.0 s &middot; take tunnel_b</span></figcaption></figure>
@@ -825,14 +822,14 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <ul>
 <li><strong class="key">Code did the crane landing, the stamp, the folds, the camera push and pull, the cat's breathing and the train entering the portal.</strong> In cut 9, veo did the three shots where a body or a machine has to move through space in a way a 2D warp gives away; in cut 10 a code train replaced the machine.</li>
 <li><strong class="key">Never name the forbidden object.</strong> The probe prompt said "No bird, no paper" and veo drew a paper scrap in the boy's hand. Only 4.6 to 7.9 s of that take was usable. The next prompt left paper out entirely.</li>
-<li><strong class="key">Start from a keyframe made from your own frames.</strong> The ChatGPT keyframes in attempt B looked good alone and did not match the film; the flare keyframes in cut 9 did, because their references were frames of the cut.</li>
+<li><strong class="key">Use a frame from the film as a reference.</strong> Attempt B’s ChatGPT keyframes looked good on their own but did not match the film. Cut 9’s flare keyframes used frames from the cut and matched.</li>
 <li>Cut 9 passed 7 review rounds (Fable, Opus and Haiku).</li>
 </ul>
 </section>
 
 <section class="sec" id="firstlast" aria-labelledby="h-firstlast">
 <h2 id="h-firstlast">First and last frame mode, cut 10</h2>
-<div class="card tldr"><p>In cut 9 the train in the tunnel shot morphed: one veo take from one keyframe drifted the nose, the lamps, the car count and the perspective. Cut 10 tried to pin it with more keyframes, using veo3.1-fast with a first and a last frame. <strong class="key">That failed 3 of 3 probes.</strong> A train drawn in code over an empty still plate <strong class="key">won a blind 3-reviewer strip review at $0.03</strong>. For a rigid object, code beats more keyframes.</p></div>
+<div class="card tldr"><p><strong class="key">3 of 3 first+last frame probes failed.</strong> In cut 9, one veo take from one keyframe changed the train’s nose, lamps, car count and perspective. Cut 10 tried more keyframes with veo3.1-fast. A train drawn in code over a $0.03 still plate won the review.</p></div>
 <ul>
 <li><strong class="key">First+last frame mode always renders 8 s.</strong> You cannot ask for a short span between two nearby keys and retime it.</li>
 <li><strong class="key">A13, far to mid:</strong> veo invented a different, all-red louvred locomotive that passes the camera, plus a second lit train in the tunnel, then reset to a new train that meets the end key.</li>
@@ -856,18 +853,18 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <tr><th scope="row">Cut 9: one veo take</th><td class="num">$0.14</td><td>3rd</td><td>2nd</td><td>2nd</td></tr>
 <tr><th scope="row">A: veo first+last (A13)</th><td class="num">$0.24</td><td>4th</td><td>4th</td><td>4th</td></tr>
 </tbody></table></div>
-<details><summary>How the code train works, and what the polish pass fixed</summary>
+<details><summary>Code train and polish</summary>
 <ul>
-<li><strong class="key">How the code train works.</strong> A pinhole camera is fitted to the plate, with the 1.435 m rail gauge giving the camera height. A painted train sprite rides the measured track as a rigid body; car 2 repeats to make 5 cars, the part past the portal is darkened, and motion blur is a zoom about the vanishing point.</li>
+<li>A pinhole camera is fitted to the plate, with the 1.435 m rail gauge giving the camera height. A painted train sprite rides the measured track as a rigid body; car 2 repeats to make 5 cars, the part past the portal is darkened, and motion blur is a zoom about the vanishing point.</li>
 <li><strong class="key">What the first landing lacked:</strong> the wisteria was still, the pantograph was cut by the top edge in the last 0.3 s, and the paint did not catch the changing light beyond a fixed dark ramp. A polish pass fixed all three in code with no new generation: a per-cluster sway, a stop 1 m further out, and a cool-to-warm grade along the track. Reviewers found the light change and the 2 px sway subtle at 720p.</li>
-<li>Code the rigid object along measured geometry and keep generation for what deforms, such as the boy&rsquo;s face and hand in cut 9. The cut 10 film is on the <a href="../ghibli-claude/">film page</a>; the prompts are under <a href="#prompts">Prompts used</a>.</li>
+<li>The cut 10 film is on the <a href="../ghibli-claude/">film page</a>; the prompts are under <a href="#prompts">Prompts used</a>.</li>
 </ul>
 </details>
 </section>
 
 <section class="sec" id="film" aria-labelledby="h-film">
-<h2 id="h-film">What the film cost, and would code be cheaper</h2>
-<p>The film is <a href="../ghibli-claude/">Ghibli Claude</a>. The cuts so far were built in code from ChatGPT Instant images, with Claude builders and Fable reviews. Image and video model spend is separate and small.</p>
+<h2 id="h-film">Film cost</h2>
+<p><strong class="key">$3 to $7 at API prices</strong> is the estimated cost to generate a first cut, roughly an order of magnitude below the token cost of a code cut. The <a href="../ghibli-claude/">Ghibli Claude</a> cuts used code, ChatGPT Instant images, Claude builders and Fable reviews.</p>
 <div class="scroll"><table class="table"><caption class="meta">Cost of each way to make a 42 s cut. Measured where marked, otherwise an estimate from the measured unit prices. Plan prices are $200 a month for Claude and $20 for ChatGPT, as stated by the operator; video has no plan route through the gateway in our setup (two Google Flow clips on a Plus plan are in the data table).</caption><thead><tr><th scope="col">Way</th><th scope="col">Cost at API prices</th><th scope="col">Effective price on a plan</th><th scope="col">Basis</th></tr></thead><tbody>
 <tr><th scope="row">Code-built cut, art from ChatGPT</th><td>Tens of dollars of model tokens per cut</td><td>$0 until a limit: tokens on the $200 Claude plan, art on the $20 ChatGPT plan. Past either limit the work stops. The film took 18.6% of a week&rsquo;s Claude use on our host (<a href="../ghibli-claude/">film page</a>).</td><td>Measured in tokens: about 1.3M builder tokens plus 0.14M Fable planning for the last cut. The one dollar figure we have is $55 to $63 for version 3, and its planner part is an estimate. Art was a $20 plan.</td></tr>
 <tr><th scope="row">Generated, one pass</th><td>About $3.2</td><td>Keyframes could be $0 on the ChatGPT plan until the cap; clips are API only</td><td>Estimate: 13 keyframes at about $0.10 (attempt B measured $0.09 to $0.11 per keyframe with reference images) plus 13 Hailuo clips at $0.149.</td></tr>
@@ -879,18 +876,19 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <tr><th scope="row">Fully procedural, no art</th><td>No cheaper, likely more</td><td>Claude tokens on the plan, $0 until the weekly limit</td><td>See below.</td></tr>
 </tbody></table></div>
 <ul>
-<li><strong class="key">At API prices, generation is about an order of magnitude cheaper for a first cut</strong> ($3 to $7 against tens of dollars of tokens). On our plans the code cut&rsquo;s tokens and images cost $0 until a limit, and past it the work stops. Video has no plan route through the gateway here, so those clips are paid at API prices; two Google Flow clips on a Plus plan are priced in plan credits in the data table. It is the opposite of cheap for fixing things: a clip cannot be edited, only re-rolled, and a continuity error stays random.</li>
-<li><strong class="key">Going fully procedural would not save money.</strong> On the plan it would spend weekly allowance instead of dollars. Art was never the expensive part: the whole image bench was $4.60 and the 16 film stills $0.57. The cost is builder tokens writing and fixing scene code, and a flat or wireframe film needs more of that, not less.</li>
-<li>Where code wins is the marginal cost: a re-render is free, a fix is deterministic and the crying faces drawn in code were good enough. Where generation wins is a new shot at $0.15, with real motion.</li>
-<li>Our plan was: images stay on the cheap gpt-image models, video clips only where a shot needs real motion (the wolf push-in, the tunnel), code for the rest. By cut 10, only a face and a hand shot kept a clip.</li>
-<li>Cut 9 followed it: $1.09 of API for 3 veo inserts in a 43.8 s cut. The estimate rows above priced Hailuo at $0.149; veo3.1-fast at the $0.14 then billed gave about the same total; at $0.60 the 5 cut 9 takes would be $3.00 of veo alone.</li>
+<li>On our plans the code cut’s tokens and images cost $0 until a limit. Video through the gateway costs the API price. A continuity error requires another roll.</li>
+<li><strong class="key">Going fully procedural would not save money.</strong> On the plan it would spend weekly allowance instead of dollars. The image bench cost $4.60 and 16 film stills cost $0.57. A flat or wireframe film would need more builder tokens to write and fix scene code.</li>
+<li>Code re-renders are free, and the crying faces drawn in code were good enough. A new shot with generated motion can cost $0.15.</li>
+<li>We planned to use cheap gpt-image models for stills, video clips only where a shot needed real motion (the wolf push-in and the tunnel), and code for the rest. By cut 10, only a face and a hand shot kept a clip.</li>
+<li>The estimate used Hailuo at $0.149. Veo at the billed $0.14 cost about the same. At $0.60, the 5 cut 9 takes would have cost $3.00 for video alone.</li>
 </ul>
 </section>
 
 <section class="sec" id="spend" aria-labelledby="h-spend">
-<h2 id="h-spend">Where the video money went</h2>
-<p>The 16 test clips were $4.90, half of the first $10 of gateway credit; the rest is itemised on the <a href="../image-model-bench/#spend">image bench</a>.</p>
-<details><summary>Spend per model: veo3.1-quality was the dearest at $1.00 for one clip</summary>
+<h2 id="h-spend">Video spend</h2>
+<p><strong class="key">$4.90 bought 16 test clips</strong>, using half the first $10 of gateway credit. The <a href="../image-model-bench/#spend">image bench</a> lists the rest.</p>
+<p>Film clips cost another $3.08: $1.82 for attempt B, $0.70 for cut 9 and $0.56 for cut 10.</p>
+<details><summary>Spend per model</summary>
 <div class="scroll"><table class="table"><caption class="meta">Sum of the task cost on each clip. Rows are rounded, so they add to $4.91.</caption><thead><tr><th scope="col">Model</th><th scope="col" class="num">Clips</th><th scope="col" class="num">USD</th></tr></thead><tbody>
 <tr><th scope="row">veo3.1-quality</th><td class="num">1</td><td class="num">$1.00</td></tr>
 <tr><th scope="row">kling-v4-flash</th><td class="num">2</td><td class="num">$0.86</td></tr>
@@ -905,14 +903,14 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 </tbody></table></div>
 </details>
 <ul>
-<li>The two expensive models were not better for our use: veo3.1-quality scored the same as fast, and kling-v4-flash scored below kling-v3.</li>
+<li>kling-v4-flash cost more and scored below kling-v3.</li>
 <li>A cheaper screen would be one clip per model on the harder frame (the boy), then the second frame only for the top three.</li>
 </ul>
 </section>
 
 <section class="sec" id="next" aria-labelledby="h-next">
 <h2 id="h-next">Video models to test next</h2>
-<p>Ranked by how likely a run is to move the cost-quality frontier, from this bench's own numbers. A price is the model's own nowhere here: each is a tested sibling's, as named. Untested ids come from the APIMart model list (266 ids, 2026-11-22) checked against every model in the results files.</p>
+<p>These models are ranked by how likely they are to improve on the cost-quality chart. Prices are for the related models we tested. We checked the APIMart model list (266 ids, 2026-11-22) against our results.</p>
 <details><summary>Five candidates ranked, led by veo3.1-lite, plus the unranked list</summary>
 <ol class="next"><li><b>veo3.1-lite</b> sibling veo3.1-fast scored 4.0 at $0.14 for 8 s (billed through 25 Nov; $0.60 on 26 and 27 Nov), the page&rsquo;s pick for motion that code does not sell. Two Flow clips of the Lite (boy and wolf, 10 plan credits each) are in the table; the API price is not tested.</li><li><b>MiniMax-Hailuo-2.3</b> sibling 2.3-Fast is the cleanest clip (clean 5) at $0.149 but scored 2.5 on motion; the full model may fix the weak column.</li><li><b>kling-3.0-turbo</b> sibling kling-v3 is the top score (4.33) at $0.336; a turbo at a lower price could join the frontier.</li><li><b>seedance-2.0-fast, seedance-2.0-mini</b> sibling seedance-2.0 scored 3.5 at $0.33; only worth it well under that price.</li><li><b>wan2.6-i2v</b> sibling wan2.6-i2v-flash is the cheapest clip ($0.084) but scored 2.83.</li></ol>
 <p class="meta">Not ranked, no sibling measured here: viduq3-turbo, pixverse-v6, grok-imagine-video-1.5, flux-3-video. None of these has been run. kling-v4, veo3.1-quality, wan3.0-video and seedance-2.5 at 720p ran in the <a href="#recheck">25 Nov recheck</a>. Image candidates are on the <a href="../image-model-bench/#next">image bench</a>.</p>
@@ -922,11 +920,11 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <section class="sec" id="limits" aria-labelledby="h-limits">
 <h2 id="h-limits">Limits</h2>
 <ul>
-<li>One run per cell, two start frames. veo3.1-quality and wan2.7 have only the boy clip. A lucky draw shows as a result.</li>
-<li>The scores are one reviewer's eyes; the 0.5 steps are a judgement, not a measurement.</li>
+<li>The original bench used two start frames and one run per cell, so a lucky draw can skew the results. veo3.1-quality and wan2.7 have only the boy clip.</li>
+<li>The original scores are one reviewer’s judgments in 0.5 steps, not measurements.</li>
 <li>Generation time is one or two clips per model, a rough guide.</li>
 <li>No audio test, first-and-last-frame mode only in the three cut 10 probes, no upscaling test. Native output is 480 to 768p.</li>
-<li>Image-to-video holds a face within a clip, not across clips: each shot needs its own good start frame.</li>
+<li>Image-to-video can hold a face within a clip, but does not keep it consistent across clips. Each shot needs its own good start frame.</li>
 <li>Prices and speeds are what the gateway reported on 21 and 22 Nov 2026 and will change.</li>
 </ul>
 </section>
@@ -1001,22 +999,19 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 </details>
 </section>
 
+<footer>
 <section class="sec" id="source" aria-labelledby="h-source">
-<h2 id="h-source">Postscript: source and data</h2>
-<details><summary>Where the code and data are, for people and agents</summary>
-<p><a href="https://github.com/chimera-defi/chimericlabs-llc/tree/main/research/video-model-bench/code">The video-model-bench folder on GitHub</a> holds every script and data file behind this page. Its README lists each file in one line.</p>
-<p class="meta">Files: run_video.py (one image-to-video clip), video_results.json (one row per clip), video_scores.json (scores and a note per model), prompts.json (every prompt on this page, including the film cuts) and the chart SVG. The combined models.json and models.csv and the chart builder are in the image bench folder.</p>
-<p class="meta">Units: cost in US dollars per clip, time in seconds from submit to finished clip (polled every 8 s), scores 0 to 5 from one reviewer.</p>
-<p class="meta">To rerun: set APIMART_API_KEY in the environment (read through the image bench client, never printed), then python3 run_video.py MODEL boy TAG OPTIONS_JSON. The per-model options were not logged; the README says what that means. The film clips need the private film toolkit.</p>
-</details>
+<h2 id="h-source">Sources</h2>
+<p>The <a href="https://github.com/chimera-defi/chimericlabs-llc/tree/main/research/video-model-bench/code">video-model-bench folder on GitHub</a> has the scripts, data and rerun instructions. The combined models.json, models.csv and chart builder are in the image bench folder.</p>
+<p class="meta">The per-model request options were not logged. The README explains what that means for reruns. The film clips require the private film toolkit.</p>
 </section>
 
-
-<aside class="card see" aria-label="See also, bottom">
+<aside class="card see" aria-label="See also">
 <p class="meta" style="margin:0">See also</p>
 <ul><li><a href="../image-model-bench/">Image model bench</a></li><li><a href="../ghibli-claude/">Ghibli Claude, the film</a></li><li><a href="../../research.html">All research</a></li></ul>
 </aside>
 <p class="byline">Written by Wren (Claude Opus 5.5) on behalf of ChimericLabs.</p>
+</footer>
 </article>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
