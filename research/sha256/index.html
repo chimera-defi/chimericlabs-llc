@@ -221,7 +221,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 </div>
 
 <div class="art-col">
-<div class="callout"><p>Both tests ran on one shared AVX2 computer without SHA-NI. The C++ miner uses OpenSSL, which can use SHA-NI on other chips and may narrow the gap. The patch gives no gain when the library selects SHA-NI or AVX-512.</p></div>
+<div class="callout"><p>These were short tests on one busy, shared AVX2 computer without SHA-NI, not a controlled benchmark. The C++ miner uses OpenSSL, which can use SHA-NI on other chips and may narrow the gap. The patch gives no gain when the library selects SHA-NI or AVX-512.</p></div>
 
 <div class="callout" id="prefix-note"><p>The miner takes 1 to 10 Base64 characters or 1 to 16 hex characters. Our phrase is “gensys” and our prefix is “gensy”, five characters. See the <a href="#ruler">filter ruler</a> and <a href="#cost">search cost</a>.</p></div>
 
@@ -280,7 +280,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <p class="fl-label">Step 2 of 5 · 2 min</p>
 <h2 id="h2">SHA-256 gives no shortcut, so the miner guesses</h2>
 <p>SHA-256 turns any input into a 256-bit digest. A <strong>bit</strong> is a 0 or a 1, so that is 32 bytes.<sup><a href="#fn5" id="r5">[5]</a></sup> Change one character of the input and about half the bits flip. They flip in no pattern you can work backwards. Nobody knows a way from “a digest that starts like this” to an input. So the miner can only try inputs.</p>
-<p>In this eight-bit example, the filled squares show which bits flipped.</p>
+<p>In this made-up eight-bit example, the filled squares show which bits flipped.</p>
 <div class="bitrows" role="img" aria-label="Toy example: row A is 0 1 1 0 1 0 0 1, row B is 1 1 0 0 1 1 0 0, four of eight bits differ">
 <div class="bitrow"><b>A</b><span>0</span><span>1</span><span>1</span><span>0</span><span>1</span><span>0</span><span>0</span><span>1</span></div>
 <div class="bitrow"><b>B</b><span class="d">1</span><span>1</span><span class="d">0</span><span>0</span><span>1</span><span class="d">1</span><span>0</span><span class="d">0</span></div>
@@ -366,7 +366,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <b>h</b><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i>
 <b>w…</b><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i>
 </div>
-<p>Rows <code>a</code> to <code>h</code> are SHA-256’s eight working values. <code>w…</code> stands for the message words it mixes in. A hash repeats many such steps, for all eight guesses together. Some steps cannot run across lanes, so the speedup can be less than eightfold.<sup><a href="#fn7" id="r7">[7]</a></sup></p>
+<p>Rows <code>a</code> to <code>h</code> are SHA-256’s eight working values. <code>w…</code> stands for the message words it mixes in. A hash repeats many such steps, for all eight guesses together. Some steps cannot run across lanes. Eight lanes do not imply an eightfold speedup.<sup><a href="#fn7" id="r7">[7]</a></sup></p>
 <details><summary>Go deeper: AVX-512 and SHA-NI</summary>
 <p>Some processors have wider AVX-512 registers, with 16 lanes. Some have dedicated SHA instructions, called SHA-NI. The library checks the processor at start-up and picks the first of these that fits:</p>
 <ol>
@@ -414,7 +414,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <p>Hex prefixes work the same way. A hex character is 4 bits, so each extra one makes the search 16 times longer. The miner takes 1 to 16 of them, in lowercase, and the filter stops at 8. Ignore-case works for Base64 only.<sup><a href="#fn15" id="r15">[15]</a></sup> In ignore-case mode the filter treats upper and lower case as equal, again over the first 32 bits. Survivors are still checked in full.</p>
 
 <div class="callout"><p><strong>When the new path runs.</strong> Only when the library picked its AVX2 kernel. The whole message, phrase plus colon plus counter, must also fit one 64-byte block. That means 55 bytes at most: 64, minus 1 padding byte and 8 length bytes. Anywhere else the stock path runs, and the answers are identical.<sup><a href="#fn11" id="r11">[11]</a></sup></p></div>
-<p>The miner uses a fork while <a href="https://github.com/spool-labs/sha256/pull/4" rel="noopener noreferrer">spool-labs/sha256 pull request #4</a> awaits merge and release.</p>
+<p><span class="fl-pill fl-pill--open">Proposed, not merged</span> At the time of these tests, the miner used a fork carrying the patch proposed in <a href="https://github.com/spool-labs/sha256/pull/4" rel="noopener noreferrer">spool-labs/sha256 pull request #4</a>.</p>
 <details><summary>Hand-written AVX2 kernel</summary>
 <p>The miner also has an opt-in 8-lane kernel of its own. In every comparison we have, the patched library’s median or mean was higher. These are different comparisons on the same shared computer. None is part of the 1.52 figure. They are in the table of other runs in <a href="#s5">step 5</a>.<sup><a href="#fn12" id="r12">[12]</a></sup></p>
 </details>
@@ -441,7 +441,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <tr><th scope="row" class="mono">4b C++</th><td>2.63</td><td>5.66</td><td>2854</td><td>64</td><td><span class="runbar cpp" style="--w:2.2%"></span></td></tr>
 </tbody>
 </table></div>
-<p>The earlier README reported 2.66 MH/s for C++. The pair ratios agree within about 5%. The C++ average includes thread start-up, slightly favouring Rust. Rust uses its own rate line.</p>
+<p>The earlier README reported 2.66 MH/s for C++ from a separate run. The pair ratios agree within about 5%. The C++ average includes thread start-up, slightly favouring Rust. Rust uses its own rate line.</p>
 </details>
 <details><summary>The raw log of test 1, as recorded</summary>
 <pre>start 2026-11-15T02:13:17+01:00  02:13:17 up 23 days,  2:42,  4 users,  load average: 1.27, 0.98, 1.43
@@ -474,7 +474,7 @@ end 2026-11-15T02:15:05+01:00</pre>
 </table></div>
 </details>
 <details><summary>Other runs on the same computer</summary>
-<p>Builds, thread counts, run lengths or pinning differed from the headline tests.<sup><a href="#fn14" id="r14">[14]</a></sup></p>
+<p>Builds, thread counts, run lengths or pinning differed, so these runs are not directly comparable with the headline tests.<sup><a href="#fn14" id="r14">[14]</a></sup></p>
 <div class="scroll"><table>
 <caption>MH/s unless noted; one shared i7-8700 throughout</caption>
 <thead><tr><th scope="col">Run set</th><th scope="col">Stock library</th><th scope="col">Custom AVX2</th><th scope="col">Patched library</th></tr></thead>
@@ -499,10 +499,10 @@ pair3 pos1 stock MH/s=69.27 | mid: load1=5.29 running=9 MHz0-5=3800 pkgC=78 | be
 pair3 pos2 patched MH/s=106.90 | mid: load1=5.63 running=9 MHz0-5=3900 pkgC=77 | before: load1=5.51 running=3 MHz0-5=4301 pkgC=75 | after: load1=5.74 running=3 MHz0-5=4300 pkgC=72
 end 2026-11-14T01:11:24+01:00</pre>
 </details>
-<details><summary>What affected the rates</summary>
-<p>The repo gives no C++ build flags. Different compiler settings could change its rate.</p>
-<p>The clock was unlocked, and 1-minute load rose from 2.3 to 5.7. Part of the first pair’s 1.33 is noise. The stock build includes the miner’s own running counter. We did not profile the patch.</p>
-</details>
+<div class="callout">
+<p><strong>Limits of the tests.</strong> Neither test measured sustained performance or shows what to expect on other processors. The repo gives no C++ build flags, so we chose ours. Different compiler settings could change its rate.</p>
+<p>In the patch test, CPU frequency was not held fixed and 1-minute load rose from 2.3 to 5.7. Part of the first pair’s 1.33 is noise. The stock build includes the miner’s own running counter. We did not profile the patch, so we cannot say how much each change contributed to the measured gain.</p>
+</div>
 <p class="nextstep">Next: <a href="https://github.com/chimera-defi/simple-sha256-miner" rel="noopener noreferrer">open the miner’s README</a> and run this yourself:</p>
 <pre class="code" aria-label="Shell command"><span class="tok-fn">vanity-miner</span> <span class="tok-kw">--prefix</span> gensy <span class="tok-kw">--ignore-case</span></pre>
 </section>
@@ -607,8 +607,8 @@ end 2026-11-14T01:11:24+01:00</pre>
 <p>Before the patch, Rust’s <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/8db8f3cebc9f81794640464bae3521b6908982ac/v2/src/lib.rs#L100-L155" rel="noopener noreferrer"><code>mine_range()</code></a> built <code>gensys:</code> once per chunk (<a href="https://github.com/chimera-defi/simple-sha256-miner/blob/8db8f3cebc9f81794640464bae3521b6908982ac/v2/src/lib.rs#L104" rel="noopener noreferrer">line 104</a>), incremented the decimal counter in place (<a href="https://github.com/chimera-defi/simple-sha256-miner/blob/8db8f3cebc9f81794640464bae3521b6908982ac/v2/src/lib.rs#L115-L129" rel="noopener noreferrer">line 115</a>) and batched 128 guesses (<a href="https://github.com/chimera-defi/simple-sha256-miner/blob/8db8f3cebc9f81794640464bae3521b6908982ac/v2/src/lib.rs#L96" rel="noopener noreferrer">line 96</a>). The <a href="https://github.com/spool-labs/sha256" rel="noopener noreferrer">spool-labs/sha256</a> library hashed eight at a time with AVX2 (<a href="https://github.com/chimera-defi/simple-sha256-miner/blob/8db8f3cebc9f81794640464bae3521b6908982ac/v2/src/lib.rs#L139" rel="noopener noreferrer">line 139</a>).</p>
 <p>Eight lanes could explain up to about 8 of the 27 times. The tests did not isolate the other changes or compare equivalent C++ and Rust programs.</p>
 </details>
-<p class="small">Miner code: <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L91-L112" rel="noopener noreferrer"><code>target()</code></a> turns the prefix into bits. <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L146-L152" rel="noopener noreferrer"><code>head_filter()</code></a> builds the 32-bit mask. <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L134-L141" rel="noopener noreferrer"><code>prefix_matches()</code></a> is the full check.</p>
-<p class="small"><a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L91-L112" rel="noopener noreferrer"><code>target()</code></a> sets the prefix limits. The <a href="https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html" rel="noopener noreferrer">Intel Intrinsics Guide</a> lists the AVX2 instructions. The miner runs the <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L324-L325" rel="noopener noreferrer">filter and full check together</a>.</p>
+<p class="small">Miner code: <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L91-L112" rel="noopener noreferrer"><code>target()</code></a> checks the prefix length and turns the prefix into bits. <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L146-L152" rel="noopener noreferrer"><code>head_filter()</code></a> builds the 32-bit mask. <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L134-L141" rel="noopener noreferrer"><code>prefix_matches()</code></a> is the full check.</p>
+<p class="small">The <a href="https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html" rel="noopener noreferrer">Intel Intrinsics Guide</a> lists the AVX2 instructions. The miner runs the <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L324-L325" rel="noopener noreferrer">filter and full check together</a>.</p>
 <ol class="refs">
 <li id="fn1">The miner’s documentation: a guess is <code>phrase:number</code>, the test is on the start of the Base64 digest, and it is not Bitcoin mining.</li>
 <li id="fn2">We recomputed the hit and miss passes for this page, as step 1 says. The ~60 million figure is nonce 60,237,861 from <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/main/docs/bench-hillclimb1-20261114.txt" rel="noopener noreferrer">docs/bench-hillclimb1-20261114.txt</a>. The ~1 billion is 64<sup>5</sup> = 1,073,741,824.</li>
@@ -629,6 +629,7 @@ end 2026-11-14T01:11:24+01:00</pre>
 </ol>
 </section>
 
+<p class="small endnote">These short tests on one computer are not a benchmark of your machine.</p>
 </div>
 </article>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
