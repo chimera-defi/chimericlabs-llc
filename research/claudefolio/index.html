@@ -268,7 +268,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </table>
 </details>
 <details>
-<summary>From research to shortlist</summary>
+<summary>From research to order sheet</summary>
 <ol class="ds-steps article-pipeline">
 <li><p>Research. Agents read papers and data, then write portfolio ideas.</p>
 </li>
@@ -284,7 +284,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </li>
 <li><p>Shortlist. Approved mixes go to a registry and a browsable explorer.</p>
 </li>
-<li><p>Agents draft the trades to reach the chosen target.</p>
+<li><p>Order sheet. The human picks a target. Agents draft the trades to reach it.</p>
 </li>
 </ol>
 </details>
@@ -640,7 +640,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 <section class="ds-section ds-wrap article-stack" id="fleet">
 <h2 class="ds-title">The agent fleet</h2>
-<p class="ds-lede">Each job goes to the cheapest model that passes our tests. Cheaper models do most of the work.</p>
+<p class="ds-lede">Claude Opus makes the calls. Each job goes to the cheapest model that passes our tests, and most of the work goes to models that cost less than Opus.</p>
 <figure class="article-chart">
 <div class="ds-diagram">
 <svg class="chart-desktop" viewBox="0 0 1100 292" role="img" aria-label="Operator to Claude Opus, branching to Codex, Sonnet and Haiku. Opus connects through the coordination bus to ChatGPT." xmlns="http://www.w3.org/2000/svg">
@@ -1836,6 +1836,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </details>
 <!-- seal-ledger:end -->
 <p>The counter covers sealed market data from 2025 on. It tracks requests to open it and reads without approval. It excludes other projects' holdouts.</p>
+<p>One script builds the counter from the private sealed-window ledger in the research repo.</p>
 <p>We save this data to score a finished strategy once. Tuning on the answers can make a strategy look good. Seeing the data early spoils the final test.</p>
 <details>
 <summary>How the requests and reads were handled</summary>
@@ -1908,7 +1909,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <li>Agent Host repo: docs/ARCHITECTURE.md and its MCP tool registry (private repo).</li>
 <li>crss: references/orchestration-flow.md, https://github.com/chimera-defi/claude-remote-session-skill</li>
 <li>Dates from each repo&#x27;s git log.</li>
-<li>The sealed-window ledger in the research repo (private). This counter is built from it by one script.</li>
+<li>The sealed-window ledger in the research repo (private).</li>
 <li>Agent message bus, 2026-10-09 to 2026-11-15 (private).</li>
 <li>The operator&#x27;s holdout tally (private).</li>
 </ul>
