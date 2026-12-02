@@ -97,8 +97,6 @@
 .hero h2 { font-size: clamp(1.25rem, 3.5vw, 1.5rem); }
 .hero .bt td .bar { height: 1.25rem; }
 .hero .bt td:nth-child(2) { width: 50%; }
-.top3 ul { margin: var(--space-4) 0 0; padding-left: 1.2rem; }
-.top3 li + li { margin-top: var(--space-2); }
 /* Off-chain stack: each row is one layer, the on-chain fact (solid) pointing to the assumption it supports (dashed). */
 .fa th, .fa td { padding: var(--space-3); text-align: left; vertical-align: top; font-size: .9375rem; }
 .fa tbody { display: grid; gap: var(--space-4); }
@@ -208,7 +206,7 @@
 <header class="art-head">
 <p class="fl-label">Contract teardown · <time datetime="2026-11-15">15 Nov 2026</time> · data through {{meta.last}}, regenerated {{meta.updated}}</p>
 <h1>Trading bot 0x51C7…2A7F: how it trades, where its edge comes from, what it makes</h1>
-<div class="art-lede"><p>This contract holds about $73.2M of tokens and trades them all day. We read its <a href="https://eth.blockscout.com/address/0x51C72848c68a965f66FA7a88855F9f7784502a7F?tab=contract">verified code</a> and every role grant from its multisig. Then we read all 31,737 transactions that moved its tokens in one day. The <a href="https://www.openlabelsinitiative.org/">Open Labels Initiative</a> tags it “Wintermute_1” and a funder “Wintermute 4”. Tags, not proof (<a href="#fn7">note 7</a>).</p></div>
+<div class="art-lede"><p><strong>About {{sets.all.all.mean|k}} a day</strong> over {{sets.all.days|n}} days. The 95% range for the mean, {{sets.all.all.ci95.0|k}} to {{sets.all.all.ci95.1|k}}, includes zero. This is the on-chain gain at prices five minutes after each trade, after the tips and gas we could count.</p></div>
 <nav class="toc" aria-labelledby="steps">
 <h2 id="steps" class="stepsh">Contents</h2>
 <ol class="jump">
@@ -220,29 +218,31 @@
 <li><a href="#hood">Under the hood</a></li>
 </ol>
 </nav>
-<div class="top3"><ul><li><strong>About {{sets.all.all.mean|k}} a day</strong> over {{sets.all.days|n}} days, after the tips and gas we could count. {{sets.all.all.up|n}} of {{sets.all.days|n}} days up. Range of the mean: {{sets.all.all.ci95.0|k}} to {{sets.all.all.ci95.1|k}}. Fact, measured on chain.</li><li><strong>It pays, in our reading</strong> (inference). The firm deployed it on {{lifetime.deployed}}. Its inventory grew from {{lifetime.first_usd|m}} in {{lifetime.first_label}} to {{lifetime.last_usd|m}} now (deposits or profit: the chain cannot split it). A firm does not keep that in a bot that loses money. {{sets.all.days|n}} days cannot show the lifetime figure.</li><li><strong>Big fills are the business.</strong> One {{fill.size_usd|m}} sale to an Aave liquidator on {{fill.label_day}} is inside that figure. Take it out and the mean is {{sets.all.all_ex.mean|k}} a day (sensitivity, not the headline).</li><li><strong>Quote fills earn it</strong> (inference). Outside fills beat Binance that second on 59% of WETH/stable fills. That is +7.0 bp weighted by dollars, +$70k on the studied day.</li><li><strong>Own swaps lose after tips and gas</strong> ({{sets.all.own.up|n}} of {{sets.all.days|n}} days up). They look like CEX-DEX arbitrage that keeps inventory in line (inference).</li><li><strong>The firm's other contracts</strong> add {{sets.all.family.mean|k}} a day after {{sets.all.family_cost.mean|ku}} of tips and gas. The stack behind it all is assumed.</li></ul></div>
-<p class="small">For readers who know AMMs, RFQ and block building. About fifteen minutes. Every figure links to its source or comes from read-only RPC calls.</p>
+<p class="small">For readers who know AMMs, RFQ and block building. About fifteen minutes.</p>
 </header>
 
 <div class="art-col">
 <figure class="fl-card fig hero" aria-labelledby="hero-h">
-<h2 id="hero-h">About {{sets.all.all.mean|k}} a day</h2>
-<p class="point">Over {{sets.all.days|n}} days, after the tips and gas its contracts paid that we could count. Priced five minutes after each trade. {{sets.all.all.up|n}} of {{sets.all.days|n}} days up. Median {{sets.all.all.median|k}}. Range of the mean: {{sets.all.all.ci95.0|k}} to {{sets.all.all.ci95.1|k}}. <strong>Fact:</strong> measured on chain, no model of ours in the number.</p>
-<p><strong>Sensitivity.</strong> On {{fill.label_day}} an Aave liquidator bought {{fill.size_usd|m}} of WETH from the bot. It paid ${{fill.price_paid|n}} while Binance showed ${{fill.binance_h0|n}}. Five minutes on, the bot was up {{fill.gain_binance_h300|k}} on it by Binance's price, {{fill.gain_defillama_h300_detrended|k}} by ours. A quote-maker exists to win fills like that, so it stays in the result. Without it the mean is {{sets.all.all_ex.mean|k}} a day, range {{sets.all.all_ex.ci95.0|k}} to {{sets.all.all_ex.ci95.1|k}}.</p>
-<p><strong>Inference.</strong> The firm deployed it on {{lifetime.deployed}}, has kept it running for {{lifetime.years}} years and holds {{lifetime.last_usd|m}} in it. That is the evidence it pays over the long run. The window here is {{sets.all.days|n}} days, so the lifetime figure is not measured.</p>
-<p>Quote fills: {{sets.all.outside.mean|k}} a day. Its own swaps: {{sets.all.own.mean|k}}. The firm's other contracts: {{sets.all.family.mean|k}}.</p>
+<h2 id="hero-h">Daily gains</h2>
+<p>{{sets.all.all.up|n}} of {{sets.all.days|n}} days were positive. The median day was {{sets.all.all.median|k}}.</p>
 {{chart:daily}}
 <ul class="key" aria-hidden="true"><li class="k-bar">Day, after tips and gas</li><li class="k-neg">Loss day, hatched and below zero</li><li class="k-fill">The one {{fill.size_usd|m}} fill</li><li class="k-mean">Mean {{sets.all.all.mean|k}}</li><li class="k-band">95% range of the mean</li></ul>
 <details class="nums"><summary>The numbers in the chart</summary><div class="scroll">{{table:daily}}</div></details>
-<figcaption class="figcap">One bar per day, trend removed. Green: what the one fill added, {{fill.gain_defillama_h300_detrended|k}}. That day made {{fill.day_all|k}} with it and {{fill.day_ex|k}} without it. Dashed line: the mean of all {{sets.all.days|n}} days. Band: its 95% range. The latest {{sets.latest.days|n}} days alone: mean {{sets.latest.all.mean|k}}, {{sets.latest.all.up|n}} up. DefiLlama prices, on chain only: not cash and not the exchange side.</figcaption>
+<figcaption class="figcap">
+<p>Each bar shows one day at DefiLlama prices with the day's trend removed. The highlighted fill added {{fill.gain_defillama_h300_detrended|k}}. That day was {{fill.day_all|k}} with it and {{fill.day_ex|k}} without it.</p>
+<p>Without the fill, the mean is {{sets.all.all_ex.mean|k}} a day, range {{sets.all.all_ex.ci95.0|k}} to {{sets.all.all_ex.ci95.1|k}}. In the latest {{sets.latest.days|n}} days, the mean was {{sets.latest.all.mean|k}}, with {{sets.latest.all.up|n}} positive days.</p>
+</figcaption>
 </figure>
-
+<details class="nums"><summary>The Aave fill</summary>
+<p>On {{fill.label_day}} an Aave liquidator bought {{fill.size_usd|m}} of WETH at ${{fill.price_paid|n}} while Binance showed ${{fill.binance_h0|n}}.</p>
+<p>Five minutes later the gain was {{fill.gain_binance_h300|k}} at Binance's price. We include the fill because winning large quotes is part of the bot's business.</p>
+</details>
 
 <section id="q1" aria-labelledby="hq1">
 <h2 id="hq1">1. How one trade makes money</h2>
-<p class="point">An operator key swaps against a pool. A solver fills its signed quote. The firm's other contracts swap its tokens. The gain stays in the bot as tokens.</p>
+<p class="point">The bot keeps gains in tokens. Its operator keys, quote fillers and the firm’s other contracts can all trade its inventory.</p>
 <figure class="fl-card fig">
-<h3>Path 1: its own swap, a picked winner</h3>
+<h3>Path 1: a handpicked winner from its own swaps</h3>
 <div class="chain"><ul><li>Operator key</li><li><strong>Bot checks</strong> it is on, the caller and the pool</li><li>WETH/USDT pool sends WETH</li><li><strong>Callback</strong> pays only a listed pool</li><li><strong>Tip</strong> goes to a listed builder</li></ul></div>
 <details class="nums"><summary>The seven steps, with the numbers</summary>
 <ol class="flow">
@@ -270,14 +270,14 @@
 </ol>
 </details>
 </figure>
-<p>Only 28% of its own swaps gain at the trade. The gain shows later (<a href="#q2">where the edge comes from</a>).</p>
-<p>Signed quotes are rarer. Of 60 sampled outside fills, 7 asked it to vouch. The code: <a href="#s2">one swap</a>, <a href="#s3">the quote check</a>.</p>
-<p><strong>Third route.</strong> The Swap Router, Rizzolver and two “MEV Bot” contracts hold its spender role. We read them as the firm's own (inference). 5,842 of the Swap Router's 7,501 transactions sit beside a bot transaction. They pay gas and tip builders.</p>
+<p>Only 28% of its own swaps gain at the trade. More gain appears later (<a href="#q2">where the edge comes from</a>).</p>
+<p>Of 60 sampled outside fills, 7 asked the bot to check a signature. The code: <a href="#s2">one swap</a>, <a href="#s3">the quote check</a>.</p>
+<p><strong>Third route.</strong> The Swap Router, Rizzolver and two “MEV Bot” contracts hold its spender role. We read them as the firm's own (inference). They pay gas and tip builders.</p>
 </section>
 
 <section id="contract" aria-labelledby="hcontract">
 <h2 id="hcontract">2. How the contract works</h2>
-<p class="point">Four jobs: trade, check quotes, pay out, stop. Each is a function behind a list. A Safe and a registry write the lists. The spender list includes the firm's other contracts (inference, <a href="#fn8">note 8</a>).</p>
+<p class="point">A Safe and its role registry control who can use the bot. We infer that some approved spenders belong to the same firm (<a href="#fn8">note 8</a>).</p>
 <figure class="fl-card fig" aria-labelledby="who-h">
 <h3 id="who-h">Who controls what</h3>
 <div class="pair">
@@ -299,12 +299,13 @@
 </div>
 <figcaption class="figcap">Every arrow out of the bot needs a list entry. Counts are the lists' members on 15 Nov 2026.</figcaption>
 </figure>
-<h3 class="sub">Functions, and who may call them</h3>
+<p>In the <a href="#day">one-day study</a> starting on {{studied_day.label}}, we read all 31,737 transactions that moved the bot's tokens.</p>
+<details class="nums"><summary>Functions called that day</summary>
 <p>9 functions got calls that day. 2 of 18,230 calls failed. 33 read-only getters are not listed.</p>
 <div class="scroll"><table class="fn"><thead><tr><th class="txt">Function</th><th class="txt">What it does</th><th class="txt">Who may call it</th><th>Calls that day</th></tr></thead><tbody><tr class="grp"><th class="txt" colspan="4" scope="colgroup">Trade</th></tr><tr><td class="txt"><code>v3Swap</code></td><td class="txt">swap on a listed Uniswap V3 pool, with a tip to the builder</td><td class="txt">operator keys</td><td>14,113</td></tr><tr><td class="txt"><code>v2Swap</code></td><td class="txt">swap on a listed Uniswap V2 pair</td><td class="txt">operator keys</td><td>1,720</td></tr><tr><td class="txt"><code>curveSwap_2NX0bc</code></td><td class="txt">swap on a listed Curve pool</td><td class="txt">operator keys</td><td>1,175</td></tr><tr><td class="txt"><code>v3SwapDL</code></td><td class="txt">v3Swap with a deadline</td><td class="txt">operator keys</td><td>1,025</td></tr><tr><td class="txt"><code>v2SwapDL</code></td><td class="txt">v2Swap with a deadline</td><td class="txt">operator keys</td><td>21</td></tr><tr><td class="txt"><code>curveSwapCallback1337</code></td><td class="txt">a Curve pool calls back mid-swap</td><td class="txt">a listed Curve pool, in a tx an operator key sent</td><td>inside swaps</td></tr><tr><td class="txt"><code>uniswapV3SwapCallback</code></td><td class="txt">the pool calls back mid-swap; the bot pays what it owes</td><td class="txt">a listed V3 pool</td><td>inside swaps</td></tr><tr class="grp"><th class="txt" colspan="4" scope="colgroup">Liquidity</th></tr><tr><td class="txt"><code>uniswapV3MintCallback</code></td><td class="txt">a V3 pool asks for the liquidity tokens</td><td class="txt">a listed V3 pool</td><td>inside swaps</td></tr><tr class="grp"><th class="txt" colspan="4" scope="colgroup">Quote check</th></tr><tr><td class="txt"><code>isValidSignature</code></td><td class="txt">a venue asks: did your quote key sign this quote?</td><td class="txt">a listed caller (RFQ venue)</td><td>inside fills</td></tr><tr class="grp"><th class="txt" colspan="4" scope="colgroup">Pay out</th></tr><tr><td class="txt"><code>transferTo</code></td><td class="txt">send tokens to a listed recipient</td><td class="txt">the transferer key</td><td>90</td></tr><tr><td class="txt"><code>transferEthTo</code></td><td class="txt">send ETH to a listed recipient</td><td class="txt">the transferer key</td><td>9</td></tr><tr><td class="txt"><code>wrapEth</code></td><td class="txt">turn ETH into WETH</td><td class="txt">the WETH-handler key</td><td>68</td></tr><tr><td class="txt"><code>unwrapEth</code></td><td class="txt">turn WETH into ETH</td><td class="txt">the WETH-handler key</td><td>9</td></tr></tbody></table></div>
+</details>
 <details class="nums"><summary>Functions not called that day</summary><div class="scroll"><table class="fn"><thead><tr><th class="txt">Function</th><th class="txt">What it does</th><th class="txt">Who may call it</th><th>Calls that day</th></tr></thead><tbody><tr class="grp"><th class="txt" colspan="4" scope="colgroup">Trade</th></tr><tr><td class="txt"><code>curveSwap</code></td><td class="txt">swap on a listed Curve pool (older form)</td><td class="txt">operator keys</td><td>0</td></tr><tr><td class="txt"><code>curveSwapDL</code></td><td class="txt">Curve swap with a deadline</td><td class="txt">operator keys</td><td>0</td></tr><tr><td class="txt"><code>curveSwapInt128DL_1Mf9Ea</code></td><td class="txt">Curve swap, older pool type</td><td class="txt">operator keys</td><td>0</td></tr><tr><td class="txt"><code>curveSwapInt128RetDL_433L5R</code></td><td class="txt">Curve swap, older pool type, returns the amount</td><td class="txt">operator keys</td><td>0</td></tr><tr class="grp"><th class="txt" colspan="4" scope="colgroup">Liquidity</th></tr><tr><td class="txt"><code>v3Burn_0wWFdL</code></td><td class="txt">remove Uniswap V3 liquidity</td><td class="txt">operator keys</td><td>0</td></tr><tr><td class="txt"><code>v3Mint_25LOT2</code></td><td class="txt">add Uniswap V3 liquidity</td><td class="txt">operator keys</td><td>0</td></tr><tr class="grp"><th class="txt" colspan="4" scope="colgroup">Admin and brake</th></tr><tr><td class="txt"><code>approveTokens_0IT8ik</code></td><td class="txt">let a listed spender pull tokens</td><td class="txt">the Safe</td><td>0</td></tr><tr><td class="txt"><code>authorizeAirswapSigner_61FxMV</code></td><td class="txt">register the quote key with AirSwap</td><td class="txt">the Safe</td><td>0</td></tr><tr><td class="txt"><code>killContract</code></td><td class="txt">the brake: stop everything, zero allowances</td><td class="txt">any staff key or the Safe</td><td>0</td></tr><tr><td class="txt"><code>onRoleGranted_0ZqoAU</code></td><td class="txt">the registry adds an account to a list</td><td class="txt">the registry</td><td>0</td></tr><tr><td class="txt"><code>onRoleRevoked_0LTJTx</code></td><td class="txt">the registry removes an account from a list</td><td class="txt">the registry</td><td>0</td></tr><tr><td class="txt"><code>registerZeroexSigner_2o2iTq</code></td><td class="txt">register the quote key with 0x</td><td class="txt">the Safe</td><td>0</td></tr><tr><td class="txt"><code>revokeAirswapSigner_1kjI2K</code></td><td class="txt">unregister the quote key from AirSwap</td><td class="txt">any staff key, the Safe or the registry</td><td>0</td></tr><tr><td class="txt"><code>revokeAllApprovals_IXLJyu</code></td><td class="txt">take every allowance back</td><td class="txt">any staff key or the Safe</td><td>0</td></tr><tr><td class="txt"><code>revokeApprovals_2Ls0Zw</code></td><td class="txt">take some allowances back</td><td class="txt">any staff key or the Safe</td><td>0</td></tr><tr><td class="txt"><code>unkillContract</code></td><td class="txt">release the brake</td><td class="txt">the Safe</td><td>0</td></tr><tr><td class="txt"><code>unregisterZeroexSigner_7PkJEK</code></td><td class="txt">unregister the quote key from 0x</td><td class="txt">any staff key, the Safe or the registry</td><td>0</td></tr></tbody></table></div></details>
-<p class="figcap">Grouped by job. Names ending in a random suffix are the source's own stand-ins.</p>
-<details class="hood" id="s1"><summary>Architecture details: the lists and the registry <span class="sum-b">Three contracts, and which one can change what.</span></summary>
+<details class="hood" id="s1"><summary>Role lists and the registry</summary>
 <p class="point">A 4-of-10 Safe drives an unverified role registry. The registry writes every list on the bot.</p>
 <p>The <a href="https://eth.blockscout.com/address/0x7Ff4Ed8ab94c849B812622EB462682208BE06B93">registry</a> calls the bot's <code>onRoleGranted</code> or <code>onRoleRevoked</code> hooks with a role id and an account. The bot flips a flag in the matching list. Nothing else can change these lists (lines 240–349).</p>
 <p>A Uniswap pool joins only if a factory lists it: <code>factory.getPair(token0, token1) == pair</code>. Each grant's data names that factory (<a href="#fn1">note 1</a>). The check is at lines 257–284. Curve pools join with no such check (lines 285–287).</p>
@@ -326,9 +327,13 @@
 
 <section id="q2" aria-labelledby="hq2">
 <h2 id="hq2">3. Where the edge comes from</h2>
-<p class="point">Outside traders filling its signed quotes earn it (inference). Their fills beat Binance that second on {{studied_day.binance.out_share|n}}% of WETH/stable fills. That is +{{studied_day.binance.out_bp|s}} bp weighted by dollars. On the day: {{studied_day.binance.out_gain|k}}. Callers pay their own gas.</p>
-<p>Its own swaps beat Binance too: +{{studied_day.binance.own_bp|s}} bp before costs, {{studied_day.binance.own_gain|k}}. Against Binance, tips and gas of {{studied_day.binance.own_cost|ku}} turn that into {{studied_day.binance.own_net|k}}. The firm's other contracts stand at {{studied_day.binance.fam_net|k}} after costs on {{studied_day.binance.fam_n|n}} fills.</p>
-<p class="figcap"><strong>Basis of these dollar figures.</strong> Only WETH/stable swaps ({{studied_day.binance.own_n|n}} own, {{studied_day.binance.fam_n|n}} other-contract, {{studied_day.binance.out_n|n}} quote fills), priced against Binance's one-second price at the block, at the trade itself, with no trend removed. The tips and gas are those of the same {{studied_day.binance.own_n|n}} swaps. They are not the five-minute figures above (own swaps {{studied_day.own5.net|k}} after costs, all tokens) or the {{studied_day.label}} row of the day table, {{studied_day.row.family|k}} for the other contracts and {{studied_day.row.outside|k}} for quote fills. Those are priced five minutes after each trade, on every token, with the day's trend removed.</p>
+<p class="point">{{studied_day.binance.out_gain|k}} on {{studied_day.label}} came from outside WETH/stable fills priced against Binance. They beat Binance at the trade {{studied_day.binance.out_share|n}}% of the time, by +{{studied_day.binance.out_bp|s}} bp weighted by dollars. We infer that outside fills of signed quotes drive the gain.</p>
+<p>Own swaps were {{studied_day.binance.own_net|k}} after {{studied_day.binance.own_cost|ku}} in tips and gas, versus {{studied_day.binance.own_gain|k}} (+{{studied_day.binance.own_bp|s}} bp) before costs.</p>
+<p>The firm’s other contracts made {{studied_day.binance.fam_net|k}} after costs on {{studied_day.binance.fam_n|n}} fills.</p>
+<details class="nums"><summary>How the Binance and DefiLlama figures differ</summary>
+<p>The Binance comparison covers only WETH/stable swaps at Binance’s one-second price at the trade, with the trend left in. It covers {{studied_day.binance.own_n|n}} own swaps, {{studied_day.binance.fam_n|n}} other-contract fills and {{studied_day.binance.out_n|n}} quote fills. Tips and gas cover the same own swaps.</p>
+<p>The DefiLlama figures cover all priced tokens five minutes after the trade, with the trend removed. On {{studied_day.label}}, they show {{studied_day.own5.net|k}} after costs for own swaps, {{studied_day.row.family|k}} for the other contracts and {{studied_day.row.outside|k}} for quote fills.</p>
+</details>
 <figure class="fl-card fig">
 <h3>Price against Binance, by time after the trade</h3>
 <svg class="chart" viewBox="0 0 400 280" role="img" aria-label="Line chart: how much better than Binance&#x27;s price each kind of trade was, in basis points, at 0 s, 12 s, 1 min, 5 min after the trade. Quote fills: 0 s +7.0 bp, 12 s +4.0 bp, 1 min +6.5 bp, 5 min +8.3 bp; Own swaps before costs: 0 s +3.3 bp, 12 s +3.8 bp, 1 min +4.7 bp, 5 min +2.9 bp; Own swaps after tips and gas: 0 s −1.8 bp, 12 s −1.4 bp, 1 min −0.4 bp, 5 min −2.3 bp"><text class="ax" x="46" y="16" text-anchor="end">bp</text><line class="grid" x1="52" x2="348" y1="246.0" y2="246.0"/><text class="ax" x="46" y="251.0" text-anchor="end">−4</text><line class="grid" x1="52" x2="348" y1="214.3" y2="214.3"/><text class="ax" x="46" y="219.3" text-anchor="end">−2</text><line class="zero" x1="52" x2="348" y1="182.6" y2="182.6"/><text class="ax" x="46" y="187.6" text-anchor="end">0</text><line class="grid" x1="52" x2="348" y1="150.9" y2="150.9"/><text class="ax" x="46" y="155.9" text-anchor="end">+2</text><line class="grid" x1="52" x2="348" y1="119.1" y2="119.1"/><text class="ax" x="46" y="124.1" text-anchor="end">+4</text><line class="grid" x1="52" x2="348" y1="87.4" y2="87.4"/><text class="ax" x="46" y="92.4" text-anchor="end">+6</text><line class="grid" x1="52" x2="348" y1="55.7" y2="55.7"/><text class="ax" x="46" y="60.7" text-anchor="end">+8</text><line class="grid" x1="52" x2="348" y1="24.0" y2="24.0"/><text class="ax" x="46" y="29.0" text-anchor="end">+10</text><text class="ax" x="64.0" y="270" text-anchor="middle">0 s</text><text class="ax" x="158.7" y="270" text-anchor="middle">12 s</text><text class="ax" x="253.3" y="270" text-anchor="middle">1 min</text><text class="ax" x="348.0" y="270" text-anchor="middle">5 min</text><polyline class="s1" points="64.0,72.0 158.7,119.0 253.3,79.7 348.0,50.8"/><polyline class="s2" points="64.0,129.8 158.7,122.8 253.3,107.6 348.0,137.2"/><polyline class="s3" points="64.0,211.0 158.7,204.0 253.3,188.8 348.0,218.4"/><circle class="m1" cx="64.0" cy="72.0" r="5"/><circle class="m1" cx="158.7" cy="119.0" r="5"/><circle class="m1" cx="253.3" cy="79.7" r="5"/><circle class="m1" cx="348.0" cy="50.8" r="5"/><rect class="m2" x="59.0" y="124.8" width="10" height="10"/><rect class="m2" x="153.7" y="117.8" width="10" height="10"/><rect class="m2" x="248.3" y="102.6" width="10" height="10"/><rect class="m2" x="343.0" y="132.2" width="10" height="10"/><polygon class="m3" points="64.0,204.5 70.0,211.0 64.0,217.5 58.0,211.0"/><polygon class="m3" points="158.7,197.5 164.7,204.0 158.7,210.5 152.7,204.0"/><polygon class="m3" points="253.3,182.3 259.3,188.8 253.3,195.3 247.3,188.8"/><polygon class="m3" points="348.0,211.9 354.0,218.4 348.0,224.9 342.0,218.4"/><text class="note" x="64.0" y="62.0" text-anchor="start">+7.0</text><text class="note" x="358.0" y="55.8">+8.3</text><text class="note" x="64.0" y="119.8" text-anchor="start">+3.3</text><text class="note" x="358.0" y="142.2">+2.9</text><text class="note" x="64.0" y="201.0" text-anchor="start">−1.8</text><text class="note" x="358.0" y="223.4">−2.3</text></svg>
@@ -337,7 +342,7 @@
 <figcaption class="figcap">Basis points better than Binance's price, dollar-weighted, WETH/stable only. Below zero is worse. Quote fills have no cost line: callers pay their own gas. USDC and USDT both count as 1 USDT.</figcaption>
 </figure>
 <h3 class="sub">Which strategy? Four tests</h3>
-<ul><li><strong>Rarely a backrun.</strong> 5.1% of its legs trade back another trader's swap. Chance gives 0.1%. So some backrunning happens. At least 79% of its swaps follow a bot or family-contract transaction. That is the bundle signature (inference).</li><li><strong>Sandwiches are rare.</strong> 10 in the day, against 1.8 by chance.</li><li><strong>Not “buy, wait, sell”.</strong> Inventory tokens close in 3 min, as chance does (3 min). Base tokens close in 24 s.</li><li><strong>Beats Binance.</strong> 63% of its 7,540 WETH/stable swaps beat Binance that second. A coin flip gives 50%. The pool then follows it 60% of the time, against 50%.</li></ul>
+<ul><li><strong>Rarely a backrun.</strong> 5.1% of its legs trade back another trader's swap. Chance gives 0.1%. So some backrunning happens. At least 79% of its swaps follow a bot or family-contract transaction. That is the bundle signature (inference).</li><li><strong>Sandwiches are rare.</strong> 10 in the day, against 1.8 by chance.</li><li><strong>Holding time.</strong> Inventory tokens close in 3 min, the same as chance. Base tokens close in 24 s.</li><li><strong>Beats Binance.</strong> 63% of its 7,540 WETH/stable swaps beat Binance that second. A coin flip gives 50%. The pool then follows it 60% of the time, against 50%.</li></ul>
 <details class="nums"><summary>What each test looks for</summary><div class="scroll"><table><thead><tr><th class="txt">Test</th><th class="txt">What it would show</th><th>Its own swaps</th><th>By chance</th></tr></thead><tbody><tr><td class="txt">Backrun</td><td class="txt">another trader&#x27;s swap on the same pool just before, then the bot trades it back</td><td>5.1%</td><td>0.1%</td></tr><tr><td class="txt">Sandwich</td><td class="txt">bot swaps before and after someone else&#x27;s swap in one block</td><td>10 in the day</td><td>1.8</td></tr><tr><td class="txt">Buy, wait, sell</td><td class="txt">the bot sells an inventory token back sooner than chance</td><td>half within 3 min</td><td>half within 3 min</td></tr><tr><td class="txt">Beats Binance</td><td class="txt">on-chain price better than Binance ETH/USDT that second</td><td>63%</td><td>50%</td></tr><tr><td class="txt">Others follow</td><td class="txt">the next swaps on that pool go the bot&#x27;s way</td><td>60%</td><td>50%</td></tr></tbody></table></div><p class="figcap">Tested on 16,877 swap legs.</p></details>
 <details class="nums"><summary>More evidence: gain over time, sides, sizes and peers</summary>
 <figure class="fl-card fig">
@@ -346,35 +351,32 @@
 <details class="nums"><summary>The numbers in the chart</summary><div class="scroll"><table><thead><tr><th class="txt">Minutes after the trade</th><th>Its own swaps</th><th class="txt">Its own swaps, 95% range</th><th>The family&#x27;s other contracts</th><th>Fills inside CoW settlements</th><th>Other outside fills</th></tr></thead><tbody><tr><td class="txt">0</td><td>−4.5 bp</td><td class="txt">−8.2 to −0.1 bp</td><td>−1.4 bp</td><td>−1.5 bp</td><td>+18.6 bp</td></tr><tr><td class="txt">5</td><td>+5.1 bp</td><td class="txt">+1.4 to +9.5 bp</td><td>+1.6 bp</td><td>+3.3 bp</td><td>+17.7 bp</td></tr><tr><td class="txt">15</td><td>+3.8 bp</td><td class="txt">−0.2 to +8.6 bp</td><td>+1.8 bp</td><td>+3.2 bp</td><td>+17.3 bp</td></tr><tr><td class="txt">30</td><td>+4.8 bp</td><td class="txt">+0.3 to +10.3 bp</td><td>+2.7 bp</td><td>+1.6 bp</td><td>+12.9 bp</td></tr><tr><td class="txt">60</td><td>+5.0 bp</td><td class="txt">−3.7 to +14.6 bp</td><td>+3.5 bp</td><td>+1.1 bp</td><td>+23.2 bp</td></tr></tbody></table></div></details>
 <figcaption class="figcap">All three gain within five minutes. Band: the own-swap 95% range, hours resampled. Basis points before tips and gas, day trend removed. Only trades with 5-minute prices on every leg.</figcaption>
 </figure>
-<p><strong>Fact.</strong> Its own swaps came to −4.5 bp at the trade. After five minutes they stood at +5.1 bp. After an hour they stood at +5.0 bp.</p>
-<p>Before tips and gas, the five-minute gain of its own swaps is {{studied_day.own5.gain|k}}. Their tips and gas were {{studied_day.own5.cost|ku}}, more than that gain, so after costs the own swaps stand at {{studied_day.own5.net|k}}. The range of the gain stays above zero, at {{studied_day.own5.lo|k}} to {{studied_day.own5.hi|k}}. (The all-trades figure after costs, in <a href="#q4">how much it made</a>, is {{studied_day.curves.1.all|k}}.) We resample whole hours, because trades in one hour share one price move.</p>
+<p>Own swaps gained {{studied_day.own5.gain|k}} before costs at five minutes, range {{studied_day.own5.lo|k}} to {{studied_day.own5.hi|k}}. Tips and gas of {{studied_day.own5.cost|ku}} left {{studied_day.own5.net|k}}. See the <a href="#q4">all-trades result</a> for comparison.</p>
 <p>DefiLlama's 5-minute price lags Binance. That is why own swaps look negative at the trade and positive minutes later (inference).</p>
 <figure class="fl-card fig">
-<h3>Own swaps against Binance, by time after the trade</h3>
-<div class="scroll"><table class="bt">
-<thead><tr><th class="txt">Time after the trade</th><th>Gap vs Binance, dollar-weighted</th><th>Share better</th></tr></thead>
-<tbody><tr><td class="txt">0 s</td><td>+3.3 bp<span class="bar" style="--z:0.0%;--l:0.0%;--w:70.2%" aria-hidden="true"><i class="pos"></i></span></td><td>63%</td></tr><tr><td class="txt">12 s</td><td>+3.8 bp<span class="bar" style="--z:0.0%;--l:0.0%;--w:80.9%" aria-hidden="true"><i class="pos"></i></span></td><td>62%</td></tr><tr><td class="txt">1 min</td><td>+4.7 bp<span class="bar" style="--z:0.0%;--l:0.0%;--w:100.0%" aria-hidden="true"><i class="pos"></i></span></td><td>56%</td></tr><tr><td class="txt">5 min</td><td>+2.9 bp<span class="bar" style="--z:0.0%;--l:0.0%;--w:61.7%" aria-hidden="true"><i class="pos"></i></span></td><td>54%</td></tr></tbody>
+<h3>Share of own swaps that beat Binance</h3>
+<div class="scroll"><table>
+<thead><tr><th class="txt">Time after the trade</th><th>Share better, before costs</th></tr></thead>
+<tbody><tr><td class="txt">0 s</td><td>63%</td></tr><tr><td class="txt">12 s</td><td>62%</td></tr><tr><td class="txt">1 min</td><td>56%</td></tr><tr><td class="txt">5 min</td><td>54%</td></tr></tbody>
 </table></div>
-<figcaption class="figcap">The gap is before tips and gas (+$42k at the trade). Losses would sit left of the zero line. It is still +4.7 bp after a minute.</figcaption>
 </figure>
-<p>The trade-time price is interpolated between the two nearest 5-minute points. With the last point before the trade instead, own swaps start at −8.5 bp. The loss gets bigger.</p>
 <p>The gain is concentrated in time. Three hours gave 76% of it. Those hours: 02:00 to 05:00 UTC. That is around the day's first big move (inference). Overall, 14 of 24 hours were positive.</p>
-<p>Fills inside CoW settlements go from −1.5 bp to +3.3 bp. Other outside fills go from +18.6 bp to +17.7 bp.</p>
 <p>Before the trend was removed: +5.3 bp at five minutes. +7.9 bp at an hour.</p>
-<h3 class="sub">Split by side: sells gain clearly, buys less</h3>
-<p>WETH fell from $1,930 to $1,730 that day. A falling price flatters every sale of WETH. So we split own swaps by side and removed each token's trend. Buys of WETH go from −4.3 bp to +2.6 bp. Sells go from −4.4 bp to +8.5 bp. Sells gain clearly. Their five-minute range is +0.2 bp to +18.4 bp. Buys gain less. Their range, −0.1 bp to +5.9 bp, touches zero.</p>
+<h3 class="sub">Buys and sells</h3>
+<p>WETH fell from $1,930 to $1,730, which favors sales. After removing each token’s trend, sells gained more than buys.</p>
+<p>The five-minute range was +0.2 bp to +18.4 bp for sells and −0.1 bp to +5.9 bp for buys. The range for buys includes zero.</p>
 <div class="scroll"><table class="bt"><thead><tr><th class="txt">Own swaps that</th><th>Volume</th><th>At the trade</th><th>5 minutes later</th><th>5 minutes later, trend removed</th></tr></thead><tbody><tr><td class="txt">buys WETH</td><td>$67.5M</td><td>−4.3 bp<span class="bar" style="--z:30.8%;--l:5.3%;--w:25.4%" aria-hidden="true"><i class="neg"></i></span></td><td>−0.6 bp<span class="bar" style="--z:30.8%;--l:27.2%;--w:3.6%" aria-hidden="true"><i class="neg"></i></span></td><td>+2.6 bp<span class="bar" style="--z:30.8%;--l:30.8%;--w:15.4%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">sells WETH</td><td>$80.8M</td><td>−4.4 bp<span class="bar" style="--z:30.8%;--l:4.7%;--w:26.0%" aria-hidden="true"><i class="neg"></i></span></td><td>+11.7 bp<span class="bar" style="--z:30.8%;--l:30.8%;--w:69.2%" aria-hidden="true"><i class="pos"></i></span></td><td>+8.5 bp<span class="bar" style="--z:30.8%;--l:30.8%;--w:50.3%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">no WETH leg</td><td>$24.3M</td><td>−5.2 bp<span class="bar" style="--z:30.8%;--l:0.0%;--w:30.8%" aria-hidden="true"><i class="neg"></i></span></td><td>+0.9 bp<span class="bar" style="--z:30.8%;--l:30.8%;--w:5.3%" aria-hidden="true"><i class="pos"></i></span></td><td>+0.7 bp<span class="bar" style="--z:30.8%;--l:30.8%;--w:4.1%" aria-hidden="true"><i class="pos"></i></span></td></tr></tbody></table></div>
 <p class="figcap">Own swaps by the side of their WETH leg, before tips and gas.</p>
-<h3 class="sub">Three of four size groups gain</h3>
+<h3 class="sub">Results by swap size</h3>
 <p>Every size group loses at the trade. Thirty minutes later, with the trend removed, the small swaps and the largest gain. The group up to $8k is flat, at +0.1 bp.</p>
 <div class="scroll"><table class="bt"><thead><tr><th class="txt">Swap size</th><th>Volume</th><th>At the trade</th><th>30 minutes later, trend removed</th></tr></thead><tbody><tr><td class="txt">up to $1k</td><td>$2.2M</td><td>−7.6 bp<span class="bar" style="--z:53.3%;--l:7.8%;--w:45.5%" aria-hidden="true"><i class="neg"></i></span></td><td>+7.8 bp<span class="bar" style="--z:53.3%;--l:53.3%;--w:46.7%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">up to $3k</td><td>$6.8M</td><td>−8.9 bp<span class="bar" style="--z:53.3%;--l:0.0%;--w:53.3%" aria-hidden="true"><i class="neg"></i></span></td><td>+4.6 bp<span class="bar" style="--z:53.3%;--l:53.3%;--w:27.5%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">up to $8k</td><td>$18.5M</td><td>−7.9 bp<span class="bar" style="--z:53.3%;--l:6.0%;--w:47.3%" aria-hidden="true"><i class="neg"></i></span></td><td>+0.1 bp<span class="bar" style="--z:53.3%;--l:53.3%;--w:0.6%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">over $8k</td><td>$150.1M</td><td>−4.0 bp<span class="bar" style="--z:53.3%;--l:29.3%;--w:24.0%" aria-hidden="true"><i class="neg"></i></span></td><td>+5.4 bp<span class="bar" style="--z:53.3%;--l:53.3%;--w:32.3%" aria-hidden="true"><i class="pos"></i></span></td></tr></tbody></table></div>
 <p class="figcap">Own swaps in four size groups, before tips and gas. Only swaps priced at the trade and thirty minutes later count. So the volume differs from the curves' $172.6M.</p>
 <h3 class="sub">What it is, and what it isn't</h3>
 <p>We read it as the on-chain inventory wallet of a professional market maker (inference). Its keys swap on Uniswap and Curve and tip builders. Solvers and fillers pull its tokens through allowances. Funds arrive from exchange hot wallets and leave to Binance and Circle deposit addresses.</p>
 <p>A source comment calls it an “MEV bot and contract wallet” (line 81). Explorer tags say “Market Maker” and “MEV Bot”. Tags are third-party (<a href="#fn7">note 7</a>).</p>
-<p>It is not a drainer or a honeypot. No function lets an outsider take its money.</p>
+<p>The bot is neither a drainer nor a honeypot. Outsiders cannot withdraw its funds.</p>
 <h3 class="sub">How it compares with similar bots</h3>
-<p>We found peers from 1,307 UniswapX fills by 53 fillers, not from labels. We measured each one the same way over 6.7 hours.</p>
+<p>We identified peers from 1,307 UniswapX fills by 53 fillers. We measured each one the same way over 6.7 hours.</p>
 <figure class="fl-card fig">
 <h3>Four contracts on four measures, each drawn on its own scale</h3>
 <div class="multi"><table class="bt"><caption>Inventory</caption><tbody><tr><td class="txt">this bot</td><td>$73.7M<span class="bar" style="--z:0.0%;--l:0.0%;--w:100.0%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">Market Maker</td><td>$10.5M<span class="bar" style="--z:0.0%;--l:0.0%;--w:14.2%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">MEV Bot</td><td>$2.7M<span class="bar" style="--z:0.0%;--l:0.0%;--w:3.7%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">Rizzolver: Uniswap X</td><td>$39k<span class="bar" style="--z:0.0%;--l:0.0%;--w:0.1%" aria-hidden="true"><i class="pos"></i></span></td></tr></tbody></table><table class="bt"><caption>Volume</caption><tbody><tr><td class="txt">this bot</td><td>$200.8M<span class="bar" style="--z:0.0%;--l:0.0%;--w:100.0%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">Market Maker</td><td>$8.4M<span class="bar" style="--z:0.0%;--l:0.0%;--w:4.2%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">MEV Bot</td><td>$3.7M<span class="bar" style="--z:0.0%;--l:0.0%;--w:1.8%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">Rizzolver: Uniswap X</td><td>$49.7M<span class="bar" style="--z:0.0%;--l:0.0%;--w:24.8%" aria-hidden="true"><i class="pos"></i></span></td></tr></tbody></table><table class="bt"><caption>Pulled by others</caption><tbody><tr><td class="txt">this bot</td><td>70%<span class="bar" style="--z:0.0%;--l:0.0%;--w:100.0%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">Market Maker</td><td>67%<span class="bar" style="--z:0.0%;--l:0.0%;--w:95.7%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">MEV Bot</td><td>0%<span class="bar" style="--z:0.0%;--l:0.0%;--w:0.0%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">Rizzolver: Uniswap X</td><td>0%<span class="bar" style="--z:0.0%;--l:0.0%;--w:0.0%" aria-hidden="true"><i class="pos"></i></span></td></tr></tbody></table><table class="bt"><caption>UniswapX fills</caption><tbody><tr><td class="txt">this bot</td><td>0<span class="bar" style="--z:0.0%;--l:0.0%;--w:0.0%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">Market Maker</td><td>34<span class="bar" style="--z:0.0%;--l:0.0%;--w:5.9%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">MEV Bot</td><td>441<span class="bar" style="--z:0.0%;--l:0.0%;--w:75.9%" aria-hidden="true"><i class="pos"></i></span></td></tr><tr><td class="txt">Rizzolver: Uniswap X</td><td>581<span class="bar" style="--z:0.0%;--l:0.0%;--w:100.0%" aria-hidden="true"><i class="pos"></i></span></td></tr></tbody></table></div>
@@ -390,7 +392,7 @@
 <h2 id="hq3">4. What runs off chain</h2>
 <p class="point">Assumed: fast prices, private bundles, a quote server, exchange accounts and an ops team. The chain shows only their traces.</p>
 <figure class="fl-card fig">
-<h3>The system: what the chain shows, what we assume, what you would need</h3>
+<h3>The off-chain stack</h3>
 <div class="sysmap">
 <ol class="sys">
 <li class="a"><p><strong>Market data</strong></p>
@@ -424,7 +426,7 @@
 </div>
 <figcaption class="figcap">Solid boxes rest mainly on chain facts. Dashed boxes are mainly assumption.</figcaption>
 </figure>
-<details class="nums"><summary>The same stack, by job</summary>
+<details class="nums"><summary>More detail on the off-chain stack</summary>
 <div class="scroll"><table class="fa">
 <thead class="sr"><tr><th>What runs off chain</th><th>Fact, seen on chain</th><th>Assumption, off chain</th><th>What you would need to run this (assumption)</th></tr></thead>
 <tbody>
@@ -448,29 +450,26 @@
 
 <section id="q4" aria-labelledby="hq4">
 <h2 id="hq4">5. How much it made</h2>
-<p class="point">About {{sets.all.all.mean|k}} a day over {{sets.all.days|n}} days, after the tips and gas we could count. The {{fill.label_day}} fill of {{fill.size_usd|m}} is part of it. Without it: {{sets.all.all_ex.mean|k}}. The studied day ({{studied_day.label}}): {{studied_day.curves.1.all|k}}. Range: {{studied_day.curves.1.lo|k}} to {{studied_day.curves.1.hi|k}}.</p>
+<p class="point">{{studied_day.curves.1.all|k}} on {{studied_day.label}} at five minutes, range {{studied_day.curves.1.lo|k}} to {{studied_day.curves.1.hi|k}}.</p>
 <figure class="fl-card fig">
-<h3>The day by minutes after the trade, after tips and gas</h3>
+<h3>Gain by time after each trade, after tips and gas</h3>
 {{chart:curve}}
 <ul class="key" aria-hidden="true"><li class="k-dot">All trades, with the 95% range</li><li class="k-own">Its own swaps only, after their tips and gas</li></ul>
 <details class="nums"><summary>The numbers in the chart</summary><div class="scroll">{{table:curve}}</div></details>
-<figcaption class="figcap">{{studied_day.trades|n}} trades worth {{studied_day.volume_usd|m}}, own swaps and outside fills together. Dot: all trades, with its 95% range (whole hours resampled). Square: own swaps alone. Day trend removed. This is the studied day, {{studied_day.label}}.</figcaption>
+<figcaption class="figcap">{{studied_day.trades|n}} trades worth {{studied_day.volume_usd|m}}, own swaps and outside fills together. The range comes from resampling whole hours. The day’s trend is removed.</figcaption>
 </figure>
-<p>Split per day, against DefiLlama:</p>
+<h3 class="sub">Daily gains by trade type</h3>
 <ul><li><strong>Quote fills and other outside fills:</strong> {{sets.all.outside.mean|k}} a day. {{sets.all.outside.up|n}} of {{sets.all.days|n}} days up. Range {{sets.all.outside.ci95.0|k}} to {{sets.all.outside.ci95.1|k}}. Without the one fill: {{sets.all.outside_ex.mean|k}}.</li><li><strong>Own swaps:</strong> {{sets.all.own.mean|k}}. {{sets.all.own.up|n}} of {{sets.all.days|n}} days up. Range {{sets.all.own.ci95.0|k}} to {{sets.all.own.ci95.1|k}}.</li><li><strong>The firm's other contracts:</strong> {{sets.all.family.mean|k}}, after {{sets.all.family_cost.mean|ku}} of tips and gas a day.</li></ul>
-<div class="callout"><p><strong>Verdict.</strong> On chain, the bot made about {{sets.all.all.mean|k}} a day over {{sets.all.days|n}} days (fact). The range of the mean, {{sets.all.all.ci95.0|k}} to {{sets.all.all.ci95.1|k}}, touches zero, so the size is uncertain. {{lifetime.years|s}} years of running it and {{lifetime.last_usd|m}} kept in it are the evidence it pays (inference). Without the one big fill the mean is {{sets.all.all_ex.mean|k}}, still positive. Three days carry {{sets.all.top3_share|n}}% of the total: the median day is {{sets.all.all.median|k}}. Marked at the trade itself the mean is {{horizons.m0.mean|k}}; an hour on, {{horizons.m60.mean|k}}. The gain shows up after the trade.</p></div>
-<h3 class="sub">What we cannot see, and what it does to the sign</h3>
-<div class="limits"><ul><li><strong>The exchange side.</strong> If the firm hedges on Binance or elsewhere, those trades leave no trace on this chain. The number above is the on-chain leg only (fact).</li><li><strong>Fees and running costs.</strong> Exchange fees, funding, hedge slippage, servers and staff are not in it. Fees and hedge slippage subtract (inference).</li><li><strong>An offsetting leg.</strong> If these trades are the on-chain half of a pair and the other half loses, part of the gain could be cancelled. We cannot rule that out. The firm keeping it running and funded is the evidence against a net loss (inference).</li><li><strong>Net.</strong> Fact: the on-chain leg is positive. Inference: the whole operation is positive, size unknown. Costs we cannot see push it down. An exchange leg that earns, as arbitrage would, pushes it up.</li></ul></div>
-<h3 class="sub">What these figures can't show</h3>
-<div class="limits"><ul><li><strong>A reference price, not cash.</strong> Tokens are valued at DefiLlama's price. The bot may hedge or unwind elsewhere.</li><li><strong>A short window.</strong> Days read: {{sets.all.days|n}}. The inventory figures are point reads, not a cash ledger.</li></ul></div>
+<p>Across all trades, the mean five-minute gain was about {{sets.all.all.mean|k}} a day over {{sets.all.days|n}} days, after the tips and gas we could count. Three days account for {{sets.all.top3_share|n}}% of that total. The mean daily gain was {{horizons.m0.mean|k}} at the trade and {{horizons.m60.mean|k}} an hour later.</p>
+<p>The gains value tokens at DefiLlama prices. Exchange gains could add to the on-chain result, while hedge losses, exchange fees, funding, slippage, servers and staff could cut it.</p>
 <details class="nums"><summary>More limits</summary><div class="limits"><ul><li><strong>Reference lag.</strong> DefiLlama's 5-minute price may lag Binance. If so, part of the five-minute gain is the reference catching up (inference).</li><li><strong>The day's price trend.</strong> WETH fell that day. The trend-removed figures correct for it. Before that step the total was +$54k. Its range was −$35k to +$152k.</li><li><strong>Trade-time price.</strong> We interpolate it between the two nearest 5-minute points. Using the last point before the trade, own swaps start at −8.5 bp (−$146k). The loss at the trade gets bigger.</li><li><strong>Only landed trades.</strong> Bundles that never landed are not in the gain figures.</li><li><strong>Price coverage.</strong> 93% of trade volume had 5-minute prices on every leg. The other 7% had 15-minute prices and is left out of the curves.</li><li><strong>Sibling bots.</strong> The family's contracts are counted apart from outside fills. The “MEV Bot” siblings alone moved $31.4M.</li><li><strong>Pool-derived prices.</strong> DefiLlama prices most tokens from DEX pools. The at-trade mark can include the trade's own impact. Binance is the independent check.</li><li><strong>Excluded trades.</strong> Trades without 5-minute prices are left out. So are their tips and gas.</li><li><strong>Tips, an upper bound.</strong> A family transaction's tip is charged whole to this bot. A sibling may also trade its own tokens.</li><li><strong>Gas on other days.</strong> Family gas is the studied day's mean per call. Tips are exact.</li><li><strong>Stable basis.</strong> USDC and USDT both count as 1 USDT in the Binance comparison.</li><li><strong>One hour.</strong> With the trend left in, the mean at one hour is {{horizons.m60.mean|k}}.</li><li><strong>Flows dwarf the result.</strong> That day $123.1M came in and $149.2M went out. Any trading result is small beside them.</li></ul></div></details>
-<h3 class="sub">What its inventory did</h3>
-<p>In Sep 2023 the bot held $8.1M. Now it holds $73.2M, after growth that levelled off by Dec 2024. The chain can't split that into deposits and profit (<a href="#pnl">snapshot</a>).</p>
+<h3 class="sub">Inventory and long-run gains</h3>
+<p>Inventory grew from {{lifetime.first_usd|m}} in {{lifetime.first_label}} to {{lifetime.last_usd|m}}, with growth levelling off by Dec 2024 (<a href="#pnl">snapshots</a>). The balances do not separate deposits from trading gains.</p>
+<p>The firm deployed the bot on {{lifetime.deployed}}. Keeping it running and funded for {{lifetime.years|s}} years suggests the operation pays. The study measures only the period above.</p>
 </section>
 
 <section id="hood" aria-labelledby="hhood">
 <h2 id="hhood">6. Under the hood</h2>
-<p class="point">The evidence behind the answers, one part at a time.</p>
 <div class="stats">
 <div class="stat"><b>$73.2M</b><span>inventory at block 26,417,000</span></div>
 <div class="stat"><b>31,737</b><span>token-moving txs in one day</span></div>
@@ -520,9 +519,9 @@
 </details>
 
 <details class="hood" id="money"><summary>How it makes money <span class="sum-b">Three engines, then the evidence and its limits.</span></summary>
-<p class="point">The bot makes markets with its own inventory. Outside fills of its quotes earn the gain. Its own swaps lose after tips and gas. They gain before (<a href="#q2">where the edge comes from</a>).</p>
+<p class="point">The bot makes markets with its own inventory. Outside fills of its quotes earn the gain. In the <a href="#q2">Binance comparison</a>, its own swaps gained before tips and gas but lost after those costs.</p>
 <ul class="engines">
-<li><p><strong>Its own swaps.</strong> Operators trade against listed AMM pools. They pay builders for a place in the block. That is consistent with CEX–DEX arbitrage or inventory rebalancing.</p></li>
+<li><p><strong>Its own swaps.</strong> Operators trade against listed AMM pools. They pay builders for a place in the block. That is consistent with arbitrage between centralized exchanges and on-chain pools, or with inventory rebalancing.</p></li>
 <li><p><strong>Fills for others.</strong> Solvers and fillers use the bot as a quote source. They work on CoW Protocol, UniswapX and aggregators. The firm's other contracts also swap its tokens, and pay for it. They pull its tokens through allowances, or check a signed quote with EIP-1271.</p></li>
 <li><p><strong>Inventory cycling.</strong> Tokens arrive from exchange hot wallets and leave to exchange deposit addresses. That day $123.1M came in and $149.2M went out. That fits inventory moving between venues to stay hedged.</p></li>
 </ul>
@@ -637,7 +636,7 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 </details>
 </details>
 
-<details class="hood" id="s5"><summary>The emergency brake <span class="sum-b">What happens when a key pulls the brake.</span></summary>
+<details class="hood" id="s5"><summary>The emergency brake</summary>
 <p class="point">Any staff key can stop the bot. Only the multisig can start it again.</p>
 <figure class="fl-card fig">
 <h3>What one call to <code>killContract</code> does</h3>
@@ -686,14 +685,15 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 </details>
 </details>
 
-<details class="hood" id="s7"><summary>What we checked, and what we didn't <span class="sum-b">How far to trust each figure on this page.</span></summary>
-<p class="point">The verified code matches what runs on chain. Equivalence for every input is not proven. The flow figures are one day at 5-minute prices.</p>
+<details class="hood" id="s7"><summary>Evidence and coverage</summary>
 <div class="two fig">
 <div class="fl-card"><h3>Checked</h3><ul><li>Built with its exact compiler settings, the source gives the deployed code byte for byte. Deploy arguments match too.</li><li>We wrote a shorter, readable copy. It has the same 63 functions, argument types and storage layout.</li><li>Both ran one test that calls every external function. All 331 compared results matched.</li><li>We ran both on a local copy of mainnet at block 26,415,084. They gave the same swap output. Both zeroed the same 613 allowances.</li><li>Role holders: we replayed the Safe's registry calls. They matched the bot's getters for every account.</li><li>The day: every transaction in the window was fetched with its receipt, none sampled.</li></ul></div>
 <div class="fl-card"><h3>Not checked</h3><ul><li>The metadata hash differs. The verified file is a rebuild with stand-in names (<a href="#fn6">note 6</a>).</li><li>Equivalence for every possible input. Tests are examples, not a proof.</li><li>The outside contracts: the registry, the multisig's signers, the venues and the spenders.</li><li>Who runs it. Explorer labels name a firm. We did not confirm them.</li><li>Prices finer than 5 minutes.</li><li>4 of the day's 90 tokens, which had no price. Swaps with an unpriced leg are left out of the gain figures.</li><li>Any day outside {{sets.all.first}} to {{sets.all.last}}. The day tables cover one day.</li></ul></div>
 </div>
 <h3 class="sub" id="method">Method</h3>
+<p>Figures come from the linked sources or read-only RPC calls.</p>
 <ul><li><strong>Roles.</strong> We decoded every Safe <code>execTransaction</code> to the registry. We replayed propose, execute and revoke in order. Then we called the bot's own getter for every replayed holder.</li><li><strong>Flows.</strong> We pulled every ERC-20 <code>Transfer</code> log to or from the bot in the window. Then we fetched each transaction and its receipt. A transaction is a swap if the bot both sent and received tokens. It is funding if it only received, and a payout if it only sent.</li><li><strong>Markout.</strong> For each swap: dollars in minus dollars out, at 5-minute prices. A positive value means the bot gained. In the day tables the range is a bootstrap over transactions.</li><li><strong>Gain over time.</strong> The answers above price each trade again at later minutes. Their ranges resample whole hours, because trades in one hour share one price move. They remove each token's day trend. So a falling market isn't read as skill.</li><li><strong>Tips and gas.</strong> The tip is the first argument of each swap function. Gas is gas used times the effective gas price. Outside callers pay their own gas, so it is not counted. The firm's other contracts pay theirs and tip builders, and both are counted.</li><li><strong>Inventory.</strong> <code>getAllApprovedTokens</code> plus <code>balanceOf</code> and <code>decimals</code> at each snapshot block, priced at that block's time.</li></ul>
+<p><strong>Rerun it.</strong> Our scripts are private. You can follow the steps above with read-only RPC calls, Blockscout transfers and DefiLlama’s 5-minute prices.</p>
 <p><strong>Correction.</strong> An earlier version left out the firm's other contracts' tips and gas. It showed one day. This one counts them over {{sets.all.days|n}} days, through {{meta.last}}.</p>
 </details>
 
@@ -718,14 +718,18 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 </details>
 </details>
 
-<details class="hood" id="words"><summary>Words used on this page <span class="sum-b">Short definitions of the terms used above.</span></summary>
+<details class="hood" id="words"><summary>Glossary</summary>
 <div class="words">
 <div><h3>Ethereum words</h3><ul><li><strong>MEV.</strong> Profit from choosing which trades go in a block, and in what order. <a href="https://ethereum.org/en/developers/docs/mev/">ethereum.org</a> explains it.</li><li><strong>Block builder.</strong> The party that packs transactions into a block. The bot reads its address from <code>block.coinbase</code>.</li><li><strong>WETH.</strong> Wrapped ETH: ETH held as a token, so contracts can trade it like one.</li><li><strong>Allowance.</strong> Permission one account gives another to pull a set amount of a token. Defined in <a href="https://eips.ethereum.org/EIPS/eip-20">ERC-20</a>.</li><li><strong>Gain.</strong> What a trade gained or lost against a reference price. Here that is DefiLlama 5-minute prices, at the trade or minutes later. One basis point (bp) is a hundredth of a percent.</li></ul></div>
 <div><h3>Contract words</h3><ul><li><strong>Multisig.</strong> A wallet that needs several keys to sign. This one is a <a href="https://safe.global/">Safe</a>.</li><li><strong>RFQ.</strong> Request for quote: a trader asks a market maker for a signed price.</li><li><strong>EIP-1271.</strong> A standard question a contract answers: did your key sign this?</li><li><strong>tx.origin.</strong> The account that signed the whole transaction, not the direct caller.</li><li><strong>Solver.</strong> A party that settles batches of user orders on CoW Protocol. UniswapX has fillers, which fill single orders. Both can use liquidity such as this bot's.</li></ul></div>
 </div>
 </details>
 
-<details class="hood" id="notes"><summary>Sources and notes <span class="sum-b">Notes, sources and related reading.</span></summary>
+</section>
+
+<div class="callout"><p>Research and explanation only. Everything here comes from the verified source and read-only calls. Nothing was sent to the contract. This is not financial advice. Do not interact with contracts you don't know.</p></div>
+<footer>
+<details class="hood" id="notes"><summary>Sources and notes</summary>
 <ol class="refs">
 <li id="fn1">The registry sends data with each grant. Its first 20 bytes are the factory address. <a href="#s1">↩</a></li>
 <li id="fn2">A V2 swap sends its input first and does not check that transfer. The pool's own price check is the only one. A Curve swap relies on the pool's own minimum. <a href="#s2">↩</a></li>
@@ -733,8 +737,8 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 <li id="fn4">It uses OpenZeppelin's <code>safeApprove</code>. That refuses to move one nonzero allowance to another. <a href="#s4">↩</a></li>
 <li id="fn5">On a local copy of mainnet, the stop took 14.3 million gas. A block holds 60 million. Our readable copy took 14.43 million against 14.34 million. <a href="#s5">↩</a></li>
 <li id="fn6"><a href="https://sourcify.dev/#/lookup/0x51C72848c68a965f66FA7a88855F9f7784502a7F">Sourcify</a> and Blockscout both list it as a <a href="https://docs.sourcify.dev/docs/full-vs-partial-match/">partial match</a>. The code matches. The comments and names don't. <a href="#s7">↩</a></li>
-<li id="fn7">Explorer labels come from the <a href="https://docs.blockscout.com/devs/apis/rest">Blockscout metadata service</a>. It carries community tags such as OLI's. Anyone can propose a tag. Treat them as leads. Etherscan blocks automated link checks, so our explorer links go to Blockscout. Every address is the same on both. <a href="#q2">↩</a></li>
-<li id="fn8">They hold the bot's spender role. 5,842 of its 7,501 transactions sit next to the bot's own. Their tips and gas are counted in <a href="#q4">how much it made</a>. <a href="#contract">↩</a></li>
+<li id="fn7">The <a href="https://www.openlabelsinitiative.org/">Open Labels Initiative</a> tags the bot “Wintermute_1” and a funder “Wintermute 4”. The <a href="https://docs.blockscout.com/devs/apis/rest">Blockscout metadata service</a> carries these community tags. Anyone can propose a tag, so treat them as leads, not proof of who runs the bot. Etherscan blocks automated link checks, so our explorer links go to Blockscout. Every address is the same on both. <a href="#q2">↩</a></li>
+<li id="fn8">They hold the bot's spender role. For the Swap Router, 5,842 of 7,501 transactions sit next to the bot's own. Their tips and gas are counted in <a href="#q4">how much it made</a>. <a href="#contract">↩</a></li>
 </ol>
 <div class="refs-g">
 <h3>On chain</h3><ul><li><a href="https://eth.blockscout.com/address/0x51C72848c68a965f66FA7a88855F9f7784502a7F">The bot</a> and its <a href="https://eth.blockscout.com/address/0x51C72848c68a965f66FA7a88855F9f7784502a7F?tab=contract">verified source</a> on Blockscout.</li><li><a href="https://eth.blockscout.com/tx/0xea71b7a024ff0b40fcd4dcec4e03259c33819029cbc75857911d77741153fa64">The deploy transaction</a>, block 17,928,357, August 2023.</li><li><a href="https://eth.blockscout.com/address/0x7Ff4Ed8ab94c849B812622EB462682208BE06B93">The registry</a>, whose code is not verified, and <a href="https://eth.blockscout.com/address/0xCe466Fc694c971b95Bb1193E494942E22197f759">the Safe</a>.</li><li><a href="https://sourcify.dev/#/lookup/0x51C72848c68a965f66FA7a88855F9f7784502a7F">Sourcify's record</a> of the verified source.</li><li>Prices: <a href="https://api-docs.defillama.com/">DefiLlama</a>. Labels: <a href="https://docs.blockscout.com/devs/apis/rest">Blockscout metadata</a>.</li></ul>
@@ -744,10 +748,7 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 </div>
 <p class="small endnote">Line numbers refer to Bot.sol in the verified source. Contract state is from 14 Nov 2026. Role and Safe figures are from block 26,417,326. Flow figures cover the one day named above.</p>
 </details>
-</section>
-
-<div class="callout"><p>Research and explanation only. Everything here comes from the verified source and read-only calls. Nothing was sent to the contract. This is not financial advice. Do not interact with contracts you don't know.</p></div>
-<div class="callout"><p><strong>Rerun it.</strong> Our scripts are private for now, but the method needs no secret. Read the contract and its roles with plain RPC calls. Pull one day of transfers from Blockscout. Price every leg with DefiLlama's 5-minute prices. Then mark out each trade, as <a href="#method">the method</a> describes.</p></div>
+</footer>
 </div>
 </article>
 </main>
