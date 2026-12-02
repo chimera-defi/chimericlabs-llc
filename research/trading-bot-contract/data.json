@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-11-29T02:08:38+00:00",
+ "generated_at": "2026-12-02T09:29:49+00:00",
  "meta": {
-  "generated_at": "2026-11-29T02:08:38+00:00",
-  "updated": "29 Nov 2026",
-  "rows": 23,
+  "generated_at": "2026-12-02T09:29:49+00:00",
+  "updated": "2 Dec 2026",
+  "rows": 30,
   "first": "2026-11-01",
-  "last": "2026-11-23",
-  "last_block": 26481799,
+  "last": "2026-11-30",
+  "last_block": 26532199,
   "window_blocks": 7200,
   "source": "Ethereum logs and transactions via public RPC and Blockscout (read-only); prices from DefiLlama 5-minute charts; Binance ETHUSDT klines for the one-fill check",
   "scripts": "the private research scripts multiday.py, family.py, flows.py, topfill.py; then scripts/data/trading_bot_export.py",
@@ -15,170 +15,170 @@
  "sets": {
   "latest": {
    "days": 14,
-   "first": "10 Nov",
-   "last": "23 Nov",
+   "first": "17 Nov",
+   "last": "30 Nov",
    "all": {
     "n": 14,
-    "mean": 27313,
-    "median": -14226,
-    "up": 5,
-    "total": 382376,
+    "mean": 44127,
+    "median": 3454,
+    "up": 8,
+    "total": 617782,
     "ci95": [
-     -23284,
-     86902
+     481,
+     97399
     ]
    },
    "all_ex": {
     "n": 14,
-    "mean": 27313,
-    "median": -14226,
-    "up": 5,
-    "total": 382376,
+    "mean": 44127,
+    "median": 3454,
+    "up": 8,
+    "total": 617782,
     "ci95": [
-     -23284,
-     86902
+     481,
+     97399
     ]
    },
    "own": {
     "n": 14,
-    "mean": -26972,
-    "median": -24190,
+    "mean": -18428,
+    "median": -22167,
     "up": 1,
-    "total": -377607,
+    "total": -257993,
     "ci95": [
-     -39334,
-     -13137
+     -28686,
+     -6912
     ]
    },
    "family": {
     "n": 14,
-    "mean": 6643,
-    "median": -1912,
-    "up": 7,
-    "total": 92997,
+    "mean": 6695,
+    "median": -150,
+    "up": 6,
+    "total": 93731,
     "ci95": [
-     -5526,
-     21904
+     -999,
+     17215
     ]
    },
    "family_cost": {
     "n": 14,
-    "mean": 24113,
-    "median": 20128,
+    "mean": 12848,
+    "median": 9898,
     "up": 14,
-    "total": 337587,
+    "total": 179872,
     "ci95": [
-     16389,
-     33927
+     8880,
+     17392
     ]
    },
    "outside": {
     "n": 14,
-    "mean": 47642,
-    "median": 9474,
-    "up": 11,
-    "total": 666983,
+    "mean": 55860,
+    "median": 25548,
+    "up": 14,
+    "total": 782042,
     "ci95": [
-     7852,
-     98621
+     19589,
+     104229
     ]
    },
    "outside_ex": {
     "n": 14,
-    "mean": 47642,
-    "median": 9474,
-    "up": 11,
-    "total": 666983,
+    "mean": 55860,
+    "median": 25548,
+    "up": 14,
+    "total": 782042,
     "ci95": [
-     7852,
-     98621
+     19589,
+     104229
     ]
    },
    "has_fill": false
   },
   "all": {
-   "days": 23,
+   "days": 30,
    "first": "1 Nov",
-   "last": "23 Nov",
+   "last": "30 Nov",
    "all": {
-    "n": 23,
-    "mean": 35473,
-    "median": -2139,
-    "up": 11,
-    "total": 815875,
+    "n": 30,
+    "mean": 29464,
+    "median": 3209,
+    "up": 16,
+    "total": 883914,
     "ci95": [
-     -4111,
-     80402
+     -1225,
+     64853
     ]
    },
    "all_ex": {
-    "n": 23,
-    "mean": 19894,
-    "median": -11575,
-    "up": 10,
-    "total": 457551,
+    "n": 30,
+    "mean": 17520,
+    "median": 368,
+    "up": 15,
+    "total": 525590,
     "ci95": [
-     -15417,
-     60377
+     -9850,
+     49374
     ]
    },
    "own": {
-    "n": 23,
-    "mean": -27511,
-    "median": -24903,
+    "n": 30,
+    "mean": -26217,
+    "median": -24804,
     "up": 1,
-    "total": -632742,
+    "total": -786500,
     "ci95": [
-     -36865,
-     -17783
+     -33696,
+     -18519
     ]
    },
    "family": {
-    "n": 23,
-    "mean": 5347,
-    "median": 926,
-    "up": 13,
-    "total": 122989,
+    "n": 30,
+    "mean": 4798,
+    "median": 378,
+    "up": 15,
+    "total": 143927,
     "ci95": [
-     -4585,
-     16258
+     -2972,
+     13388
     ]
    },
    "family_cost": {
-    "n": 23,
-    "mean": 20813,
-    "median": 15855,
-    "up": 23,
-    "total": 478707,
+    "n": 30,
+    "mean": 17796,
+    "median": 11582,
+    "up": 30,
+    "total": 533869,
     "ci95": [
-     14743,
-     27984
+     12826,
+     23667
     ]
    },
    "outside": {
-    "n": 23,
-    "mean": 57636,
-    "median": 12453,
-    "up": 18,
-    "total": 1325626,
+    "n": 30,
+    "mean": 50883,
+    "median": 15168,
+    "up": 25,
+    "total": 1526486,
     "ci95": [
-     19400,
-     104880
+     21524,
+     87481
     ]
    },
    "outside_ex": {
-    "n": 23,
-    "mean": 42057,
-    "median": 12453,
-    "up": 18,
-    "total": 967302,
+    "n": 30,
+    "mean": 38939,
+    "median": 15168,
+    "up": 25,
+    "total": 1168162,
     "ci95": [
-     14089,
-     76488
+     17377,
+     65752
     ]
    },
    "has_fill": true,
-   "top3_share": 96
+   "top3_share": 89
   }
  },
  "rows": [
@@ -618,10 +618,143 @@
    "all_ex": 103079,
    "outside_ex": 51419,
    "is_fill_day": false
+  },
+  {
+   "day": "24 Nov",
+   "start_utc": "2026-11-24 01:43",
+   "blocks": [
+    26481800,
+    26488999
+   ],
+   "all": -4637,
+   "own": -33621,
+   "family": -181,
+   "outside": 29164,
+   "trades": 18181,
+   "volume_usd": 148402958,
+   "family_cost": 8340,
+   "top_size": 4346309,
+   "all_ex": -4637,
+   "outside_ex": 29164,
+   "is_fill_day": false
+  },
+  {
+   "day": "25 Nov",
+   "start_utc": "2026-11-25 01:46",
+   "blocks": [
+    26489000,
+    26496199
+   ],
+   "all": -28492,
+   "own": -31580,
+   "family": -3952,
+   "outside": 7040,
+   "trades": 17691,
+   "volume_usd": 135975674,
+   "family_cost": 10254,
+   "top_size": 205661,
+   "all_ex": -28492,
+   "outside_ex": 7040,
+   "is_fill_day": false
+  },
+  {
+   "day": "26 Nov",
+   "start_utc": "2026-11-26 01:51",
+   "blocks": [
+    26496200,
+    26503399
+   ],
+   "all": 2874,
+   "own": -9336,
+   "family": 4519,
+   "outside": 7691,
+   "trades": 12351,
+   "volume_usd": 100545058,
+   "family_cost": 3738,
+   "top_size": 733448,
+   "all_ex": 2874,
+   "outside_ex": 7691,
+   "is_fill_day": false
+  },
+  {
+   "day": "27 Nov",
+   "start_utc": "2026-11-27 01:56",
+   "blocks": [
+    26503400,
+    26510599
+   ],
+   "all": 15339,
+   "own": -23850,
+   "family": -3245,
+   "outside": 42434,
+   "trades": 13520,
+   "volume_usd": 126089452,
+   "family_cost": 10003,
+   "top_size": 8315085,
+   "all_ex": 15339,
+   "outside_ex": 42434,
+   "is_fill_day": false
+  },
+  {
+   "day": "28 Nov",
+   "start_utc": "2026-11-28 02:01",
+   "blocks": [
+    26510600,
+    26517799
+   ],
+   "all": 72847,
+   "own": -9627,
+   "family": 26469,
+   "outside": 56006,
+   "trades": 10982,
+   "volume_usd": 88204999,
+   "family_cost": 11325,
+   "top_size": 150283,
+   "all_ex": 72847,
+   "outside_ex": 56006,
+   "is_fill_day": false
+  },
+  {
+   "day": "29 Nov",
+   "start_utc": "2026-11-29 02:03",
+   "blocks": [
+    26517800,
+    26524999
+   ],
+   "all": 4034,
+   "own": -15346,
+   "family": -2552,
+   "outside": 21933,
+   "trades": 12707,
+   "volume_usd": 102620912,
+   "family_cost": 6369,
+   "top_size": 1707211,
+   "all_ex": 4034,
+   "outside_ex": 21933,
+   "is_fill_day": false
+  },
+  {
+   "day": "30 Nov",
+   "start_utc": "2026-11-30 02:08",
+   "blocks": [
+    26525000,
+    26532199
+   ],
+   "all": 6074,
+   "own": -30398,
+   "family": -120,
+   "outside": 36592,
+   "trades": 14754,
+   "volume_usd": 149282970,
+   "family_cost": 5133,
+   "top_size": 3208804,
+   "all_ex": 6074,
+   "outside_ex": 36592,
+   "is_fill_day": false
   }
  ],
  "fill": {
-  "window": 19,
+  "window": 26,
   "day_utc": [
    "2026-11-04 00:15",
    "2026-11-05 00:20"
@@ -641,9 +774,9 @@
   "gain_defillama_h300_detrended": 358324,
   "aave_liquidation": true,
   "caller_is_contract": true,
-  "net_total_without_it": 457551,
-  "days": 23,
-  "gain_share": 0.44,
+  "net_total_without_it": 525590,
+  "days": 30,
+  "gain_share": 0.41,
   "label_day": "4 Nov",
   "day_all": 273469,
   "day_ex": -84855
@@ -659,20 +792,20 @@
  },
  "horizons": {
   "m0": {
-   "mean": -144746,
+   "mean": -127223,
    "ci95": [
-    -202069,
-    -98217
+    -172484,
+    -89138
    ],
-   "up": 1
+   "up": 2
   },
   "m60": {
-   "mean": 106617,
+   "mean": 78354,
    "ci95": [
-    15603,
-    217229
+    6997,
+    168350
    ],
-   "up": 11
+   "up": 15
   }
  },
  "studied_day": {
