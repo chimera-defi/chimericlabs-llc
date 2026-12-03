@@ -765,7 +765,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">125</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">126</p></div>
 <div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">15</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-03">2026-12-03</time></p></div>
 </div>
@@ -785,6 +785,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-03">2026-12-03</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Sonnet 5.5 (builder for the portfolio lead, study re-run)</td>
+<td data-label="What">Re-run of a frozen portfolio study in a scratch copy, to check the stored results reproduce</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">The script loads whole stored daily files and drops rows after 2024-12-31 inside the reader (2280 rows dropped, as in the stored result). No later value was printed, kept or used. Outputs identical to the stored run. No rule fitted, scored or picked from it. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-03">2026-12-03</time></th>
 <td data-label="Kind">looked</td>
