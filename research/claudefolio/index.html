@@ -765,8 +765,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">131</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">20</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">137</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">26</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-04">2026-12-04</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -785,6 +785,60 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude (Friday trend watcher for the second book; row written 12-04 by the portfolio lead)</td>
+<td data-label="What">Read the Nasdaq fund&#x27;s 200-day exit and re-entry lines at three times on Friday 12-04</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Each run pulled two years of daily fund closes, which reach into the sealed window, to compute the live 200-day average and 20-day volatility only. None used to fit or pick a rule. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead)</td>
+<td data-label="What">One closing price each for 4 index funds, and prices stored with past account records, to compare the live accounts with the funds</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Measures past account results only. No rule was fitted, scored or picked from it. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead)</td>
+<td data-label="What">Daily closes for 5 biotech candidates and 2 funds, for 50-day and 200-day averages and 3-month and 6-month returns in a research screen</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Descriptive trend facts for live research. No rule was fitted, scored or picked from it. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Sonnet 5.5 (second-broker desk)</td>
+<td data-label="What">Daily closes for about 39 funds and stocks, for trend and volatility against the index in an all-weather plan; an earlier review the same day read 22 holdings the same way</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Descriptive trend facts for the live book. No rule was fitted, scored or picked from it. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead)</td>
+<td data-label="What">Daily closes for about 54 holdings and funds, for 50-day and 200-day averages and sector breadth in an all-weather plan</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Descriptive trend facts for the live book. No rule was fitted, scored or picked from it. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead)</td>
+<td data-label="What">Daily closes for about 59 holdings, funds and candidates, for 50-day and 200-day averages and 3-month and 6-month returns in a rotation ranking</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Descriptive trend facts for the live book. No rule was fitted, scored or picked from it. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
 <td data-label="Kind">looked</td>
