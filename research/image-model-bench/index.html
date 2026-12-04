@@ -28,7 +28,7 @@
 .toc { position: sticky; top: 56px; z-index: 40; background: color-mix(in srgb, var(--color-bg) 94%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-divider); }
 .toc ol { list-style: none; margin: var(--gap-m) 0 0; padding: 0; display: flex; gap: 0 var(--space-6); overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
 /* Room to show every section on a wide screen; phones keep the swipe row. */
-@media (min-width: 900px) { .toc ol { flex-wrap: wrap; } .toc li a { min-height: 32px; } }
+@media (min-width: 900px) and (pointer: fine) { .toc ol { flex-wrap: wrap; } .toc li a { min-height: 32px; } }
 .toc a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 14px; color: var(--color-text); text-decoration: none; }
 .toc a:hover { color: var(--color-accent-300); }
 .toc a.on { color: var(--color-accent-300); }
@@ -171,7 +171,7 @@ details > * + * { margin-top: var(--gap-s); }
 <h2 id="h-verdict">Verdict</h2>
 <div class="card tldr">
 <p><strong class="key">4.43 with 16 of 16 usable.</strong> gpt-image-2 led the <a href="#recheck">25 Nov film recheck</a> at $0.0085 an image. ChatGPT Instant scored 3.96 and flare scored 3.89, with 11 of 16 usable for flare.</p>
-<p>The original bench used a different, one-reviewer rubric. Flare led for faces, plates and cut-out props at $0.0265 an image. gpt-image-2 was the cheaper pick. Those picks still stand.</p>
+<p>The original bench used a different, one-reviewer rubric. Flare led for faces, plates and cut-out props at $0.0265 an image. gpt-image-2 was the cheaper pick. No change to those picks has been decided.</p>
 <div class="scroll"><table class="table pick"><caption class="meta">Original bench picks. ChatGPT Instant is unscored on this rubric.</caption><thead><tr><th scope="col">When you need</th><th scope="col">Pick</th><th scope="col" class="num">API price per image</th><th scope="col">Effective price on a plan</th><th scope="col" class="num">Median time</th><th scope="col">Measured</th></tr></thead><tbody>
 <tr><th scope="row">A new keyframe set, one character across shots</th><td>ChatGPT Instant</td><td class="num">none, plan only</td><td>$0 marginal on the $20 plan, until the daily cap; then it stops</td><td class="num">70 s, one at a time</td><td>All 13 keyframes were consistent with each other for the boy, girl and wolf, but did not match the existing cut.</td></tr>
 <tr><th scope="row">Keyframes that must match an existing cut</th><td>gpt-image-2.6-flare with frames of the cut as references</td><td class="num">$0.09 to $0.11</td><td>API only</td><td class="num">not timed</td><td>Cut 9: the boy and the train match the film. The ChatGPT set above did not match the code-built cut (<a href="../video-model-bench/#cut9">video bench</a>).</td></tr>
@@ -845,7 +845,7 @@ beaten on this chart" aria-label="ChatGPT Instant, $0.0133 per image (model: $20
 <div class="scroll"><table class="table"><caption class="meta">Timing covers one chat from 23:55 to 00:11 on 21 to 22 Nov.</caption><thead><tr><th scope="col">Item</th><th scope="col" class="num">Value</th><th scope="col">Basis</th></tr></thead><tbody>
 <tr><th scope="row">Time per image</th><td class="num">about 70 s</td><td>54 to 146 s between images, 16 min total. The median was about 3 times gpt-image-2’s, one image at a time.</td></tr>
 <tr><th scope="row">API price per asset</th><td class="num">not sold on the API</td><td>The nearest API model we ran, gpt-image-2, is $0.0085 an image.</td></tr>
-<tr><th scope="row">Effective price on a plan</th><td class="num">$0 until the cap</td><td>The $20 a month plan (price as reported to us) is paid anyway, so one more image costs nothing. Past the cap the job stops: we hit it once and it did not reset for hours. We did not measure the daily cap.</td></tr>
+<tr><th scope="row">Effective price on a plan</th><td class="num">$0 until the cap</td><td>The $20 a month plan is paid anyway, so one more image costs nothing. Past the cap the job stops: we hit it once and it did not reset for hours. We did not measure the daily cap.</td></tr>
 <tr><th scope="row">The plan fee spread over images</th><td class="num">$20 / (images per day &times; 30)</td><td>Model, for a plan bought only for images: $0.67 at 1 per day, $0.013 at 50 per day, $0.0067 at 100 per day.</td></tr>
 <tr><th scope="row">Driving it from an agent</th><td class="num">Not measured</td><td>Each image took several browser tool calls, so the agent spends Claude tokens to click. On the $200 Claude plan those are $0 until the weekly limit, but they use up the allowance; that is the reason for the script below.</td></tr>
 <tr><th scope="row">Consistency</th><td class="num">Good</td><td>Best match to our character sheet. All 13 shots kept the same boy, girl and wolf.</td></tr>
