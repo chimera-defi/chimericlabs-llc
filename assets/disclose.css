@@ -2,6 +2,7 @@
 details > summary {
   cursor: pointer;
   list-style: none;
+  box-sizing: border-box;
   min-height: 44px;
   padding-block: 10px;
   font-weight: 600;

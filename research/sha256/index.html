@@ -249,9 +249,8 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <details><summary>Verify the example</summary>
 <p>We checked both guesses with Python and OpenSSL.</p>
 <pre class="code" aria-label="Shell command"><span class="tok-fn">printf</span> %s <span class="tok-str">'gensys:60237861'</span> | <span class="tok-fn">openssl</span> dgst <span class="tok-kw">-sha256</span> <span class="tok-kw">-binary</span> | <span class="tok-fn">base64</span></pre>
-<p>The page also checks both guesses in JavaScript.</p>
 </details>
-<p>The hit took about 60 million guesses. Five exact characters need about a billion on average, so that was lucky.<sup><a href="#fn2" id="r2">[2]</a></sup></p>
+<p>The search ignored case and found this hit at counter 60,237,861. Five letters take about 34 million guesses on average that way, and about a billion in exact case.<sup><a href="#fn2" id="r2">[2]</a></sup></p>
 
 <h3>Try it: search yourself</h3>
 <div class="fl-card needs-js" id="search" data-cap="1000000">
@@ -266,13 +265,13 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <p class="hash" id="found" hidden></p>
 <p id="sstatus" role="status"></p>
 </div>
-<div class="nojs"><p>The live search needs JavaScript, which is off. The two real passes above are still correct.</p></div>
+<div class="nojs"><p>The live search needs JavaScript.</p></div>
 
 <details><summary>Go deeper: work, proof and ignore-case</summary>
 <p>Each extra exact-case Base64 character makes the search 64 times longer on average. One character is 6 bits, and 2<sup>6</sup> = 64. A 2-character prefix needs about 4,096 guesses. A 3-character one needs about 262,144.</p>
 <p>Luck varies. About 2 runs in 100 need more than 1,000,000 guesses for 3 characters. That is why the search above has a cap.</p>
 <p>The real miner re-checks every hit with a separate reference SHA-256 before it prints it.<sup><a href="#fn3" id="r3">[3]</a></sup></p>
-<p>The miner also has an ignore-case mode. Upper and lower case both match, so a letter is 1 in 32 instead of 1 in 64. Digits, <code>+</code> and <code>/</code> stay 1 in 64. The odds depend on which characters the prefix has. This page uses exact case. The prefix <code>gensy</code> is lowercase, so both modes accept the example.<sup><a href="#fn4" id="r4">[4]</a></sup></p>
+<p>The miner also has an ignore-case mode. Upper and lower case both match, so a letter is 1 in 32 instead of 1 in 64. Digits, <code>+</code> and <code>/</code> stay 1 in 64. The odds depend on which characters the prefix has. The search box above uses exact case. The prefix <code>gensy</code> is lowercase, so both modes accept the example.<sup><a href="#fn4" id="r4">[4]</a></sup></p>
 </details>
 <p class="nextstep">Next: <a href="#s2">step 2, why the miner can only guess →</a></p>
 </section>
@@ -339,7 +338,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 </div>
 <p class="meter needs-js" id="mcap">Eight lanes: 1 instruction does all 8 additions.</p>
 <div class="scroll"><table id="lanetab" aria-label="Real values, guesses 0 to 7">
-<caption><span class="fl-pill fl-pill--shipped">Measured</span> Real 32-bit values in hex. This page recomputes them when scripts are on.</caption>
+<caption><span class="fl-pill fl-pill--shipped">Measured</span> Real 32-bit values in hex.</caption>
 <thead><tr><th scope="col">Lane / guess</th><th scope="col">Word “ys:k”</th><th scope="col">+ constant</th><th scope="col">= sum</th></tr></thead>
 <tbody>
 <tr><td class="mono">0 · gensys:0</td><td class="mono">79733a30</td><td class="mono">71374491</td><td class="mono">eaaa7ec1</td></tr>
@@ -612,7 +611,7 @@ end 2026-11-14T01:11:24+01:00</pre>
 <p class="small">The <a href="https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html" rel="noopener noreferrer">Intel Intrinsics Guide</a> lists the AVX2 instructions. The miner runs the <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L324-L325" rel="noopener noreferrer">filter and full check together</a>.</p>
 <ol class="refs">
 <li id="fn1">The miner’s documentation: a guess is <code>phrase:number</code>, the test is on the start of the Base64 digest, and it is not Bitcoin mining.</li>
-<li id="fn2">We recomputed the hit and miss passes for this page, as step 1 says. The ~60 million figure is nonce 60,237,861 from <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/main/docs/bench-hillclimb1-20261114.txt" rel="noopener noreferrer">docs/bench-hillclimb1-20261114.txt</a>. The ~1 billion is 64<sup>5</sup> = 1,073,741,824.</li>
+<li id="fn2">We recomputed the hit and miss passes for this page, as step 1 says. The counter is from <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/main/docs/bench-hillclimb1-20261114.txt" rel="noopener noreferrer">docs/bench-hillclimb1-20261114.txt</a>. The <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/main/v2/README.md" rel="noopener noreferrer">v2 README</a> shows the run used <code>--ignore-case</code>. The averages are 32<sup>5</sup> = 33,554,432 and 64<sup>5</sup> = 1,073,741,824.</li>
 <li id="fn3">The miner’s documentation: every candidate hit is verified with a separate reference SHA-256 before it is reported. In code, that is <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/main.rs#L212-L215" rel="noopener noreferrer">main.rs lines 212 to 215</a>.</li>
 <li id="fn4">The miner’s documentation: 64-fold per exact-case Base64 character. In ignore-case mode a letter matches 2 of the 64 Base64 characters, which is 1 in 32. A digit, <code>+</code> or <code>/</code> still matches 1 of 64.</li>
 <li id="fn5"><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final" rel="noopener noreferrer">NIST FIPS 180-4, Secure Hash Standard</a>: 256-bit digest, 32-bit words, 64 rounds, padding. <a href="https://www.rfc-editor.org/rfc/rfc4648" rel="noopener noreferrer">RFC 4648</a>: 6 bits per Base64 character. The 140-of-256 count for the two example messages matches a separate <code>sha256sum</code> and Python recount.</li>

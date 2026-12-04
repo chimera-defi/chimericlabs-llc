@@ -77,11 +77,12 @@ def daily():
         if r['is_fill_day']:
             yt2, yb2 = sorted((y(v), y(rest)))
             o.append(f'<rect class="dfill" x="{x:.1f}" y="{yt2:.1f}" width="{bw:.1f}" height="{yb2 - yt2:.1f}"/>')
-        if (abs(v) >= 60_000 and v > 0) or r['is_fill_day']:
+        # A label is wider than a bar: next to a taller neighbour it would overlap, so only the taller one keeps it.
+        if (v >= 60_000 or r['is_fill_day']) and v == max(vals[max(i - 1, 0):i + 2]):
             up = v >= 0
             yy = (y(v) - 5) if up else (y(v) + 5)
             o.append(f'<text class="note" transform="translate({x + bw / 2 + 4:.1f} {yy:.1f}) rotate({-90 if up else 90})">{k(v)}</text>')
-        if i % 2 == (n - 1) % 2:
+        if i % 3 == (n - 1) % 3:
             o.append(f'<text class="ax" x="{x + bw / 2:.1f}" y="{BOT + 16}" text-anchor="middle">{r["day"].split()[0]}</text>')
     mean = y(hs['all']['mean'])
     o.append(f'<line class="mean" x1="{xs:.1f}" x2="{X1}" y1="{mean:.1f}" y2="{mean:.1f}"/>')
