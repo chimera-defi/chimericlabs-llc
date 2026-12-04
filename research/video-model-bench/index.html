@@ -26,9 +26,7 @@
 .meta { font-size: 13px; color: var(--ds-muted); font-feature-settings: 'tnum' 1; }
 .dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c); }
 .toc { position: sticky; top: 56px; z-index: 40; background: color-mix(in srgb, var(--color-bg) 94%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-divider); }
-.toc ol { list-style: none; margin: var(--gap-m) 0 0; padding: 0; display: flex; gap: 0 var(--space-6); overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
-/* Room to show every section on a wide screen; phones keep the swipe row. */
-@media (min-width: 900px) and (pointer: fine) { .toc ol { flex-wrap: wrap; } .toc li a { min-height: 32px; } }
+.toc ol { list-style: none; margin: var(--gap-m) 0 0; padding: 0; display: flex; gap: var(--space-6); overflow-x: auto; padding-right: 3rem; mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); white-space: nowrap; scrollbar-width: thin; }
 .toc a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 14px; color: var(--color-text); text-decoration: none; }
 .toc a:hover { color: var(--color-accent-300); }
 .toc a.on { color: var(--color-accent-300); }
