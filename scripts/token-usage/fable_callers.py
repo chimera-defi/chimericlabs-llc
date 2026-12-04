@@ -15,8 +15,8 @@ Method:
    Claude and Codex logs only where a command or bus summary names Fable as the model; zero is reported as zero with the window."""
 import subprocess, html, os, sys, json, glob, re, sqlite3, collections, datetime
 
-TR = os.environ.get("CLAUDE_TRANSCRIPTS", "/home/agents/agent-memory/agents/claude/private/live/claude-projects")
-DB = os.environ.get("BUS_DB", "/home/agents/agent-host-chat-control/state/state.sqlite")
+TR = os.environ.get("CLAUDE_TRANSCRIPTS", os.path.expanduser("~/agent-memory/agents/claude/private/live/claude-projects"))
+DB = os.environ.get("BUS_DB", os.path.expanduser("~/agent-host-chat-control/state/state.sqlite"))
 CX = os.environ.get("CODEX_SESSIONS", os.path.expanduser("~/.codex/sessions"))
 ENTRY = {"cli": "CLI session", "claude-desktop": "desktop session", "sdk-cli": "headless claude -p"}
 SUBTYPE = {"reviewer": "reviewer subagent", "fable-reviewer": "reviewer subagent", "gpt-relay": "other subagent"}
