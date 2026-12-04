@@ -1,5 +1,7 @@
 # chimericlabs-llc: how we write code here
 
+@AGENTS.md
+
 - **Content is frozen.** Restyles change classes, CSS and JS only: same words, links, sections, order and meta. Prove it with lab-rig's `tools/content-diff.mjs`.
 - **Replace, don't override.** The Tailwind CDN loads after our stylesheets, so a utility beats an `fl-*` class. Swap the utility string; never add `body .x` or `!important` to fight it.
 - **Field Lab v3 tokens and classes first** (`assets/field-lab/`), then Tailwind utilities mapped to those tokens.
