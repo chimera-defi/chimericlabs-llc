@@ -62,10 +62,11 @@
 <header class="art-head">
 <p class="fl-label">Demos &middot; <time datetime="2026-12-04">4 Dec 2026</time></p>
 <h1>FilmKit films: every demo in one place</h1>
-<p class="art-lede">FilmKit makes short films in code: pictures from generation models and from numpy, canvas and shaders, sound from a synth, cut and checked by script. Each film below says what it shows.</p>
+<nav class="art-toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li><a href="#shrek-mug">Shrek Mug</a></li><li><a href="#lantern-thief">The Lantern Thief</a></li><li><a href="#ghibli">Ghibli Claude</a></li><li><a href="#neon">Claude v Neon</a></li><li><a href="#credits">Credits</a></li></ol></nav>
+<p class="art-lede">Four short films, made in code. <a href="https://github.com/chimera-defi/filmkit">FilmKit</a> is on GitHub; its newest tagged version is <a href="https://github.com/chimera-defi/filmkit/releases/tag/v0.10.0">v0.10.0</a> (26 Nov 2026).</p>
 </header>
 <section class="film-card">
-<h2>Shrek Mug, Shrek Mug, Shrek Mug</h2>
+<h2 id="shrek-mug">Shrek Mug, Shrek Mug, Shrek Mug</h2>
 <p class="small">56 s, 16:9. One ceramic mug, 29 renderers.</p>
 <video class="film" width="854" height="480" controls preload="none" playsinline poster="shrek-mug-poster.jpg"><source src="shrek-mug.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Shrek Mug, Shrek Mug, Shrek Mug">
@@ -76,10 +77,10 @@
 </div>
 <!-- /share:bar -->
 
-<p>A possessed ogre-face mug runs through 29 picture styles in order, getting more grotesque, with a dark-horror scene of a man at a CRT, ooze drool, a new camera move on every cut and a four-hit beat grid. Shorter holds and a camera move on every cut raised mean frame-to-frame change 59 % over the previous version of the film. Code and lessons: the shrek_mug example in the FilmKit repo.</p>
+<p>An ogre-faced mug gets more grotesque in each of 29 picture styles while a man stares at it on a CRT. Shorter holds and a camera move on every cut raised frame-to-frame change 59% over the first 58.2 s cut. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/shrek_mug">Code and lessons</a>.</p>
 </section>
 <section class="film-card">
-<h2>The Lantern Thief</h2>
+<h2 id="lantern-thief">The Lantern Thief</h2>
 <p class="small">59 s, 4:5. One story through many kinds of picture.</p>
 <video class="film tall" width="1080" height="1350" controls preload="none" playsinline poster="lantern-thief-poster.jpg"><source src="lantern-thief.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share The Lantern Thief">
@@ -90,21 +91,25 @@
 </div>
 <!-- /share:bar -->
 
-<p>A fox steals a girl&rsquo;s lantern through flat cartoon, painted anime, action anime, live shaders, a clay sculpt, a dot lattice, real photographs and live action. The same three characters stay on model in every style, and the film opens on a circle-locked match cut.</p>
+<p>A fox steals a girl&rsquo;s lantern. The chase runs through flat cartoon, painted anime, action anime, live shaders, a clay sculpt, a dot lattice, photographs and live action. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/showcase">How it was made</a>.</p>
 </section>
 <section class="film-card">
-<h2>Ghibli Claude</h2>
-<p class="small">43.8 s. A Ghibli-style film with a giant white wolf.</p>
-<p>Layered generated art animated by a small deterministic canvas engine. <a href="../ghibli-claude/">Watch the film and read how it was built</a>.</p>
+<h2 id="ghibli">Ghibli Claude</h2>
+<p class="small">43.8 s, 16:9. A Ghibli-style film with a giant white wolf.</p>
+<a href="../ghibli-claude/"><img class="film" src="../ghibli-claude/cut18-poster.jpg" width="1280" height="720" loading="lazy" alt="Ghibli Claude: a girl with a yellow scarf rides a bicycle beside a lake, an origami bird on its bell"></a>
+<p>Generated art and clips, with the train drawn in code. <a href="../ghibli-claude/">Watch the film and read how it was built</a>.</p>
 </section>
 <section class="film-card">
-<h2>Claude v Neon</h2>
-<p class="small">Three parts, English and Spanish. A map explainer.</p>
-<p>Maps, collage and narration timed from a script. <a href="../claude-v-neon-film/">Watch all three parts</a>.</p>
+<h2 id="neon">Claude v Neon</h2>
+<p class="small">Three parts, in English and Spanish.</p>
+<a href="../claude-v-neon-film/"><img class="film" src="../claude-v-neon-film/poster-en.jpg" width="1280" height="720" loading="lazy" alt="Claude v Neon: an engraved-style map with Claude on the left, Neon on the right and a small rock between them"></a>
+<p>A war between two empires on an invented map, told in typed captions. <a href="../claude-v-neon-film/">Watch all three parts</a>.</p>
 </section>
 <footer>
 <h2 id="credits">Credits</h2>
-<p class="small">Shrek Mug: images, GPT Image 2; film, motion and sound, Claude Sonnet 5.5; FilmKit.</p>
+<p class="small">Shrek Mug: images, GPT Image 2; film, motion and sound, Claude Sonnet 5.5.</p>
+<p class="small">The Lantern Thief: story, direction and code, Claude; images, gpt-image-2; video, Kling v3; music made in code. Shaders by gokayfem (shader-skills) and dot lattice by 0xSero (ascii-art), both MIT. <a href="https://github.com/chimera-defi/filmkit/blob/main/examples/showcase/credits.md">All credits</a>, with the public-domain opening images.</p>
+<p class="small">On behalf of ChimericLabs.</p>
 </footer>
 </article>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
