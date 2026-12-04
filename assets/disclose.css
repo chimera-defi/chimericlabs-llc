@@ -1,0 +1,24 @@
+/* One disclosure style for every page: a caret and an accent title tell the reader it opens. */
+details > summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 600;
+  color: var(--accent-ink, var(--nav-text, var(--color-accent-300)));
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before {
+  content: "";
+  display: inline-block;
+  width: .45em;
+  height: .45em;
+  margin: 0 .7em .12em 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+details[open] > summary::before { transform: rotate(45deg); }
+details > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { details > summary::before { transition: none; } }

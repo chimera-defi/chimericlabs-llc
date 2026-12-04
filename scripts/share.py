@@ -166,7 +166,7 @@ def image_url(root, p):
     return f"{SITE}/{card_rel(root, p)}?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}"
 
 
-def tags(root, p, info, extra=""):
+def tags(root, p, info, extra="", collapsible=False):
     t, d, u, img = info["title"], info["desc"], url_of(root, p), image_url(root, p)
     dims = size(root / card_rel(root, p)) or (CARD_W, CARD_H)
     pairs = [("property", "og:site_name", "ChimericLabs"), ("property", "og:title", t), ("property", "og:description", d),
@@ -177,7 +177,8 @@ def tags(root, p, info, extra=""):
              ("name", "twitter:image", img), ("name", "twitter:image:alt", t)]
     body = "".join(f'<meta {k}="{n}" content="{esc(v)}">\n' for k, n, v in pairs) + extra
     pre = rel_prefix(root, p)
-    return (f'<!-- share:meta -->\n{body}<link rel="stylesheet" href="{pre}assets/share.css">\n'
+    disclose = f'<link rel="stylesheet" href="{pre}assets/disclose.css">\n' if collapsible else ""
+    return (f'<!-- share:meta -->\n{body}<link rel="stylesheet" href="{pre}assets/share.css">\n{disclose}'
             f'<script type="module" src="{pre}assets/share.js"></script>\n<!-- /share:meta -->\n')
 
 
@@ -264,7 +265,7 @@ def apply(root):
                                 rel_prefix(root, p) + watch_dir(root, p, v).relative_to(root).as_posix() + "/"))
                  for v in videos(info["src"])]
         src = put_bars(info["src"], bar(url_of(root, p), info["title"], "Share this page"), vbars)
-        p.write_text(put_block(src, tags(root, p, info)))
+        p.write_text(put_block(src, tags(root, p, info, collapsible="<details" in src)))
     print(f"{len(made)} video pages, {sum(1 for _ in pages(root))} pages")
 
 

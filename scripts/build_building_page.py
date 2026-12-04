@@ -416,7 +416,7 @@ def main():
     title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
     info = {"title": title, "desc": share.meta(text, "description") or title, "type": "article"}
     text = share.put_bars(text, share.bar(share.url_of(root, page), title, "Share this page"), [])
-    text = share.put_block(text, share.tags(root, page, info))
+    text = share.put_block(text, share.tags(root, page, info, collapsible="<details" in text))
 
     charts = {"data_through": data_through, "total": total, "before_ai": before_ai,
               "donut": [{"label": s["label"], "n": s["n"], "colour": s["colour"]} for s in slices],
