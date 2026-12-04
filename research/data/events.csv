@@ -28,3 +28,4 @@ date,label,kind,source
 2026-11-02,Codex gpt-6.1-terra first used,model,raw: codex_session_files.csv (first session start)
 2026-11-09,Claude launch resets,plan,https://support.claude.com/en/articles/17506494-claude-fable-5-2-launch-offers
 2026-11-09,Fable 5.2 first appears,model,raw: claude_daily_dim.csv (first day with tokens)
+2026-12-02,Codex gpt-6.2-sol first used,model,raw: codex_session_files.csv (first session start)
