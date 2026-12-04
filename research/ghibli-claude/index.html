@@ -32,7 +32,6 @@
 .art .metric meter { display: block; width: min(100%, 24rem); }
 .art td.num, .art th.num { text-align: right; white-space: nowrap; }
 </style>
-<style>.art-toc{margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);border:1px solid var(--line,currentColor);border-radius:6px}.art-toc .toc-h{margin:0 0 var(--space-2);font-weight:700}.art-toc ol{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);padding:0;margin:0}.art-toc a{color:var(--ink-2)}.art-toc a:hover{color:var(--ink)}</style>
 <style>details.ps{border:1px solid var(--line);border-radius:8px;padding:1rem}details.ps>:not(summary){margin-top:1rem}</style>
 <style>.tablewrap caption{text-align:left;white-space:normal}@media (max-width:640px){.tablewrap table{min-width:0;display:block}.tablewrap thead{position:absolute;left:-9999px}.tablewrap tbody,.tablewrap tr,.tablewrap td,.tablewrap th{display:block}.tablewrap tr{border:1px solid var(--line);border-radius:8px;padding:var(--space-2) var(--space-3);margin-top:var(--space-3)}.tablewrap td,.tablewrap th{display:grid;grid-template-columns:38% minmax(0,1fr);gap:var(--space-3);text-align:left;border:0;padding:var(--space-1) 0;overflow-wrap:anywhere}.tablewrap caption{display:block;width:auto}.art .tablewrap td.num,.art .tablewrap th.num{text-align:left;white-space:normal}.tablewrap td::before,.tablewrap th::before{content:attr(data-label);font-size:var(--text-sm,.85em);color:var(--ink-2)}.tablewrap th[scope=row]{font-weight:700;display:block}.tablewrap th[scope=row]::before{content:none}.tablewrap td:empty{display:none}}</style>
 <!-- share:meta -->
@@ -77,10 +76,9 @@
 <header class="art-head">
 <p class="fl-label">Experiment &middot; <time datetime="2026-11-21">21 Nov 2026</time>, updated <time datetime="2026-12-01">1 Dec 2026</time> &middot; 6 min read</p>
 <h1>Ghibli Claude: a Ghibli-style short film rebuilt in code, with a giant white wolf</h1>
+<nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#best">Cut 18</a></li><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Plot details</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Other cuts</a></li><li><a href="#code">Code and byline</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Sources</a></li></ol></nav>
 <p class="art-lede">Our best cut mixes generated art and clips with animation in code. A train drawn in code held its shape, and that shot won a blind review.</p>
 </header>
-
-<nav class="art-toc" aria-labelledby="toc-h"><p class="toc-h" id="toc-h">On this page</p><ol><li><a href="#best">Cut 18</a></li><li><a href="#cost">What it cost</a></li><li><a href="#built">How it was built</a></li><li><a href="#props">Plot details</a></li><li><a href="#wrong">What went wrong</a></li><li><a href="#postscript">Other cuts</a></li><li><a href="#code">Code and byline</a></li><li><a href="#credits">Credits</a></li><li><a href="#source">Sources</a></li></ol></nav>
 
 <h2 id="best">The best cut: cut 18</h2>
 <video class="film" controls preload="none" poster="cut18-poster.jpg" width="1280" height="720">
@@ -97,7 +95,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 
 <p class="figcap">Cut 18, 43.8 s.</p>
 <p class="small">Download: <a href="cut18-1080p.mp4">1080p (67 MB)</a> &middot; <a href="cut18-720p.mp4">720p (27 MB)</a></p>
-<p>The original GPT-6.2 Astra film is not hosted here.</p>
+<p>A remake of a GPT-6.2 Astra film, <a href="https://x.com/reach_vb/status/2123663632190021985" target="_blank" rel="noreferrer">shared by @reach_vb on X</a>.</p>
 <h2 id="cost">What it cost</h2>
 <figure class="metric">
 <figcaption id="api-spend"><strong>About $38 in API charges.</strong> The main log accounts for $9.95.</figcaption>
@@ -110,7 +108,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 <details class="ps" id="cost-details"><summary>Cost breakdown and Opus vs Fable</summary>
 <p>The $9.95 in the main log covers $4.82 for the film and $5.13 for the two model benches.</p>
 <p>The frontier recheck ($21.95), toolkit tests and price probe ($5.92), and attempt A (about $0.57) bring it to $38.39.</p>
-<p>The operator reported flat monthly plans of $20 for ChatGPT Instant and $200 for Claude. Extra images or tokens cost $0 until the limit, then work pauses until it resets. Video was API only.</p>
+<p>Flat monthly plans, as reported to us in November 2026: $20 for ChatGPT Instant and $200 for Claude. Extra images or tokens cost $0 until the limit, then work pauses until it resets. Video was API only.</p>
 <h3>API spend by model</h3>
 <div class="tablewrap">
 <table>
@@ -167,7 +165,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 </table>
 </div>
 <ul>
-<li>Images came from ChatGPT Instant ($20 plan), driven through the operator's Chrome, about a minute or two each, $0 each on the plan.</li>
+<li>Images came from ChatGPT Instant ($20 plan), driven through a browser, about a minute or two each, $0 each on the plan.</li>
 <li>The cut rows add to $4.58. The other $0.24 of the film's $4.82 went on toolkit tests: one compositor test clip and 13 gpt-image-2 test images, the fox among them.</li>
 <li>The v2 time includes review rounds. Cut 14's time was not logged.</li>
 </ul>
@@ -189,7 +187,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 </div>
 <p class="small">Usage-audit weights input, cache reads and output. It gives the share of all Claude use on our host that week, with no plan-limit or API price figure. The film total excludes the toolkit, the sessions that wrote this page, and cut 15’s second round, which was still in progress when we counted on 25 Nov.</p>
 <h3>Opus vs Fable</h3>
-<p>Opus and Fable leads each rebuilt cut 10 from the same brief at the same time, using the film toolkit. In the operator’s blind ranking, cut 10 came first, Opus’s cut 11 second and Fable’s third.</p>
+<p>Opus and Fable leads each rebuilt cut 10 from the same brief at the same time, using the film toolkit. In a person’s blind ranking, cut 10 came first, Opus’s cut 11 second and Fable’s third.</p>
 <p>The Fable cut had the richest beats and scored 8 for fidelity, but had more visible defects. The wolf’s head looked flat on the bike, the boy looked different at dusk, and the wolf was see-through. Fable set stricter pass limits before the work and reported three failed checks.</p>
 <p>Neither lead won clearly with the model judges. An Opus judge preferred the Opus cut on three of four criteria. A Haiku judge picked Fable’s on all four, citing slightly better motion.</p>
 </details>
@@ -501,7 +499,7 @@ Your browser cannot play this video. <a href="fox-720p.mp4">Download it (720p, 5
 <!-- /share:bar -->
 
 <ul>
-<li>The film toolkit built from this project (film-kit, a private repo) made a new 12.5 s film from a cold start: a fresh session with only the kit and a brief.</li>
+<li>The film toolkit built from this project, now public as <a href="https://github.com/chimera-defi/filmkit" target="_blank" rel="noreferrer">FilmKit</a> (newest tag v0.10.0, 26 Nov 2026), made a new 12.5 s film from a cold start: a fresh session with only the kit and a brief.</li>
 <li>Image generation cost $0.09: 11 gpt-image-2 calls at $0.0085 each, one of them a duplicate.</li>
 <li>The session logged 30 friction rows over five rounds; by round 5 each was closed with a toolkit fix, a test or a process rule. One visible gap remains: the front paws differ between the walking and standing poses.</li>
 </ul>
