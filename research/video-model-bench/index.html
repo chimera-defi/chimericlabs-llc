@@ -26,7 +26,9 @@
 .meta { font-size: 13px; color: var(--ds-muted); font-feature-settings: 'tnum' 1; }
 .dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c); }
 .toc { position: sticky; top: 56px; z-index: 40; background: color-mix(in srgb, var(--color-bg) 94%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-divider); }
-.toc ol { list-style: none; margin: var(--gap-m) 0 0; padding: 0; display: flex; gap: var(--space-6); overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
+.toc ol { list-style: none; margin: var(--gap-m) 0 0; padding: 0; display: flex; gap: 0 var(--space-6); overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
+/* Room to show every section on a wide screen; phones keep the swipe row. */
+@media (min-width: 900px) { .toc ol { flex-wrap: wrap; } .toc li a { min-height: 32px; } }
 .toc a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 14px; color: var(--color-text); text-decoration: none; }
 .toc a:hover { color: var(--color-accent-300); }
 .toc a.on { color: var(--color-accent-300); }
@@ -166,7 +168,7 @@ details > * + * { margin-top: var(--gap-s); }
 <section class="sec" id="verdict" aria-labelledby="h-verdict">
 <h2 id="h-verdict">Verdict</h2>
 <div class="card tldr">
-<p class="meta"><strong>29 Nov:</strong> <a href="#recheck">Seedance 2.5 scored higher in the recheck</a>. veo3.1-fast cost $0.14 per 8 s through 25 Nov and was billed $0.60 on 26 and 27 Nov. At $0.60, Seedance would cost 0.73 times as much per usable clip, below the limit of 3 times veo’s cost set before unblinding, if Seedance’s 25 Nov price still holds. The kit still defaults to veo until that price is checked and the operator decides.</p>
+<p class="meta"><strong>29 Nov:</strong> <a href="#recheck">Seedance 2.5 scored higher in the recheck</a>. veo3.1-fast cost $0.14 per 8 s through 25 Nov and was billed $0.60 on 26 and 27 Nov. At $0.60, Seedance would cost 0.73 times as much per usable clip, below the limit of 3 times veo’s cost set before unblinding, if Seedance’s 25 Nov price still holds. The kit still defaults to veo until that price is checked.</p>
 <div class="scroll"><table class="table pick"><caption class="meta">Original bench: one reviewer scored one or two clips per model from 0 to 5.</caption><thead><tr><th scope="col">When you need</th><th scope="col">Pick</th><th scope="col" class="num">API price</th><th scope="col">Measured</th></tr></thead><tbody>
 <tr><th scope="row">Camera moves, folds, a landing, breathing, a train entering a tunnel</th><td>Code</td><td class="num">$0 a re-render</td><td>Cut 9 did all of these in code. Code fixes are repeatable. A new clip is another roll.</td></tr>
 <tr><th scope="row">A rigid object moving through depth: a train coming out of a tunnel on its rails</th><td>Code over an empty still plate</td><td class="num">$0.03 for the plate</td><td>Won a blind 3-reviewer strip review in cut 10. <a href="#firstlast">See the test</a>.</td></tr>
@@ -864,7 +866,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <section class="sec" id="film" aria-labelledby="h-film">
 <h2 id="h-film">Film cost</h2>
 <p><strong class="key">$3 to $7 at API prices</strong> is the estimated cost to generate a first cut, roughly an order of magnitude below the token cost of a code cut. The <a href="../ghibli-claude/">Ghibli Claude</a> cuts used code, ChatGPT Instant images, Claude builders and Fable reviews.</p>
-<div class="scroll"><table class="table"><caption class="meta">Cost of each way to make a 42 s cut. Measured where marked, otherwise an estimate from the measured unit prices. Plan prices are $200 a month for Claude and $20 for ChatGPT, as stated by the operator; video has no plan route through the gateway in our setup (two Google Flow clips on a Plus plan are in the data table).</caption><thead><tr><th scope="col">Way</th><th scope="col">Cost at API prices</th><th scope="col">Effective price on a plan</th><th scope="col">Basis</th></tr></thead><tbody>
+<div class="scroll"><table class="table"><caption class="meta">Cost of each way to make a 42 s cut. Measured where marked, otherwise an estimate from the measured unit prices. Plan prices are $200 a month for Claude and $20 for ChatGPT, as reported to us; video has no plan route through the gateway in our setup (two Google Flow clips on a Plus plan are in the data table).</caption><thead><tr><th scope="col">Way</th><th scope="col">Cost at API prices</th><th scope="col">Effective price on a plan</th><th scope="col">Basis</th></tr></thead><tbody>
 <tr><th scope="row">Code-built cut, art from ChatGPT</th><td>Tens of dollars of model tokens per cut</td><td>$0 until a limit: tokens on the $200 Claude plan, art on the $20 ChatGPT plan. Past either limit the work stops. The film took 18.6% of a week&rsquo;s Claude use on our host (<a href="../ghibli-claude/">film page</a>).</td><td>Measured in tokens: about 1.3M builder tokens plus 0.14M Fable planning for the last cut. The one dollar figure we have is $55 to $63 for version 3, and its planner part is an estimate. Art was a $20 plan.</td></tr>
 <tr><th scope="row">Generated, one pass</th><td>About $3.2</td><td>Keyframes could be $0 on the ChatGPT plan until the cap; clips are API only</td><td>Estimate: 13 keyframes at about $0.10 (attempt B measured $0.09 to $0.11 per keyframe with reference images) plus 13 Hailuo clips at $0.149.</td></tr>
 <tr><th scope="row">Generated, with re-rolls</th><td>About $6 to $7</td><td>Keyframes could be $0 on the ChatGPT plan until the cap; clips are API only</td><td>Estimate: two tries per shot. Each re-roll is $0.15 to $0.34 for a clip and is random.</td></tr>
