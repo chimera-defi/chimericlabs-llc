@@ -765,8 +765,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">129</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">18</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">131</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">20</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-04">2026-12-04</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -785,6 +785,24 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Fable 5.2 (sheet reviewer)</td>
+<td data-label="What">Two file searches during the portfolio sheet review printed cached price rows dated before 2026-11-06</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Accidental print; the reviewer reports it did not read or use the rows. No rule was fitted, scored or picked from it. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead)</td>
+<td data-label="What">Daily closes for about 39 current holdings and candidates, for 50-day and 200-day averages and 3-month returns in the full portfolio review</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Descriptive trend facts for the live book. No rule was fitted, scored or picked from it. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
 <td data-label="Kind">looked</td>
