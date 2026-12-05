@@ -202,11 +202,11 @@ def donut_html(slices, total, data_through, *, compact=False):
         css.append(f".slice-{i} {{ stroke: {s['colour']}; }} .slice-bg-{i} {{ background: {s['colour']}; }}")
     ranked = sorted(range(len(slices)), key=lambda i: (-slices[i]["n"], i))[:3]
     top = [f'{html.escape(slices[i]["label"])} {pcts[i]:.1f}%' for i in ranked]
-    aria = (f"Commits by project since October 2025, {total:,} across all branches. Largest: "
+    aria = (f"Commits by project since October 2025, {total:,} in all, merged or not. Largest: "
             f"{top[0]}, {top[1]}, {top[2]}.")
     figure = "\n".join([
         '<figure class="article-chart article-donut">',
-        '<h3>Commits by project (all branches)</h3>' if compact else '<h3>Commits by project since October 2025 (all branches)</h3>',
+        '<h3>Commits by project, merged or not</h3>' if compact else '<h3>Commits by project since October 2025, merged or not</h3>',
         '<div class="donut-wrap">',
         f'<svg viewBox="0 0 200 200" role="img" aria-label="{aria}" xmlns="http://www.w3.org/2000/svg">',
         '<g transform="rotate(-90 100 100)">',

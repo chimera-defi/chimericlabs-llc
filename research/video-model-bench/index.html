@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video model bench: 15 image-to-video models, and where code motion is enough</title>
-<meta name="description" content="15 image-to-video models compared on cost, time and a 0 to 5 score for identity, motion and clean output, plus what veo3.1-fast did in our Ghibli film. Small samples, one reviewer.">
+<meta name="description" content="15 image-to-video models compared on cost and quality, plus what veo3.1-fast did in our Ghibli film. Small samples.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/video-model-bench/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
 <link rel="stylesheet" href="../../design-system/styles.css">
@@ -331,7 +331,7 @@ details > * + * { margin-top: var(--gap-s); }
 
 <section class="sec" id="method" aria-labelledby="h-method">
 <h2 id="h-method">Method</h2>
-<p>The first test used nine image-to-video models. At the price billed then, veo3.1-fast was the cheapest good option and made the three cut 9 shots that code could not handle.</p>
+<p>The first test used nine image-to-video models. Cut 9 of the film used three clips from veo3.1-fast, billed at $0.14 each then. Code later replaced one of them.</p>
 <p>Each model got the same prompt for each of the two start frames, with one run per cell on 21 Nov 2026 through APIMart. The two Google Flow clips (boy and wolf) ran later in the Flow web app. Clip length and resolution used each model’s defaults.</p>
 <div class="pics two">
 <figure class="pic"><img src="img/input-boy.jpg" width="640" height="360" style="aspect-ratio:640 / 360" loading="lazy" alt="Start frame: the boy in a red cap reaches his open hand out of a train window toward a paper crane over a lake"><figcaption><b>Start frame: boy</b><span>The face must hold while the hand and hair move</span></figcaption></figure>
