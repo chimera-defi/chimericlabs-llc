@@ -49,7 +49,7 @@ def build(text, data):
     toc = "".join(f'<li><a href="#{f["id"]}">{f["title"]}</a></li>' for f in films) + '<li><a href="#credits">Credits</a></li>'
     credits = "".join(f'<p class="small">{f["title"]}: {f["credits"]}</p>\n' for f in films)
     body = ("\n" + "".join(card(f) for f in films) + '<footer>\n<h2 id="credits">Credits</h2>\n' + credits
-            + '<p class="small">Not affiliated with or endorsed by any company named.</p>\n'
+            + '<p class="small">Not affiliated with or endorsed by any person or company named or shown.</p>\n'
             + '<p class="small">On behalf of ChimericLabs.</p>\n</footer>\n')
     text = fill(text, "toc", toc)
     text = fill(text, "count", WORDS[len(films)].capitalize() if len(films) < len(WORDS) else str(len(films)))

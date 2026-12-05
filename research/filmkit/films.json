@@ -1,5 +1,5 @@
 {
-  "description": "Eight short films made in code with FilmKit: a lantern thief through many kinds of picture, a possessed mug through 29 renderers, paper boats in the rain, a spirit train, a three-part map war and a Ghibli-style wolf.",
+  "description": "Ten short films made in code with FilmKit: a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -22,6 +22,24 @@
       "note": "Shorter holds, a camera move on every cut and a chroma tear in place of the white flash raised the montage&rsquo;s mean frame-to-frame change (at 1280&times;720) by 59% over the first cut.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/shrek_mug", "Code and lessons"],
       "credits": "Images, GPT Image 2; film, motion and sound, Claude Sonnet 5.5."
+    },
+    {
+      "id": "do-not-ignore-this",
+      "title": "Do Not Ignore This",
+      "mp4": "do-not-ignore-this.mp4",
+      "poster": "do-not-ignore-this-poster.jpg",
+      "w": 960, "h": 1200, "seconds": 57.0, "aspect": "4:5",
+      "line": "One CEO post, a crypto sell-off and a mob at the cloud&rsquo;s gates, until the big reveal turns out to be a roadmap for 2027.",
+      "credits": "Story, motion and sound, Claude Sonnet 5.5; images, GPT Image 2. Quotes from public posts and the Cloudflare blog, 2&ndash;3 Dec 2026."
+    },
+    {
+      "id": "stage-presence",
+      "title": "Stage Presence",
+      "mp4": "stage-presence.mp4",
+      "poster": "stage-presence-poster.jpg",
+      "w": 1706, "h": 960, "seconds": 23.0, "aspect": "16:9",
+      "line": "Two caricatured leaders on a space-station stage: a wave, a signature, a chip held high and a handshake.",
+      "credits": "Flat-cartoon art animated with Google Flow (Veo 3.1); cut, grade and music, Claude Sonnet 5.5; review, Claude Fable 5.2 and Claude Opus 5.5."
     },
     {
       "id": "third-boat",
