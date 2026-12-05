@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeshProof on forks of Base, OP and Arbitrum</title>
+<meta name="description" content="MeshProof, our AI inference payment prototype, ran its 12-step browser check on local forks of Base, Base Sepolia, OP Mainnet and Arbitrum One, and real USDC worked on all four. Fork-level only: no testnet, no mainnet.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/meshproof-forks/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<style>
+/* This page only: the suite bars. The drawn pictures live in assets/article.css. */
+</style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="MeshProof on forks of Base, OP and Arbitrum">
+<meta property="og:description" content="MeshProof, our AI inference payment prototype, ran its 12-step browser check on local forks of Base, Base Sepolia, OP Mainnet and Arbitrum One, and real USDC worked on all four. Fork-level only: no testnet, no mainnet.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/meshproof-forks/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof-forks.jpg?v=331b3166">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="MeshProof on forks of Base, OP and Arbitrum">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MeshProof on forks of Base, OP and Arbitrum">
+<meta name="twitter:description" content="MeshProof, our AI inference payment prototype, ran its 12-step browser check on local forks of Base, Base Sepolia, OP Mainnet and Arbitrum One, and real USDC worked on all four. Fork-level only: no…">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof-forks.jpg?v=331b3166">
+<meta name="twitter:image:alt" content="MeshProof on forks of Base, OP and Arbitrum">
+<link rel="stylesheet" href="../../assets/share.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/meshproof-forks/", "description": "MeshProof, our AI inference payment prototype, ran its 12-step browser check on local forks of Base, Base Sepolia, OP Mainnet and Arbitrum One, and real USDC worked on all four. Fork-level only: no testnet, no mainnet.", "inLanguage": "en", "headline": "MeshProof on forks of Base, OP and Arbitrum", "image": "https://chimericlabs.xyz/assets/cards/research-meshproof-forks.jpg?v=331b3166", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+</head>
+<body>
+<a class="skip" href="#article">Skip to content</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
+
+<main class="art-wrap">
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">← Research</a></nav>
+
+<article class="art" id="article">
+<header class="art-head">
+<p class="fl-label">Test report · <time datetime="2026-12-05">5 Dec 2026</time> · 4 min read</p>
+<h1>MeshProof on forks of Base, OP and Arbitrum</h1>
+<p class="art-lede">Our 12-step browser check passed on all four forks, and real USDC deposits and withdrawals worked. This is fork-level only: nothing ran on a testnet or mainnet.</p>
+<nav aria-label="On this page">
+<ol class="jump">
+<li><a href="#what">What we ran</a></li>
+<li><a href="#result">Results by chain</a></li>
+<li><a href="#suite">The full contract suite</a></li>
+<li><a href="#finding">One product finding</a></li>
+</ol>
+<p class="small"><a href="#more">Sources and credits</a></p>
+</nav>
+</header>
+
+<div class="art-col">
+
+<section id="what">
+<h2>1. What we ran</h2>
+<p>MeshProof is a peer-to-peer marketplace for AI inference on Base. Buyers pay each job in USDC, payments settle in batches, and providers prove which model they run. Until now it ran only on a local test chain. This week we ran it on local copies (forks) of four real chains.</p>
+<figure class="pic">
+<svg viewBox="0 0 320 150" role="img" aria-labelledby="f1t f1d">
+<title id="f1t">Fork, then two checks</title>
+<desc id="f1d">A local copy of a real chain on the left. Two arrows lead to two checks. The 12-step browser check uses a mock USDC. The USDC check uses the real chain id and real USDC.</desc>
+<rect class="box" x="4" y="50" width="88" height="44" rx="2"/><text class="t" x="48" y="70" text-anchor="middle">Local fork</text><text class="t2" x="48" y="86" text-anchor="middle">chain id 31337</text>
+<path class="ln" d="M92 66 H140 V28 H168"/><path class="arr" d="M174 28 L166 23 V33 Z"/>
+<path class="ln" d="M92 78 H140 V118 H168"/><path class="arr" d="M174 118 L166 113 V123 Z"/>
+<rect class="hit" x="176" y="8" width="140" height="40" rx="2"/><text class="hit-t" x="246" y="26" text-anchor="middle">12-step browser check</text><text class="hit-t" x="246" y="40" text-anchor="middle">mock USDC</text>
+<rect class="hit" x="176" y="98" width="140" height="40" rx="2"/><text class="hit-t" x="246" y="116" text-anchor="middle">USDC check</text><text class="hit-t" x="246" y="130" text-anchor="middle">real USDC, real chain id</text>
+</svg>
+<figcaption>Both checks ran on each of the four forks.</figcaption>
+</figure>
+<ul>
+<li>Forks of Base, Base Sepolia, OP Mainnet and Arbitrum One, all local. The chain id stays 31337 and only test keys were used. Nothing was spent and nothing was deployed live.</li>
+<li>The 12-step browser check clicks through the whole buyer and provider flow. It used a mock USDC, with the code on the test accounts cleared.</li>
+<li>A separate test, <code>ForkUSDC</code>, uses the real chain id and real USDC. It makes a deposit, redeems 3 vouchers, lets the provider withdraw, and lets the buyer withdraw after 2 days.</li>
+</ul>
+</section>
+
+<section id="result">
+<h2>2. Results by chain</h2>
+<table>
+<thead><tr><th>Chain</th><th>12-step check</th><th>Real-USDC check</th></tr></thead>
+<tbody>
+<tr><td>Base</td><td>Pass, 12 of 12, 0 console errors</td><td>Pass</td></tr>
+<tr><td>Base Sepolia</td><td>Pass, 12 of 12, 0 console errors</td><td>Pass</td></tr>
+<tr><td>OP Mainnet</td><td>Pass, 12 of 12, 0 console errors</td><td>Pass</td></tr>
+<tr><td>Arbitrum One</td><td>Pass, 3 of 3 runs</td><td>Pass</td></tr>
+</tbody>
+</table>
+<p>Arbitrum failed its first run, and a rerun, with <q>Server start timeout</q>. The fork's block number stopped moving, so the test's wait for confirmed transactions never finished. The fix, for forks only, is to start the local chain with <code>--block-time 1 --mixed-mining</code>. We then reran all four chains on the final code.</p>
+</section>
+
+<section id="suite">
+<h2>3. The full contract suite</h2>
+<p>We also ran the whole contract test suite (115 tests) against each fork. It was written for a fresh chain, so some failures are expected.</p>
+<figure class="pic">
+<svg viewBox="0 0 320 130" role="img" aria-labelledby="f2t f2d">
+<title id="f2t">Contract tests passed on three forks; OP did not finish</title>
+<desc id="f2d">Bars out of 115 tests. Base 101. Base Sepolia 103. Arbitrum 109. OP Mainnet did not finish because its public route returned HTTP 429.</desc>
+<text class="t" x="4" y="22">Base</text><rect class="hit" x="88" y="8" width="176" height="20" rx="2"/><text class="t" x="270" y="22">101</text>
+<text class="t" x="4" y="52">Base Sepolia</text><rect class="hit" x="88" y="38" width="179" height="20" rx="2"/><text class="t" x="273" y="52">103</text>
+<text class="t" x="4" y="82">Arbitrum</text><rect class="hit" x="88" y="68" width="190" height="20" rx="2"/><text class="t" x="284" y="82">109</text>
+<text class="t" x="4" y="112">OP Mainnet</text><rect class="miss dash" x="88" y="98" width="200" height="20" rx="2"/><text class="t2" x="94" y="112">did not finish: HTTP 429</text>
+</svg>
+<figcaption>Tests passed out of 115. The full-width dashed bar is a run that did not finish.</figcaption>
+</figure>
+<p>The failures fall into four groups:</p>
+<ul>
+<li>Some well-known test keys already carry EIP-7702 smart-wallet code on these chains. Signers with code fail, and buyers with code revert on the ERC-1271 check.</li>
+<li>Four tests sign vouchers with an expiry that is already past on a long-running chain, so nothing is redeemed. They fail on every chain.</li>
+<li>The invariant tests stop at setup on Base, Base Sepolia and OP with a "lack of funds" error. Zero gas price does not fix it, so we have not found the cause.</li>
+<li>One test expects the P256 precompile to be missing, but these chains have it.</li>
+</ul>
+</section>
+
+<section id="finding">
+<h2>4. One product finding</h2>
+<p>A receipt signer must have no code. A buyer whose account has been upgraded with EIP-7702 can pay only if the account it points to supports ERC-1271 signature checks. We added this to the design notes.</p>
+</section>
+
+<section id="more">
+<h2>Sources and credits</h2>
+<ul>
+<li>Test report of 5 Dec 2026 and its logs. The code is in a private repository.</li>
+<li>Tools: Foundry's anvil for the forks.</li>
+</ul>
+<p class="small credit">Tests run by Claude (Anthropic) and reviewed by Codex (gpt-6.1-sol). This page was drafted and edited by Claude.</p>
+</section>
+
+</div>
+</article>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=MeshProof%20on%20forks%20of%20Base%2C%20OP%20and%20Arbitrum&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fmeshproof-forks%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/meshproof-forks/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main>
+
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>
