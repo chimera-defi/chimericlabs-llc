@@ -9,62 +9,62 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-12-04",
+ "data_through": "2026-12-05",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 8835
+   "n": 8967
   },
   {
    "colour": "var(--data-2)",
    "label": "Trading tools",
-   "n": 1267
+   "n": 1299
   },
   {
    "colour": "var(--data-3)",
    "label": "Staking tools",
-   "n": 1262
+   "n": 1267
   },
   {
    "colour": "var(--data-4)",
    "label": "Experiments monorepo",
-   "n": 1025
+   "n": 1045
   },
   {
    "colour": "var(--data-5)",
    "label": "crss",
-   "n": 891
+   "n": 896
   },
   {
    "colour": "var(--data-6)",
    "label": "Agent skills",
-   "n": 799
+   "n": 817
   },
   {
    "colour": "var(--data-7)",
    "label": "This site",
-   "n": 723
+   "n": 806
   },
   {
    "colour": "var(--data-8)",
    "label": "DispatchBench",
-   "n": 620
+   "n": 669
   },
   {
    "colour": "var(--data-9)",
+   "label": "Wallet Radar",
+   "n": 537
+  },
+  {
+   "colour": "var(--data-10)",
    "label": "SharedStake",
    "n": 516
   },
   {
-   "colour": "var(--data-10)",
-   "label": "Intelex",
-   "n": 491
-  },
-  {
    "colour": "var(--data-11)",
-   "label": "Wallet Radar",
-   "n": 488
+   "label": "Intelex",
+   "n": 492
   },
   {
    "colour": "var(--data-12)",
@@ -79,7 +79,7 @@
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 2687
+   "n": 2871
   }
  ],
  "months": [
@@ -147,7 +147,7 @@
    "days": 31,
    "days_in_month": 31,
    "month": "2026-08",
-   "n": 1779
+   "n": 1775
   },
   {
    "days": 30,
@@ -165,14 +165,14 @@
    "days": 30,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4843
+   "n": 4836
   },
   {
-   "days": 4,
+   "days": 5,
    "days_in_month": 31,
    "month": "2026-12",
-   "n": 1656
+   "n": 2245
   }
  ],
- "total": 20108
+ "total": 20686
 }
