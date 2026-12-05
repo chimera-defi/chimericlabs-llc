@@ -32,6 +32,9 @@ jobs:
       - name: Building page numbers match research/data
         run: python3 scripts/build_building_page.py --check
 
+      - name: FilmKit page matches films.json
+        run: python3 scripts/build_filmkit_page.py --check
+
       - name: Pages carry share tags, a share bar and a page per video
         run: python3 scripts/share.py check .
 

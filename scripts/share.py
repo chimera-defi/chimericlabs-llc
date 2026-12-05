@@ -12,6 +12,7 @@ ignores #fragments and runs no JavaScript, so a video is shared through its own 
 import hashlib
 import html
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
@@ -211,10 +212,10 @@ def watch_page(root, p, info, v):
         else f'{v["title"]} — {info["title"]}'
     vi = {"title": t, "desc": v["caption"] or info["desc"], "type": "video.other"}
     base = p.parent.relative_to(root).as_posix()
-    mp4 = f"{SITE}/{base + '/' if base != '.' else ''}{v['mp4']}"
+    at = lambda f: posixpath.normpath(f"{base}/{f}")  # a video reused from another page keeps a clean URL
+    mp4 = f"{SITE}/{at(v['mp4'])}"
     pre = "../../../"
-    rel_mp4 = f"{pre}{base + '/' if base != '.' else ''}{v['mp4']}"
-    rel_poster = f"{pre}{base + '/' if base != '.' else ''}{v['poster']}"
+    rel_mp4, rel_poster = f"{pre}{at(v['mp4'])}", f"{pre}{at(v['poster'])}"
     vtags = (f'<meta property="og:video" content="{mp4}">\n<meta property="og:video:secure_url" content="{mp4}">\n'
              f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{v["w"]}">\n'
              f'<meta property="og:video:height" content="{v["h"]}">\n')

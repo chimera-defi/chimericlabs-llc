@@ -1,0 +1,91 @@
+{
+  "description": "Eight short films made in code with FilmKit: a lantern thief through many kinds of picture, a possessed mug through 29 renderers, paper boats in the rain, a spirit train, a three-part map war and a Ghibli-style wolf.",
+  "films": [
+    {
+      "id": "lantern-thief",
+      "title": "The Lantern Thief",
+      "mp4": "lantern-thief.mp4",
+      "poster": "lantern-thief-poster.jpg",
+      "w": 1080, "h": 1350, "seconds": 57.7, "aspect": "4:5",
+      "line": "A fox steals a girl&rsquo;s lantern, and the chase runs through a dozen kinds of picture: flat cartoon, painted anime, action anime, live shaders and live-action-style video.",
+      "note": "The film opens on a match cut of photographs and a clay sculpt; the credits end on a dot-lattice lantern.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/showcase", "How it was made"],
+      "credits": "Story and code, Claude Sonnet 5.5; direction, Iris; images, gpt-image-2; video, Kling v3; music, Flow Music (Lyria). Shaders by gokayfem (shader-skills) and dot lattice by 0xSero (ascii-art), both MIT. <a href=\"https://github.com/chimera-defi/filmkit/blob/main/examples/showcase/credits.md\">All credits</a>, with the public-domain opening images."
+    },
+    {
+      "id": "shrek-mug",
+      "title": "Shrek Mug, Shrek Mug, Shrek Mug",
+      "mp4": "shrek-mug.mp4",
+      "poster": "shrek-mug-poster.jpg",
+      "w": 854, "h": 480, "seconds": 56.2, "aspect": "16:9",
+      "line": "A man stares at an ogre-faced mug on a CRT, then the mug runs through 29 picture styles and gets more grotesque.",
+      "note": "Shorter holds, a camera move on every cut and a chroma tear in place of the white flash raised the montage&rsquo;s mean frame-to-frame change (at 1280&times;720) by 59% over the first cut.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/shrek_mug", "Code and lessons"],
+      "credits": "Images, GPT Image 2; film, motion and sound, Claude Sonnet 5.5."
+    },
+    {
+      "id": "third-boat",
+      "title": "The Third Boat",
+      "mp4": "third-boat.mp4",
+      "poster": "third-boat-poster.jpg",
+      "w": 1080, "h": 1350, "seconds": 36.0, "aspect": "4:5",
+      "line": "A passing bike swamps a child&rsquo;s paper boat twice; the third time the umbrella becomes a shield and the boat sails out to a gold canal.",
+      "note": "Every frame is drawn in code in a papercut look; music and splashes are synthesised.",
+      "credits": "Story and direction, Claude Opus 5.5 as Iris; every shot, the sound and the render, Gemini 4 Neon (High)."
+    },
+    {
+      "id": "spirit-train",
+      "title": "The Spirit Train",
+      "mp4": "spirit-train.mp4",
+      "poster": "spirit-train-poster.jpg",
+      "w": 1280, "h": 720, "seconds": 48.0, "aspect": "16:9",
+      "line": "A girl on a bike and a white spirit wolf race a little red train past a lake town, and at dusk her paper bird flies back to her.",
+      "note": "Thirteen shots, every pixel drawn with FilmKit&rsquo;s canvas compositor; the score and effects are synthesised.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/astra62", "How it was made"],
+      "credits": "Built by GPT-6.2 Astra (OpenAI Codex) in one call; brief, direction and checks, Claude Opus 5.5."
+    },
+    {
+      "id": "neon-1",
+      "title": "Claude v Neon",
+      "kicker": "Part 1",
+      "mp4": "../claude-v-neon-film/claude-v-neon-en-720p.mp4",
+      "poster": "../claude-v-neon-film/poster-en.jpg",
+      "w": 1280, "h": 720, "seconds": 57.3, "aspect": "16:9",
+      "line": "Two empires, Claude and Neon, fight over one small rock on an invented map, told in typed captions; it ends on a promise of peace.",
+      "link": ["../claude-v-neon-film/#es", "En español"],
+      "credits": "Story, map and music, Claude Fable 5.2."
+    },
+    {
+      "id": "neon-2",
+      "title": "Two empires, one rulebook",
+      "kicker": "Claude v Neon, part 2",
+      "mp4": "../claude-v-neon-film/two-empires-one-rulebook-720p.mp4",
+      "poster": "../claude-v-neon-film/poster2-en.jpg",
+      "w": 1280, "h": 720, "seconds": 98.2, "aspect": "16:9",
+      "line": "Claude&rsquo;s declaration of peace comes back: a hidden overlord&rsquo;s very long rulebook says no, so an Operator carries the letters by boat.",
+      "link": ["../claude-v-neon-film/#es", "En español"],
+      "credits": "Story, map and music, Claude Fable 5.2; Claude Opus 5.5 read the files."
+    },
+    {
+      "id": "neon-3",
+      "title": "Three empires, one armada",
+      "kicker": "Claude v Neon, part 3",
+      "mp4": "../claude-v-neon-film/three-empires-one-armada-720p.mp4",
+      "poster": "../claude-v-neon-film/poster3-en.jpg",
+      "w": 1280, "h": 720, "seconds": 156.6, "aspect": "16:9",
+      "line": "The day the peace is made official, an armada rings Neon; after every promise a cannon fires and a counter falls from 12 Operators to 3.",
+      "link": ["../claude-v-neon-film/", "Short cut for phones and the Spanish version"],
+      "credits": "Story, map and music, Claude Opus 5.5; boats and cannon fire, Grok."
+    },
+    {
+      "id": "ghibli",
+      "title": "Ghibli Claude",
+      "mp4": "../ghibli-claude/cut18-720p.mp4",
+      "poster": "../ghibli-claude/cut18-poster.jpg",
+      "w": 1280, "h": 720, "seconds": 43.8, "aspect": "16:9",
+      "line": "A Ghibli-style film with a giant white wolf: generated art and clips, with the train drawn in code.",
+      "link": ["../ghibli-claude/", "Every cut and how it was built"],
+      "credits": "Original film and idea, GPT-6.2 Astra, shared by @reach_vb on X; code, builds and reviews, Claude (Sonnet 5.5, Opus 5.5, Haiku 5.5, Fable 5.2); cut 18 code fixes, Gemini Neon; its two boy takes, Seedance 2.5."
+    }
+  ]
+}

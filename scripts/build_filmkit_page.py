@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Build the film list on research/filmkit/index.html from research/filmkit/films.json.
+
+The page keeps its own head, lede and share tags; this fills the regions between
+<!-- gen:NAME --> and <!-- /gen:NAME --> (toc, count, films) and the meta description.
+Adding a film is one entry in films.json, then:
+  python3 scripts/build_filmkit_page.py && python3 scripts/share.py cards . && python3 scripts/share.py apply . && python3 scripts/seo.py apply
+--check exits 1 when the page differs from the data (share bars, which share.py writes, are ignored).
+Python 3 standard library only.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+import share
+
+ROOT = Path(__file__).resolve().parents[1]
+DIR = ROOT / "research" / "filmkit"
+WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+
+
+def fill(text, name, body):
+    a, b = f"<!-- gen:{name} -->", f"<!-- /gen:{name} -->"
+    if text.count(a) != 1 or text.count(b) != 1 or text.index(a) > text.index(b):
+        sys.exit(f"marker gen:{name}: expected one pair in order")
+    return text[:text.index(a) + len(a)] + body + text[text.index(b):]
+
+
+def seconds(s):
+    return f"{s:.1f}".rstrip("0").rstrip(".") + " s"
+
+
+def card(f):
+    tall = " tall" if f["h"] > f["w"] else ""
+    kicker = f'{f["kicker"]}. ' if f.get("kicker") else ""
+    more = f' <a href="{f["link"][0]}">{f["link"][1]}</a>.' if f.get("link") else ""
+    note = f'<p>{f.get("note", "")}{more}</p>\n'.replace("<p> ", "<p>") if f.get("note") or more else ""
+    return (f'<section class="film-card">\n<h2 id="{f["id"]}">{f["title"]}</h2>\n'
+            f'<p class="small">{kicker}{seconds(f["seconds"])}, {f["aspect"]}.</p>\n'
+            f'<video class="film{tall}" width="{f["w"]}" height="{f["h"]}" controls preload="none" playsinline '
+            f'poster="{f["poster"]}"><source src="{f["mp4"]}" type="video/mp4"></video>\n'
+            f'<p class="figcap">{f["line"]}</p>\n{note}</section>\n')
+
+
+def build(text, data):
+    films = data["films"]
+    toc = "".join(f'<li><a href="#{f["id"]}">{f["title"]}</a></li>' for f in films) + '<li><a href="#credits">Credits</a></li>'
+    credits = "".join(f'<p class="small">{f["title"]}: {f["credits"]}</p>\n' for f in films)
+    body = ("\n" + "".join(card(f) for f in films) + '<footer>\n<h2 id="credits">Credits</h2>\n' + credits
+            + '<p class="small">Not affiliated with or endorsed by any company named.</p>\n'
+            + '<p class="small">On behalf of ChimericLabs.</p>\n</footer>\n')
+    text = fill(text, "toc", toc)
+    text = fill(text, "count", WORDS[len(films)].capitalize() if len(films) < len(WORDS) else str(len(films)))
+    text = fill(text, "films", body)
+    return re.sub(r'(<meta name="description" content=")[^"]*(">)', lambda m: m.group(1) + data["description"] + m.group(2), text, count=1)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check", action="store_true", help="fail if the page differs from films.json")
+    args = ap.parse_args()
+    page = DIR / "index.html"
+    data = json.loads((DIR / "films.json").read_text(encoding="utf-8"))
+    for f in data["films"]:
+        for key in ("mp4", "poster"):
+            if not (DIR / f[key]).resolve().is_file():
+                sys.exit(f'{f["id"]}: {key} {f[key]} is missing')
+    old = page.read_text(encoding="utf-8")
+    new = build(old, data)
+    if args.check:
+        if share.BAR.sub("", old) != share.BAR.sub("", new):
+            sys.exit("research/filmkit/index.html does not match films.json: run scripts/build_filmkit_page.py")
+        print(f"ok: filmkit page matches films.json ({len(data['films'])} films)")
+        return
+    page.write_text(new, encoding="utf-8")
+    print(f"ok: {len(data['films'])} films; now run share.py cards, share.py apply and seo.py apply")
+
+
+if __name__ == "__main__":
+    main()
