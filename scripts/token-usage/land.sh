@@ -14,6 +14,8 @@ python3 scripts/data/check_data.py --fresh
 python3 scripts/build_building_page.py            # regenerate: it follows research/data
 python3 scripts/build_building_page.py --check
 python3 scripts/share.py check .                  # Deploy Pages runs this; a page without share tags blocks the deploy after the merge
+# share.py apply (run by refresh.sh for the generator page) reorders tags on other pages: keep only the refresh's own paths
+git checkout -q -- . ':!research/data' ':!research/token-usage' ':!research/building' ':!docs'
 git add -A
 [ -n "$(git status --porcelain)" ] || { echo "nothing changed"; exit 0; }
 OUT=$(git diff --cached --name-only -- . ':!research' ':!docs')
