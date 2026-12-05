@@ -1,0 +1,25 @@
+# ChimericLabs
+
+> ChimericLabs designs and builds software for clients and runs its own products: an Ethereum staking protocol, AI agent tooling and a private research platform.
+
+## Research
+
+- [What we've been building](https://chimericlabs.xyz/research/building/): Thirteen months of side projects at Chimeric Labs: what each one is, when it happened, and the AI tokens behind it.
+- [Claude v Neon: the whole story](https://chimericlabs.xyz/research/claude-v-neon-film/): A three-part film in the style of a map explainer, all on one page, in English and Spanish.
+- [How Claudefolio works](https://chimericlabs.xyz/research/claudefolio/): How Claudefolio turns broker data into a checked order sheet, with AI agents doing the research and a human approving every trade.
+- [FilmKit films](https://chimericlabs.xyz/research/filmkit/): Short films made in code with FilmKit: a possessed mug through 29 renderers, a lantern thief through many kinds of picture, a Ghibli-style wolf and a three-part map explainer.
+- [Ghibli Claude: a Ghibli-style short film rebuilt in code, with a giant white wolf](https://chimericlabs.xyz/research/ghibli-claude/): A 43.8 second Ghibli-style film: layered generated art animated by a small deterministic canvas engine at 60 fps, with a giant white wolf. How it was built and what went wrong.
+- [Image model bench: 25 models on APIMart, 17 scored on faces, plates and cut-out props](https://chimericlabs.xyz/research/image-model-bench/): Cost and quality of image models on one gateway: 28 tried, 25 returned an image, 17 scored. With a Pareto frontier, repeat runs, a reference-image test and the stills used in our Ghibli film. Small samples, one reviewer.
+- [What it looked like](https://chimericlabs.xyz/research/screenshots/): Screenshots of Chimeric Labs project sites, kept here because sites go offline.
+- [We made our SHA-256 miner about 42 times faster: C++ to Rust, then one patch](https://chimericlabs.xyz/research/sha256/): Our SHA-256 miner went from 2.6 to 109 million guesses a second, about 42 times faster. C++ to Rust with a SIMD library gave about 27 times; our patch on top gave about 1.5 times. Pictures, steps and every run.
+- [SHA-256 prefix search cost: 64 times more per character](https://chimericlabs.xyz/research/sha256-search-cost/): How many guesses, and how long, it takes to find a SHA-256 hash that starts with a prefix you choose. Each extra Base64 character costs 64 times more, or 32 times for a letter when case is ignored. Pictures and a calculator.
+- [Where our AI tokens went](https://chimericlabs.xyz/research/token-usage/): Measured Claude and Codex token use across our hosts: raw counts, where the weight sits, and what to cut.
+- [Trading bot 0x51C7…2A7F: how it trades, where its edge comes from, what it makes](https://chimericlabs.xyz/research/trading-bot-contract/): An Ethereum market-making contract: one trade, its timing edge, its stack, its profit.
+- [Video model bench: 15 image-to-video models, and where code motion is enough](https://chimericlabs.xyz/research/video-model-bench/): 15 image-to-video models compared on cost and quality, plus what veo3.1-fast did in our Ghibli film. Small samples.
+- [Wren: our own Claude Duet](https://chimericlabs.xyz/research/wren/): How we built Wren, our own Claude Duet: Claude Code on a server, reachable from a phone or ChatGPT, handing work to cheaper models and other agents.
+- [Wren scheduled jobs](https://chimericlabs.xyz/research/wren/jobs/): An example of scheduled jobs on the Wren server: name, what each does and how often.
+
+## Studio
+
+- [ChimericLabs — Design and Development Studio](https://chimericlabs.xyz/): ChimericLabs designs and builds software for clients and runs its own products: an Ethereum staking protocol, AI agent tooling and a private research platform.
+- [Portfolio — ChimericLabs](https://chimericlabs.xyz/portfolio.html): ChimericLabs portfolio: products we build and run, our AutoPay partnership, AI agent tooling, staking infrastructure and hackathon wins.
