@@ -765,9 +765,9 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">139</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">141</p></div>
 <div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">26</p></div>
-<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-04">2026-12-04</time></p></div>
+<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-05">2026-12-05</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
 <details>
@@ -785,6 +785,24 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-05">2026-12-05</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead)</td>
+<td data-label="What">Checked the study index log and read the list of past calls to see how they are scored</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. The text printed a few closes dated inside the sealed window that older records already hold. Nothing was fitted, scored or picked from them. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-05">2026-12-05</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Codex (building the study index for the portfolio lead)</td>
+<td data-label="What">Read old study reports to record each one&#x27;s conclusion</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. One report excerpt displayed an index fund close dated 2026-11-05, the last day of the sealed window. It was not used or cited. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-04">2026-12-04</time></th>
 <td data-label="Kind">looked</td>
@@ -2182,8 +2200,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <details class="article-sources">
 <summary>Sources</summary>
 <ul class="article-list">
-<li>Claudefolio repo: docs/workflows/claudefolio_review_and_trade.md, docs/approval_ledger.md (private repo).</li>
-<li>Agent Host repo: docs/ARCHITECTURE.md and its MCP tool registry (private repo).</li>
+<li>Claudefolio repo: the review-and-trade workflow and the approval ledger (private repo).</li>
+<li>Agent Host repo: the architecture doc and its MCP tool registry (private repo).</li>
 <li>crss: references/orchestration-flow.md, https://github.com/chimera-defi/claude-remote-session-skill</li>
 <li>Dates from each repo&#x27;s git log.</li>
 <li>The sealed-window ledger in the research repo (private).</li>
