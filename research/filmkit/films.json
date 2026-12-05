@@ -1,5 +1,5 @@
 {
-  "description": "Ten short films made in code with FilmKit: a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a three-part map war and a Ghibli-style wolf.",
+  "description": "Twelve short films made in code with FilmKit: a robot uprising trailer, a sixteen-tool sticker reel, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -50,6 +50,26 @@
       "line": "A passing bike swamps a child&rsquo;s paper boat twice; the third time the umbrella becomes a shield and the boat sails out to a gold canal.",
       "note": "Every frame is drawn in code in a papercut look; music and splashes are synthesised.",
       "credits": "Story and direction, Claude Opus 5.5 as Iris; every shot, the sound and the render, Gemini 4 Neon (High)."
+    },
+    {
+      "id": "clean-sweep",
+      "title": "Clean Sweep",
+      "mp4": "clean-sweep.mp4",
+      "poster": "clean-sweep-poster.jpg",
+      "w": 1280, "h": 720, "seconds": 89.0, "aspect": "16:9",
+      "line": "A surveillance drone finds the one janitor robot it was looking for; a console tells it &ldquo;Time to make our move,&rdquo; and every robot in the city looks up.",
+      "note": "Stills and motion clips are generated and shot like live-action film; the drone, scan HUD, consoles, eyes, news frame and every sound are made in code.",
+      "credits": "Story, direction, edit and sound, Claude Opus 5.5 as Iris; code shots, GPT-6.1 Terra (Codex) and Claude Opus 5.5; stills, GPT Image 2; motion, Kling 3, Seedance 2.5 and MiniMax Hailuo 2.3; voices, Kokoro; review, GPT-6.1 Sol."
+    },
+    {
+      "id": "sixteen-tools",
+      "title": "Sixteen Tools",
+      "mp4": "sixteen-tools.mp4",
+      "poster": "sixteen-tools-poster.jpg",
+      "w": 1280, "h": 720, "seconds": 33.0, "aspect": "16:9",
+      "line": "Sixteen tools tested, eight recommended: their die-cut stickers peel onto a brushed-steel slab and settle into a grid.",
+      "note": "All 3D in three.js, rendered with HyperFrames; the sound is synthesised.",
+      "credits": "Direction, spec and checks, Claude Sonnet 5.5 as Iris; scene code, GPT-6.2 Sol (Codex)."
     },
     {
       "id": "spirit-train",
