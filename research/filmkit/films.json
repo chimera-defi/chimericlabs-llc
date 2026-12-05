@@ -1,5 +1,5 @@
 {
-  "description": "Twelve short films made in code with FilmKit: a robot uprising trailer, a sixteen-tool sticker reel, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a three-part map war and a Ghibli-style wolf.",
+  "description": "Thirteen short films made in code with FilmKit: a robot uprising trailer, a sixteen-tool sticker reel, a faster sticker wall of everything in FilmKit, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -70,6 +70,16 @@
       "line": "Sixteen tools tested, eight recommended: their die-cut stickers peel onto a brushed-steel slab and settle into a grid.",
       "note": "All 3D in three.js, rendered with HyperFrames; the sound is synthesised.",
       "credits": "Direction, spec and checks, Claude Sonnet 5.5 as Iris; scene code, GPT-6.2 Sol (Codex)."
+    },
+    {
+      "id": "tools-v2",
+      "title": "Everything in FilmKit",
+      "mp4": "tools-v2.mp4",
+      "poster": "tools-v2-poster.jpg",
+      "w": 1280, "h": 720, "seconds": 47.4, "aspect": "16:9",
+      "line": "Stickers slap onto a steel wall one every 0.6 s: sixteen tools, twelve new FilmKit features, 29 looks of one mug and five sticker finishes.",
+      "note": "Every sticker is drawn in canvas; the mean frame-to-frame change is 2.3 times Sixteen Tools (10 fps, 160&times;90 grey, n=474 frames against 330).",
+      "credits": "Direction and code, Claude Sonnet 5.5 as Iris; mug art, GPT Image 2; sound synthesised in code."
     },
     {
       "id": "spirit-train",
