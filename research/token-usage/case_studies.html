@@ -17,11 +17,11 @@ Details: across all 3 tasks the Claude session used about 7.2M tokens, mostly re
 </article>
 <article class="case">
 <h3>Compaction cuts context to a tenth</h3>
-<p class="story">Compaction cut a long session&#x27;s carried text to a median 10% of its size, and one session did it 159 times in 633 hours.</p>
+<p class="story">Compaction cut a long session&#x27;s carried text to a median 10% of its size, and one session did it 168 times in 669 hours.</p>
 <details><summary>Details and sources</summary>
 <p>When a session&#x27;s text gets too long, Claude Code summarizes it into a shorter one (compaction) so the work can go on.</p>
-<p>Across 2,409 compactions still on disk, 460,928,039 tokens became 47,942,485, freeing 412,985,554. The busiest session compacted 159 times, about once every 240 minutes.</p>
-<p>Median size after compaction: 9.7% of before.</p>
+<p>Across 2,554 compactions still on disk, 487,555,460 tokens became 50,469,651, freeing 437,085,809. The busiest session compacted 168 times, about once every 240 minutes.</p>
+<p>Median size after compaction: 9.6% of before.</p>
 <p>Compaction frees space but does not stop the text growing back.</p>
 <p>Claude deletes transcripts after about 30 days, so this counts only transcripts still on disk and shrinks with each refresh unless retention is raised. Duplicate records from resumed sessions are removed.</p>
 <ul>
@@ -99,6 +99,6 @@ Details: across all 3 tasks the Claude session used about 7.2M tokens, mostly re
 </article>
 <details><summary>Quick facts</summary><ul>
 <li>Haiku&#x27;s share of Claude raw tokens by week: 21.2% (2026-11-02), 1.9% (2026-11-09), 2.3% (2026-11-16), 2.3% (2026-11-23). Opus raw tokens fell 46% between the last two complete weeks (2,259,638,485 to 1,211,138,242). Which model a session used is not logged, so the cause is not established.</li>
-<li>In 2026-11-27..2026-12-03 (last 7 complete UTC days), Claude read 117 cached tokens for each token it wrote; Codex read 133.</li>
+<li>In 2026-11-28..2026-12-04 (last 7 complete UTC days), Claude read 114 cached tokens for each token it wrote; Codex read 135.</li>
 </ul></details>
 </section>
