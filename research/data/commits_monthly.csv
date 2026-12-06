@@ -68,7 +68,7 @@ month,project,commits_landed,commits_all_refs,days
 2026-07,eth2-quickstart,27,238,31
 2026-08,Agent skills,19,43,31
 2026-08,Claudefolio,866,1112,31
-2026-08,Experiments monorepo,1,1,31
+2026-08,Experiments monorepo,0,1,31
 2026-08,Intelex,0,16,31
 2026-08,Other private work,0,1,31
 2026-08,Other public,0,16,31
@@ -90,7 +90,7 @@ month,project,commits_landed,commits_all_refs,days
 2026-09,Wallet Radar,5,14,30
 2026-09,crss,71,197,30
 2026-09,eth2-quickstart,12,73,30
-2026-10,Agent skills,55,118,31
+2026-10,Agent skills,54,118,31
 2026-10,Claudefolio,1339,1615,31
 2026-10,DispatchBench,203,324,31
 2026-10,Experiments monorepo,2,2,31
@@ -98,7 +98,7 @@ month,project,commits_landed,commits_all_refs,days
 2026-10,Other private work,62,73,31
 2026-10,Other public,4,8,31
 2026-10,SpecForge,0,6,31
-2026-10,This site,39,59,31
+2026-10,This site,37,59,31
 2026-10,Trading tools,254,354,31
 2026-10,Wallet Radar,67,186,31
 2026-10,crss,144,351,31
@@ -107,7 +107,7 @@ month,project,commits_landed,commits_all_refs,days
 2026-11,Claudefolio,1441,2034,30
 2026-11,DispatchBench,97,158,30
 2026-11,Experiments monorepo,3,8,30
-2026-11,Other private work,878,1607,30
+2026-11,Other private work,883,1614,30
 2026-11,Other public,2,6,30
 2026-11,SharedStake,1,3,30
 2026-11,This site,302,511,30
@@ -115,15 +115,15 @@ month,project,commits_landed,commits_all_refs,days
 2026-11,Wallet Radar,33,58,30
 2026-11,crss,86,172,30
 2026-11,eth2-quickstart,14,24,30
-2026-12,Agent skills,40,63,5
-2026-12,Claudefolio,320,549,5
-2026-12,DispatchBench,125,187,5
-2026-12,Experiments monorepo,12,23,5
-2026-12,Intelex,0,1,5
-2026-12,Other private work,570,1014,5
-2026-12,SharedStake,0,74,5
-2026-12,This site,111,191,5
-2026-12,Trading tools,36,53,5
-2026-12,Wallet Radar,31,60,5
-2026-12,crss,16,25,5
-2026-12,eth2-quickstart,3,5,5
+2026-12,Agent skills,41,65,6
+2026-12,Claudefolio,343,584,6
+2026-12,DispatchBench,141,204,6
+2026-12,Experiments monorepo,12,23,6
+2026-12,Intelex,0,1,6
+2026-12,Other private work,722,1240,6
+2026-12,SharedStake,0,74,6
+2026-12,This site,117,204,6
+2026-12,Trading tools,39,61,6
+2026-12,Wallet Radar,40,78,6
+2026-12,crss,16,25,6
+2026-12,eth2-quickstart,5,8,6
