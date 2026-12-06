@@ -9,22 +9,22 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-12-05",
+ "data_through": "2026-12-06",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 8967
+   "n": 9002
   },
   {
    "colour": "var(--data-2)",
    "label": "Trading tools",
-   "n": 1299
+   "n": 1307
   },
   {
    "colour": "var(--data-3)",
    "label": "Staking tools",
-   "n": 1267
+   "n": 1270
   },
   {
    "colour": "var(--data-4)",
@@ -39,22 +39,22 @@
   {
    "colour": "var(--data-6)",
    "label": "Agent skills",
-   "n": 817
+   "n": 819
   },
   {
    "colour": "var(--data-7)",
    "label": "This site",
-   "n": 806
+   "n": 819
   },
   {
    "colour": "var(--data-8)",
    "label": "DispatchBench",
-   "n": 669
+   "n": 686
   },
   {
    "colour": "var(--data-9)",
    "label": "Wallet Radar",
-   "n": 537
+   "n": 555
   },
   {
    "colour": "var(--data-10)",
@@ -79,7 +79,7 @@
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 2871
+   "n": 3104
   }
  ],
  "months": [
@@ -165,14 +165,14 @@
    "days": 30,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4836
+   "n": 4843
   },
   {
-   "days": 5,
+   "days": 6,
    "days_in_month": 31,
    "month": "2026-12",
-   "n": 2245
+   "n": 2567
   }
  ],
- "total": 20686
+ "total": 21015
 }
