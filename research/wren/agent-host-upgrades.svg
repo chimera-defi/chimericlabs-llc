@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<style>
+  .bg{fill:#08111f}.panel{fill:#101c2d;stroke:#42d9ff;stroke-width:2}.future{fill:#101827;stroke:#8392a8;stroke-width:2;stroke-dasharray:10 8}
+  .title{fill:#fff;font:700 42px Arial,sans-serif}.sub{fill:#a9bdd3;font:22px Arial,sans-serif}
+  .h{fill:#fff;font:700 24px Arial,sans-serif}.t{fill:#d9e8f6;font:19px Arial,sans-serif}.tiny{fill:#9fb2c8;font:16px Arial,sans-serif}
+  .built{fill:#55f0b0;font:700 16px Arial,sans-serif}.fut{fill:#c3cbd6;font:700 16px Arial,sans-serif}
+  .line{stroke:#42d9ff;stroke-width:3;fill:none}.dash{stroke:#8392a8;stroke-width:3;stroke-dasharray:10 8;fill:none}
+  .accent{fill:#162a40;stroke:#55f0b0;stroke-width:2}.worker{fill:#132238;stroke:#42d9ff;stroke-width:2}
+  .receipt{fill:#17223a;stroke:#ffcf66;stroke-width:2}
+</style>
+<rect class="bg" width="1600" height="1000"/>
+<text x="70" y="70" class="title">AGENT HOST — Your agents change. Their home and work survive.</text>
+<text x="70" y="108" class="sub">Editable architecture • solid = built/current • dashed = integration/future</text>
+
+<!-- durable agent -->
+<rect x="70" y="155" rx="22" width="420" height="190" class="accent"/>
+<text x="95" y="195" class="built">DURABLE LOGICAL AGENT</text>
+<text x="95" y="235" class="h">Sterling</text>
+<text x="95" y="270" class="t">identity • owner • mandate • permissions</text>
+<text x="95" y="302" class="t">memory refs • mailboxes • active campaigns</text>
+<text x="95" y="330" class="tiny">Agent ≠ worker ≠ model ≠ provider</text>
+
+<!-- campaigns -->
+<rect x="570" y="155" rx="22" width="420" height="190" class="panel"/>
+<text x="595" y="195" class="built">1 AGENT → MANY CAMPAIGNS</text>
+<text x="595" y="235" class="h">Portfolio OS • Atlas • Research</text>
+<text x="595" y="270" class="t">checkpoint • evidence • canonical state</text>
+<text x="595" y="302" class="t">Next Nudge • delivery receipts • history</text>
+<path d="M490 250 H570" class="line"/>
+
+<!-- control plane -->
+<rect x="70" y="400" rx="22" width="920" height="210" class="panel"/>
+<text x="95" y="440" class="built">BUILT — AGENT HOST CONTROL PLANE</text>
+<text x="95" y="482" class="h">Campaigns + CAS checkpoints</text>
+<text x="95" y="518" class="t">Message bus + ACK/delivery discipline • typed canonical data</text>
+<text x="95" y="552" class="t">Files/shared memory • authority/permissions • observability/refusals</text>
+<text x="95" y="586" class="tiny">Control plane owns durable work. Providers only execute assignments.</text>
+<path d="M280 345 V400" class="line"/><path d="M780 345 V400" class="line"/>
+
+<!-- assignments -->
+<rect x="1060" y="155" rx="22" width="470" height="455" class="panel"/>
+<text x="1085" y="195" class="built">WORKER ASSIGNMENTS — AUTHORITY</text>
+<text x="1085" y="230" class="tiny">Campaign → many concurrent assignments</text>
+<rect x="1090" y="260" rx="14" width="410" height="70" class="worker"/>
+<text x="1110" y="290" class="h">PRIMARY</text><text x="1260" y="290" class="t">Claude Opus</text>
+<text x="1110" y="316" class="tiny">epoch 7 • ACTIVE • leased</text>
+<rect x="1090" y="345" rx="14" width="410" height="70" class="worker"/>
+<text x="1110" y="375" class="h">VALIDATOR</text><text x="1260" y="375" class="t">Codex</text>
+<text x="1110" y="401" class="tiny">epoch 3 • ACTIVE</text>
+<rect x="1090" y="430" rx="14" width="410" height="70" class="future"/>
+<text x="1110" y="460" class="h">BUILD</text><text x="1260" y="460" class="t">Devin</text>
+<text x="1110" y="486" class="tiny">future adapter • same schema</text>
+<rect x="1090" y="515" rx="14" width="410" height="70" class="future"/>
+<text x="1110" y="545" class="h">RESEARCH</text><text x="1260" y="545" class="t">Gemini / others</text>
+<text x="1110" y="571" class="tiny">future adapters • provider is opaque data</text>
+<path d="M990 505 H1060" class="line"/>
+
+<!-- adapters -->
+<rect x="70" y="670" rx="22" width="920" height="250" class="panel"/>
+<text x="95" y="710" class="built">WORKERADAPTER — LAST-MILE DELIVERY</text>
+<text x="95" y="746" class="t">probe(worker_ref) → liveness / busy / native route</text>
+<text x="95" y="780" class="t">deliver(envelope) → evidence-backed DeliveryAttempt</text>
+<rect x="95" y="815" rx="12" width="250" height="70" class="worker"/>
+<text x="115" y="846" class="h">ClaudeAdapter</text><text x="115" y="872" class="tiny">native socket + CRSS fallback</text>
+<rect x="365" y="815" rx="12" width="250" height="70" class="worker"/>
+<text x="385" y="846" class="h">CodexAdapter</text><text x="385" y="872" class="tiny">queue / turn evidence</text>
+<rect x="635" y="815" rx="12" width="325" height="70" class="future"/>
+<text x="655" y="846" class="h">Devin • Gemini • OpenCode</text><text x="655" y="872" class="tiny">future adapters; no Agent schema change</text>
+
+<!-- receipt ledger -->
+<rect x="1060" y="670" rx="22" width="470" height="250" class="receipt"/>
+<text x="1085" y="710" class="h">DeliveryAttempt ≠ ownership</text>
+<text x="1085" y="750" class="t">CLAIMED → BRIDGE_RECEIVED</text>
+<text x="1085" y="785" class="t">→ NATIVE_SENT / QUEUED</text>
+<text x="1085" y="820" class="t">→ ACCEPTED → TURN_STARTED → ACKED</text>
+<text x="1085" y="860" class="tiny">Retries/dedupe live here.</text>
+<text x="1085" y="890" class="tiny">Only WorkerAssignment can grant/reassign authority.</text>
+
+<!-- failover -->
+<path d="M1295 330 C1530 350 1530 620 1295 670" class="dash"/>
+<text x="1350" y="635" class="fut">FAILOVER RECEIPT</text>
+<text x="1040" y="955" class="sub">Claude unavailable → assignment epoch increments → Codex resumes same Agent + Campaign + checkpoint. Identity survives.</text>
+</svg>
