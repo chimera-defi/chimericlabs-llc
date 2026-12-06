@@ -1,4 +1,4 @@
-#!/usr/bin/env python3 -I
+#!/usr/bin/env python3
 """Called by land.sh before the data check. If check_data.py --fresh fails ONLY on commit-count drops
 (commits_daily.csv: DAY fell OLD -> NEW with no "restated" entry), add one 'Restated' changelog row per drop,
 dated on the data-through day, with the old and new counts. Any other failure is left for the real check to report.
@@ -12,6 +12,8 @@ drop = re.compile(r'FAIL commits_daily\.csv: (\d{4}-\d{2}-\d{2}) fell (\d+) -> (
 drops = [drop.match(l) for l in fails]
 if not fails or not all(drops):
     print('restate_drops: nothing to add' if not fails else 'restate_drops: other failures present, not touching the changelog'); sys.exit(0)
+if any(int(m[3]) * 2 < int(m[2]) for m in drops):   # a drop of more than half is a broken series, not a restatement
+    print('restate_drops: a drop of more than half, not touching the changelog'); sys.exit(0)
 last = max(r['date'] for r in csv.DictReader(open(REPO / 'research/token-usage/daily.csv')))
 with open(REPO / 'research/data/changelog.csv', 'a', newline='') as f:
     w = csv.writer(f)
