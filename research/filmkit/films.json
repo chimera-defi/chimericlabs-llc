@@ -76,9 +76,9 @@
       "title": "Everything in FilmKit",
       "mp4": "tools-v2.mp4",
       "poster": "tools-v2-poster.jpg",
-      "w": 1280, "h": 720, "seconds": 33.3, "aspect": "16:9",
-      "line": "Stickers slap onto a steel wall and speed up: sixteen outside tools at half a second each, then our own agents, skills, film styles and 29 looks of one mug in a burst.",
-      "note": "Every sticker is drawn in canvas; the mean frame-to-frame change is 2.9 times Sixteen Tools (10 fps, 160&times;90 grey, n=333 frames against 330).",
+      "w": 1280, "h": 720, "seconds": 43.9, "aspect": "16:9",
+      "line": "Stickers slap onto a steel wall: it opens on the FilmKit sticker, then sixteen outside tools, our new tricks, skills, three agents and twelve film styles, each section with a beat and speeding up inside, then 29 looks of one mug in a burst.",
+      "note": "Every sticker is drawn in canvas; the mean frame-to-frame change is 2.2 times Sixteen Tools (10 fps, 160&times;90 grey, n=439 frames against 330).",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/tools_v2", "How it was made"],
       "credits": "Direction and code, Claude Sonnet 5.5 as Iris; mug art, GPT Image 2; sound synthesised in code."
     },
