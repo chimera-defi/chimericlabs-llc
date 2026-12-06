@@ -267,6 +267,8 @@
         <ul class="wren-list">
           <li><b>Agent Host owns the state.</b> That means campaigns, checkpoints, the message bus with acknowledgements, typed data, permissions and observability.</li>
           <li><b>Claude and Codex are the verified workers.</b> The figure's example moves work from Claude to Codex at a checkpoint. Failover tooling is still on the roadmap.</li>
+          <li><b>Operator Chrome is one more route.</b> Claude sessions drive our own signed-in Chrome through its extension. They read and post in ChatGPT when asked, and do browser-only steps such as DNS panels and connector refresh.</li>
+          <li><b>The browser route has limits.</b> Each session gets one tab group and closes its tabs afterwards. A login page stops the run.</li>
           <li><b>The rest are not built yet.</b> Devin, Gemini, Neon, OpenCode, Hermes and local models are dashed.</li>
           <li><b>Next: an OAB-inspired WorkerAdapter.</b> It would wake a worker and hand it messages directly.</li>
         </ul>
