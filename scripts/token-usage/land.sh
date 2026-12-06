@@ -10,6 +10,7 @@ git -C "$MAIN" worktree remove --force "$WT" 2>/dev/null || true
 git -C "$MAIN" worktree add -q -B "$BR" "$WT" refs/remotes/origin/main
 cd "$WT"
 bash scripts/token-usage/refresh.sh                       # a full run: --quick would fill new days with zero commits
+python3 scripts/token-usage/restate_drops.py             # a commit-count drop only needs a 'restated' row: add it with the old and new counts
 python3 scripts/data/check_data.py --fresh
 python3 scripts/build_building_page.py            # regenerate: it follows research/data
 python3 scripts/build_building_page.py --check
