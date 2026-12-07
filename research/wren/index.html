@@ -266,7 +266,7 @@
         </figure>
         <figure>
           <a href="agent-host-upgrades.svg" target="_blank" rel="noopener"><img src="agent-host-upgrades.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="Diagram of proposed Agent Host upgrades. A durable logical agent, Sterling, has many campaigns. The built control plane holds campaigns with checkpoints, the message bus with acknowledgements, typed data, files, permissions and observability. Worker assignments name Claude Opus as primary, Codex as validator, and Devin and Gemini as future adapters. A WorkerAdapter layer probes a worker and delivers messages through a Claude adapter, a Codex adapter and future adapters. A failover receipt shows Codex resuming the same agent and campaign when Claude is unavailable."></a>
-          <figcaption>Proposed upgrades, drawn by ChatGPT on 6 December 2026. Automatic failover and the native WorkerAdapter are not built yet. The last line runs off the edge. Tap to enlarge.</figcaption>
+          <figcaption>Proposed upgrades, drawn by ChatGPT on 6 December 2026. Automatic failover and the native WorkerAdapter are not built yet. Tap to enlarge.</figcaption>
         </figure>
         <ul class="wren-list">
           <li><b>Agent Host owns the state.</b> That means campaigns, checkpoints, the message bus with acknowledgements, typed data, permissions and observability.</li>

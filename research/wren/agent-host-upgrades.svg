@@ -79,5 +79,6 @@
 <!-- failover -->
 <path d="M1295 330 C1530 350 1530 620 1295 670" class="dash"/>
 <text x="1350" y="635" class="fut">FAILOVER RECEIPT</text>
-<text x="1040" y="955" class="sub">Claude unavailable → assignment epoch increments → Codex resumes same Agent + Campaign + checkpoint. Identity survives.</text>
+<text x="70" y="955" class="sub">Claude unavailable → assignment epoch increments → Codex resumes</text>
+<text x="70" y="985" class="sub">the same Agent + Campaign + checkpoint. Identity survives.</text>
 </svg>
