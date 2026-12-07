@@ -694,7 +694,7 @@ date,project,commits_landed,commits_all_refs
 2026-08-02,crss,1,1
 2026-08-02,eth2-quickstart,0,4
 2026-08-03,Claudefolio,18,37
-2026-08-03,SharedStake,0,2
+2026-08-03,Other private work,0,2
 2026-08-03,crss,1,1
 2026-08-03,eth2-quickstart,0,2
 2026-08-04,Claudefolio,14,33
@@ -1274,6 +1274,10 @@ date,project,commits_landed,commits_all_refs
 2026-12-05,Trading tools,4,7
 2026-12-05,Wallet Radar,31,56
 2026-12-05,eth2-quickstart,5,8
-2026-12-06,Other private work,4,8
-2026-12-06,This site,1,2
-2026-12-06,Trading tools,3,8
+2026-12-06,Claudefolio,6,10
+2026-12-06,Other private work,66,110
+2026-12-06,This site,5,14
+2026-12-06,Trading tools,16,24
+2026-12-06,Wallet Radar,19,42
+2026-12-06,crss,7,9
+2026-12-07,Claudefolio,7,10
