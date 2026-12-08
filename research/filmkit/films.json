@@ -1,5 +1,5 @@
 {
-  "description": "Eighteen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards, a three-part map war and a Ghibli-style wolf.",
+  "description": "Twenty-two short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our own count of the rare sums where it fails, a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -110,9 +110,9 @@
       "title": "A Master Key for Number Theory? Part 1: Teaser",
       "mp4": "abc-teaser.mp4",
       "poster": "abc-teaser-poster.jpg",
-      "w": 1080, "h": 1350, "seconds": 40.0, "aspect": "4:5",
+      "w": 720, "h": 900, "seconds": 40.0, "aspect": "4:5",
       "line": "A 40 second teaser on a claimed proof of the abc conjecture: the date, the 41 Lean files that end in sorry, and the proofs that are promised but not yet public.",
-      "note": "Hand-drawn paper and marker look; every claim is labelled as claimed. Part 1 of a series; Part 2 explains abc in plain drawings.",
+      "note": "Flat sticker cards on brushed steel; every claim is labelled as claimed. Part 1 of a series; Part 2 explains abc in plain drawings.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
     },
@@ -121,11 +121,55 @@
       "title": "A Master Key for Number Theory? Part 2: The Idea, Drawn",
       "mp4": "abc-explainer.mp4",
       "poster": "abc-explainer-poster.jpg",
-      "w": 1080, "h": 1350, "seconds": 110.0, "aspect": "4:5",
+      "w": 720, "h": 900, "seconds": 110.0, "aspect": "4:5",
       "line": "A plain-words explainer of the claimed abc proof, one drawing per idea: what a prime is, what rad is, why a + b = c with big powers is the puzzle, and what a bound would change.",
-      "note": "Paper and marker look; the worked numbers are 2 + 9 = 11 from the source page, plus our own 1 + 8 = 9 and 1 + 80 = 81. Claims are labelled as claimed or would; the film ends on what is not yet checked.",
+      "note": "Flat sticker cards on brushed steel; the worked numbers are 2 + 9 = 11 from the source page, plus our own 1 + 8 = 9 and 1 + 80 = 81. Claims are labelled as claimed or would; the film ends on what is not yet checked.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
+    },
+    {
+      "id": "abc-p3",
+      "title": "A Master Key for Number Theory? Part 3: Our Count",
+      "mp4": "abc-p3.mp4",
+      "poster": "abc-p3-poster.jpg",
+      "w": 720, "h": 900, "seconds": 50, "aspect": "4:5",
+      "line": "We searched every sum a + b = c with no shared factors and c up to 30,000: 136,785,886 of them, and only 234 where c is bigger than rad.",
+      "note": "Our own count, labelled ours; the claim that big wins stop past a point is labelled claimed and not yet independently checked. Part 3 of a series.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
+      "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
+    },
+    {
+      "id": "abc-p4",
+      "title": "A Master Key for Number Theory? Part 4: More Kinds of Numbers",
+      "mp4": "abc-p4.mp4",
+      "poster": "abc-p4-poster.jpg",
+      "w": 720, "h": 900, "seconds": 45, "aspect": "4:5",
+      "line": "The claim reaches past whole numbers: i times i = -1, numbers like 2 + 3i, primes that split (5 = (2+i)(2-i)) and a size called height.",
+      "note": "The arithmetic is checked; that abc holds in these systems is labelled claimed. Part 4 of a series.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
+      "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
+    },
+    {
+      "id": "abc-p7",
+      "title": "A Master Key for Number Theory? Part 7: What Others Say",
+      "mp4": "abc-p7.mp4",
+      "poster": "abc-p7-poster.jpg",
+      "w": 720, "h": 900, "seconds": 45, "aspect": "4:5",
+      "line": "Who agrees so far: 41 Lean files that end in sorry, news sites with no paper, a reaction that is not a check, and what a real check would take.",
+      "note": "Every statement is attributed to the person or outlet that made it; outside checks: none yet. Part 7 of a series.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
+      "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
+    },
+    {
+      "id": "abc-p8",
+      "title": "The 1 + 4374 = 4375 Triple",
+      "mp4": "abc-p8.mp4",
+      "poster": "abc-p8-poster.jpg",
+      "w": 720, "h": 900, "seconds": 40, "aspect": "4:5",
+      "line": "Out of 136,785,886 sums we checked, 234 beat rad; the best is 1 + 4374 = 4375, where c is 20.8 times rad.",
+      "note": "Our own count up to c = 30,000, labelled ours next to the claim, which is labelled not yet checked. Can be watched alone or after Part 3.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
+      "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
     },
     {
       "id": "twelve-countries",
