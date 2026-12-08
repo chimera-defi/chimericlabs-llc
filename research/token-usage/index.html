@@ -842,9 +842,11 @@ function updateRangeTiles(rows){
  }
  document.getElementById('coverage-basis').textContent=standard?'Chart includes early recovery; headline uses measured best per day.':'Chart and headline use the same dated observations for this selection.';
 }
-function commitsInRange(from=commitStart(activeRange)){return (DATA.commits||[]).filter(r=>r.date>=from&&r.date<=rangeEnd());}
+// One rule for headline, chart and attribution: the Jul-Aug Codex spike filter removes Codex-only commits as well as tokens.
+const spikeCommitDay=d=>activeRange==='exclude'&&d>='2026-07-01'&&d<='2026-08-31';
+function commitsInRange(from=commitStart(activeRange)){return (DATA.commits||[]).filter(r=>r.date>=from&&r.date<=rangeEnd()).map(r=>spikeCommitDay(r.date)&&r.codex?{...r,codex:0,total:r.total-r.codex}:r);}
 function commitBuckets(granularity,from){
- const by={};commitsInRange(from).forEach(r=>{const k=key(r.date,granularity),v=(by[k]??={human:0,claude:0,codex:0,claude_codex:0,other:0});v.human+=r.human;v.claude+=r.claude;v.codex+=activeRange==='exclude'&&r.date>='2026-07-01'&&r.date<='2026-08-31'?0:r.codex;v.claude_codex+=r.claude_codex;v.other+=r.other;});return by;
+ const by={};commitsInRange(from).forEach(r=>{const k=key(r.date,granularity),v=(by[k]??={human:0,claude:0,codex:0,claude_codex:0,other:0});v.human+=r.human;v.claude+=r.claude;v.codex+=r.codex;v.claude_codex+=r.claude_codex;v.other+=r.other;});return by;
 }
 let overlayDaily=false;
 function activeOverlay(){return ['commits','added','removed','touched'].find(k=>document.getElementById('show-'+k)?.checked);}
