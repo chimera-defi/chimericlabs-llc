@@ -871,31 +871,39 @@
           return repos;
         };
 
-        const bindControls = (repos) => {
-          [repoSearch, repoSort, hideArchived].forEach((el) =>
-            el.addEventListener("input", () => applyFilters(repos))
-          );
-        };
-
         // Last-known-good inventory, embedded at build time (scripts/portfolio_inventory.py).
+        // It renders at once, so a slow, blocked or stalled GitHub API never leaves the list empty.
         const snapshot = JSON.parse(document.getElementById("repo-snapshot").textContent);
-        const show = (repos, note) => {
-          repoLoading.textContent = note || "";
-          if (!note) repoLoading.remove();
-          bindControls(repos);
-          applyFilters(repos);
-          if (note) repoSummary.textContent += ` (snapshot of ${snapshot.as_of})`;
+        let current = snapshot.repos;
+        let note = "";
+        const refresh = () => {
+          applyFilters(current);
+          if (note) repoSummary.textContent += ` (${note})`;
         };
+        [repoSearch, repoSort, hideArchived].forEach((el) => el.addEventListener("input", refresh));
 
-        fetchAllRepos()
-          .then((repos) => show(repos))
+        if (current.length) {
+          note = `saved list from ${snapshot.as_of}`;
+          repoLoading.textContent = "Checking GitHub for newer data...";
+          refresh();
+        }
+
+        const live = fetchAllRepos();
+        const deadline = new Promise((_, reject) => setTimeout(() => reject(new Error("timed out")), 10000));
+        Promise.race([live, deadline])
+          .then((repos) => {
+            current = repos;
+            note = "";
+            repoLoading.remove();
+            refresh();
+          })
           .catch((error) => {
             if (!snapshot.repos.length) {
               repoLoading.textContent = `Could not load repositories right now (${error.message}).`;
               repoSummary.textContent = "Project list unavailable";
               return;
             }
-            show(snapshot.repos, `GitHub is not answering (${error.message}). Showing the saved list from ${snapshot.as_of}.`);
+            repoLoading.textContent = `GitHub is not answering (${error.message}). Showing the saved list from ${snapshot.as_of}.`;
           });
       })();
     </script>
