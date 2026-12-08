@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The abc claim in seven steps</title>
+<meta name="description" content="The claimed proof of the abc conjecture in seven short steps: a drawn clip, a plain-words recap and one thing to try for each. Primes, rad, the puzzle, what a bound means and what it would open. Claimed, not checked.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/abc/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<style>
+.rail { position: sticky; top: 3.5rem; z-index: 4; margin: var(--space-4) calc(var(--space-4) * -1) 0; padding: var(--space-2) var(--space-4) 0; background: var(--bg); border-bottom: 1px solid var(--hairline); }
+@media (min-width: 640px) { .rail { margin-inline: -2rem; padding-inline: 2rem; } }
+.rail-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.rail-now { margin: 0; font: 600 .8125rem/1.3 var(--f-mono); color: var(--ink); }
+.rail ol { display: flex; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+.art .rail a { display: grid; place-items: center; min-width: 44px; min-height: 44px; font: 600 .9375rem var(--f-mono); color: var(--ink-2); text-decoration: none; border: 1.5px solid transparent; }
+.art .rail a:hover { color: var(--ink); border-color: var(--line); }
+.art .rail a[aria-current="step"] { color: var(--bg); background: var(--ink); }
+.rail-bar { height: 3px; margin-top: var(--space-1); background: var(--hairline); }
+.rail-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+.step { margin-top: var(--space-8); scroll-margin-top: 9rem; }
+.step h2 { margin-top: var(--space-1); }
+.clip { max-width: 480px; margin-top: var(--space-3); }
+.clip-play { display: block; position: relative; width: 100%; padding: 0; border: 1px solid var(--line); background: #000; cursor: pointer; }
+.clip-play img, .clip video { display: block; width: 100%; height: auto; }
+.clip video { border: 1px solid var(--line); background: #000; }
+.clip-cta { position: absolute; left: var(--space-3); bottom: var(--space-3); padding: var(--space-2) var(--space-3); min-height: 44px; display: inline-flex; align-items: center; font: 600 .9375rem var(--f-mono); color: var(--bg); background: var(--ink); }
+.clip-note { margin: var(--space-2) 0 0; font: 600 .875rem var(--f-mono); }
+.clip-note button { min-height: 44px; margin-right: var(--space-3); padding: 0 var(--space-3); font: inherit; color: var(--ink); background: transparent; border: 1.5px solid var(--ink); cursor: pointer; }
+.tbl { margin-top: var(--space-4); overflow-x: auto; }
+.tbl table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.tbl caption { text-align: left; font-size: .875rem; color: var(--ink-2); padding-bottom: var(--space-2); }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-top: 1px solid var(--line); }
+.tbl thead th { font: 600 .75rem var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.glance { margin: var(--space-4) 0 0; } .glance dt { font-weight: 700; margin-top: var(--space-3); } .glance dd { margin: 0; }
+.srcs { padding-left: 0; list-style: none; } .srcs li { margin-bottom: var(--space-3); }
+@media (max-width: 40rem) {
+  .tbl thead { position: absolute; left: -9999px; }
+  .tbl caption { display: block; }
+  .tbl table, .tbl tbody, .tbl tr, .tbl th, .tbl td { display: block; width: 100%; }
+  .tbl tr { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+  .tbl th, .tbl td { border: 0; padding: var(--space-1) 0; }
+  .tbl th[scope=row] { font-weight: 700; }
+}
+.try { margin-top: var(--space-5); padding: var(--space-3) var(--space-4); border: 1.5px solid var(--ink); background: var(--surface); }
+.try p { margin: var(--space-2) 0 0; }
+.try .try-h { margin: 0; font: 600 .8125rem var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--accent-ink); }
+.try summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; }
+.step-nav { margin-top: var(--space-4); }
+.art .next { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.state { margin-top: var(--space-5); padding: var(--space-4); background: var(--band); color: var(--band-ink); }
+.state p, .state li { color: var(--band-ink); }
+.state ul { margin: var(--space-3) 0 0; padding-left: 1.25rem; }
+.art footer { margin-top: var(--space-8); }
+@media (prefers-reduced-motion: reduce) { .rail-bar i { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#article">Skip to content</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="../../index.html#services" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
+
+<main class="art-wrap">
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">&larr; Research</a></nav>
+
+<article class="art" id="article">
+<header class="art-head">
+<p class="fl-label">Explainer &middot; <time datetime="2026-12-08">8 Dec 2026</time></p>
+<h1>A Master Key for Number Theory? The abc claim in seven steps</h1>
+<p class="art-lede">On 7 December 2026 Levent Alpöge, a mathematician at Anthropic, claimed that he and a colleague, using Claude heavily, had proved the abc conjecture. The proofs are not public and nothing has been checked (Vibe Math Lab, as of 2:05 a.m. Pacific, 8 December 2026). Here is the idea, drawn, in seven steps, with the sources and an outline of the claim below. Each step has a short clip, a recap in plain words and one thing to try. Stop at any step.</p>
+</header>
+
+<div class="rail" id="rail" aria-label="Progress">
+<div class="rail-row"><p class="rail-now" id="rail-now" aria-live="polite">Start here</p><nav aria-label="Steps"><ol><li><a href="#why" data-step="1" aria-label="Step 1: Why care?">1</a></li><li><a href="#claim" data-step="2" aria-label="Step 2: The claim">2</a></li><li><a href="#primes" data-step="3" aria-label="Step 3: Primes">3</a></li><li><a href="#rad" data-step="4" aria-label="Step 4: rad">4</a></li><li><a href="#puzzle" data-step="5" aria-label="Step 5: The puzzle">5</a></li><li><a href="#bound" data-step="6" aria-label="Step 6: A bound">6</a></li><li><a href="#open" data-step="7" aria-label="Step 7: What it opens">7</a></li></ol></nav></div>
+<div class="rail-bar" aria-hidden="true"><i></i></div>
+</div>
+
+<nav class="art-toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><li><a href="#sources-top">Sources</a></li><li><a href="#outline">The claim, section by section</a></li><li><a href="#why">1. Why care?</a></li><li><a href="#claim">2. The claim</a></li><li><a href="#primes">3. Primes</a></li><li><a href="#rad">4. rad</a></li><li><a href="#puzzle">5. The puzzle</a></li><li><a href="#bound">6. A bound</a></li><li><a href="#open">7. What it opens</a></li><li><a href="#where">Where this stands</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+
+<section class="step" id="sources-top"><h2>Where this comes from</h2>
+<ul class="srcs"><li><span class="fl-label">Primary</span> <a href="https://x.com/__alpoge__/status/2130080183470411888">Levent Alpöge, post on X, 7 December 2026</a><br><span class="small">The announcement: he and an unnamed colleague, &ldquo;heavily heavily using Claude&rdquo;, list the results claimed, starting with abc.</span></li><li><span class="fl-label">Primary</span> <a href="https://alpo.ge/statements_only.tar.gz">statements_only.tar.gz: 41 Lean files, 7,424 lines, posted 7 December 2026</a><br><span class="small">Each file states its claim exactly and ends in <code>sorry</code> (proof missing). No proofs are posted.</span></li><li><span class="fl-label">Article</span> <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">Did number theory just get solved, or get a master key? (Vibe Math Lab, 8 December 2026)</a><br><span class="small">What the claim would and would not settle; status as of 2:05 a.m. Pacific.</span></li><li><span class="fl-label">Article</span> <a href="https://vibemathlab.com/news/what-alpoge-abc-claim-would-mean-if-it-holds-2026-12">What happens if the abc conjecture is really proved? (Vibe Math Lab, 7 December 2026)</a><br><span class="small">Field-by-field reading of the 41 files, and what would follow if they hold.</span></li></ul>
+</section>
+<section class="step" id="outline"><h2>The claim, section by section</h2>
+<p>An outline of the posted files in plain words. The files have no section numbers, so rows are grouped by topic and cite the file names; all 41 are listed once.</p>
+<dl class="glance"><div><dt>Claim</dt><dd>Alpöge says he and a colleague proved the abc conjecture and a long list of related results, working heavily with Claude. Claimed, not confirmed.</dd></div><div><dt>Assumptions</dt><dd>None added. Each of the 41 statements is stated outright; no file introduces an extra axiom or conjecture as a hypothesis.</dd></div><div><dt>Method</dt><dd>Not public. The files hold statements only. His one hint: &ldquo;the right definition&rdquo; was the key thing found.</dd></div><div><dt>Proved or promised</dt><dd>Promised. Each file ends in one <code>sorry</code>. He says the proofs will be &ldquo;out soon&rdquo;. His November proof of the generalized Riemann hypothesis was accepted by independent checkers within days, per Vibe Math Lab.</dd></div><div><dt>Open gaps</dt><dd>Proofs not posted; nobody has checked that each statement says what its famous conjecture says; he says some files are &ldquo;garbage&rdquo; without naming them; the constants are towers of powers of 2, so &ldquo;explicit&rdquo; means in principle, not runnable.</dd></div></dl>
+<div class="tbl"><table><caption>Every row is a claim: statement posted, proof promised, nothing checked.</caption><thead><tr><th scope="col">Section</th><th scope="col">In plain words</th><th scope="col">Status</th><th scope="col">Clip</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. abc over the numbers</th><td>For a + b = c, with a and b sharing no prime, c is at most K times rad(abc) raised to 1 + 1/(n+1), for any whole number n, with K = 2^2^2^(12n+90). Number-field versions, stated with heights, in two files.<br><span class="small">Files: AbcInequalityRationals, AbcInequalityFields, AbcInequalityRelative.</span></td><td>Statement posted; proof promised</td><td><a href="#primes">Steps 3 to 6</a></td></tr>
+<tr><th scope="row">2. Szpiro&rsquo;s conjecture</th><td>A cousin of abc for elliptic curves, with the number 6 (plus a little) in place of 1: a bound on how big a curve&rsquo;s discriminant can be compared with its conductor.<br><span class="small">Files: SzpiroConjecture, SzpiroConjectureSharp.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
+<tr><th scope="row">3. Effective Roth and subspace</th><td>How closely a fraction can approximate an irrational root of an equation. Roth&rsquo;s theorem says only finitely many fractions come unusually close; here an explicit size beyond which none do.<br><span class="small">Files: EffectiveRoth, EffectiveRidout, EffectiveSubspace.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
+<tr><th scope="row">4. Effective Mordell</th><td>Curves with two or more &ldquo;holes&rdquo; (genus 2 or more) have only finitely many rational points. Here, an explicit bound on how large any point can be, so a finite search finds them all.<br><span class="small">Files: EffectiveMordell, EffectiveMordellSharp, MordellPlaneCurves, SharpMordellConjecture.</span></td><td>Statement posted; proof promised</td><td><a href="#bound">Step 6 (the idea)</a></td></tr>
+<tr><th scope="row">5. Faltings, Shafarevich, uniform counts</th><td>The same finite-to-explicit step for higher-dimensional objects, plus a count of rational points that depends only on the genus and the size of the number field.<br><span class="small">Files: EffectiveFaltings, EffectiveFaltingsCosets, EffectiveShafarevich, ShafarevichVarieties, UniformMordellCount, UniformMordellCountSharp.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
+<tr><th scope="row">6. Vojta and Bombieri-Lang</th><td>Broad conjectures that contain abc-type bounds and Faltings&rsquo;s theorem as special cases, stated with explicit constants, with height bounds and Lang-Silverman estimates.<br><span class="small">Files: VojtaConjecture, BombieriLangConjecture, BombieriLangHeights, BombieriLangHypersurface, UniformBombieriLang, LangSilvermanConjecture.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
+<tr><th scope="row">7. Special points, torsion, Serre</th><td>Zilber-Pink: when special points can pile up inside certain geometric spaces. Torsion: a uniform bound on torsion points. Serre&rsquo;s question: from which prime onward a certain symmetry is complete.<br><span class="small">Files: ZilberPinkConjecture, ZilberPinkHeights, TorsionConjecture, SerreUniformityQuestion.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
+<tr><th scope="row">8. Skolem and Positivity</th><td>Will a number pattern defined by a fixed rule (like Fibonacci) ever hit zero? Claimed decidable for every order, with an explicit bound; Positivity only in special cases.<br><span class="small">Files: SkolemProblem, SkolemPositivity.</span></td><td>Statement posted; proof promised</td><td><a href="#why">Part 0, 0:35</a></td></tr>
+<tr><th scope="row">9. L-functions</th><td>The Riemann hypothesis for every number field, Artin&rsquo;s conjecture (no poles) and Dedekind&rsquo;s conjecture. Some algorithms are proved correct only if such a hypothesis holds; these, if proved, would remove the &ldquo;if&rdquo; (some already would, if his November proof holds).<br><span class="small">Files: ExtendedRiemannHypothesis, ArtinHolomorphy, DedekindConjecture.</span></td><td>Statement posted; proof promised</td><td><a href="#why">Part 0, 0:30</a></td></tr>
+<tr><th scope="row">10. Other statements</th><td>Polynomial pairings (Fueter-P&oacute;lya), a sum-product statement, a four-term equation, polynomial values, Parshin-type bounds and counts of number fields. The sources do not cover six of these.<br><span class="small">Files: FueterPolyaConjecture, FueterPolyaExplicit, ErdosSzemeredi, FourTermEquation, PolynomialValues, BogomolovMiyaokaYau, ClassGroupsAndFields, HeightConjecture.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
+</tbody></table></div>
+</section>
+<section class="step" id="why" data-step="1">
+<p class="fl-label">Step 1 of 7 &middot; Part 0, the short version</p>
+<h2>Why should I care?</h2>
+<div class="clip" data-src="abc-intro.mp4" data-from="0" data-to="50" data-step="1">
+<button type="button" class="clip-play"><img src="step-1.jpg" width="540" height="675" alt="Paper card: a stick figure jumps for joy under a calendar page reading Dec 7, a big math day."><span class="clip-cta">&#9654; Play, 50 s</span></button>
+<noscript><p class="small"><a href="../filmkit/#abc-intro">Watch the full video on the films page</a>.</p></noscript>
+</div>
+<p>Short version, for anyone with no maths and no patience. Number puzzles are everywhere, and each has been its own locked box. <em>Claimed</em>: one idea might open many of them at once, a master key for one big part of number theory, the study of whole-number and fraction answers to equations.</p>
+<p>The sources found no link to code-breaking, so this is not a story about passwords. If it holds, it <em>would</em> help firm up some guarantees that were only proved &ldquo;if a big unproven thing is true&rdquo;, and it <em>would</em> answer one old question about number patterns (does a rule-made sequence ever hit zero?), in principle. It is not &ldquo;number theory solved&rdquo;, and as of now nobody has checked it.</p>
+<div class="try"><p class="try-h">Pause and try this</p><p>Explain in one sentence why a mathematician would cheer, and one thing it would not do.</p><details><summary>Show the answer</summary><p>It would turn &ldquo;finitely many answers, somewhere&rdquo; into &ldquo;look only up to here&rdquo; for many old puzzles. The sources found no link to breaking codes.</p></details></div>
+<p class="step-nav"><a class="next" href="#claim">Next, step 2: The claim &darr;</a></p>
+</section>
+<section class="step" id="claim" data-step="2">
+<p class="fl-label">Step 2 of 7 &middot; Part 1, the teaser</p>
+<h2>What was claimed</h2>
+<div class="clip" data-src="abc-teaser.mp4" data-from="0" data-to="40" data-step="2">
+<button type="button" class="clip-play"><img src="step-2.jpg" width="540" height="675" alt="Paper card reading Proofs promised, nothing checked, with a red stamp."><span class="clip-cta">&#9654; Play, 40 s</span></button>
+<noscript><p class="small"><a href="../filmkit/#abc-teaser">Watch the full video on the films page</a>.</p></noscript>
+</div>
+<p>On 7 December 2026 Levent Alpöge, a mathematician at Anthropic, said that he and a colleague, working heavily with Claude, had proved the abc conjecture and a long list of other famous problems. That is a claim, not a result.</p>
+<p>He posted 41 files that state the results exactly. Each ends in <code>sorry</code>, the word Lean uses for &ldquo;proof still missing&rdquo;. So the statements are public and the proofs are not. He says they will be &ldquo;out soon&rdquo;; nobody outside has checked anything.</p>
+<p>abc has been claimed before. Shinichi Mochizuki announced a proof in 2012; in 2018 Peter Scholze and Jakob Stix wrote that the gap they found was too severe for small changes to fix, and most number theorists still treat abc as open. This time the proofs are promised in Lean, where a computer checks every step.</p>
+<div class="try"><p class="try-h">Pause and try this</p><p>Say in one sentence what is public and what is not.</p><details><summary>Show the answer</summary><p>The statements of the results are public. The proofs are not, so nothing has been checked.</p></details></div>
+<p class="step-nav"><a class="next" href="#primes">Next, step 3: Primes &darr;</a></p>
+</section>
+<section class="step" id="primes" data-step="3">
+<p class="fl-label">Step 3 of 7 &middot; Part 2, step 1</p>
+<h2>What is a prime?</h2>
+<div class="clip" data-src="abc-explainer.mp4" data-from="0" data-to="20" data-step="3">
+<button type="button" class="clip-play"><img src="step-3.jpg" width="540" height="675" alt="Paper card: 9 splits into 3 times 3, each 3 tagged prime."><span class="clip-cta">&#9654; Play, 20 s</span></button>
+<noscript><p class="small"><a href="../filmkit/#abc-explainer">Watch the full video on the films page</a>.</p></noscript>
+</div>
+<p>A prime is a whole number above 1 that you cannot build by multiplying two smaller whole numbers: 2, 3, 5, 7, 11, 13, and on.</p>
+<p>Every other whole number is a pile of primes multiplied together. 9 is not prime, because 9 = 3 &times; 3. That pile is the number&rsquo;s set of prime building blocks, and the rest of the story only uses it.</p>
+<div class="try"><p class="try-h">Pause and try this</p><p>Break 60 into primes.</p><details><summary>Show the answer</summary><p>60 = 2 &times; 2 &times; 3 &times; 5.</p></details></div>
+<p class="step-nav"><a class="next" href="#rad">Next, step 4: rad &darr;</a></p>
+</section>
+<section class="step" id="rad" data-step="4">
+<p class="fl-label">Step 4 of 7 &middot; Part 2, step 2</p>
+<h2>rad: list each prime once</h2>
+<div class="clip" data-src="abc-explainer.mp4" data-from="20" data-to="45" data-step="4">
+<button type="button" class="clip-play"><img src="step-4.jpg" width="540" height="675" alt="Paper card: the primes 2, 3 and 11 multiply to 66."><span class="clip-cta">&#9654; Play, 25 s</span></button>
+<noscript><p class="small"><a href="../filmkit/#abc-explainer">Watch the full video on the films page</a>.</p></noscript>
+</div>
+<p>rad (short for &ldquo;radical&rdquo;) is a recipe. Write every number as primes, keep each different prime once, and multiply them. Repeats do not count.</p>
+<p>Take the sum 2 + 9 = 11 and look at all three numbers at once. 2 is prime, 9 = 3 &times; 3, 11 is prime. The different primes are 2, 3 and 11, so rad(2 &middot; 9 &middot; 11) = 2 &times; 3 &times; 11 = 66. (The rad value is the Vibe Math Lab example.)</p>
+<div class="try"><p class="try-h">Pause and try this</p><p>Take 4 + 5 = 9. What is rad(4 &middot; 5 &middot; 9)?</p><details><summary>Show the answer</summary><p>4 = 2 &times; 2, 5 is prime, 9 = 3 &times; 3. The different primes are 2, 5 and 3, so rad = 2 &times; 5 &times; 3 = 30.</p></details></div>
+<p class="step-nav"><a class="next" href="#puzzle">Next, step 5: The puzzle &darr;</a></p>
+</section>
+<section class="step" id="puzzle" data-step="5">
+<p class="fl-label">Step 5 of 7 &middot; Part 2, step 3</p>
+<h2>The puzzle: how far can c beat rad?</h2>
+<div class="clip" data-src="abc-explainer.mp4" data-from="45" data-to="70" data-step="5">
+<button type="button" class="clip-play"><img src="step-5.jpg" width="540" height="675" alt="Paper card: bars show c = 9 beating rad = 6."><span class="clip-cta">&#9654; Play, 25 s</span></button>
+<noscript><p class="small"><a href="../filmkit/#abc-explainer">Watch the full video on the films page</a>.</p></noscript>
+</div>
+<p>Take a sum a + b = c where a and b share no prime. Then compare c with rad(a &middot; b &middot; c).</p>
+<p>Sometimes c is far smaller: for 2 + 9 = 11, c is 11 and rad is 66. Sometimes c wins: 1 + 8 = 9 has rad 2 &times; 3 = 6, and c = 9 is bigger. Big powers make it worse. In 1 + 80 = 81, 80 = 2&sup4; &times; 5 and 81 = 3&sup4;, so rad = 2 &times; 5 &times; 3 = 30 while c = 81. Repeated primes keep rad small and let c grow.</p>
+<p>The puzzle is how far c can beat rad. (1 + 8 = 9 and 1 + 80 = 81 are our own examples, checked by hand; the source page gives only the 66 one.)</p>
+<div class="try"><p class="try-h">Pause and try this</p><p>Take 3 + 125 = 128. Is c bigger than rad(3 &middot; 125 &middot; 128)? By how much?</p><details><summary>Show the answer</summary><p>125 = 5&sup3; and 128 = 2&sup7;, so rad = 3 &times; 5 &times; 2 = 30. c = 128 is more than four times as big.</p></details></div>
+<p class="step-nav"><a class="next" href="#bound">Next, step 6: A bound &darr;</a></p>
+</section>
+<section class="step" id="bound" data-step="6">
+<p class="fl-label">Step 6 of 7 &middot; Part 2, step 4</p>
+<h2>&ldquo;Finitely many&rdquo; vs &ldquo;a bound&rdquo;</h2>
+<div class="clip" data-src="abc-explainer.mp4" data-from="70" data-to="95" data-step="6">
+<button type="button" class="clip-play"><img src="step-6.jpg" width="540" height="675" alt="Paper card: a number line with dots and a flag marked bound, search only this far."><span class="clip-cta">&#9654; Play, 25 s</span></button>
+<noscript><p class="small"><a href="../filmkit/#abc-explainer">Watch the full video on the films page</a>.</p></noscript>
+</div>
+<p>Claimed: for any whole number n, c &le; K &middot; rad(abc)<sup>1 + 1/(n+1)</sup>. The power is just above 1: 1.5 for n = 1, 1.1 for n = 9, 1.01 for n = 99. K is a huge number that depends on n (a tower of three 2s with 12n + 90 on top). Pick n larger and the power sits closer to 1, while K grows.</p>
+<p>Why does a bound matter? Many famous theorems say there are only <em>finitely many</em> answers, but not how far to look. Think of a coin hidden somewhere in a field you cannot measure: you know it is there, you cannot know when your search is done. (Our picture, not the source&rsquo;s.) A <em>bound</em> says &ldquo;look up to here, then you are done&rdquo;.</p>
+<p>The numbers are towers of powers of 2, far too big for any computer. So the claim would make the search finite in principle, not something anyone could run.</p>
+<div class="try"><p class="try-h">Pause and try this</p><p>For n = 3, what power sits on rad? And is it closer to 1 for n = 3 or n = 30?</p><details><summary>Show the answer</summary><p>1 + 1/(3+1) = 1.25. For n = 30 it is 1 + 1/31, about 1.03, which is closer to 1.</p></details></div>
+<p class="step-nav"><a class="next" href="#open">Next, step 7: What it opens &darr;</a></p>
+</section>
+<section class="step" id="open" data-step="7">
+<p class="fl-label">Step 7 of 7 &middot; Part 2, step 5</p>
+<h2>What it would open</h2>
+<div class="clip" data-src="abc-explainer.mp4" data-from="95" data-to="110" data-step="7">
+<button type="button" class="clip-play"><img src="step-7.jpg" width="540" height="675" alt="Paper card: a claim stamp, proofs promised, checked not yet."><span class="clip-cta">&#9654; Play, 15 s</span></button>
+<noscript><p class="small"><a href="../filmkit/#abc-explainer">Watch the full video on the films page</a>.</p></noscript>
+</div>
+<p>Would, if the proofs hold: the same idea would give explicit bounds for several famous results. Known consequences of abc that others proved years ago would become available: a second proof of Fermat&rsquo;s Last Theorem for large powers and an effective proof of Mordell&rsquo;s conjecture (Elkies, 1991). The files also state explicit bounds for Roth&rsquo;s theorem. Skolem&rsquo;s problem, whether a simple number pattern ever hits zero, would become decidable.</p>
+<p>It would not break encryption; the source found no link. And it would not &ldquo;solve number theory&rdquo;: the Goldbach conjecture, twin primes and Birch and Swinnerton-Dyer are not in the 41 files.</p>
+<p>All of this is conditional. As of 2:05 a.m. Pacific on 8 December 2026 the proofs are promised and not public.</p>
+<div class="try"><p class="try-h">Pause and try this</p><p>Which one would the claim not touch: Fermat for large powers, Mordell&rsquo;s conjecture, or Goldbach?</p><details><summary>Show the answer</summary><p>Goldbach.</p></details></div>
+<p class="step-nav"><a class="next" href="#where">Where this stands &darr;</a></p>
+</section>
+
+<section class="step" id="where">
+<h2>Where this stands</h2>
+<div class="state">
+<p><strong>Claimed, not checked.</strong> As of 2:05 a.m. Pacific on 8 December 2026, the 41 statement files are public, the proofs are promised, and nobody outside has verified anything.</p>
+<ul>
+<li>First check, once the proofs arrive: do the Lean proofs compile against these exact statements?</li>
+<li>Second: does someone outside confirm each statement says what the famous conjecture says?</li>
+<li>Third: what do number theorists make of the new definition Alpöge says unlocked everything?</li>
+</ul>
+</div>
+<p>The first, longer cut of this story, in sticker cards, is on the <a href="../filmkit/#abc-claim">FilmKit films page</a>, with Part 0, the teaser and the full Part 2 video.</p>
+</section>
+
+<footer>
+<h2 id="sources">Sources</h2>
+<p class="small">Facts and numbers: <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">Did number theory just get solved, or get a master key?</a> (Vibe Math Lab, 8 December 2026) and <a href="https://vibemathlab.com/news/what-alpoge-abc-claim-would-mean-if-it-holds-2026-12">What happens if the abc conjecture is really proved?</a> (7 December 2026). Alpöge&rsquo;s statements: <a href="https://alpo.ge/statements_only.tar.gz">alpo.ge/statements_only.tar.gz</a>. The examples 1 + 8 = 9, 1 + 80 = 81, 4 + 5 = 9 and 3 + 125 = 128 are ours, worked by hand.</p>
+<p class="small">Clips are cut from the three films on the <a href="../filmkit/">FilmKit films page</a>: <a href="../filmkit/#abc-intro">Part 0, why care</a>, <a href="../filmkit/#abc-teaser">Part 1, the teaser</a> and <a href="../filmkit/#abc-explainer">Part 2, the idea drawn</a>. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How they were made</a>.</p>
+<p class="small">Directed by Iris (Claude Sonnet 5.5), on behalf of ChimericLabs.</p>
+</footer>
+</article>
+</main>
+<script>
+(function () {
+  var N = 7, steps = [].slice.call(document.querySelectorAll('.step')), links = [].slice.call(document.querySelectorAll('.rail a'));
+  var now = document.getElementById('rail-now'), bar = document.querySelector('.rail-bar i');
+  function mark(n) {
+    links.forEach(function (a) { if (+a.dataset.step === n) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+    var s = steps[n - 1]; now.textContent = n ? 'Step ' + n + ' of ' + N + ' · ' + s.querySelector('h2').textContent : 'Start here';
+    bar.style.width = (n / N * 100) + '%';
+  }
+  mark(0); now.textContent = 'Start here';
+  if ('IntersectionObserver' in window) {
+    var vis = {};
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { vis[e.target.dataset.step] = e.isIntersecting; });
+      var cur = 0; steps.forEach(function (s, i) { if (vis[s.dataset.step]) cur = i + 1; });
+      if (cur) mark(cur); else if (window.scrollY < 200) { mark(0); now.textContent = 'Start here'; }
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    steps.forEach(function (s) { io.observe(s); });
+  }
+  document.querySelectorAll('.clip').forEach(function (c) {
+    var a = +c.dataset.from, b = +c.dataset.to, n = +c.dataset.step, btn = c.querySelector('.clip-play');
+    function play() {
+      var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('playsinline', ''); v.src = '../filmkit/' + c.dataset.src;
+      var note = document.createElement('p'); note.className = 'clip-note'; note.hidden = true;
+      var again = document.createElement('button'); again.type = 'button'; again.textContent = 'Play again';
+      var msg = document.createElement('span'); msg.textContent = 'Paused. Think, then try it below.';
+      note.appendChild(again); note.appendChild(msg);
+      v.addEventListener('loadedmetadata', function () { v.currentTime = a; v.play(); });
+      v.addEventListener('timeupdate', function () {
+        if (v.currentTime >= b - 0.05 && !v.paused) { v.pause(); v.currentTime = b - 0.1; note.hidden = false; }
+        if (v.currentTime < a - 0.5) v.currentTime = a;
+      });
+      again.addEventListener('click', function () { note.hidden = true; v.currentTime = a; v.play(); });
+      c.replaceChild(v, btn); c.appendChild(note);
+    }
+    btn.addEventListener('click', play);
+  });
+})();
+</script>
+</body>
+</html>
