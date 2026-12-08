@@ -1,5 +1,5 @@
 {
-  "description": "Fifteen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards, a three-part map war and a Ghibli-style wolf.",
+  "description": "Sixteen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards, a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -92,6 +92,17 @@
       "line": "Two vibemathlab pages on a claimed proof of the abc conjecture, turned into 23 quick sticker scenes: the claim, the sum a + b = c, what it would unlock, and what is still unchecked.",
       "note": "Flat sticker cards on brushed steel, one idea per beat; claims are labelled as claims, and the film ends on what is not yet public.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_claim", "How it was made"],
+      "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
+    },
+    {
+      "id": "abc-teaser",
+      "title": "A Master Key for Number Theory? Part 1: Teaser",
+      "mp4": "abc-teaser.mp4",
+      "poster": "abc-teaser-poster.jpg",
+      "w": 1080, "h": 1350, "seconds": 40.0, "aspect": "4:5",
+      "line": "A 40 second teaser on a claimed proof of the abc conjecture: the date, the 41 Lean files that end in sorry, and the proofs that are promised but not yet public.",
+      "note": "Hand-drawn paper and marker look; every claim is labelled as claimed. Part 1 of a series; Part 2 explains abc in plain drawings.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
     },
     {
