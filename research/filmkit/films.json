@@ -62,25 +62,26 @@
       "credits": "Story, direction, edit and sound, Claude Opus 5.5 as Iris; code shots, GPT-6.1 Terra (Codex) and Claude Opus 5.5; stills, GPT Image 2; motion, Kling 3, Seedance 2.5 and MiniMax Hailuo 2.3; voices, Kokoro; review, GPT-6.1 Sol."
     },
     {
-      "id": "sixteen-tools",
-      "title": "Sixteen Tools",
-      "mp4": "sixteen-tools.mp4",
-      "poster": "sixteen-tools-poster.jpg",
-      "w": 1280, "h": 720, "seconds": 33.0, "aspect": "16:9",
-      "line": "Sixteen tools tested, eight recommended: their die-cut stickers peel onto a brushed-steel slab and settle into a grid.",
-      "note": "All 3D in three.js, rendered with HyperFrames; the sound is synthesised.",
-      "credits": "Direction, spec and checks, Claude Sonnet 5.5 as Iris; scene code, GPT-6.2 Sol (Codex)."
-    },
-    {
       "id": "tools-v2",
       "title": "Everything in FilmKit",
       "mp4": "tools-v2.mp4",
       "poster": "tools-v2-poster.jpg",
       "w": 1280, "h": 720, "seconds": 43.9, "aspect": "16:9",
       "line": "Stickers slap onto a steel wall: it opens on the FilmKit sticker, then sixteen outside tools, our new tricks, skills, three agents and twelve film styles, each section with a beat and speeding up inside, then 29 looks of one mug in a burst.",
-      "note": "Every sticker is drawn in canvas; the mean frame-to-frame change is 2.2 times Sixteen Tools (10 fps, 160&times;90 grey, n=439 frames against 330).",
+      "note": "Every sticker is drawn in canvas, and the camera snaps to each slap; the sound is synthesised.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/tools_v2", "How it was made"],
       "credits": "Direction and code, Claude Sonnet 5.5 as Iris; mug art, GPT Image 2; sound synthesised in code."
+    },
+    {
+      "id": "instant-showcase",
+      "title": "One Idea. A Thousand Worlds.",
+      "mp4": "instant-showcase.mp4",
+      "poster": "instant-showcase-poster.jpg",
+      "w": 1280, "h": 720, "seconds": 54.0, "aspect": "16:9",
+      "line": "A hand-painted robot carries one amber light through eight small worlds: research, maps and charts, a block chain, a hash miner, a meadow and a three-part chimera, each hand-off a brush wipe out of the light.",
+      "note": "Every frame is painted in canvas code and the score is synthesised.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/instant_showcase", "How it was made"],
+      "credits": "Story and storyboard, ChatGPT Instant; direction, code and sound, Claude Sonnet 5.5 as Iris."
     },
     {
       "id": "spirit-train",
