@@ -40,6 +40,8 @@ jobs:
 
       - name: Portfolio inventory survives GitHub API failures
         run: node scripts/test_portfolio.mjs
+      - name: Token-usage commit exclusion is one rule
+        run: node scripts/token-usage/test_exclusion.mjs
 
       - name: Pages carry share tags, a share bar and a page per video
         run: python3 scripts/share.py check .
