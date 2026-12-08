@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Last-known-good public repo inventory for portfolio.html and the homepage count (issue 302).
+  python3 scripts/portfolio_inventory.py --write   fetch GitHub, rewrite snapshot, noscript list and homepage count
+  python3 scripts/portfolio_inventory.py --check   snapshot, noscript list and homepage count agree (CI)
+Same rule as the page: owner repos, not forks, size > 0, minus the excluded ids."""
+import html, json, re, subprocess, sys, datetime as dt
+OWNER = "chimera-defi"
+EXCLUDED = {989444924}
+FIELDS = ("id", "name", "description", "language", "archived", "stargazers_count", "updated_at", "html_url")
+SNAP = re.compile(r'(<script type="application/json" id="repo-snapshot">)(.*?)(</script>)', re.S)
+LIST = re.compile(r'(<!--inventory-list-->)(.*?)(<!--/inventory-list-->)', re.S)
+HOME = re.compile(r'(<div class="band-ro">)(\d+)(</div>\s*<div class="fl-label band-cap">Original public repos on GitHub)')
+
+def fetch():
+    rows, page = [], 1
+    while True:
+        chunk = json.loads(subprocess.check_output(
+            ["gh", "api", f"users/{OWNER}/repos?type=owner&sort=updated&per_page=100&page={page}"]))
+        rows += chunk
+        if len(chunk) < 100: break
+        page += 1
+    return [{k: r[k] for k in FIELDS} for r in rows if not r["fork"] and r["size"] > 0 and r["id"] not in EXCLUDED]
+
+def noscript(repos):
+    items = "".join(f'<li><a href="{html.escape(r["html_url"])}">{html.escape(r["name"])}</a></li>' for r in repos if not r["archived"])
+    return f'<noscript><ul>{items}</ul></noscript>'
+
+def load(text):
+    return json.loads(SNAP.search(text).group(2))
+
+def main(mode):
+    p, h = "portfolio.html", "index.html"
+    ptxt, htxt = open(p).read(), open(h).read()
+    if mode == "--write":
+        repos = fetch()
+        snap = {"as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"), "repos": repos}
+        ptxt = SNAP.sub(lambda m: m.group(1) + json.dumps(snap, separators=(",", ":")).replace("</", "<\\/") + m.group(3), ptxt)
+        ptxt = LIST.sub(lambda m: m.group(1) + noscript(repos) + m.group(3), ptxt)
+        htxt = HOME.sub(lambda m: m.group(1) + str(len(repos)) + m.group(3), htxt)
+        open(p, "w").write(ptxt); open(h, "w").write(htxt)
+        print(f"snapshot {snap['as_of']}: {len(repos)} repos"); return 0
+    snap = load(ptxt); repos = snap["repos"]; bad = []
+    if LIST.search(ptxt).group(2) != noscript(repos): bad.append("noscript list differs from snapshot")
+    n = int(HOME.search(htxt).group(2))
+    if n != len(repos): bad.append(f"homepage says {n}, snapshot has {len(repos)}")
+    print("\n".join(bad) or f"ok: {len(repos)} repos as of {snap['as_of']}"); return 1 if bad else 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "--check"))
