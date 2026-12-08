@@ -1,5 +1,5 @@
 {
-  "description": "Sixteen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards, a three-part map war and a Ghibli-style wolf.",
+  "description": "Seventeen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards, a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -102,6 +102,17 @@
       "w": 1080, "h": 1350, "seconds": 40.0, "aspect": "4:5",
       "line": "A 40 second teaser on a claimed proof of the abc conjecture: the date, the 41 Lean files that end in sorry, and the proofs that are promised but not yet public.",
       "note": "Hand-drawn paper and marker look; every claim is labelled as claimed. Part 1 of a series; Part 2 explains abc in plain drawings.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
+      "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
+    },
+    {
+      "id": "abc-explainer",
+      "title": "A Master Key for Number Theory? Part 2: The Idea, Drawn",
+      "mp4": "abc-explainer.mp4",
+      "poster": "abc-explainer-poster.jpg",
+      "w": 1080, "h": 1350, "seconds": 110.0, "aspect": "4:5",
+      "line": "A plain-words explainer of the claimed abc proof, one drawing per idea: what a prime is, what rad is, why a + b = c with big powers is the puzzle, and what a bound would change.",
+      "note": "Paper and marker look; the worked numbers are 2 + 9 = 11 from the source page, plus our own 1 + 8 = 9 and 1 + 80 = 81. Claims are labelled as claimed or would; the film ends on what is not yet checked.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
     },
