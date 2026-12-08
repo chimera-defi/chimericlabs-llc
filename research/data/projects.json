@@ -1,29 +1,29 @@
 {
  "carried": [],
- "data_through": "2026-12-07",
+ "data_through": "2026-12-08",
  "projects": [
   {
-   "commits_all_refs": 9022,
-   "commits_landed": 7188,
+   "commits_all_refs": 9092,
+   "commits_landed": 7230,
    "first": "2026-06-12",
    "label": "Claudefolio",
-   "last": "2026-12-07",
+   "last": "2026-12-08",
    "repos": {}
   },
   {
-   "commits_all_refs": 3208,
-   "commits_landed": 1827,
+   "commits_all_refs": 3194,
+   "commits_landed": 1813,
    "first": "2021-05-10",
    "label": "Other private work",
-   "last": "2026-12-06",
+   "last": "2026-12-08",
    "repos": {}
   },
   {
-   "commits_all_refs": 1323,
-   "commits_landed": 965,
+   "commits_all_refs": 1344,
+   "commits_landed": 981,
    "first": "2026-08-22",
    "label": "Trading tools",
-   "last": "2026-12-06",
+   "last": "2026-12-08",
    "repos": {}
   },
   {
@@ -47,6 +47,16 @@
    }
   },
   {
+   "commits_all_refs": 918,
+   "commits_landed": 540,
+   "first": "2026-03-30",
+   "label": "This site",
+   "last": "2026-12-08",
+   "repos": {
+    "chimera-defi/chimericlabs-llc": 918
+   }
+  },
+  {
    "commits_all_refs": 905,
    "commits_landed": 407,
    "first": "2026-06-08",
@@ -54,16 +64,6 @@
    "last": "2026-12-06",
    "repos": {
     "chimera-defi/claude-remote-session-skill": 905
-   }
-  },
-  {
-   "commits_all_refs": 831,
-   "commits_landed": 494,
-   "first": "2026-03-30",
-   "label": "This site",
-   "last": "2026-12-06",
-   "repos": {
-    "chimera-defi/chimericlabs-llc": 831
    }
   },
   {
@@ -81,23 +81,23 @@
    }
   },
   {
-   "commits_all_refs": 686,
-   "commits_landed": 441,
+   "commits_all_refs": 689,
+   "commits_landed": 443,
    "first": "2026-10-22",
    "label": "DispatchBench",
-   "last": "2026-12-05",
+   "last": "2026-12-08",
    "repos": {
-    "chimera-defi/dispatchbench": 686
+    "chimera-defi/dispatchbench": 689
    }
   },
   {
-   "commits_all_refs": 597,
-   "commits_landed": 360,
+   "commits_all_refs": 600,
+   "commits_landed": 363,
    "first": "2025-11-25",
    "label": "Wallet Radar",
-   "last": "2026-12-06",
+   "last": "2026-12-08",
    "repos": {
-    "chimera-defi/walletradar": 597
+    "chimera-defi/walletradar": 600
    }
   },
   {
