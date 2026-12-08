@@ -84,5 +84,6 @@ cp "$PAGE/handoff/daily.csv" "$PAGE/handoff/monthly.csv" "$REPO/research/token-u
 python3 -I "$REPO/scripts/token-usage/validate_daily.py" "$REPO/research/token-usage/daily.csv" "$REPO/research/token-usage/data.json"
 echo "== 7 research/data/: export token series and check shared data"
 python3 -I "$REPO/scripts/data/export.py" "$PAGE/handoff"
+python3 -I "$REPO/scripts/token-usage/restate_drops.py"   # a commit-count drop only needs a "restated" row; without this the check below fails first (12-08)
 python3 -I "$REPO/scripts/data/check_data.py" --fresh
 echo "DONE: data through $(cat "$ACQ/data_through.txt"). Review 'git diff --stat' and open a PR; do not push to main."
