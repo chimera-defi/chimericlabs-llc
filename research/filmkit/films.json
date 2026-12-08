@@ -1,5 +1,5 @@
 {
-  "description": "Seventeen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards, a three-part map war and a Ghibli-style wolf.",
+  "description": "Eighteen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards, a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -93,6 +93,17 @@
       "note": "Flat sticker cards on brushed steel, one idea per beat; claims are labelled as claims, and the film ends on what is not yet public.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_claim", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
+    },
+    {
+      "id": "abc-intro",
+      "title": "A Master Key for Number Theory? Part 0: Why Care?",
+      "mp4": "abc-intro.mp4",
+      "poster": "abc-intro-poster.jpg",
+      "w": 1080, "h": 1350, "seconds": 55.0, "aspect": "4:5",
+      "line": "A 55 second, no-maths introduction to the claimed abc proof: eight locked boxes, one claimed master key, what it would and would not change, and what has not been checked.",
+      "note": "Paper and marker look; every claim is labelled as claimed or would. Part 0 of a series; the teaser is Part 1.",
+      "link": ["https://chimericlabs.xyz/research/abc/", "The abc claim in seven steps"],
+      "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction and scenes, Claude Sonnet 5.5 as Iris; sound made in code."
     },
     {
       "id": "abc-teaser",
