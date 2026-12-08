@@ -766,8 +766,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">146</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">28</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">147</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">29</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-08">2026-12-08</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -786,6 +786,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-08">2026-12-08</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio coach)</td>
+<td data-label="What">One stock&#x27;s early-December 2026 daily closes, to check a written exit level for an alert review</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. A public quote query had the wrong year and printed two daily closes from December 2025 (inside the sealed window). They were not used; the query was re-run for 2026. They went into no rule, test or verdict.</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-08">2026-12-08</time></th>
 <td data-label="Kind">looked</td>
