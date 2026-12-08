@@ -1,5 +1,5 @@
 {
-  "description": "Thirteen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a three-part map war and a Ghibli-style wolf.",
+  "description": "Fourteen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -82,6 +82,16 @@
       "note": "Every frame is painted in canvas code and the score is synthesised.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/instant_showcase", "How it was made"],
       "credits": "Story and storyboard, ChatGPT Instant; direction, code and sound, Claude Sonnet 5.5 as Iris."
+    },
+    {
+      "id": "twelve-countries",
+      "title": "Twelve Countries, One Trip",
+      "mp4": "twelve-countries.mp4",
+      "poster": "twelve-countries-poster.jpg",
+      "w": 1080, "h": 1350, "seconds": 47.7, "aspect": "4:5",
+      "line": "A red route runs across a paper map, and each country leaves one painted object behind: a diner mug, a maple tin, a sweater, a pair of clogs, a tuk-tuk, a bottle of baijiu. Then every object lands at once.",
+      "note": "The map, camera and score are drawn and synthesised in code; the objects are halftone-painted cut-outs.",
+      "credits": "Painted objects, GPT Image 2; direction, code and sound, Claude Sonnet 5.5 as Iris."
     },
     {
       "id": "spirit-train",
