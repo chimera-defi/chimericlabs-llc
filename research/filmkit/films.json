@@ -99,8 +99,8 @@
       "title": "A Master Key for Number Theory? Part 0: Why Care?",
       "mp4": "abc-intro.mp4",
       "poster": "abc-intro-poster.jpg",
-      "w": 1080, "h": 1350, "seconds": 55.0, "aspect": "4:5",
-      "line": "A 55 second, no-maths introduction to the claimed abc proof: eight locked boxes, one claimed master key, what it would and would not change, and what has not been checked.",
+      "w": 1080, "h": 1350, "seconds": 46.0, "aspect": "4:5",
+      "line": "A 46 second, no-maths introduction to the claimed abc proof: one sum, 3 + 125 = 128, counted in primes; what the claim says; four old puzzles it would give new routes to; and what has not been checked.",
       "note": "Paper and marker look; every claim is labelled as claimed or would. Part 0 of a series; the teaser is Part 1.",
       "link": ["https://chimericlabs.xyz/research/abc/", "The abc claim in seven steps"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction and scenes, Claude Sonnet 5.5 as Iris; sound made in code."
