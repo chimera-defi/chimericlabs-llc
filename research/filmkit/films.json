@@ -1,5 +1,5 @@
 {
-  "description": "Fourteen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a three-part map war and a Ghibli-style wolf.",
+  "description": "Fifteen short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards, a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -82,6 +82,17 @@
       "note": "Every frame is painted in canvas code and the score is synthesised.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/instant_showcase", "How it was made"],
       "credits": "Story and storyboard, ChatGPT Instant; direction, code and sound, Claude Sonnet 5.5 as Iris."
+    },
+    {
+      "id": "abc-claim",
+      "title": "A Master Key for Number Theory?",
+      "mp4": "abc-claim.mp4",
+      "poster": "abc-claim-poster.jpg",
+      "w": 1080, "h": 1350, "seconds": 75.0, "aspect": "4:5",
+      "line": "Two vibemathlab pages on a claimed proof of the abc conjecture, turned into 23 quick sticker scenes: the claim, the sum a + b = c, what it would unlock, and what is still unchecked.",
+      "note": "Flat sticker cards on brushed steel, one idea per beat; claims are labelled as claims, and the film ends on what is not yet public.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_claim", "How it was made"],
+      "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
     },
     {
       "id": "twelve-countries",
