@@ -35,6 +35,11 @@ jobs:
       - name: FilmKit page matches films.json
         run: python3 scripts/build_filmkit_page.py --check
 
+      - name: Portfolio inventory snapshot matches homepage count
+        run: python3 scripts/portfolio_inventory.py --check
+
+      - name: Portfolio inventory survives GitHub API failures
+        run: node scripts/test_portfolio.mjs
       - name: Token-usage commit exclusion is one rule
         run: node scripts/token-usage/test_exclusion.mjs
 
