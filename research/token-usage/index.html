@@ -890,7 +890,7 @@ function setCommitScale(mode){
  drawCommits();
 }
 function drawCommitLog(chart){
- const rows=DATA.commit_log.months,ks=rows.map(r=>r.date),W=chart.getBoundingClientRect().width,H=180,L=44,R=12,T=18,B=30,plot=H-T-B,bottom=H-B;
+ const rows=DATA.commit_log.months.map(r=>spikeCommitDay(r.date)&&r.codex?{...r,codex:0}:r),ks=rows.map(r=>r.date),W=chart.getBoundingClientRect().width,H=180,L=44,R=12,T=18,B=30,plot=H-T-B,bottom=H-B;
  const actors=['human','claude','codex','claude_codex','other'],labels=DATA.commit_labels,colours={human:'var(--grey)',claude:'var(--blue)',codex:'var(--teal)',claude_codex:'var(--orange)',other:'var(--purple)'};
  const maximum=10**Math.max(1,Math.ceil(Math.log10(Math.max(1,...rows.flatMap(r=>actors.map(a=>r[a]))))));
  const x=i=>L+i/Math.max(1,ks.length-1)*(W-L-R),y=v=>bottom-plot*Math.log10(v)/Math.log10(maximum);
