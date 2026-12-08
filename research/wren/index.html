@@ -144,7 +144,7 @@
 
         <figure>
           <a href="wren-map.webp" target="_blank" rel="noopener"><img src="wren-map.webp" width="1672" height="941" loading="eager" decoding="async" alt="Infographic titled 'Wren: our own Claude Duet'. Left: Claude Opus 5.5 plans and checks; Codex builds and does final review; Haiku does cheap reads and sweeps; Devin takes browser and sandbox jobs; Grok does small mechanical jobs; ChatGPT is called in per job; Fable has been paused since 28 October. Centre: Wren on a dedicated 24/7 Intel i7-8700 server with 62 GB RAM; an orchestrator and shared message bus; workflow and checkpoints that verify before done; scheduled jobs (timers and cron); shared notes, memory and lessons on disk; Linnet's read-only jobs and alerts digest, twice daily. Right: ways in through Telegram text and voice, Claude app and desktop, and ChatGPT via a server connector; tools include brokers and market data through ChatGPT apps, with orders always accepted by a human in ChatGPT, GitHub and site hosting. Bottom: routing sequence of Opus plans, cheapest passing model builds, check, and escalate if it fails. Against Claude Duet's page on 1 November: 16 claims, 4 ahead, 6 at parity, 4 partial and 2 missing."></a>
-          <figcaption>Wren at a glance, drawn by ChatGPT on 1 November 2026, checked by Wren; score counts corrected 3 November. Tap to enlarge.</figcaption>
+          <figcaption>Wren at a glance, drawn by ChatGPT on 1 November 2026; score counts corrected 3 November. Its model list is dated: Fable resumed on 10 November and Neon via agy is missing. The <a href="#setup">setup section</a> lists the current lanes. Tap to enlarge.</figcaption>
         </figure>
 
         <h2 id="duet">Wren vs. Duet</h2>
@@ -259,24 +259,33 @@
         </details>
 
         <h2 id="portable">Work that moves between workers</h2>
-        <p>Agent Host keeps the roles, not the models. A role such as Sterling or Builder is a durable agent. Claude and Codex are the workers that run it today.</p>
+        <p>Agent Host keeps the roles, not the models. A role such as Sterling or Builder is a durable agent. Workers run it, and workers can change.</p>
         <figure>
-          <a href="agent-host-map.png" target="_blank" rel="noopener"><img src="agent-host-map.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Infographic titled 'Agent Host: Persistent Home for Your AI Agents'. Top: durable roles such as Sterling, Atlas, Crypto Sentinel, Researcher, Builder, Validator and FilmKit. Middle: the Agent Host control plane, built, with campaigns and checkpoints, message bus with acknowledgements, durable tasks, typed data, files and shared memory, permissions, and observability. Below it a pluggable worker layer: Claude and Codex are built and running; Devin, Gemini, Neon, OpenCode, Hermes and local models are dashed adapters for later. Left: a work-portability example in which Sterling's work starts on Claude, Claude becomes unavailable, Codex continues from the checkpoint, and the work can optionally move to Devin. Right: key benefits and ecosystem integrations such as OAB and Agent Mesh. Bottom: a roadmap from agent survivability to the same agent on any model."></a>
-          <figcaption>Agent Host and its workers, drawn by ChatGPT on 6 December 2026. Only the control plane and the Claude and Codex workers are built. The failover example and the ecosystem panel are plans. The picture has two typos, “Cogical” and “mutiple”. Tap to enlarge.</figcaption>
-        </figure>
-        <figure>
-          <a href="agent-host-upgrades.svg" target="_blank" rel="noopener"><img src="agent-host-upgrades.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="Diagram of proposed Agent Host upgrades. A durable logical agent, Sterling, has many campaigns. The built control plane holds campaigns with checkpoints, the message bus with acknowledgements, typed data, files, permissions and observability. Worker assignments name Claude Opus as primary, Codex as validator, and Devin and Gemini as future adapters. A WorkerAdapter layer probes a worker and delivers messages through a Claude adapter, a Codex adapter and future adapters. A failover receipt shows Codex resuming the same agent and campaign when Claude is unavailable."></a>
-          <figcaption>Proposed upgrades, drawn by ChatGPT on 6 December 2026. Only the control plane is built. The rest is proposed. Tap to enlarge.</figcaption>
+          <a href="agent-host-map.png" target="_blank" rel="noopener"><img src="agent-host-map.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Agent Host architecture picture. Top: durable roles such as Sterling, Atlas, Builder, Researcher and Validator. Middle: the control plane, built, with campaigns, checkpoints, a message bus with acknowledgements, typed data, files, shared memory, permissions and observability. Below it, the worker layer: Claude and Codex workers are built; Devin, Gemini, Neon, OpenCode, Hermes and local models are dashed bridge adapters, not built. Left: a four-step example in which work moves from Claude to Codex and can then go to Devin; the handoff check is not built. Right: key benefits and an ecosystem panel of outside projects, not built. Bottom: a roadmap from agent survivability to the same agent on any model; its first stage is partly built and partly in flight."></a>
+          <figcaption>The whole design on one page, drawn by ChatGPT on 6 December 2026. Built: the control plane and the Claude and Codex workers. In flight: the Claude and Codex adapters. Not built: the handoff check, other adapters and the ecosystem panel. The picture has two typos, &ldquo;Cogical&rdquo; and &ldquo;mutiple&rdquo;. Tap to enlarge.</figcaption>
         </figure>
         <ul class="wren-list">
           <li><b>Agent Host owns the state.</b> That means campaigns, checkpoints, the message bus with acknowledgements, typed data, permissions and observability.</li>
-          <li><b>Claude and Codex are the verified workers.</b> The figure's example moves work from Claude to Codex at a checkpoint. Failover tooling is still on the roadmap.</li>
+          <li><b>Claude and Codex are the verified workers.</b> Sessions of both run our jobs today.</li>
+          <li><b>Devin and Neon work today, outside the bridge.</b> We call Devin through the delegate skill for browser, UI and sandbox jobs. We call Neon, a Gemini model, through agy for plan checks and bounded builds.</li>
+        </ul>
+        <h3>Handing a job to another worker</h3>
+        <p>This part follows OAB, an open project that bridges agent sessions. It needs three parts. A record says who owns the job. An adapter talks to the worker. A check proves the handoff.</p>
+        <ul class="wren-list">
+          <li><b>Built.</b> Merged on 6 December 2026: the deliveries ledger, worker assignments, the WorkerAdapter protocol, fenced delivery.</li>
+          <li><b>In flight.</b> Adapters for Claude and Codex. They sit on a branch with tests passing, in review.</li>
+          <li><b>Not built.</b> The Claude-to-Codex handoff check. Also bridge adapters for Devin, Gemini, Neon, OpenCode, Hermes and local models.</li>
+        </ul>
+        <figure>
+          <a href="agent-host-upgrades.svg" target="_blank" rel="noopener"><img src="agent-host-upgrades.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="Diagram of the Agent Host worker handoff. A durable agent has many campaigns. The control plane, built, holds campaigns and checkpoints. Worker assignments name Claude as primary and Codex as validator; the assignment records are built. A WorkerAdapter layer probes a worker and delivers messages; the protocol is built, the Claude and Codex adapters are in flight, and adapters for Devin, Gemini and OpenCode are not built. A delivery record tracks each message to its acknowledgement; it is built. A failover receipt shows Codex resuming the same agent and campaign when Claude is unavailable; this handoff is not built."></a>
+          <figcaption>How a job moves from Claude to Codex, drawn by ChatGPT on 6 December 2026. Built: assignments, the adapter protocol and delivery records. In flight: the Claude and Codex adapters. Not built: the failover handoff and the other adapters. Tap to enlarge.</figcaption>
+        </figure>
+        <h3>Other routes</h3>
+        <ul class="wren-list">
           <li><b>Operator Chrome is one more route.</b> Claude sessions drive our own signed-in Chrome through its extension. They read ChatGPT and post when asked. They also do browser-only steps, such as DNS panels and connector refresh.</li>
           <li><b>The browser route has limits.</b> Each session gets one tab group and closes its tabs afterwards. A login page stops the run.</li>
-          <li><b>The rest are not built yet.</b> Devin, Gemini, Neon, OpenCode, Hermes and local models are dashed.</li>
-          <li><b>Next: an OAB-inspired WorkerAdapter.</b> It would wake a worker and hand it messages directly.</li>
+          <li><b>Custom harnesses use the same layer.</b> Agent Host runs them, such as the eth2 campaign, on the same layer.</li>
         </ul>
-        <p>Agent Host also runs custom harnesses, such as the eth2 campaign. They use the same campaign, bus and worker layer.</p>
 
         <h2 id="setup">Wren's setup</h2>
         <details class="wren-details">
@@ -365,9 +374,10 @@
             <div class="wren-map" role="img" aria-label="Wren at a glance: models and agents feed an orchestrator on a server, reached by Telegram, the Claude apps and ChatGPT.">
               <div class="wren-col in">
                 <span class="ds-kicker">Models and agents</span>
-                <div class="wren-box">Claude · Opus<small>plans and checks</small></div>
-                <div class="wren-box">Codex · Haiku<small>Codex builds (gpt-6.1-terra) and reviews (gpt-6.1-sol); Haiku reads and sweeps</small></div>
-                <div class="wren-box">Grok · Devin · ChatGPT<small>Grok does small mechanical jobs; Devin and ChatGPT are called in per job</small></div>
+                <div class="wren-box">Claude · Opus · Fable<small>Opus plans and checks. Fable advises or reviews once per milestone.</small></div>
+                <div class="wren-box">Codex · Haiku<small>Codex builds (gpt-6.1-terra) and reviews (gpt-6.1-sol). Haiku does scans and reads.</small></div>
+                <div class="wren-box">Neon · Devin<small>Neon, through agy, checks plans and takes bounded builds. Devin runs browser, UI and sandbox jobs.</small></div>
+                <div class="wren-box">Grok · ChatGPT<small>Grok is a fallback for small builds and never reviews. ChatGPT is called in per job.</small></div>
               </div>
               <div class="wren-arrow" aria-hidden="true">→</div>
               <div class="wren-col mid">
@@ -424,16 +434,16 @@
           <div class="wren-route" role="group" aria-label="Model routing flow">
             <div class="wren-box">Opus plans<small>and checks</small></div>
             <div class="wren-route-arrow" aria-hidden="true">↓</div>
-            <div class="wren-box">Cheapest passing model builds<small>Codex builds; Haiku does cheap reads and sweeps; Grok does small mechanical jobs; Devin takes browser and sandbox jobs.</small></div>
+            <div class="wren-box">Cheapest passing model builds<small>Codex builds. Neon via agy takes plan checks and bounded builds. Devin takes browser, UI and sandbox jobs. Haiku does scans and reads. Grok is a fallback for small builds.</small></div>
             <div class="wren-route-arrow" aria-hidden="true">↓</div>
             <div class="wren-box">Check: re-run the test</div>
             <div class="wren-route-arrow" aria-hidden="true">↓</div>
             <div class="wren-box">Fails: escalate to the next model</div>
           </div>
-          <p>Reviews stay with Codex gpt-6.1-sol only.</p>
+          <p>Codex gpt-6.1-sol does the final review. If Codex is blocked, an independent Claude model reviews and the PR names it. Grok never reviews.</p>
           <ul class="wren-sub">
-            <li>If Codex is unavailable, Haiku takes small builds.</li>
-            <li>Fable gave second opinions until we paused it on 28 October 2026.</li>
+            <li>If Codex is unavailable, builds go to Gemini via agy, then to Grok or Devin, then to Haiku.</li>
+            <li>We paused Fable on 28 October 2026 and resumed it on 10 November. It now gives one advice or review per milestone.</li>
           </ul>
           <p><a href="#setup">Server and tools</a></p>
         </div>
@@ -476,12 +486,13 @@
         OpenClaw: "Open-source assistant that runs on your own computer and answers in chat apps. Here it sends alerts.",
         Linnet: "Read-only digest of our jobs and alerts, posted twice a day (08:15 and 20:15 CET).",
         Wren: "Our orchestrator: Claude Opus with a persona, memory and shared notes, on our own server.",
-        Codex: "OpenAI's coding agent. Builds the code; reviews here are gpt-6.1-sol only.",
-        Haiku: "Claude's small, cheap model. Does reads and sweeps.",
-        Devin: "Cognition's coding agent. Takes browser and sandbox jobs.",
-        Grok: "xAI's model. Does small mechanical jobs; reviews are Codex only.",
-        Fable: "A Claude model, paused as our reviewer since 28 October 2026.",
-        ChatGPT: "OpenAI's chat assistant. Called in per job, reads markets, and is where a human accepts orders.",
+        Codex: "OpenAI's coding agent. Builds with gpt-6.1-terra; gpt-6.1-sol reviews unless Codex is blocked.",
+        Haiku: "Claude's small, cheap model. Does scans and reads.",
+        Devin: "Cognition's coding agent. Runs browser, UI and sandbox jobs through the delegate skill.",
+        Grok: "xAI's model. A fallback for small builds. It never reviews.",
+        Fable: "A Claude model. Paused 28 October 2026, resumed 10 November. Gives one advice or review per milestone.",
+        Neon: "A Gemini model, used through the agy command. Checks plans and takes bounded builds.",
+        ChatGPT: "OpenAI's chat assistant. Reached through a connector, or our Chrome when it lags. A human accepts orders here.",
         takopi: "Telegram bridge for Codex, Claude Code and other agent CLIs.",
         gbrain: "Open-source knowledge-base server we also run. Its health check fails, so nothing depends on it.",
         crss: "Our skill that starts persistent Claude sessions through tmux and systemd.",
