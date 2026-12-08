@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeshProof: what it is, what is built, what is left</title>
+<meta name="description" content="MeshProof is a peer-to-peer marketplace for AI inference with per-job USDC payments. What works today, what is left, how it compares with OpenRouter, Venice and AntSeed, and four token options.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/meshproof/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<style>
+
+</style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="MeshProof: what it is, what is built, what is left">
+<meta property="og:description" content="MeshProof is a peer-to-peer marketplace for AI inference with per-job USDC payments. What works today, what is left, how it compares with OpenRouter, Venice and AntSeed, and four token options.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/meshproof/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof-forks.jpg?v=331b3166">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="MeshProof: what it is, what is built, what is left">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MeshProof: what it is, what is built, what is left">
+<meta name="twitter:description" content="MeshProof is a peer-to-peer marketplace for AI inference with per-job USDC payments. What works, what is left, and how it compares.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof-forks.jpg?v=331b3166">
+<meta name="twitter:image:alt" content="MeshProof: what it is, what is built, what is left">
+<link rel="stylesheet" href="../../assets/share.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/meshproof/", "description": "MeshProof is a peer-to-peer marketplace for AI inference with per-job USDC payments. What works today, what is left, how it compares with OpenRouter, Venice and AntSeed, and four token options.", "inLanguage": "en", "headline": "MeshProof: what it is, what is built, what is left", "image": "https://chimericlabs.xyz/assets/cards/research-meshproof-forks.jpg?v=331b3166", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+</head>
+<body>
+<a class="skip" href="#article">Skip to content</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
+
+<main class="art-wrap">
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">← Research</a></nav>
+
+<article class="art" id="article">
+<header class="art-head">
+<p class="fl-label">Overview · <time datetime="2026-12-08">8 Dec 2026</time> · 4 min read</p>
+<h1>MeshProof: what it is, what is built, what is left</h1>
+<p class="art-lede">MeshProof lets people sell AI model answers and get paid per job in USDC. The contracts, the SDK and the demo app work and pass their tests on a local chain. Nothing is deployed, audited or live.</p>
+<nav aria-label="On this page">
+<ol class="jump">
+<li><a href="#what">What it is</a></li>
+<li><a href="#built">What is built</a></li>
+<li><a href="#left">What is left</a></li>
+<li><a href="#compare">How it compares</a></li>
+<li><a href="#token">Token options</a></li>
+</ol>
+<p class="small"><a href="#more">Sources</a></p>
+</nav>
+</header>
+
+<div class="art-col">
+
+<section id="what">
+<h2>1. What it is</h2>
+<p>MeshProof is a peer-to-peer marketplace for AI inference, built for Base. A buyer pays for each job in USDC. Payments settle in batches. The model runs off-chain, and the money and the records live on-chain.</p>
+<figure class="pic">
+<svg viewBox="0 0 320 120" role="img" aria-labelledby="g1t g1d">
+<title id="g1t">One job, from prompt to payout</title>
+<desc id="g1d">A buyer sends a prompt to a router. The router sends the prompt and a signed voucher to a provider. The provider returns the answer and later redeems vouchers in a batch on-chain.</desc>
+<rect class="box" x="4" y="14" width="80" height="36" rx="2"/><text class="t" x="44" y="36" text-anchor="middle">Buyer</text>
+<rect class="box" x="120" y="14" width="80" height="36" rx="2"/><text class="t" x="160" y="36" text-anchor="middle">Router</text>
+<rect class="box" x="236" y="14" width="80" height="36" rx="2"/><text class="t" x="276" y="36" text-anchor="middle">Provider</text>
+<path class="ln" d="M84 32 H112"/><path class="arr" d="M118 32 L110 27 V37 Z"/>
+<path class="ln" d="M200 32 H228"/><path class="arr" d="M234 32 L226 27 V37 Z"/>
+<text class="t2" x="98" y="9" text-anchor="middle">prompt</text><text class="t2" x="214" y="9" text-anchor="middle">prompt + voucher</text>
+<rect class="hit" x="60" y="76" width="200" height="34" rx="2"/><text class="hit-t" x="160" y="90" text-anchor="middle">Base: USDC deposit, batch redeem,</text><text class="hit-t" x="160" y="103" text-anchor="middle">3% fee, stake, rewards</text>
+<path class="ln" d="M44 50 V93 H60"/><path class="ln" d="M276 50 V93 H260"/>
+</svg>
+<figcaption>The buyer deposits USDC once. Each job adds a signed voucher. The provider redeems in batches: 100 vouchers, 10 minutes, or $100 owed.</figcaption>
+</figure>
+<ul>
+<li>To sell, a provider stakes 100 USDC and registers for 30 days.</li>
+<li>The router asks for a price and sends the prompt with a signed voucher. It gets back the answer and its hash.</li>
+<li>A quality committee is meant to post scores each epoch. Those scores drive MESH rewards.</li>
+</ul>
+</section>
+
+<section id="built">
+<h2>2. What is built</h2>
+<p>Everything below ran on a local test chain. The code is in a private repository. We re-ran the suites on a clean clone on 8 Dec 2026.</p>
+<table>
+<thead><tr><th>Part</th><th>State</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>Four contracts: token, registry, channels, rewards</td><td>Built, not audited</td><td>788 lines. 115 tests pass, 1 skipped, in 18 suites</td></tr>
+<tr><td>SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Built</td><td>167 tests pass, including a local chain and peer-to-peer run</td></tr>
+<tr><td>Demo site and OpenAI-compatible gateway</td><td>Built; two providers answer with a mock model</td><td>69 tests pass</td></tr>
+<tr><td>Durable voucher queue</td><td>Built 3 Dec 2026</td><td>One process per key, local disk only</td></tr>
+<tr><td>Same flow on forks of Base, OP and Arbitrum</td><td>Passed</td><td><a href="../meshproof-forks/">Fork test report</a></td></tr>
+<tr><td>Quality committee service</td><td>Not built</td><td></td></tr>
+<tr><td>Signed receipts from the provider daemon</td><td>Not built</td><td>Needed for slashing on evidence</td></tr>
+<tr><td>Proof of which model wrote an answer</td><td>Not built</td><td></td></tr>
+<tr><td>More than one router, with fee sharing</td><td>Not built</td><td></td></tr>
+<tr><td>Deployment beyond a local chain</td><td>Not built</td><td></td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="left">
+<h2>3. What is left</h2>
+<p>The design notes list these open items.</p>
+<ul>
+<li><strong>Trust.</strong> Signed receipts, a committee service, and proof of the model that answered. Without them a provider can swap a cheaper model and the buyer cannot show it.</li>
+<li><strong>Security.</strong> A third-party audit. Known gaps: a slash trusts the committee. Paid volume can count self-dealing. Nothing on-chain stops fake identities.</li>
+<li><strong>Money.</strong> Card funding, real USDC on a live chain, and a legal read on the token. If the answer on the token is no, the design has a no-token fallback.</li>
+<li><strong>Product.</strong> Real frontier models, desktop and mobile apps, and a second router.</li>
+<li><strong>Smaller fixes.</strong> A buyer crash loses the answer. Rebasing tokens are not supported. Batch claims from escrow cost 30.96% of single claims in gas, against a target under 20%.</li>
+</ul>
+</section>
+
+<section id="compare">
+<h2>4. How it compares</h2>
+<p>All four sell AI calls. They differ on who runs the models and who holds the money.</p>
+<ul>
+<li><strong>MeshProof.</strong> Independent providers serve. Buyers pay in USDC per job, in batches, with a 3% fee on redeem. A MESH token is designed but not issued. Not live.</li>
+<li><strong>OpenRouter.</strong> Model companies and hosts serve. Buyers prepay credits and pay 5.5% on card top-ups or 5% on crypto.</li>
+<li><strong>Venice.</strong> Venice serves, hosted. Staked DIEM gives $1 of API credit a day. DIEM is minted by locking staked VVV.</li>
+<li><strong>AntSeed.</strong> Independent providers serve, as in MeshProof. Prices are in USD per million tokens, and sellers stake a minimum of 10 USDC.</li>
+</ul>
+<p>MeshProof bets on independent sellers paid per job, with stake at risk. The cheat check is not built, and MeshProof is not live.</p>
+</section>
+
+<section id="token">
+<h2>5. Token options</h2>
+<p>The design notes lay out four options. They recommend D, in two stages. Nothing is built for it yet.</p>
+<table>
+<thead><tr><th>Option</th><th>How it works</th></tr></thead>
+<tbody>
+<tr><td>A. Earn and burn</td><td>The 3% fee splits three ways: router, treasury, burn. MESH is minted at 1 per $1 of fee, with halvings at 50M, 75M and so on.</td></tr>
+<tr><td>B. Venice-style credit</td><td>2% of volume funds a credit pool. Locking MESH earns $1 a day of credit.</td></tr>
+<tr><td>C. Fixed emission</td><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which mints a fixed 1,000 MESH a week.</td></tr>
+<tr><td>D. A plus a rebate</td><td>Option A, then a 0.5% USDC rebate for buyers who lock MESH. Staged in two steps.</td></tr>
+</tbody>
+</table>
+<p>The notes lean to D in two stages. The risk in B and C is farming: people can earn more in rewards than they pay in fees. The local deploy caps supply at 100M. It sets the minimum stake at 100 USDC and limits a slash to 50%.</p>
+</section>
+
+<section id="more">
+<h2>Sources</h2>
+<ul>
+<li>MeshProof design notes, README and test runs, 1 to 8 Dec 2026. The code is in a private repository.</li>
+<li>OpenRouter fees: <a href="https://openrouter.ai/docs/faq" rel="noopener">openrouter.ai/docs/faq</a>, read 8 Dec 2026.</li>
+<li>Venice DIEM: <a href="https://docs.venice.ai/overview/vvv-diem" rel="noopener">docs.venice.ai/overview/vvv-diem</a>, read 8 Dec 2026.</li>
+<li>AntSeed: its public repository, commit 1ba0667 of 5 Dec 2026.</li>
+</ul>
+</section>
+
+</div>
+</article>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=MeshProof%3A%20what%20it%20is%2C%20what%20is%20built%2C%20what%20is%20left&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fmeshproof%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/meshproof/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main>
+
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>
