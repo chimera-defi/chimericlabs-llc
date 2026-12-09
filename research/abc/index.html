@@ -120,8 +120,9 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 .step p, .extra > details > p, .state p, .art-head p, .art-head dd { max-width: 42.5rem; }
 .res td.n, .res th.n { white-space: nowrap; }
 @media (max-width: 40rem) { .res td.n::before { content: "Evidence: "; } .res td:empty { display: none; } }
-#results, #where, #more, #pillars, #outline { scroll-margin-top: 9rem; }
-#outline tbody tr[id], #pillars h3[id] { scroll-margin-top: 9rem; }
+#results, #where, #more, #pillars, #evidence, #outline { scroll-margin-top: 9rem; }
+#outline tbody tr[id], #pillars h4[id] { scroll-margin-top: 9rem; }
+.fgroup h4 { font-size: 1.0625rem; font-weight: 500; margin: var(--space-5) 0 var(--space-2); } .fgroup { margin-top: var(--space-6); } .fg-h { margin: 0 0 var(--space-2); } .part { font: 600 .75rem/1.4 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
 #outline tbody tr:target { background: var(--surface); }
 @media (prefers-reduced-motion: reduce) { .rail-bar i { transition: none; } }
 </style>
@@ -189,10 +190,8 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <ul>
 <li><a href="#claim">Seven steps</a></li>
 <li><a href="#results">What would change</a></li>
-<li><a href="#where">Where this stands</a></li>
-<li><a href="#more">Go deeper: films</a></li>
-<li><a href="#outline">All 41 statements</a></li>
-<li><a href="#sources-top">Sources</a></li>
+<li><a href="#more">Go deeper</a></li>
+<li><a href="#evidence">Evidence &amp; sources</a></li>
 </ul>
 </nav>
 
@@ -380,23 +379,11 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <p>The first, longer cut of this story, in sticker cards, is on the <a href="../filmkit/#abc-claim">FilmKit films page</a>, with Part 0, the teaser and the full Part 2 video.</p>
 </section>
-<section class="extra" id="more"><details class="sd" open><summary><span class="fl-label">Go deeper</span><h2>Eleven more films</h2></summary>
-<p>The seven steps above are the short route. These seven films go further, in the same style and with the same one example, 3 + 125 = 128. Each one stands alone.</p>
-<h3>Part 0B: how people reacted</h3>
-<div class="clip">
-<video controls playsinline preload="none" poster="abc-p0b.jpg" width="540" height="675" aria-label="Part 0B: how people reacted"><source src="abc-p0b.mp4" type="video/mp4"></video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share Part 0B: how people reacted">
-<span class="share-h">Share</span>
-<a href="../../watch/research-abc/abc-p0b/">Video page</a>
-<a href="https://x.com/intent/post?text=Part%200B%3A%20how%20people%20reacted&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-abc%2Fabc-p0b%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-abc/abc-p0b/" hidden>Copy link</button>
-</div>
-<!-- /share:bar -->
-
-<p class="clip-note">Whole film, 50 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
-</div>
-<p>The 41 Lean files that each end in <code>sorry</code> (proof missing), the news sites, a cheer that is not a check, the November Riemann proof, which Lean and Mathlib checked, a math group&rsquo;s objection, and what people on X said: several call it unverified, a few mock the AI credit. Sources are listed below; the film quotes nothing long.</p>
-<h3>Part 3: sums that break the pattern</h3>
+<section class="extra" id="more"><details class="sd" open><summary><span class="fl-label">Go deeper</span><h2>Eleven films, by question</h2></summary>
+<p>The seven steps above are the short route. These films go further, in the same style and with the same one example, 3 + 125 = 128. Each one stands alone; Part and Chapter numbers are only labels.</p>
+<div class="fgroup"><h3 class="fg-h">Understand abc better</h3>
+<p>The same example from other angles: sums that break the pattern, a bigger number system, and our own count of the sums.</p>
+<h4>Sums that break the pattern <span class="part">Part 3</span></h4>
 <div class="clip">
 <video controls playsinline preload="none" poster="abc-p3.jpg" width="540" height="675" aria-label="Part 3: sums that break the pattern"><source src="abc-p3.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Part 3: sums that break the pattern">
@@ -410,7 +397,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="clip-note">Whole film, 60 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>How rare it is for c to beat rad. Our own count (ours, not from a paper): 234 of about 137 million sums up to 30,000, the biggest gap we found, and the best exponent.</p>
-<h3>Part 4: the same claim in a bigger number system</h3>
+<h4>The same claim in a bigger number system <span class="part">Part 4</span></h4>
 <div class="clip">
 <video controls playsinline preload="none" poster="abc-p4.jpg" width="540" height="675" aria-label="Part 4: the same claim in a bigger number system"><source src="abc-p4.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Part 4: the same claim in a bigger number system">
@@ -424,49 +411,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Add the number i (i times i = -1). Primes can split there, and the statement is claimed to hold there too, with size measured by &ldquo;height&rdquo;.</p>
-<h3>Part 5: what it would unlock</h3>
-<div class="clip">
-<video controls playsinline preload="none" poster="abc-p5.jpg" width="540" height="675" aria-label="Part 5: what it would unlock"><source src="abc-p5.mp4" type="video/mp4"></video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share Part 5: what it would unlock">
-<span class="share-h">Share</span>
-<a href="../../watch/research-abc/abc-p5/">Video page</a>
-<a href="https://x.com/intent/post?text=Part%205%3A%20what%20it%20would%20unlock&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-abc%2Fabc-p5%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-abc/abc-p5/" hidden>Copy link</button>
-</div>
-<!-- /share:bar -->
-
-<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
-</div>
-<p>Fermat, curves with holes (Mordell), close fractions (Roth) and the Skolem question: what a proof of abc would do for each, and what it would not cover.</p>
-<h3>Part 6: what could still go wrong</h3>
-<div class="clip">
-<video controls playsinline preload="none" poster="abc-p6.jpg" width="540" height="675" aria-label="Part 6: what could still go wrong"><source src="abc-p6.mp4" type="video/mp4"></video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share Part 6: what could still go wrong">
-<span class="share-h">Share</span>
-<a href="../../watch/research-abc/abc-p6/">Video page</a>
-<a href="https://x.com/intent/post?text=Part%206%3A%20what%20could%20still%20go%20wrong&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-abc%2Fabc-p6%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-abc/abc-p6/" hidden>Copy link</button>
-</div>
-<!-- /share:bar -->
-
-<p class="clip-note">Whole film, 50 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
-</div>
-<p>Proofs promised, not posted; a Lean check must accept every step; the statements must match the famous ones; an earlier claimed abc proof (Mochizuki, 2012) is still disputed.</p>
-<h3>Part 7: what others say</h3>
-<div class="clip">
-<video controls playsinline preload="none" poster="abc-p7.jpg" width="540" height="675" aria-label="Part 7: what others say"><source src="abc-p7.mp4" type="video/mp4"></video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share Part 7: what others say">
-<span class="share-h">Share</span>
-<a href="../../watch/research-abc/abc-p7/">Video page</a>
-<a href="https://x.com/intent/post?text=Part%207%3A%20what%20others%20say&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-abc%2Fabc-p7%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-abc/abc-p7/" hidden>Copy link</button>
-</div>
-<!-- /share:bar -->
-
-<p class="clip-note">Whole film, 45 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
-</div>
-<p>Alpöge&rsquo;s claim, the news sites, a reaction that is not a check, the November Riemann work, and Mochizuki&rsquo;s earlier claim. Outside checks: none yet.</p>
-<h3>Part 8: our own count</h3>
+<h4>Our own count <span class="part">Part 8</span></h4>
 <div class="clip">
 <video controls playsinline preload="none" poster="../filmkit/abc-p8-poster.jpg" width="540" height="675" aria-label="Part 8: our own count of the sums"><source src="../filmkit/abc-p8.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Part 8: our own count of the sums">
@@ -481,10 +426,24 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="clip-note">Whole film, 40 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>We checked 136,785,886 sums up to c = 30,000: in 234 of them c beats rad, and the best is 1 + 4374 = 4375, where c is about 20.8 times rad. This is our own count, not Alp&ouml;ge&rsquo;s claim, which is still not checked.</p>
-<p class="step-nav"><a class="next" href="#pillars">Four deeper theorem films &darr;</a></p>
-<div id="pillars"><h3>Four deeper theorem films</h3>
-<p>Four longer chapter films on the deeper theorem blocks behind the 41 Lean files: how elliptic curves tie back to <code>abc</code>, how explicit approximation bounds reach Skolem recurrences, how Vojta sits above Faltings, and where number-field L-functions differ from November&rsquo;s certified proof.</p>
-<h3 id="film-szpiro">Chapter A: Elliptic curves &amp; Szpiro&rsquo;s conjecture</h3>
+</div>
+<div class="fgroup" id="pillars"><h3 class="fg-h">What could it unlock?</h3>
+<p>What a proof would be good for, then four longer chapter films on the theorem blocks behind the 41 Lean files: how elliptic curves tie back to <code>abc</code>, how explicit approximation bounds reach Skolem recurrences, how Vojta sits above Faltings, and where number-field L-functions differ from November&rsquo;s certified proof.</p>
+<h4>What a proof would open <span class="part">Part 5</span></h4>
+<div class="clip">
+<video controls playsinline preload="none" poster="abc-p5.jpg" width="540" height="675" aria-label="Part 5: what it would unlock"><source src="abc-p5.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Part 5: what it would unlock">
+<span class="share-h">Share</span>
+<a href="../../watch/research-abc/abc-p5/">Video page</a>
+<a href="https://x.com/intent/post?text=Part%205%3A%20what%20it%20would%20unlock&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-abc%2Fabc-p5%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-abc/abc-p5/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
+<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
+</div>
+<p>Fermat, curves with holes (Mordell), close fractions (Roth) and the Skolem question: what a proof of abc would do for each, and what it would not cover.</p>
+<h4 id="film-szpiro">Elliptic curves &amp; Szpiro&rsquo;s conjecture <span class="part">Chapter A</span></h4>
 <div class="clip">
 <video controls playsinline preload="metadata" poster="abc-ch-szpiro-poster.jpg" width="720" height="900" aria-label="Chapter A: Elliptic curves and Szpiro's conjecture"><source src="abc-ch-szpiro.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Chapter A: Elliptic curves and Szpiro&#x27;s conjecture">
@@ -498,7 +457,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Frey curve <code>y&sup2; = x(x&minus;a)(x+b)</code>, discriminant vs. conductor, 6th-root link to <code>abc</code>.</p>
-<h3 id="film-roth">Chapter B: Effective Roth, Ridout &amp; Subspace &rarr; Skolem</h3>
+<h4 id="film-roth">Effective Roth, Ridout &amp; Subspace &rarr; Skolem <span class="part">Chapter B</span></h4>
 <div class="clip">
 <video controls playsinline preload="metadata" poster="abc-ch-roth-poster.jpg" width="720" height="900" aria-label="Chapter B: Effective Roth, Ridout and Subspace to Skolem"><source src="abc-ch-roth.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Chapter B: Effective Roth, Ridout and Subspace to Skolem">
@@ -512,7 +471,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Fractions hugging <code>&radic;2</code>, explicit stop threshold, multi-dimensional Subspace forcing Skolem recurrences to stop hitting zero.</p>
-<h3 id="film-vojta">Chapter C: Vojta &amp; Bombieri&ndash;Lang</h3>
+<h4 id="film-vojta">Vojta &amp; Bombieri&ndash;Lang <span class="part">Chapter C</span></h4>
 <div class="clip">
 <video controls playsinline preload="metadata" poster="abc-ch-vojta-poster.jpg" width="720" height="900" aria-label="Chapter C: Vojta and Bombieri-Lang"><source src="abc-ch-vojta.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Chapter C: Vojta and Bombieri-Lang">
@@ -526,7 +485,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="clip-note">Whole film, 59 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>The master inequality above <code>abc</code> and Faltings (12 of the 41 Lean files, Ackermann bounds).</p>
-<h3 id="film-lfunc">Chapter D: L-functions, ERH, Artin &amp; Dedekind</h3>
+<h4 id="film-lfunc">L-functions, ERH, Artin &amp; Dedekind <span class="part">Chapter D</span></h4>
 <div class="clip">
 <video controls playsinline preload="metadata" poster="abc-ch-lfunc-poster.jpg" width="720" height="900" aria-label="Chapter D: L-functions, ERH, Artin and Dedekind"><source src="abc-ch-lfunc.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Chapter D: L-functions, ERH, Artin and Dedekind">
@@ -540,11 +499,58 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>November certified RH/GRH vs. December number-field ERH, plus why finite-ring/field encryption stays untouched.</p>
-<p class="step-nav"><a class="next" href="#outline">All 41 statements &darr;</a></p>
 </div>
+<div class="fgroup"><h3 class="fg-h">Reality check</h3>
+<p>How people reacted, what could still go wrong, and what others say. None of it is an outside check yet.</p>
+<h4>How people reacted <span class="part">Part 0B</span></h4>
+<div class="clip">
+<video controls playsinline preload="none" poster="abc-p0b.jpg" width="540" height="675" aria-label="Part 0B: how people reacted"><source src="abc-p0b.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Part 0B: how people reacted">
+<span class="share-h">Share</span>
+<a href="../../watch/research-abc/abc-p0b/">Video page</a>
+<a href="https://x.com/intent/post?text=Part%200B%3A%20how%20people%20reacted&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-abc%2Fabc-p0b%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-abc/abc-p0b/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
+<p class="clip-note">Whole film, 50 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
+</div>
+<p>The 41 Lean files that each end in <code>sorry</code> (proof missing), the news sites, a cheer that is not a check, the November Riemann proof, which Lean and Mathlib checked, a math group&rsquo;s objection, and what people on X said: several call it unverified, a few mock the AI credit. Sources are listed below; the film quotes nothing long.</p>
+<h4>What could still go wrong <span class="part">Part 6</span></h4>
+<div class="clip">
+<video controls playsinline preload="none" poster="abc-p6.jpg" width="540" height="675" aria-label="Part 6: what could still go wrong"><source src="abc-p6.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Part 6: what could still go wrong">
+<span class="share-h">Share</span>
+<a href="../../watch/research-abc/abc-p6/">Video page</a>
+<a href="https://x.com/intent/post?text=Part%206%3A%20what%20could%20still%20go%20wrong&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-abc%2Fabc-p6%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-abc/abc-p6/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
+<p class="clip-note">Whole film, 50 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
+</div>
+<p>Proofs promised, not posted; a Lean check must accept every step; the statements must match the famous ones; an earlier claimed abc proof (Mochizuki, 2012) is still disputed.</p>
+<h4>What others say <span class="part">Part 7</span></h4>
+<div class="clip">
+<video controls playsinline preload="none" poster="abc-p7.jpg" width="540" height="675" aria-label="Part 7: what others say"><source src="abc-p7.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Part 7: what others say">
+<span class="share-h">Share</span>
+<a href="../../watch/research-abc/abc-p7/">Video page</a>
+<a href="https://x.com/intent/post?text=Part%207%3A%20what%20others%20say&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-abc%2Fabc-p7%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-abc/abc-p7/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
+<p class="clip-note">Whole film, 45 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
+</div>
+<p>Alpöge&rsquo;s claim, the news sites, a reaction that is not a check, the November Riemann work, and Mochizuki&rsquo;s earlier claim. Outside checks: none yet.</p>
+</div>
+<p class="step-nav"><a class="next" href="#evidence">Evidence and sources &darr;</a></p>
 </details>
 </section>
 
+<section class="extra" id="evidence"><h2>Evidence and sources</h2>
+<p>Everything the page rests on: all 41 posted statements, file by file, and where each fact comes from. The proofs are not public and none of it is independently verified.</p></section>
 <section class="extra" id="outline"><details class="sd"><summary><span class="fl-label">Evidence &middot; all 41 files</span><h2>All 41 statements, file by file</h2></summary>
 <p>An outline of the posted files in plain words. The files have no section numbers, so rows are grouped by topic and cite the file names; all 41 are listed once.</p>
 <dl class="glance"><div><dt>Claim</dt><dd>Alpöge says he and a colleague proved the abc conjecture and a long list of related results, working heavily with Claude. Claimed, not confirmed.</dd></div><div><dt>Assumptions</dt><dd>None added. Each of the 41 statements is stated outright; no file introduces an extra axiom or conjecture as a hypothesis.</dd></div><div><dt>Method</dt><dd>Not public. The files hold statements only. His one hint: &ldquo;the right definition&rdquo; was the key thing found.</dd></div><div><dt>Proved or promised</dt><dd>Promised. Each file ends in one <code>sorry</code>. He says the proofs will be &ldquo;out soon&rdquo;. His November Riemann proof did ship as Lean code and the Lean and Mathlib groups certified it; that was a different, machine-checked result, and it does not cover the number-field version stated here. No outside check of the abc list yet.</dd></div><div><dt>Open gaps</dt><dd>Proofs not posted; nobody has checked that each statement says what its famous conjecture says; he says some files are &ldquo;garbage&rdquo; without naming them; the constants are towers of powers of 2 (and Ackermann bounds in several files), so &ldquo;explicit&rdquo; means in principle, not runnable.</dd></div></dl>
@@ -563,7 +569,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </tbody></table></div>
 </details>
 </section>
-<section class="extra" id="sources-top"><details class="sd" open><summary><span class="fl-label">Reference</span><h2>Where this comes from</h2></summary>
+<section class="extra" id="sources-top"><details class="sd" open><summary><span class="fl-label">Evidence &middot; sources</span><h2>Where this comes from</h2></summary>
 <p><strong>Raw primary source:</strong> There is no paper and no arXiv preprint. The raw primary source is Alp&ouml;ge&rsquo;s X post and the 41 Lean statement files he posted with it, linked first below; everything on this page about what the files say comes from reading them, plus the two Vibe Math Lab articles. Sources are grouped primary, reactions, background and critique.</p>
 <ul class="srcs"><li><span class="fl-label">Primary</span> <a href="https://x.com/__alpoge__/status/2130080183470411888">Levent Alpöge, post on X, 7 December 2026</a><br><span class="small">The announcement: he and an unnamed colleague, &ldquo;heavily heavily using Claude&rdquo;, list the results claimed, starting with abc.</span></li><li><span class="fl-label">Primary</span> <a href="https://alpo.ge/statements_only.tar.gz">statements_only.tar.gz: 41 Lean files, 7,424 lines, posted 7 December 2026</a><br><span class="small">We opened it: 41 files, 7,424 lines, and every file ends in <code>sorry</code> (proof missing). No proofs are posted.</span></li><li><span class="fl-label">Reactions</span> <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">Did number theory just get solved, or get a master key? (Vibe Math Lab, 8 December 2026)</a><br><span class="small">What the claim would and would not settle; status as of 2:05 a.m. Pacific; quotes Naskr&#281;cki&rsquo;s reaction on X.</span></li><li><span class="fl-label">Reactions</span> <a href="https://vibemathlab.com/news/what-alpoge-abc-claim-would-mean-if-it-holds-2026-12">What happens if the abc conjecture is really proved? (Vibe Math Lab, 7 December 2026; updated 8 December, 3:15 p.m. Pacific)</a><br><span class="small">Field-by-field reading of the 41 files and what would follow if they hold; the 3:15 p.m. Pacific update notes Michael Rubinstein (Waterloo) posted a mathematical translation of all 41 statements (still no proofs, uncompiled).</span></li><li><span class="fl-label">Reactions</span> <a href="https://explainx.ai/blog/levent-alpoge-abc-conjecture-vojta-claude-lean-statements-only-claimed-vs-verified-december-2026">abc Conjecture Proof Claim: What Alpöge Posted vs Verified (explainx.ai)</a><br><span class="small">Claimed versus verified: 41 statement files with proofs left as <code>sorry</code>; contrasts his November Riemann work, where the proof code did exist.</span></li><li><span class="fl-label">Reactions</span> <a href="https://mlq.ai/news/anthropics-levent-alpoge-claims-claude-aided-proofs-of-abc-and-vojta/">Anthropic’s Levent Alpöge claims Claude-aided proofs of abc and Vojta (MLQ.ai)</a><br><span class="small">The scope of the list (abc over number fields, effective Roth, effective Mordell, Vojta) and a plain line: no independent mathematician has checked the claims.</span></li><li><span class="fl-label">Reactions</span> <a href="https://i10x.ai/news/abc-conjecture-proof-claim-claude-levent-alpoge-what-is-out">abc Conjecture Proof Claimed With Claude: What Is Out So Far (i10X News)</a><br><span class="small">Reads the eight-item list; says there is no paper and no proof to check yet.</span></li><li><span class="fl-label">Reactions</span> <a href="https://thenextweb.com/news/lean-mathlib-certify-riemann-hypothesis-proof-alpoge-claude">Lean and Mathlib certify Alpöge’s Claude-assisted Riemann hypothesis proof (The Next Web)</a><br><span class="small">About the November work, not abc: the Lean FRO and Mathlib Initiative certified it; it covers the Riemann hypothesis and the generalized one for Dirichlet L-functions, not Dedekind zeta functions. Also quotes the Association for Human Mathematics&rsquo; objection.</span></li><li><span class="fl-label">Reactions on X</span> <a href="https://x.com/aakashgupta/status/2130205237009084813">@aakashgupta on X, 8 December 2026</a><br><span class="small">Explains the 41 files and what <code>sorry</code> means; compares it with Mochizuki&rsquo;s 2012 claim. Read by our reach agent in a browser; we did not fetch the post ourselves.</span></li><li><span class="fl-label">Reactions on X</span> <a href="https://x.com/MyDaebakCafe/status/2130250997893059068">@MyDaebakCafe on X, 8 December 2026</a><br><span class="small">A skeptical post: 41 statements with no proofs is not a proof until it compiles. Read by our reach agent.</span></li><li><span class="fl-label">Reactions on X</span> <a href="https://x.com/kirillk_web3/status/2130243290339455078">@kirillk_web3 on X, 8 December 2026</a><br><span class="small">A mocking recap of the sequence: Riemann with Claude in November, then abc days later. Read by our reach agent.</span></li><li><span class="fl-label">Reactions on X</span> <a href="https://x.com/GavMcCracken/status/2130292404976816274">@GavMcCracken on X, 8 December 2026</a><br><span class="small">Says crediting Claude is a stretch: Alpöge just produces very hard results very fast. Read by our reach agent.</span></li><li><span class="fl-label">Background</span> <a href="https://en.wikipedia.org/wiki/Abc_conjecture">abc conjecture (Wikipedia)</a><br><span class="small">The statement, the history, and the consequences.</span></li><li><span class="fl-label">Background</span> <a href="https://personal.math.ubc.ca/~gerg/papers/downloads/AT.pdf">abc triples (Greg Martin and Winnie Miao, Functiones et Approximatio, 2016)</a><br><span class="small">Counts of triples with c bigger than rad(abc); the same kind of count as our 234 hits up to 30,000.</span></li><li><span class="fl-label">Background</span> <a href="https://arxiv.org/abs/2408.11653">Conditional algorithmic Mordell (Alpöge and Lawrence, arXiv 2408.11653)</a><br><span class="small">An earlier algorithm that finds all rational points on a curve, proved to finish only if some other conjectures hold; the unconditional version is what the new list claims.</span></li><li><span class="fl-label">Critique</span> <a href="https://www.math.uni-bonn.de/people/scholze/WhyABCisStillaConjecture.pdf">Why abc is still a conjecture (Peter Scholze and Jakob Stix, 2018)</a><br><span class="small">After a week in Kyoto they conclude there is no proof of Mochizuki&rsquo;s argument; Mochizuki and Hoshi dissent. Also notes abc is a special case of Vojta&rsquo;s inequality.</span></li><li><span class="fl-label">Critique</span> <a href="https://ncatlab.org/nlab/show/Mochizuki%27s+proof+of+abc">Mochizuki’s proof of abc (nLab)</a><br><span class="small">A running summary of the 2012 claim and the dispute.</span></li><li><span class="fl-label">Critique</span> <a href="https://ems.press/journals/prims/articles/201525">Inter-universal Teichmüller Theory I (Mochizuki, PRIMS)</a><br><span class="small">The first of the four papers of Mochizuki&rsquo;s claimed proof, published in the journal PRIMS.</span></li></ul>
 </details>
