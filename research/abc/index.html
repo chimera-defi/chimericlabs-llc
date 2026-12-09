@@ -91,7 +91,7 @@
 .art-toc li { min-width: 0; }
 .art-toc a { color: var(--ink); font-size: .9375rem; }
 .art-toc a.toc-all { font-weight: 700; }
-#outline tbody tr[id] { scroll-margin-top: 9rem; }
+#outline tbody tr[id], #pillars h3[id] { scroll-margin-top: 9rem; }
 #outline tbody tr:target { background: var(--surface); }
 @media (prefers-reduced-motion: reduce) { .rail-bar i { transition: none; } }
 </style>
@@ -182,6 +182,7 @@
 <p class="toc-g-h">More films &amp; status</p>
 <ul>
 <li><a href="#more">Seven more films</a></li>
+<li><a href="#pillars">Four deeper theorem films</a></li>
 <li><a href="#where">Where this stands</a></li>
 <li><a href="#sources-top">Where this comes from</a></li>
 <li><a href="#sources">Sources</a></li>
@@ -196,14 +197,14 @@
 <div class="tbl"><table><caption>Every row is a claim: statement posted, proof promised, nothing checked.</caption><thead><tr><th scope="col">Section</th><th scope="col">In plain words</th><th scope="col">Status</th><th scope="col">Clip</th></tr></thead>
 <tbody>
 <tr id="sec-abc"><th scope="row">1. abc over the numbers</th><td>For a + b = c, with a and b sharing no prime, c is at most K times rad(abc) raised to 1 + 1/(n+1), for any whole number n, with K = 2^2^2^(12n+90). Number-field versions, stated with heights, in two files.<br><span class="small">Files: AbcInequalityRationals, AbcInequalityFields, AbcInequalityRelative.</span></td><td>Statement posted; proof promised</td><td><a href="#primes">Steps 3 to 6</a>, <a href="#more">Parts 3, 4 &amp; 8</a></td></tr>
-<tr id="sec-szpiro"><th scope="row">2. Szpiro&rsquo;s conjecture</th><td>A cousin of abc for elliptic curves, with the number 6 (plus a little) in place of 1: a bound on how big a curve&rsquo;s discriminant can be compared with its conductor.<br><span class="small">Files: SzpiroConjecture, SzpiroConjectureSharp.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
-<tr id="sec-roth"><th scope="row">3. Effective Roth and subspace</th><td>How closely a fraction can approximate an irrational root of an equation. Roth&rsquo;s theorem says only finitely many fractions come unusually close; here an explicit size beyond which none do.<br><span class="small">Files: EffectiveRoth, EffectiveRidout, EffectiveSubspace.</span></td><td>Statement posted; proof promised</td><td><a href="#more">Part 5, 0:20</a></td></tr>
+<tr id="sec-szpiro"><th scope="row">2. Szpiro&rsquo;s conjecture</th><td>A cousin of abc for elliptic curves, with the number 6 (plus a little) in place of 1: a bound on how big a curve&rsquo;s discriminant can be compared with its conductor.<br><span class="small">Files: SzpiroConjecture, SzpiroConjectureSharp.</span></td><td>Statement posted; proof promised</td><td><a href="#film-szpiro">Ch. A: Szpiro (55s)</a></td></tr>
+<tr id="sec-roth"><th scope="row">3. Effective Roth and subspace</th><td>How closely a fraction can approximate an irrational root of an equation. Roth&rsquo;s theorem says only finitely many fractions come unusually close; here an explicit size beyond which none do.<br><span class="small">Files: EffectiveRoth, EffectiveRidout, EffectiveSubspace.</span></td><td>Statement posted; proof promised</td><td><a href="#film-roth">Ch. B: Roth &amp; Subspace (55s)</a>, <a href="#more">Part 5, 0:20</a></td></tr>
 <tr id="sec-mordell"><th scope="row">4. Effective Mordell</th><td>Curves with two or more &ldquo;holes&rdquo; (genus 2 or more) have only finitely many rational points. Here, an explicit bound on how large any point can be, so a finite search finds them all.<br><span class="small">Files: EffectiveMordell, EffectiveMordellSharp, MordellPlaneCurves, SharpMordellConjecture.</span></td><td>Statement posted; proof promised</td><td><a href="#bound">Step 6</a>, <a href="#more">Part 5, 0:15</a></td></tr>
-<tr id="sec-faltings"><th scope="row">5. Faltings, Shafarevich, uniform counts</th><td>The same finite-to-explicit step for higher-dimensional objects, plus a count of rational points that depends only on the genus and the size of the number field.<br><span class="small">Files: EffectiveFaltings, EffectiveFaltingsCosets, EffectiveShafarevich, ShafarevichVarieties, UniformMordellCount, UniformMordellCountSharp.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
-<tr id="sec-vojta"><th scope="row">6. Vojta and Bombieri-Lang</th><td>Broad conjectures that contain abc-type bounds and Faltings&rsquo;s theorem as special cases, stated with explicit constants, with height bounds and Lang-Silverman estimates.<br><span class="small">Files: VojtaConjecture, BombieriLangConjecture, BombieriLangHeights, BombieriLangHypersurface, UniformBombieriLang, LangSilvermanConjecture.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
+<tr id="sec-faltings"><th scope="row">5. Faltings, Shafarevich, uniform counts</th><td>The same finite-to-explicit step for higher-dimensional objects, plus a count of rational points that depends only on the genus and the size of the number field.<br><span class="small">Files: EffectiveFaltings, EffectiveFaltingsCosets, EffectiveShafarevich, ShafarevichVarieties, UniformMordellCount, UniformMordellCountSharp.</span></td><td>Statement posted; proof promised</td><td><a href="#film-vojta">Ch. C: Vojta &amp; Faltings (59s)</a></td></tr>
+<tr id="sec-vojta"><th scope="row">6. Vojta and Bombieri-Lang</th><td>Broad conjectures that contain abc-type bounds and Faltings&rsquo;s theorem as special cases, stated with explicit constants, with height bounds and Lang-Silverman estimates.<br><span class="small">Files: VojtaConjecture, BombieriLangConjecture, BombieriLangHeights, BombieriLangHypersurface, UniformBombieriLang, LangSilvermanConjecture.</span></td><td>Statement posted; proof promised</td><td><a href="#film-vojta">Ch. C: Vojta &amp; Bombieri&ndash;Lang (59s)</a></td></tr>
 <tr id="sec-special"><th scope="row">7. Special points, torsion, Serre</th><td>Zilber-Pink: when special points can pile up inside certain geometric spaces. Torsion: a uniform bound on torsion points. Serre&rsquo;s question: from which prime onward a certain symmetry is complete.<br><span class="small">Files: ZilberPinkConjecture, ZilberPinkHeights, TorsionConjecture, SerreUniformityQuestion.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
-<tr id="sec-skolem"><th scope="row">8. Skolem and Positivity</th><td>Will a number pattern defined by a fixed rule (like Fibonacci) ever hit zero? Claimed decidable for every order, with an explicit bound; Positivity only in special cases.<br><span class="small">Files: SkolemProblem, SkolemPositivity.</span></td><td>Statement posted; proof promised</td><td><a href="#more">Part 5, 0:25</a></td></tr>
-<tr id="sec-lfunc"><th scope="row">9. L-functions</th><td>The Riemann hypothesis for every number field, Artin&rsquo;s conjecture (no poles) and Dedekind&rsquo;s conjecture. Some algorithms are proved correct only if such a hypothesis holds; these, if proved, would remove the &ldquo;if&rdquo; (some already would, since his November proof, certified by Lean and Mathlib, covers the Riemann hypothesis and the generalized one for Dirichlet L-functions, but not number fields).<br><span class="small">Files: ExtendedRiemannHypothesis, ArtinHolomorphy, DedekindConjecture.</span></td><td>Statement posted; proof promised</td><td><a href="#more">Part 5, 0:30</a></td></tr>
+<tr id="sec-skolem"><th scope="row">8. Skolem and Positivity</th><td>Will a number pattern defined by a fixed rule (like Fibonacci) ever hit zero? Claimed decidable for every order, with an explicit bound; Positivity only in special cases.<br><span class="small">Files: SkolemProblem, SkolemPositivity.</span></td><td>Statement posted; proof promised</td><td><a href="#film-roth">Ch. B: Subspace &rarr; Skolem</a>, <a href="#more">Part 5, 0:25</a></td></tr>
+<tr id="sec-lfunc"><th scope="row">9. L-functions</th><td>The Riemann hypothesis for every number field, Artin&rsquo;s conjecture (no poles) and Dedekind&rsquo;s conjecture. Some algorithms are proved correct only if such a hypothesis holds; these, if proved, would remove the &ldquo;if&rdquo; (some already would, since his November proof, certified by Lean and Mathlib, covers the Riemann hypothesis and the generalized one for Dirichlet L-functions, but not number fields).<br><span class="small">Files: ExtendedRiemannHypothesis, ArtinHolomorphy, DedekindConjecture.</span></td><td>Statement posted; proof promised</td><td><a href="#film-lfunc">Ch. D: L-functions &amp; ERH (55s)</a>, <a href="#more">Part 5, 0:30</a></td></tr>
 <tr id="sec-other"><th scope="row">10. Other statements</th><td>Polynomial pairings (Fueter-P&oacute;lya), a sum-product statement, a four-term equation, polynomial values, Parshin-type bounds and counts of number fields. Vibe Math Lab&rsquo;s 8 December article leaves a few out, naming BogomolovMiyaokaYau, ErdosSzemeredi and FourTermEquation; Alp&ouml;ge says some files are &ldquo;garbage&rdquo;.<br><span class="small">Files: FueterPolyaConjecture, FueterPolyaExplicit, ErdosSzemeredi, FourTermEquation, PolynomialValues, BogomolovMiyaokaYau, ClassGroupsAndFields, HeightConjecture.</span></td><td>Statement posted; proof promised</td><td>&mdash;</td></tr>
 </tbody></table></div>
 </details>
@@ -460,6 +461,35 @@
 <p class="clip-note">Whole film, 40 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>We checked 136,785,886 sums up to c = 30,000: in 234 of them c beats rad, and the best is 1 + 4374 = 4375, where c is about 20.8 times rad. This is our own count, not Alp&ouml;ge&rsquo;s claim, which is still not checked.</p>
+<p class="step-nav"><a class="next" href="#pillars">Four deeper theorem films &darr;</a></p>
+</details>
+</section>
+<section class="extra" id="pillars"><details class="sd" open><summary><span class="fl-label">Deep dives</span><h2>Four deeper theorem films</h2></summary>
+<p>Four longer chapter films on the deeper theorem blocks behind the 41 Lean files: how elliptic curves tie back to <code>abc</code>, how explicit approximation bounds reach Skolem recurrences, how Vojta sits above Faltings, and where number-field L-functions differ from November&rsquo;s certified proof.</p>
+<h3 id="film-szpiro">Chapter A: Elliptic curves &amp; Szpiro&rsquo;s conjecture</h3>
+<div class="clip">
+<video controls playsinline preload="metadata" poster="abc-ch-szpiro-poster.jpg" width="720" height="900" aria-label="Chapter A: Elliptic curves and Szpiro's conjecture"><source src="abc-ch-szpiro.mp4" type="video/mp4"></video>
+<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
+</div>
+<p>Frey curve <code>y&sup2; = x(x&minus;a)(x+b)</code>, discriminant vs. conductor, 6th-root link to <code>abc</code>.</p>
+<h3 id="film-roth">Chapter B: Effective Roth, Ridout &amp; Subspace &rarr; Skolem</h3>
+<div class="clip">
+<video controls playsinline preload="metadata" poster="abc-ch-roth-poster.jpg" width="720" height="900" aria-label="Chapter B: Effective Roth, Ridout and Subspace to Skolem"><source src="abc-ch-roth.mp4" type="video/mp4"></video>
+<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
+</div>
+<p>Fractions hugging <code>&radic;2</code>, explicit stop threshold, multi-dimensional Subspace forcing Skolem recurrences to stop hitting zero.</p>
+<h3 id="film-vojta">Chapter C: Vojta &amp; Bombieri&ndash;Lang</h3>
+<div class="clip">
+<video controls playsinline preload="metadata" poster="abc-ch-vojta-poster.jpg" width="720" height="900" aria-label="Chapter C: Vojta and Bombieri-Lang"><source src="abc-ch-vojta.mp4" type="video/mp4"></video>
+<p class="clip-note">Whole film, 59 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
+</div>
+<p>The master inequality above <code>abc</code> and Faltings (12 of the 41 Lean files, Ackermann bounds).</p>
+<h3 id="film-lfunc">Chapter D: L-functions, ERH, Artin &amp; Dedekind</h3>
+<div class="clip">
+<video controls playsinline preload="metadata" poster="abc-ch-lfunc-poster.jpg" width="720" height="900" aria-label="Chapter D: L-functions, ERH, Artin and Dedekind"><source src="abc-ch-lfunc.mp4" type="video/mp4"></video>
+<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
+</div>
+<p>November certified RH/GRH vs. December number-field ERH, plus why finite-ring/field encryption stays untouched.</p>
 <p class="step-nav"><a class="next" href="#where">Where this stands &darr;</a></p>
 </details>
 </section>
