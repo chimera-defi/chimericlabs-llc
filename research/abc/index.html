@@ -45,6 +45,8 @@
 .extra, .step-end { scroll-margin-top: 9rem; }
 .rail-ctl { min-height: 44px; padding: 0 var(--space-3); font: 600 .8125rem var(--f-mono); color: var(--ink); background: transparent; border: 1.5px solid var(--ink); cursor: pointer; }
 .rail-ctl:hover { background: var(--surface); }
+.rail-chip { display: none; }
+@media (min-width: 40rem) { .rail-chip { display: inline-block; } }
 .rail-ctl[hidden] { display: none; }
 .step { margin-top: var(--space-8); scroll-margin-top: 9rem; }
 .step h2 { margin-top: var(--space-1); }
@@ -114,14 +116,15 @@
 .state .chip { color: var(--band-ink); background: transparent; border-color: var(--band-ink); }
 .state .chip.done { color: var(--band); background: var(--band-ink); }
 .state .ladder li { border-top-color: var(--band-ink); }
+.step p, .extra > details > p, .state p, .art-head p, .art-head dd { max-width: 42.5rem; }
 .res td.n, .res th.n { white-space: nowrap; }
-@media (max-width: 40rem) { .res td.n::before { content: "Files: "; } .res tbody tr:last-child td:empty { display: none; } }
+@media (max-width: 40rem) { .res td.n::before { content: "Evidence: "; } .res td:empty { display: none; } }
 #results, #where, #more, #pillars, #outline { scroll-margin-top: 9rem; }
 #outline tbody tr[id], #pillars h3[id] { scroll-margin-top: 9rem; }
 #outline tbody tr:target { background: var(--surface); }
 @media (prefers-reduced-motion: reduce) { .rail-bar i { transition: none; } }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/abc/", "description": "A mathematician at Anthropic says Claude helped prove the abc conjecture. The 41 statements are public; the proofs are not, and nothing is checked. Seven short steps.", "inLanguage": "en", "headline": "Did Claude prove the abc conjecture? Not yet.", "datePublished": "2026-12-08", "dateModified": "2026-12-09", "mainEntityOfPage": "https://chimericlabs.xyz/research/abc/", "image": "https://chimericlabs.xyz/assets/cards/research-abc.jpg?v=d18df03b", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/abc/", "description": "A mathematician at Anthropic says Claude helped prove the abc conjecture. The 41 statements are public; the proofs are not, and nothing is checked. Seven short steps.", "inLanguage": "en", "headline": "Did Claude prove the abc conjecture? Not yet.", "datePublished": "2026-12-08", "dateModified": "2026-12-09", "mainEntityOfPage": "https://chimericlabs.xyz/research/abc/", "image": "https://chimericlabs.xyz/assets/cards/research-abc.jpg?v=22807e60", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <script type="application/ld+json" id="faq-ld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Did Claude prove the abc conjecture?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Levent Alp\u00f6ge says he and a colleague, working heavily with Claude, proved it. He posted 41 Lean statement files that each end in sorry, so the statements are public and the proofs are not. Nothing has been independently checked."}},{"@type":"Question","name":"What is public so far?","acceptedAnswer":{"@type":"Answer","text":"41 Lean statement files (7,424 lines). Every file ends in sorry, the word Lean uses for proof still missing."}},{"@type":"Question","name":"What would it mean if the proofs hold?","acceptedAnswer":{"@type":"Answer","text":"The claim would give explicit bounds for several famous results, such as Mordell's conjecture and Skolem's problem. It would not break encryption and would not solve number theory. All of this is conditional on proofs that are not public."}}]}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
@@ -129,14 +132,14 @@
 <meta property="og:description" content="A mathematician at Anthropic says Claude helped prove the abc conjecture. The 41 statements are public; the proofs are not, and nothing is checked. Seven short steps.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/abc/">
-<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-abc.jpg?v=d18df03b">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-abc.jpg?v=22807e60">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
 <meta property="og:image:alt" content="Did Claude prove abc? The claim in seven steps">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Did Claude prove abc? The claim in seven steps">
 <meta name="twitter:description" content="A mathematician at Anthropic says Claude helped prove the abc conjecture. The 41 statements are public; the proofs are not, and nothing is checked. Seven short steps.">
-<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-abc.jpg?v=d18df03b">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-abc.jpg?v=22807e60">
 <meta name="twitter:image:alt" content="Did Claude prove abc? The claim in seven steps">
 <link rel="stylesheet" href="../../assets/share.css">
 <link rel="stylesheet" href="../../assets/disclose.css">
@@ -177,7 +180,7 @@
 </header>
 
 <div class="rail" id="rail" aria-label="Progress">
-<div class="rail-row"><p class="rail-now" id="rail-now" aria-live="polite">Start here</p><button type="button" class="rail-ctl" id="rail-all" hidden>Open all steps</button><nav aria-label="Steps"><ol><li><a href="#claim" data-step="1" aria-label="Step 1: The claim">1</a></li><li><a href="#why" data-step="2" aria-label="Step 2: Why care?">2</a></li><li><a href="#primes" data-step="3" aria-label="Step 3: Primes">3</a></li><li><a href="#rad" data-step="4" aria-label="Step 4: rad">4</a></li><li><a href="#puzzle" data-step="5" aria-label="Step 5: The puzzle">5</a></li><li><a href="#bound" data-step="6" aria-label="Step 6: A bound">6</a></li><li><a href="#open" data-step="7" aria-label="Step 7: What it opens">7</a></li></ol></nav></div>
+<div class="rail-row"><p class="rail-now" id="rail-now" aria-live="polite">Start here</p><span class="chip rail-chip">Claimed, not checked</span><button type="button" class="rail-ctl" id="rail-all" hidden>Open all steps</button><nav aria-label="Steps"><ol><li><a href="#claim" data-step="1" aria-label="Step 1: The claim">1</a></li><li><a href="#why" data-step="2" aria-label="Step 2: Why care?">2</a></li><li><a href="#primes" data-step="3" aria-label="Step 3: Primes">3</a></li><li><a href="#rad" data-step="4" aria-label="Step 4: rad">4</a></li><li><a href="#puzzle" data-step="5" aria-label="Step 5: The puzzle">5</a></li><li><a href="#bound" data-step="6" aria-label="Step 6: A bound">6</a></li><li><a href="#open" data-step="7" aria-label="Step 7: What it opens">7</a></li></ol></nav></div>
 <div class="rail-bar" aria-hidden="true"><i></i></div>
 </div>
 
@@ -346,19 +349,19 @@
 </section>
 <section class="extra" id="results"><details class="sd" open><summary><span class="fl-label">If the proofs hold</span><h2>What would change?</h2></summary>
 <p>Ten groups of statements, 41 files in all. Each row says what it would mean if the proof arrives. None is checked.</p>
-<div class="tbl res"><table><caption>The 41 statement files in ten groups. Every row: statement posted, proof promised, nothing checked.</caption><thead><tr><th scope="col">Area</th><th scope="col">If proved, it would</th><th scope="col">Files</th><th scope="col">Status</th></tr></thead>
+<div class="tbl res"><table><caption>The 41 statement files in ten groups. Every row: statement posted, proof promised, nothing checked.</caption><thead><tr><th scope="col">Area</th><th scope="col">If proved, it would</th><th scope="col">Why it matters</th><th scope="col">Evidence</th><th scope="col">Status</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="#sec-abc">1. abc over the numbers</a></th><td>Sums like 3 + 125 = 128 could beat their primes&rsquo; product only by a bounded margin.</td><td class="n">3</td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-szpiro">2. Szpiro&rsquo;s conjecture</a></th><td>The same idea for elliptic curves: a bound on how big a curve&rsquo;s discriminant can be.</td><td class="n">2</td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-roth">3. Effective Roth and subspace</a></th><td>An explicit size beyond which no fraction comes unusually close to an irrational root.</td><td class="n">3</td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-mordell">4. Effective Mordell</a></th><td>A finite search would find every rational point on a curve with two or more holes.</td><td class="n">4</td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-faltings">5. Faltings, Shafarevich, uniform counts</a></th><td>The same finite-to-explicit step for higher-dimensional objects, plus a uniform count of points.</td><td class="n">6</td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-vojta">6. Vojta and Bombieri-Lang</a></th><td>Broad conjectures that contain abc-type bounds and Faltings&rsquo;s theorem as special cases.</td><td class="n">6</td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-special">7. Special points, torsion, Serre</a></th><td>Bounds on special points and torsion points, and an answer to a question of Serre.</td><td class="n">4</td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-skolem">8. Skolem and Positivity</a></th><td>Whether a rule-made number pattern ever hits zero would become decidable.</td><td class="n">2</td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-lfunc">9. L-functions</a></th><td>The Riemann hypothesis for every number field, which removes the &ldquo;if&rdquo; from some algorithms.</td><td class="n">3</td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-other">10. Other statements</a></th><td>Polynomial pairings, a sum-product statement, a four-term equation and more. Alp&ouml;ge says some files are &ldquo;garbage&rdquo;.</td><td class="n">8</td><td>Promised, not checked</td></tr>
-<tr><th scope="row">Total</th><td></td><td class="n">41</td><td>Every file ends in <code>sorry</code></td></tr>
+<tr><th scope="row"><a href="#sec-abc">1. abc over the numbers</a></th><td>Sums like 3 + 125 = 128 could beat their primes&rsquo; product only by a bounded margin.</td><td>The base for the rest, and a second route to Fermat&rsquo;s Last Theorem for large powers.</td><td class="n"><a href="#sec-abc">3 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row"><a href="#sec-szpiro">2. Szpiro&rsquo;s conjecture</a></th><td>The same idea for elliptic curves: a bound on how big a curve&rsquo;s discriminant can be.</td><td>A sibling of abc for elliptic curves.</td><td class="n"><a href="#sec-szpiro">2 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row"><a href="#sec-roth">3. Effective Roth and subspace</a></th><td>An explicit size beyond which no fraction comes unusually close to an irrational root.</td><td>Turns &ldquo;finitely many&rdquo; into &ldquo;none beyond this size&rdquo;.</td><td class="n"><a href="#sec-roth">3 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row"><a href="#sec-mordell">4. Effective Mordell</a></th><td>A finite search would find every rational point on a curve with two or more holes.</td><td>A finite search could list them all. Elkies (1991) already showed this follows from abc.</td><td class="n"><a href="#sec-mordell">4 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row"><a href="#sec-faltings">5. Faltings, Shafarevich, uniform counts</a></th><td>The same finite-to-explicit step for higher-dimensional objects, plus a uniform count of points.</td><td>The same finite-to-explicit step, in higher dimensions.</td><td class="n"><a href="#sec-faltings">6 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row"><a href="#sec-vojta">6. Vojta and Bombieri-Lang</a></th><td>Broad conjectures that contain abc-type bounds and Faltings&rsquo;s theorem as special cases.</td><td>Contain abc-type bounds and Faltings&rsquo;s theorem as special cases.</td><td class="n"><a href="#sec-vojta">6 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row"><a href="#sec-special">7. Special points, torsion, Serre</a></th><td>Bounds on special points and torsion points, and an answer to a question of Serre.</td><td>Bounds on torsion and special points, and a question of Serre.</td><td class="n"><a href="#sec-special">4 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row"><a href="#sec-skolem">8. Skolem and Positivity</a></th><td>Whether a rule-made number pattern ever hits zero would become decidable.</td><td>Settles whether patterns like Fibonacci ever hit zero.</td><td class="n"><a href="#sec-skolem">2 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row"><a href="#sec-lfunc">9. L-functions</a></th><td>The Riemann hypothesis for every number field, which removes the &ldquo;if&rdquo; from some algorithms.</td><td>Removes an &ldquo;if&rdquo; from some algorithms; the November proof covers only part of it.</td><td class="n"><a href="#sec-lfunc">3 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row"><a href="#sec-other">10. Other statements</a></th><td>Polynomial pairings, a sum-product statement, a four-term equation and more. Alp&ouml;ge says some files are &ldquo;garbage&rdquo;.</td><td>A mixed bag; Alp&ouml;ge calls some of these files &ldquo;garbage&rdquo;.</td><td class="n"><a href="#sec-other">8 files</a></td><td>Promised, not checked</td></tr>
+<tr><th scope="row">Total</th><td></td><td></td><td class="n">41 files</td><td>Every file ends in <code>sorry</code></td></tr>
 </tbody></table></div>
 <p class="step-nav"><a class="next" href="#where">Where this stands &darr;</a></p>
 </details>
@@ -377,7 +380,7 @@
 </div>
 <p>The first, longer cut of this story, in sticker cards, is on the <a href="../filmkit/#abc-claim">FilmKit films page</a>, with Part 0, the teaser and the full Part 2 video.</p>
 </section>
-<section class="extra" id="more"><details class="sd" open><summary><span class="fl-label">Go deeper &middot; films</span><h2>Seven more short films</h2></summary>
+<section class="extra" id="more"><details class="sd" open><summary><span class="fl-label">Go deeper</span><h2>Eleven more films</h2></summary>
 <p>The seven steps above are the short route. These seven films go further, in the same style and with the same one example, 3 + 125 = 128. Each one stands alone.</p>
 <h3>Part 0B: how people reacted</h3>
 <div class="clip">
@@ -479,9 +482,7 @@
 </div>
 <p>We checked 136,785,886 sums up to c = 30,000: in 234 of them c beats rad, and the best is 1 + 4374 = 4375, where c is about 20.8 times rad. This is our own count, not Alp&ouml;ge&rsquo;s claim, which is still not checked.</p>
 <p class="step-nav"><a class="next" href="#pillars">Four deeper theorem films &darr;</a></p>
-</details>
-</section>
-<section class="extra" id="pillars"><details class="sd" open><summary><span class="fl-label">Go deeper &middot; theorems</span><h2>Four deeper theorem films</h2></summary>
+<div id="pillars"><h3>Four deeper theorem films</h3>
 <p>Four longer chapter films on the deeper theorem blocks behind the 41 Lean files: how elliptic curves tie back to <code>abc</code>, how explicit approximation bounds reach Skolem recurrences, how Vojta sits above Faltings, and where number-field L-functions differ from November&rsquo;s certified proof.</p>
 <h3 id="film-szpiro">Chapter A: Elliptic curves &amp; Szpiro&rsquo;s conjecture</h3>
 <div class="clip">
@@ -540,6 +541,7 @@
 </div>
 <p>November certified RH/GRH vs. December number-field ERH, plus why finite-ring/field encryption stays untouched.</p>
 <p class="step-nav"><a class="next" href="#outline">All 41 statements &darr;</a></p>
+</div>
 </details>
 </section>
 
