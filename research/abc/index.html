@@ -122,7 +122,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 @media (max-width: 40rem) { .res td.n::before { content: "Evidence: "; } .res td:empty { display: none; } }
 #results, #where, #more, #pillars, #evidence, #outline { scroll-margin-top: 9rem; }
 #outline tbody tr[id], #pillars h4[id] { scroll-margin-top: 9rem; }
-.fgroup h4 { font-size: 1.0625rem; font-weight: 500; margin: var(--space-5) 0 var(--space-2); } .fgroup { margin-top: var(--space-6); } .fg-h { margin: 0 0 var(--space-2); } .part { font: 600 .75rem/1.4 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.fgroup h4 { font-size: 1.0625rem; font-weight: 500; margin: var(--space-5) 0 var(--space-2); } .fgroup .share button[data-copy] { display: none; } .fgroup { margin-top: var(--space-6); } .fg-h { margin: 0 0 var(--space-2); } .part { font: 600 .75rem/1.4 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
 #outline tbody tr:target { background: var(--surface); }
 @media (prefers-reduced-motion: reduce) { .rail-bar i { transition: none; } }
 </style>
@@ -170,18 +170,17 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="fl-label">Explainer &middot; updated <time datetime="2026-12-09">9 Dec 2026</time></p>
 <h1>Did Claude prove the abc conjecture? Not yet.</h1>
 <p class="art-lede" id="answer">Levent Alpöge, a mathematician at Anthropic, says he and a colleague proved it, working heavily with Claude. He posted 41 statements. The proofs are not public, and none of it is independently verified.</p>
-<p class="hero-status"><span class="chip">Claimed, not checked</span></p>
 <dl class="cec" aria-label="Claim, evidence and catch">
 <div><dt>Claim</dt><dd>A proof of the abc conjecture, a famous open problem about sums and primes, plus a long list of related results, made with heavy help from Claude.</dd></div>
 <div><dt>Evidence</dt><dd>He posted 41 Lean statement files (7,424 lines). Every file ends in <code>sorry</code>, the word Lean uses for &ldquo;proof still missing&rdquo;.</dd></div>
-<div><dt>Catch</dt><dd>The proofs are not public, so nothing has been checked. He says they will be &ldquo;out soon&rdquo;.</dd></div>
+<div><dt>Catch</dt><dd>The proofs are not public yet. He says they will be &ldquo;out soon&rdquo;.</dd></div>
 </dl>
-<p class="hero-actions"><a class="primary" href="#claim">Start the seven steps</a><a href="https://x.com/intent/post?text=Did%20Claude%20prove%20the%20abc%20conjecture%3F%20Not%20yet%3A%2041%20statements%20are%20public%2C%20the%20proofs%20are%20not%2C%20and%20nothing%20is%20checked.&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fabc%2F" target="_blank" rel="noopener noreferrer">Share on X</a><button type="button" id="copy-summary" data-text="Did Claude prove the abc conjecture? Not yet.&#10;- Claim: Levent Alpöge, a mathematician at Anthropic, says he and a colleague proved it, working heavily with Claude.&#10;- Evidence: 41 Lean statement files, every one ending in sorry (proof missing).&#10;- Catch: the proofs are not public and nothing has been checked.&#10;Status as of 2:05 a.m. Pacific, 8 December 2026 (Vibe Math Lab).&#10;https://chimericlabs.xyz/research/abc/" hidden>Copy summary</button></p>
-<p class="hero-asof">Status as of 2:05 a.m. Pacific, 8 December 2026 (Vibe Math Lab), with the 3:15 p.m. Pacific update. The idea below is drawn in seven short steps: a clip, a recap in plain words and one thing to try. Stop at any step.</p>
+<p class="hero-actions"><a class="primary" href="#claim">Start the seven steps</a><a href="https://x.com/intent/post?text=Did%20Claude%20prove%20the%20abc%20conjecture%3F%20Not%20yet%3A%2041%20statements%20are%20public%2C%20the%20proofs%20are%20not%2C%20and%20none%20of%20it%20is%20independently%20verified.&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fabc%2F" target="_blank" rel="noopener noreferrer">Share on X</a></p>
+<p class="hero-asof">Status as of 2:05 a.m. Pacific, 8 December 2026 (Vibe Math Lab), with the 3:15 p.m. Pacific update. Seven short steps follow; stop at any one.</p>
 </header>
 
 <div class="rail" id="rail" aria-label="Progress">
-<div class="rail-row"><p class="rail-now" id="rail-now" aria-live="polite">Start here</p><span class="chip rail-chip">Claimed, not checked</span><button type="button" class="rail-ctl" id="rail-all" hidden>Open all steps</button><nav aria-label="Steps"><ol><li><a href="#claim" data-step="1" aria-label="Step 1: The claim">1</a></li><li><a href="#why" data-step="2" aria-label="Step 2: Why care?">2</a></li><li><a href="#primes" data-step="3" aria-label="Step 3: Primes">3</a></li><li><a href="#rad" data-step="4" aria-label="Step 4: rad">4</a></li><li><a href="#puzzle" data-step="5" aria-label="Step 5: The puzzle">5</a></li><li><a href="#bound" data-step="6" aria-label="Step 6: A bound">6</a></li><li><a href="#open" data-step="7" aria-label="Step 7: What it opens">7</a></li></ol></nav></div>
+<div class="rail-row"><p class="rail-now" id="rail-now" aria-live="polite">Start here</p><button type="button" class="rail-ctl" id="rail-all" hidden>Open all steps</button><nav aria-label="Steps"><ol><li><a href="#claim" data-step="1" aria-label="Step 1: The claim">1</a></li><li><a href="#why" data-step="2" aria-label="Step 2: Why care?">2</a></li><li><a href="#primes" data-step="3" aria-label="Step 3: Primes">3</a></li><li><a href="#rad" data-step="4" aria-label="Step 4: rad">4</a></li><li><a href="#puzzle" data-step="5" aria-label="Step 5: The puzzle">5</a></li><li><a href="#bound" data-step="6" aria-label="Step 6: A bound">6</a></li><li><a href="#open" data-step="7" aria-label="Step 7: What it opens">7</a></li><li><a href="#more" data-step="8" aria-label="Step 8: Go deeper">8</a></li></ol></nav></div>
 <div class="rail-bar" aria-hidden="true"><i></i></div>
 </div>
 
@@ -189,15 +188,15 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="toc-h">On this page</p>
 <ul>
 <li><a href="#claim">Seven steps</a></li>
-<li><a href="#results">What would change</a></li>
 <li><a href="#more">Go deeper</a></li>
+<li><a href="#results">What would change</a></li>
 <li><a href="#evidence">Evidence &amp; sources</a></li>
 </ul>
 </nav>
 
 
 <section class="step" id="claim" data-step="1">
-<details class="sd" open><summary><span class="fl-label">Step 1 of 7 &middot; Part 1, the teaser</span><h2>What was claimed</h2></summary>
+<details class="sd" open><summary><span class="fl-label">Step 1 of 8</span><h2>What was claimed</h2></summary>
 <div class="clip" data-step="1">
 <video controls playsinline preload="none" poster="step-1.jpg" width="540" height="675" aria-label="Paper card reading Proofs promised, nothing checked, with a red stamp."><source src="../filmkit/abc-teaser.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Paper card reading Proofs promised, nothing checked, with a red stamp.">
@@ -208,7 +207,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">This is the whole film (Part 1, 40 s).<span class="clip-msg" hidden> Done. Think, then try it below. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>On 7 December 2026 Levent Alpöge, a mathematician at Anthropic, said that he and a colleague, working heavily with Claude, had proved the abc conjecture and a long list of other famous problems. That is a claim, not a result.</p>
 <p>He posted 41 files that state the results exactly. Each ends in <code>sorry</code>, the word Lean uses for &ldquo;proof still missing&rdquo;. So the statements are public and the proofs are not. He says they will be &ldquo;out soon&rdquo;; nobody outside has checked anything.</p>
@@ -218,7 +216,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </details>
 </section>
 <section class="step" id="why" data-step="2">
-<details class="sd" open><summary><span class="fl-label">Step 2 of 7 &middot; Part 0, the short version</span><h2>Why should I care?</h2></summary>
+<details class="sd" open><summary><span class="fl-label">Step 2 of 8</span><h2>Why should I care?</h2></summary>
 <div class="clip" data-step="2">
 <video controls playsinline preload="none" poster="step-2.jpg" width="540" height="675" aria-label="Paper cards: the sum 3 + 125 = 128, its primes 2, 3 and 5 counted once each, and the product 30 beside the sum."><source src="../filmkit/abc-intro.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Paper cards: the sum 3 + 125 = 128, its primes 2, 3 and 5 counted once each, and the product 30 beside the sum.">
@@ -229,7 +227,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">This is the whole film (Part 0, 46 s).<span class="clip-msg" hidden> Done. Think, then try it below. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Short version, for anyone with no maths and no patience. Take one sum, 3 + 125 = 128. The primes inside it are 2, 3 and 5; multiply each once and you get 30. The sum, 128, beats 30, which is unusual. <em>Claimed</em>: big wins like that run out (c stays below a fixed number times the product raised to a power just above 1).</p>
 <p>Why care? Many old puzzles ask how large whole-number or fraction answers to an equation can get. If the claim holds, that one limit <em>would</em> turn &ldquo;finitely many answers, somewhere&rdquo; into an explicit bound for four classic puzzles at once: a second route to Fermat&rsquo;s Last Theorem for large powers, curves with holes (Mordell), close fractions (Roth), and whether a rule-made sequence ever hits zero (Skolem). It is not &ldquo;number theory solved&rdquo;, and as of now nobody outside has checked it.</p>
@@ -238,7 +235,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </details>
 </section>
 <section class="step" id="primes" data-step="3">
-<details class="sd" open><summary><span class="fl-label">Step 3 of 7 &middot; Part 2, step 1</span><h2>What is a prime?</h2></summary>
+<details class="sd" open><summary><span class="fl-label">Step 3 of 8</span><h2>What is a prime?</h2></summary>
 <div class="clip" data-step="3">
 <video controls playsinline preload="none" poster="step-3.jpg" width="540" height="675" aria-label="Paper card: 9 splits into 3 times 3, each 3 tagged prime."><source src="abc-p2-primes.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Paper card: 9 splits into 3 times 3, each 3 tagged prime.">
@@ -249,7 +246,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">A 20 s chapter of <a href="../filmkit/#abc-explainer">Part 2</a>.<span class="clip-msg" hidden> Done. Think, then try it below. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>A prime is a whole number above 1 that you cannot build by multiplying two smaller whole numbers: 2, 3, 5, 7, 11, 13, and on.</p>
 <p>Every other whole number is a pile of primes multiplied together. 9 is not prime, because 9 = 3 &times; 3. That pile is the number&rsquo;s set of prime building blocks, and the rest of the story only uses it.</p>
@@ -259,7 +255,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </details>
 </section>
 <section class="step" id="rad" data-step="4">
-<details class="sd" open><summary><span class="fl-label">Step 4 of 7 &middot; Part 2, step 2</span><h2>rad: list each prime once</h2></summary>
+<details class="sd" open><summary><span class="fl-label">Step 4 of 8</span><h2>rad: list each prime once</h2></summary>
 <div class="clip" data-step="4">
 <video controls playsinline preload="none" poster="step-4.jpg" width="540" height="675" aria-label="Paper card: the primes 2, 3 and 11 multiply to 66."><source src="abc-p2-rad.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Paper card: the primes 2, 3 and 11 multiply to 66.">
@@ -270,7 +266,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">A 25 s chapter of <a href="../filmkit/#abc-explainer">Part 2</a>.<span class="clip-msg" hidden> Done. Think, then try it below. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>rad (short for &ldquo;radical&rdquo;) is a recipe. Write every number as primes, keep each different prime once, and multiply them. Repeats do not count.</p>
 <p>Take the sum 2 + 9 = 11 and look at all three numbers at once. 2 is prime, 9 = 3 &times; 3, 11 is prime. The different primes are 2, 3 and 11, so rad(2 &middot; 9 &middot; 11) = 2 &times; 3 &times; 11 = 66. (The rad value is the Vibe Math Lab example.)</p>
@@ -280,7 +275,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </details>
 </section>
 <section class="step" id="puzzle" data-step="5">
-<details class="sd" open><summary><span class="fl-label">Step 5 of 7 &middot; Part 2, step 3</span><h2>The puzzle: how far can c beat rad?</h2></summary>
+<details class="sd" open><summary><span class="fl-label">Step 5 of 8</span><h2>The puzzle: how far can c beat rad?</h2></summary>
 <div class="clip" data-step="5">
 <video controls playsinline preload="none" poster="step-5.jpg" width="540" height="675" aria-label="Paper card: bars show c = 9 beating rad = 6."><source src="abc-p2-puzzle.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Paper card: bars show c = 9 beating rad = 6.">
@@ -291,7 +286,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">A 25 s chapter of <a href="../filmkit/#abc-explainer">Part 2</a>.<span class="clip-msg" hidden> Done. Think, then try it below. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Take a sum a + b = c where a and b share no prime. Then compare c with rad(a &middot; b &middot; c).</p>
 <p>Here is the setup. Pick two whole numbers a and b that share no prime, and add them: a + b = c. Then compare c with rad(abc), the rad of a, b and c multiplied together. (Step 4 showed how rad works.)</p>
@@ -304,7 +298,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </details>
 </section>
 <section class="step" id="bound" data-step="6">
-<details class="sd" open><summary><span class="fl-label">Step 6 of 7 &middot; Part 2, step 4</span><h2>&ldquo;Finitely many&rdquo; vs &ldquo;a bound&rdquo;</h2></summary>
+<details class="sd" open><summary><span class="fl-label">Step 6 of 8</span><h2>&ldquo;Finitely many&rdquo; vs &ldquo;a bound&rdquo;</h2></summary>
 <div class="clip" data-step="6">
 <video controls playsinline preload="none" poster="step-6.jpg" width="540" height="675" aria-label="Paper card: a number line with dots and a flag marked bound, search only this far."><source src="abc-p2-bound.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Paper card: a number line with dots and a flag marked bound, search only this far.">
@@ -315,7 +309,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">A 25 s chapter of <a href="../filmkit/#abc-explainer">Part 2</a>.<span class="clip-msg" hidden> Done. Think, then try it below. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Claimed: for any whole number n, c &le; K &middot; rad(abc)<sup>1 + 1/(n+1)</sup>. The power is just above 1: 1.5 for n = 1, 1.1 for n = 9, 1.01 for n = 99. K is a huge number that depends on n (a tower of three 2s with 12n + 90 on top). Pick n larger and the power sits closer to 1, while K grows.</p>
 <p>Why does a bound matter? Many famous theorems say there are only <em>finitely many</em> answers, but not how far to look. Think of a coin hidden somewhere in a field you cannot measure: you know it is there, you cannot know when your search is done. (Our picture, not the source&rsquo;s.) A <em>bound</em> says &ldquo;look up to here, then you are done&rdquo;.</p>
@@ -326,7 +319,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </details>
 </section>
 <section class="step" id="open" data-step="7">
-<details class="sd" open><summary><span class="fl-label">Step 7 of 7 &middot; Part 2, step 5</span><h2>What it would open</h2></summary>
+<details class="sd" open><summary><span class="fl-label">Step 7 of 8</span><h2>What it would open</h2></summary>
 <div class="clip" data-step="7">
 <video controls playsinline preload="none" poster="step-7.jpg" width="540" height="675" aria-label="Paper card: a claim stamp, proofs promised, checked not yet."><source src="abc-p2-open.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Paper card: a claim stamp, proofs promised, checked not yet.">
@@ -337,50 +330,16 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">A 15 s chapter of <a href="../filmkit/#abc-explainer">Part 2</a>.<span class="clip-msg" hidden> Done. Think, then try it below. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Would, if the proofs hold: the same idea would give explicit bounds for several famous results. Known consequences of abc that others proved years ago would become available: a second proof of Fermat&rsquo;s Last Theorem for large powers and an effective proof of Mordell&rsquo;s conjecture (Elkies, 1991). The files also state explicit bounds for Roth&rsquo;s theorem. Skolem&rsquo;s problem, whether a simple number pattern ever hits zero, would become decidable.</p>
 <p>It would not break encryption: RSA and elliptic-curve encryption work over finite rings and fields (clock arithmetic), not rational points, so the sources found no link to code-breaking. And it would not &ldquo;solve number theory&rdquo;: the Goldbach conjecture, twin primes and Birch and Swinnerton-Dyer are not in the 41 files.</p>
-<p>All of this is conditional. As of 2:05 a.m. Pacific on 8 December 2026 the proofs are promised and not public.</p>
+<p>All of this is conditional on proofs that are not public yet.</p>
 <div class="try"><p class="try-h">Pause and try this</p><p>Which one would the claim not touch: Fermat for large powers, Mordell&rsquo;s conjecture, or Goldbach?</p><details><summary>Show the answer</summary><p>Goldbach.</p></details></div>
-<p class="step-nav"><a class="next" href="#results">What would change &darr;</a></p>
+<p class="step-nav"><a class="next" href="#more">Next, step 8: Go deeper &darr;</a></p>
 </details>
 </section>
-<section class="extra" id="results"><details class="sd" open><summary><span class="fl-label">If the proofs hold</span><h2>What would change?</h2></summary>
-<p>Ten groups of statements, 41 files in all. Each row says what it would mean if the proof arrives. None is checked.</p>
-<div class="tbl res"><table><caption>The 41 statement files in ten groups. Every row: statement posted, proof promised, nothing checked.</caption><thead><tr><th scope="col">Area</th><th scope="col">If proved, it would</th><th scope="col">Why it matters</th><th scope="col">Evidence</th><th scope="col">Status</th></tr></thead>
-<tbody>
-<tr><th scope="row"><a href="#sec-abc">1. abc over the numbers</a></th><td>Sums like 3 + 125 = 128 could beat their primes&rsquo; product only by a bounded margin.</td><td>The base for the rest, and a second route to Fermat&rsquo;s Last Theorem for large powers.</td><td class="n"><a href="#sec-abc">3 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-szpiro">2. Szpiro&rsquo;s conjecture</a></th><td>The same idea for elliptic curves: a bound on how big a curve&rsquo;s discriminant can be.</td><td>A sibling of abc for elliptic curves.</td><td class="n"><a href="#sec-szpiro">2 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-roth">3. Effective Roth and subspace</a></th><td>An explicit size beyond which no fraction comes unusually close to an irrational root.</td><td>Turns &ldquo;finitely many&rdquo; into &ldquo;none beyond this size&rdquo;.</td><td class="n"><a href="#sec-roth">3 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-mordell">4. Effective Mordell</a></th><td>A finite search would find every rational point on a curve with two or more holes.</td><td>A finite search could list them all. Elkies (1991) already showed this follows from abc.</td><td class="n"><a href="#sec-mordell">4 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-faltings">5. Faltings, Shafarevich, uniform counts</a></th><td>The same finite-to-explicit step for higher-dimensional objects, plus a uniform count of points.</td><td>A point count that depends only on the genus and the size of the number field.</td><td class="n"><a href="#sec-faltings">6 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-vojta">6. Vojta and Bombieri-Lang</a></th><td>Broad conjectures that contain abc-type bounds and Faltings&rsquo;s theorem as special cases.</td><td>One statement that would cover abc and Faltings together.</td><td class="n"><a href="#sec-vojta">6 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-special">7. Special points, torsion, Serre</a></th><td>Bounds on special points and torsion points, and an answer to a question of Serre.</td><td>Three separate questions, each stated outright.</td><td class="n"><a href="#sec-special">4 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-skolem">8. Skolem and Positivity</a></th><td>Whether a rule-made number pattern ever hits zero would become decidable.</td><td>Settles whether patterns like Fibonacci ever hit zero.</td><td class="n"><a href="#sec-skolem">2 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-lfunc">9. L-functions</a></th><td>The Riemann hypothesis for every number field, which removes the &ldquo;if&rdquo; from some algorithms.</td><td>Removes an &ldquo;if&rdquo; from some algorithms; the November proof covers only part of it.</td><td class="n"><a href="#sec-lfunc">3 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row"><a href="#sec-other">10. Other statements</a></th><td>Polynomial pairings, a sum-product statement, a four-term equation and more. Alp&ouml;ge says some files are &ldquo;garbage&rdquo;.</td><td>A mixed bag; Alp&ouml;ge calls some of these files &ldquo;garbage&rdquo;.</td><td class="n"><a href="#sec-other">8 files</a></td><td>Promised, not checked</td></tr>
-<tr><th scope="row">Total</th><td></td><td></td><td class="n">41 files</td><td>Every file ends in <code>sorry</code></td></tr>
-</tbody></table></div>
-<p class="step-nav"><a class="next" href="#where">Where this stands &darr;</a></p>
-</details>
-</section>
-<section class="step-end" id="where">
-<h2>Where this stands: five checks, one done</h2>
-<div class="state">
-<p><strong>Claimed, not checked.</strong> As of 2:05 a.m. Pacific on 8 December 2026, the 41 statement files are public, the proofs are promised, and nobody outside has verified anything. In a 3:15 p.m. Pacific update on 8 December, Vibe Math Lab noted that Michael Rubinstein (Waterloo) posted a mathematical translation of all 41 statements &mdash; still no proofs and uncompiled.</p>
-<ol class="ladder">
-<li><span class="chip done">Done</span><p><strong>Statements posted.</strong> 41 Lean files, 7 December 2026.</p></li>
-<li><span class="chip">Not yet</span><p><strong>Proofs released.</strong> Promised &ldquo;out soon&rdquo;.</p></li>
-<li><span class="chip">Not yet</span><p><strong>Lean compiles them</strong> against these exact statements.</p></li>
-<li><span class="chip">Not yet</span><p><strong>Outsiders confirm</strong> each statement says what the famous conjecture says. A translation of all 41 is posted, uncompiled.</p></li>
-<li><span class="chip">Not yet</span><p><strong>Number theorists weigh in</strong> on the new definition Alp&ouml;ge says unlocked everything.</p></li>
-</ol>
-</div>
-<p>The first, longer cut of this story, in sticker cards, is on the <a href="../filmkit/#abc-claim">FilmKit films page</a>, with Part 0, the teaser and the full Part 2 video.</p>
-</section>
-<section class="extra" id="more"><details class="sd" open><summary><span class="fl-label">Go deeper</span><h2>Eleven films, by question</h2></summary>
-<p>The seven steps above are the short route. These films go further, in the same style and with the same one example, 3 + 125 = 128. Each one stands alone; Part and Chapter numbers are only labels.</p>
+<section class="step extra" id="more" data-step="8"><details class="sd" open><summary><span class="fl-label">Step 8 of 8 &middot; more films</span><h2>Go deeper: choose a path</h2></summary>
+<p>The seven steps are the short route. Pick the question you care about; each film stands alone and uses the same example, 3 + 125 = 128.</p>
 <div class="fgroup"><h3 class="fg-h">Understand abc better</h3>
 <p>The same example from other angles: sums that break the pattern, a bigger number system, and our own count of the sums.</p>
 <h4>Sums that break the pattern <span class="part">Part 3</span></h4>
@@ -394,10 +353,9 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 60 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>How rare it is for c to beat rad. Our own count (ours, not from a paper): 234 of about 137 million sums up to 30,000, the biggest gap we found, and the best exponent.</p>
-<h4>The same claim in a bigger number system <span class="part">Part 4</span></h4>
+<h4>The claim in a bigger number system <span class="part">Part 4</span></h4>
 <div class="clip">
 <video controls playsinline preload="none" poster="abc-p4.jpg" width="540" height="675" aria-label="Part 4: the same claim in a bigger number system"><source src="abc-p4.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Part 4: the same claim in a bigger number system">
@@ -408,10 +366,9 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Add the number i (i times i = -1). Primes can split there, and the statement is claimed to hold there too, with size measured by &ldquo;height&rdquo;.</p>
-<h4>Our own count <span class="part">Part 8</span></h4>
+<h4>How rare is a sum that beats rad? <span class="part">Part 8</span></h4>
 <div class="clip">
 <video controls playsinline preload="none" poster="../filmkit/abc-p8-poster.jpg" width="540" height="675" aria-label="Part 8: our own count of the sums"><source src="../filmkit/abc-p8.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Part 8: our own count of the sums">
@@ -423,7 +380,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <!-- /share:bar -->
 
 
-<p class="clip-note">Whole film, 40 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>We checked 136,785,886 sums up to c = 30,000: in 234 of them c beats rad, and the best is 1 + 4374 = 4375, where c is about 20.8 times rad. This is our own count, not Alp&ouml;ge&rsquo;s claim, which is still not checked.</p>
 </div>
@@ -440,7 +396,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Fermat, curves with holes (Mordell), close fractions (Roth) and the Skolem question: what a proof of abc would do for each, and what it would not cover.</p>
 <h4 id="film-szpiro">Elliptic curves &amp; Szpiro&rsquo;s conjecture <span class="part">Chapter A</span></h4>
@@ -454,7 +409,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Frey curve <code>y&sup2; = x(x&minus;a)(x+b)</code>, discriminant vs. conductor, 6th-root link to <code>abc</code>.</p>
 <h4 id="film-roth">Effective Roth, Ridout &amp; Subspace &rarr; Skolem <span class="part">Chapter B</span></h4>
@@ -468,7 +422,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Fractions hugging <code>&radic;2</code>, explicit stop threshold, multi-dimensional Subspace forcing Skolem recurrences to stop hitting zero.</p>
 <h4 id="film-vojta">Vojta &amp; Bombieri&ndash;Lang <span class="part">Chapter C</span></h4>
@@ -482,7 +435,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 59 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>The master inequality above <code>abc</code> and Faltings (12 of the 41 Lean files, Ackermann bounds).</p>
 <h4 id="film-lfunc">L-functions, ERH, Artin &amp; Dedekind <span class="part">Chapter D</span></h4>
@@ -496,7 +448,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 55 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>November certified RH/GRH vs. December number-field ERH, plus why finite-ring/field encryption stays untouched.</p>
 </div>
@@ -513,7 +464,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 50 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>The 41 Lean files that each end in <code>sorry</code> (proof missing), the news sites, a cheer that is not a check, the November Riemann proof, which Lean and Mathlib checked, a math group&rsquo;s objection, and what people on X said: several call it unverified, a few mock the AI credit. Sources are listed below; the film quotes nothing long.</p>
 <h4>What could still go wrong <span class="part">Part 6</span></h4>
@@ -527,7 +477,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 50 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Proofs promised, not posted; a Lean check must accept every step; the statements must match the famous ones; an earlier claimed abc proof (Mochizuki, 2012) is still disputed.</p>
 <h4>What others say <span class="part">Part 7</span></h4>
@@ -541,16 +490,38 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <!-- /share:bar -->
 
-<p class="clip-note">Whole film, 45 s.<span class="clip-msg" hidden> Done. <button type="button" class="clip-again">Play again</button></span></p>
 </div>
 <p>Alpöge&rsquo;s claim, the news sites, a reaction that is not a check, the November Riemann work, and Mochizuki&rsquo;s earlier claim. Outside checks: none yet.</p>
 </div>
-<p class="step-nav"><a class="next" href="#evidence">Evidence and sources &darr;</a></p>
+<p class="step-nav"><a class="next" href="#results">What would change &darr;</a></p>
 </details>
 </section>
 
+<section class="extra" id="results"><details class="sd" open><summary><span class="fl-label">If the proofs hold</span><h2>What would change?</h2></summary>
+<p>Ten groups of statements, 41 files in all. Each row says what it would mean if the proof arrives.</p>
+<div class="tbl res"><table><caption>The 41 statement files in ten groups.</caption><thead><tr><th scope="col">Area</th><th scope="col">If proved, it would</th><th scope="col">Why it matters</th><th scope="col">Evidence</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#sec-abc">1. abc over the numbers</a></th><td>Sums like 3 + 125 = 128 could beat their primes&rsquo; product only by a bounded margin.</td><td>The base for the rest, and a second route to Fermat&rsquo;s Last Theorem for large powers.</td><td class="n"><a href="#sec-abc">3 files</a></td></tr>
+<tr><th scope="row"><a href="#sec-szpiro">2. Szpiro&rsquo;s conjecture</a></th><td>The same idea for elliptic curves: a bound on how big a curve&rsquo;s discriminant can be.</td><td>A sibling of abc for elliptic curves.</td><td class="n"><a href="#sec-szpiro">2 files</a></td></tr>
+<tr><th scope="row"><a href="#sec-roth">3. Effective Roth and subspace</a></th><td>An explicit size beyond which no fraction comes unusually close to an irrational root.</td><td>Turns &ldquo;finitely many&rdquo; into &ldquo;none beyond this size&rdquo;.</td><td class="n"><a href="#sec-roth">3 files</a></td></tr>
+<tr><th scope="row"><a href="#sec-mordell">4. Effective Mordell</a></th><td>A finite search would find every rational point on a curve with two or more holes.</td><td>A finite search could list them all. Elkies (1991) already showed this follows from abc.</td><td class="n"><a href="#sec-mordell">4 files</a></td></tr>
+<tr><th scope="row"><a href="#sec-faltings">5. Faltings, Shafarevich, uniform counts</a></th><td>The same finite-to-explicit step for higher-dimensional objects, plus a uniform count of points.</td><td>A point count that depends only on the genus and the size of the number field.</td><td class="n"><a href="#sec-faltings">6 files</a></td></tr>
+<tr><th scope="row"><a href="#sec-vojta">6. Vojta and Bombieri-Lang</a></th><td>Broad conjectures that contain abc-type bounds and Faltings&rsquo;s theorem as special cases.</td><td>One statement that would cover abc and Faltings together.</td><td class="n"><a href="#sec-vojta">6 files</a></td></tr>
+<tr><th scope="row"><a href="#sec-special">7. Special points, torsion, Serre</a></th><td>Bounds on special points and torsion points, and an answer to a question of Serre.</td><td>Three separate questions, each stated outright.</td><td class="n"><a href="#sec-special">4 files</a></td></tr>
+<tr><th scope="row"><a href="#sec-skolem">8. Skolem and Positivity</a></th><td>Whether a rule-made number pattern ever hits zero would become decidable.</td><td>Settles whether patterns like Fibonacci ever hit zero.</td><td class="n"><a href="#sec-skolem">2 files</a></td></tr>
+<tr><th scope="row"><a href="#sec-lfunc">9. L-functions</a></th><td>The Riemann hypothesis for every number field, which removes the &ldquo;if&rdquo; from some algorithms.</td><td>Removes an &ldquo;if&rdquo; from some algorithms; the November proof covers only part of it.</td><td class="n"><a href="#sec-lfunc">3 files</a></td></tr>
+<tr><th scope="row"><a href="#sec-other">10. Other statements</a></th><td>Polynomial pairings, a sum-product statement, a four-term equation and more. Alp&ouml;ge says some files are &ldquo;garbage&rdquo;.</td><td>A mixed bag; Alp&ouml;ge calls some of these files &ldquo;garbage&rdquo;.</td><td class="n"><a href="#sec-other">8 files</a></td></tr>
+<tr><th scope="row">Total</th><td></td><td></td><td class="n">41 files</td></tr>
+</tbody></table></div>
+<p class="step-nav"><a class="next" href="#where">What would settle it &darr;</a></p>
+</details>
+</section>
+<section class="step-end" id="where">
+<h2>What would settle it</h2>
+<p>So far only the statements are out: 41 Lean files, posted 7 December. Still missing are the proofs, Lean compiling them against these exact statements, outsiders confirming that each statement says what the famous conjecture says, and number theorists weighing in on the new definition Alp&ouml;ge says unlocked everything. Michael Rubinstein (Waterloo) has posted a plain-maths translation of all 41, still uncompiled.</p>
+</section>
 <section class="extra" id="evidence"><h2>Evidence and sources</h2>
-<p>Everything the page rests on: all 41 posted statements, file by file, and where each fact comes from. The proofs are not public and none of it is independently verified.</p></section>
+<p>All 41 posted statements, file by file, and where each fact comes from. The proofs are not public, and none of it is independently verified.</p></section>
 <section class="extra" id="outline"><details class="sd"><summary><span class="fl-label">Evidence &middot; all 41 files</span><h2>All 41 statements, file by file</h2></summary>
 <p>An outline of the posted files in plain words. The files have no section numbers, so rows are grouped by topic and cite the file names; all 41 are listed once.</p>
 <dl class="glance"><div><dt>Claim</dt><dd>Alpöge says he and a colleague proved the abc conjecture and a long list of related results, working heavily with Claude. Claimed, not confirmed.</dd></div><div><dt>Assumptions</dt><dd>None added. Each of the 41 statements is stated outright; no file introduces an extra axiom or conjecture as a hypothesis.</dd></div><div><dt>Method</dt><dd>Not public. The files hold statements only. His one hint: &ldquo;the right definition&rdquo; was the key thing found.</dd></div><div><dt>Proved or promised</dt><dd>Promised. Each file ends in one <code>sorry</code>. He says the proofs will be &ldquo;out soon&rdquo;. His November Riemann proof did ship as Lean code and the Lean and Mathlib groups certified it; that was a different, machine-checked result, and it does not cover the number-field version stated here. No outside check of the abc list yet.</dd></div><div><dt>Open gaps</dt><dd>Proofs not posted; nobody has checked that each statement says what its famous conjecture says; he says some files are &ldquo;garbage&rdquo; without naming them; the constants are towers of powers of 2 (and Ackermann bounds in several files), so &ldquo;explicit&rdquo; means in principle, not runnable.</dd></div></dl>
@@ -569,15 +540,14 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </tbody></table></div>
 </details>
 </section>
-<section class="extra" id="sources-top"><details class="sd" open><summary><span class="fl-label">Evidence &middot; sources</span><h2>Where this comes from</h2></summary>
+<section class="extra" id="sources-top"><details class="sd"><summary><span class="fl-label">Evidence &middot; sources</span><h2 id="sources">Where this comes from</h2></summary>
 <p><strong>Raw primary source:</strong> There is no paper and no arXiv preprint. The raw primary source is Alp&ouml;ge&rsquo;s X post and the 41 Lean statement files he posted with it, linked first below; everything on this page about what the files say comes from reading them, plus the two Vibe Math Lab articles. Sources are grouped primary, reactions, background and critique.</p>
 <ul class="srcs"><li><span class="fl-label">Primary</span> <a href="https://x.com/__alpoge__/status/2130080183470411888">Levent Alpöge, post on X, 7 December 2026</a><br><span class="small">The announcement: he and an unnamed colleague, &ldquo;heavily heavily using Claude&rdquo;, list the results claimed, starting with abc.</span></li><li><span class="fl-label">Primary</span> <a href="https://alpo.ge/statements_only.tar.gz">statements_only.tar.gz: 41 Lean files, 7,424 lines, posted 7 December 2026</a><br><span class="small">We opened it: 41 files, 7,424 lines, and every file ends in <code>sorry</code> (proof missing). No proofs are posted.</span></li><li><span class="fl-label">Reactions</span> <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">Did number theory just get solved, or get a master key? (Vibe Math Lab, 8 December 2026)</a><br><span class="small">What the claim would and would not settle; status as of 2:05 a.m. Pacific; quotes Naskr&#281;cki&rsquo;s reaction on X.</span></li><li><span class="fl-label">Reactions</span> <a href="https://vibemathlab.com/news/what-alpoge-abc-claim-would-mean-if-it-holds-2026-12">What happens if the abc conjecture is really proved? (Vibe Math Lab, 7 December 2026; updated 8 December, 3:15 p.m. Pacific)</a><br><span class="small">Field-by-field reading of the 41 files and what would follow if they hold; the 3:15 p.m. Pacific update notes Michael Rubinstein (Waterloo) posted a mathematical translation of all 41 statements (still no proofs, uncompiled).</span></li><li><span class="fl-label">Reactions</span> <a href="https://explainx.ai/blog/levent-alpoge-abc-conjecture-vojta-claude-lean-statements-only-claimed-vs-verified-december-2026">abc Conjecture Proof Claim: What Alpöge Posted vs Verified (explainx.ai)</a><br><span class="small">Claimed versus verified: 41 statement files with proofs left as <code>sorry</code>; contrasts his November Riemann work, where the proof code did exist.</span></li><li><span class="fl-label">Reactions</span> <a href="https://mlq.ai/news/anthropics-levent-alpoge-claims-claude-aided-proofs-of-abc-and-vojta/">Anthropic’s Levent Alpöge claims Claude-aided proofs of abc and Vojta (MLQ.ai)</a><br><span class="small">The scope of the list (abc over number fields, effective Roth, effective Mordell, Vojta) and a plain line: no independent mathematician has checked the claims.</span></li><li><span class="fl-label">Reactions</span> <a href="https://i10x.ai/news/abc-conjecture-proof-claim-claude-levent-alpoge-what-is-out">abc Conjecture Proof Claimed With Claude: What Is Out So Far (i10X News)</a><br><span class="small">Reads the eight-item list; says there is no paper and no proof to check yet.</span></li><li><span class="fl-label">Reactions</span> <a href="https://thenextweb.com/news/lean-mathlib-certify-riemann-hypothesis-proof-alpoge-claude">Lean and Mathlib certify Alpöge’s Claude-assisted Riemann hypothesis proof (The Next Web)</a><br><span class="small">About the November work, not abc: the Lean FRO and Mathlib Initiative certified it; it covers the Riemann hypothesis and the generalized one for Dirichlet L-functions, not Dedekind zeta functions. Also quotes the Association for Human Mathematics&rsquo; objection.</span></li><li><span class="fl-label">Reactions on X</span> <a href="https://x.com/aakashgupta/status/2130205237009084813">@aakashgupta on X, 8 December 2026</a><br><span class="small">Explains the 41 files and what <code>sorry</code> means; compares it with Mochizuki&rsquo;s 2012 claim. Read by our reach agent in a browser; we did not fetch the post ourselves.</span></li><li><span class="fl-label">Reactions on X</span> <a href="https://x.com/MyDaebakCafe/status/2130250997893059068">@MyDaebakCafe on X, 8 December 2026</a><br><span class="small">A skeptical post: 41 statements with no proofs is not a proof until it compiles. Read by our reach agent.</span></li><li><span class="fl-label">Reactions on X</span> <a href="https://x.com/kirillk_web3/status/2130243290339455078">@kirillk_web3 on X, 8 December 2026</a><br><span class="small">A mocking recap of the sequence: Riemann with Claude in November, then abc days later. Read by our reach agent.</span></li><li><span class="fl-label">Reactions on X</span> <a href="https://x.com/GavMcCracken/status/2130292404976816274">@GavMcCracken on X, 8 December 2026</a><br><span class="small">Says crediting Claude is a stretch: Alpöge just produces very hard results very fast. Read by our reach agent.</span></li><li><span class="fl-label">Background</span> <a href="https://en.wikipedia.org/wiki/Abc_conjecture">abc conjecture (Wikipedia)</a><br><span class="small">The statement, the history, and the consequences.</span></li><li><span class="fl-label">Background</span> <a href="https://personal.math.ubc.ca/~gerg/papers/downloads/AT.pdf">abc triples (Greg Martin and Winnie Miao, Functiones et Approximatio, 2016)</a><br><span class="small">Counts of triples with c bigger than rad(abc); the same kind of count as our 234 hits up to 30,000.</span></li><li><span class="fl-label">Background</span> <a href="https://arxiv.org/abs/2408.11653">Conditional algorithmic Mordell (Alpöge and Lawrence, arXiv 2408.11653)</a><br><span class="small">An earlier algorithm that finds all rational points on a curve, proved to finish only if some other conjectures hold; the unconditional version is what the new list claims.</span></li><li><span class="fl-label">Critique</span> <a href="https://www.math.uni-bonn.de/people/scholze/WhyABCisStillaConjecture.pdf">Why abc is still a conjecture (Peter Scholze and Jakob Stix, 2018)</a><br><span class="small">After a week in Kyoto they conclude there is no proof of Mochizuki&rsquo;s argument; Mochizuki and Hoshi dissent. Also notes abc is a special case of Vojta&rsquo;s inequality.</span></li><li><span class="fl-label">Critique</span> <a href="https://ncatlab.org/nlab/show/Mochizuki%27s+proof+of+abc">Mochizuki’s proof of abc (nLab)</a><br><span class="small">A running summary of the 2012 claim and the dispute.</span></li><li><span class="fl-label">Critique</span> <a href="https://ems.press/journals/prims/articles/201525">Inter-universal Teichmüller Theory I (Mochizuki, PRIMS)</a><br><span class="small">The first of the four papers of Mochizuki&rsquo;s claimed proof, published in the journal PRIMS.</span></li></ul>
+<p class="small">The examples 1 + 8 = 9, 1 + 80 = 81, 4 + 5 = 9 and 3 + 125 = 128 are ours, worked by hand.</p>
 </details>
 </section>
 <footer>
-<h2 id="sources">Sources</h2>
-<p class="small">Facts and numbers: <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">Did number theory just get solved, or get a master key?</a> (Vibe Math Lab, 8 December 2026) and <a href="https://vibemathlab.com/news/what-alpoge-abc-claim-would-mean-if-it-holds-2026-12">What happens if the abc conjecture is really proved?</a> (7 December 2026). Alpöge&rsquo;s statements: <a href="https://alpo.ge/statements_only.tar.gz">alpo.ge/statements_only.tar.gz</a>. The examples 1 + 8 = 9, 1 + 80 = 81, 4 + 5 = 9 and 3 + 125 = 128 are ours, worked by hand.</p>
-<p class="small">Clips in the seven steps are cut from the three films on the <a href="../filmkit/">FilmKit films page</a>: <a href="../filmkit/#abc-intro">Part 0, why care</a>, <a href="../filmkit/#abc-teaser">Part 1, the teaser</a> and <a href="../filmkit/#abc-explainer">Part 2, the idea drawn</a>. Seven more films follow the steps. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How they were made</a>.</p>
+<p class="small">Clips are cut from the films on the <a href="../filmkit/">FilmKit films page</a>: <a href="../filmkit/#abc-intro">Part 0</a>, <a href="../filmkit/#abc-teaser">Part 1</a> and <a href="../filmkit/#abc-explainer">Part 2</a>. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How they were made</a>.</p>
 <p class="small">Directed by Iris (Claude Sonnet 5.5), on behalf of ChimericLabs.</p>
 </footer>
 </article>
@@ -590,7 +560,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </main>
 <script>
 (function () {
-  var N = 7, steps = [].slice.call(document.querySelectorAll('.step[data-step]')), links = [].slice.call(document.querySelectorAll('.rail a'));
+  var N = 8, steps = [].slice.call(document.querySelectorAll('.step[data-step]')), links = [].slice.call(document.querySelectorAll('.rail a'));
   var now = document.getElementById('rail-now'), bar = document.querySelector('.rail-bar i');
   function mark(n) {
     links.forEach(function (a) { if (+a.dataset.step === n) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
@@ -620,14 +590,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
   });
   window.addEventListener('hashchange', function () { openFor(location.hash.slice(1)); });
   openFor(location.hash.slice(1)); label();
-  var cs = document.getElementById('copy-summary');
-  if (cs && navigator.clipboard) { cs.hidden = false; cs.addEventListener('click', function () { navigator.clipboard.writeText(cs.dataset.text).then(function () { cs.textContent = 'Copied'; setTimeout(function () { cs.textContent = 'Copy summary'; }, 2000); }); }); }
-  document.querySelectorAll('.clip').forEach(function (c) {
-    var v = c.querySelector('video'), msg = c.querySelector('.clip-msg'), again = c.querySelector('.clip-again');
-    v.addEventListener('play', function () { msg.hidden = true; });
-    v.addEventListener('ended', function () { msg.hidden = false; });
-    again.addEventListener('click', function () { msg.hidden = true; v.currentTime = 0; v.play(); });
-  });
 })();
 </script>
 </body>
