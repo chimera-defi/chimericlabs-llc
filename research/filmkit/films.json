@@ -1,5 +1,5 @@
 {
-  "description": "Twenty-two short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our own count of the rare sums where it fails, a three-part map war and a Ghibli-style wolf.",
+  "description": "Twenty-five short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our own count of the rare sums where it fails, three 30-second math shorts (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.",
   "films": [
     {
       "id": "lantern-thief",
@@ -170,6 +170,39 @@
       "note": "Our own count up to c = 30,000, labelled ours next to the claim, which is labelled not yet checked. Can be watched alone or after Part 3.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
+    },
+    {
+      "id": "math-0999",
+      "title": "Why 0.999... = 1",
+      "mp4": "math-0999.mp4",
+      "poster": "math-0999-poster.jpg",
+      "w": 720, "h": 900, "seconds": 30.0, "aspect": "4:5",
+      "line": "Two short proofs that 0.999... and 1 are the exact same number: multiply by 10 and subtract, or look for any number that fits between them.",
+      "note": "Flat sticker cards on brushed steel, built and scored in code.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/math_0999", "How it was made"],
+      "credits": "Scenes and sound, Gemini 4 Neon; made in code."
+    },
+    {
+      "id": "math-primes",
+      "title": "Every number is made of primes",
+      "mp4": "math-primes.mp4",
+      "poster": "math-primes-poster.jpg",
+      "w": 720, "h": 900, "seconds": 35.0, "aspect": "4:5",
+      "line": "Split any whole number into smaller factors and you always hit the same indivisible prime atoms: 60 = 2 &times; 2 &times; 3 &times; 5, in one unique recipe.",
+      "note": "A quick on-ramp to the <a href=\"/research/abc/\">abc conjecture explainer</a>; flat sticker cards on brushed steel, built and scored in code.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/math_primes", "How it was made"],
+      "credits": "Scenes and sound, Gemini 4 Neon; made in code."
+    },
+    {
+      "id": "math-monty",
+      "title": "Why switching doubles your odds",
+      "mp4": "math-monty.mp4",
+      "poster": "math-monty-poster.jpg",
+      "w": 720, "h": 900, "seconds": 30.0, "aspect": "4:5",
+      "line": "The Monty Hall problem in 30 seconds: your first door stays at 1/3, the host removes a goat, and the remaining 2/3 collapses onto the other door.",
+      "note": "Checked by exact enumeration and 100,000 simulated trials for both 3 doors and 100 doors; flat sticker cards on brushed steel, built and scored in code.",
+      "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/math_monty", "How it was made"],
+      "credits": "Scenes and sound, Gemini 4 Neon; made in code."
     },
     {
       "id": "twelve-countries",
