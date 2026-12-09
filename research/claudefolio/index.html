@@ -766,7 +766,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">148</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">150</p></div>
 <div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">28</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-09">2026-12-09</time></p></div>
 </div>
@@ -786,6 +786,24 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-09">2026-12-09</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead)</td>
+<td data-label="What">Recent trend readings for a few held and candidate stocks, to screen a research list</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. An advisory relay supplied 63- and 126-session trailing returns and 50- and 200-day average positions whose look-back spans sealed-window dates. The lead read the message but used none of it; the analysis used only post-window option quotes, and the relay was asked for post-window data only. It went into no rule, test or verdict. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-09">2026-12-09</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead)</td>
+<td data-label="What">The latest official 2-year Treasury close, to check two written rate rules</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. The public yearly par-curve file for 2026 was downloaded and held 213 daily rows from inside the sealed window. Only the four newest rows (outside the window) were printed or used. The in-window rows were deleted unread and the file now keeps only rows from 2026-11-06 on (verified by the portfolio coach). They went into no rule, test or verdict. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-09">2026-12-09</time></th>
 <td data-label="Kind">looked</td>
