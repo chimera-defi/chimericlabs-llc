@@ -45,8 +45,7 @@
 .extra, .step-end { scroll-margin-top: 9rem; }
 .rail-ctl { min-height: 44px; padding: 0 var(--space-3); font: 600 .8125rem var(--f-mono); color: var(--ink); background: transparent; border: 1.5px solid var(--ink); cursor: pointer; }
 .rail-ctl:hover { background: var(--surface); }
-.rail-chip { display: none; }
-@media (min-width: 40rem) { .rail-chip { display: inline-block; } }
+.rail-chip { display: inline-block; font-size: .75rem; padding: .1rem .5rem; }
 .rail-ctl[hidden] { display: none; }
 .step { margin-top: var(--space-8); scroll-margin-top: 9rem; }
 .step h2 { margin-top: var(--space-1); }
@@ -127,7 +126,6 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 @media (prefers-reduced-motion: reduce) { .rail-bar i { transition: none; } }
 </style>
 <script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/abc/", "description": "A mathematician at Anthropic says Claude helped prove the abc conjecture. The 41 statements are public; the proofs are not, and nothing is checked. Seven short steps.", "inLanguage": "en", "headline": "Did Claude prove the abc conjecture? Not yet.", "datePublished": "2026-12-08", "dateModified": "2026-12-09", "mainEntityOfPage": "https://chimericlabs.xyz/research/abc/", "image": "https://chimericlabs.xyz/assets/cards/research-abc.jpg?v=22807e60", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
-<script type="application/ld+json" id="faq-ld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Did Claude prove the abc conjecture?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Levent Alp\u00f6ge says he and a colleague, working heavily with Claude, proved it. He posted 41 Lean statement files that each end in sorry, so the statements are public and the proofs are not. Nothing has been independently checked."}},{"@type":"Question","name":"What is public so far?","acceptedAnswer":{"@type":"Answer","text":"41 Lean statement files (7,424 lines). Every file ends in sorry, the word Lean uses for proof still missing."}},{"@type":"Question","name":"What would it mean if the proofs hold?","acceptedAnswer":{"@type":"Answer","text":"The claim would give explicit bounds for several famous results, such as Mordell's conjecture and Skolem's problem. It would not break encryption and would not solve number theory. All of this is conditional on proofs that are not public."}}]}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="Did Claude prove abc? The claim in seven steps">
@@ -170,7 +168,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <header class="art-head">
 <p class="fl-label">Explainer &middot; updated <time datetime="2026-12-09">9 Dec 2026</time></p>
 <h1>Did Claude prove the abc conjecture? Not yet.</h1>
-<p class="art-lede" id="answer">Levent Alpöge, a mathematician at Anthropic, says he and a colleague proved it, working heavily with Claude. He posted 41 statements. The proofs are not public and nothing has been checked.</p>
+<p class="art-lede" id="answer">Levent Alpöge, a mathematician at Anthropic, says he and a colleague proved it, working heavily with Claude. He posted 41 statements. The proofs are not public, and none of it is independently verified.</p>
 <p class="hero-status"><span class="chip">Claimed, not checked</span></p>
 <dl class="cec" aria-label="Claim, evidence and catch">
 <div><dt>Claim</dt><dd>A proof of the abc conjecture, a famous open problem about sums and primes, plus a long list of related results, made with heavy help from Claude.</dd></div>
