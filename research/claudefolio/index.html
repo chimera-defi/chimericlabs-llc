@@ -766,9 +766,9 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">147</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">148</p></div>
 <div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">28</p></div>
-<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-08">2026-12-08</time></p></div>
+<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-09">2026-12-09</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
 <details>
@@ -786,6 +786,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-09">2026-12-09</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead)</td>
+<td data-label="What">Three months of daily closes for the held stocks and two index funds, to estimate each holding&#x27;s beta to the index for a study of a more aggressive book</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. A date cutoff mistyped by one year let in bars from 2026-09-09 to 2026-11-05 (inside the sealed window); one run used them for beta estimates. The in-window bars were then purged from all 31 files, the cutoff fixed to 2026-11-06, and the study re-run on 22 post-window sessions (results within 0.4 points). No rule, outcome or holdout was read; the data went into no rule, test or verdict. The holdout was not spent</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-08">2026-12-08</time></th>
 <td data-label="Kind">looked</td>
