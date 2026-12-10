@@ -19,7 +19,7 @@
       "poster": "shrek-mug-poster.jpg",
       "w": 854, "h": 480, "seconds": 56.2, "aspect": "16:9",
       "line": "A man stares at an ogre-faced mug on a CRT, then the mug runs through 29 picture styles and gets more grotesque.",
-      "note": "Shorter holds, a camera move on every cut and a chroma tear in place of the white flash make the montage faster and harder to look away from.",
+      "note": "Shorter holds, a camera move on every cut and a chroma tear in place of the white flash make the montage faster.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/shrek_mug", "Code and lessons"],
       "credits": "Images, GPT Image 2; film, motion and sound, Claude Sonnet 5.5."
     },
@@ -134,7 +134,7 @@
       "poster": "abc-p3-poster.jpg",
       "w": 720, "h": 900, "seconds": 50, "aspect": "4:5",
       "line": "We searched every sum a + b = c with no shared factors and c up to 30,000: 136,785,886 of them, and only 234 where c is bigger than rad.",
-      "note": "Our own count, labelled ours; the claim that big wins stop past a point is labelled claimed and not yet independently checked. Part 3 of a series.",
+      "note": "Our own count. The claim that big wins stop past a point is labelled claimed, not independently checked. Part 3 of a series.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
     },
