@@ -1,29 +1,29 @@
 {
  "carried": [],
- "data_through": "2026-12-08",
+ "data_through": "2026-12-10",
  "projects": [
   {
-   "commits_all_refs": 9092,
-   "commits_landed": 7230,
+   "commits_all_refs": 9161,
+   "commits_landed": 7274,
    "first": "2026-06-12",
    "label": "Claudefolio",
-   "last": "2026-12-08",
+   "last": "2026-12-10",
    "repos": {}
   },
   {
-   "commits_all_refs": 3194,
-   "commits_landed": 1813,
+   "commits_all_refs": 3236,
+   "commits_landed": 1843,
    "first": "2021-05-10",
    "label": "Other private work",
-   "last": "2026-12-08",
+   "last": "2026-12-10",
    "repos": {}
   },
   {
-   "commits_all_refs": 1344,
-   "commits_landed": 981,
+   "commits_all_refs": 1374,
+   "commits_landed": 997,
    "first": "2026-08-22",
    "label": "Trading tools",
-   "last": "2026-12-08",
+   "last": "2026-12-10",
    "repos": {}
   },
   {
@@ -47,13 +47,13 @@
    }
   },
   {
-   "commits_all_refs": 918,
-   "commits_landed": 540,
+   "commits_all_refs": 957,
+   "commits_landed": 562,
    "first": "2026-03-30",
    "label": "This site",
-   "last": "2026-12-08",
+   "last": "2026-12-10",
    "repos": {
-    "chimera-defi/chimericlabs-llc": 918
+    "chimera-defi/chimericlabs-llc": 957
    }
   },
   {
@@ -91,13 +91,13 @@
    }
   },
   {
-   "commits_all_refs": 600,
-   "commits_landed": 363,
+   "commits_all_refs": 601,
+   "commits_landed": 364,
    "first": "2025-11-25",
    "label": "Wallet Radar",
-   "last": "2026-12-08",
+   "last": "2026-12-10",
    "repos": {
-    "chimera-defi/walletradar": 600
+    "chimera-defi/walletradar": 601
    }
   },
   {
