@@ -108,6 +108,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 .hero-actions a:hover, .hero-actions button:hover { background: var(--surface); }
 .hero-actions button[hidden] { display: none; }
 .hero-actions .primary { color: var(--bg); background: var(--ink); }
+.hero-src { margin: var(--space-3) 0 0; font-size: .9375rem; line-height: 1.5; color: var(--ink-2); } .hero-src a { display: inline-block; padding-block: 11px; }
 .hero-asof { margin: var(--space-3) 0 0; font: 500 .8125rem/1.5 var(--f-mono); color: var(--ink-2); }
 .ladder { list-style: none; margin: var(--space-4) 0 0; padding: 0; }
 .ladder li { display: grid; grid-template-columns: 1fr; gap: var(--space-1); padding: var(--space-3) 0; border-top: 1px solid var(--line); }
@@ -176,6 +177,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <div><dt>Catch</dt><dd>The proofs are not public yet. He says they will be &ldquo;out soon&rdquo;.</dd></div>
 </dl>
 <p class="hero-actions"><a class="primary" href="#claim">Start the seven steps</a><a href="https://x.com/intent/post?text=Did%20Claude%20prove%20the%20abc%20conjecture%3F%20Not%20yet%3A%2041%20statements%20are%20public%2C%20the%20proofs%20are%20not%2C%20and%20none%20of%20it%20is%20independently%20verified.&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fabc%2F" target="_blank" rel="noopener noreferrer">Share on X</a></p>
+<p class="hero-src">Source: <a href="https://x.com/__alpoge__/status/2130080183470411888" target="_blank" rel="noopener noreferrer">Levent Alp&ouml;ge&rsquo;s post on X, 7 December 2026</a>. Every claim on this page is his.</p>
 <p class="hero-asof">Status as of 2:05 a.m. Pacific, 8 December 2026 (Vibe Math Lab), with the 3:15 p.m. Pacific update. Seven short steps follow; stop at any one.</p>
 </header>
 
@@ -210,7 +212,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </div>
 <p>On 7 December 2026 Levent Alpöge, a mathematician at Anthropic, said that he and a colleague, working heavily with Claude, had proved the abc conjecture and a long list of other famous problems. That is a claim, not a result.</p>
 <p>He posted 41 files that state the results exactly. Each ends in <code>sorry</code>, the word Lean uses for &ldquo;proof still missing&rdquo;. So the statements are public and the proofs are not. He says they will be &ldquo;out soon&rdquo;; nobody outside has checked anything.</p>
-<p>abc has been claimed before. Shinichi Mochizuki announced a proof in 2012; in 2018 Peter Scholze and Jakob Stix wrote that the gap they found was too severe for small changes to fix, and most number theorists still treat abc as open. This time the proofs are promised in Lean, where a computer checks every step.</p>
+<p>abc has been claimed before. Shinichi Mochizuki announced a proof in 2012; in 2018 Peter Scholze and Jakob Stix wrote that the gap they found was too severe for small changes to fix, and most number theorists still treat abc as open. This time he has posted the statements as Lean files, where a computer can check every step once the proofs follow.</p>
 <div class="try"><p class="try-h">Pause and try this</p><p>Say in one sentence what is public and what is not.</p><details><summary>Show the answer</summary><p>The statements of the results are public. The proofs are not, so nothing has been checked.</p></details></div>
 <p class="step-nav"><a class="next" href="#why">Next, step 2: Why care? &darr;</a></p>
 </details>
@@ -521,7 +523,8 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p>So far only the statements are out: 41 Lean files, posted 7 December. Still missing are the proofs, Lean compiling them against these exact statements, outsiders confirming that each statement says what the famous conjecture says, and number theorists weighing in on the new definition Alp&ouml;ge says unlocked everything. Michael Rubinstein (Waterloo) has posted a plain-maths translation of all 41, still uncompiled.</p>
 </section>
 <section class="extra" id="evidence"><h2>Evidence and sources</h2>
-<p>All 41 posted statements, file by file, and where each fact comes from. The proofs are not public, and none of it is independently verified.</p></section>
+<p>All 41 posted statements, file by file, and where each fact comes from. The proofs are not public, and none of it is independently verified.</p>
+<p>His post lists two items that have no file among the 41. One is &ldquo;a plausible candidate notion of absolute shtuki&rdquo;; he writes that Scholze and collaborators were surely there first, and that he took care about contamination. The other is a line toward the Riemann hypothesis for motives, which he believes has worked for elliptic curves over the rationals.</p></section>
 <section class="extra" id="outline"><details class="sd"><summary><span class="fl-label">Evidence &middot; all 41 files</span><h2>All 41 statements, file by file</h2></summary>
 <p>An outline of the posted files in plain words. The files have no section numbers, so rows are grouped by topic and cite the file names; all 41 are listed once.</p>
 <dl class="glance"><div><dt>Claim</dt><dd>Alpöge says he and a colleague proved the abc conjecture and a long list of related results, working heavily with Claude. Claimed, not confirmed.</dd></div><div><dt>Assumptions</dt><dd>None added. Each of the 41 statements is stated outright; no file introduces an extra axiom or conjecture as a hypothesis.</dd></div><div><dt>Method</dt><dd>Not public. The files hold statements only. His one hint: &ldquo;the right definition&rdquo; was the key thing found.</dd></div><div><dt>Proved or promised</dt><dd>Promised. Each file ends in one <code>sorry</code>. He says the proofs will be &ldquo;out soon&rdquo;. His November Riemann proof did ship as Lean code and the Lean and Mathlib groups certified it; that was a different, machine-checked result, and it does not cover the number-field version stated here. No outside check of the abc list yet.</dd></div><div><dt>Open gaps</dt><dd>Proofs not posted; nobody has checked that each statement says what its famous conjecture says; he says some files are &ldquo;garbage&rdquo; without naming them; the constants are towers of powers of 2 (and Ackermann bounds in several files), so &ldquo;explicit&rdquo; means in principle, not runnable.</dd></div></dl>
