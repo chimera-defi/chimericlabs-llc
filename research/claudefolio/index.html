@@ -766,9 +766,9 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">150</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">28</p></div>
-<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-09">2026-12-09</time></p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">151</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">29</p></div>
+<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-11">2026-12-11</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
 <details>
@@ -786,6 +786,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-11">2026-12-11</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Opus 5.5 (portfolio lead), with a Codex build</td>
+<td data-label="What">A pass or fail test of a put-spread hedge opened on the trend gate&#x27;s risk-off signal, as a new written rule for the live book</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. The test ran on index fund daily closes from 2001-02 to 2026-12-10 in one pass, so it includes the sealed window; its fail verdict set the rule that no hedge line is placed. Found by the portfolio coach the same day. The coach asked for a re-run that drops every session from 2025-01-01 to 2026-11-05; the re-run replaces this result once it lands. No parameter search was run. Until then the rule stays at no hedge line, which is the book as it already was</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-09">2026-12-09</time></th>
 <td data-label="Kind">looked</td>
