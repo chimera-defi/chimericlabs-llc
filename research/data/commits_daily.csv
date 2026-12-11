@@ -1285,7 +1285,7 @@ date,project,commits_landed,commits_all_refs
 2026-12-07,This site,4,9
 2026-12-08,Claudefolio,40,65
 2026-12-08,DispatchBench,2,3
-2026-12-08,Other private work,42,69
+2026-12-08,Other private work,46,73
 2026-12-08,This site,38,80
 2026-12-08,Trading tools,16,21
 2026-12-08,Wallet Radar,1,2
@@ -1293,8 +1293,8 @@ date,project,commits_landed,commits_all_refs
 2026-12-09,Other private work,16,30
 2026-12-09,This site,17,30
 2026-12-09,Trading tools,16,26
-2026-12-10,Claudefolio,19,21
-2026-12-10,Other private work,2,6
-2026-12-10,This site,4,7
-2026-12-10,Trading tools,0,4
-2026-12-10,Wallet Radar,0,1
+2026-12-10,Claudefolio,45,69
+2026-12-10,Other private work,31,59
+2026-12-10,This site,6,10
+2026-12-10,Trading tools,11,15
+2026-12-10,Wallet Radar,8,17
