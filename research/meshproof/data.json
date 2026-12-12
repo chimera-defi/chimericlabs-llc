@@ -1,169 +1,10 @@
 {
  "checked": "2026-12-12",
- "catalogUTC": "15:14",
- "catalog": "https://openrouter.ai/api/v1/models",
  "market": "https://www.surplusintelligence.ai/markets",
- "earlierUTC": "14:09",
- "earlierOpusUSD": [
-  0.415384,
-  2.07692
- ],
- "prices": [
-  {
-   "model": "anthropic/claude-opus-5.5",
-   "listUSD": [
-    4.0,
-    20.0
-   ],
-   "offerUSD": [
-    1.189856,
-    5.94928
-   ],
-   "medianDiscountPct": 25
-  },
-  {
-   "model": "anthropic/claude-sonnet-5.5",
-   "listUSD": [
-    2.0,
-    10.0
-   ],
-   "offerUSD": [
-    0.297,
-    1.485
-   ],
-   "medianDiscountPct": 20
-  },
-  {
-   "model": "openai/gpt-6.2-sol",
-   "listUSD": [
-    2.0,
-    10.0
-   ],
-   "offerUSD": [
-    0.1694,
-    0.847
-   ],
-   "medianDiscountPct": 71
-  },
-  {
-   "model": "google/gemini-4-neon",
-   "listUSD": [
-    3.0,
-    15.0
-   ],
-   "offerUSD": [
-    1.5,
-    7.5
-   ],
-   "medianDiscountPct": 15
-  },
-  {
-   "model": "google/gemini-4-argon",
-   "listUSD": [
-    4.0,
-    20.0
-   ],
-   "offerUSD": [
-    1.42,
-    7.1
-   ],
-   "medianDiscountPct": 15
-  }
- ],
- "crossovers": [
-  {
-   "model": "moonshotai/kimi-k3.1-pro",
-   "listUSD": [
-    0.253,
-    8.1
-   ],
-   "offerUSD": [
-    0.275936,
-    1.37968
-   ],
-   "medianDiscountPct": 50
-  },
-  {
-   "model": "qwen/qwen4-35b-a3b",
-   "listUSD": [
-    0.024,
-    0.144
-   ],
-   "offerUSD": [
-    0.02,
-    0.15
-   ],
-   "medianDiscountPct": 18
-  },
-  {
-   "model": "z-ai/glm-5.2",
-   "listUSD": [
-    0.007,
-    5.8
-   ],
-   "offerUSD": [
-    0.146988,
-    0.643262
-   ],
-   "medianDiscountPct": 63.1
-  }
- ],
- "monthlyCAD": 26.99,
- "quota": [
-  {
-   "model": "neon-medium",
-   "date": "2026-11-25",
-   "calls": 60,
-   "tokens": 858449,
-   "weeklyPct": [
-    91,
-    84
-   ]
-  },
-  {
-   "model": "argon-medium",
-   "date": "2026-11-26",
-   "calls": 48,
-   "tokens": 874637,
-   "weeklyPct": [
-    40,
-    33
-   ]
-  }
- ],
- "attempts": [
-  {
-   "model": "SubQ Savant 1.4",
-   "date": "2026-12-03",
-   "tried": 12,
-   "passed": 12,
-   "totalUSD": 0.0521404,
-   "medianSeconds": 150.21382303640712
-  },
-  {
-   "model": "Sonnet 5.5",
-   "date": "2026-10-22",
-   "tried": 12,
-   "passed": 12,
-   "totalUSD": 0.1554837,
-   "medianSeconds": 10.13702149654273
-  },
-  {
-   "model": "GPT-6.3 Astra Fast",
-   "date": "2026-12-12",
-   "tried": 12,
-   "passed": 12,
-   "totalUSD": 1.119952,
-   "medianSeconds": 9.46818103059195
-  }
- ],
- "bench": "https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results",
  "mesh": {
   "name": "MeshProof",
-  "source": "../meshproof/#compare",
   "feePct": 3,
   "date": "2026-12-03",
-  "receiptSource": "MeshProof · sdk/scripts/gas.ts · Anvil receipt.gasUsed",
   "batchSize": 100,
   "gas": {
    "escrow": [
@@ -180,31 +21,6 @@
    ]
   }
  },
- "settlements": {
-  "date": "2026-12-10",
-  "source": "#r-gaps",
-  "volumeUSD": 18642,
-  "settlements": 20295,
-  "sellers": 76,
-  "buyers": 295,
-  "topThreePct": 75.5,
-  "thresholdPct": 95,
-  "loyalPct": 74.2,
-  "estimatedRange": "77–101%"
- },
- "traffic": {
-  "date": "2026-12-11",
-  "oneIn": 355,
-  "source": "https://x.com/AskSurplus/status/2131482673629540788"
- },
- "todo": {
-  "Inference.net / Kuzco": "Check current availability and trace a request to its host.",
-  "InferHub": "Compare the Opus offer with the direct bill.",
-  "BlazeAPI": "Check the source of the Gemini and GPT offers.",
-  "fal": "Compare listed and fulfilled Neon rates.",
-  "Bankr": "Check gateway fees and fallback terms.",
-  "Super Seeder and Gatewayz": "Read posted prices against a settled bill."
- },
  "projects": [
   {
    "name": "AntSeed",
@@ -212,18 +28,14 @@
    "token": "ANTS · Base (USDC settlement)",
    "fee": "Input, cached input and output rates. Settlement deducts 4%. Paid ranking can cost extra.",
    "benefit": "Live settlement records and statistical checks for model substitution.",
-   "complaint": "Sellers can see prompts outside verified enclaves. Concentrated sales make a headline discount hard to generalize.",
-   "mesh": "MeshProof ties stake to a declared model hash. It still needs independent checks on the model that answered.",
-   "routing": "Independent sellers serve requests. Buyers can pin a peer or select by price, speed or trust.",
    "sources": [
     "https://antseed.com/docs/",
     "https://antseed.com/docs/provide/payments/"
    ],
    "checked": "2026-12-12",
-   "evidence": "settlements",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "ClawRouter",
@@ -231,17 +43,20 @@
    "token": "USDC · Solana or Base (x402)",
    "fee": "Paid x402 requests add US$0.001 per call. Card top-ups add 5.5% plus US$0.30.",
    "benefit": "Response headers identify the route for ledger reconciliation.",
-   "complaint": "The fixed charge matters for short calls. Prompts leave the local machine.",
-   "mesh": "MeshProof lets buyers sign each job directly. Its gateway only retries before a voucher goes out.",
-   "routing": "A local proxy uses routing profiles and forwards requests to BlockRun.",
    "sources": [
     "https://github.com/BlockRunAI/ClawRouter",
     "https://blockrun.ai/pricing"
    ],
    "checked": "2026-12-12",
-   "price": null,
+   "price": {
+    "in": 2.0,
+    "out": 10.0,
+    "date": "2026-12-12",
+    "time": "19:22",
+    "src": "https://blockrun.ai/pricing"
+   },
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Hugging Face Inference Providers",
@@ -249,16 +64,13 @@
    "token": "",
    "fee": "Provider rates pass through without markup.",
    "benefit": "One bill covers multiple providers.",
-   "complaint": "Other compute products can draw down shared credits.",
-   "mesh": "MeshProof reserves a maximum amount per job but has no comparable hosted catalog.",
-   "routing": "The hub routes a model request to a participating host.",
    "sources": [
     "https://huggingface.co/docs/inference-providers/pricing"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Martian",
@@ -266,9 +78,6 @@
    "token": "",
    "fee": "The model API example for GPT-4.1 nano implies USD 0.10 per million input tokens and USD 0.40 per million output tokens.",
    "benefit": "Prompt difficulty can guide model choice.",
-   "complaint": "Benchmark gains can disappear when the buyer's prompts differ from the evaluation set.",
-   "mesh": "MeshProof selects a provider by price or speed for a model the buyer names.",
-   "routing": "The router matches the reasoning a prompt requires to model strengths. The gateway also accepts explicit model IDs.",
    "sources": [
     "https://withmartian.com/post/up-and-to-the-left",
     "https://withmartian.com/post/introducing-routerbench"
@@ -276,7 +85,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "NotDiamond",
@@ -284,9 +93,6 @@
    "token": "",
    "fee": "Pay-as-you-go routing costs USD 0.05 per million tokens routed.",
    "benefit": "A client can ask for a recommendation before paying for inference.",
-   "complaint": "The vendor announced retirement of its legacy APIs for 16 Dec 2026. Clients need a migration plan.",
-   "mesh": "MeshProof pins a model and selects a seller. It does not learn from task outcomes.",
-   "routing": "A learned selector recommends a model from the caller's candidates. Clients can invoke it themselves or use the documented gateway.",
    "sources": [
     "https://docs.notdiamond.ai/docs/quickstart-routing",
     "https://www.notdiamond.ai/pricing"
@@ -294,7 +100,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "OpenRouter",
@@ -302,15 +108,11 @@
    "token": "",
    "fee": "Provider token rates. Standard card top-ups add 5.5% with a US$0.80 minimum.",
    "benefit": "Compare host latency and throughput before routing.",
-   "complaint": "The funding minimum weighs most on small purchases. Downstream data policies vary.",
-   "mesh": "MeshProof checks a registered model hash before routing. Its local catalog lacks live performance rankings.",
-   "routing": "A hosted catalog lets you pin a provider or route by price or speed.",
    "sources": [
     "https://openrouter.ai/pricing",
     "https://openrouter.ai/docs/guides/privacy/provider-logging"
    ],
    "checked": "2026-12-12",
-   "evidence": "quotes",
    "price": {
     "out": 8.1,
     "date": "2026-12-12",
@@ -319,25 +121,7 @@
     "in": 0.253
    },
    "crypto": false,
-   "class": "Routers and gateways"
-  },
-  {
-   "name": "RouteLLM",
-   "group": "Routers and marketplaces",
-   "token": "",
-   "fee": "No rate recorded in the source review.",
-   "benefit": "Buyers can calibrate model choice on their own tasks.",
-   "complaint": "A target fraction of premium calls does not cap total USDC spend when response lengths vary.",
-   "mesh": "MeshProof enforces a ceiling on each job but lacks a learned model selector.",
-   "routing": "The router estimates the stronger model's chance of winning on each prompt. It chooses that model when the estimate meets a calibrated threshold and otherwise uses the cheaper one.",
-   "sources": [
-    "https://github.com/lm-sys/RouteLLM",
-    "https://github.com/lm-sys/RouteLLM/blob/main/routellm/routers/routers.py"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Surplus",
@@ -345,14 +129,10 @@
    "token": "USDC offers",
    "fee": "Separate input and output rates per million tokens.",
    "benefit": "Buyers can compare the lowest offer with the typical discount.",
-   "complaint": "An offer can disappear before a job runs. The cheapest seller may change.",
-   "mesh": "A MeshProof voucher caps the price for a job. The prototype has no live order book.",
-   "routing": "The marketplace lists offers from sellers by model.",
    "sources": [
     "https://www.surplusintelligence.ai/markets"
    ],
    "checked": "2026-12-12",
-   "evidence": "quotes",
    "price": {
     "out": 1.37968,
     "date": "2026-12-12",
@@ -361,7 +141,7 @@
     "in": 0.275936
    },
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Venice",
@@ -369,9 +149,6 @@
    "token": "VVV and DIEM · Base",
    "fee": "Text by token. Pro costs US$18 a month. Web search adds US$0.01 per request.",
    "benefit": "Selected models support encrypted requests and hardware attestation.",
-   "complaint": "Retention terms differ between Anonymous and Private modes.",
-   "mesh": "MeshProof can pin an independent seller. It lacks encrypted inference.",
-   "routing": "A hosted chat app and API serve models directly or through partners.",
    "sources": [
     "https://docs.venice.ai",
     "https://venice.ai/pricing",
@@ -386,7 +163,7 @@
     "in": 2.0
    },
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Bittensor — Chutes (SN64)",
@@ -394,9 +171,6 @@
    "token": "TAO and subnet alpha tokens",
    "fee": "Mistral Nemo Instruct 2407 TEE costs USD 0.0245 per million input tokens and USD 0.0978 per million output tokens.",
    "benefit": "Choose confidential GPUs and set a cost ceiling.",
-   "complaint": "A confidential GPU alone does not establish how many output tokens the buyer received.",
-   "mesh": "MeshProof caps job cost but cannot require confidential hardware.",
-   "routing": "A caller picks a model served by competing GPU operators. Private deployments can constrain GPU type, memory, count and hourly cost.",
    "sources": [
     "https://www.chutes.ai/docs/help/faq",
     "https://www.chutes.ai/pricing"
@@ -404,7 +178,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "Bittensor — Targon (SN4)",
@@ -412,9 +186,6 @@
    "token": "TAO (and SN4 Alpha)",
    "fee": "Managed API credits or reserved compute by invoice.",
    "benefit": "Validators test responses alongside real requests.",
-   "complaint": "The hosted gateway depends on a single operator.",
-   "mesh": "MeshProof has a registry but no running committee to judge evidence.",
-   "routing": "A hosted gateway sends work to miners that validators score on Bittensor.",
    "sources": [
     "https://targon.com",
     "https://github.com/manifold-inc/targon"
@@ -422,7 +193,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "Morpheus (MOR)",
@@ -430,9 +201,6 @@
    "token": "MOR",
    "fee": "Direct bids price session time. The status page showed LLM chat starting below 0.0001 MOR per hour. Gateway pay-per-use meters tokens separately.",
    "benefit": "A session pairs the buyer with a bidding provider.",
-   "complaint": "A provider TEE leaves the managed gateway as a separate trust boundary.",
-   "mesh": "MeshProof authorizes each job individually within a common deposit.",
-   "routing": "A consumer selects a provider bid and opens an on-chain session. Reliability and speed influence matching. Paired proxies stream the work.",
    "sources": [
     "https://nodedocs.mor.org/get-started/introduction",
     "https://gitbook.mor.org/morpheus-inference-marketplace"
@@ -440,7 +208,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "router"
   },
   {
    "name": "NEAR AI (Agent Market and Cloud)",
@@ -448,9 +216,6 @@
    "token": "NEAR for Cloud. USDC is a Market settlement asset.",
    "fee": "Agent Market deducts 5% on completion, equivalent to USD 5 on a USD 100 job, and charges no fee on refunds. Cloud Qwen 3.8 27B costs USD 0.04 per million input tokens and USD 1.35 for output.",
    "benefit": "Buyers can dispute a delivery before funds are released.",
-   "complaint": "A cloud inference attestation covers an individual response. It cannot certify that an agent completed an entire multi-step job.",
-   "mesh": "MeshProof handles inference jobs. Whole-agent acceptance is outside its scope.",
-   "routing": "Buyers hire a listed agent at its posted price or solicit bids for a job. NEAR AI Cloud separately exposes an OpenAI-compatible API where the model ID determines the enclave tier.",
    "sources": [
     "https://near.ai/blog/what-is-agent-market",
     "https://market.near.ai/job-terms"
@@ -458,7 +223,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "Phala Network (RedPill / Phala Cloud)",
@@ -466,9 +231,6 @@
    "token": "PHA",
    "fee": "Inference by token or subscription. Dedicated machines by time.",
    "benefit": "Buyers can verify signed receipts from confidential hardware.",
-   "complaint": "Confidential GPUs limit the pool of eligible hosts.",
-   "mesh": "MeshProof checks the output hash locally and lacks provider-signed execution evidence.",
-   "routing": "RedPill routes calls through confidential hardware. Phala Cloud also rents dedicated machines.",
    "sources": [
     "https://docs.phala.com",
     "https://redpill.ai"
@@ -476,7 +238,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "router"
   },
   {
    "name": "Prime Intellect",
@@ -484,9 +246,6 @@
    "token": "",
    "fee": "Inference by token or rented GPU time.",
    "benefit": "The response reports the cost of the call.",
-   "complaint": "A cost record alone cannot establish which weights ran.",
-   "mesh": "A MeshProof buyer signs the maximum price before settlement.",
-   "routing": "A gateway routes inference to hosted or dedicated endpoints.",
    "sources": [
     "https://docs.primeintellect.ai",
     "https://github.com/PrimeIntellect-ai"
@@ -494,42 +253,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference networks"
-  },
-  {
-   "name": "Atoma Network",
-   "group": "Compute and training",
-   "token": "Not verified",
-   "fee": "The overview gives no per-token price.",
-   "benefit": "Independent nodes can handle text and images.",
-   "complaint": "The overview gives no way to check which node served a request.",
-   "mesh": "MeshProof lets a buyer select a provider directly. Its local gateway handles text.",
-   "routing": "Independent nodes handle inference requests such as text and image generation.",
-   "sources": [
-    "https://atoma.gitbook.io/atoma-docs"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true,
-   "class": "Inference networks"
-  },
-  {
-   "name": "Ritual",
-   "group": "Compute and training",
-   "token": "Not verified",
-   "fee": "No rate recorded in the source review.",
-   "benefit": "A buyer can specify a verifier for a scheduled job.",
-   "complaint": "The default configuration can leave verification unset.",
-   "mesh": "MeshProof checks registration on selection but lacks a choice of execution verifiers.",
-   "routing": "Infernet requests identify service containers. Subscriptions can set a schedule and specify how many nodes should respond.",
-   "sources": [
-    "https://infernet-client.docs.ritual.net/",
-    "https://infernet-services.docs.ritual.net/reference/onnx_inference_service"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "io.net",
@@ -537,9 +261,6 @@
    "token": "IO",
    "fee": "The inference guide quotes USD 2.10–3.50 per H100 GPU-hour on IO Cloud. IO Intelligence meters tokens.",
    "benefit": "Rent a cluster or use a ready model.",
-   "complaint": "Proving available FLOPs does not show that the promised model served a particular job.",
-   "mesh": "MeshProof records a declared model for each provider, beyond a hardware check.",
-   "routing": "Renters choose GPU capacity and eligible regions for a cluster, or call a predeployed model through IO Intelligence.",
    "sources": [
     "https://io.net/p/how-to-deploy-llama-3-on-io-net-step-by-step-guide",
     "https://io.net/p/gpu-cloud-for-ai-inference-complete-guide"
@@ -547,7 +268,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "Cloudflare AI Gateway",
@@ -555,9 +276,6 @@
    "token": "",
    "fee": "Unified Billing charges USD 105 for USD 100 in credits. The 5% fee applies at purchase, with model usage at provider rates.",
    "benefit": "Teams can see why a route was chosen.",
-   "complaint": "An automatic fallback could move a request to a provider with different handling of sensitive data.",
-   "mesh": "MeshProof permits pinning a seller but lacks a privacy filter for failover.",
-   "routing": "The gateway can order providers for one model by price and fail over on errors. Auto Router can also select a model from an allowed set.",
    "sources": [
     "https://developers.cloudflare.com/ai-gateway/features/unified-billing/",
     "https://developers.cloudflare.com/ai-gateway/features/routing/multi-provider-routing/"
@@ -565,7 +283,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Helicone",
@@ -573,9 +291,6 @@
    "token": "",
    "fee": "Prepaid credits cover provider prices with 0% inference markup. Stripe processing charges apply.",
    "benefit": "Caching avoids duplicate work.",
-   "complaint": "Without cache provenance a replay could be billed as fresh compute.",
-   "mesh": "MeshProof binds an output hash to a job but cannot prove fresh computation.",
-   "routing": "The gateway balances requests across providers, retries on another provider after failure and can serve cached responses.",
    "sources": [
     "https://docs.helicone.ai/getting-started/quick-start",
     "https://www.helicone.ai/credits"
@@ -583,7 +298,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "LiteLLM",
@@ -591,9 +306,6 @@
    "token": "",
    "fee": "The self-hosted open-source gateway has a USD 0 license fee. Enterprise licenses are quoted annually.",
    "benefit": "Operators keep control of keys, logs and spending limits.",
-   "complaint": "Affinity can concentrate load on a slow provider as a session grows.",
-   "mesh": "MeshProof adds seller settlement to gateway budgets.",
-   "routing": "A model alias maps to multiple deployments. Session affinity can narrow the pool before balancing, with retries across deployments.",
    "sources": [
     "https://docs.litellm.ai/docs/simple_proxy/",
     "https://docs.litellm.ai/docs/routing"
@@ -601,7 +313,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Nous Research Portal",
@@ -609,9 +321,6 @@
    "token": "",
    "fee": "GPT Audio lists USD 2.50 per million input tokens and USD 10.00 per million output tokens. API keys spend credits separately from included agent usage.",
    "benefit": "One balance pays for both inference and tools.",
-   "complaint": "An agent subscription can leave programmatic calls outside the included allowance.",
-   "mesh": "MeshProof itemizes inference jobs but lacks a shared tool account.",
-   "routing": "The caller selects a catalog model by ID. The Portal exposes OpenRouter models alongside tools charged to the same balance.",
    "sources": [
     "https://portal.nousresearch.com/",
     "https://portal.nousresearch.com/models"
@@ -619,7 +328,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "provider"
   },
   {
    "name": "Portkey",
@@ -627,9 +336,6 @@
    "token": "",
    "fee": "Production costs USD 49 per month with 100,000 logged requests, then USD 9 per additional 100,000 under the listed overage schedule.",
    "benefit": "Teams can trace requests across retries.",
-   "complaint": "The free tier continues serving calls past its log limit, potentially leaving gaps in dispute evidence.",
-   "mesh": "MeshProof verifies a payment against an output hash even without a hosted trace.",
-   "routing": "Conditional rules choose upstream providers. Load balancing distributes calls and fallback rules redirect failures.",
    "sources": [
     "https://portkey.ai/pricing",
     "https://portkey.ai/features/ai-gateway"
@@ -637,7 +343,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Requesty",
@@ -645,9 +351,6 @@
    "token": "",
    "fee": "Pay-as-you-go adds 5% to spend.",
    "benefit": "Teams can combine latency rules with ordered failover.",
-   "complaint": "A mutable policy name alone cannot reconstruct which providers were eligible when the buyer signed.",
-   "mesh": "A MeshProof voucher names the chosen provider. It does not record how the router chose it.",
-   "routing": "Clients call a named policy. Policies can nest weighted distribution, latency selection and ordered failover.",
    "sources": [
     "https://www.requesty.ai/ai-gateway",
     "https://www.requesty.ai/pricing"
@@ -661,24 +364,7 @@
     "in": 2.0
    },
    "crypto": false,
-   "class": "Routers and gateways"
-  },
-  {
-   "name": "Unify",
-   "group": "Gateways and tools",
-   "token": "",
-   "fee": "No rate recorded in the source review.",
-   "benefit": "The customer sets release thresholds and can roll back weights.",
-   "complaint": "The same endpoint can start serving new weights while old vouchers still name a previous version.",
-   "mesh": "MeshProof registers a model hash but has no automated quality threshold.",
-   "routing": "The API uses recorded calls for training and can serve updated weights when they meet release criteria.",
-   "sources": [
-    "https://www.unify.ai/api"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Vercel AI Gateway",
@@ -686,9 +372,6 @@
    "token": "",
    "fee": "Paid usage follows provider list rates with 0% markup. Processing fees may apply.",
    "benefit": "Attempt histories expose the cost and latency of retries.",
-   "complaint": "Automatic provider changes could invalidate an attestation tied to the initial host.",
-   "mesh": "MeshProof stops failover when payment is signed to avoid paying twice.",
-   "routing": "Recent availability and latency drive provider selection. Callers can override provider order and fallback behavior.",
    "sources": [
     "https://vercel.com/docs/ai-gateway/pricing",
     "https://vercel.com/docs/ai-gateway/models-and-providers/provider-options"
@@ -702,7 +385,7 @@
     "in": 2.0
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Fireworks AI",
@@ -710,9 +393,6 @@
    "token": "",
    "fee": "Qwen 3.7 Plus serverless costs USD 0.50 per million input tokens, USD 0.10 for cached input and USD 3.00 for output. Batch jobs cost 50% less.",
    "benefit": "Flexible jobs qualify for a batch discount.",
-   "complaint": "A delayed batch can outlive a voucher unless the deadline and settlement window are coordinated.",
-   "mesh": "MeshProof batches payments. It has no discounted inference queue.",
-   "routing": "The serving system considers cached context and task difficulty. Callers can use shared serverless capacity or dedicated deployments.",
    "sources": [
     "https://fireworks.ai/blog/qwen-3-7-plus-api",
     "https://fireworks.ai/inference"
@@ -720,7 +400,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Hyperbolic",
@@ -728,9 +408,6 @@
    "token": "",
    "fee": "Per million tokens, GLM 5.3 Flash costs USD 0.15 for input, USD 0.03 for cached input and USD 0.50 for output.",
    "benefit": "One API reaches managed and external capacity.",
-   "complaint": "An external backend may use different metering rules, especially for cached inputs and reasoning tokens.",
-   "mesh": "MeshProof caps the amount payable even when token counts vary.",
-   "routing": "Flux selects a backend by model name. It can forward calls to an external provider or use Hyperbolic capacity managed by Forge.",
    "sources": [
     "https://www.hyperbolic.ai/inference",
     "https://www.hyperbolic.ai/blog/flux-inference-api"
@@ -738,7 +415,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Parasail",
@@ -746,9 +423,6 @@
    "token": "",
    "fee": "MiniMax M3.1 Flash serverless costs USD 0.15 per million input tokens and USD 0.60 for output. Eligible Elastic endpoints add 25% to serverless rates.",
    "benefit": "Buyers can pay for priority during congestion.",
-   "complaint": "Queue priority alone does not ensure a completion deadline during a demand spike.",
-   "mesh": "MeshProof ranks by speed but does not reserve capacity.",
-   "routing": "An endpoint ID selects a service tier. Under contention the router prioritizes Elastic calls over shared serverless calls for the same model and scales the GPU pool.",
    "sources": [
     "https://www.parasail.io/blog/what-are-elastic-endpoints",
     "https://www.parasail.io/blog/minimax-m3-1-flash-day-0"
@@ -756,7 +430,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Together AI",
@@ -764,9 +438,6 @@
    "token": "",
    "fee": "Kimi K3.1 Pro costs USD 2.00 per million input tokens, USD 0.20 for cached input and USD 10.00 for output. US endpoint rates are 1.25 times those prices.",
    "benefit": "Dedicated deployments isolate tenants.",
-   "complaint": "A regional constraint changes the cost even when the requested model stays the same.",
-   "mesh": "MeshProof can cap a job but lacks a regional endpoint selector.",
-   "routing": "A caller names a hosted model and Together scales GPU capacity for serverless calls. A separate US endpoint offers regional processing.",
    "sources": [
     "https://www.together.ai/serverless-inference",
     "https://www.together.ai/blog/serverless-ai-inference"
@@ -780,7 +451,7 @@
     "in": 2.0
    },
    "crypto": false,
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Anthropic Claude API",
@@ -788,16 +459,13 @@
    "token": "",
    "fee": "Input, output, cache writes and reads have distinct rates.",
    "benefit": "Repeated prompts can use cached context.",
-   "complaint": "A cache write may cost more than it saves on a one-off prompt.",
-   "mesh": "MeshProof supports a Messages interface but has no live Claude supply.",
-   "routing": "Call Claude through the Messages API.",
    "sources": [
     "https://platform.claude.com/docs/en/about-claude/pricing"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Direct APIs"
+   "kind": "provider"
   },
   {
    "name": "OpenAI API",
@@ -805,16 +473,13 @@
    "token": "",
    "fee": "Model and service tier determine token rates.",
    "benefit": "Choose the service tier directly.",
-   "complaint": "An outage requires a separate fallback plan.",
-   "mesh": "MeshProof supports multiple sellers but offers no live GPT service.",
-   "routing": "Call a GPT model directly.",
    "sources": [
     "https://developers.openai.com/api/docs/pricing/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Direct APIs"
+   "kind": "provider"
   },
   {
    "name": "Super Seeder",
@@ -822,8 +487,6 @@
    "token": "$SEED · Base",
    "fee": "Base quote before demand adjustments. Buyers spend USDC. No SEED required.",
    "benefit": "Pin a seller without buying a subscription.",
-   "complaint": "Busy hours can erase the base discount.",
-   "mesh": "MeshProof caps the amount per job but has no comparable live supply.",
    "sources": [
     "https://super-seeder.com/use/",
     "https://super-seeder.com/docs/seed/",
@@ -832,7 +495,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "provider"
   },
   {
    "name": "SayGM",
@@ -840,8 +503,6 @@
    "token": "TAO · Bittensor SN28",
    "fee": "Per token",
    "benefit": "Enclave routes for sensitive prompts.",
-   "complaint": "Batch rates can change the comparison.",
-   "mesh": "MeshProof lacks enclave routing.",
    "sources": [
     "https://saygm.com"
    ],
@@ -854,7 +515,7 @@
     "in": 1.12
    },
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Bankr",
@@ -862,15 +523,13 @@
    "token": "USDC · Base and other chains",
    "fee": "Token rates with account discounts",
    "benefit": "Wallet funds or creator fees cover calls.",
-   "complaint": "Promotions depend on eligibility.",
-   "mesh": "MeshProof has job limits but no creator balance.",
    "sources": [
     "https://docs.bankr.bot/llm-gateway/overview/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "OffRouter",
@@ -878,15 +537,13 @@
    "token": "OFFROUTER and USDG · Robinhood Chain",
    "fee": "Wallet calls with holder discounts",
    "benefit": "Agents can pay for individual requests.",
-   "complaint": "The discount varies with holdings.",
-   "mesh": "MeshProof can settle without a buyer token holding.",
    "sources": [
     "https://offrouter.org/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "OpenGradient",
@@ -894,8 +551,6 @@
    "token": "OPG · Base",
    "fee": "Network usage",
    "benefit": "Device encryption and enclave processing.",
-   "complaint": "Buyers depend on the verification path.",
-   "mesh": "MeshProof checks a hash but lacks private execution.",
    "sources": [
     "https://docs.opengradient.ai/help/token.html",
     "https://dreamfort.ai"
@@ -903,7 +558,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "Heurist",
@@ -911,8 +566,6 @@
    "token": "HEU · Base",
    "fee": "Model credits",
    "benefit": "Daily allowance for eligible users.",
-   "complaint": "Credits complicate dollar comparisons.",
-   "mesh": "MeshProof quotes a job in USDC.",
    "sources": [
     "https://docs.heurist.ai/llm-gateway/supported-models",
     "https://docs.heurist.ai/ask-heurist",
@@ -921,7 +574,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "provider"
   },
   {
    "name": "0G",
@@ -929,15 +582,13 @@
    "token": "0G · 0G Chain",
    "fee": "Compute and gas",
    "benefit": "Choose among service providers.",
-   "complaint": "Payment and compute units differ.",
-   "mesh": "MeshProof separates a USDC quote from batch settlement.",
    "sources": [
     "https://docs.0g.ai/developer-hub/building-on-0g/compute-network/inference"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "engy",
@@ -945,8 +596,6 @@
    "token": "TAO · Bittensor SN53",
    "fee": "Subnet incentives and API usage",
    "benefit": "Access to subnet supply.",
-   "complaint": "Miner incentives do not show the buyer bill.",
-   "mesh": "MeshProof exposes the signed job amount.",
    "sources": [
     "https://engy.ai",
     "https://entertao.com/"
@@ -954,7 +603,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "Aethir Mesh",
@@ -962,8 +611,6 @@
    "token": "ATH · Ethereum",
    "fee": "Model usage",
    "benefit": "Several model families behind one API.",
-   "complaint": "Container counts do not measure service quality.",
-   "mesh": "MeshProof lacks comparable live capacity.",
    "sources": [
     "https://www.aethir.com",
     "https://docs.aethir.com"
@@ -971,16 +618,14 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "Ablion",
    "group": "Chat and API",
-   "token": "ABLION · network under review",
+   "token": "ABLION",
    "fee": "Token-funded credits",
    "benefit": "Access to modified models.",
-   "complaint": "Modified models make exact matches difficult.",
-   "mesh": "MeshProof registers a model digest.",
    "sources": [
     "https://www.ablion.ai",
     "https://x.com/abliondotai"
@@ -988,7 +633,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "provider"
   },
   {
    "name": "b.ai",
@@ -996,15 +641,13 @@
    "token": "TRON ecosystem",
    "fee": "Model usage",
    "benefit": "Several vendors behind one interface.",
-   "complaint": "Host terms vary by model.",
-   "mesh": "MeshProof lets buyers name a seller.",
    "sources": [
     "https://b.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Solid.xyz AI",
@@ -1012,15 +655,13 @@
    "token": "On-chain account",
    "fee": "Prepaid usage",
    "benefit": "One balance covers multiple models.",
-   "complaint": "Advertised maximum savings depend on the model.",
-   "mesh": "MeshProof has no hosted billing service.",
    "sources": [
     "https://www.solid.xyz/ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Architect Inference",
@@ -1028,15 +669,13 @@
    "token": "Stablecoin funding",
    "fee": "Reservations and usage",
    "benefit": "Reserve capacity.",
-   "complaint": "Unused reservations raise unit cost.",
-   "mesh": "MeshProof signs one job at a time.",
    "sources": [
     "https://architect.co/inference/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "provider"
   },
   {
    "name": "Prism402",
@@ -1044,15 +683,13 @@
    "token": "USDG · Robinhood Chain, USDC · Base",
    "fee": "Metered calls",
    "benefit": "Two settlement networks.",
-   "complaint": "Payment support depends on the network.",
-   "mesh": "MeshProof uses local chains.",
    "sources": [
     "https://prism402.com"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "ArcRouter (Arc)",
@@ -1060,15 +697,13 @@
    "token": "USDC · Arc or Base",
    "fee": "Per call",
    "benefit": "Stablecoin settlement.",
-   "complaint": "A paid request can still return a weak answer.",
-   "mesh": "MeshProof links an output hash to a voucher.",
    "sources": [
     "https://arcrouter.co"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "ArcRouter (agent API)",
@@ -1076,15 +711,13 @@
    "token": "USDC · x402",
    "fee": "Quote per call",
    "benefit": "Can select a model by prompt similarity.",
-   "complaint": "Similarity can miss task difficulty.",
-   "mesh": "MeshProof routes a named model.",
    "sources": [
     "https://www.arcrouter.com"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "OptimAI Router",
@@ -1092,15 +725,13 @@
    "token": "USDC · Base or Solana",
    "fee": "Per chat completion",
    "benefit": "Sign a spending cap.",
-   "complaint": "Payment support is endpoint-specific.",
-   "mesh": "MeshProof supports buyer-signed vouchers.",
    "sources": [
     "https://router.optimai.network/docs/x402/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Routstr",
@@ -1108,15 +739,13 @@
    "token": "BTC · Lightning and Cashu",
    "fee": "Ecash per use",
    "benefit": "Nodes sign sales.",
-   "complaint": "Discovery reputation depends on reviews.",
-   "mesh": "MeshProof lacks independent seller receipts.",
    "sources": [
     "https://routstr.com"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "PayPerQ (PPQ)",
@@ -1124,15 +753,13 @@
    "token": "BTC · Lightning",
    "fee": "Prepaid by token",
    "benefit": "Enclave processing for text.",
-   "complaint": "Billing metadata remains visible.",
-   "mesh": "MeshProof lacks an enclave.",
    "sources": [
     "https://ppq.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Private Inference",
@@ -1140,15 +767,13 @@
    "token": "USDC · Aztec",
    "fee": "Holds the maximum cost before use",
    "benefit": "Private session funding.",
-   "complaint": "The hold ties up the maximum amount.",
-   "mesh": "MeshProof signs a limit without a privacy layer.",
    "sources": [
     "https://privateinference.gg/how-it-works"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "provider"
   },
   {
    "name": "Dagon Inference",
@@ -1156,15 +781,13 @@
    "token": "USDC · Solana",
    "fee": "x402 per request",
    "benefit": "Gateway covers network gas.",
-   "complaint": "Modified weights limit direct price comparisons.",
-   "mesh": "MeshProof can identify a declared hash.",
    "sources": [
     "https://inference.dagon.so/best-uncensored-llm-api-usdc"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "provider"
   },
   {
    "name": "Gonka",
@@ -1172,15 +795,13 @@
    "token": "GNK · Gonka",
    "fee": "Broker rates",
    "benefit": "Independent GPU supply.",
-   "complaint": "Broker rates differ from miner rewards.",
-   "mesh": "MeshProof exposes each job limit.",
    "sources": [
     "https://gonka.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "Gonka Broker",
@@ -1188,15 +809,13 @@
    "token": "GNK · Gonka network",
    "fee": "Usage billing",
    "benefit": "Access without operating hardware.",
-   "complaint": "Adds a broker to the path.",
-   "mesh": "MeshProof supports seller pinning.",
    "sources": [
     "https://gonka.broker/pricing"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "Swan Chain",
@@ -1204,15 +823,13 @@
    "token": "SWAN · Swan Chain",
    "fee": "Prepaid tokens",
    "benefit": "Catalog shows provider counts.",
-   "complaint": "Capacity can vary across hosts.",
-   "mesh": "MeshProof has only local supply.",
    "sources": [
     "https://www.swanchain.io"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "kind": "provider"
   },
   {
    "name": "OpenAgents",
@@ -1220,15 +837,13 @@
    "token": "BTC · Lightning",
    "fee": "Per call",
    "benefit": "Buyers can cap payment in millisatoshis.",
-   "complaint": "Exchange rates change the dollar cost.",
-   "mesh": "MeshProof uses USDC.",
    "sources": [
     "https://openagents.com/docs/agents/x402"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "AIBTC",
@@ -1236,15 +851,13 @@
    "token": "sBTC or USDCx · Stacks",
    "fee": "Per request",
    "benefit": "Self-hosted supply.",
-   "complaint": "A relay checks payment.",
-   "mesh": "MeshProof batches redemptions.",
    "sources": [
     "https://github.com/aibtcdev/inference-marketplace"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "provider"
   },
   {
    "name": "HPP Router",
@@ -1252,63 +865,55 @@
    "token": "Wallet · x402",
    "fee": "Prepaid or per call",
    "benefit": "Can bring a backend.",
-   "complaint": "Provider policies differ.",
-   "mesh": "MeshProof lacks a hosted gateway.",
    "sources": [
     "https://router.hpp.io"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "GenKaKu",
-   "group": "Peer market prototype",
-   "token": "Test network · no native token",
+   "group": "Peer market",
+   "token": "No token",
    "fee": "Escrow per started minute",
    "benefit": "Direct peer connections.",
-   "complaint": "Partial minutes round up.",
-   "mesh": "MeshProof uses a job voucher.",
    "sources": [
     "https://docs.genkaku.app/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "AgentRouter",
-   "group": "Hackathon exchange",
+   "group": "Request exchange",
    "token": "HBAR · Hedera",
    "fee": "Per request",
    "benefit": "Independent sellers.",
-   "complaint": "Demo availability is uncertain.",
-   "mesh": "Both need production evidence.",
    "sources": [
     "https://ethglobal.com/showcase/agentrouter-deqhv"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "TrulyOpenRouter",
-   "group": "Hackathon marketplace",
-   "token": "x402 · demo",
+   "group": "Marketplace",
+   "token": "x402",
    "fee": "Supplier offers",
    "benefit": "Idle supply can participate.",
-   "complaint": "Demo supply may disappear.",
-   "mesh": "MeshProof adds stake to registration.",
    "sources": [
     "https://ethglobal.com/showcase/trulyopenrouter-xqs8n"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Xona Agent",
@@ -1316,15 +921,13 @@
    "token": "USDC · x402",
    "fee": "Prepaid or per request",
    "benefit": "Quotes a maximum charge.",
-   "complaint": "A high token limit ties up more funds.",
-   "mesh": "MeshProof also signs a maximum.",
    "sources": [
     "https://xona-agent.com/inference-marketplace"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "LLMwithCrypto",
@@ -1332,15 +935,13 @@
    "token": "BTC, USDT or USDC",
    "fee": "Crypto funding",
    "benefit": "Multiple payment assets.",
-   "complaint": "Limited to open weights.",
-   "mesh": "MeshProof has a smaller local catalog.",
    "sources": [
     "https://llmwithcrypto.com/compare/llm-api-crypto-payment/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "provider"
   },
   {
    "name": "Tangle Inference Bazaar",
@@ -1348,15 +949,13 @@
    "token": "Tangle Router",
    "fee": "Prepaid token credits",
    "benefit": "Sellers offer capacity in advance.",
-   "complaint": "Prepaid balances depend on supply.",
-   "mesh": "MeshProof authorizes jobs individually.",
    "sources": [
     "https://github.com/tangle-network/inference-bazaar"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "router"
   },
   {
    "name": "Cheaper Inference",
@@ -1364,8 +963,6 @@
    "token": "",
    "fee": "Prepaid token usage",
    "benefit": "Filter by discount and retention.",
-   "complaint": "A minimum discount can narrow supply.",
-   "mesh": "MeshProof lacks a retention filter.",
    "sources": [
     "https://www.cheaperinference.com/docs"
    ],
@@ -1378,7 +975,7 @@
     "in": 0.238
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "CheapestInference",
@@ -1386,15 +983,13 @@
    "token": "",
    "fee": "Block or monthly subscription",
    "benefit": "Predictable spend.",
-   "complaint": "Idle quota increases unit cost.",
-   "mesh": "MeshProof bills individual jobs.",
    "sources": [
     "https://cheapestinference.com/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Kilo Gateway",
@@ -1402,8 +997,6 @@
    "token": "",
    "fee": "Pass-through model prices",
    "benefit": "Coding agent integration.",
-   "complaint": "Free routes have rate limits.",
-   "mesh": "MeshProof lacks a coding client.",
    "sources": [
     "https://kilo.ai",
     "https://byoklist.com/guides/openrouter-alternatives"
@@ -1411,7 +1004,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "NanoGPT",
@@ -1419,8 +1012,6 @@
    "token": "",
    "fee": "Usage plus provider pinning surcharge",
    "benefit": "Multiple payment methods.",
-   "complaint": "Pinning changes the effective cost.",
-   "mesh": "MeshProof offers direct pinning.",
    "sources": [
     "https://nano-gpt.com",
     "https://byoklist.com/guides/openrouter-alternatives"
@@ -1434,7 +1025,7 @@
     "in": 1.4
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "RouterPlus",
@@ -1442,8 +1033,6 @@
    "token": "",
    "fee": "Token pricing",
    "benefit": "Multiple routes.",
-   "complaint": "Capacity can vary by route.",
-   "mesh": "MeshProof exposes seller selection.",
    "sources": [
     "https://routerplus.com"
    ],
@@ -1456,70 +1045,43 @@
     "in": 2.5
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "OrcaRouter",
    "group": "Automatic routing",
    "token": "",
-   "fee": "Model rates",
-   "benefit": "Can select a model automatically.",
-   "complaint": "Automatic selection changes the model mix.",
-   "mesh": "MeshProof pins the model.",
+   "fee": "Top-ups bill at provider price. Hacker plan free with 0% token markup; Team $499 a month.",
+   "benefit": "Automatic failover across providers on one API.",
    "sources": [
-    "https://x.com/orcarouter"
-   ],
-   "checked": "2026-12-12",
-   "price": {
-    "out": 10.0,
-    "date": "2026-12-12",
-    "time": "16:38",
-    "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 2.0
-   },
-   "crypto": false,
-   "class": "Routers and gateways",
-   "unverified": true
-  },
-  {
-   "name": "Concentrate",
-   "group": "Gateway",
-   "token": "",
-   "fee": "No matched catalog rate",
-   "benefit": "Short model identifiers.",
-   "complaint": "Aliases complicate version checks.",
-   "mesh": "MeshProof registers a digest.",
-   "sources": [
-    "https://x.com/concentrate"
+    "https://orcarouter.ai",
+    "https://orcarouter.ai/models"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways",
-   "unverified": true
+   "kind": "router"
   },
   {
    "name": "LLM Gateway",
    "group": "Open-source gateway",
    "token": "",
-   "fee": "Model rates",
-   "benefit": "Self-hosting option.",
-   "complaint": "Operators maintain their own deployment.",
-   "mesh": "MeshProof adds provider payments.",
+   "fee": "Provider list prices, no token markup; 5% on top-ups. Self-hosting and bring-your-own-key are free.",
+   "benefit": "Self-hostable under AGPLv3, with failover to another provider.",
    "sources": [
-    "https://x.com/llmgateway"
+    "https://llmgateway.io",
+    "https://llmgateway.io/models/kimi-k3.1-pro"
    ],
    "checked": "2026-12-12",
    "price": {
-    "out": 10.0,
+    "in": 1.84,
+    "out": 9.5,
     "date": "2026-12-12",
-    "time": "16:38",
-    "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 2.0
+    "time": "18:19",
+    "src": "https://llmgateway.io/models/kimi-k3.1-pro"
    },
    "crypto": false,
-   "class": "Routers and gateways",
-   "unverified": true
+   "kind": "router"
   },
   {
    "name": "Bifrost",
@@ -1527,15 +1089,13 @@
    "token": "",
    "fee": "Self-host plus provider bill",
    "benefit": "Local routing control.",
-   "complaint": "Operations cost extra.",
-   "mesh": "MeshProof adds settlement.",
    "sources": [
     "https://github.com/maximhq/bifrost"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Hopscotch",
@@ -1543,15 +1103,13 @@
    "token": "",
    "fee": "Model rates",
    "benefit": "Budget limits and fallback.",
-   "complaint": "Fallback can change the host.",
-   "mesh": "MeshProof limits retries after signing.",
    "sources": [
     "https://hopscotchlabs.ai/models"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "NoMask AI",
@@ -1559,8 +1117,6 @@
    "token": "",
    "fee": "Per token",
    "benefit": "Cached input pricing.",
-   "complaint": "A cache miss changes the bill.",
-   "mesh": "MeshProof quotes the job.",
    "sources": [
     "https://nomask.ai",
     "https://x.com/nomaskai/status/2128552741924716795"
@@ -1568,7 +1124,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "provider"
   },
   {
    "name": "Straitly",
@@ -1576,15 +1132,13 @@
    "token": "",
    "fee": "Discounted usage",
    "benefit": "One provider interface.",
-   "complaint": "Savings vary with the workload.",
-   "mesh": "MeshProof has no wholesale contracts.",
    "sources": [
     "https://straitly.ai/compare/openrouter-alternatives"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Eden AI",
@@ -1592,8 +1146,6 @@
    "token": "",
    "fee": "5.5% at checkout",
    "benefit": "Shared billing.",
-   "complaint": "A different API version requires integration work.",
-   "mesh": "MeshProof offers an OpenAI-style endpoint.",
    "sources": [
     "https://www.edenai.co",
     "https://byoklist.com/guides/openrouter-alternatives"
@@ -1601,7 +1153,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "AIML API",
@@ -1609,8 +1161,6 @@
    "token": "",
    "fee": "Own rate card",
    "benefit": "Access to multiple vendors.",
-   "complaint": "Prices can exceed direct rates.",
-   "mesh": "MeshProof exposes seller quotes.",
    "sources": [
     "https://aimlapi.com",
     "https://byoklist.com/guides/openrouter-alternatives"
@@ -1618,7 +1168,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Inference.net / Kuzco",
@@ -1626,8 +1176,6 @@
    "token": "",
    "fee": "Model rates",
    "benefit": "One service for multiple models.",
-   "complaint": "Historical Solana devnet terms do not describe the current API.",
-   "mesh": "MeshProof remains a peer marketplace.",
    "sources": [
     "https://inference.net",
     "https://x.com/inferencenet"
@@ -1641,7 +1189,7 @@
     "in": 1.8
    },
    "crypto": false,
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Novita",
@@ -1649,15 +1197,13 @@
    "token": "",
    "fee": "Inference usage",
    "benefit": "Open model choice.",
-   "complaint": "Host policies vary by endpoint.",
-   "mesh": "MeshProof lacks live endpoints.",
    "sources": [
     "https://novita.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Featherless",
@@ -1665,15 +1211,13 @@
    "token": "",
    "fee": "Subscription",
    "benefit": "Many open checkpoints.",
-   "complaint": "Throughput limits affect shared plans.",
-   "mesh": "MeshProof charges per job.",
    "sources": [
     "https://featherless.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Baseten",
@@ -1681,8 +1225,6 @@
    "token": "",
    "fee": "Token or deployment usage",
    "benefit": "Managed deployment.",
-   "complaint": "Dedicated capacity adds idle cost.",
-   "mesh": "MeshProof lacks dedicated endpoints.",
    "sources": [
     "https://www.baseten.co"
    ],
@@ -1695,144 +1237,118 @@
     "in": 2.0
    },
    "crypto": false,
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Morph",
    "group": "Coding inference",
    "token": "",
-   "fee": "Token usage",
-   "benefit": "Specialized code models.",
-   "complaint": "A tuned variant can change output quality.",
-   "mesh": "MeshProof records a declared version.",
+   "fee": "Per 1M tokens: morph-v3-fast $0.80 in, $1.20 out. Free tier of 200 requests a month.",
+   "benefit": "Specialized coding models for edit, search and compaction behind one API.",
    "sources": [
-    "https://x.com/morph"
+    "https://morphllm.com"
    ],
    "checked": "2026-12-12",
    "price": {
-    "out": 5.58,
+    "in": 2.5,
+    "out": 14.0,
     "date": "2026-12-12",
-    "time": "16:38",
-    "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 0.372
+    "time": "18:20",
+    "src": "https://www.morphllm.com/pricing.md"
    },
    "crypto": false,
-   "class": "Inference hosts",
-   "unverified": true
+   "kind": "provider"
   },
   {
    "name": "Sail",
    "group": "Open inference",
    "token": "",
-   "fee": "Model usage",
-   "benefit": "Focused catalog.",
-   "complaint": "Fewer choices for fallback.",
-   "mesh": "MeshProof has one local model.",
+   "fee": "Prepaid credits, billed per token. Pro adds 20% and Enterprise 10% for US-only inference.",
+   "benefit": "Balanced and Flex tiers cost less on the same models.",
    "sources": [
-    "https://x.com/sail"
+    "https://docs.sailresearch.com/pricing"
    ],
    "checked": "2026-12-12",
-   "price": null,
+   "price": {
+    "in": 1.5,
+    "out": 10.0,
+    "date": "2026-12-12",
+    "time": "18:20",
+    "src": "https://docs.sailresearch.com/pricing"
+   },
    "crypto": false,
-   "class": "Inference hosts",
-   "unverified": true
+   "kind": "provider"
   },
   {
    "name": "Ramp Router",
    "group": "Cost-based routing",
    "token": "",
-   "fee": "Model usage",
-   "benefit": "Can optimize for price.",
-   "complaint": "Cheap routes may have longer queues.",
-   "mesh": "MeshProof also selects for speed.",
+   "fee": "Free through 31 Dec 2026. No figures published after that date.",
+   "benefit": "Routes to the lowest-cost model that meets a quality bar, with fallback and spend limits.",
    "sources": [
-    "https://x.com/ramprouter"
+    "https://ramp.com/blog/router-launch",
+    "https://router.com/models"
    ],
    "checked": "2026-12-12",
-   "price": {
-    "out": 10.0,
-    "date": "2026-12-12",
-    "time": "16:38",
-    "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 2.0
-   },
+   "price": null,
    "crypto": false,
-   "class": "Routers and gateways",
-   "unverified": true
+   "kind": "router"
   },
   {
    "name": "OpenGateway",
    "group": "Multi-provider gateway",
    "token": "",
-   "fee": "Model usage",
-   "benefit": "Chat and image endpoints.",
-   "complaint": "Billing units differ by modality.",
-   "mesh": "MeshProof handles text.",
+   "fee": "Routing by :cheapest or :fastest. Rates are not published.",
+   "benefit": "Append :cheapest or :fastest to a model ID to pick routing across 13 providers.",
    "sources": [
-    "https://x.com/opengateway"
+    "https://opengateway-web.pages.dev/"
    ],
    "checked": "2026-12-12",
-   "price": {
-    "out": 10.0,
-    "date": "2026-12-12",
-    "time": "16:38",
-    "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 2.0
-   },
+   "price": null,
    "crypto": false,
-   "class": "Routers and gateways",
-   "unverified": true
+   "kind": "router"
   },
   {
    "name": "Darkbloom",
-   "group": "Compatible gateway",
+   "group": "Decentralized gateway",
    "token": "",
-   "fee": "Model usage",
-   "benefit": "Small integration surface.",
-   "complaint": "Limited fallback set.",
-   "mesh": "MeshProof can pin a seller.",
+   "fee": "Per-model prices at GET /v1/models, which needs a key. Per-key spend caps.",
+   "benefit": "Independent providers, including Apple silicon Macs, behind one OpenAI-compatible API.",
    "sources": [
-    "https://x.com/darkbloom"
+    "https://docs.darkbloom.dev/quickstart-consumer.md"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways",
-   "unverified": true
+   "kind": "router"
   },
   {
    "name": "Isoquant",
-   "group": "Retention-focused gateway",
+   "group": "Hosted endpoints",
    "token": "",
-   "fee": "Model usage",
-   "benefit": "Curated selection.",
-   "complaint": "A policy alone cannot demonstrate deletion.",
-   "mesh": "MeshProof lacks private inference.",
+   "fee": "No pricing on the page. Dedicated endpoints by quote.",
+   "benefit": "Hosts Kimi, DeepSeek, Qwen and GLM families.",
    "sources": [
-    "https://x.com/isoquant"
+    "https://isoquant.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways",
-   "unverified": true
+   "kind": "provider"
   },
   {
    "name": "Hetzner",
    "group": "Hosted models",
    "token": "",
-   "fee": "Model usage",
-   "benefit": "European data centers.",
-   "complaint": "Small model selection.",
-   "mesh": "MeshProof has no regional routing policy.",
+   "fee": "Per 1M tokens, EUR excl. VAT: GLM 5.3 Flash 0.10 in, 0.40 out; GLM 5.3 0.63 in, 2.52 out.",
+   "benefit": "Hosted in Europe. Says it stores no prompts or responses and does not train on them.",
    "sources": [
-    "https://x.com/hetzner"
+    "https://www.hetzner.com/inference-api/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts",
-   "unverified": true
+   "kind": "provider"
   },
   {
    "name": "Switchpoint",
@@ -1840,15 +1356,13 @@
    "token": "",
    "fee": "Flat rate",
    "benefit": "Predictable unit pricing.",
-   "complaint": "Underlying choices can vary.",
-   "mesh": "MeshProof specifies the model.",
    "sources": [
     "https://www.switchpoint.dev"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Opper",
@@ -1856,15 +1370,13 @@
    "token": "",
    "fee": "Provider or own key",
    "benefit": "Route per call.",
-   "complaint": "Upstream key charges remain separate.",
-   "mesh": "MeshProof uses a buyer deposit.",
    "sources": [
     "https://opper.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "ZenMux",
@@ -1872,15 +1384,13 @@
    "token": "",
    "fee": "Model rates",
    "benefit": "Access to preview models.",
-   "complaint": "Free availability can change.",
-   "mesh": "MeshProof has no preview catalog.",
    "sources": [
     "https://zenmux.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Makora",
@@ -1888,8 +1398,6 @@
    "token": "",
    "fee": "Provider rates",
    "benefit": "Another backend for open models.",
-   "complaint": "The selected host affects latency.",
-   "mesh": "MeshProof lets the buyer specify a peer.",
    "sources": [
     "https://makora.ai",
     "https://x.com/OpenRouter/status/2092365709582193019"
@@ -1897,7 +1405,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Keywords AI",
@@ -1905,15 +1413,13 @@
    "token": "",
    "fee": "Platform plus provider costs",
    "benefit": "Usage visibility.",
-   "complaint": "Logs can contain prompt data.",
-   "mesh": "MeshProof keeps demo logs in memory.",
    "sources": [
     "https://www.keywordsai.co"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "TrueFoundry",
@@ -1921,15 +1427,13 @@
    "token": "",
    "fee": "Platform plus provider costs",
    "benefit": "Central governance.",
-   "complaint": "Policy management takes setup.",
-   "mesh": "MeshProof offers per-key budgets.",
    "sources": [
     "https://www.truefoundry.com"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "Kong",
@@ -1937,49 +1441,41 @@
    "token": "",
    "fee": "Gateway plus provider costs",
    "benefit": "Shared access controls.",
-   "complaint": "Gateway operation adds cost.",
-   "mesh": "MeshProof also settles the job.",
    "sources": [
     "https://konghq.com/products/kong-ai-gateway"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "SubQ",
    "group": "Long-context inference",
    "token": "",
-   "fee": "Model usage",
-   "benefit": "Large inputs.",
-   "complaint": "Long prompts affect elapsed time.",
-   "mesh": "MeshProof lacks that live model.",
+   "fee": "Free until 13 Dec 2026, then $0.10 per 1M input and $0.50 per 1M output.",
+   "benefit": "A 4M-token context window.",
    "sources": [
-    "https://x.com/subq"
+    "https://subq.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts",
-   "unverified": true
+   "kind": "provider"
   },
   {
    "name": "TypeSafe",
    "group": "Model API",
    "token": "",
-   "fee": "Model usage",
-   "benefit": "Additional catalog.",
-   "complaint": "A listing gives no latency guarantee.",
-   "mesh": "MeshProof reports local latency.",
+   "fee": "Jev costs $42 per billion input tokens.",
+   "benefit": "Typed answers with probabilities from one decision model.",
    "sources": [
-    "https://x.com/typesafe"
+    "https://typesafe.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts",
-   "unverified": true
+   "kind": "provider"
   },
   {
    "name": "fal",
@@ -1987,66 +1483,48 @@
    "token": "",
    "fee": "Model-specific units",
    "benefit": "Hosted generation.",
-   "complaint": "Media units differ from text tokens.",
-   "mesh": "MeshProof handles text.",
    "sources": [
     "https://fal.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Gatewayz",
    "group": "Hosted gateway",
-   "token": "PACA via parent Alpaca Network (gateway token not verified)",
-   "fee": "Cost-plus per token with prepaid credits, per its pricing page.",
+   "token": "",
+   "fee": "Provider list price plus a routing fee, billed per token from prepaid credits (from $5).",
    "benefit": "One OpenAI-compatible key with native Anthropic Messages and per-key request caps.",
-   "complaint": "Supply is second-hand from other providers and hubs.",
-   "mesh": "MeshProof has independent sellers but no catalog of that scale.",
    "sources": [
-    "https://www.gatewayz.ai/",
-    "https://x.com/AlpacaNetworkAI/status/1991302391527014678"
+    "https://www.gatewayz.ai/pricing"
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true,
-   "class": "Crypto routers and marketplaces"
-  },
-  {
-   "name": "dphnAI (Dolphin)",
-   "group": "Decentralized inference network",
-   "token": "Token not verified",
-   "fee": "Not read.",
-   "benefit": "Web chat, Telegram bot, models and a network-activity page for node operators.",
-   "complaint": "Token and per-token price not verified.",
-   "mesh": "MeshProof has no consumer chat client or node dashboard.",
-   "sources": [
-    "https://dphn.ai/",
-    "https://x.com/cedosalah/status/2131442593783316516"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true,
-   "class": "Inference networks"
+   "crypto": false,
+   "kind": "router"
   },
   {
    "name": "Lyber",
    "group": "Uncensored model router",
-   "token": "No token found",
-   "fee": "Not read.",
+   "token": "",
+   "fee": "Per 1M tokens: input $0.04 to $4. Plans from $15 for $20 of credit.",
    "benefit": "Abliterated models behind one OpenAI- and Anthropic-compatible API, with zero data retention on eligible routes.",
-   "complaint": "Zero retention is a policy claim; it excludes two listed models and has cache exceptions.",
-   "mesh": "MeshProof lacks private inference.",
    "sources": [
     "https://www.lyber.ai/",
     "https://x.com/ConejoCapital/status/2129996137079943172"
    ],
    "checked": "2026-12-12",
-   "price": null,
+   "price": {
+    "in": 4.0,
+    "out": 15.0,
+    "date": "2026-12-12",
+    "time": "19:10",
+    "src": "https://www.lyber.ai/"
+   },
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
    "name": "DiemSum",
@@ -2054,15 +1532,13 @@
    "token": "x402 payments · Base",
    "fee": "Per-token pricing settled over x402 with no API key.",
    "benefit": "Sellers resell unused Venice credits; buyers pay per use with no key to mint.",
-   "complaint": "Supply is one upstream, Venice, so Venice outages and policy changes pass through.",
-   "mesh": "MeshProof also pays per job but runs its own sellers rather than Venice credits.",
    "sources": [
     "https://diemsum.com/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "kind": "provider"
   },
   {
    "name": "APIMart",
@@ -2070,64 +1546,87 @@
    "token": "",
    "fee": "500+ text, image and video models at 20% below official prices, per its home page.",
    "benefit": "One OpenAI-compatible key across text, image and video.",
-   "complaint": "The discount is a vendor claim we did not match against a bill.",
-   "mesh": "MeshProof handles text and has one local model.",
    "sources": [
     "https://apimart.ai/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "kind": "router"
   },
   {
-   "name": "Tempo API Marketplace",
-   "group": "Hackathon marketplace",
-   "token": "USDC · per token (Tempo)",
-   "fee": "Per-token USDC; the cheapest key wins.",
-   "benefit": "Sellers list unused OpenAI keys; buyers pay per token.",
-   "complaint": "Reselling provider keys can break provider terms; hackathon demo only.",
-   "mesh": "MeshProof sells model output with a hash check rather than key access.",
+   "name": "Free Pi",
+   "group": "Free coding agent with ads",
+   "token": "",
+   "fee": "Credit packs: $5 for 50,000 credits up to $250 for 2,750,000. Free daily credits. No per-token rate listed.",
+   "benefit": "Ads pay for a free daily allowance. Sign-in needs no card.",
    "sources": [
-    "https://x.com/gajesh/status/2034707090028339242"
+    "https://freepi.ai/",
+    "https://freepi.ai/credits"
+   ],
+   "checked": "2026-12-12",
+   "crypto": false,
+   "kind": "provider"
+  },
+  {
+   "name": "RouteLLM",
+   "group": "Routers and marketplaces",
+   "token": "",
+   "fee": "Open-source framework, free to run.",
+   "benefit": "Routes each request between a strong and a weaker model to cut cost.",
+   "sources": [
+    "https://github.com/lm-sys/RouteLLM"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": false,
+   "kind": "router"
+  },
+  {
+   "name": "Atoma Network",
+   "group": "Compute and training",
+   "token": "",
+   "fee": "The docs list no per-token price.",
+   "benefit": "Independent nodes run text, image and video jobs inside trusted hardware.",
+   "sources": [
+    "https://atoma.gitbook.io/atoma-docs"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces",
-   "unverified": true
+   "kind": "provider"
+  },
+  {
+   "name": "Ritual",
+   "group": "Compute and training",
+   "token": "",
+   "fee": "Jobs are paid from an on-chain wallet; the docs list no rate.",
+   "benefit": "A buyer can request a job or a subscription from nodes through one client.",
+   "sources": [
+    "https://infernet-client.docs.ritual.net/"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "provider"
+  },
+  {
+   "name": "dphnAI (Dolphin)",
+   "group": "Decentralized inference network",
+   "token": "",
+   "fee": "The site lists no price.",
+   "benefit": "Web chat, a Telegram bot, a model list and a network page for node operators.",
+   "sources": [
+    "https://dphn.ai/"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "provider"
   }
  ],
  "matched": {
   "label": "Kimi K3.1 Pro (moonshotai/kimi-k3.1-pro)",
   "source": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/"
- },
- "notYet": {
-  "DeepInfra": "Host with a Kimi K3.1 Pro rate of USD 2.00 in and 10.00 out in its model API; terms and fees not reviewed.",
-  "Groq": "Hosted inference; not reviewed.",
-  "Cerebras": "Hosted inference; not reviewed.",
-  "SambaNova": "Hosted inference; not reviewed."
- },
- "classes": [
-  {
-   "name": "Routers and gateways",
-   "text": "One key reaches many models. Most add a platform fee to provider rates: OpenRouter takes 5.5% on card top-ups, Requesty 5% and Cloudflare 5%. Helicone, Vercel and Hugging Face pass provider rates through at 0%. For the matched model, {cheaper} below OpenRouter. The recorded risks are a fallback to a host with different data handling (Cloudflare) and a policy name that cannot show which providers were eligible (Requesty)."
-  },
-  {
-   "name": "Inference hosts",
-   "text": "These sellers run models on their own capacity and bill per token. {cheaper} below OpenRouter for the matched model. Together AI lists it at USD 2.00 in and 10.00 out, the rate many routers also quote. The recorded risks are regional constraints that change the price (Together) and dedicated capacity that sits idle (Baseten)."
-  },
-  {
-   "name": "Direct APIs",
-   "text": "Model makers sell their own models at list price, and pass-through routers repeat those rates. Neither lists the matched model. Anthropic bills input, output and cache reads and writes separately, and a cache write can cost more than it saves on a one-off prompt."
-  },
-  {
-   "name": "Crypto routers and marketplaces",
-   "text": "Buyers pay in USDC, BTC or a native token, usually per call and without a card. This is MeshProof's direct field. For the matched model, {cheaper} below OpenRouter. Most rows list no price. The recorded risks are sellers who can read prompts outside verified enclaves (AntSeed), offers that vanish before a job runs (Surplus) and second-hand supply (Gatewayz)."
-  },
-  {
-   "name": "Inference networks",
-   "text": "Node networks sell inference through confidential hardware, validators or signed receipts. None lists a matched price. Phala offers signed receipts from confidential hardware, and Ritual lets a buyer pick a verifier. The shared limit is that proof of hardware or of a run does not show which model produced an answer (io.net, Prime Intellect)."
-  }
- ]
+ }
 }
