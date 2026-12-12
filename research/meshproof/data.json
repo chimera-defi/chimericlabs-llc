@@ -1708,7 +1708,7 @@
   {
    "name": "Synap402",
    "group": "Agent gateway",
-   "token": "USDC · Base (x402)",
+   "token": "USDC · Base and Solana (x402)",
    "fee": "Pay per request from $0.001.",
    "benefit": "Open-model inference over an OpenAI-style request, with no account or key.",
    "sources": [
@@ -1816,6 +1816,49 @@
    "sources": [
     "https://cerebras.ai/inference",
     "https://cerebras.ai/pricing"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": false,
+   "kind": "provider"
+  },
+  {
+   "name": "Carpe Diem",
+   "group": "Venice credit resale",
+   "token": "USDC · Base",
+   "fee": "Fixed at 55% of Venice list price, fee included; Venice list price plus 5% once the marketplace is full.",
+   "benefit": "456 models behind one key, from providers who stake DIEM, with on-chain escrow.",
+   "sources": [
+    "https://carpe-diem.xyz/"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "Zerouter",
+   "group": "Agent gateway",
+   "token": "Top up with USDC or card",
+   "fee": "Pay per token, below official list prices; no subscription.",
+   "benefit": "One key for Claude, GPT, Gemini, Grok and Kimi, with Claude Code, Codex CLI and Cursor guides.",
+   "sources": [
+    "https://www.zerouter.ai/",
+    "https://www.zerouter.ai/llms.txt"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": false,
+   "kind": "router"
+  },
+  {
+   "name": "Batchwell",
+   "group": "Open models",
+   "token": "Card or stablecoin top-up",
+   "fee": "Prepaid credit from $5 to $2,000; credit does not expire.",
+   "benefit": "Uncensored open-weight models; the site stores no prompts.",
+   "sources": [
+    "https://batchwell.ai/"
    ],
    "checked": "2026-12-12",
    "price": null,
