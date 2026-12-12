@@ -100,7 +100,7 @@ def block_table():
     rs = routers()
     n = len(rs)
     c = sum(p['crypto'] for p in rs)
-    heads = ''.join(f'<th scope="col"{" data-num" if i in NUMERIC else ""}>{h}</th>' for i, h in enumerate(COLS))
+    heads = ''.join(f'<th scope="col"{" data-num" if i in NUMERIC else ""}{' aria-sort="ascending"' if i == 0 else ""}>{h}</th>' for i, h in enumerate(COLS))
     m = data['matched']
     yield f"""<section id="compare-table" class="wide">
 <h2>Inference routers</h2>
@@ -124,7 +124,7 @@ def block_chart():
     stamp = max(p['price']['date'] for p in ps)
     yield f"""<section id="prices">
 <h2>What inference costs today</h2>
-<p>In-plus-out price for {esc(data['matched']['label'])}, as a multiple of OpenRouter's. {len(ps)} of {len(routers())} routers list a rate; prices read to {day(stamp)}.</p>
+<p>In-plus-out price for {esc(data['matched']['label'])}, as a multiple of OpenRouter's. Rates as listed by each router, read {day(stamp)}.</p>
 <div class="scroll"><table class="bars"><caption class="sr">In-plus-out price as a multiple of OpenRouter</caption><thead><tr><th scope="col">Router</th><th scope="col">Multiple of OpenRouter</th></tr></thead>
 <tbody>
 {bars}</tbody></table></div>

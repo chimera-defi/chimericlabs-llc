@@ -118,21 +118,6 @@
    "kind": "router"
   },
   {
-   "name": "RouteLLM",
-   "group": "Routers and marketplaces",
-   "token": "",
-   "fee": "No rate recorded in the source review.",
-   "benefit": "Buyers can calibrate model choice on their own tasks.",
-   "sources": [
-    "https://github.com/lm-sys/RouteLLM",
-    "https://github.com/lm-sys/RouteLLM/blob/main/routellm/routers/routers.py"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false,
-   "kind": "router"
-  },
-  {
    "name": "Surplus",
    "group": "Routers and marketplaces",
    "token": "USDC offers",
@@ -265,35 +250,6 @@
    "kind": "provider"
   },
   {
-   "name": "Atoma Network",
-   "group": "Compute and training",
-   "token": "Not verified",
-   "fee": "The overview gives no per-token price.",
-   "benefit": "Independent nodes can handle text and images.",
-   "sources": [
-    "https://atoma.gitbook.io/atoma-docs"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true,
-   "kind": "provider"
-  },
-  {
-   "name": "Ritual",
-   "group": "Compute and training",
-   "token": "Not verified",
-   "fee": "No rate recorded in the source review.",
-   "benefit": "A buyer can specify a verifier for a scheduled job.",
-   "sources": [
-    "https://infernet-client.docs.ritual.net/",
-    "https://infernet-services.docs.ritual.net/reference/onnx_inference_service"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true,
-   "kind": "provider"
-  },
-  {
    "name": "io.net",
    "group": "Compute and training",
    "token": "IO",
@@ -401,20 +357,6 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.0
    },
-   "crypto": false,
-   "kind": "router"
-  },
-  {
-   "name": "Unify",
-   "group": "Gateways and tools",
-   "token": "",
-   "fee": "No rate recorded in the source review.",
-   "benefit": "The customer sets release thresholds and can roll back weights.",
-   "sources": [
-    "https://www.unify.ai/api"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
    "crypto": false,
    "kind": "router"
   },
@@ -675,7 +617,7 @@
   {
    "name": "Ablion",
    "group": "Chat and API",
-   "token": "ABLION · network under review",
+   "token": "ABLION",
    "fee": "Token-funded credits",
    "benefit": "Access to modified models.",
    "sources": [
@@ -927,8 +869,8 @@
   },
   {
    "name": "GenKaKu",
-   "group": "Peer market prototype",
-   "token": "Test network · no native token",
+   "group": "Peer market",
+   "token": "No token",
    "fee": "Escrow per started minute",
    "benefit": "Direct peer connections.",
    "sources": [
@@ -941,7 +883,7 @@
   },
   {
    "name": "AgentRouter",
-   "group": "Hackathon exchange",
+   "group": "Request exchange",
    "token": "HBAR · Hedera",
    "fee": "Per request",
    "benefit": "Independent sellers.",
@@ -955,8 +897,8 @@
   },
   {
    "name": "TrulyOpenRouter",
-   "group": "Hackathon marketplace",
-   "token": "x402 · demo",
+   "group": "Marketplace",
+   "token": "x402",
    "fee": "Supplier offers",
    "benefit": "Idle supply can participate.",
    "sources": [
@@ -1104,7 +1046,7 @@
    "group": "Automatic routing",
    "token": "",
    "fee": "Top-ups bill at provider price. Hacker plan free with 0% token markup; Team $499 a month.",
-   "benefit": "One API across 200+ models with automatic failover.",
+   "benefit": "Automatic failover across providers on one API.",
    "sources": [
     "https://orcarouter.ai",
     "https://orcarouter.ai/models"
@@ -1112,8 +1054,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "router",
-   "complaint": "The data-region setting does not yet pin where data is stored or inference runs."
+   "kind": "router"
   },
   {
    "name": "LLM Gateway",
@@ -1134,8 +1075,7 @@
     "src": "https://llmgateway.io/models/kimi-k3.1-pro"
    },
    "crypto": false,
-   "kind": "router",
-   "complaint": "SSO, audit logs and team budgets need an Enterprise plan."
+   "kind": "router"
   },
   {
    "name": "Bifrost",
@@ -1311,8 +1251,7 @@
     "src": "https://www.morphllm.com/pricing.md"
    },
    "crypto": false,
-   "kind": "provider",
-   "complaint": "No complaint recorded."
+   "kind": "provider"
   },
   {
    "name": "Sail",
@@ -1332,8 +1271,7 @@
     "src": "https://docs.sailresearch.com/pricing"
    },
    "crypto": false,
-   "kind": "provider",
-   "complaint": "Not every core model supports every service tier."
+   "kind": "provider"
   },
   {
    "name": "Ramp Router",
@@ -1348,14 +1286,13 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "router",
-   "complaint": "Pricing after 2026 is not published."
+   "kind": "router"
   },
   {
    "name": "OpenGateway",
    "group": "Multi-provider gateway",
    "token": "",
-   "fee": "No prices or fees on the page.",
+   "fee": "Routing by :cheapest or :fastest. Rates are not published.",
    "benefit": "Append :cheapest or :fastest to a model ID to pick routing across 13 providers.",
    "sources": [
     "https://opengateway-web.pages.dev/"
@@ -1363,8 +1300,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "router",
-   "complaint": "The page names no operator or contact."
+   "kind": "router"
   },
   {
    "name": "Darkbloom",
@@ -1378,8 +1314,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "router",
-   "complaint": "The docs call it an experimental research prototype, not for production."
+   "kind": "router"
   },
   {
    "name": "Isoquant",
@@ -1393,24 +1328,21 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "provider",
-   "complaint": "The page publishes no pricing or retention terms.",
-   "class": "Inference hosts"
+   "kind": "provider"
   },
   {
    "name": "Hetzner",
    "group": "Hosted models",
    "token": "",
    "fee": "Per 1M tokens, EUR excl. VAT: GLM 5.3 Flash 0.10 in, 0.40 out; GLM 5.3 0.63 in, 2.52 out.",
-   "benefit": "Prompts and responses are not stored or used for training. Hosted in Europe.",
+   "benefit": "Hosted in Europe. Says it stores no prompts or responses and does not train on them.",
    "sources": [
     "https://www.hetzner.com/inference-api/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "provider",
-   "complaint": "Four models. 100 requests a minute per model."
+   "kind": "provider"
   },
   {
    "name": "Switchpoint",
@@ -1523,8 +1455,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "provider",
-   "complaint": "Behind Sonnet 5.5 on DeepSWE (66.4 vs 71.0) on its own benchmark table."
+   "kind": "provider"
   },
   {
    "name": "TypeSafe",
@@ -1538,8 +1469,7 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "provider",
-   "complaint": "Early access only."
+   "kind": "provider"
   },
   {
    "name": "fal",
@@ -1558,45 +1488,35 @@
   {
    "name": "Gatewayz",
    "group": "Hosted gateway",
-   "token": "PACA via parent Alpaca Network (gateway token not verified)",
-   "fee": "Cost-plus per token with prepaid credits, per its pricing page.",
+   "token": "",
+   "fee": "Provider list price plus a routing fee, billed per token from prepaid credits (from $5).",
    "benefit": "One OpenAI-compatible key with native Anthropic Messages and per-key request caps.",
    "sources": [
-    "https://www.gatewayz.ai/",
-    "https://x.com/AlpacaNetworkAI/status/1991302391527014678"
+    "https://www.gatewayz.ai/pricing"
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true,
+   "crypto": false,
    "kind": "router"
-  },
-  {
-   "name": "dphnAI (Dolphin)",
-   "group": "Decentralized inference network",
-   "token": "Token not verified",
-   "fee": "Not read.",
-   "benefit": "Web chat, Telegram bot, models and a network-activity page for node operators.",
-   "sources": [
-    "https://dphn.ai/",
-    "https://x.com/cedosalah/status/2131442593783316516"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true,
-   "kind": "provider"
   },
   {
    "name": "Lyber",
    "group": "Uncensored model router",
-   "token": "No token found",
-   "fee": "Not read.",
+   "token": "",
+   "fee": "Per 1M tokens: input $0.04 to $4. Plans from $15 for $20 of credit.",
    "benefit": "Abliterated models behind one OpenAI- and Anthropic-compatible API, with zero data retention on eligible routes.",
    "sources": [
     "https://www.lyber.ai/",
     "https://x.com/ConejoCapital/status/2129996137079943172"
    ],
    "checked": "2026-12-12",
-   "price": null,
+   "price": {
+    "in": 4.0,
+    "out": 15.0,
+    "date": "2026-12-12",
+    "time": "19:10",
+    "src": "https://www.lyber.ai/"
+   },
    "crypto": false,
    "kind": "router"
   },
