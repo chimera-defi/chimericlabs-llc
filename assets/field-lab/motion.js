@@ -1,17 +1,6 @@
-/* Field Lab v3 motion: first-visit intro overlay and the telemetry-band particle field. */
+/* Field Lab v3 telemetry band */
 const root = document.documentElement;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// Intro. The head gate sets html.intro; the overlay is empty (all glyphs are CSS content).
-if (root.classList.contains('intro')) {
-  const ctl = new AbortController(), { signal } = ctl;
-  const overlay = Object.assign(document.createElement('div'), { className: 'fl-intro', ariaHidden: 'true' });
-  const end = () => { ctl.abort(); overlay.remove(); root.classList.remove('intro'); };
-  overlay.innerHTML = '<i class="gv"></i><i class="gh"></i><i class="hint"></i>';
-  overlay.addEventListener('animationend', (e) => e.animationName === 'fl-out' && end(), { signal });
-  for (const type of ['pointerdown', 'keydown']) addEventListener(type, end, { once: true, signal });
-  document.body.append(overlay);
-}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Particle field: mint squares drift right; ~14% are hot accent squares with a pulsing ring.
 const cv = document.querySelector('.site-band canvas');
@@ -56,8 +45,17 @@ if (cv) {
 
   size(); draw(0);
   addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { size(); draw(performance.now()); }, 150); });
-  if (!reduce) new IntersectionObserver(([e]) => {
+  let visible = false;
+  const sync = () => {
     cancelAnimationFrame(raf);
-    if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(step); }
+    if (!visible || document.hidden || reduce.matches) return;
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  };
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
   }).observe(cv.parentElement);
+  document.addEventListener('visibilitychange', sync);
+  reduce.addEventListener('change', sync);
 }

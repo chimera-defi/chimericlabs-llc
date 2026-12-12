@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="motion-safe:scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -151,9 +151,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Developer Research · Open Source</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Wallet Radar</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Wallet Radar</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Independent research on crypto wallets, cards and ramps for developers. It tracks 161 products and scores each from columns you can see.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -169,9 +169,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Quant Research · Closed Source</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Claudefolio</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Claudefolio</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 A portfolio research platform any AI agent can hook into. Our in-house research and portfolio operations system. It searches for portfolio strategies with genetic, Bayesian, simulated-annealing and CMA-ES search, then hill-climbs the best ones. It keeps a Pareto frontier of the trade-offs and tests every result for overfitting with purged cross-validation, holdouts and bootstrap tests. Day to day, it builds portfolio state from broker snapshots, generates rebalancing plans and order sheets, and runs audit checks, all visible in an Explorer UI.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-4 text-sm">
@@ -182,9 +182,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Agent Benchmark</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">DispatchBench</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">DispatchBench</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Which model and effort level should do the coding work? DispatchBench runs Claude and Codex configs on fresh problems and repo tasks. It reports pass rate, cost and time per pass, and picks the cheapest config that still passes.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -200,9 +200,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Agent Context</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Token Reduce</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Token Reduce</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Cuts the tokens AI coding agents spend reading code. Cheap discovery runs first, routing lookups across file paths, snippets and code structure. Hooks block broad reads, and benchmarks measure the savings on real workflows.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -218,9 +218,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Subagent Routing · Retired</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Kimi Delegate</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Kimi Delegate</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Retired in October 2026 and kept for reference. It handed bounded tasks to Kimi subagents, with acceptance criteria and a timeout sized to the repo. If Kimi failed, it fell back to Codex.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -236,9 +236,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Agent Delegation</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Devin Delegate</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Devin Delegate</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Sends coding and research tasks to Devin with the workspace context it needs and safety checks around it. Timeouts scale with the task, fallbacks are visible, and every run is logged so delegated work can be audited.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -254,9 +254,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Spec Editor</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">SpecForge</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">SpecForge</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 A shared spec editor for people and AI agents. It runs in the browser, in the terminal, over a REST API and as an autonomous agent. Changes go through patch review and depth gates, and each one is attributed to its author. The output is a spec and handoff a team can build from.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -293,12 +293,12 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Payments · Design &amp; Development Partner</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">AutoPay Protocol</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">AutoPay Protocol</h3>
               </div>
               <div class="flex flex-wrap gap-2 pt-1">
                 <span class="fl-pill fl-pill--shipped">ETHGlobal Finalist · HackMoney 2026</span>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Non-custodial subscription payments that people and AI agents can both use. As AutoPay’s design and development partner, we work on the product UX, the frontend, the protocol and the agent payment flows. The site is offline now; our screenshots keep the design.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -315,9 +315,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Smart Contract Factory</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Sharedtools</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Sharedtools</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 A smart contract factory with its own frontend and RPC endpoint. It launches ERC-20 tokens, sets up multi-sigs and deploys common protocol building blocks. Several Sharedstake deployments use it.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -354,9 +354,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Liquid Staking · Ethereum Mainnet</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">SharedDeposit (sgETH)</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">SharedDeposit (sgETH)</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Our Ethereum liquid staking protocol, which we fund, build and run. The contracts are the sgETH token and its wrapped form WSGEth, the minter (SharedDepositMinterV2), rewards receiver, rollover and withdrawal queue, all verifiable on-chain. A beacon chain oracle tracks validators and calculates the virtual price from post-merge ETH rewards. It has been live and maintained through several upgrades since 2023. The website is offline for now; see the archived screenshots.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -374,9 +374,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Validator Infrastructure</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">eth2-quickstart</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">eth2-quickstart</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Shell scripts that set up an Ethereum RPC node in minutes. They support several execution and consensus clients for client diversity, and cover server setup, checkpoint sync, uncensored RPC and firewall config. Solo stakers, home operators and cloud VPS users can all run them.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -395,9 +395,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Client research · 2026-07</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Ethereum client bake-off</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Ethereum client bake-off</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 A six-week sync campaign across Ethereum execution and consensus clients, measuring disk use, sync speed and restart resilience.
               </p>
               <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
@@ -409,9 +409,9 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Liquid Staking · Stake Exchange</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Sharedstake Oracle</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Sharedstake Oracle</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Off-chain oracle for SharedDeposit V1 and V2. It reads validators from the beacon chain API and computes and verifies the virtual price of sgETH, the ETH rewards earned per share. It runs as a self-hosted service beside a staking node.
               </p>
               <div class="flex flex-wrap gap-2 pt-1">
@@ -469,12 +469,12 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">ETHGlobal · Cannes 2026</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Intelex (Intelligence Exchange)</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Intelex (Intelligence Exchange)</h3>
               </div>
               <div class="flex flex-wrap gap-2">
                 <span class="fl-pill fl-pill--open">Submission</span>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Marketplace for spare intelligence and agent capacity. Buyers fund milestones, and a human reviews each payout. Built on Arc escrow, World Agent Kit identity checks and 0G storage for dossiers.
               </p>
               <p class="text-xs text-slate-500"><span class="text-slate-400">Role:</span> Solo builder.</p>
@@ -487,12 +487,12 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">ETHGlobal · Buenos Aires</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">USDX</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">USDX</h3>
               </div>
               <div class="flex flex-wrap gap-2">
                 <span class="fl-pill fl-pill--open">Submission</span>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 USDC-backed stablecoin. Yield accrues on a hub chain, and it is designed to mint and bridge cheaply to other chains.
               </p>
               <p class="text-xs text-slate-500"><span class="text-slate-400">Role:</span> Builder/maintainer.</p>
@@ -506,12 +506,12 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">ETHGlobal · New York 2025</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">YieldMesh</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">YieldMesh</h3>
               </div>
               <div class="flex flex-wrap gap-2">
                 <span class="fl-pill fl-pill--open">Submission</span>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Concept for a bridge that earns yield. It uses LayerZero vault bridges and a Katana hub chain, then sends incentives and liquidity to partner chains.
               </p>
               <p class="text-xs text-slate-500"><span class="text-slate-400">Role:</span> Builder/maintainer.</p>
@@ -523,12 +523,12 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">ETHGlobal · Taipei</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Densofi</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Densofi</h3>
               </div>
               <div class="flex flex-wrap gap-2">
                 <span class="fl-pill fl-pill--shipped">Winner · Best Consumer DeFi · Flow</span>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Turns domain names into tradable tokens. A DNS record proves ownership and mints an ERC-1155, which splits into Superchain ERC-20 tokens for trading and DeFi.
               </p>
               <p class="text-xs text-slate-500"><span class="text-slate-400">Role:</span> Contributor.</p>
@@ -542,12 +542,12 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">ETHGlobal · London 2024</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">RPC Provider AVS</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">RPC Provider AVS</h3>
               </div>
               <div class="flex flex-wrap gap-2">
                 <span class="fl-pill fl-pill--open">Submission</span>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 EigenLayer Actively Validated Service that rewards RPC operators for geographic spread. The aim is less censorship and MEV capture at the RPC layer.
               </p>
               <p class="text-xs text-slate-500"><span class="text-slate-400">Role:</span> Builder/maintainer.</p>
@@ -560,12 +560,12 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">ETHGlobal · Lisbon</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">OpenRPC</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">OpenRPC</h3>
               </div>
               <div class="flex flex-wrap gap-2">
                 <span class="fl-pill fl-pill--shipped">Winner · zkBob Pool Prize</span>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Public-good project for uncensored Ethereum RPC endpoints, as an open alternative to the few large providers.
               </p>
               <p class="text-xs text-slate-500"><span class="text-slate-400">Role:</span> Builder/maintainer.</p>
@@ -579,12 +579,12 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Web3Jam · ETHGlobal</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">CompoundNChill (CNC)</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">CompoundNChill (CNC)</h3>
               </div>
               <div class="flex flex-wrap gap-2">
                 <span class="fl-pill fl-pill--open">Submission</span>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Yield aggregator that uses contingent convertibles (CoCos) and protocol-owned liquidity to stabilize its emissions token price. Curve-style gauges and OHM-style bonds keep capital in without relying on mercenary farmers.
               </p>
               <p class="text-xs text-slate-500"><span class="text-slate-400">Role:</span> Builder/maintainer.</p>
@@ -598,13 +598,13 @@
             <article class="flex flex-col gap-4 fl-card fl-card--link">
               <div>
                 <span class="fl-label">ETHOnline · 2021</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Sharedtools.org</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Sharedtools.org</h3>
               </div>
               <div class="flex flex-wrap gap-2">
                 <span class="fl-pill">Project</span>
                 <span class="fl-pill fl-pill--shipped">Winner · Best use of Alchemy</span>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Launcher for common protocol building blocks: vote-escrow, liquidity mining, NFT patterns and factories. Its production UI aims to cut repeat audit work.
               </p>
               <p class="text-xs text-slate-500"><span class="text-slate-400">Role:</span> Builder/maintainer.</p>
