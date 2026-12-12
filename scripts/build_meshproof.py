@@ -137,7 +137,7 @@ def block_gas():
     lo, hi = min(100 * x / y for _, (x, y) in gas), max(100 * x / y for _, (x, y) in gas)
     yield f"""<section id="gas">
 <h2>Batching cuts settlement gas</h2>
-<p>A batch of {m['batchSize']} vouchers uses {lo:.0f}% to {hi:.0f}% of the gas of {m['batchSize']} single claims. Local Anvil chain, {day(m['date'])}. Sequential and random are voucher nonce layouts.</p>
+<p>A batch of {m['batchSize']} vouchers uses {lo:.0f}% to {hi:.0f}% of the gas of {m['batchSize']} single claims. Local test chain, {day(m['date'])}. Sequential and random are voucher nonce layouts.</p>
 <div class="scroll"><table class="bars"><caption class="sr">Batch gas as a share of single-claim gas</caption><thead><tr><th scope="col">Method</th><th scope="col">Batch gas, % of singles</th></tr></thead>
 <tbody>
 {bars}</tbody></table></div>
