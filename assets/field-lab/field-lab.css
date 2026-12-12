@@ -114,7 +114,7 @@ body {
 .fl-rule--ink { border-top: 2px solid var(--ink); }
 
 /* ---- 6. Pills (status only) ----------------------------------------- */
-.fl-pill { display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border: 1.5px solid var(--ink); border-radius: var(--radius-pill); white-space: nowrap; }
+.fl-pill { display: inline-flex; align-items: center; gap: 6px; font: 600 .75rem/1.25 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border: 1.5px solid var(--ink); border-radius: var(--radius-pill); max-width: 100%; overflow-wrap: anywhere; }
 .fl-pill::before { content: ""; width: 7px; height: 7px; background: currentColor; }
 /* running: outlined, a blinking orange dot ringed in ink. open: dashed,
  * hollow square. shipped: solid ink with a tick. archived: dashed, muted. */
