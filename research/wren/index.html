@@ -69,7 +69,7 @@
       .wren-cmp .head { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ds-muted); padding: .5rem 0; }
       .wren-cmp .lab { display: none; }
       .wren-mem > div { grid-template-columns: 9.5rem 1.4fr 1fr; }
-      .wren-chip { --c: var(--w-grey); justify-self: start; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: .15rem .5rem; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); white-space: nowrap; }
+      .wren-chip { --c: var(--w-grey); justify-self: start; font-size: max(.72rem, var(--font-size-label)); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: .15rem .5rem; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); white-space: nowrap; }
       .c-ahead { --c: var(--w-green); } .c-par { --c: var(--w-blue); } .c-part { --c: var(--w-amber); } .c-miss { --c: var(--w-grey); }
       .wren-sub { list-style: square; padding-left: 1.1rem; margin: 0 0 .5rem; display: grid; gap: .3rem; }
       .wren-sub li::marker { color: var(--w-violet); }
@@ -84,7 +84,7 @@
       @media (max-width: 639px) {
         .wren-cmp > div { grid-template-columns: 1fr; gap: .35rem; }
         .wren-cmp .head { display: none; }
-        .wren-cmp .lab { display: inline; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; margin-right: .4rem; color: var(--ds-muted); }
+        .wren-cmp .lab { display: inline; font-size: max(.72rem, var(--font-size-label)); text-transform: uppercase; letter-spacing: .08em; margin-right: .4rem; color: var(--ds-muted); }
         .wren-map { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
         .wren-map > .wren-col:last-child { grid-column: 1 / -1; }
         .wren-map .wren-box { padding: .4rem .5rem; }
