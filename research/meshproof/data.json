@@ -1450,13 +1450,14 @@
    "kind": "router"
   },
   {
-   "name": "SubQ",
+   "name": "SubQ Savant 1.4",
    "group": "Long-context inference",
    "token": "",
    "fee": "Free until 13 Dec 2026, then $0.10 per 1M input and $0.50 per 1M output.",
-   "benefit": "A 4M-token context window.",
+   "benefit": "A 4M-token context window. Passed 12 of 12 problems in our DispatchBench run.",
    "sources": [
-    "https://subq.ai"
+    "https://subq.ai",
+    "https://chimericlabs.xyz/research/inference-prices/"
    ],
    "checked": "2026-12-12",
    "price": null,
