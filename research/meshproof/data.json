@@ -1866,6 +1866,20 @@
    "price": null,
    "crypto": false,
    "kind": "provider"
+  },
+  {
+   "name": "DeepInfra",
+   "group": "Open-model inference",
+   "token": "",
+   "fee": "Pay per token, with a lower rate for cached input. No contracts or upfront cost.",
+   "benefit": "Open and frontier models, including DeepSeek, Kimi, Qwen and Claude, at per-model rates.",
+   "sources": [
+    "https://deepinfra.com/pricing"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": false,
+   "kind": "provider"
   }
  ],
  "matched": {
