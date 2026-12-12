@@ -228,7 +228,8 @@ def watch_page(root, p, info, v):
     nav = (f'<header class="site-header">\n<div class="site-header-inner">\n<a href="{pre}index.html" class="site-brand inline-flex">ChimericLabs</a>\n'
            f'<nav class="site-nav" aria-label="Primary">\n{links}</nav>\n</div>\n</header>')
     lang = f' lang="{v["lang"]}"' if v["lang"] else ""
-    tracks = "".join(re.sub(r'src="([^"]+)"', lambda m: f'src="{pre}{at(m.group(1))}"', re.sub(r"\sdefault\b", "", t)) + "\n" for t in v["tracks"])
+    # captions stay opt-in on the shared page: drop "default"
+    tracks = "".join(re.sub(r'src="([^"]+)"', lambda m: f'src="{pre}{at(m.group(1))}"', re.sub(r"\sdefault(?=[\s>/])", "", t)) + "\n" for t in v["tracks"])
     back = f'{pre}{base + "/" if base != "." else ""}{"" if p.name == "index.html" else p.name}'
     doc = (f'<!doctype html>\n<html lang="{v["lang"] or "en"}">\n<head>\n<meta charset="utf-8">\n'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>{esc(t)}</title>\n'
