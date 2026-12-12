@@ -23,3 +23,16 @@ details > summary::before {
 details[open] > summary::before { transform: rotate(45deg); }
 details > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { details > summary::before { transition: none; } }
+
+/* Keep the keyboard indicator inside a scrolling table of contents. */
+.ds-page :is(.toc, .article-toc, .wren-toc, #contents) a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.ds-page .toc a.on { box-shadow: inset 0 -2px var(--color-accent); }
+.ds-page .bench h1 { text-wrap: balance; letter-spacing: -.025em; }
+.ds-page .bench :is(.sec, .tldr) > p { max-width: 70ch; text-wrap: pretty; }
+details > summary:focus-visible {
+  outline: 2px solid var(--focus, var(--color-accent));
+  outline-offset: 2px;
+}
