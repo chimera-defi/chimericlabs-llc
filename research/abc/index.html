@@ -127,10 +127,10 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 #outline tbody tr:target { background: var(--surface); }
 @media (prefers-reduced-motion: reduce) { .rail-bar i { transition: none; } }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/abc/", "description": "A mathematician at Anthropic says Claude helped prove the abc conjecture. The 41 statements are public; the proofs are not, and none of it is independently verified. Seven short steps.", "inLanguage": "en", "headline": "Did Claude prove abc? The claim in seven steps", "image": "https://chimericlabs.xyz/assets/cards/research-abc.jpg?v=22807e60", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-08", "dateModified": "2026-12-09"}</script>
-<!-- share:meta -->
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/abc/", "description": "A mathematician at Anthropic says Claude helped prove the abc conjecture. The 41 statements are public; the proofs are not, and none of it is independently verified. Seven short steps.", "inLanguage": "en", "headline": "Did Claude prove abc? The claim in seven steps", "image": "https://chimericlabs.xyz/assets/cards/research-abc.jpg?v=22807e60", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-08", "dateModified": "2026-12-12"}</script>
 <meta property="article:published_time" content="2026-12-08">
-<meta property="article:modified_time" content="2026-12-09">
+<meta property="article:modified_time" content="2026-12-12">
+<!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="Did Claude prove abc? The claim in seven steps">
 <meta property="og:description" content="A mathematician at Anthropic says Claude helped prove the abc conjecture. The 41 statements are public; the proofs are not, and none of it is independently verified. Seven short steps.">
@@ -170,7 +170,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 
 <article class="art" id="article">
 <header class="art-head">
-<p class="fl-label">Explainer &middot; updated <time datetime="2026-12-09">9 Dec 2026</time></p>
+<p class="fl-label">Explainer &middot; updated <time datetime="2026-12-12">12 Dec 2026</time></p>
 <h1>Did Claude prove the abc conjecture? Not yet.</h1>
 <p class="art-lede" id="answer">Levent Alpöge, a mathematician at Anthropic, says he and a colleague proved it, working heavily with Claude. He posted 41 statements. The proofs are not public, and none of it is independently verified.</p>
 <dl class="cec" aria-label="Claim, evidence and catch">
@@ -180,7 +180,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </dl>
 <p class="hero-actions"><a class="primary" href="#claim">Start the seven steps</a><a href="https://x.com/intent/post?text=Did%20Claude%20prove%20the%20abc%20conjecture%3F%20Not%20yet%3A%2041%20statements%20are%20public%2C%20the%20proofs%20are%20not%2C%20and%20none%20of%20it%20is%20independently%20verified.&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fabc%2F" target="_blank" rel="noopener noreferrer">Share on X</a></p>
 <p class="hero-src">Source: <a href="https://x.com/__alpoge__/status/2130080183470411888" target="_blank" rel="noopener noreferrer">Levent Alp&ouml;ge&rsquo;s post on X, 7 December 2026</a>. The claims below are his.</p>
-<p class="hero-asof">Status as of 2:05 a.m. Pacific, 8 December 2026 (Vibe Math Lab), with the 3:15 p.m. Pacific update. Seven short steps follow; stop at any one.</p>
+<p class="hero-asof">Status as of 2:05 a.m. Pacific, 8 December 2026 (Vibe Math Lab), with the 3:15 p.m. Pacific update. Seven steps explain the claim. An optional eighth step adds films.</p>
 </header>
 
 <div class="rail" id="rail" aria-label="Progress">
@@ -192,7 +192,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p class="toc-h">On this page</p>
 <ul>
 <li><a href="#claim">Seven steps</a></li>
-<li><a href="#more">Go deeper</a></li>
+<li><a href="#more">Step 8 (optional)</a></li>
 <li><a href="#results">What would change</a></li>
 <li><a href="#evidence">Evidence &amp; sources</a></li>
 </ul>
@@ -252,7 +252,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 
 </div>
 <p>A prime is a whole number above 1 that you cannot build by multiplying two smaller whole numbers: 2, 3, 5, 7, 11, 13, and on.</p>
-<p>Every other whole number is a pile of primes multiplied together. 9 is not prime, because 9 = 3 &times; 3. That pile is the number&rsquo;s set of prime building blocks, and the rest of the story only uses it.</p>
+<p>Every whole number greater than 1 has a unique prime factorisation, apart from the order of the factors. For example, 9 = 3 &times; 3. The next step uses each distinct prime just once.</p>
 <figure class="fg"><svg viewBox="0 0 600 200" role="img" style="max-width:640px"><title>Whole numbers 1 to 30, primes marked</title><desc>Primes 2, 3, 5, 7, 11, 13, 17, 19, 23 and 29 are filled; 1 and the other numbers are outlined.</desc><rect x="6" y="-2" width="48" height="44" class="fg-n"/><text x="30" y="27" class="fg-t">1</text><rect x="64" y="-2" width="48" height="44" class="fg-p"/><text x="88" y="27" class="fg-t fg-tp">2</text><rect x="122" y="-2" width="48" height="44" class="fg-p"/><text x="146" y="27" class="fg-t fg-tp">3</text><rect x="180" y="-2" width="48" height="44" class="fg-n"/><text x="204" y="27" class="fg-t">4</text><rect x="238" y="-2" width="48" height="44" class="fg-p"/><text x="262" y="27" class="fg-t fg-tp">5</text><rect x="296" y="-2" width="48" height="44" class="fg-n"/><text x="320" y="27" class="fg-t">6</text><rect x="354" y="-2" width="48" height="44" class="fg-p"/><text x="378" y="27" class="fg-t fg-tp">7</text><rect x="412" y="-2" width="48" height="44" class="fg-n"/><text x="436" y="27" class="fg-t">8</text><rect x="470" y="-2" width="48" height="44" class="fg-n"/><text x="494" y="27" class="fg-t">9</text><rect x="528" y="-2" width="48" height="44" class="fg-n"/><text x="552" y="27" class="fg-t">10</text><rect x="6" y="60" width="48" height="44" class="fg-p"/><text x="30" y="89" class="fg-t fg-tp">11</text><rect x="64" y="60" width="48" height="44" class="fg-n"/><text x="88" y="89" class="fg-t">12</text><rect x="122" y="60" width="48" height="44" class="fg-p"/><text x="146" y="89" class="fg-t fg-tp">13</text><rect x="180" y="60" width="48" height="44" class="fg-n"/><text x="204" y="89" class="fg-t">14</text><rect x="238" y="60" width="48" height="44" class="fg-n"/><text x="262" y="89" class="fg-t">15</text><rect x="296" y="60" width="48" height="44" class="fg-n"/><text x="320" y="89" class="fg-t">16</text><rect x="354" y="60" width="48" height="44" class="fg-p"/><text x="378" y="89" class="fg-t fg-tp">17</text><rect x="412" y="60" width="48" height="44" class="fg-n"/><text x="436" y="89" class="fg-t">18</text><rect x="470" y="60" width="48" height="44" class="fg-p"/><text x="494" y="89" class="fg-t fg-tp">19</text><rect x="528" y="60" width="48" height="44" class="fg-n"/><text x="552" y="89" class="fg-t">20</text><rect x="6" y="122" width="48" height="44" class="fg-n"/><text x="30" y="151" class="fg-t">21</text><rect x="64" y="122" width="48" height="44" class="fg-n"/><text x="88" y="151" class="fg-t">22</text><rect x="122" y="122" width="48" height="44" class="fg-p"/><text x="146" y="151" class="fg-t fg-tp">23</text><rect x="180" y="122" width="48" height="44" class="fg-n"/><text x="204" y="151" class="fg-t">24</text><rect x="238" y="122" width="48" height="44" class="fg-n"/><text x="262" y="151" class="fg-t">25</text><rect x="296" y="122" width="48" height="44" class="fg-n"/><text x="320" y="151" class="fg-t">26</text><rect x="354" y="122" width="48" height="44" class="fg-n"/><text x="378" y="151" class="fg-t">27</text><rect x="412" y="122" width="48" height="44" class="fg-n"/><text x="436" y="151" class="fg-t">28</text><rect x="470" y="122" width="48" height="44" class="fg-p"/><text x="494" y="151" class="fg-t fg-tp">29</text><rect x="528" y="122" width="48" height="44" class="fg-n"/><text x="552" y="151" class="fg-t">30</text></svg><figcaption>Filled: primes (only divisible by 1 and themselves). Outlined: everything else, built by multiplying primes.</figcaption></figure>
 <div class="try"><p class="try-h">Pause and try this</p><p>Break 60 into primes.</p><details><summary>Show the answer</summary><p>60 = 2 &times; 2 &times; 3 &times; 5.</p></details></div>
 <p class="step-nav"><a class="next" href="#rad">Next, step 4: rad &darr;</a></p>
@@ -296,7 +296,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p>Sometimes c is far smaller: for 2 + 9 = 11, c is 11 and rad is 66. Sometimes c wins: 1 + 8 = 9 has rad 2 &times; 3 = 6, and c = 9 is bigger. Big powers make it worse. In 1 + 80 = 81, 80 = 2<sup>4</sup> &times; 5 and 81 = 3<sup>4</sup>, so rad = 2 &times; 5 &times; 3 = 30 while c = 81. Repeated primes keep rad small and let c grow.</p>
 <p>The puzzle is how far c can beat rad. (1 + 8 = 9 and 1 + 80 = 81 are our own examples, checked by hand; the source page gives only the 66 one.)</p>
 <figure class="fg"><svg viewBox="0 0 340 344" role="img" style="max-width:420px"><title>c compared with rad for four sums</title><desc>For 1+8=9, 1+80=81 and 3+125=128, c is longer than rad; for 4+5=9, rad is longer.</desc><text x="12" y="26" class="fg-t fg-l fg-b">1 + 8 = 9</text><rect x="12" y="34" width="57" height="18" class="fg-c"/><text x="77" y="49" class="fg-t fg-l fg-m">c = 9</text><rect x="12" y="56" width="47" height="14" class="fg-r"/><text x="67" y="69" class="fg-t fg-l fg-m">rad = 6</text><text x="12" y="110" class="fg-t fg-l fg-b">4 + 5 = 9</text><rect x="12" y="118" width="57" height="18" class="fg-c"/><text x="77" y="133" class="fg-t fg-l fg-m">c = 9</text><rect x="12" y="140" width="89" height="14" class="fg-r"/><text x="109" y="153" class="fg-t fg-l fg-m">rad = 30</text><text x="12" y="194" class="fg-t fg-l fg-b">3 + 125 = 128</text><rect x="12" y="202" width="126" height="18" class="fg-c"/><text x="146" y="217" class="fg-t fg-l fg-m">c = 128</text><rect x="12" y="224" width="89" height="14" class="fg-r"/><text x="109" y="237" class="fg-t fg-l fg-m">rad = 30</text><text x="12" y="278" class="fg-t fg-l fg-b">1 + 80 = 81</text><rect x="12" y="286" width="115" height="18" class="fg-c"/><text x="135" y="301" class="fg-t fg-l fg-m">c = 81</text><rect x="12" y="308" width="89" height="14" class="fg-r"/><text x="109" y="321" class="fg-t fg-l fg-m">rad = 30</text></svg><figcaption>Bar length is log scale. Orange: c. Grey: rad of a&middot;b&middot;c. When the orange bar is longer, c beats rad. Our own worked sums, not from the source pages.</figcaption></figure>
-<figure class="fg fg-rare"><p class="fg-big">234 of 136,785,886</p><p>sums <code>a + b = c</code> with a and b sharing no prime and c up to 30,000 have c bigger than rad(abc). That is about 1 in 585,000.</p><p class="small">Counted by our own script (<code>examples/abc_series/triples.py</code> in the FilmKit repo), not taken from the source pages. The most extreme is 1 + 4374 = 4375, where rad is 210.</p></figure>
+<figure class="fg fg-rare"><p class="fg-big">234 of 136,785,886</p><p>sums have c bigger than rad(abc). We counted <code>a + b = c</code> once per pair, with <code>0 &lt; a &lt; b</code>, no shared prime factor and c at most 30,000. That is about 1 in 585,000.</p><p class="small">Counted by our own script (<code>examples/abc_series/triples.py</code> in the FilmKit repo), not taken from the source pages. The largest ratio of c to rad is 4375 / 210, from 1 + 4374 = 4375.</p></figure>
 <div class="try"><p class="try-h">Pause and try this</p><p>Take 3 + 125 = 128. Is c bigger than rad(3 &middot; 125 &middot; 128)? By how much?</p><details><summary>Show the answer</summary><p>125 = 5&sup3; and 128 = 2<sup>7</sup>, so rad = 3 &times; 5 &times; 2 = 30. c = 128 is more than four times as big.</p></details></div>
 <p class="step-nav"><a class="next" href="#bound">Next, step 6: A bound &darr;</a></p>
 </details>
@@ -358,7 +358,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <!-- /share:bar -->
 
 </div>
-<p>How rare it is for c to beat rad. Our own count (ours, not from a paper): 234 of about 137 million sums up to 30,000, the biggest gap we found, and the best exponent.</p>
+<p>How often does c beat rad? In our count of <a href="#puzzle">coprime sums</a> up to 30,000, it happened 234 times in about 137 million sums.</p>
 <h4>The claim in a bigger number system <span class="part">Part 4</span></h4>
 <div class="clip">
 <video controls playsinline preload="none" poster="abc-p4.jpg" width="540" height="675" aria-label="Part 4: the same claim in a bigger number system"><source src="abc-p4.mp4" type="video/mp4"></video>
@@ -385,7 +385,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 
 
 </div>
-<p>We checked 136,785,886 sums up to c = 30,000: in 234 of them c beats rad, and the best is 1 + 4374 = 4375, where c is about 20.8 times rad. This is our own count, not Alp&ouml;ge&rsquo;s claim, which is still not checked.</p>
+<p>We checked 136,785,886 sums with 0 &lt; a &lt; b, no shared prime factor and c at most 30,000. In 234 of them c beats rad. The largest ratio came from 1 + 4374 = 4375, where c is about 20.8 times rad. This is our own count, not Alp&ouml;ge&rsquo;s claim, which is still not checked.</p>
 </div>
 <div class="fgroup" id="pillars"><h3 class="fg-h">What could it unlock?</h3>
 <p>What a proof would be good for, then four longer chapter films on the theorem blocks behind the 41 Lean files: how elliptic curves tie back to <code>abc</code>, how explicit approximation bounds reach Skolem recurrences, how Vojta sits above Faltings, and where number-field L-functions differ from November&rsquo;s certified proof.</p>
