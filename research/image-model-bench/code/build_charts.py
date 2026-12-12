@@ -108,7 +108,7 @@ vc, nv = chart(vid, 'cv', 'Cost per second of video (log scale)', 'Quality (mean
                'Image-to-video test with two start frames. Frontier models are cheapest or best at their price.')
 sec_t = lambda t: f'{t:g} s'
 isq, n1 = chart(img, 'cis', 'Median seconds to finish (log scale)', 'Quality (mean of 4 scores, 0 to 5)', [10, 20, 40, 60], 2, 5,
-                'Quality against seconds per image', 'Scored image models: median submit-to-file time against quality.', xk='secs', xf=sec_t)
+                'Quality against seconds per image', 'Quality and median time from submission to task completion for scored image models.', xk='secs', xf=sec_t)
 isc, n2 = chart(img + [instant], 'cic', 'Median seconds to finish (log scale)', 'Cost per image', [10, 20, 40, 70], .008, .1,
                 'Cost against seconds per image', 'Scored image models plus ChatGPT Instant (unscored, plan-priced cost model at 50 images a day): cost against median time. Lower left is better.', xk='secs', yk='cost', xf=lambda t: f'{t:g}' if t >= 1 else f'${t:g}', ylog=True, yt=[.01, .02, .05, .1])
 vsq, n3 = chart(vid, 'cvs', 'Median seconds to finish (log scale)', 'Quality (mean of identity, motion, clean; 0 to 5)', [50, 70, 100, 150, 200], 2, 5,

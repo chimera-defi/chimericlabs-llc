@@ -11,7 +11,7 @@
   {
    "set": "video bench",
    "name": "wolf",
-   "models": "all 9 video models in the test",
+   "models": "7 of 9 video models, excluding veo3.1-quality and wan2.7",
    "image_input": "wolf.jpg (a frame of the painted film)",
    "prompt": "The giant wolf looms over the viaduct, slow push-in camera, drifting mist rolling past, fur moving slightly in the wind. Studio Ghibli hand-painted animation look, same art style as the input frame, locked camera, no text, no subtitles, no morphing or changing of the face, characters keep identical appearance."
   },
