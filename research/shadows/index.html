@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="article:published_time" content="2026-12-12">
+<title>Numbers Are Shadows | Chimeric Labs</title>
+<meta name="description" content="Why does 5 split into factors on a square grid? Follow an ant from the number line to a doughnut and a theorem about integer points on elliptic curves.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/shadows/">
+<link rel="icon" href="/assets/cards/research-shadows.jpg">
+<link rel="stylesheet" href="../../design-system/styles.css">
+<style>
+:root {
+  --ds-max: 73rem;
+  --ds-section-y: calc(2 * var(--space-8));
+  --f-body: var(--font-body);
+  --line: var(--color-neutral-500);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-bg: var(--color-neutral-100);
+    --color-surface: var(--color-neutral-200);
+    --color-text: var(--color-neutral-900);
+    --color-divider: var(--color-neutral-500);
+    --color-neutral-300: var(--color-neutral-800);
+    --color-accent-400: var(--color-accent-700);
+    --color-accent-300: var(--color-accent-700);
+    --color-accent-200: var(--color-accent-900);
+    --color-accent-800: var(--color-accent-100);
+  }
+}
+nav { display: flex; justify-content: space-between }
+a { color: var(--color-accent-300) }
+nav a, summary, .formats a { display: inline-flex; align-items: center; min-height: calc(2 * var(--space-8)) }
+nav a:first-child { color: var(--color-text); text-decoration: none }
+nav, section, details { border-bottom: thin solid var(--color-divider) }
+main { font-size: 1rem; line-height: 1.65; padding-block: var(--ds-section-y) }
+article { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); column-gap: var(--ds-section-y); align-items: start }
+header, .notes { grid-column: 2 }
+figure { container-type: inline-size; grid-row: 1 / span 2; grid-column: 1 }
+video { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); background: var(--color-surface) }
+video::cue { font-size: clamp(.8rem, 4cqw, 1.25rem) }
+.formats { display: flex; flex-wrap: wrap; column-gap: var(--space-6); font-size: .875rem }
+summary { cursor: pointer }
+section { padding-block: var(--space-8) }
+h2 { display: flex; align-items: center; gap: var(--space-4); font-size: 1.375rem }
+h2 a { font-size: .875rem; font-variant-numeric: tabular-nums; min-height: calc(2 * var(--space-8)); min-width: calc(2 * var(--space-8)); display: inline-flex; align-items: center }
+section p + p { margin-top: var(--space-4) }
+.equation { font-size: 1.35rem; letter-spacing: .015em; padding-inline-start: var(--space-6); border-inline-start: solid var(--space-1) var(--color-accent-400) }
+@media (min-width: 52rem) and (min-height: 46rem) {
+  figure { position: sticky; top: var(--space-6) }
+  video { max-width: 56vh; margin-inline: auto }
+}
+@media (max-width: 51.99rem) {
+  :root { --ds-max: 38rem; --ds-section-y: var(--space-8) }
+  article { display: block }
+  figure { margin-top: var(--space-8) }
+}
+</style>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/shadows/", "description": "Why does 5 split into factors on a square grid? Follow an ant from the number line to a doughnut and a theorem about integer points on elliptic curves.", "inLanguage": "en", "headline": "Numbers Are Shadows | Chimeric Labs", "image": "https://chimericlabs.xyz/assets/cards/research-shadows.jpg?v=6f52e737", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-12"}</script>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="Numbers Are Shadows | Chimeric Labs">
+<meta property="og:description" content="Why does 5 split into factors on a square grid? Follow an ant from the number line to a doughnut and a theorem about integer points on elliptic curves.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/shadows/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-shadows.jpg?v=6f52e737">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Numbers Are Shadows | Chimeric Labs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Numbers Are Shadows | Chimeric Labs">
+<meta name="twitter:description" content="Why does 5 split into factors on a square grid? Follow an ant from the number line to a doughnut and a theorem about integer points on elliptic curves.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-shadows.jpg?v=6f52e737">
+<meta name="twitter:image:alt" content="Numbers Are Shadows | Chimeric Labs">
+<link rel="stylesheet" href="../../assets/share.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+</head>
+<body class="ds-page">
+<div class="ds-wrap">
+<nav aria-label="Site"><a href="../../">Chimeric Labs</a><a href="../../research.html">All research →</a></nav>
+<main>
+<article>
+<header>
+<span class="ds-kicker">Math film · 1 min 21 s · <time datetime="2026-12-12">12 Dec 2026</time></span>
+<h1 class="ds-h1" id="film">Numbers Are Shadows</h1>
+<p class="ds-lede">Five is prime among the integers. Give the number line a second direction and five splits into a pair of factors. Follow the ant to see how a change of space turns questions about numbers into questions about points.</p>
+</header>
+<figure>
+<video id="player" aria-label="Numbers Are Shadows" controls playsinline preload="none" poster="poster.jpg" width="720" height="900" lang="en">
+<source src="shadows-720.webm" type="video/webm" media="(max-width: 48rem)">
+<source src="shadows-720.mp4" type="video/mp4" media="(max-width: 48rem)">
+<source src="shadows-1080.webm" type="video/webm">
+<source src="shadows-1080.mp4" type="video/mp4">
+<track kind="captions" src="shadows.vtt" srclang="en" label="English">
+<a href="shadows-720.mp4">Watch the MP4</a>
+</video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Numbers Are Shadows">
+<span class="share-h">Share</span>
+<a href="../../watch/research-shadows/shadows-720/">Video page</a>
+<a href="https://x.com/intent/post?text=Numbers%20Are%20Shadows&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-shadows%2Fshadows-720%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-shadows/shadows-720/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
+<details>
+<summary>Downloads and captions</summary>
+<div class="formats">
+<a href="shadows-720.mp4" download>720 MP4</a><a href="shadows-1080.mp4" download>1080 MP4</a>
+<a href="shadows-720.webm" download>720 WebM</a><a href="shadows-1080.webm" download>1080 WebM</a>
+<a href="shadows.vtt" download>English VTT</a>
+</div>
+</details>
+</figure>
+<div class="notes">
+<section>
+<h2><a href="#player" data-time="12" aria-label="Play from 12 seconds">0:12</a>Why 5 splits</h2>
+<p>Start at zero. Take two steps right and one up. Call that spot <i>2 + i</i>, where <i>i² = −1</i>. Reflect it across the number line to get <i>2 − i</i>. Multiply the two and the imaginary parts cancel.</p>
+<p class="equation">(2 + i)(2 − i) = 2² + 1² = 5</p>
+<p>Every integer grid point <i>a + bi</i> gives a sum of squares this way. The point (3, 2) gives 13. Squares leave a remainder of 0 or 1 when divided by 4, so two squares can never add up to 3 or 7. Both stay prime in the <a href="https://kconrad.math.uconn.edu/math5230f12/handouts/Zinotes.pdf#page=32">Gaussian integers (Conrad, 2012, §9)</a>.</p>
+<details>
+<summary>What is the cube’s shadow?</summary>
+<p>Imagine sliding a cube in a fourth direction. Each of its eight corners draws a new edge. The film projects the resulting four-dimensional cube into three dimensions, then onto the screen. The nested cubes show the starting and ending positions.</p>
+</details>
+<details>
+<summary>Where are the 12 points on the circle?</summary>
+<p>On x² + y² = 25, four points sit on the axes, five steps from the centre. The other eight come from 3² + 4² = 25. Swap 3 and 4 and choose either sign for each coordinate.</p>
+</details>
+</section>
+<section>
+<h2><a href="#player" data-time="30" aria-label="Play from 30 seconds">0:30</a>What the ant sees</h2>
+<p>On the surface of a doughnut, the ant can walk around the hole or around the tube. Up close, a small patch looks like a piece of the plane. A surface with these local maps is a two-dimensional manifold.</p>
+<p>A flat pattern can also come from a bigger space. <a href="https://pure.tue.nl/ws/files/4344195/597566.pdf#page=3">De&nbsp;Bruijn&nbsp;(1981,&nbsp;p.&nbsp;40)</a> cut through a five-dimensional grid with a plane and projected the centres of the cells it crossed. Those points give the corners of Penrose tiles.</p>
+<p>Order without a repeating unit also appears in <a href="https://doi.org/10.1103/PhysRevLett.53.1951">quasicrystals (Shechtman et al., 1984)</a>. In a different use of higher dimensions, <a href="https://arxiv.org/pdf/1803.08616">Kaluza&nbsp;(1921)</a> proposed a fifth dimension to describe gravity and electromagnetism together.</p>
+</section>
+<section>
+<h2><a href="#player" data-time="48" aria-label="Play from 48 seconds">0:48</a>One equation, two views</h2>
+<p class="equation">y² = x³ − 2</p>
+<p>Allow complex coordinates and include the point at infinity. The resulting elliptic curve has the shape of a <a href="https://math.mit.edu/classes/18.783/2023/LectureNotes15.pdf">torus (Sutherland, 2023, Corollary 15.12)</a>. Keep just the real coordinate pairs and you can draw the curve on graph paper. Now the arithmetic question becomes visible. Where does the curve pass through a grid crossing?</p>
+<p>At x = 3, we get y² = 27 − 2 = 25. Both 5 and −5 work. Could another grid point lie far off the screen? <a href="https://kconrad.math.uconn.edu/math5230f12/handouts/mordelleqn1.pdf#page=7">Euler’s proof (Conrad, 2012, Theorem 3.4)</a> rules out every other integer pair.</p>
+</section>
+<section>
+<h2><a href="#player" data-time="60" aria-label="Play from 1 minute">1:00</a>From one curve to many</h2>
+<p>The film counts five points in the window for y² = x³ + 1 and two for y² = x³ + 2. A window can miss points. For the average we need every integer point, however far out it lies.</p>
+<p><a href="https://link.springer.com/book/10.1007/978-88-7642-520-2">Siegel&nbsp;(1929)</a> proved that each such elliptic curve has only finitely many integer points. Could the average still grow without bound as we include more curves?</p>
+<p><a href="https://arxiv.org/pdf/1412.1047#page=3">Levent&nbsp;Alpoge&nbsp;(2015)</a> sorted elliptic curves over the rationals by height, a measure of the size of their coefficients. For each cutoff, add up the integer points on all curves up to that height and divide by the number of curves.</p>
+<p><strong>The average stays below 66 for all sufficiently large cutoffs.</strong> This gives no ceiling for a single curve.</p>
+<details>
+<summary>Which curves enter the average?</summary>
+<p>Use y² = x³ + Ax + B with integer A and B, where 4A³ + 27B² ≠ 0. To count each curve once, exclude models where some prime p has p⁴ dividing A and p⁶ dividing B. Height is the sixth root of max(4|A|³, 27B²).</p>
+<p><a href="https://arxiv.org/pdf/1412.1047#page=3">Alpoge,&nbsp;Theorem&nbsp;2</a>, first <a href="https://arxiv.org/abs/1412.1047">posted in 2014 and revised in 2015</a>, puts the upper limit of these averages below 65.8457.</p>
+</details>
+</section>
+</div>
+</article>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Numbers%20Are%20Shadows%20%7C%20Chimeric%20Labs&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fshadows%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/shadows/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main>
+</div>
+<script type="module">
+const player = document.querySelector('video')
+for (const link of document.querySelectorAll('[data-time]')) {
+  link.addEventListener('click', event => {
+    event.preventDefault()
+    player.currentTime = Number(link.dataset.time)
+    player.focus({ preventScroll: true })
+    player.scrollIntoView({ block: 'center', behavior: 'instant' })
+    player.play().catch(() => player.focus())
+  })
+}
+</script>
+</body>
+</html>
