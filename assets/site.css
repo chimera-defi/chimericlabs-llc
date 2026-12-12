@@ -50,10 +50,10 @@ h3.font-serif { font-stretch: 90%; font-weight: 700; letter-spacing: -.02em; }
 .fl-pill { text-transform: none; }
 
 /* Telemetry band: always-dark full-bleed strip behind the stats, with a canvas particle field. */
-.site-band { position: relative; isolation: isolate; }
+.site-band { position: relative; isolation: isolate; background: var(--band); }
 .site-band::before {
   content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -2;
-  background: var(--band);
+  background: inherit;
 }
 .band-ro { font: 400 clamp(24px, 3vw, 38px)/1.1 var(--f-mono); letter-spacing: -.02em; color: var(--band-ink); }
 .band-cap { margin-top: 4px; text-transform: none; color: var(--band-ink-2); }

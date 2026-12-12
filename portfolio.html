@@ -797,7 +797,7 @@
           const tagMarkup = tags
             .map(
               (tag) =>
-                `<span class="font-mono text-[10px] text-slate-300 border border-line bg-slate-800 px-2 py-0.5">${tag}</span>`
+                `<span class="font-mono text-xs text-slate-300 border border-line bg-slate-800 px-2 py-0.5">${tag}</span>`
             )
             .join("");
 
@@ -809,11 +809,11 @@
             <article class="flex flex-col gap-3 fl-card fl-card--link p-5">
               <div class="min-h-[3.25rem]">
                 <h3 class="text-sm font-semibold text-slate-100 leading-snug">${niceName(repo)}</h3>
-                <p class="mt-1 font-mono text-[11px] text-ink-2">${repo.name}</p>
+                <p class="mt-1 break-words font-mono text-xs text-ink-2">${repo.name}</p>
               </div>
               <p class="text-xs text-slate-400 leading-relaxed flex-1">${description}</p>
               <div class="flex flex-wrap gap-2">${tagMarkup}</div>
-              <div class="flex items-center justify-between gap-3 border-t border-line pt-3 text-[11px] text-slate-500">
+              <div class="flex items-center justify-between gap-3 border-t border-line pt-3 text-xs text-slate-500">
                 <span class="leading-snug">★ ${repo.stargazers_count} · Updated ${formatDate(repo.updated_at)}</span>
                 <a href="${repo.html_url}" target="_blank" rel="noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-end text-ink underline underline-offset-4 decoration-1 hover:decoration-2">GitHub →</a>
               </div>
