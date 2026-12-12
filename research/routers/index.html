@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice</title>
+<meta name="description" content="Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/routers/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<style>
+.art th, .art td { text-align: left; }
+.scroll table { min-width: 38rem; }
+</style>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/routers/", "description": "Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.", "inLanguage": "en", "headline": "Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice", "datePublished": "2026-12-12", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice">
+<meta property="og:description" content="Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/routers/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice">
+<meta name="twitter:description" content="Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.">
+<link rel="stylesheet" href="../../assets/share.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+</head>
+<body>
+<a class="skip" href="#article">Skip to content</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
+
+<main class="art-wrap">
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">← Research</a></nav>
+
+<article class="art" id="article">
+<header class="art-head">
+<p class="fl-label">Comparison &amp; tracker · <time datetime="2026-12-12">12 Dec 2026</time> · on behalf of ChimericLabs</p>
+<h1>Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice</h1>
+<p class="art-lede">A read-only comparison of four inference routers against MeshProof's local prototype, based on public docs read 2 Dec 2026 and Base chain logs read 10 Dec 2026.</p>
+<nav aria-label="On this page">
+<ol class="jump">
+<li><a href="#summary">Summary</a></li>
+<li><a href="#tracker">Tracker</a></li>
+<li><a href="#copy">What we copy</a></li>
+<li><a href="#benefits">Benefits of each</a></li>
+<li><a href="#gaps">Gaps and risks</a></li>
+<li><a href="#refresh">How to refresh this tracker</a></li>
+</ol>
+</nav>
+</header>
+
+<div class="art-col">
+
+<section id="summary">
+<h2>1. Summary</h2>
+<ul>
+<li>An inference router sits between an application and model hosts, providing one API endpoint, model selection, failover and billing.</li>
+<li>We compared four routers from public docs and sites: AntSeed, OpenRouter, ClawRouter and Venice, alongside <a href="../meshproof/">MeshProof</a>'s local prototype (docs read 2 Dec 2026; AntSeed Base logs read 10 Dec 2026).</li>
+<li>All four expose an OpenAI-compatible API, while their fees, payment rails and trust models differ sharply.</li>
+<li>OpenRouter and Venice rely on hosted or vetted infrastructure; AntSeed and ClawRouter settle in USDC on-chain with different custody and privacy trade-offs.</li>
+<li>One Base chain check on 10 Dec 2026 showed real AntSeed settlement volume ($18,642 in 24h) alongside high seller concentration (top 3 sellers 75.5%) and paid prices above headline base rates (1.55–2.05x).</li>
+<li>Unverified: none of the four routers was tested live, login-gated console pages were not read, and the 10 Dec 2026 on-chain check was one read, not re-checked.</li>
+</ul>
+</section>
+
+<section id="tracker">
+<h2>2. Tracker</h2>
+<p>Read-only snapshot from public pages and Base logs. None of the four routers was tested live.</p>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>Router</th>
+<th>What it is</th>
+<th>Pricing / fee</th>
+<th>Trust model</th>
+<th>Last read</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AntSeed</strong></td>
+<td>Peer-to-peer inference network with independent providers, OpenAI-compatible gateway and console.</td>
+<td>USD per 1M tokens (input, cached, output); 4% protocol fee; card (Crossmint) or USDC on Base (2 Dec 2026).</td>
+<td><code>peerId@model</code> and console logs; USDC stake, KBF fingerprint audits after the fact, wash-trading registry; P2P, provider sees peer id and can read prompts unless verified TEE (2 Dec &amp; 10 Dec 2026).</td>
+<td>2 Dec 2026 (docs); 10 Dec 2026 (Base logs)</td>
+<td>Read-only; not tested live</td>
+</tr>
+<tr>
+<td><strong>OpenRouter</strong></td>
+<td>Hosted inference router across model companies and hosts, with model catalogue, rankings and compare playground.</td>
+<td>Provider list price per token; 5.5% on credit purchase (min $0.80), 5% crypto; BYOK free to $25k/month, then 5%; card, AliPay or USDC (2 Dec 2026).</td>
+<td>Activity logged by provider; provider data-policy tiers; no model-identity check found; metadata logged, prompts opt-in (2 Dec 2026).</td>
+<td>2 Dec 2026</td>
+<td>Read-only; not tested live</td>
+</tr>
+<tr>
+<td><strong>ClawRouter</strong></td>
+<td>Local OpenAI-compatible router (port 8402) from BlockRunAI forwarding to the BlockRun gateway, with CLI logs.</td>
+<td>Vendor list price; $0.001 per-request x402 settlement fee; card top-up 5.5% + $0.30 per README; x402 USDC (Solana or Base) from local wallet or card key (2 Dec 2026).</td>
+<td><code>x-clawrouter-*</code> response headers and <code>reconcile</code> against ledger; provider accountability not documented; prompts reach BlockRun gateway, storage differs by endpoint (2 Dec 2026).</td>
+<td>2 Dec 2026</td>
+<td>Read-only; not tested live</td>
+</tr>
+<tr>
+<td><strong>Venice</strong></td>
+<td>Hosted inference service and chat app with API access and TEE/E2EE privacy modes.</td>
+<td>Per token for API; Pro $18/mo, Pro+ $68/mo, Max $200/mo; no separate fee stated; card, credits (100 = $1), VVV staking, or DIEM ($1/day API credit) (2 Dec 2026).</td>
+<td>Venice serves directly; TEE remote attestation (<code>/api/v1/tee/attestation</code>) for TEE models; on-device history, TEE and E2EE modes (2 Dec 2026).</td>
+<td>2 Dec 2026</td>
+<td>Read-only; not tested live</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="copy">
+<h2>3. What we copy</h2>
+<p>Six router features tracked against MeshProof's local devnet prototype (status as of 2 Dec 2026 and 10 Dec 2026; nothing deployed on a live chain).</p>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Who has it (read 2 Dec 2026)</th>
+<th>Where MeshProof stands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OpenAI-compatible endpoint</strong></td>
+<td>AntSeed, OpenRouter, ClawRouter (local :8402), Venice</td>
+<td>Built on local devnet: <code>/v1/chat/completions</code> tested with stock <code>openai</code> npm client, plus <code>/v1/messages</code>, <code>/v1/responses</code> and <code>/openapi.json</code> (2 Dec 2026).</td>
+</tr>
+<tr>
+<td><strong>Key budgets</strong></td>
+<td>AntSeed, OpenRouter (not seen on ClawRouter or Venice)</td>
+<td>Built on local devnet; returns HTTP 402 over budget (2 Dec 2026).</td>
+</tr>
+<tr>
+<td><strong>Routing modes</strong></td>
+<td>AntSeed (price, speed, trust), OpenRouter (<code>:floor</code>, <code>:nitro</code>, <code>:exacto</code>), ClawRouter (auto, eco, premium, free)</td>
+<td>Built on local devnet: <code>:floor</code> (default) and <code>:fast</code>, plus provider pinning via <code>&lt;id&gt;@model</code> (2 Dec 2026).</td>
+</tr>
+<tr>
+<td><strong>Per-provider latency</strong></td>
+<td>OpenRouter (latency and throughput); AntSeed (trust score); ClawRouter (reliability in ranking)</td>
+<td>Built on local devnet: p50, last latency, success and failure counts (2 Dec 2026).</td>
+</tr>
+<tr>
+<td><strong>Serving disclosure headers</strong></td>
+<td>ClawRouter (<code>x-clawrouter-*</code> headers); AntSeed uses console logs, OpenRouter uses per-provider activity</td>
+<td>Built on local devnet: <code>x-meshproof-*</code> response headers plus response body (2 Dec 2026).</td>
+</tr>
+<tr>
+<td><strong>Per-request receipts</strong></td>
+<td>ClawRouter (response headers and <code>reconcile</code> against ledger); AntSeed logs settles on-chain</td>
+<td>Partially built (10 Dec 2026): demo returns <code>jobRef</code>, <code>outputHash</code> and a 5-check Verify view; provider-signed receipts, the quality committee service and model-identity proof are not built.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="benefits">
+<h2>4. Benefits of each</h2>
+<ul>
+<li><strong>AntSeed.</strong> Permissionless peer-to-peer supply with on-chain Base USDC settlement and provider staking (docs read 2 Dec 2026).</li>
+<li><strong>OpenRouter.</strong> Large hosted catalogue with per-provider latency and throughput rankings, BYOK free up to $25k/month and deep docs (docs read 2 Dec 2026).</li>
+<li><strong>ClawRouter.</strong> Local OpenAI-compatible proxy with x402 USDC settlement on Solana or Base and explicit <code>x-clawrouter-*</code> serving headers (docs read 2 Dec 2026).</li>
+<li><strong>Venice.</strong> Hosted API with TEE remote attestation, E2EE modes, on-device history and fixed daily credit via DIEM (docs read 2 Dec 2026).</li>
+</ul>
+</section>
+
+<section id="gaps">
+<h2>5. Gaps and risks</h2>
+<ul>
+<li><strong>AntSeed 24h volume (10 Dec 2026, ~03:21 UTC, Base block 68,412,454 — one read, not re-checked).</strong> <code>ChannelSettled</code> logs showed $18,642 across 20,295 settles, 76 sellers and 295 buyers (dashboard showed $18,621 and 20,275). Super Seeder's 30-day total was $4,365 across 10,132 settles and 271 buyers (dashboard claimed 10,111 and 272).</li>
+<li><strong>AntSeed concentration (10 Dec 2026 — one read, not re-checked).</strong> Top 3 sellers took 75.5% of 24h dollars; top 3 buyers accounted for 15.7%. 74.2% of 24h dollars came from buyers spending at least 95% with one seller. No direct buyer-equals-seller settles appeared, but buyer funding was not traced, so common control is not ruled out.</li>
+<li><strong>AntSeed paid prices vs headline rates (10 Dec 2026 — one read, not re-checked; field layout inferred).</strong> Super Seeder buyers paid 1.55–2.05x that day's base prices, or about 77–101% of Venice list by model against a 73% claim. Some Claude offers listed at 1–3% of list, pointing to resold seats or substituted models.</li>
+<li><strong>AntSeed emissions (10 Dec 2026 — docs, not contracts).</strong> ANTS buyer emissions looked larger than weekly spend (estimated ~$80k pool vs ~$62k weekly spend), creating a wash-trading motive; Super Seeder returns 5% as SEED.</li>
+<li><strong>Privacy and custody (2 Dec &amp; 10 Dec 2026).</strong> On AntSeed, sellers need no approval and can read every prompt unless a verified TEE is used, and the gateway holds buyer wallet keys. On OpenRouter, metadata is logged and no model-identity check was found. On ClawRouter, prompts reach the BlockRun gateway and provider accountability is not documented.</li>
+<li><strong>MeshProof limits (10 Dec 2026).</strong> Runs only on a local chain with one small local model and mock listings. Contracts are unaudited, there is no TEE or E2EE, and provider-signed receipts, the quality committee service and model-identity proof are not built.</li>
+</ul>
+</section>
+
+<section id="refresh">
+<h2>6. How to refresh this tracker</h2>
+<p>Re-read the public docs, pricing and privacy pages for AntSeed (<code>antseed.com/docs/</code>, <code>antseedstats.com/network</code>), OpenRouter (<code>openrouter.ai/docs</code>, <code>/pricing</code>), ClawRouter (<code>github.com/BlockRunAI/ClawRouter</code>, <code>blockrun.ai/docs</code>) and Venice (<code>docs.venice.ai</code>, <code>venice.ai/pricing</code>).</p>
+<p>Re-query Base <code>ChannelSettled</code> logs (<code>0xBA66d3b4fbCf472F6F11D6F9F96aaCE96516F09d</code>) for AntSeed volume, concentration and settled prices, and check emission contracts directly where possible.</p>
+<p>Update every last-read date and every dated figure in the tables and risk notes, and keep any future live tests separate from read-only checks.</p>
+</section>
+
+</div>
+</article>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Inference%20routers%20compared%3A%20AntSeed%2C%20OpenRouter%2C%20ClawRouter%2C%20Venice&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Frouters%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/routers/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main>
+
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>
