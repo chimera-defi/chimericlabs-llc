@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="motion-safe:scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -39,20 +39,6 @@
     <link rel="stylesheet" href="assets/field-lab/field-lab.css" />
     <link rel="stylesheet" href="assets/site.css" />
 
-    <!-- Motion gate, runs before first paint: html.js enables the hidden initial states,
-         html.intro marks a session's first visit (never under reduced motion). -->
-    <script>
-      (function (r) {
-        r.classList.add("js");
-        try {
-          if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !sessionStorage.getItem("fl-intro")) {
-            sessionStorage.setItem("fl-intro", "1");
-            r.classList.add("intro");
-            r.style.setProperty("--t0", "1s");
-          }
-        } catch {}
-      })(document.documentElement);
-    </script>
     <script src="https://cdn.tailwindcss.com"></script>
 
     <script>
@@ -143,22 +129,21 @@
       >
         <!-- Field Lab rig: self-drawing apparatus + scan line (assets/field-lab/lab-rig.svg) -->
         <img class="hero-rig" src="assets/field-lab/lab-rig.svg" alt="" width="800" height="600" />
-        <div class="site-hero-grid grid min-w-0 gap-16 lg:contents">
+        <div class="site-hero-grid min-w-0 lg:contents">
           <div class="min-w-0">
-            <p class="rise mb-7 fl-label text-accent-ink">
+            <p class="mb-4 fl-label text-accent-ink">
               Design &amp; Development Studio
             </p>
             <h1
               id="hero-headline"
-              style="--rd:.1s"
-              class="rise max-w-2xl break-words font-serif text-4xl sm:text-6xl lg:text-7xl text-slate-50 text-balance"
+              class="max-w-2xl break-words font-serif text-[clamp(2.75rem,6vw,4.5rem)] text-slate-50 text-balance"
             >
               We design and build software, from first idea to production.
             </h1>
-            <p style="--rd:.2s" class="rise mt-8 max-w-lg text-lg text-slate-400 leading-relaxed">
+            <p class="mt-5 max-w-lg text-lg text-slate-400 leading-relaxed">
               We work for clients and on our own products. Mainly product design, smart contracts, frontends and AI agent tooling.
             </p>
-            <div style="--rd:.3s" class="rise mt-10 flex flex-wrap gap-4">
+            <div class="mt-7 flex flex-wrap gap-3">
               <a
                 href="mailto:hello@chimericlabs.xyz"
                 class="fl-btn fl-btn--primary"
@@ -174,50 +159,46 @@
             </div>
           </div>
 
-          <div class="relative hidden h-[420px] lg:block" role="img" aria-label="ChimericLabs product build map">
-            <div class="absolute inset-0 fl-graph-paper"></div>
-            <div class="absolute left-2 top-3 fl-spec-text text-ink-2">What we build</div>
-            <div class="absolute z-10 left-8 top-20 w-44 border border-line bg-surface px-4 py-3">
+          <div class="hidden lg:grid grid-cols-2 gap-3" role="img" aria-label="ChimericLabs product build map">
+            <div class="col-span-2 fl-spec-text text-ink-2">What we build</div>
+            <div class="border border-line bg-surface px-4 py-3">
               <p class="fl-spec-text text-ink-2">Product</p>
               <p class="mt-1 text-sm font-medium text-slate-100">Design system</p>
             </div>
-            <div class="absolute z-10 right-4 top-32 w-40 border border-line bg-surface px-4 py-3">
+            <div class="border border-line bg-surface px-4 py-3">
               <p class="fl-spec-text text-ink-2">Protocol</p>
               <p class="mt-1 text-sm font-medium text-slate-100">Contracts + APIs</p>
             </div>
-            <div class="absolute z-10 left-24 top-56 w-48 border border-line bg-surface px-4 py-3">
+            <div class="border border-line bg-surface px-4 py-3">
               <p class="fl-spec-text text-ink-2">AI Tooling</p>
               <p class="mt-1 text-sm font-medium text-slate-100">Agent workflows</p>
             </div>
-            <div class="absolute z-10 right-0 bottom-8 w-48 border border-line bg-surface px-4 py-3">
+            <div class="border border-line bg-surface px-4 py-3">
               <p class="fl-spec-text text-ink-2">Ops</p>
               <p class="mt-1 text-sm font-medium text-slate-100">Launch + iteration</p>
             </div>
-            <div class="absolute left-[13rem] top-[7.3rem] h-px w-24 bg-line"></div>
-            <div class="absolute left-[16.5rem] top-[10.5rem] h-28 w-px bg-line"></div>
-            <div class="absolute left-[17rem] top-[17.5rem] h-px w-28 bg-line"></div>
           </div>
         </div>
 
         <!-- Proof strip -->
         <div
-          class="site-band mt-20 grid grid-cols-2 py-8 sm:grid-cols-4 sm:py-12"
+          class="site-band mt-8 lg:mt-12 grid grid-cols-2 py-8 sm:grid-cols-4 sm:py-9"
           aria-label="At a glance"
         >
           <canvas aria-hidden="true"></canvas>
-          <div class="border-band-line px-6 py-2">
+          <div class="border-band-line px-3 py-3 sm:px-6">
             <div class="band-ro">4+</div>
             <div class="fl-label band-cap">Production systems shipped</div>
           </div>
-          <div class="border-l border-band-line px-6 py-2">
+          <div class="border-l border-band-line px-3 py-3 sm:px-6">
             <div class="band-ro">4</div>
             <div class="fl-label band-cap">Hackathon wins and finalist places</div>
           </div>
-          <div class="border-t border-band-line px-6 py-2 sm:border-l sm:border-t-0">
+          <div class="border-t border-band-line px-3 py-3 sm:px-6 sm:border-l sm:border-t-0">
             <div class="band-ro">39</div>
             <div class="fl-label band-cap">Original public repos on GitHub</div>
           </div>
-          <div class="border-l border-t border-band-line px-6 py-2 sm:border-t-0">
+          <div class="border-l border-t border-band-line px-3 py-3 sm:px-6 sm:border-t-0">
             <div class="band-ro">9</div>
             <div class="fl-label band-cap">Repos outside our account with our code</div>
           </div>
@@ -239,9 +220,9 @@
             <article class="flex flex-col gap-5 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Payments · Design &amp; Development Partner</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">AutoPay Protocol</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">AutoPay Protocol</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Non-custodial crypto subscription payments for people and AI agents. As AutoPay’s design and development partner, we work on the product UX, protocol interfaces, frontend and agent payment integration.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-5 text-sm">
@@ -263,9 +244,9 @@
             <article class="flex flex-col gap-5 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Our Product · AI Developer Tooling</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Token Reduce</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Token Reduce</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Cuts the tokens AI coding agents spend reading code. It runs cheap discovery first, routing lookups across file paths, snippets and code structure, and its hooks block broad reads.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-5 text-sm">
@@ -282,9 +263,9 @@
             <article class="flex flex-col gap-5 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Our Product · Spec Editor</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">SpecForge</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">SpecForge</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 An editor where people and AI agents write specs together in one shared markdown document, with review on every change. It runs in the browser, in the terminal, over a REST API and as an autonomous agent. The result is a spec a team can build from.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-5 text-sm">
@@ -301,9 +282,9 @@
             <article class="flex flex-col gap-5 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Our Product · Liquid Staking</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">SharedDeposit (sgETH)</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">SharedDeposit (sgETH)</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Our liquid staking protocol on Ethereum mainnet, which we fund, build and run. The contracts cover the sgETH staking token, minter, rewards receiver, withdrawal queue and rollover, with a beacon chain oracle alongside. We have shipped it through several upgrade cycles.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-5 text-sm">
@@ -345,9 +326,9 @@
             <article class="flex flex-col gap-5 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Agent Benchmark</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">DispatchBench</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">DispatchBench</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Which model and effort level should do the coding work? DispatchBench runs Claude and Codex configs on fresh problems and repo tasks. It reports pass rate, cost and time per pass, and picks the cheapest config that still passes.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-5 text-sm">
@@ -359,9 +340,9 @@
             <article class="flex flex-col gap-5 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Concept · Music Tokenization</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Breakout</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Breakout</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 A design concept for backing musicians early. It is a mock with placeholder numbers: no live trading, no wallet connection and no real artists.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-5 text-sm">
@@ -372,9 +353,9 @@
             <article class="flex flex-col gap-5 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Explainer · SHA-256 mining</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">We made our SHA-256 miner about 42 times faster</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">We made our SHA-256 miner about 42 times faster</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 Our SHA-256 miner went from 2.6 to 109 million guesses a second: C++ to Rust on a SIMD library, then our patch on top. Pictures, steps and every measured run.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-5 text-sm">
@@ -385,9 +366,9 @@
             <article class="flex flex-col gap-5 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Explainer · SHA-256 search cost</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">What it costs to find a SHA-256 prefix</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">What it costs to find a SHA-256 prefix</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 How many guesses, and how much time, a hash that starts with your prefix needs. Each extra Base64 character costs 64 times more. Pictures and a calculator.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-5 text-sm">
@@ -398,9 +379,9 @@
             <article class="flex flex-col gap-5 fl-card fl-card--link">
               <div>
                 <span class="fl-label">Experiment &middot; Ghibli-style film</span>
-                <h3 class="mt-2 font-serif text-xl text-slate-100">Recreating a Ghibli-style short film in code</h3>
+                <h3 class="mt-2 font-serif text-2xl text-slate-100">Recreating a Ghibli-style short film in code</h3>
               </div>
-              <p class="flex-1 text-sm text-slate-400 leading-relaxed">
+              <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 A 43.8 second film from generated art and a small canvas engine, with a giant white wolf. What worked and what went wrong.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-5 text-sm">

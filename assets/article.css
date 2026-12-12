@@ -29,12 +29,12 @@ body { margin: 0; min-height: 100vh; }
 .art-wrap { max-width: 72rem; margin: 0 auto; padding: calc(3.5rem + var(--space-5)) var(--space-4) calc(var(--section-y) / 2); }
 @media (min-width: 640px) { .art-wrap { padding-inline: 2rem; } }
 .art-crumb { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); min-height: 44px; font-size: .875rem; }
-.art-col { max-width: 46rem; }
+.art-col { max-width: 44rem; }
 .art-head { max-width: 46rem; margin-top: var(--space-5); }
 
 /* Type: Archivo squeezed per level, as on the site's own headings. */
-.art h1, .art h2, .art h3 { font-family: var(--f-display); font-weight: 800; word-spacing: .15em; text-wrap: balance; overflow-wrap: break-word; }
-.art h1 { margin: var(--space-3) 0 0; font-size: clamp(2.25rem, 7vw, 3.5rem); font-stretch: 68%; line-height: .95; letter-spacing: -.03em; }
+.art h1, .art h2, .art h3 { font-family: var(--f-display); font-weight: 800; word-spacing: .06em; text-wrap: balance; overflow-wrap: break-word; }
+.art h1 { margin: var(--space-3) 0 0; font-size: clamp(2.25rem, 7vw, 3.5rem); font-stretch: 68%; line-height: 1.03; letter-spacing: -.03em; }
 .art h2 { margin: 0; font-size: clamp(1.5rem, 4vw, 1.875rem); font-stretch: 82%; line-height: 1.1; letter-spacing: -.03em; }
 .art h3 { margin: var(--space-5) 0 0; font-size: 1.125rem; font-stretch: 90%; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 .art-lede { margin: var(--space-4) 0 0; font-size: 1.125rem; line-height: 1.6; color: var(--ink-2); }
@@ -56,12 +56,14 @@ body { margin: 0; min-height: 100vh; }
 
 /* Tables: mono labels over 1px rules; wide ones scroll inside their own box, never the page. */
 .scroll { margin-top: var(--space-4); overflow-x: auto; }
-.art table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.art table { width: 100%; font-variant-numeric: tabular-nums; border-collapse: collapse; font-size: .875rem; }
 .art caption { text-align: left; padding-bottom: var(--space-2); }
 .art th, .art td { padding: var(--space-2) var(--space-2); text-align: right; border-top: 1px solid var(--line); vertical-align: top; }
 .art th:first-child, .art td:first-child { text-align: left; }
 .art thead th { border-top: 0; border-bottom: 1.5px solid var(--ink); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
 .art tbody th { font-weight: 500; }
+.art thead { background: var(--surface); }
+.art tbody tr:is(:hover, :focus-within) { background: var(--surface-2); }
 .art td.mono, .art th.mono { font-family: var(--f-mono); }
 
 /* Disclosure, definitions, sources. */
