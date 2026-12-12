@@ -65,8 +65,8 @@ $0.0660 per second
 185.6 s median to finish (2 runs)
 quality 3.50 of 5
 identity 3.0, motion 4.0, clean 3.5
-480p; background swaps, strong push-in
-beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 480p; background swaps, strong push-in, beaten on this chart"/>
+864x496, background swaps, strong push-in
+beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 864x496, background swaps, strong push-in, beaten on this chart"/>
 <text class="pl2" data-model="seedance-2.0" x="606.9" y="255.0" text-anchor="start">seedance-2.0</text>
 <circle class="pd" cx="581.2" cy="224.4" r="7" tabindex="0" data-model="seedance-2.5-flash" data-family="bytedance" data-x="0.0637" data-y="3.67" data-tip="seedance-2.5-flash
 $0.0637 per second
@@ -162,8 +162,8 @@ $0.0660 per second
 185.6 s median to finish (2 runs)
 quality 3.50 of 5
 identity 3.0, motion 4.0, clean 3.5
-480p; background swaps, strong push-in
-beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 480p; background swaps, strong push-in, beaten on this chart"/>
+864x496, background swaps, strong push-in
+beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 864x496, background swaps, strong push-in, beaten on this chart"/>
 <text class="pl2" data-model="seedance-2.0" x="773.4" y="255.0" text-anchor="start">seedance-2.0</text>
 <circle class="pd" cx="410.6" cy="224.4" r="7" tabindex="0" data-model="seedance-2.5-flash" data-family="bytedance" data-x="95.2" data-y="3.67" data-tip="seedance-2.5-flash
 $0.0637 per second
@@ -256,8 +256,8 @@ $0.0660 per second
 185.6 s median to finish (2 runs)
 quality 3.50 of 5
 identity 3.0, motion 4.0, clean 3.5
-480p; background swaps, strong push-in
-beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 480p; background swaps, strong push-in, beaten on this chart"/>
+864x496, background swaps, strong push-in
+beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 864x496, background swaps, strong push-in, beaten on this chart"/>
 <text class="pl2" data-model="seedance-2.0" x="773.4" y="222.5" text-anchor="start">seedance-2.0</text>
 <circle class="pd" cx="410.6" cy="223.7" r="7" tabindex="0" data-model="seedance-2.5-flash" data-family="bytedance" data-x="95.2" data-y="0.0637" data-tip="seedance-2.5-flash
 $0.0637 per second
