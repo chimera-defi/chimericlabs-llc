@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 COLS = ["date", "week_reset", "percent_used", "fable_percent",
         "split_claude_code", "split_chats", "split_cowork", "split_other", "sampled_at"]
-ROW = re.compile(r"Current week \((all models|Fable)\): (\d+)% used · resets (\w{3}) (\d{1,2}), (\d{1,2})(?::(\d\d))?(am|pm) \(([\w/+-]+)\)")
+ROW = re.compile(r"Current week \((all models|Fable)\): (\d+)% used(?: · day [1-7] of 7)? · resets (\w{3}) (\d{1,2}), (\d{1,2})(?::(\d\d))?(am|pm) \(([\w/+-]+)\)")
 MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
 
 
