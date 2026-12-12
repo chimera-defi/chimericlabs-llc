@@ -35,6 +35,10 @@ def money(x):
     return f'{x:,.2f}' if x >= 0.1 else f'{x:.3f}'
 
 
+def of_kind(k):
+    return [p for p in data['projects'] if p['kind'] == k]
+
+
 def routers():
     return [p for p in data['projects'] if p['kind'] == 'router']
 
@@ -51,33 +55,26 @@ def priced():
     return [p for p in routers() if p.get('price')]
 
 
-def project_rows():
+def project_rows(kind):
     seen = set()
     for p in data['projects']:
         if p['name'] in seen or not p['sources'] or p['checked'] > data['checked']:
             raise ValueError(f"Check name, sources and date for {p['name']}")
         seen.add(p['name'])
-    for p in sorted(routers(), key=lambda p: p['name'].lower()):
+    for p in sorted(of_kind(kind), key=lambda p: p['name'].lower()):
         pr = p.get('price')
-        kind = 'Crypto' if p['crypto'] else 'Non-crypto'
-        if pr:
-            pin, pout = money(pr['in']), money(pr['out'])
-            rat = f"{ratio(p):.2f}×"
-            stamp = f"{day(pr['date'])} {pr['time']} UTC"
-            keys = (pr['in'], pr['out'], ratio(p))
-            srcs_price = f' <a href="{esc(pr["src"])}">price: {esc(host(pr["src"]))}</a>'
-        else:
-            pin = pout = rat = stamp = 'not listed'
-            keys = ('', '', '')
-            srcs_price = ''
+        crypto = 'Crypto' if p['crypto'] else 'Non-crypto'
+        srcs_price = f' <a href="{esc(pr["src"])}">price: {esc(host(pr["src"]))}</a>' if pr else ''
         srcs = ' '.join(link(u, f'{host(u)} [{i}]') for i, u in enumerate(p['sources'], 1)) + srcs_price
         cells = [
             (f'<th scope="row">{esc(p["name"])}</th>', p['name'].lower()),
             (esc(p['group']), p['group'].lower()),
-            (kind, kind),
+            (crypto, crypto),
             (esc(p['token'] or 'None'), (p['token'] or '').lower()),
-            (pin, keys[0]), (pout, keys[1]), (rat, keys[2]),
-            (esc(stamp), pr['date'] + pr['time'] if pr else ''),
+        ]
+        if kind == 'router':
+            cells.append((f"${money(basket(p))} · {ratio(p):.2f}×" if pr else '–', ratio(p) if pr else ''))
+        cells += [
             (esc(p['fee']), p['fee'].lower()),
             (esc(p['benefit']), p['benefit'].lower()),
             (srcs, ''),
@@ -91,30 +88,34 @@ def project_rows():
         yield f'<tr data-crypto="{int(p["crypto"])}">{out}</tr>\n'
 
 
-COLS = ['Project', 'Type', 'Crypto', 'Token · chain', 'Input $/1M', 'Output $/1M', 'In+out vs OpenRouter',
-        'Price read', 'Fee model', 'Benefits', 'Sources']
-NUMERIC = {4, 5, 6}
+def table_block(kind, sid, title, intro, cols, num):
+    heads = ''.join(f'<th scope="col"{" data-num" if i in num else ""}{' aria-sort="ascending"' if i == 0 else ""}>{h}</th>' for i, h in enumerate(cols))
+    yield f"""<section id="{sid}" class="wide tbl">
+<h2>{title}</h2>
+<p>{intro}</p>
+<div class="chips" role="group" aria-label="Filter by type" hidden>
+<button type="button" class="chip" data-kind="all" aria-pressed="true">All</button>
+<button type="button" class="chip" data-kind="1" aria-pressed="false">Crypto</button>
+<button type="button" class="chip" data-kind="0" aria-pressed="false">Non-crypto</button>
+</div>
+<div class="scroll wide-scroll" tabindex="0" role="region" aria-label="{title} table, scrolls sideways"><table class="cmp"><caption class="sr">{title} by type, token and fee</caption>
+<thead><tr>{heads}</tr></thead>
+<tbody>
+{''.join(project_rows(kind))}</tbody></table></div>
+</section>"""
 
 
 def block_table():
-    rs = routers()
-    n = len(rs)
-    c = sum(p['crypto'] for p in rs)
-    heads = ''.join(f'<th scope="col"{" data-num" if i in NUMERIC else ""}{' aria-sort="ascending"' if i == 0 else ""}>{h}</th>' for i, h in enumerate(COLS))
     m = data['matched']
-    yield f"""<section id="compare-table" class="wide">
-<h2>Inference routers</h2>
-<p>USD per million tokens for {esc(m['label'])}. OpenRouter is 1.00×; below 1 is cheaper. Crypto means the project has its own token or buyers pay per call on-chain or by Lightning.</p>
-<div class="chips" role="group" aria-label="Filter by type" hidden>
-<button type="button" class="chip" data-kind="all" aria-pressed="true">All <span>{n}</span></button>
-<button type="button" class="chip" data-kind="1" aria-pressed="false">Crypto <span>{c}</span></button>
-<button type="button" class="chip" data-kind="0" aria-pressed="false">Non-crypto <span>{n - c}</span></button>
-</div>
-<div class="scroll wide-scroll" tabindex="0" role="region" aria-label="Router table, scrolls sideways"><table id="cmp"><caption class="sr">Routers by type, token, price and fee</caption>
-<thead><tr>{heads}</tr></thead>
-<tbody>
-{''.join(project_rows())}</tbody></table></div>
-</section>"""
+    yield from table_block('router', 'compare-table', 'Inference routers',
+        f"One API in front of many models. The price column is in plus out, USD per million tokens, for {esc(m['label'])}, as a multiple of OpenRouter. Crypto means the project has its own token or buyers pay per call on-chain or by Lightning.",
+        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M · vs OpenRouter', 'Fee model', 'Benefits', 'Sources'], {4})
+
+
+def block_providers():
+    yield from table_block('provider', 'providers', 'Inference providers',
+        'Projects that run or resell their own inference capacity.',
+        ['Project', 'Type', 'Crypto', 'Token · chain', 'Fee model', 'Benefits', 'Sources'], set())
 
 
 def block_chart():
@@ -145,7 +146,7 @@ def block_gas():
 </section>"""
 
 
-BLOCKS = {'table': block_table, 'chart': block_chart, 'gas': block_gas}
+BLOCKS = {'table': block_table, 'providers': block_providers, 'chart': block_chart, 'gas': block_gas}
 
 
 def build(text):

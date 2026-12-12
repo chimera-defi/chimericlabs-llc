@@ -1561,6 +1561,62 @@
    "checked": "2026-12-12",
    "crypto": false,
    "kind": "provider"
+  },
+  {
+   "name": "RouteLLM",
+   "group": "Routers and marketplaces",
+   "token": "",
+   "fee": "Open-source framework, free to run.",
+   "benefit": "Routes each request between a strong and a weaker model to cut cost.",
+   "sources": [
+    "https://github.com/lm-sys/RouteLLM"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": false,
+   "kind": "router"
+  },
+  {
+   "name": "Atoma Network",
+   "group": "Compute and training",
+   "token": "",
+   "fee": "The docs list no per-token price.",
+   "benefit": "Independent nodes run text, image and video jobs inside trusted hardware.",
+   "sources": [
+    "https://atoma.gitbook.io/atoma-docs"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "provider"
+  },
+  {
+   "name": "Ritual",
+   "group": "Compute and training",
+   "token": "",
+   "fee": "Jobs are paid from an on-chain wallet; the docs list no rate.",
+   "benefit": "A buyer can request a job or a subscription from nodes through one client.",
+   "sources": [
+    "https://infernet-client.docs.ritual.net/"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "provider"
+  },
+  {
+   "name": "dphnAI (Dolphin)",
+   "group": "Decentralized inference network",
+   "token": "",
+   "fee": "The site lists no price.",
+   "benefit": "Web chat, a Telegram bot, a model list and a network page for node operators.",
+   "sources": [
+    "https://dphn.ai/"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "provider"
   }
  ],
  "matched": {
