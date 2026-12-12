@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inference prices compared | Chimeric Labs</title>
+<meta name="description" content="Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/inference-prices/">
+<link rel="icon" href="../../assets/cards/research-inference-prices.jpg">
+<link rel="stylesheet" href="../../design-system/styles.css">
+<style>
+:root {
+  --ds-max: 68rem;
+  --ds-section-y: calc(2 * var(--space-8));
+  --f-body: var(--font-body);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-bg: var(--color-neutral-100);
+    --color-surface: var(--color-neutral-200);
+    --color-text: var(--color-neutral-900);
+    --color-divider: var(--color-neutral-500);
+    --color-neutral-300: var(--color-neutral-800);
+    --color-accent-400: var(--color-accent-700);
+    --color-accent-300: var(--color-accent-700);
+    --color-accent-200: var(--color-accent-900);
+    --color-accent-800: var(--color-accent-100);
+  }
+}
+section, header { padding-block: var(--ds-section-y) }
+section { border-top: thin solid var(--color-divider) }
+figure { display: grid; gap: var(--space-3); padding: var(--space-8); border-radius: var(--radius-md); background: var(--color-surface) }
+figure p { display: flex; justify-content: space-between }
+figure i { height: var(--space-3); background: var(--color-neutral-500); border-radius: var(--radius-sm) }
+figure i:last-child { background: var(--color-accent); width: 10.385% }
+thead strong { color: var(--color-text); font-weight: var(--font-heading-weight); letter-spacing: normal }
+tr > :is(td, th):not(:first-child) { text-align: right }
+td:not(:first-child) { white-space: nowrap }
+summary { cursor: pointer; color: var(--color-accent-300); padding-block: var(--space-4) }
+main { font-size: 1rem; padding-bottom: var(--ds-section-y) }
+nav a, details a { display: inline-flex; align-items: center; min-height: calc(2 * var(--space-8)) }
+@media (max-width: 23rem) {
+  :root { --ds-pad: var(--space-4); --space-2: var(--space-1) }
+}
+</style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="Inference prices compared | Chimeric Labs">
+<meta property="og:description" content="Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/inference-prices/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Inference prices compared | Chimeric Labs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Inference prices compared | Chimeric Labs">
+<meta name="twitter:description" content="Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc">
+<meta name="twitter:image:alt" content="Inference prices compared | Chimeric Labs">
+<link rel="stylesheet" href="../../assets/share.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/inference-prices/", "description": "Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.", "inLanguage": "en", "headline": "Inference prices compared | Chimeric Labs", "image": "https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+</head>
+<body class="ds-page ds-num">
+<div class="ds-topbar"><div><a href="/">← Chimeric Labs</a></div></div>
+<main class="ds-wrap">
+<header class="ds-split">
+<div>
+<span class="ds-kicker">Research · 12 Dec 2026</span>
+<h1 class="ds-h1">Inference prices</h1>
+<p class="ds-lede">The lowest Surplus offer beat OpenRouter’s list price on all five models we checked. We have no head-to-head test of answer quality on these routes.</p>
+</div>
+<figure aria-label="Cost of one million input tokens plus one million output tokens for Claude Opus 5.5">
+<h2 class="card-title">Claude Opus 5.5</h2>
+<p class="ds-muted">1M input + 1M output · USD</p>
+<p>OpenRouter <strong>$24.00</strong></p><i aria-hidden="true"></i>
+<p>Surplus best offer <strong>$2.49</strong></p><i aria-hidden="true"></i>
+</figure>
+</header>
+<section class="ds-split">
+<div>
+<h2 class="ds-title">Router quotes</h2>
+<p class="ds-lede">Each pair shows input / output in USD per million tokens. We matched model names at the base rate for uncached text, before fees.</p>
+<p class="ds-lede"><a href="https://openrouter.ai/api/v1/models">OpenRouter list prices</a> and <a href="https://www.surplusintelligence.ai/markets">Surplus best offers</a> as of 12 Dec 2026, 14:09 UTC. We rounded after calculating totals.</p>
+</div>
+<div class="ds-stack">
+<table class="table" aria-label="USD per million input and output tokens">
+<thead><tr><th><strong>Model</strong></th><th><strong>OpenRouter</strong></th><th><strong>Surplus</strong></th></tr></thead>
+<tbody>
+<tr><td>Claude Opus 5.5</td><td>4 / 20</td><td>0.415 / 2.077</td></tr>
+<tr><td>Claude Sonnet 5.5</td><td>2 / 10</td><td>0.608 / 3.038</td></tr>
+<tr><td>GPT-6.2 Sol</td><td>2 / 10</td><td>0.173 / 0.863</td></tr>
+<tr><td>Gemini 4 Neon</td><td>3 / 15</td><td>1.485 / 7.425</td></tr>
+<tr><td>Gemini 4 Argon</td><td>4 / 20</td><td>1.200 / 6.000</td></tr>
+</tbody>
+</table>
+<p class="ds-muted">For Opus, Surplus showed a 90% best discount and a 25% median discount. The cheapest offer can change or sell out.</p>
+</div>
+</section>
+<section class="ds-split">
+<div>
+<h2 class="ds-title">Subscription value</h2>
+<p class="ds-lede">Google AI Pro worked out to about CA$0.50 per million tokens on two DispatchBench runs. Each used seven percentage points of weekly quota on a CA$26.99 monthly plan.</p>
+</div>
+<div>
+<table class="table" aria-label="Estimated subscription cost in Canadian dollars">
+<thead><tr><th><strong>Gemini 4</strong></th><th><strong>Calls</strong></th><th><strong>CA$/call</strong></th><th><strong>CA$/1M</strong></th></tr></thead>
+<tbody>
+<tr><td>Neon</td><td>60</td><td>0.0073</td><td>0.51</td></tr>
+<tr><td>Argon</td><td>48</td><td>0.0091</td><td>0.50</td></tr>
+</tbody>
+</table>
+<details>
+<summary>How we valued the quota</summary>
+<p>CA$26.99 × 12 months ÷ 52 weeks × 7% gives about CA$0.436 per run. We divided by the calls or the reported input plus output tokens, counting each field once.</p>
+<p>Neon used 501,776 input and 356,673 output tokens on 25 Nov 2026. Argon used 838,069 input and 36,568 output on 26 Nov. Both ran at medium effort.</p>
+<p>At the 12 Dec quotes, treating all input as uncached, the Neon run would cost US$3.39 on Surplus or US$6.86 on OpenRouter. Argon would cost US$1.23 or US$4.08, respectively.</p>
+<p>The account was shared and quota readings vary by about a point. Unused quota raises the effective cost.</p>
+<a href="/dispatchbench/ergo.html#price-sources">DispatchBench quota notes</a>
+</details>
+</div>
+</section>
+<section class="ds-split">
+<div>
+<h2 class="ds-title">What passed?</h2>
+<p class="ds-lede">All three models passed the same 12 Python problems on the first attempt. SubQ cost the least per attempt and took the longest. A lower price alone tells us little about correctness or speed.</p>
+</div>
+<div class="ds-stack">
+<table class="table" aria-label="First attempts on 12 DispatchBench problems per model">
+<thead><tr><th><strong>Model</strong></th><th><strong>Passed</strong></th><th><strong>USD/try</strong></th><th><strong>Median</strong></th></tr></thead>
+<tbody>
+<tr><td>SubQ Savant 1.4</td><td>12/12</td><td>0.0043</td><td>150.2 s</td></tr>
+<tr><td>Claude Sonnet 5.5</td><td>12/12</td><td>0.0130</td><td>10.1 s</td></tr>
+<tr><td>GPT-6.3 Astra Fast</td><td>12/12</td><td>0.0933</td><td>9.5 s</td></tr>
+</tbody>
+</table>
+<p class="ds-muted"><a href="https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results">DispatchBench</a> mean API cost equivalents for problems 1–12, repeat one. SubQ ran on 3 Dec, Sonnet on 22 Oct and Astra on 12 Dec 2026. Sonnet and Astra used medium effort.</p>
+<p>These runs tested models independently of the two routers. MeshProof is still a local prototype.</p>
+</div>
+</section>
+<nav class="ds-row" aria-label="Related research">
+<a href="../routers/">Router comparison</a>
+<a href="../meshproof/#compare">MeshProof</a>
+<a href="/dispatchbench/">DispatchBench</a>
+</nav>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Inference%20prices%20compared%20%7C%20Chimeric%20Labs&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Finference-prices%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/inference-prices/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main>
+</body>
+</html>
