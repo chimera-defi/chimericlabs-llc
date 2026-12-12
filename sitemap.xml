@@ -121,11 +121,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://chimericlabs.xyz/research/meshproof-forks/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://chimericlabs.xyz/research/abc/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -136,17 +131,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://chimericlabs.xyz/research/routers/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://chimericlabs.xyz/research/inference-prices/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://chimericlabs.xyz/research/meshproof-competitors/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
