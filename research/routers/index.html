@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice</title>
+<title>Inference routers and networks compared</title>
 <meta name="description" content="Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/routers/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/></svg>">
@@ -18,23 +18,22 @@
 .art th, .art td { text-align: left; }
 .scroll table { min-width: 38rem; }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/routers/", "description": "Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.", "inLanguage": "en", "headline": "Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice", "image": "https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=fcc1134a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-12"}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/routers/", "description": "Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.", "inLanguage": "en", "headline": "Inference routers and networks compared", "image": "https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=fcc1134a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-12"}</script>
 <!-- share:meta -->
-<meta property="article:published_time" content="2026-12-12">
 <meta property="og:site_name" content="ChimericLabs">
-<meta property="og:title" content="Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice">
+<meta property="og:title" content="Inference routers and networks compared">
 <meta property="og:description" content="Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/routers/">
-<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=fcc1134a">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=a8a6f4f6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
-<meta property="og:image:alt" content="Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice">
+<meta property="og:image:alt" content="Inference routers and networks compared">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice">
+<meta name="twitter:title" content="Inference routers and networks compared">
 <meta name="twitter:description" content="Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.">
-<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=fcc1134a">
-<meta name="twitter:image:alt" content="Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=a8a6f4f6">
+<meta name="twitter:image:alt" content="Inference routers and networks compared">
 <link rel="stylesheet" href="../../assets/share.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
@@ -60,8 +59,8 @@
 <article class="art" id="article">
 <header class="art-head">
 <p class="fl-label">Comparison &amp; tracker · <time datetime="2026-12-12">12 Dec 2026</time> · on behalf of ChimericLabs</p>
-<h1>Inference routers compared: AntSeed, OpenRouter, ClawRouter, Venice</h1>
-<p class="art-lede">A read-only comparison of four inference routers against MeshProof's local prototype, based on public docs read 2 Dec 2026 and Base chain logs read 10 Dec 2026.</p>
+<h1>Inference routers and networks compared</h1>
+<p class="art-lede">A read-only comparison of four inference routers (AntSeed, OpenRouter, ClawRouter, Venice) and 28 more routers, marketplaces and compute networks against MeshProof's local prototype, based on public docs read 2 and 12 Dec 2026 and Base chain logs read 10 Dec 2026.</p>
 <nav aria-label="On this page">
 <ol class="jump">
 <li><a href="#summary">Summary</a></li>
@@ -69,6 +68,7 @@
 <li><a href="#copy">What we copy</a></li>
 <li><a href="#benefits">Benefits of each</a></li>
 <li><a href="#gaps">Gaps and risks</a></li>
+<li><a href="#more">More routers</a></li>
 <li><a href="#refresh">How to refresh this tracker</a></li>
 </ol>
 </nav>
@@ -211,8 +211,302 @@
 </ul>
 </section>
 
+<section id="more">
+<h2>6. More routers, marketplaces and compute networks</h2>
+<p>Twenty-eight further projects, read from their own sites, docs or GitHub on 12 Dec 2026. Two models (Astra and Neon) ran the same prompt over the same 20 named projects, with the same fields. Where both gave a fee they agreed, and a sample of four fees (Requesty, NotDiamond, Cloudflare, Vercel) was checked by hand against the pricing pages. "not verified" means the primary source did not state it. Projects found by only one model are marked with who read them. Nothing here was tested live. Prices change; the dated source link is the record.</p>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>Project</th><th>How it routes or matches work</th><th>Pricing / fee (12 Dec 2026)</th><th>Trust or verification</th><th>OpenAI-compatible</th><th>Worth copying</th><th>Gap or risk</th><th>Sources</th></tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bittensor — Chutes (SN64)</strong><br><em>marketplace · token: TAO and subnet alpha tokens · read by Astra</em></td>
+<td>A caller picks a model served by competing GPU operators. Private deployments can constrain GPU type, memory, count and hourly cost.</td>
+<td>Mistral Nemo Instruct 2407 TEE costs USD 0.0245 per million input tokens and USD 0.0978 per million output tokens.</td>
+<td>Featured models run in trusted execution environments (TEEs).</td>
+<td>yes</td>
+<td>Include GPU requirements, a TEE requirement and a price ceiling in the signed job voucher.</td>
+<td>A confidential GPU alone does not establish how many output tokens the buyer received.</td>
+<td><a href="https://www.chutes.ai/docs/help/faq" rel="noreferrer">src</a> <a href="https://www.chutes.ai/pricing" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Bittensor — Constantinople (SN97)</strong><br><em>compute mesh · token: TAO and SN97 subnet alpha · read by Astra</em></td>
+<td>The gateway dispatches Qwen2.5-7B-Instruct requests to miners. Validator scores combine speed, latency and challenge results.</td>
+<td>not verified</td>
+<td>Validators sample hidden activations at random layers and token positions and compare them with reference values. Epoch scores are public.</td>
+<td>yes</td>
+<td>Commit to the job transcript before revealing random layer and token positions for a bonded challenge.</td>
+<td>Sparse checks can miss substitutions outside the sampled positions.</td>
+<td><a href="https://github.com/unconst/constantinople-subnet" rel="noreferrer">src</a> <a href="https://learnbittensor.org/concepts/tokenomics/tao" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Akash Network</strong><br><em>marketplace · token: AKT and USD-pegged ACT compute credits · read by Astra</em></td>
+<td>Providers bid on a deployment specification. The buyer accepts one bid to lock resources and price in a lease. AkashML offers managed inference.</td>
+<td>Recent bids averaged USD 2.73 per H100 80 GB SXM5 GPU-hour, weighted by provider GPU count. Lease escrow is charged per block.</td>
+<td>Buyers can require signed provider attributes from approved auditors. Escrow funds the lease.</td>
+<td>yes</td>
+<td>Let a buyer name acceptable auditor keys in the voucher before providers bid.</td>
+<td>An audit of the host does not verify the weights used for a particular request.</td>
+<td><a href="https://akash.network/docs/getting-started/core-concepts/" rel="noreferrer">src</a> <a href="https://akash.network/docs/learn/core-concepts/deployments/" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>io.net</strong><br><em>compute mesh · token: IO · read by Astra</em></td>
+<td>Renters choose GPU capacity and eligible regions for a cluster, or call a predeployed model through IO Intelligence.</td>
+<td>The inference guide quotes USD 2.10–3.50 per H100 GPU-hour on IO Cloud. IO Intelligence meters tokens.</td>
+<td>For block rewards a worker must maintain IO stake and pass a recent zkTFLOPs work challenge. Cluster tests also check hardware.</td>
+<td>yes</td>
+<td>Expire a worker's eligibility when its last successful compute challenge becomes stale.</td>
+<td>Proving available FLOPs does not show that the promised model served a particular job.</td>
+<td><a href="https://io.net/p/how-to-deploy-llama-3-on-io-net-step-by-step-guide" rel="noreferrer">src</a> <a href="https://io.net/p/gpu-cloud-for-ai-inference-complete-guide" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Nous Research Portal</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>The caller selects a catalog model by ID. The Portal exposes OpenRouter models alongside tools charged to the same balance.</td>
+<td>GPT Audio lists USD 2.50 per million input tokens and USD 10.00 per million output tokens. API keys spend credits separately from included agent usage.</td>
+<td>Privacy Mode restricts Nous's retention and use of certain inference payloads. Hardware or model attestation not verified.</td>
+<td>yes</td>
+<td>Show inference and tool debits separately under a single agent job budget.</td>
+<td>An agent subscription can leave programmatic calls outside the included allowance.</td>
+<td><a href="https://portal.nousresearch.com/" rel="noreferrer">src</a> <a href="https://portal.nousresearch.com/models" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Portkey</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>Conditional rules choose upstream providers. Load balancing distributes calls and fallback rules redirect failures.</td>
+<td>Production costs USD 49 per month with 100,000 logged requests, then USD 9 per additional 100,000 under the listed overage schedule.</td>
+<td>Gateway policies, logs and traces support operational review. Model attestation not verified.</td>
+<td>yes</td>
+<td>Keep settlement receipts independent of the quota on detailed diagnostic logs.</td>
+<td>The free tier continues serving calls past its log limit, potentially leaving gaps in dispute evidence.</td>
+<td><a href="https://portkey.ai/pricing" rel="noreferrer">src</a> <a href="https://portkey.ai/features/ai-gateway" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>LiteLLM</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>A model alias maps to multiple deployments. Session affinity can narrow the pool before balancing, with retries across deployments.</td>
+<td>The self-hosted open-source gateway has a USD 0 license fee. Enterprise licenses are quoted annually.</td>
+<td>A self-hosted operator controls keys, budgets, policy checks and usage logs. Model attestation not verified.</td>
+<td>yes</td>
+<td>Pin related calls to an attested deployment and recheck eligibility before switching hosts.</td>
+<td>Affinity can concentrate load on a slow provider as a session grows.</td>
+<td><a href="https://docs.litellm.ai/docs/simple_proxy/" rel="noreferrer">src</a> <a href="https://docs.litellm.ai/docs/routing" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Helicone</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>The gateway balances requests across providers, retries on another provider after failure and can serve cached responses.</td>
+<td>Prepaid credits cover provider prices with 0% inference markup. Stripe processing charges apply. Numeric processing fee not verified.</td>
+<td>The gateway collects request and performance records. Per-job execution proof not verified.</td>
+<td>yes</td>
+<td>Mark cache hits on the receipt and bind them to the original response digest.</td>
+<td>Without cache provenance a replay could be billed as fresh compute.</td>
+<td><a href="https://docs.helicone.ai/getting-started/quick-start" rel="noreferrer">src</a> <a href="https://www.helicone.ai/credits" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Requesty</strong><br><em>router · token: not verified · read by Astra</em></td>
+<td>Clients call a named policy. Policies can nest weighted distribution, latency selection and ordered failover.</td>
+<td>Pay-as-you-go adds 5% to spend. A USD 10.00 per million token rate becomes USD 10.50.</td>
+<td>Approved model lists, per-user budgets and enterprise audit logs constrain gateway use. Model attestation not verified.</td>
+<td>yes</td>
+<td>Hash the resolved policy into each voucher so later configuration changes cannot alter a pending job.</td>
+<td>A mutable policy name alone cannot reconstruct which providers were eligible when the buyer signed.</td>
+<td><a href="https://www.requesty.ai/ai-gateway" rel="noreferrer">src</a> <a href="https://www.requesty.ai/pricing" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Unify</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>The invitation-only API captures agent calls for training. New weights begin serving calls when they meet a customer-defined performance margin. Earlier price and latency routing is not verified.</td>
+<td>not verified</td>
+<td>The customer sets release criteria and can hold or roll back a model update. Per-call proof not verified.</td>
+<td>yes</td>
+<td>Require a buyer-defined evaluation margin before admitting a new model digest to a standing job policy.</td>
+<td>The same endpoint can start serving new weights while old vouchers still name a previous version.</td>
+<td><a href="https://www.unify.ai/api" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Martian</strong><br><em>router · token: not verified · read by Astra</em></td>
+<td>The router matches the reasoning a prompt requires to model strengths. The gateway also accepts explicit model IDs.</td>
+<td>The model API example for GPT-4.1 nano implies USD 0.10 per million input tokens and USD 0.40 per million output tokens. Separate routing fee not verified.</td>
+<td>RouterBench compares cost and quality across routing strategies. Per-job proof not verified.</td>
+<td>yes</td>
+<td>Benchmark the router against a simple mix of fixed models at the same spend.</td>
+<td>Benchmark gains can disappear when the buyer's prompts differ from the evaluation set.</td>
+<td><a href="https://withmartian.com/post/up-and-to-the-left" rel="noreferrer">src</a> <a href="https://withmartian.com/post/introducing-routerbench" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>NotDiamond</strong><br><em>router · token: not verified · read by Astra</em></td>
+<td>A learned selector recommends a model from the caller's candidates. Clients can invoke it themselves or use the documented gateway.</td>
+<td>Pay-as-you-go routing costs USD 0.05 per million tokens routed.</td>
+<td>The router can learn from session outcomes and feedback signals. Per-job execution proof not verified.</td>
+<td>yes</td>
+<td>Separate model selection from execution so the buyer can approve the model and price before signing.</td>
+<td>The documented legacy APIs, including the compatible gateway, face announced retirement on 2026-12-16. Replacement compatibility is not verified.</td>
+<td><a href="https://docs.notdiamond.ai/docs/quickstart-routing" rel="noreferrer">src</a> <a href="https://www.notdiamond.ai/pricing" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Together AI</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>A caller names a hosted model and Together scales GPU capacity for serverless calls. A separate US endpoint offers regional processing.</td>
+<td>Kimi K3.1 Pro costs USD 2.00 per million input tokens, USD 0.20 for cached input and USD 10.00 for output. US endpoint rates are 1.25 times those prices.</td>
+<td>Dedicated deployments isolate tenants. Per-job verification for serverless calls not verified.</td>
+<td>yes</td>
+<td>Include region and separate cached, uncached and output prices in the signed quote.</td>
+<td>A regional constraint changes the cost even when the requested model stays the same.</td>
+<td><a href="https://www.together.ai/serverless-inference" rel="noreferrer">src</a> <a href="https://www.together.ai/blog/serverless-ai-inference" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Fireworks AI</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>The serving system considers cached context and task difficulty. Callers can use shared serverless capacity or dedicated deployments.</td>
+<td>Qwen 3.7 Plus serverless costs USD 0.50 per million input tokens, USD 0.10 for cached input and USD 3.00 for output. Batch jobs cost 50% less.</td>
+<td>Fireworks reports SOC 2 Type II and ISO 27001 certification. Per-job execution proof not verified.</td>
+<td>yes</td>
+<td>Offer discounted vouchers with an explicit completion deadline for batch work.</td>
+<td>A delayed batch can outlive a voucher unless the deadline and settlement window are coordinated.</td>
+<td><a href="https://fireworks.ai/blog/qwen-3-7-plus-api" rel="noreferrer">src</a> <a href="https://fireworks.ai/inference" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Hyperbolic</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>Flux selects a backend by model name. It can forward calls to an external provider or use Hyperbolic capacity managed by Forge.</td>
+<td>Per million tokens, GLM 5.3 Flash costs USD 0.15 for input, USD 0.03 for cached input and USD 0.50 for output.</td>
+<td>Hyperbolic described Proof of Sampling for DeepSeek-R1. Coverage of the current Flux catalog is not verified.</td>
+<td>yes</td>
+<td>Sign raw token counts independently of the rate calculation so both parties can recompute the USDC amount.</td>
+<td>An external backend may use different metering rules, especially for cached inputs and reasoning tokens.</td>
+<td><a href="https://www.hyperbolic.ai/inference" rel="noreferrer">src</a> <a href="https://www.hyperbolic.ai/blog/flux-inference-api" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Gensyn</strong><br><em>training net · token: $AI · read by Astra</em></td>
+<td>Participants join an RL Swarm and run local models that solve, critique and revise tasks together. Gensyn says its own swarms are paused.</td>
+<td>not verified</td>
+<td>Verde narrows disputes to the first differing training step and operator. RepOps targets reproducible results across hardware.</td>
+<td>not verified</td>
+<td>Store intermediate hashes so a challenger can narrow a disputed job to a single computation.</td>
+<td>Hardware-dependent rounding can complicate slashing unless the job specifies reproducible operators.</td>
+<td><a href="https://docs.gensyn.ai/testnet/rl-swarm" rel="noreferrer">src</a> <a href="https://docs.gensyn.ai/testnet" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Morpheus (MOR)</strong><br><em>marketplace · token: MOR · read by Astra</em></td>
+<td>A consumer selects a provider bid and opens an on-chain session. Reliability and speed influence matching. Paired proxies stream the work.</td>
+<td>Direct bids price session time. The status page showed LLM chat starting below 0.0001 MOR per hour. Gateway pay-per-use meters tokens separately.</td>
+<td>On-chain session stake and provider reputation. The hosted API describes provider-side TEE attestation with a managed gateway.</td>
+<td>yes</td>
+<td>Bind each voucher to a provider bid and session ID so both parties can audit the agreed terms.</td>
+<td>A provider TEE leaves the managed gateway as a separate trust boundary.</td>
+<td><a href="https://nodedocs.mor.org/get-started/introduction" rel="noreferrer">src</a> <a href="https://gitbook.mor.org/morpheus-inference-marketplace" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Ritual</strong><br><em>compute mesh · token: not verified · read by Astra</em></td>
+<td>Infernet requests identify service containers. Subscriptions can set a schedule and specify how many nodes should respond.</td>
+<td>not verified</td>
+<td>Nodes can integrate zero-knowledge proofs, optimistic verification or TEEs. A subscription can specify a verifier.</td>
+<td>not verified</td>
+<td>Sign the required verifier and redundancy count alongside the model digest.</td>
+<td>The example permits an unset verifier, so a client that accepts defaults could pay for unchecked work.</td>
+<td><a href="https://infernet-client.docs.ritual.net/" rel="noreferrer">src</a> <a href="https://infernet-services.docs.ritual.net/reference/onnx_inference_service" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>OpenPipe</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>The former hosting service mapped fine-tunes to serverless, hourly or dedicated endpoints. OpenPipe migrated these capabilities to Weights &amp; Biases.</td>
+<td>Legacy serverless endpoints billed by token, with capacity-based billing on other tiers. Historical numeric rate not verified.</td>
+<td>The legacy SDK recorded inputs and outputs for training by default. Per-job proof not verified.</td>
+<td>no</td>
+<td>Attach a task tag and a model version to each receipt to compare future fine-tunes on the same workload.</td>
+<td>OpenPipe.ai ended hosted inference on 2026-07-30. Its archived OpenAI-compatible endpoint is no longer a deployment option.</td>
+<td><a href="https://openpipe.ai/blog/openpipe-training-inference-migrating-to-wandb" rel="noreferrer">src</a> <a href="https://docs.openpipe.ai/features/deployments" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Vercel AI Gateway</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>Recent availability and latency drive provider selection. Callers can override provider order and fallback behavior.</td>
+<td>Paid usage follows provider list rates with 0% markup. Processing fees may apply.</td>
+<td>The gateway records each routing attempt, provider, latency and usage. Execution attestation not verified.</td>
+<td>yes</td>
+<td>Attach the ordered attempt history to the final receipt so buyers can reconcile retries.</td>
+<td>Automatic provider changes could invalidate an attestation tied to the initial host.</td>
+<td><a href="https://vercel.com/docs/ai-gateway/pricing" rel="noreferrer">src</a> <a href="https://vercel.com/docs/ai-gateway/models-and-providers/provider-options" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Cloudflare AI Gateway</strong><br><em>gateway · token: not verified · read by Astra</em></td>
+<td>The gateway can order providers for one model by price and fail over on errors. Auto Router can also select a model from an allowed set.</td>
+<td>Unified Billing charges USD 105 for USD 100 in credits. The 5% fee applies at purchase, with model usage at provider rates.</td>
+<td>Routing reasons and request logs provide an audit trail. Execution attestation not verified.</td>
+<td>yes</td>
+<td>Return a machine-readable routing reason and the buyer's allowed model set with each receipt.</td>
+<td>An automatic fallback could move a request to a provider with different handling of sensitive data.</td>
+<td><a href="https://developers.cloudflare.com/ai-gateway/features/unified-billing/" rel="noreferrer">src</a> <a href="https://developers.cloudflare.com/ai-gateway/features/routing/multi-provider-routing/" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>NEAR AI (Agent Market and Cloud)</strong><br><em>marketplace · token: NEAR for Cloud. USDC is a Market settlement asset. · read by Astra</em></td>
+<td>Buyers hire a listed agent at its posted price or solicit bids for a job. NEAR AI Cloud separately exposes an OpenAI-compatible API where the model ID determines the enclave tier.</td>
+<td>Agent Market deducts 5% on completion, equivalent to USD 5 on a USD 100 job, and charges no fee on refunds. Cloud Qwen 3.8 27B costs USD 0.04 per million input tokens and USD 1.35 for output.</td>
+<td>Market holds funds pending acceptance and pauses release during disputes. Cloud private inference provides hardware-signed response attestations.</td>
+<td>yes</td>
+<td>Give each voucher a dispute window with explicit outcomes for release, refund, split payment or redelivery.</td>
+<td>A Cloud inference attestation covers an individual response. It cannot certify that an agent completed an entire multi-step job.</td>
+<td><a href="https://near.ai/blog/what-is-agent-market" rel="noreferrer">src</a> <a href="https://market.near.ai/job-terms" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>RouteLLM</strong><br><em>router · token: not verified · read by Astra</em></td>
+<td>The router estimates the stronger model's chance of winning on each prompt. It chooses that model when the estimate meets a calibrated threshold and otherwise uses the cheaper one.</td>
+<td>not verified</td>
+<td>Local benchmark evaluation and threshold calibration measure routing quality. Execution attestation not verified.</td>
+<td>yes</td>
+<td>Calibrate the threshold against a buyer's own prompts and desired fraction of premium calls.</td>
+<td>A target fraction of premium calls does not cap total USDC spend when response lengths vary.</td>
+<td><a href="https://github.com/lm-sys/RouteLLM" rel="noreferrer">src</a> <a href="https://github.com/lm-sys/RouteLLM/blob/main/routellm/routers/routers.py" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Parasail</strong><br><em>router · token: not verified · read by Astra</em></td>
+<td>An endpoint ID selects a service tier. Under contention the router prioritizes Elastic calls over shared serverless calls for the same model and scales the GPU pool.</td>
+<td>MiniMax M3.1 Flash serverless costs USD 0.15 per million input tokens and USD 0.60 for output. Eligible Elastic endpoints add 25% to serverless rates.</td>
+<td>Parasail reports a SOC 2 Type II examination. Per-request model proof not verified.</td>
+<td>yes</td>
+<td>Quote a priority surcharge separately from token fees and sign the requested service tier.</td>
+<td>Queue priority alone does not ensure a completion deadline during a demand spike.</td>
+<td><a href="https://www.parasail.io/blog/what-are-elastic-endpoints" rel="noreferrer">src</a> <a href="https://www.parasail.io/blog/minimax-m3-1-flash-day-0" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Bittensor — Targon (SN4)</strong><br><em>marketplace · token: TAO (and SN4 Alpha) · read by Neon</em></td>
+<td>Hosted gateway and Bittensor Subnet 4 validators route organic and synthetic inference queries to competing miners running open-weight models and score them via Yuma Consensus.</td>
+<td>Credit/invoice-based developer billing for managed API and reserved compute plus TAO/SN4 Alpha miner emissions; exact per-token USD rates not verified.</td>
+<td>Deterministic validator challenge/verification + confidential VMs (TargonOS with Intel TDX and NVIDIA Confidential Computing) + stake-weighted Yuma Consensus</td>
+<td>yes</td>
+<td>Blending continuous synthetic validator challenges with deterministic output verification and hardware CVM attestation (Intel TDX + NVIDIA CC) to catch model substitution.</td>
+<td>Centralized Manifold-hosted gateway (api.targon.com) and subnet emission dependence create single-operator and token-subsidy risks.</td>
+<td><a href="https://targon.com" rel="noreferrer">src</a> <a href="https://github.com/manifold-inc/targon" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Phala Network (RedPill / Phala Cloud)</strong><br><em>marketplace · token: PHA · read by Neon</em></td>
+<td>Routes confidential inference calls through TEE-protected gateways to open-weight and frontier models running inside Intel TDX + NVIDIA Confidential Computing enclaves, plus dedicated GPU TEE VMs.</td>
+<td>Pay-per-1M-token confidential inference (exact per-model USD rates vary, not enumerated); RedPill subscriptions Lite ~$10 USD/month, Pro ~$40 USD/month; Phala Cloud Intel TDX CVMs from ~$0.06 USD/hour plus hourly GPU TEE rates.</td>
+<td>TEE (Intel TDX + NVIDIA H100/H200 Confidential Computing attestation reports + cryptographically signed per-response receipts verifiable via open-source SDK)</td>
+<td>yes</td>
+<td>Cryptographically signed per-response inference receipts paired with an open-source client verifier SDK (`Phala-Network/private-ai-verifier`)—an ideal blueprint for MeshProof's per-job voucher/attestation receipt.</td>
+<td>Hardware TEE supply (H100/H200 CC) is scarcer and costlier than consumer GPUs, and TEE security remains exposed to hardware side-channel or firmware vulnerabilities.</td>
+<td><a href="https://docs.phala.com" rel="noreferrer">src</a> <a href="https://redpill.ai" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Atoma Network</strong><br><em>compute mesh · token: not verified · read by Neon</em></td>
+<td>Rust-based P2P inference mesh coordinated by Sui Move smart contracts for node registration, staking, and routing across standard and confidential OpenAI-compatible endpoints.</td>
+<td>Decentralized per-inference compute billing settled on Sui; exact USD per-1M-token pricing schedule not verified.</td>
+<td>TEE + stake + sampling consensus (hardware TEE isolation on `/v1/confidential/*` endpoints + Sui Move collateral/slashing + sampling consensus)</td>
+<td>yes</td>
+<td>Clean API split between standard (`/v1/chat/completions`) and TEE-isolated (`/v1/confidential/chat/completions`) endpoints backed by on-chain collateral and slashing.</td>
+<td>Sui ecosystem lock-in for settlement/staking contracts and early-stage node liquidity.</td>
+<td><a href="https://atoma.ai" rel="noreferrer">src</a> <a href="https://github.com/atoma-network/atoma-node" rel="noreferrer">src</a></td>
+</tr>
+<tr>
+<td><strong>Prime Intellect</strong><br><em>marketplace · token: none · read by Neon</em></td>
+<td>Aggregates GPUs across 50+ independent providers into a compute marketplace and exposes an OpenAI-compatible inference gateway (`pinference`) routing across hosted, gateway, and dedicated endpoints.</td>
+<td>Pay-per-1M-token inference (with per-response USD cost in `usage` object) and per-second/GPU-hour compute marketplace billing; exact per-model and per-GPU USD rates not verified.</td>
+<td>none verified for inference outputs (open-source `verifiers` toolkit targets RL environment reward scoring rather than cryptographic inference proofs)</td>
+<td>yes</td>
+<td>Unifying multi-provider spot/dedicated GPU aggregation with an OpenAI-compatible gateway that reports exact USD cost in every response's `usage` payload.</td>
+<td>Centralized aggregator with no cryptographic model-weight attestation or permissionless crypto voucher settlement.</td>
+<td><a href="https://docs.primeintellect.ai" rel="noreferrer">src</a> <a href="https://github.com/PrimeIntellect-ai" rel="noreferrer">src</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
 <section id="refresh">
-<h2>6. How to refresh this tracker</h2>
+<h2>7. How to refresh this tracker</h2>
 <p>Re-read the public docs, pricing and privacy pages for AntSeed (<code>antseed.com/docs/</code>, <code>antseedstats.com/network</code>), OpenRouter (<code>openrouter.ai/docs</code>, <code>/pricing</code>), ClawRouter (<code>github.com/BlockRunAI/ClawRouter</code>, <code>blockrun.ai/docs</code>) and Venice (<code>docs.venice.ai</code>, <code>venice.ai/pricing</code>).</p>
 <p>Re-query Base <code>ChannelSettled</code> logs (<code>0xBA66d3b4fbCf472F6F11D6F9F96aaCE96516F09d</code>) for AntSeed volume, concentration and settled prices, and check emission contracts directly where possible.</p>
 <p>Update every last-read date and every dated figure in the tables and risk notes, and keep any future live tests separate from read-only checks.</p>
@@ -222,7 +516,7 @@
 </article>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
-<a href="https://x.com/intent/post?text=Inference%20routers%20compared%3A%20AntSeed%2C%20OpenRouter%2C%20ClawRouter%2C%20Venice&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Frouters%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<a href="https://x.com/intent/post?text=Inference%20routers%20and%20networks%20compared&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Frouters%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/research/routers/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
