@@ -113,7 +113,7 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 <h3>API spend by model</h3>
 <div class="tablewrap">
 <table>
-<caption>APIMart calls by model, from every cost log of this project, each line counted once. The 70 s is the median measured on the image model bench.</caption>
+<caption>APIMart calls in the main log. The displayed model subtotals add to $9.96, one cent above the logged total of $9.95. The 70 s is the median measured on the image model bench.</caption>
 <thead><tr><th>Model</th><th>Kind</th><th class="num">Calls</th><th class="num">API price per asset</th><th>Effective price on a plan</th><th class="num">Subtotal</th><th>Used for</th></tr></thead>
 <tbody>
 <tr><th data-label="Model" scope="row"><code>veo3.1-fast</code></th><td data-label="Kind">video</td><td data-label="Calls" class="num">26</td><td data-label="API price per asset" class="num">$0.14 as billed for these 26 clips (all made by 25 Nov); $0.60 on 26 and 27 Nov</td><td data-label="Effective price on a plan">none: video is API only</td><td data-label="Subtotal" class="num">$3.64</td><td data-label="Used for">attempt B 13, cut 9 5, cut 10 4, cut 11 Fable lead 1, compositor test 1, video bench 2</td></tr>
@@ -408,7 +408,7 @@ Your browser cannot play this video. <a href="round1-720p.mp4">Download it (720p
 
 <h3>From scratch with generated art</h3>
 <h4>Attempt A: generated stills in the painted film</h4>
-<p>Attempt A swapped 16 generated stills (<code>gpt-image-2.6-flare</code>, about $0.57) into cut 6 so the children visibly fear the wolf. The generated art clashes with the painted plates, so it was not promoted.</p>
+<p>For attempt A, we <a href="../image-model-bench/#spend">generated 16 stills</a> for cut 6 so the children visibly fear the wolf. We made eight with <code>gpt-image-2.6-flare</code> and eight with <code>flux-3-image</code> for about $0.57 in total. The generated art clashes with the painted plates, so it was not promoted.</p>
 <video class="film" controls preload="none" poster="next-poster.jpg" width="1280" height="720">
 <source src="next-720p.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="next-720p.mp4">Download it (720p, 15 MB).</a>
