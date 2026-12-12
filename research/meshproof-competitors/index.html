@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeshProof vs. inference routers | Chimeric Labs</title>
+<meta name="description" content="Compare MeshProof with OpenRouter, AntSeed, Surplus and other inference services on prices, routing, privacy and settlement.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/meshproof-competitors/">
+<link rel="icon" href="../../assets/cards/research-meshproof-competitors.jpg">
+<link rel="stylesheet" href="../../design-system/styles.css">
+<style>
+:root {
+  --ds-max: 68rem;
+  --ds-section-y: calc(2 * var(--space-8));
+  --f-body: var(--font-body);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-accent: var(--color-accent-700);
+    --color-bg: var(--color-neutral-100);
+    --color-surface: var(--color-neutral-200);
+    --color-text: var(--color-neutral-900);
+    --color-divider: var(--color-neutral-500);
+    --color-neutral-300: var(--color-neutral-800);
+    --color-accent-400: var(--color-accent-700);
+    --color-accent-300: var(--color-accent-700);
+    --color-accent-200: var(--color-accent-900);
+    --color-accent-800: var(--color-accent-100);
+  }
+}
+
+main { font-size: 1rem; line-height: 1.55; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+main > section, details { border-top: thin solid var(--color-divider) }
+figure { margin: 0; display: grid; gap: var(--space-4); padding: var(--space-8); border-radius: var(--radius-md); background: var(--color-surface) }
+p a { white-space: nowrap }
+input::placeholder { color: var(--ds-muted) }
+figcaption { color: var(--color-text) }
+details p { max-width: 56ch }
+figure strong { float: right }
+figure i { height: var(--space-3); background: var(--color-neutral-500); border-radius: var(--radius-sm) }
+figure i:last-of-type { background: var(--color-accent) }
+nav a, summary { display: flex; align-items: center; min-height: calc(2 * var(--space-8)) }
+summary { gap: var(--space-2) }
+summary::before { flex-shrink: 0 }
+time { margin-left: auto; font-size: .875rem; white-space: nowrap; color: var(--ds-muted) }
+h3, label, nav { margin-top: var(--space-6) }
+section.group { padding-top: var(--space-8) }
+input[type=search] { min-height: calc(2 * var(--space-8)); margin-top: var(--space-2) }
+dl { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)) }
+dd { margin: 0 }
+dt, thead strong { color: var(--color-text); font-weight: var(--font-heading-weight); letter-spacing: normal }
+dd, li { color: var(--ds-muted) }
+li { margin-bottom: var(--space-3) }
+tr > :not(:first-child) { text-align: right }
+@media (max-width: 46rem) {
+  :root { --ds-pad: var(--space-6); --space-2: var(--space-1) }
+  figure { padding: var(--space-6) }
+  table { table-layout: fixed }
+  td { font-variant-numeric: proportional-nums }
+}
+</style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="MeshProof vs. inference routers | Chimeric Labs">
+<meta property="og:description" content="Compare MeshProof with OpenRouter, AntSeed, Surplus and other inference services on prices, routing, privacy and settlement.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/meshproof-competitors/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof-competitors.jpg?v=9c921ec4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="MeshProof vs. inference routers | Chimeric Labs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MeshProof vs. inference routers | Chimeric Labs">
+<meta name="twitter:description" content="Compare MeshProof with OpenRouter, AntSeed, Surplus and other inference services on prices, routing, privacy and settlement.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof-competitors.jpg?v=9c921ec4">
+<meta name="twitter:image:alt" content="MeshProof vs. inference routers | Chimeric Labs">
+<link rel="stylesheet" href="../../assets/share.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/meshproof-competitors/", "description": "Compare MeshProof with OpenRouter, AntSeed, Surplus and other inference services on prices, routing, privacy and settlement.", "inLanguage": "en", "headline": "MeshProof vs. inference routers | Chimeric Labs", "image": "https://chimericlabs.xyz/assets/cards/research-meshproof-competitors.jpg?v=9c921ec4", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+</head>
+<body class="ds-page">
+<div class="ds-topbar"><div><a href="/">← Chimeric Labs</a></div></div>
+<main class="ds-wrap">
+<!-- generated -->
+<header class="ds-split ds-hero"><div>
+<span class="ds-kicker">Research · 12 Dec 2026</span>
+<h1 class="ds-h1">MeshProof vs. inference routers</h1>
+<p class="ds-lede">Surplus quoted less than OpenRouter for both input and output on every model we matched. That rules out the claim that all alternatives cost more and perform worse. Answer quality across routers remains untested.</p>
+<nav class="ds-row"><a href="#tracked">Competitors</a><a href="#quotes">Prices</a><a href="#todo">To research</a></nav></div>
+<figure><figcaption class="card-title">Claude Opus 5.5</figcaption>
+<p class="ds-muted">1M input + 1M output · USD before fees</p>
+<p>OpenRouter list <strong>$24.00</strong></p><i aria-hidden="true"></i>
+<p>Surplus best offer <strong>$7.14</strong></p><i aria-hidden="true" style="width:29.746%"></i>
+<p class="ds-muted">12 Dec 2026 · 15:14 UTC</p>
+<p><a href="../inference-prices/">Earlier offer</a> · $2.49 at 14:09 UTC</p></figure></header>
+<section class="ds-split ds-section"><div><h2 class="ds-title">What MeshProof checks</h2>
+<p class="ds-lede">The <a href="../meshproof/#compare">local prototype</a> lets buyers pick a seller by price or speed, cap each job and check the output hash against a payment receipt. Redemption costs 3%. A registered model hash alone cannot tell you which model wrote the answer.</p></div>
+<div><h2 class="ds-title">Where live services lead</h2>
+<p class="ds-lede">OpenRouter has a live catalog. AntSeed settles real jobs. Venice offers encrypted inference on selected models. MeshProof runs one small local model alongside simulated listings, so it has no market price or live quality ranking.</p></div></section>
+<section class="ds-section" id="tracked"><div class="ds-split"><div><h2 class="ds-title">Tracked competitors</h2>
+<p>Each date marks our last review of the evidence. Open a row for fees, benefits, risks and sources. Risks are our assessment.</p></div>
+<label hidden>Find a provider or feature<input class="input" type="search" placeholder="Try AntSeed or caching"></label></div>
+<p role="status" hidden>No matches. Clear the search to see every project.</p>
+<section class="group"><h3 class="ds-kicker">Routers and marketplaces</h3>
+<details open><summary><span>AntSeed</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Independent sellers serve requests. Buyers can pin a peer or select by price, speed or trust.</dd></div><div><dt>Price &amp; fees</dt><dd>Input, cached input and output rates. Settlement deducts 4%. Paid ranking can cost extra.</dd></div><div><dt>Benefit</dt><dd>Live settlement records and statistical checks for model substitution.</dd></div><div><dt>Risk</dt><dd>Sellers can see prompts outside verified enclaves. Concentrated sales make a headline discount hard to generalize.</dd></div><div><dt>MeshProof</dt><dd>MeshProof ties stake to a declared model hash. It still needs independent checks on the model that answered.</dd></div></dl><nav class="ds-row" aria-label="AntSeed sources"><a href="https://antseed.com/docs/">antseed.com [1]</a> <a href="https://antseed.com/docs/provide/payments/">antseed.com [2]</a> <a href="#settlements">Measurements</a></nav></details>
+<details><summary><span>ClawRouter</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A local proxy uses routing profiles and forwards requests to BlockRun.</dd></div><div><dt>Price &amp; fees</dt><dd>Paid x402 requests add US$0.001 per call. Card top-ups add 5.5% plus US$0.30.</dd></div><div><dt>Benefit</dt><dd>Response headers identify the route for ledger reconciliation.</dd></div><div><dt>Risk</dt><dd>The fixed charge matters for short calls. Prompts leave the local machine.</dd></div><div><dt>MeshProof</dt><dd>MeshProof lets buyers sign each job directly. Its gateway only retries before a voucher goes out.</dd></div></dl><nav class="ds-row" aria-label="ClawRouter sources"><a href="https://github.com/BlockRunAI/ClawRouter">github.com [1]</a> <a href="https://blockrun.ai/pricing">blockrun.ai [2]</a></nav></details>
+<details><summary><span>Hugging Face Inference Providers</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The hub routes a model request to a participating host.</dd></div><div><dt>Price &amp; fees</dt><dd>Provider rates pass through without markup.</dd></div><div><dt>Benefit</dt><dd>One bill covers multiple providers.</dd></div><div><dt>Risk</dt><dd>Other compute products can draw down shared credits.</dd></div><div><dt>MeshProof</dt><dd>MeshProof reserves a maximum amount per job but has no comparable hosted catalog.</dd></div></dl><nav class="ds-row" aria-label="Hugging Face Inference Providers sources"><a href="https://huggingface.co/docs/inference-providers/pricing">huggingface.co [1]</a></nav></details>
+<details><summary><span>Martian</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The router matches the reasoning a prompt requires to model strengths. The gateway also accepts explicit model IDs.</dd></div><div><dt>Price &amp; fees</dt><dd>The model API example for GPT-4.1 nano implies USD 0.10 per million input tokens and USD 0.40 per million output tokens.</dd></div><div><dt>Benefit</dt><dd>Prompt difficulty can guide model choice.</dd></div><div><dt>Risk</dt><dd>Benchmark gains can disappear when the buyer&#x27;s prompts differ from the evaluation set.</dd></div><div><dt>MeshProof</dt><dd>MeshProof selects a provider by price or speed for a model the buyer names.</dd></div></dl><nav class="ds-row" aria-label="Martian sources"><a href="https://withmartian.com/post/up-and-to-the-left">withmartian.com [1]</a> <a href="https://withmartian.com/post/introducing-routerbench">withmartian.com [2]</a></nav></details>
+<details><summary><span>NotDiamond</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A learned selector recommends a model from the caller&#x27;s candidates. Clients can invoke it themselves or use the documented gateway.</dd></div><div><dt>Price &amp; fees</dt><dd>Pay-as-you-go routing costs USD 0.05 per million tokens routed.</dd></div><div><dt>Benefit</dt><dd>A client can ask for a recommendation before paying for inference.</dd></div><div><dt>Risk</dt><dd>The vendor announced retirement of its legacy APIs for 16 Dec 2026. Clients need a migration plan.</dd></div><div><dt>MeshProof</dt><dd>MeshProof pins a model and selects a seller. It does not learn from task outcomes.</dd></div></dl><nav class="ds-row" aria-label="NotDiamond sources"><a href="https://docs.notdiamond.ai/docs/quickstart-routing">docs.notdiamond.ai [1]</a> <a href="https://www.notdiamond.ai/pricing">notdiamond.ai [2]</a></nav></details>
+<details><summary><span>OpenRouter</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A hosted catalog lets you pin a provider or route by price or speed.</dd></div><div><dt>Price &amp; fees</dt><dd>Provider token rates. Standard card top-ups add 5.5% with a US$0.80 minimum.</dd></div><div><dt>Benefit</dt><dd>Compare host latency and throughput before routing.</dd></div><div><dt>Risk</dt><dd>The funding minimum weighs most on small purchases. Downstream data policies vary.</dd></div><div><dt>MeshProof</dt><dd>MeshProof checks a registered model hash before routing. Its local catalog lacks live performance rankings.</dd></div></dl><nav class="ds-row" aria-label="OpenRouter sources"><a href="https://openrouter.ai/pricing">openrouter.ai [1]</a> <a href="https://openrouter.ai/docs/guides/privacy/provider-logging">openrouter.ai [2]</a> <a href="#quotes">Measurements</a></nav></details>
+<details><summary><span>RouteLLM</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The router estimates the stronger model&#x27;s chance of winning on each prompt. It chooses that model when the estimate meets a calibrated threshold and otherwise uses the cheaper one.</dd></div><div><dt>Price &amp; fees</dt><dd>No rate recorded in the source review.</dd></div><div><dt>Benefit</dt><dd>Buyers can calibrate model choice on their own tasks.</dd></div><div><dt>Risk</dt><dd>A target fraction of premium calls does not cap total USDC spend when response lengths vary.</dd></div><div><dt>MeshProof</dt><dd>MeshProof enforces a ceiling on each job but lacks a learned model selector.</dd></div></dl><nav class="ds-row" aria-label="RouteLLM sources"><a href="https://github.com/lm-sys/RouteLLM">github.com [1]</a> <a href="https://github.com/lm-sys/RouteLLM/blob/main/routellm/routers/routers.py">github.com [2]</a></nav></details>
+<details><summary><span>Surplus</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The marketplace lists offers from sellers by model.</dd></div><div><dt>Price &amp; fees</dt><dd>Separate input and output rates per million tokens.</dd></div><div><dt>Benefit</dt><dd>Buyers can compare the lowest offer with the typical discount.</dd></div><div><dt>Risk</dt><dd>An offer can disappear before a job runs. The cheapest seller may change.</dd></div><div><dt>MeshProof</dt><dd>A MeshProof voucher caps the price for a job. The prototype has no live order book.</dd></div></dl><nav class="ds-row" aria-label="Surplus sources"><a href="https://www.surplusintelligence.ai/markets">surplusintelligence.ai [1]</a> <a href="#quotes">Measurements</a></nav></details>
+<details><summary><span>Venice</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A hosted chat app and API serve models directly or through partners.</dd></div><div><dt>Price &amp; fees</dt><dd>Text by token. Pro costs US$18 a month. Web search adds US$0.01 per request.</dd></div><div><dt>Benefit</dt><dd>Selected models support encrypted requests and hardware attestation.</dd></div><div><dt>Risk</dt><dd>Retention terms differ between Anonymous and Private modes.</dd></div><div><dt>MeshProof</dt><dd>MeshProof can pin an independent seller. It lacks encrypted inference.</dd></div></dl><nav class="ds-row" aria-label="Venice sources"><a href="https://docs.venice.ai">docs.venice.ai [1]</a> <a href="https://venice.ai/pricing">venice.ai [2]</a> <a href="https://venice.ai/privacy">venice.ai [3]</a></nav></details>
+</section>
+<section class="group"><h3 class="ds-kicker">Inference markets</h3>
+<details><summary><span>Bittensor — Chutes (SN64)</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A caller picks a model served by competing GPU operators. Private deployments can constrain GPU type, memory, count and hourly cost.</dd></div><div><dt>Price &amp; fees</dt><dd>Mistral Nemo Instruct 2407 TEE costs USD 0.0245 per million input tokens and USD 0.0978 per million output tokens.</dd></div><div><dt>Benefit</dt><dd>Choose confidential GPUs and set a cost ceiling.</dd></div><div><dt>Risk</dt><dd>A confidential GPU alone does not establish how many output tokens the buyer received.</dd></div><div><dt>MeshProof</dt><dd>MeshProof caps job cost but cannot require confidential hardware.</dd></div></dl><nav class="ds-row" aria-label="Bittensor — Chutes (SN64) sources"><a href="https://www.chutes.ai/docs/help/faq">chutes.ai [1]</a> <a href="https://www.chutes.ai/pricing">chutes.ai [2]</a></nav></details>
+<details><summary><span>Bittensor — Targon (SN4)</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A hosted gateway sends work to miners that validators score on Bittensor.</dd></div><div><dt>Price &amp; fees</dt><dd>Managed API credits or reserved compute by invoice.</dd></div><div><dt>Benefit</dt><dd>Validators test responses alongside real requests.</dd></div><div><dt>Risk</dt><dd>The hosted gateway depends on a single operator.</dd></div><div><dt>MeshProof</dt><dd>MeshProof has a registry but no running committee to judge evidence.</dd></div></dl><nav class="ds-row" aria-label="Bittensor — Targon (SN4) sources"><a href="https://targon.com">targon.com [1]</a> <a href="https://github.com/manifold-inc/targon">github.com [2]</a></nav></details>
+<details><summary><span>Morpheus (MOR)</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A consumer selects a provider bid and opens an on-chain session. Reliability and speed influence matching. Paired proxies stream the work.</dd></div><div><dt>Price &amp; fees</dt><dd>Direct bids price session time. The status page showed LLM chat starting below 0.0001 MOR per hour. Gateway pay-per-use meters tokens separately.</dd></div><div><dt>Benefit</dt><dd>A session pairs the buyer with a bidding provider.</dd></div><div><dt>Risk</dt><dd>A provider TEE leaves the managed gateway as a separate trust boundary.</dd></div><div><dt>MeshProof</dt><dd>MeshProof authorizes each job individually within a common deposit.</dd></div></dl><nav class="ds-row" aria-label="Morpheus (MOR) sources"><a href="https://nodedocs.mor.org/get-started/introduction">nodedocs.mor.org [1]</a> <a href="https://gitbook.mor.org/morpheus-inference-marketplace">gitbook.mor.org [2]</a></nav></details>
+<details><summary><span>NEAR AI (Agent Market and Cloud)</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Buyers hire a listed agent at its posted price or solicit bids for a job. NEAR AI Cloud separately exposes an OpenAI-compatible API where the model ID determines the enclave tier.</dd></div><div><dt>Price &amp; fees</dt><dd>Agent Market deducts 5% on completion, equivalent to USD 5 on a USD 100 job, and charges no fee on refunds. Cloud Qwen 3.8 27B costs USD 0.04 per million input tokens and USD 1.35 for output.</dd></div><div><dt>Benefit</dt><dd>Buyers can dispute a delivery before funds are released.</dd></div><div><dt>Risk</dt><dd>A cloud inference attestation covers an individual response. It cannot certify that an agent completed an entire multi-step job.</dd></div><div><dt>MeshProof</dt><dd>MeshProof handles inference jobs. Whole-agent acceptance is outside its scope.</dd></div></dl><nav class="ds-row" aria-label="NEAR AI (Agent Market and Cloud) sources"><a href="https://near.ai/blog/what-is-agent-market">near.ai [1]</a> <a href="https://market.near.ai/job-terms">market.near.ai [2]</a></nav></details>
+<details><summary><span>Phala Network (RedPill / Phala Cloud)</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>RedPill routes calls through confidential hardware. Phala Cloud also rents dedicated machines.</dd></div><div><dt>Price &amp; fees</dt><dd>Inference by token or subscription. Dedicated machines by time.</dd></div><div><dt>Benefit</dt><dd>Buyers can verify signed receipts from confidential hardware.</dd></div><div><dt>Risk</dt><dd>Confidential GPUs limit the pool of eligible hosts.</dd></div><div><dt>MeshProof</dt><dd>MeshProof checks the output hash locally and lacks provider-signed execution evidence.</dd></div></dl><nav class="ds-row" aria-label="Phala Network (RedPill / Phala Cloud) sources"><a href="https://docs.phala.com">docs.phala.com [1]</a> <a href="https://redpill.ai">redpill.ai [2]</a></nav></details>
+<details><summary><span>Prime Intellect</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A gateway routes inference to hosted or dedicated endpoints.</dd></div><div><dt>Price &amp; fees</dt><dd>Inference by token or rented GPU time.</dd></div><div><dt>Benefit</dt><dd>The response reports the cost of the call.</dd></div><div><dt>Risk</dt><dd>A cost record alone cannot establish which weights ran.</dd></div><div><dt>MeshProof</dt><dd>A MeshProof buyer signs the maximum price before settlement.</dd></div></dl><nav class="ds-row" aria-label="Prime Intellect sources"><a href="https://docs.primeintellect.ai">docs.primeintellect.ai [1]</a> <a href="https://github.com/PrimeIntellect-ai">github.com [2]</a></nav></details>
+</section>
+<section class="group"><h3 class="ds-kicker">Compute and training</h3>
+<details><summary><span>Akash Network</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Providers bid on a deployment specification. The buyer accepts one bid to lock resources and price in a lease. AkashML offers managed inference.</dd></div><div><dt>Price &amp; fees</dt><dd>Buyers pay for the duration of a lease. Escrow is charged per block.</dd></div><div><dt>Benefit</dt><dd>A lease locks in a bid for a specified deployment.</dd></div><div><dt>Risk</dt><dd>An audit of the host does not verify the weights used for a particular request.</dd></div><div><dt>MeshProof</dt><dd>MeshProof prices a job instead of reserving a whole host.</dd></div></dl><nav class="ds-row" aria-label="Akash Network sources"><a href="https://akash.network/docs/getting-started/core-concepts/">akash.network [1]</a> <a href="https://akash.network/docs/learn/core-concepts/deployments/">akash.network [2]</a></nav></details>
+<details><summary><span>Atoma Network</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Independent nodes handle inference requests such as text and image generation.</dd></div><div><dt>Price &amp; fees</dt><dd>The overview gives no per-token price.</dd></div><div><dt>Benefit</dt><dd>Independent nodes can handle text and images.</dd></div><div><dt>Risk</dt><dd>The overview gives no way to check which node served a request.</dd></div><div><dt>MeshProof</dt><dd>MeshProof lets a buyer select a provider directly. Its local gateway handles text.</dd></div></dl><nav class="ds-row" aria-label="Atoma Network sources"><a href="https://atoma.gitbook.io/atoma-docs">atoma.gitbook.io [1]</a></nav></details>
+<details><summary><span>Bittensor — Constantinople (SN97)</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The gateway dispatches Qwen2.5-7B-Instruct requests to miners. Validator scores combine speed, latency and challenge results.</dd></div><div><dt>Price &amp; fees</dt><dd>No rate recorded in the source review.</dd></div><div><dt>Benefit</dt><dd>Validators check parts of a model run against a reference.</dd></div><div><dt>Risk</dt><dd>Sparse checks can miss substitutions outside the sampled positions.</dd></div><div><dt>MeshProof</dt><dd>MeshProof checks a declaration before routing. It does not sample the run.</dd></div></dl><nav class="ds-row" aria-label="Bittensor — Constantinople (SN97) sources"><a href="https://github.com/unconst/constantinople-subnet">github.com [1]</a> <a href="https://learnbittensor.org/concepts/tokenomics/tao">learnbittensor.org [2]</a></nav></details>
+<details><summary><span>Gensyn</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Participants join an RL Swarm and run local models that solve, critique and revise tasks together. Gensyn says its own swarms are paused.</dd></div><div><dt>Price &amp; fees</dt><dd>Training work has no comparable per-call rate.</dd></div><div><dt>Benefit</dt><dd>Participants can isolate the first point of disagreement in training.</dd></div><div><dt>Risk</dt><dd>Hardware-dependent rounding can complicate slashing unless the job specifies reproducible operators.</dd></div><div><dt>MeshProof</dt><dd>MeshProof covers inference only. Its output hash cannot locate a divergent training step.</dd></div></dl><nav class="ds-row" aria-label="Gensyn sources"><a href="https://docs.gensyn.ai/testnet/rl-swarm">docs.gensyn.ai [1]</a> <a href="https://docs.gensyn.ai/testnet">docs.gensyn.ai [2]</a></nav></details>
+<details><summary><span>Nous Psyche</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Participants train a model together across machines.</dd></div><div><dt>Price &amp; fees</dt><dd>Training has no equivalent token quote for buyers.</dd></div><div><dt>Benefit</dt><dd>Teams can pool hardware.</dd></div><div><dt>Risk</dt><dd>Training capacity does not imply a serving endpoint.</dd></div><div><dt>MeshProof</dt><dd>MeshProof covers the serving and payment step after training.</dd></div></dl><nav class="ds-row" aria-label="Nous Psyche sources"><a href="https://github.com/PsycheFoundation/nousnet">github.com [1]</a></nav></details>
+<details><summary><span>Ritual</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Infernet requests identify service containers. Subscriptions can set a schedule and specify how many nodes should respond.</dd></div><div><dt>Price &amp; fees</dt><dd>No rate recorded in the source review.</dd></div><div><dt>Benefit</dt><dd>A buyer can specify a verifier for a scheduled job.</dd></div><div><dt>Risk</dt><dd>The default configuration can leave verification unset.</dd></div><div><dt>MeshProof</dt><dd>MeshProof checks registration on selection but lacks a choice of execution verifiers.</dd></div></dl><nav class="ds-row" aria-label="Ritual sources"><a href="https://infernet-client.docs.ritual.net/">infernet-client.docs.ritual.net [1]</a> <a href="https://infernet-services.docs.ritual.net/reference/onnx_inference_service">infernet-services.docs.ritual.net [2]</a></nav></details>
+<details><summary><span>io.net</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Renters choose GPU capacity and eligible regions for a cluster, or call a predeployed model through IO Intelligence.</dd></div><div><dt>Price &amp; fees</dt><dd>The inference guide quotes USD 2.10–3.50 per H100 GPU-hour on IO Cloud. IO Intelligence meters tokens.</dd></div><div><dt>Benefit</dt><dd>Rent a cluster or use a ready model.</dd></div><div><dt>Risk</dt><dd>Proving available FLOPs does not show that the promised model served a particular job.</dd></div><div><dt>MeshProof</dt><dd>MeshProof records a declared model for each provider, beyond a hardware check.</dd></div></dl><nav class="ds-row" aria-label="io.net sources"><a href="https://io.net/p/how-to-deploy-llama-3-on-io-net-step-by-step-guide">io.net [1]</a> <a href="https://io.net/p/gpu-cloud-for-ai-inference-complete-guide">io.net [2]</a></nav></details>
+</section>
+<section class="group"><h3 class="ds-kicker">Gateways and tools</h3>
+<details><summary><span>Cloudflare AI Gateway</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The gateway can order providers for one model by price and fail over on errors. Auto Router can also select a model from an allowed set.</dd></div><div><dt>Price &amp; fees</dt><dd>Unified Billing charges USD 105 for USD 100 in credits. The 5% fee applies at purchase, with model usage at provider rates.</dd></div><div><dt>Benefit</dt><dd>Teams can see why a route was chosen.</dd></div><div><dt>Risk</dt><dd>An automatic fallback could move a request to a provider with different handling of sensitive data.</dd></div><div><dt>MeshProof</dt><dd>MeshProof permits pinning a seller but lacks a privacy filter for failover.</dd></div></dl><nav class="ds-row" aria-label="Cloudflare AI Gateway sources"><a href="https://developers.cloudflare.com/ai-gateway/features/unified-billing/">developers.cloudflare.com [1]</a> <a href="https://developers.cloudflare.com/ai-gateway/features/routing/multi-provider-routing/">developers.cloudflare.com [2]</a></nav></details>
+<details><summary><span>Helicone</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The gateway balances requests across providers, retries on another provider after failure and can serve cached responses.</dd></div><div><dt>Price &amp; fees</dt><dd>Prepaid credits cover provider prices with 0% inference markup. Stripe processing charges apply.</dd></div><div><dt>Benefit</dt><dd>Caching avoids duplicate work.</dd></div><div><dt>Risk</dt><dd>Without cache provenance a replay could be billed as fresh compute.</dd></div><div><dt>MeshProof</dt><dd>MeshProof binds an output hash to a job but cannot prove fresh computation.</dd></div></dl><nav class="ds-row" aria-label="Helicone sources"><a href="https://docs.helicone.ai/getting-started/quick-start">docs.helicone.ai [1]</a> <a href="https://www.helicone.ai/credits">helicone.ai [2]</a></nav></details>
+<details><summary><span>LiteLLM</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A model alias maps to multiple deployments. Session affinity can narrow the pool before balancing, with retries across deployments.</dd></div><div><dt>Price &amp; fees</dt><dd>The self-hosted open-source gateway has a USD 0 license fee. Enterprise licenses are quoted annually.</dd></div><div><dt>Benefit</dt><dd>Operators keep control of keys, logs and spending limits.</dd></div><div><dt>Risk</dt><dd>Affinity can concentrate load on a slow provider as a session grows.</dd></div><div><dt>MeshProof</dt><dd>MeshProof adds seller settlement to gateway budgets.</dd></div></dl><nav class="ds-row" aria-label="LiteLLM sources"><a href="https://docs.litellm.ai/docs/simple_proxy/">docs.litellm.ai [1]</a> <a href="https://docs.litellm.ai/docs/routing">docs.litellm.ai [2]</a></nav></details>
+<details><summary><span>Nous Research Portal</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The caller selects a catalog model by ID. The Portal exposes OpenRouter models alongside tools charged to the same balance.</dd></div><div><dt>Price &amp; fees</dt><dd>GPT Audio lists USD 2.50 per million input tokens and USD 10.00 per million output tokens. API keys spend credits separately from included agent usage.</dd></div><div><dt>Benefit</dt><dd>One balance pays for both inference and tools.</dd></div><div><dt>Risk</dt><dd>An agent subscription can leave programmatic calls outside the included allowance.</dd></div><div><dt>MeshProof</dt><dd>MeshProof itemizes inference jobs but lacks a shared tool account.</dd></div></dl><nav class="ds-row" aria-label="Nous Research Portal sources"><a href="https://portal.nousresearch.com/">portal.nousresearch.com [1]</a> <a href="https://portal.nousresearch.com/models">portal.nousresearch.com [2]</a></nav></details>
+<details><summary><span>OpenPipe</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The former hosting service mapped fine-tunes to serverless, hourly or dedicated endpoints. OpenPipe migrated these capabilities to Weights &amp; Biases.</dd></div><div><dt>Price &amp; fees</dt><dd>Historical billing by token or capacity.</dd></div><div><dt>Benefit</dt><dd>The former service joined training and deployment.</dd></div><div><dt>Risk</dt><dd>Hosted inference ended on 30 July 2026. A migration is required.</dd></div><div><dt>MeshProof</dt><dd>MeshProof records individual jobs and has no fine-tuning service.</dd></div></dl><nav class="ds-row" aria-label="OpenPipe sources"><a href="https://openpipe.ai/blog/openpipe-training-inference-migrating-to-wandb">openpipe.ai [1]</a> <a href="https://docs.openpipe.ai/features/deployments">docs.openpipe.ai [2]</a></nav></details>
+<details><summary><span>Portkey</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Conditional rules choose upstream providers. Load balancing distributes calls and fallback rules redirect failures.</dd></div><div><dt>Price &amp; fees</dt><dd>Production costs USD 49 per month with 100,000 logged requests, then USD 9 per additional 100,000 under the listed overage schedule.</dd></div><div><dt>Benefit</dt><dd>Teams can trace requests across retries.</dd></div><div><dt>Risk</dt><dd>The free tier continues serving calls past its log limit, potentially leaving gaps in dispute evidence.</dd></div><div><dt>MeshProof</dt><dd>MeshProof verifies a payment against an output hash even without a hosted trace.</dd></div></dl><nav class="ds-row" aria-label="Portkey sources"><a href="https://portkey.ai/pricing">portkey.ai [1]</a> <a href="https://portkey.ai/features/ai-gateway">portkey.ai [2]</a></nav></details>
+<details><summary><span>Requesty</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Clients call a named policy. Policies can nest weighted distribution, latency selection and ordered failover.</dd></div><div><dt>Price &amp; fees</dt><dd>Pay-as-you-go adds 5% to spend.</dd></div><div><dt>Benefit</dt><dd>Teams can combine latency rules with ordered failover.</dd></div><div><dt>Risk</dt><dd>A mutable policy name alone cannot reconstruct which providers were eligible when the buyer signed.</dd></div><div><dt>MeshProof</dt><dd>A MeshProof voucher names the chosen provider. It does not record how the router chose it.</dd></div></dl><nav class="ds-row" aria-label="Requesty sources"><a href="https://www.requesty.ai/ai-gateway">requesty.ai [1]</a> <a href="https://www.requesty.ai/pricing">requesty.ai [2]</a></nav></details>
+<details><summary><span>Unify</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The API uses recorded calls for training and can serve updated weights when they meet release criteria.</dd></div><div><dt>Price &amp; fees</dt><dd>No rate recorded in the source review.</dd></div><div><dt>Benefit</dt><dd>The customer sets release thresholds and can roll back weights.</dd></div><div><dt>Risk</dt><dd>The same endpoint can start serving new weights while old vouchers still name a previous version.</dd></div><div><dt>MeshProof</dt><dd>MeshProof registers a model hash but has no automated quality threshold.</dd></div></dl><nav class="ds-row" aria-label="Unify sources"><a href="https://www.unify.ai/api">unify.ai [1]</a></nav></details>
+<details><summary><span>Vercel AI Gateway</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Recent availability and latency drive provider selection. Callers can override provider order and fallback behavior.</dd></div><div><dt>Price &amp; fees</dt><dd>Paid usage follows provider list rates with 0% markup. Processing fees may apply.</dd></div><div><dt>Benefit</dt><dd>Attempt histories expose the cost and latency of retries.</dd></div><div><dt>Risk</dt><dd>Automatic provider changes could invalidate an attestation tied to the initial host.</dd></div><div><dt>MeshProof</dt><dd>MeshProof stops failover when payment is signed to avoid paying twice.</dd></div></dl><nav class="ds-row" aria-label="Vercel AI Gateway sources"><a href="https://vercel.com/docs/ai-gateway/pricing">vercel.com [1]</a> <a href="https://vercel.com/docs/ai-gateway/models-and-providers/provider-options">vercel.com [2]</a></nav></details>
+</section>
+<section class="group"><h3 class="ds-kicker">Hosted inference</h3>
+<details><summary><span>Fireworks AI</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>The serving system considers cached context and task difficulty. Callers can use shared serverless capacity or dedicated deployments.</dd></div><div><dt>Price &amp; fees</dt><dd>Qwen 3.7 Plus serverless costs USD 0.50 per million input tokens, USD 0.10 for cached input and USD 3.00 for output. Batch jobs cost 50% less.</dd></div><div><dt>Benefit</dt><dd>Flexible jobs qualify for a batch discount.</dd></div><div><dt>Risk</dt><dd>A delayed batch can outlive a voucher unless the deadline and settlement window are coordinated.</dd></div><div><dt>MeshProof</dt><dd>MeshProof batches payments. It has no discounted inference queue.</dd></div></dl><nav class="ds-row" aria-label="Fireworks AI sources"><a href="https://fireworks.ai/blog/qwen-3-7-plus-api">fireworks.ai [1]</a> <a href="https://fireworks.ai/inference">fireworks.ai [2]</a></nav></details>
+<details><summary><span>Hyperbolic</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Flux selects a backend by model name. It can forward calls to an external provider or use Hyperbolic capacity managed by Forge.</dd></div><div><dt>Price &amp; fees</dt><dd>Per million tokens, GLM 5.3 Flash costs USD 0.15 for input, USD 0.03 for cached input and USD 0.50 for output.</dd></div><div><dt>Benefit</dt><dd>One API reaches managed and external capacity.</dd></div><div><dt>Risk</dt><dd>An external backend may use different metering rules, especially for cached inputs and reasoning tokens.</dd></div><div><dt>MeshProof</dt><dd>MeshProof caps the amount payable even when token counts vary.</dd></div></dl><nav class="ds-row" aria-label="Hyperbolic sources"><a href="https://www.hyperbolic.ai/inference">hyperbolic.ai [1]</a> <a href="https://www.hyperbolic.ai/blog/flux-inference-api">hyperbolic.ai [2]</a></nav></details>
+<details><summary><span>Parasail</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>An endpoint ID selects a service tier. Under contention the router prioritizes Elastic calls over shared serverless calls for the same model and scales the GPU pool.</dd></div><div><dt>Price &amp; fees</dt><dd>MiniMax M3.1 Flash serverless costs USD 0.15 per million input tokens and USD 0.60 for output. Eligible Elastic endpoints add 25% to serverless rates.</dd></div><div><dt>Benefit</dt><dd>Buyers can pay for priority during congestion.</dd></div><div><dt>Risk</dt><dd>Queue priority alone does not ensure a completion deadline during a demand spike.</dd></div><div><dt>MeshProof</dt><dd>MeshProof ranks by speed but does not reserve capacity.</dd></div></dl><nav class="ds-row" aria-label="Parasail sources"><a href="https://www.parasail.io/blog/what-are-elastic-endpoints">parasail.io [1]</a> <a href="https://www.parasail.io/blog/minimax-m3-1-flash-day-0">parasail.io [2]</a></nav></details>
+<details><summary><span>Together AI</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A caller names a hosted model and Together scales GPU capacity for serverless calls. A separate US endpoint offers regional processing.</dd></div><div><dt>Price &amp; fees</dt><dd>Kimi K3.1 Pro costs USD 2.00 per million input tokens, USD 0.20 for cached input and USD 10.00 for output. US endpoint rates are 1.25 times those prices.</dd></div><div><dt>Benefit</dt><dd>Dedicated deployments isolate tenants.</dd></div><div><dt>Risk</dt><dd>A regional constraint changes the cost even when the requested model stays the same.</dd></div><div><dt>MeshProof</dt><dd>MeshProof can cap a job but lacks a regional endpoint selector.</dd></div></dl><nav class="ds-row" aria-label="Together AI sources"><a href="https://www.together.ai/serverless-inference">together.ai [1]</a> <a href="https://www.together.ai/blog/serverless-ai-inference">together.ai [2]</a></nav></details>
+</section>
+<section class="group"><h3 class="ds-kicker">Direct and local alternatives</h3>
+<details><summary><span>Anthropic Claude API</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Call Claude through the Messages API.</dd></div><div><dt>Price &amp; fees</dt><dd>Input, output, cache writes and reads have distinct rates.</dd></div><div><dt>Benefit</dt><dd>Repeated prompts can use cached context.</dd></div><div><dt>Risk</dt><dd>A cache write may cost more than it saves on a one-off prompt.</dd></div><div><dt>MeshProof</dt><dd>MeshProof supports a Messages interface but has no live Claude supply.</dd></div></dl><nav class="ds-row" aria-label="Anthropic Claude API sources"><a href="https://platform.claude.com/docs/en/about-claude/pricing">platform.claude.com [1]</a></nav></details>
+<details><summary><span>Ollama</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>A local runtime runs models on your machine.</dd></div><div><dt>Price &amp; fees</dt><dd>Hardware and electricity determine the cost of local inference.</dd></div><div><dt>Benefit</dt><dd>Local requests can stay on the machine.</dd></div><div><dt>Risk</dt><dd>Memory limits model size and context.</dd></div><div><dt>MeshProof</dt><dd>MeshProof uses Ollama locally and adds provider discovery and settlement.</dd></div></dl><nav class="ds-row" aria-label="Ollama sources"><a href="https://docs.ollama.com/faq">docs.ollama.com [1]</a></nav></details>
+<details><summary><span>OpenAI API</span><time datetime="2026-12-12">12 Dec 2026</time></summary>
+<dl><div><dt>Routing</dt><dd>Call a GPT model directly.</dd></div><div><dt>Price &amp; fees</dt><dd>Model and service tier determine token rates.</dd></div><div><dt>Benefit</dt><dd>Choose the service tier directly.</dd></div><div><dt>Risk</dt><dd>An outage requires a separate fallback plan.</dd></div><div><dt>MeshProof</dt><dd>MeshProof supports multiple sellers but offers no live GPT service.</dd></div></dl><nav class="ds-row" aria-label="OpenAI API sources"><a href="https://developers.openai.com/api/docs/pricing/">developers.openai.com [1]</a></nav></details>
+</section>
+</section>
+<section class="ds-section ds-split" id="quotes"><div><h2 class="ds-title">Matched prices</h2>
+<p class="ds-lede">12 Dec 2026 · 15:14 UTC. USD per million uncached input / output tokens, before fees. We matched exact model names in the <a href="https://openrouter.ai/api/v1/models">OpenRouter catalog</a> and the <a href="https://www.surplusintelligence.ai/markets">Surplus market</a>. These are quotes. No requests were purchased.</p>
+<p class="ds-lede">For Opus, the best offer was 70.3% below list. Surplus reported a median discount of 25%.</p></div>
+<table class="table" aria-label="Input and output quotes"><thead><tr><th scope="col"><strong>Model</strong></th><th scope="col"><strong>OpenRouter</strong></th><th scope="col"><strong>Surplus</strong></th></tr></thead><tbody><tr><td>claude-opus-5.5</td><td>4 / 20</td><td>1.190 / 5.949</td></tr>
+<tr><td>claude-sonnet-5.5</td><td>2 / 10</td><td>0.297 / 1.485</td></tr>
+<tr><td>gpt-6.2-sol</td><td>2 / 10</td><td>0.169 / 0.847</td></tr>
+<tr><td>gemini-4-neon</td><td>3 / 15</td><td>1.500 / 7.500</td></tr>
+<tr><td>gemini-4-argon</td><td>4 / 20</td><td>1.420 / 7.100</td></tr>
+</tbody></table></section>
+<section class="ds-section ds-split" id="settlements"><div><h2 class="ds-title">Who got paid?</h2>
+<p class="ds-lede"><a href="../routers/#gaps">AntSeed settlement logs</a> for the 24 hours to 10 Dec 2026 showed US$18,642 across 20,295 settlements. Of 76 sellers, the top three received 75.5%. Buyers who sent at least 95% of their spending to one seller accounted for 74.2% of volume. We estimate Super Seeder buyers paid 77–101% of Venice list prices by model, based on inferred log fields.</p></div>
+<div><h2 class="ds-title">Whose traffic?</h2><p class="ds-lede">On 11 Dec 2026, <a href="https://x.com/AskSurplus/status/2131482673629540788">Surplus estimated</a> it handled about one in 355 tokens worldwide (0.28%). Its share relative to OpenRouter remains unknown. That calculation requires both volumes over the same period.</p></div></section>
+<section class="ds-section ds-split"><div><h2 class="ds-title">Subscription value</h2>
+<p class="ds-lede">We converted CA$26.99 per month for Google AI Pro to a weekly price, multiplied by the share of weekly quota used and divided by input plus output tokens in millions. Both Gemini 4 runs used medium effort on a shared account. Quota readings are approximate. <a href="/dispatchbench/ergo.html#price-sources">Quota notes</a></p></div>
+<table class="table" aria-label="Estimated subscription costs"><thead><tr><th scope="col"><strong>Gemini</strong></th><th scope="col"><strong>Run</strong></th><th scope="col"><strong>Quota</strong></th><th scope="col"><strong>Tokens</strong></th><th scope="col"><strong>CA$/1M</strong></th></tr></thead><tbody><tr><td>Neon</td><td>25 Nov 2026</td><td>91→84%</td><td>858,449</td><td>0.51</td></tr>
+<tr><td>Argon</td><td>26 Nov 2026</td><td>40→33%</td><td>874,637</td><td>0.50</td></tr>
+</tbody></table></section>
+<section class="ds-section ds-split"><div><h2 class="ds-title">Speed and correctness</h2>
+<p class="ds-lede"><a href="https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results">DispatchBench</a> first attempts on the same Python problems. The rows compare pass rates, mean API cost equivalents in USD and median elapsed time. SubQ matched the other models on passes but took longer. Router quality would require sending the same prompts through each route.</p></div>
+<table class="table" aria-label="First attempts"><thead><tr><th scope="col"><strong>Model</strong></th><th scope="col"><strong>Run</strong></th><th scope="col"><strong>Pass</strong></th><th scope="col"><strong>$/try</strong></th><th scope="col"><strong>Median</strong></th></tr></thead><tbody><tr><td>SubQ Savant 1.4</td><td>3 Dec 2026</td><td>12/12</td><td>0.0043</td><td>150.2 s</td></tr>
+<tr><td>Sonnet 5.5</td><td>22 Oct 2026</td><td>12/12</td><td>0.0130</td><td>10.1 s</td></tr>
+<tr><td>GPT-6.3 Astra Fast</td><td>12 Dec 2026</td><td>12/12</td><td>0.0933</td><td>9.5 s</td></tr>
+</tbody></table></section>
+<section class="ds-section ds-split" id="todo"><div><h2 class="ds-title">Still to research</h2>
+<p class="ds-lede">These leads await a full comparison. <a href="data.json">Download the data</a></p></div><ul><li><strong>Inference.net / Kuzco</strong> — Check current availability and trace a request to its host.</li><li><strong>InferHub</strong> — Compare the Opus offer with the direct bill.</li><li><strong>BlazeAPI</strong> — Check the source of the Gemini and GPT offers.</li><li><strong>fal</strong> — Compare listed and fulfilled Neon rates.</li><li><strong>Bankr</strong> — Check gateway fees and fallback terms.</li></ul></section>
+<details><summary>MeshProof settlement test</summary>
+<p>Anvil transaction receipts, 3 Dec 2026. We compared batches of 100 against separate settlements. Gas as a share of the separate transactions varied by method and voucher nonce order.</p><p>Escrow 30.96% · Sequential 19.56% · Random 42.05%</p></details>
+<!-- /generated -->
+<nav class="ds-row" aria-label="Related research">
+<a href="../routers/">Router research</a><a href="../meshproof/">MeshProof overview</a>
+<a href="../inference-prices/">Earlier prices</a><a href="/research.html">All research</a>
+</nav>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=MeshProof%20vs.%20inference%20routers%20%7C%20Chimeric%20Labs&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fmeshproof-competitors%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/meshproof-competitors/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main>
+<script type="module">
+const input = document.querySelector('input[type=search]');
+const groups = document.querySelectorAll('.group');
+const filter = () => {
+  const query = input.value.trim().toLowerCase();
+  for (const group of groups) {
+    for (const item of group.querySelectorAll('details')) {
+      item.hidden = !item.textContent.toLowerCase().includes(query);
+    }
+    group.hidden = !group.querySelector('details:not([hidden])');
+  }
+  document.querySelector('[role=status]').hidden = !!document.querySelector('.group:not([hidden])');
+};
+input.addEventListener('input', filter);
+input.closest('label').hidden = false;
+filter();
+</script>
+</body>
+</html>

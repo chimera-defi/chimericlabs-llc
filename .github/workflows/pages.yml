@@ -29,6 +29,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: MeshProof comparison matches its dataset
+        run: python3 scripts/build_meshproof_competitors.py --check
+
       - name: Building page numbers match research/data
         run: python3 scripts/build_building_page.py --check
 
