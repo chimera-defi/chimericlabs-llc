@@ -53,6 +53,8 @@ class Metadata(HTMLParser):
                           publisher=ORG, author=ORG)
             if self.meta.get("article:published_time"):
                 result["datePublished"] = self.meta["article:published_time"]
+            if self.meta.get("article:modified_time"):
+                result["dateModified"] = self.meta["article:modified_time"]
         else:
             result["name"] = self.title if kind == "CollectionPage" else ORG["name"]
         if kind == "WebSite":
