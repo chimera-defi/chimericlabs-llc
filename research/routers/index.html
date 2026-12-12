@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inference routers and networks compared</title>
-<meta name="description" content="Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.">
+<meta name="description" content="How AntSeed, OpenRouter, ClawRouter and Venice compare with MeshProof on fees and trust. Includes Base settlements and 28 other routers, marketplaces and compute networks.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/routers/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,21 +18,22 @@
 .art th, .art td { text-align: left; }
 .scroll table { min-width: 38rem; }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/routers/", "description": "Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.", "inLanguage": "en", "headline": "Inference routers and networks compared", "image": "https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=fcc1134a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-12"}</script>
+<meta property="article:published_time" content="2026-12-12">
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/routers/", "description": "How AntSeed, OpenRouter, ClawRouter and Venice compare with MeshProof on fees and trust. Includes Base settlements and 28 other routers, marketplaces and compute networks.", "inLanguage": "en", "headline": "Inference routers and networks compared", "image": "https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=fcc1134a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-12"}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="Inference routers and networks compared">
-<meta property="og:description" content="Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.">
+<meta property="og:description" content="How AntSeed, OpenRouter, ClawRouter and Venice compare with MeshProof on fees and trust. Includes Base settlements and 28 other routers, marketplaces and compute networks.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/routers/">
-<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=a8a6f4f6">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=fcc1134a">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
 <meta property="og:image:alt" content="Inference routers and networks compared">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Inference routers and networks compared">
-<meta name="twitter:description" content="Read-only comparison and tracker of AntSeed, OpenRouter, ClawRouter and Venice against MeshProof: pricing, trust models, features to copy, and Base on-chain findings.">
-<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=a8a6f4f6">
+<meta name="twitter:description" content="How AntSeed, OpenRouter, ClawRouter and Venice compare with MeshProof on fees and trust. Includes Base settlements and 28 other routers, marketplaces and compute networks.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=fcc1134a">
 <meta name="twitter:image:alt" content="Inference routers and networks compared">
 <link rel="stylesheet" href="../../assets/share.css">
 <script type="module" src="../../assets/share.js"></script>
@@ -60,7 +61,7 @@
 <header class="art-head">
 <p class="fl-label">Comparison &amp; tracker · <time datetime="2026-12-12">12 Dec 2026</time> · on behalf of ChimericLabs</p>
 <h1>Inference routers and networks compared</h1>
-<p class="art-lede">A read-only comparison of four inference routers (AntSeed, OpenRouter, ClawRouter, Venice) and 28 more routers, marketplaces and compute networks against MeshProof's local prototype, based on public docs read 2 and 12 Dec 2026 and Base chain logs read 10 Dec 2026.</p>
+<p class="art-lede">AntSeed, OpenRouter, ClawRouter and Venice support the OpenAI API format. They differ in who sees prompts and how providers get paid. We compared them with MeshProof's local prototype and reviewed 28 more projects.</p>
 <nav aria-label="On this page">
 <ol class="jump">
 <li><a href="#summary">Summary</a></li>
@@ -80,11 +81,11 @@
 <h2>1. Summary</h2>
 <ul>
 <li>An inference router sits between an application and model hosts, providing one API endpoint, model selection, failover and billing.</li>
-<li>We compared four routers from public docs and sites: AntSeed, OpenRouter, ClawRouter and Venice, alongside <a href="../meshproof/">MeshProof</a>'s local prototype (docs read 2 Dec 2026; AntSeed Base logs read 10 Dec 2026).</li>
-<li>All four expose an OpenAI-compatible API, while their fees, payment rails and trust models differ sharply.</li>
-<li>OpenRouter and Venice rely on hosted infrastructure; AntSeed and ClawRouter settle in USDC on-chain with different custody and privacy trade-offs.</li>
-<li>One Base chain check on 10 Dec 2026 showed real AntSeed settlement volume ($18,642 in 24h) alongside high seller concentration (top 3 sellers 75.5%) and paid prices above headline base rates (1.55–2.05x).</li>
-<li>Unverified: none of the four routers was tested live, login-gated console pages were not read, and the 10 Dec 2026 on-chain check was one read, not re-checked.</li>
+<li>On 2 Dec 2026 we compared four routers with <a href="../meshproof/">MeshProof</a>'s local prototype. We used each project's public documentation.</li>
+<li>The <a href="#more">28 additional projects</a> include routers, marketplaces and compute networks. We reviewed them on 12 Dec 2026.</li>
+<li>OpenRouter and Venice use hosted infrastructure. AntSeed and ClawRouter support on-chain payments in USDC.</li>
+<li>Our <a href="#gaps">10 Dec 2026 Base snapshot</a> recorded USD 18,642 in AntSeed settlements over 24 hours. The top three sellers received 75.5%. Estimated Super Seeder prices were 1.55–2.05 times the advertised base rates.</li>
+<li>We read public pages without signing in. We took one chain snapshot and ran no live router tests.</li>
 </ul>
 </section>
 
@@ -105,7 +106,7 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>AntSeed</strong></td>
+<td><strong><a href="https://antseed.com/docs/">AntSeed</a></strong></td>
 <td>Peer-to-peer inference network with independent providers, OpenAI-compatible gateway and console.</td>
 <td>USD per 1M tokens (input, cached, output); 4% protocol fee; card (Crossmint) or USDC on Base (2 Dec 2026).</td>
 <td><code>peerId@model</code> and console logs; USDC stake, KBF fingerprint audits after the fact, wash-trading registry; P2P, provider sees peer id and can read prompts unless verified TEE (2 Dec &amp; 10 Dec 2026).</td>
@@ -113,25 +114,25 @@
 <td>Read-only; not tested live</td>
 </tr>
 <tr>
-<td><strong>OpenRouter</strong></td>
+<td><strong><a href="https://openrouter.ai/docs">OpenRouter</a></strong></td>
 <td>Hosted inference router across model companies and hosts, with model catalogue, rankings and compare playground.</td>
-<td>Provider list price per token; 5.5% on credit purchase (min $0.80), 5% crypto; BYOK free to $25k/month, then 5%; card, AliPay or USDC (2 Dec 2026).</td>
+<td>Provider list price per token. <a href="https://openrouter.ai/pricing">Credit purchases</a> cost 5.5% extra (minimum USD 0.80), or 5% for crypto. Bring your own key (BYOK) was free up to USD 25,000 per month, then 5%. Payment options included cards, AliPay and USDC (2 Dec 2026).</td>
 <td>Activity logged by provider; provider data-policy tiers; no model-identity check found; metadata logged, prompts opt-in (2 Dec 2026).</td>
 <td>2 Dec 2026</td>
 <td>Read-only; not tested live</td>
 </tr>
 <tr>
-<td><strong>ClawRouter</strong></td>
+<td><strong><a href="https://github.com/BlockRunAI/ClawRouter">ClawRouter</a></strong></td>
 <td>Local OpenAI-compatible router (port 8402) from BlockRunAI forwarding to the BlockRun gateway, with CLI logs.</td>
-<td>Vendor list price; $0.001 per-request x402 settlement fee; card top-up 5.5% + $0.30 per README; x402 USDC (Solana or Base) from local wallet or card key (2 Dec 2026).</td>
+<td>Vendor list price plus an x402 settlement fee of USD 0.001 per request. The README listed card top-ups at 5.5% plus USD 0.30. <a href="https://blockrun.ai/docs">BlockRun</a> supported a local wallet or card key and USDC on Solana or Base (2 Dec 2026).</td>
 <td><code>x-clawrouter-*</code> response headers and <code>reconcile</code> against ledger; provider accountability not documented; prompts reach BlockRun gateway, storage differs by endpoint (2 Dec 2026).</td>
 <td>2 Dec 2026</td>
 <td>Read-only; not tested live</td>
 </tr>
 <tr>
-<td><strong>Venice</strong></td>
+<td><strong><a href="https://docs.venice.ai">Venice</a></strong></td>
 <td>Hosted inference service and chat app with API access and TEE/E2EE privacy modes.</td>
-<td>Per token for API; Pro $18/mo, Pro+ $68/mo, Max $200/mo; no separate fee stated; card, credits (100 = $1), VVV staking, or DIEM ($1/day API credit) (2 Dec 2026).</td>
+<td>API billed per token. <a href="https://venice.ai/pricing">Monthly plans</a> cost USD 18 for Pro and USD 68 for Pro+. Max cost USD 200 a month. No separate fee was listed. Payment options included cards, credits (100 per USD 1), VVV staking and <a href="https://docs.venice.ai/overview/vvv-diem">DIEM</a> (USD 1 daily API credit) (2 Dec 2026).</td>
 <td>Venice serves directly; TEE remote attestation (<code>/api/v1/tee/attestation</code>) for TEE models; on-device history, TEE and E2EE modes (2 Dec 2026).</td>
 <td>2 Dec 2026</td>
 <td>Read-only; not tested live</td>
@@ -193,7 +194,7 @@
 <h2>4. Benefits of each</h2>
 <ul>
 <li><strong>AntSeed.</strong> Permissionless peer-to-peer supply with on-chain Base USDC settlement and provider staking (docs read 2 Dec 2026).</li>
-<li><strong>OpenRouter.</strong> Large hosted catalogue with per-provider latency and throughput rankings, BYOK free up to $25k/month and deep docs (docs read 2 Dec 2026).</li>
+<li><strong>OpenRouter.</strong> Hosted catalogue with provider latency and throughput rankings. BYOK was free up to USD 25,000 per month (docs read 2 Dec 2026).</li>
 <li><strong>ClawRouter.</strong> Local OpenAI-compatible proxy with x402 USDC settlement on Solana or Base and explicit <code>x-clawrouter-*</code> serving headers (docs read 2 Dec 2026).</li>
 <li><strong>Venice.</strong> Hosted API with TEE remote attestation, E2EE modes, on-device history and fixed daily credit via DIEM (docs read 2 Dec 2026).</li>
 </ul>
@@ -202,10 +203,10 @@
 <section id="gaps">
 <h2>5. Gaps and risks</h2>
 <ul>
-<li><strong>AntSeed 24h volume (10 Dec 2026, ~03:21 UTC, Base block 68,412,454 — one read, not re-checked).</strong> <code>ChannelSettled</code> logs showed $18,642 across 20,295 settles, 76 sellers and 295 buyers (dashboard showed $18,621 and 20,275). Super Seeder's 30-day total was $4,365 across 10,132 settles and 271 buyers (dashboard claimed 10,111 and 272).</li>
-<li><strong>AntSeed concentration (10 Dec 2026 — one read, not re-checked).</strong> Top 3 sellers took 75.5% of 24h dollars; top 3 buyers accounted for 15.7%. 74.2% of 24h dollars came from buyers spending at least 95% with one seller. No direct buyer-equals-seller settles appeared, but buyer funding was not traced, so common control is not ruled out.</li>
-<li><strong>AntSeed paid prices vs headline rates (10 Dec 2026 — one read, not re-checked; field layout inferred).</strong> Super Seeder buyers paid 1.55–2.05x that day's base prices, or about 77–101% of Venice list by model against a 73% claim. Some Claude offers listed at 1–3% of list, pointing to resold seats or substituted models.</li>
-<li><strong>AntSeed emissions (10 Dec 2026 — docs, not contracts).</strong> ANTS buyer emissions looked larger than weekly spend (estimated ~$80k pool vs ~$62k weekly spend), creating a wash-trading motive; Super Seeder returns 5% as SEED.</li>
+<li><strong>AntSeed volume (10 Dec 2026, around 03:21 UTC).</strong> We read <a href="#refresh"><code>ChannelSettled</code> logs</a> once through <a href="https://basescan.org/block/68412454">Base block 68,412,454</a>. Over 24 hours, 20,295 USDC settlements totalled a reported USD 18,642. We counted 76 sellers and 295 buyers. The <a href="https://antseedstats.com/network">dashboard</a> showed USD 18,621 and 20,275 settlements. Super Seeder's 30-day total was USD 4,365 across 10,132 settlements. We counted 271 buyers. The dashboard showed 10,111 settlements and 272 buyers.</li>
+<li><strong>AntSeed concentration (10 Dec 2026).</strong> The top three sellers received 75.5% of the 24-hour settlement value. The top three buyers accounted for 15.7%. Buyers spending at least 95% with one seller accounted for 74.2% of volume. No settlement had identical buyer and seller addresses. We did not trace funding, so separate addresses could share an owner.</li>
+<li><strong>AntSeed prices (10 Dec 2026).</strong> We inferred the log fields to estimate Super Seeder prices. Estimates ranged from 1.55 to 2.05 times that day's base rates. By model, that was about 77–101% of <a href="https://venice.ai/pricing">Venice list prices</a>, versus a stated 73%. Some Claude offers quoted 1–3% of list. A quoted price cannot identify which model served a request.</li>
+<li><strong>AntSeed emissions (10 Dec 2026).</strong> From the <a href="https://antseed.com/docs/">documentation</a>, we estimated the ANTS buyer pool at about USD 80,000. Estimated weekly spending was about USD 62,000. Super Seeder advertised a 5% return in SEED. We did not check the emission contracts.</li>
 <li><strong>Privacy and custody (2 Dec &amp; 10 Dec 2026).</strong> On AntSeed, sellers need no approval and can read every prompt unless a verified TEE is used, and the gateway holds buyer wallet keys. On OpenRouter, metadata is logged and no model-identity check was found. On ClawRouter, prompts reach the BlockRun gateway and provider accountability is not documented.</li>
 <li><strong>MeshProof limits (10 Dec 2026).</strong> Runs only on a local chain with one small local model and mock listings. Contracts are unaudited, there is no TEE or E2EE, and provider-signed receipts, the quality committee service and model-identity proof are not built.</li>
 </ul>
@@ -213,7 +214,7 @@
 
 <section id="more">
 <h2>6. More routers, marketplaces and compute networks</h2>
-<p>Twenty-eight further projects, read from their own sites, docs or GitHub on 12 Dec 2026. A cell reads "not verified" where the source we read did not state it. Four fees (Requesty 5%, NotDiamond $0.05 per 1M tokens, Cloudflare 5% on credits, Vercel no markup) were re-read on the vendors' pricing pages. None of these was tested live; the linked source is the record.</p>
+<p>We reviewed 28 other projects on 12 Dec 2026 without live tests. “Not verified” means the source did not state the answer. We reread four pricing pages. Requesty added 5% to spend. NotDiamond charged USD 0.05 per million tokens. Cloudflare added 5% to credit purchases. Vercel listed no markup on model usage.</p>
 <div class="scroll">
 <table>
 <thead>
@@ -507,8 +508,8 @@
 
 <section id="refresh">
 <h2>7. How to refresh this tracker</h2>
-<p>Re-read the public docs, pricing and privacy pages for AntSeed (<code>antseed.com/docs/</code>, <code>antseedstats.com/network</code>), OpenRouter (<code>openrouter.ai/docs</code>, <code>/pricing</code>), ClawRouter (<code>github.com/BlockRunAI/ClawRouter</code>, <code>blockrun.ai/docs</code>) and Venice (<code>docs.venice.ai</code>, <code>venice.ai/pricing</code>).</p>
-<p>Re-query Base <code>ChannelSettled</code> logs (<code>0xBA66d3b4fbCf472F6F11D6F9F96aaCE96516F09d</code>) for AntSeed volume, concentration and settled prices, and check emission contracts directly where possible.</p>
+<p>Recheck the public documentation, prices and privacy policies linked in the <a href="#tracker">tracker</a>. Compare the <a href="https://antseedstats.com/network">AntSeed dashboard</a> with the Base logs for the same window.</p>
+<p>Query <a href="https://basescan.org/address/0xBA66d3b4fbCf472F6F11D6F9F96aaCE96516F09d">Base contract <code>0xBA66d3b4fbCf472F6F11D6F9F96aaCE96516F09d</code></a> for <code>ChannelSettled</code> events. Recalculate volume, concentration and settlement prices. Check the emission contracts separately.</p>
 <p>Update every last-read date and every dated figure in the tables and risk notes, and keep any future live tests separate from read-only checks.</p>
 </section>
 
