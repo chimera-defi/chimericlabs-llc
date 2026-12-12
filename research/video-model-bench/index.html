@@ -156,7 +156,7 @@ details > * + * { margin-top: var(--gap-s); }
 <article class="bench" id="article">
 
 <header class="sec" style="padding-top:0">
-<p class="ds-kicker" style="margin:0">Benchmark &middot; <time datetime="2026-11-22">22 Nov 2026</time>, updated <time datetime="2026-11-29">29 Nov 2026</time> &middot; 12 min read</p>
+<p class="ds-kicker" style="margin:0">Benchmark &middot; <time datetime="2026-11-22">22 Nov 2026</time>, updated <time datetime="2026-12-12">12 Dec 2026</time> &middot; Prices in USD &middot; 12 min read</p>
 <h1>Video model bench: when a clip beats code motion</h1>
 <p class="lede">Animate in code. Use generated clips only when a face or hand needs to change.</p>
 </header>
@@ -218,10 +218,10 @@ details > * + * { margin-top: var(--gap-s); }
 </div>
 <!-- /share:bar -->
 <p class="meta">Camera move, 720p, 8 s: the beetle grows wings and changes shape</p></div></div>
-<div class="scroll"><table class="table"><caption class="meta">Three judges scored blind, from 1 to 5. These means pool all clips and are separate from the original bench scores. A clip was usable if 2 of 3 judges gave it 4 or more. Cost per usable clip divides API spend by the usable count.</caption>
+<div class="scroll"><table class="table"><caption class="meta">Three judges scored blind, from 1 to 5. These means cover 27 clips, separate from the original bench. They exclude two extra 8 s tests and the 480p pilot. A clip was usable if 2 of 3 judges gave it 4 or more. Cost per usable clip divides API spend by the usable count.</caption>
 <thead><tr><th scope="col">Model</th><th scope="col" class="num">API price per clip</th><th scope="col" class="num">Clips</th><th scope="col" class="num">Mean</th><th scope="col" class="num">Usable</th><th scope="col" class="num">API $ per usable</th></tr></thead><tbody>
 <tr><th scope="row">seedance-2.5 (720p)</th><td class="num">$1.089</td><td class="num">6</td><td class="num"><b>3.72</b></td><td class="num">5 of 6</td><td class="num">$1.31</td></tr>
-<tr><th scope="row">gemini-omni-1.2-flash</th><td class="num">$0.279</td><td class="num">3</td><td class="num"><b>3.33</b></td><td class="num">1 of 3</td><td class="num">$0.84</td></tr>
+<tr><th scope="row">gemini-omni-1.2-flash</th><td class="num">$0.279–$0.280</td><td class="num">3</td><td class="num"><b>3.33</b></td><td class="num">1 of 3</td><td class="num">$0.84</td></tr>
 <tr><th scope="row">kling-v4</th><td class="num">$0.700</td><td class="num">3</td><td class="num"><b>3.22</b></td><td class="num">1 of 3</td><td class="num">$2.10</td></tr>
 <tr><th scope="row">MiniMax-H3</th><td class="num">$0.286</td><td class="num">3</td><td class="num"><b>3.11</b></td><td class="num">0 of 3</td><td class="num">none</td></tr>
 <tr><th scope="row">wan3.0-video</th><td class="num">$0.329</td><td class="num">3</td><td class="num"><b>3.00</b></td><td class="num">0 of 3</td><td class="num">none</td></tr>
@@ -234,7 +234,7 @@ details > * + * { margin-top: var(--gap-s); }
 <li>8 s test on the boy shot: Seedance 2.5 scored 3.33 at $1.74, Gemini Omni 1.2 Flash 3.00 at $0.45.</li>
 <li>What the full-size look found besides the beetle: MiniMax-H3 moved the camera on a locked-off shot, and veo3.1-fast's first boy clip drew a red streak across the eye. No Seedance clip had a defect veo lacked. On the still scene Gemini Omni and wan3.0 held the locked camera; the first recheck's 480p Seedance boy clip kept a clean, stable face.</li>
 <li>Judges saw 8 still frames from the first 5 s of each clip, or from the full 8 s in the longer test.</li>
-<li>These numbers replace the first recheck's, which ran one clip each and Seedance at 480p. Total spend on the 30 scored clips was $17.82.</li></ul>
+<li>These numbers replace the first recheck's, which ran one clip each and Seedance at 480p. The 30 clip prices shown below sum to $17.825.</li></ul>
 </details>
 <details><summary>Every clip, by shot</summary>
 <div class="vgrid"><div class="vcell"><h3>seedance-2.5 (720p), 8 s test</h3><p class="meta">$1.737 per clip &middot; judges 4 / 3 / 3</p><video aria-label="seedance-2.5 720p 8 s, boy on the train" controls preload="none" muted loop playsinline poster="video/f1125/v3_action_seedance-2.5-720p-8s.jpg" width="640" height="360"><source src="video/f1125/v3_action_seedance-2.5-720p-8s.mp4" type="video/mp4"></video>
@@ -295,7 +295,7 @@ details > * + * { margin-top: var(--gap-s); }
 <!-- /share:bar -->
 <p class="meta">Still scene, 720p, 5 s: holds the locked camera</p></div></div>
 <div class="scroll"><table class="table"><caption class="meta">One row per clip. Judges listed Fable / Opus / Haiku. Prices are as billed on 25 Nov; veo3.1-fast was $0.60 per clip on 26 and 27 Nov.</caption>
-<thead><tr><th scope="col">Shot</th><th scope="col">Model</th><th scope="col" class="num">API price per clip</th><th scope="col">Size, length</th><th scope="col" class="num">Score</th><th scope="col" class="num">Judges</th><th scope="col">Usable</th></tr></thead><tbody>
+<thead><tr><th scope="col">Shot</th><th scope="col">Model</th><th scope="col" class="num">API price per clip (USD)</th><th scope="col">Size, length</th><th scope="col" class="num">Score</th><th scope="col" class="num">Judges</th><th scope="col">Usable</th></tr></thead><tbody>
 <tr><td>Still scene</td><th scope="row">seedance-2.5 (720p)</th><td class="num">1.089</td><td>720p, 5 s</td><td class="num">4.33</td><td class="num">4 / 5 / 4</td><td>yes</td></tr>
 <tr><td>Still scene</td><th scope="row">seedance-2.5 (720p) (seed 2)</th><td class="num">1.089</td><td>720p, 5 s</td><td class="num">3.67</td><td class="num">4 / 4 / 3</td><td>yes</td></tr>
 <tr><td>Still scene</td><th scope="row">veo3.1-fast</th><td class="num">0.140</td><td>720p, 8 s</td><td class="num">4.00</td><td class="num">4 / 4 / 4</td><td>yes</td></tr>
@@ -333,14 +333,14 @@ details > * + * { margin-top: var(--gap-s); }
 <section class="sec" id="method" aria-labelledby="h-method">
 <h2 id="h-method">Method</h2>
 <p>The first test used nine image-to-video models. Cut 9 of the film used three clips from veo3.1-fast, billed at $0.14 each then. Code later replaced one of them.</p>
-<p>Each model got the same prompt for each of the two start frames, with one run per cell on 21 Nov 2026 through APIMart. The two Google Flow clips (boy and wolf) ran later in the Flow web app. Clip length and resolution used each model’s defaults.</p>
+<p>On 21 Nov 2026, we ran each prompt once per participating model through APIMart. All nine models ran the boy prompt. Seven also ran the wolf prompt. We used the same prompts across models. We did not log each model’s duration and resolution settings. On 25 Nov we ran both prompts in Google Flow.</p>
 <div class="pics two">
 <figure class="pic"><img src="img/input-boy.jpg" width="640" height="360" style="aspect-ratio:640 / 360" loading="lazy" alt="Start frame: the boy in a red cap reaches his open hand out of a train window toward a paper crane over a lake"><figcaption><b>Start frame: boy</b><span>The face must hold while the hand and hair move</span></figcaption></figure>
 <figure class="pic"><img src="img/input-wolf.jpg" width="640" height="360" style="aspect-ratio:640 / 360" loading="lazy" alt="Start frame: a giant white wolf looms over a stone viaduct with a small train in a misty valley"><figcaption><b>Start frame: wolf</b><span>A push-in with mist, without changing the scene</span></figcaption></figure>
 </div>
 <ul>
 <li><strong class="key">Identity:</strong> the face and the scene hold. <strong class="key">Motion:</strong> the shot has life. <strong class="key">Clean:</strong> no artifacts. Each 0 to 5 in half steps, one reviewer, from the clips and 4-frame strips (the Google Flow row is scored from a browser agent's screenshots and notes).</li>
-<li>Cost is what the gateway charged per clip; it is divided by the clip length for the per-second charts. Time runs from submission to finished file, with an 8 s poll interval.</li>
+<li>The charts divide each price by the clip length in <a href="code/video_scores.json">the score table</a>. Those lengths can differ slightly from the measured durations. Flow prices estimate the value of plan credits. We timed calls from submission until a poll showed completion. We polled APIMart every 8 s and Flow every 10 s.</li>
 </ul>
 </section>
 
@@ -415,8 +415,8 @@ $0.0660 per second
 185.6 s median to finish (2 runs)
 quality 3.50 of 5
 identity 3.0, motion 4.0, clean 3.5
-480p; background swaps, strong push-in
-beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 480p; background swaps, strong push-in, beaten on this chart"/>
+864x496, background swaps, strong push-in
+beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 864x496, background swaps, strong push-in, beaten on this chart"/>
 <text class="pl2" data-model="seedance-2.0" x="606.9" y="255.0" text-anchor="start">seedance-2.0</text>
 <circle class="pd" cx="581.2" cy="224.4" r="7" tabindex="0" data-model="seedance-2.5-flash" data-family="bytedance" data-x="0.0637" data-y="3.67" data-tip="seedance-2.5-flash
 $0.0637 per second
@@ -519,8 +519,8 @@ $0.0660 per second
 185.6 s median to finish (2 runs)
 quality 3.50 of 5
 identity 3.0, motion 4.0, clean 3.5
-480p; background swaps, strong push-in
-beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 480p; background swaps, strong push-in, beaten on this chart"/>
+864x496, background swaps, strong push-in
+beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 864x496, background swaps, strong push-in, beaten on this chart"/>
 <text class="pl2" data-model="seedance-2.0" x="773.4" y="255.0" text-anchor="start">seedance-2.0</text>
 <circle class="pd" cx="410.6" cy="224.4" r="7" tabindex="0" data-model="seedance-2.5-flash" data-family="bytedance" data-x="95.2" data-y="3.67" data-tip="seedance-2.5-flash
 $0.0637 per second
@@ -615,8 +615,8 @@ $0.0660 per second
 185.6 s median to finish (2 runs)
 quality 3.50 of 5
 identity 3.0, motion 4.0, clean 3.5
-480p; background swaps, strong push-in
-beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 480p; background swaps, strong push-in, beaten on this chart"/>
+864x496, background swaps, strong push-in
+beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 864x496, background swaps, strong push-in, beaten on this chart"/>
 <text class="pl2" data-model="seedance-2.0" x="773.4" y="222.5" text-anchor="start">seedance-2.0</text>
 <circle class="pd" cx="410.6" cy="223.7" r="7" tabindex="0" data-model="seedance-2.5-flash" data-family="bytedance" data-x="95.2" data-y="0.0637" data-tip="seedance-2.5-flash
 $0.0637 per second
@@ -783,7 +783,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <p class="meta">Boy reaches for the bird</p></div></div>
 </details>
 <details><summary>Clip prices and notes</summary>
-<div class="scroll"><table class="table"><caption class="meta">One run per cell.</caption><thead><tr><th scope="col">Model</th><th scope="col" class="num">API price per clip</th><th scope="col">Length</th><th scope="col">Notes</th></tr></thead><tbody>
+<div class="scroll"><table class="table"><caption class="meta">One run per tested model and start frame. Lengths round to whole seconds.</caption><thead><tr><th scope="col">Model</th><th scope="col" class="num">Price per clip (USD)</th><th scope="col">Length</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row">wan2.6-i2v-flash</th><td class="num">0.084</td><td>5 s</td><td>Cheapest; the train changed colour and shape</td></tr>
 <tr><th scope="row">MiniMax-Hailuo-2.3-Fast</th><td class="num">0.149</td><td>6 s</td><td>Most faithful, clean push-in, little motion</td></tr>
 <tr><th scope="row">veo3.1-fast</th><td class="num">0.140 as billed then; 0.600 on 26 and 27 Nov</td><td>8 s</td><td>Natural blink; a thin line artifact across the wolf</td></tr>
@@ -791,7 +791,8 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <tr><th scope="row">veo3.1-lite (Flow, Plus plan)</th><td class="num">0.25 (plan credits)</td><td>8 s</td><td>10 Flow credits per clip at $0.025 each; face and style held, boy subtle, wolf drifts wider with thin streaks, Veo watermark</td></tr>
 <tr><th scope="row">kling-v3 std</th><td class="num">0.336</td><td>5 s</td><td>Livelier, the crane flies</td></tr>
 <tr><th scope="row">kling-v4-flash</th><td class="num">0.429</td><td>5 s</td><td>Similar to v3, slight face shift</td></tr>
-<tr><th scope="row">seedance-2.0 / 2.5-flash</th><td class="num">0.32 to 0.33</td><td>5 s</td><td>480p; the background drifts; strongest push-in</td></tr>
+<tr><th scope="row">seedance-2.0</th><td class="num">0.330</td><td>5 s</td><td>864×496, background swaps, strong push-in</td></tr>
+<tr><th scope="row">seedance-2.5-flash</th><td class="num">0.318</td><td>5 s</td><td>854×480, background drifts, strongest push-in</td></tr>
 <tr><th scope="row">wan2.7</th><td class="num">0.332</td><td>5 s</td><td>The boy's expression changed</td></tr>
 </tbody></table></div>
 </details>
@@ -925,7 +926,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <li>Generation time is one or two clips per model, a rough guide.</li>
 <li>No audio test, first-and-last-frame mode only in the three cut 10 probes, no upscaling test. Native output is 480 to 768p.</li>
 <li>Image-to-video can hold a face within a clip, but does not keep it consistent across clips. Each shot needs its own good start frame.</li>
-<li>Prices and speeds are what the gateway reported on 21 and 22 Nov 2026.</li>
+<li>The original gateway runs date to 21 Nov 2026. Flow and the recheck ran on 25 Nov. Only veo3.1-fast uses a later price in the charts, billed on 26 and 27 Nov.</li>
 </ul>
 </section>
 
@@ -933,7 +934,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <h2 id="h-prompts">Prompts used</h2>
 <details><summary>Every video prompt and keyframe prompt, verbatim</summary><div class="prompts-body" tabindex="0" role="region" aria-label="Prompts, scrollable">
 <p class="meta">Copied from the generation scripts. Image inputs are named, not included. The attempt B keyframes were made in ChatGPT Instant from the same text; ride, ticket and viaduct3d were also run through gpt-image-2.6-flare as an API test.</p>
-<h3>Video bench (run_video.py): all 9 models, one run per prompt</h3>
+<h3>Video bench (run_video.py) · 9 boy clips and 7 wolf clips</h3>
 <p class="meta" style="margin:0">Style line, put after every prompt in this set</p><pre>Studio Ghibli hand-painted animation look, same art style as the input frame, locked camera, no text, no subtitles, no morphing or changing of the face, characters keep identical appearance.</pre>
 <p class="meta" style="margin:0">boy &middot; image input: boy.jpg (a frame of the painted film)</p><pre>The boy breathes gently, blinks slowly, his hair moves softly in the wind, his open hand turns slightly as the paper crane drifts. Locked camera.</pre>
 <p class="meta" style="margin:0">wolf &middot; image input: wolf.jpg (a frame of the painted film)</p><pre>The giant wolf looms over the viaduct, slow push-in camera, drifting mist rolling past, fur moving slightly in the wind.</pre>
@@ -994,8 +995,9 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 
 <section class="sec" id="updates" aria-labelledby="h-updates">
 <h2 id="h-updates">Update log</h2>
-<details><summary>Twelve changes from 21 to 27 Nov 2026, newest last</summary>
-<ul><li><time datetime="2026-11-21">2026-11-21</time> Test run: 16 clips, 9 models, published inside the image bench.</li><li><time datetime="2026-11-22">2026-11-22</time> Moved to its own page with a chart explorer; fixes from a live check at three widths; test-next list added.</li><li><time datetime="2026-11-23">2026-11-23</time> First+last frame finding from cut 10: 3 veo probes, 7 strips, the blind review and the prompts. Later the same day: the cut 10 polish pass fixed the three tunnel defects in code.</li><li><time datetime="2026-11-23">2026-11-23</time> Source and data moved into one postscript; run_video.py added to the source folder.</li><li><time datetime="2026-11-23">2026-11-23</time> Wren pass: new opening, native size and timed runs in the table, film stills split by model, long parts collapsed.</li><li><time datetime="2026-11-25">2026-11-25</time> Frontier recheck: Seedance 2.5, Gemini Omni 1.2 Flash, MiniMax H3 and Wan 3.0 against veo3.1-fast, three blind judges, $1.66; the account ran out before the camera-move task.</li><li><time datetime="2026-11-25">2026-11-25</time> The film cost table adds the effective price on the $20 ChatGPT and $200 Claude plans; video stays API price only. A stale $1.96 note removed.</li><li><time datetime="2026-11-25">2026-11-25</time> Recheck round 2: Seedance 2.5 at 720p, kling-v4 and veo3.1-quality added, all three shots, two seeds for Seedance and veo, an 8 s test; its numbers replace the first recheck's.</li><li><time datetime="2026-11-25">2026-11-25</time> Google Flow (Plus plan, signed-in browser): one veo3.1-lite boy clip added to the tables and charts; wolf and Flow Music not yet run.</li><li><time datetime="2026-11-25">2026-11-25</time> Google Flow wolf clip added (veo3.1-lite, 10 plan credits): the Flow row now has two clips. Flow Music not run: its site needs a separate sign-in.</li><li><time datetime="2026-11-25">2026-11-25</time> Flow Music (flowmusic.app, Starter plan, same Google account): one instrumental song from the bench music prompt, model Lyria 3.5, "Dawn Across the Water", 2:56, one track, about 77 s from click to playing (one poll, so an upper bound). The cost was not visible, so no cost per second is given. Nobody listened to it; the sound tags are from the page. It has no chart row because the music bench has no table yet.</li><li><time datetime="2026-11-27">2026-11-27</time> veo3.1-fast price: billed $0.14 on 25 Nov and $0.60 on 26 and 27 Nov (settled task records); per-second cost, charts, the models table and the recheck cost test now show both prices with dates. Only veo was rebilled.</li></ul>
+<details><summary>Thirteen changes from 21 Nov to 12 Dec 2026, newest last</summary>
+<ul><li><time datetime="2026-11-21">2026-11-21</time> Test run: 16 clips, 9 models, published inside the image bench.</li><li><time datetime="2026-11-22">2026-11-22</time> Moved to its own page with a chart explorer; fixes from a live check at three widths; test-next list added.</li><li><time datetime="2026-11-23">2026-11-23</time> First+last frame finding from cut 10: 3 veo probes, 7 strips, the blind review and the prompts. Later the same day: the cut 10 polish pass fixed the three tunnel defects in code.</li><li><time datetime="2026-11-23">2026-11-23</time> Source and data moved into one postscript; run_video.py added to the source folder.</li><li><time datetime="2026-11-23">2026-11-23</time> Wren pass: new opening, native size and timed runs in the table, film stills split by model, long parts collapsed.</li><li><time datetime="2026-11-25">2026-11-25</time> Frontier recheck: Seedance 2.5, Gemini Omni 1.2 Flash, MiniMax H3 and Wan 3.0 against veo3.1-fast, three blind judges, $1.66; the account ran out before the camera-move task.</li><li><time datetime="2026-11-25">2026-11-25</time> The film cost table adds the effective price on the $20 ChatGPT and $200 Claude plans; video stays API price only. A stale $1.96 note removed.</li><li><time datetime="2026-11-25">2026-11-25</time> Recheck round 2: Seedance 2.5 at 720p, kling-v4 and veo3.1-quality added, all three shots, two seeds for Seedance and veo, an 8 s test; its numbers replace the first recheck's.</li><li><time datetime="2026-11-25">2026-11-25</time> Google Flow (Plus plan, signed-in browser): one veo3.1-lite boy clip added to the tables and charts; wolf and Flow Music not yet run.</li><li><time datetime="2026-11-25">2026-11-25</time> Google Flow wolf clip added (veo3.1-lite, 10 plan credits): the Flow row now has two clips. Flow Music not run: its site needs a separate sign-in.</li><li><time datetime="2026-11-25">2026-11-25</time> Flow Music (flowmusic.app, Starter plan, same Google account): one instrumental song from the bench music prompt, model Lyria 3.5, "Dawn Across the Water", 2:56, one track, about 77 s from click to playing (one poll, so an upper bound). The cost was not visible, so no cost per second is given. Nobody listened to it; the sound tags are from the page. It has no chart row because the music bench has no table yet.</li><li><time datetime="2026-11-27">2026-11-27</time> veo3.1-fast price: billed $0.14 on 25 Nov and $0.60 on 26 and 27 Nov (settled task records); per-second cost, charts, the models table and the recheck cost test now show both prices with dates. Only veo was rebilled.</li>
+<li><time datetime="2026-12-12">2026-12-12</time> Corrected prompt counts, recheck prices, chart dates and Seedance dimensions.</li></ul>
 </details>
 </section>
 
