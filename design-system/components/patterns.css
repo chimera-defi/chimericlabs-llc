@@ -27,7 +27,11 @@ html { overflow-x: clip; }
 .ds-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--color-bg) 92%, transparent); backdrop-filter: blur(12px); }
 .ds-header .nav { max-width: var(--ds-max); margin: 0 auto; min-height: 56px; padding-inline: var(--ds-pad); gap: clamp(12px, 3vw, 28px); }
 .ds-header .nav a { display: inline-flex; align-items: center; min-height: 44px; }
-.ds-header .nav a.btn { min-height: 44px; }
+.ds-header .nav a:is([aria-current="page"], :hover):not(.btn) {
+  color: var(--color-accent-300);
+  text-decoration: underline 2px var(--color-accent);
+  text-underline-offset: .4em;
+}
 @media (max-width: 520px) { .ds-header .nav a.ds-optional { display: none; } .ds-header .nav { gap: 12px; } }
 .ds-footer { margin-top: var(--space-6); padding: var(--space-6) var(--ds-pad); }
 .ds-footer > div { max-width: var(--ds-max); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6); font-size: 13px; color: var(--ds-muted); }
@@ -35,7 +39,7 @@ html { overflow-x: clip; }
 
 /* ---- layout ---- */
 .ds-wrap { max-width: var(--ds-max); margin: 0 auto; padding-inline: var(--ds-pad); }
-.ds-hero { padding-block: clamp(80px, 11vw, 120px) var(--ds-section-y); }
+.ds-hero { padding-block: clamp(2rem, 6vw, 5rem) var(--ds-section-y); }
 .ds-section { padding-block: var(--ds-section-y); }
 .ds-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px; align-items: start; }
 .ds-split--wide { gap: 28px 72px; }
@@ -48,10 +52,10 @@ html { overflow-x: clip; }
 /* ---- type ---- */
 .ds-kicker { display: block; margin-bottom: 14px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-accent-400); }
 .ds-title { margin: 0 0 8px; font-size: 32px; line-height: 1.12; letter-spacing: -.012em; }
-.ds-h1 { margin: 0 0 0 -.04em; font-size: clamp(40px, 6vw, 80px); line-height: 1.1; letter-spacing: -.015em; }
+.ds-h1 { margin: 0 0 0 -.04em; font-size: clamp(40px, 6vw, 80px); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
 .ds-h1 > span { display: block; }
 .ds-h1 .ds-accent { color: var(--color-accent); }
-.ds-lede { margin: 20px 0 0; max-width: 56ch; font-size: 15.5px; line-height: 28px; color: color-mix(in srgb, var(--color-text) 78%, transparent); }
+.ds-lede { margin: 20px 0 0; max-width: 56ch; font-size: 1rem; line-height: 1.65; color: var(--ds-muted); }
 .ds-muted { color: var(--ds-muted); }
 .ds-num { font-feature-settings: 'tnum' 1; }
 
