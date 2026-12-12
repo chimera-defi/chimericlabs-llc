@@ -182,7 +182,7 @@
  },
  "settlements": {
   "date": "2026-12-10",
-  "source": "../routers/#gaps",
+  "source": "#r-gaps",
   "volumeUSD": 18642,
   "settlements": 20295,
   "sellers": 76,
@@ -222,7 +222,8 @@
    "checked": "2026-12-12",
    "evidence": "settlements",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "ClawRouter",
@@ -239,7 +240,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Hugging Face Inference Providers",
@@ -255,7 +257,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Martian",
@@ -272,7 +275,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "NotDiamond",
@@ -289,7 +293,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "OpenRouter",
@@ -313,7 +318,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 0.253
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "RouteLLM",
@@ -330,12 +336,13 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Surplus",
    "group": "Routers and marketplaces",
-   "token": "Surplus token (migration deadline 18 Dec per a third party) · USDC offers",
+   "token": "USDC offers",
    "fee": "Separate input and output rates per million tokens.",
    "benefit": "Buyers can compare the lowest offer with the typical discount.",
    "complaint": "An offer can disappear before a job runs. The cheapest seller may change.",
@@ -353,7 +360,8 @@
     "src": "https://www.surplusintelligence.ai/markets",
     "in": 0.275936
    },
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Venice",
@@ -377,7 +385,8 @@
     "src": "https://api.venice.ai/api/v1/models",
     "in": 2.0
    },
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Bittensor — Chutes (SN64)",
@@ -394,7 +403,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Bittensor — Targon (SN4)",
@@ -411,7 +421,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Morpheus (MOR)",
@@ -428,7 +439,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "NEAR AI (Agent Market and Cloud)",
@@ -445,7 +457,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Phala Network (RedPill / Phala Cloud)",
@@ -462,7 +475,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Prime Intellect",
@@ -479,24 +493,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
-  },
-  {
-   "name": "Akash Network",
-   "group": "Compute and training",
-   "token": "AKT and USD-pegged ACT compute credits",
-   "fee": "Buyers pay for the duration of a lease. Escrow is charged per block.",
-   "benefit": "A lease locks in a bid for a specified deployment.",
-   "complaint": "An audit of the host does not verify the weights used for a particular request.",
-   "mesh": "MeshProof prices a job instead of reserving a whole host.",
-   "routing": "Providers bid on a deployment specification. The buyer accepts one bid to lock resources and price in a lease. AkashML offers managed inference.",
-   "sources": [
-    "https://akash.network/docs/getting-started/core-concepts/",
-    "https://akash.network/docs/learn/core-concepts/deployments/"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
+   "crypto": false,
+   "class": "Inference networks"
   },
   {
    "name": "Atoma Network",
@@ -512,57 +510,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Bittensor — Constantinople (SN97)",
-   "group": "Compute and training",
-   "token": "TAO and SN97 subnet alpha",
-   "fee": "No rate recorded in the source review.",
-   "benefit": "Validators check parts of a model run against a reference.",
-   "complaint": "Sparse checks can miss substitutions outside the sampled positions.",
-   "mesh": "MeshProof checks a declaration before routing. It does not sample the run.",
-   "routing": "The gateway dispatches Qwen2.5-7B-Instruct requests to miners. Validator scores combine speed, latency and challenge results.",
-   "sources": [
-    "https://github.com/unconst/constantinople-subnet",
-    "https://learnbittensor.org/concepts/tokenomics/tao"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Gensyn",
-   "group": "Compute and training",
-   "token": "$AI",
-   "fee": "Training work has no comparable per-call rate.",
-   "benefit": "Participants can isolate the first point of disagreement in training.",
-   "complaint": "Hardware-dependent rounding can complicate slashing unless the job specifies reproducible operators.",
-   "mesh": "MeshProof covers inference only. Its output hash cannot locate a divergent training step.",
-   "routing": "Participants join an RL Swarm and run local models that solve, critique and revise tasks together. Gensyn says its own swarms are paused.",
-   "sources": [
-    "https://docs.gensyn.ai/testnet/rl-swarm",
-    "https://docs.gensyn.ai/testnet"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Nous Psyche",
-   "group": "Compute and training",
-   "token": "not verified",
-   "fee": "Training has no equivalent token quote for buyers.",
-   "benefit": "Teams can pool hardware.",
-   "complaint": "Training capacity does not imply a serving endpoint.",
-   "mesh": "MeshProof covers the serving and payment step after training.",
-   "routing": "Participants train a model together across machines.",
-   "sources": [
-    "https://github.com/PsycheFoundation/nousnet"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Ritual",
@@ -579,7 +528,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "io.net",
@@ -596,7 +546,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Cloudflare AI Gateway",
@@ -613,7 +564,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Helicone",
@@ -630,7 +582,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "LiteLLM",
@@ -647,7 +600,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Nous Research Portal",
@@ -664,24 +618,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
-  },
-  {
-   "name": "OpenPipe",
-   "group": "Gateways and tools",
-   "token": "",
-   "fee": "Historical billing by token or capacity.",
-   "benefit": "The former service joined training and deployment.",
-   "complaint": "Hosted inference ended on 30 July 2026. A migration is required.",
-   "mesh": "MeshProof records individual jobs and has no fine-tuning service.",
-   "routing": "The former hosting service mapped fine-tunes to serverless, hourly or dedicated endpoints. OpenPipe migrated these capabilities to Weights & Biases.",
-   "sources": [
-    "https://openpipe.ai/blog/openpipe-training-inference-migrating-to-wandb",
-    "https://docs.openpipe.ai/features/deployments"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Portkey",
@@ -698,7 +636,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Requesty",
@@ -721,7 +660,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.0
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Unify",
@@ -737,7 +677,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Vercel AI Gateway",
@@ -760,7 +701,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.0
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Fireworks AI",
@@ -777,7 +719,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts"
   },
   {
    "name": "Hyperbolic",
@@ -794,7 +737,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts"
   },
   {
    "name": "Parasail",
@@ -811,7 +755,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts"
   },
   {
    "name": "Together AI",
@@ -834,7 +779,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.0
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts"
   },
   {
    "name": "Anthropic Claude API",
@@ -850,23 +796,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
-  },
-  {
-   "name": "Ollama",
-   "group": "Direct and local alternatives",
-   "token": "",
-   "fee": "Hardware and electricity determine the cost of local inference.",
-   "benefit": "Local requests can stay on the machine.",
-   "complaint": "Memory limits model size and context.",
-   "mesh": "MeshProof uses Ollama locally and adds provider discovery and settlement.",
-   "routing": "A local runtime runs models on your machine.",
-   "sources": [
-    "https://docs.ollama.com/faq"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Direct APIs"
   },
   {
    "name": "OpenAI API",
@@ -882,7 +813,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Direct APIs"
   },
   {
    "name": "Super Seeder",
@@ -899,7 +831,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "SayGM",
@@ -920,7 +853,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 1.12
    },
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Bankr",
@@ -935,7 +869,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "OffRouter",
@@ -950,7 +885,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "OpenGradient",
@@ -966,7 +902,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Heurist",
@@ -983,7 +920,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "0G",
@@ -998,7 +936,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "engy",
@@ -1014,7 +953,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Aethir Mesh",
@@ -1030,54 +970,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Nosana",
-   "group": "GPU rental",
-   "token": "NOS · Solana",
-   "fee": "Hourly",
-   "benefit": "Rent hardware directly.",
-   "complaint": "Idle time raises effective token costs.",
-   "mesh": "MeshProof charges by completed voucher.",
-   "sources": [
-    "https://nosana.com",
-    "https://x.com/nosana_ai/status/2131433942221783182"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Grass",
-   "group": "Data supply",
-   "token": "GRASS · Solana",
-   "fee": "Bandwidth rewards",
-   "benefit": "Supplies training data.",
-   "complaint": "No inference bill to compare.",
-   "mesh": "MeshProof pays for an answer.",
-   "sources": [
-    "https://www.grass.io"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Fetch.ai / ASI",
-   "group": "Agent infrastructure",
-   "token": "FET · Fetch network",
-   "fee": "Network fees",
-   "benefit": "Agents can discover services.",
-   "complaint": "Agent work spans more than text generation.",
-   "mesh": "MeshProof covers the inference step.",
-   "sources": [
-    "https://fetch.ai",
-    "https://docs.fetch.ai"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Ablion",
@@ -1093,7 +987,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "b.ai",
@@ -1108,7 +1003,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Solid.xyz AI",
@@ -1123,7 +1019,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Architect Inference",
@@ -1138,7 +1035,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Prism402",
@@ -1153,7 +1051,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "ArcRouter (Arc)",
@@ -1168,7 +1067,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "ArcRouter (agent API)",
@@ -1183,7 +1083,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "OptimAI Router",
@@ -1198,7 +1099,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Routstr",
@@ -1213,7 +1115,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "PayPerQ (PPQ)",
@@ -1228,7 +1131,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Private Inference",
@@ -1243,7 +1147,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Dagon Inference",
@@ -1258,22 +1163,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Basis",
-   "group": "Worker market",
-   "token": "BASIS · Base",
-   "fee": "Token settlement",
-   "benefit": "Workers can sell compute.",
-   "complaint": "Swap costs affect the bill.",
-   "mesh": "MeshProof quotes USDC directly.",
-   "sources": [
-    "https://basis.watch"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Gonka",
@@ -1288,7 +1179,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Gonka Broker",
@@ -1303,7 +1195,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Swan Chain",
@@ -1318,7 +1211,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Metaplex x402",
@@ -1333,7 +1227,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "OpenAgents",
@@ -1348,7 +1243,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "AIBTC",
@@ -1363,7 +1259,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "HPP Router",
@@ -1378,7 +1275,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "GenKaKu",
@@ -1393,7 +1291,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "AgentRouter",
@@ -1408,7 +1307,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "TrulyOpenRouter",
@@ -1423,7 +1323,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Xona Agent",
@@ -1438,7 +1339,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "LLMwithCrypto",
@@ -1453,22 +1355,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Infernet Protocol",
-   "group": "Peer GPU market",
-   "token": "Crypto settlement · no project token",
-   "fee": "Compute usage",
-   "benefit": "Training and inference.",
-   "complaint": "Hardware time varies by model.",
-   "mesh": "MeshProof only covers inference.",
-   "sources": [
-    "https://infernetprotocol.com"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Tangle Inference Bazaar",
@@ -1483,7 +1371,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "Cheaper Inference",
@@ -1504,7 +1393,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 0.238
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "CheapestInference",
@@ -1519,7 +1409,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Kilo Gateway",
@@ -1535,7 +1426,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "NanoGPT",
@@ -1557,7 +1449,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 1.4
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "RouterPlus",
@@ -1578,7 +1471,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.5
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "OrcaRouter",
@@ -1599,7 +1493,9 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.0
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways",
+   "unverified": true
   },
   {
    "name": "Concentrate",
@@ -1614,7 +1510,9 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways",
+   "unverified": true
   },
   {
    "name": "LLM Gateway",
@@ -1635,7 +1533,9 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.0
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways",
+   "unverified": true
   },
   {
    "name": "Bifrost",
@@ -1650,7 +1550,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Hopscotch",
@@ -1665,7 +1566,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "NoMask AI",
@@ -1681,7 +1583,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Straitly",
@@ -1696,7 +1599,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Eden AI",
@@ -1712,7 +1616,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "AIML API",
@@ -1728,7 +1633,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Inference.net / Kuzco",
@@ -1750,7 +1656,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 1.8
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts"
   },
   {
    "name": "Novita",
@@ -1765,7 +1672,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts"
   },
   {
    "name": "Featherless",
@@ -1780,7 +1688,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts"
   },
   {
    "name": "Baseten",
@@ -1801,7 +1710,8 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.0
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts"
   },
   {
    "name": "Morph",
@@ -1822,7 +1732,9 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 0.372
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts",
+   "unverified": true
   },
   {
    "name": "Sail",
@@ -1837,7 +1749,9 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts",
+   "unverified": true
   },
   {
    "name": "Ramp Router",
@@ -1858,7 +1772,9 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.0
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways",
+   "unverified": true
   },
   {
    "name": "OpenGateway",
@@ -1879,7 +1795,9 @@
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "in": 2.0
    },
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways",
+   "unverified": true
   },
   {
    "name": "Darkbloom",
@@ -1894,7 +1812,9 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways",
+   "unverified": true
   },
   {
    "name": "Isoquant",
@@ -1909,7 +1829,9 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways",
+   "unverified": true
   },
   {
    "name": "Hetzner",
@@ -1924,7 +1846,9 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts",
+   "unverified": true
   },
   {
    "name": "Switchpoint",
@@ -1939,7 +1863,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Opper",
@@ -1954,7 +1879,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "ZenMux",
@@ -1969,7 +1895,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Makora",
@@ -1985,7 +1912,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Keywords AI",
@@ -2000,7 +1928,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "TrueFoundry",
@@ -2015,7 +1944,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Kong",
@@ -2030,128 +1960,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
-  },
-  {
-   "name": "RunPod",
-   "group": "GPU cloud",
-   "token": "",
-   "fee": "GPU time or serverless",
-   "benefit": "Choose deployment type.",
-   "complaint": "Idle workers can add cost.",
-   "mesh": "MeshProof pays per job.",
-   "sources": [
-    "https://www.runpod.io"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false
-  },
-  {
-   "name": "Spheron",
-   "group": "GPU cloud",
-   "token": "",
-   "fee": "Managed or dedicated",
-   "benefit": "Reserve an endpoint.",
-   "complaint": "Dedicated capacity can sit idle.",
-   "mesh": "MeshProof has no reserved tier.",
-   "sources": [
-    "https://www.spheron.network/features/inference/",
-    "https://www.spheron.network/about/"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false
-  },
-  {
-   "name": "Render",
-   "group": "GPU network",
-   "token": "RENDER · Solana",
-   "fee": "Compute work",
-   "benefit": "Distributed GPU supply.",
-   "complaint": "Rendering prices do not price text.",
-   "mesh": "MeshProof focuses on inference.",
-   "sources": [
-    "https://rendernetwork.com"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Clore",
-   "group": "GPU market",
-   "token": "CLORE · Clore network",
-   "fee": "Rental time",
-   "benefit": "Choose a host.",
-   "complaint": "The renter manages the model.",
-   "mesh": "MeshProof specifies a job.",
-   "sources": [
-    "https://clore.ai"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Vast.ai",
-   "group": "GPU market",
-   "token": "",
-   "fee": "Rental time",
-   "benefit": "Compare machines.",
-   "complaint": "Setup time adds cost.",
-   "mesh": "MeshProof buys an answer.",
-   "sources": [
-    "https://vast.ai"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false
-  },
-  {
-   "name": "Salad",
-   "group": "Distributed cloud",
-   "token": "",
-   "fee": "Compute time",
-   "benefit": "Distributed deployment.",
-   "complaint": "Workers can change.",
-   "mesh": "MeshProof supports seller pinning.",
-   "sources": [
-    "https://salad.com"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false
-  },
-  {
-   "name": "TensorDock",
-   "group": "GPU cloud",
-   "token": "",
-   "fee": "Rental time",
-   "benefit": "Choose hardware.",
-   "complaint": "Idle time still costs money.",
-   "mesh": "MeshProof uses job pricing.",
-   "sources": [
-    "https://tensordock.com"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false
-  },
-  {
-   "name": "Celeris",
-   "group": "Diffusion inference",
-   "token": "",
-   "fee": "Model usage",
-   "benefit": "Fast decisions.",
-   "complaint": "Task quality needs separate tests.",
-   "mesh": "MeshProof lacks a decision API.",
-   "sources": [
-    "https://x.com/celeris"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "SubQ",
@@ -2166,7 +1976,9 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts",
+   "unverified": true
   },
   {
    "name": "TypeSafe",
@@ -2181,7 +1993,9 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts",
+   "unverified": true
   },
   {
    "name": "fal",
@@ -2196,7 +2010,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Inference hosts"
   },
   {
    "name": "Gatewayz",
@@ -2212,7 +2027,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "dphnAI (Dolphin)",
@@ -2228,7 +2044,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Inference networks"
   },
   {
    "name": "Lyber",
@@ -2244,7 +2061,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "DiemSum",
@@ -2259,54 +2077,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Diempool",
-   "group": "Venice credit pool",
-   "token": "DIEM · Base",
-   "fee": "Suppliers deposit DIEM and receive USDC revenue from buyers of the pooled credits.",
-   "benefit": "Idle DIEM earns USDC from real compute demand.",
-   "complaint": "Net yield showed 0% at the check, with no distribution yet.",
-   "mesh": "MeshProof has no pooled supply and no yield product.",
-   "sources": [
-    "https://www.diempool.com/",
-    "https://x.com/will_harborne/status/2043048592261144608"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
-  },
-  {
-   "name": "wstDIEM",
-   "group": "Venice credit wrapper",
-   "token": "wstDIEM · Base",
-   "fee": "Credit capture share quoted in a liked post: wstDIEM 58.1%, AntSeed 40%, Diempool 20.5%.",
-   "benefit": "Liquid wrapper that keeps the daily credit claim.",
-   "complaint": "Our read comes from one post; no contract was checked.",
-   "mesh": "MeshProof has no liquid credit token.",
-   "sources": [
-    "https://x.com/_proxystudio/status/2130868009136758800"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
-  },
-  {
-   "name": "Carpe Diem",
-   "group": "Venice credit resale",
-   "token": "Not verified",
-   "fee": "Not read.",
-   "benefit": "DIEM-based inference resale, named beside AntSeed in a reposted post.",
-   "complaint": "Only an X handle (@Ask_CarpeDiem) was found; no site was verified.",
-   "mesh": "MeshProof has no equivalent product.",
-   "sources": [
-    "https://x.com/Ask_CarpeDiem",
-    "https://x.com/nikshepsvn/status/2063554982746673166"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces"
   },
   {
    "name": "APIMart",
@@ -2321,7 +2093,8 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": false
+   "crypto": false,
+   "class": "Routers and gateways"
   },
   {
    "name": "Tempo API Marketplace",
@@ -2336,7 +2109,9 @@
    ],
    "checked": "2026-12-12",
    "price": null,
-   "crypto": true
+   "crypto": true,
+   "class": "Crypto routers and marketplaces",
+   "unverified": true
   }
  ],
  "matched": {
@@ -2347,9 +2122,28 @@
   "DeepInfra": "Host with a Kimi K3.1 Pro rate of USD 2.00 in and 10.00 out in its model API; terms and fees not reviewed.",
   "Groq": "Hosted inference; not reviewed.",
   "Cerebras": "Hosted inference; not reviewed.",
-  "SambaNova": "Hosted inference; not reviewed.",
-  "Itô / Jump Trading compute desk": "An article about compute pricing, not a router or provider.",
-  "USD.AI": "GPU loans and compute financing, not a router or provider.",
-  "x402 and d402": "Payment protocols several tracked routers use, not routers themselves."
- }
+  "SambaNova": "Hosted inference; not reviewed."
+ },
+ "classes": [
+  {
+   "name": "Routers and gateways",
+   "text": "One key reaches many models. Most add a platform fee to provider rates: OpenRouter takes 5.5% on card top-ups, Requesty 5% and Cloudflare 5%. Helicone, Vercel and Hugging Face pass provider rates through at 0%. For the matched model, {cheaper} below OpenRouter. The recorded risks are a fallback to a host with different data handling (Cloudflare) and a policy name that cannot show which providers were eligible (Requesty)."
+  },
+  {
+   "name": "Inference hosts",
+   "text": "These sellers run models on their own capacity and bill per token. {cheaper} below OpenRouter for the matched model. Together AI lists it at USD 2.00 in and 10.00 out, the rate many routers also quote. The recorded risks are regional constraints that change the price (Together) and dedicated capacity that sits idle (Baseten)."
+  },
+  {
+   "name": "Direct APIs",
+   "text": "Model makers sell their own models at list price, and pass-through routers repeat those rates. Neither lists the matched model. Anthropic bills input, output and cache reads and writes separately, and a cache write can cost more than it saves on a one-off prompt."
+  },
+  {
+   "name": "Crypto routers and marketplaces",
+   "text": "Buyers pay in USDC, BTC or a native token, usually per call and without a card. This is MeshProof's direct field. For the matched model, {cheaper} below OpenRouter. Most rows list no price. The recorded risks are sellers who can read prompts outside verified enclaves (AntSeed), offers that vanish before a job runs (Surplus) and second-hand supply (Gatewayz)."
+  },
+  {
+   "name": "Inference networks",
+   "text": "Node networks sell inference through confidential hardware, validators or signed receipts. None lists a matched price. Phala offers signed receipts from confidential hardware, and Ritual lets a buyer pick a verifier. The shared limit is that proof of hardware or of a run does not show which model produced an answer (io.net, Prime Intellect)."
+  }
+ ]
 }

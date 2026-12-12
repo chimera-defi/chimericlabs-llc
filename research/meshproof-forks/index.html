@@ -6,11 +6,14 @@
 <title>Moved: MeshProof on forks of Base, OP and Arbitrum</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://chimericlabs.xyz/research/meshproof/">
-<meta http-equiv="refresh" content="0; url=../meshproof/#f-what">
+<noscript><meta http-equiv="refresh" content="0; url=../meshproof/#f-what"></noscript>
 <style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:2rem 16px;max-width:40rem;margin-inline:auto}</style>
 </head>
 <body>
 <p>This page now lives inside the MeshProof article: <a href="../meshproof/#f-what">MeshProof on forks of Base, OP and Arbitrum</a>.</p>
-<script>location.replace('../meshproof/#f-what'+location.hash);</script>
+<script>
+const ids = {"what": "f-what", "result": "f-result", "suite": "f-suite", "finding": "f-finding", "more": "f-what"};
+location.replace('../meshproof/#' + (ids[location.hash.slice(1)] ?? 'f-what'));
+</script>
 </body>
 </html>
