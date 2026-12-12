@@ -48,7 +48,13 @@
     "https://blockrun.ai/pricing"
    ],
    "checked": "2026-12-12",
-   "price": null,
+   "price": {
+    "in": 2.0,
+    "out": 10.0,
+    "date": "2026-12-12",
+    "time": "19:22",
+    "src": "https://blockrun.ai/pricing"
+   },
    "crypto": true,
    "kind": "router"
   },

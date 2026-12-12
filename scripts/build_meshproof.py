@@ -72,8 +72,6 @@ def project_rows(kind):
             (crypto, crypto),
             (esc(p['token'] or 'None'), (p['token'] or '').lower()),
         ]
-        if kind == 'router':
-            cells.append((f"${money(basket(p))} · {ratio(p):.2f}×" if pr else '–', ratio(p) if pr else ''))
         cells += [
             (esc(p['fee']), p['fee'].lower()),
             (esc(p['benefit']), p['benefit'].lower()),
@@ -108,8 +106,8 @@ def table_block(kind, sid, title, intro, cols, num):
 def block_table():
     m = data['matched']
     yield from table_block('router', 'compare-table', 'Inference routers',
-        f"One API in front of many models. The price column is in plus out, USD per million tokens, for {esc(m['label'])}, as a multiple of OpenRouter. Crypto means the project has its own token or buyers pay per call on-chain or by Lightning.",
-        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M · vs OpenRouter', 'Fee model', 'Benefits', 'Sources'], {4})
+        f"One API in front of many models. Prices for {esc(m['label'])} are in the chart above. Crypto means the project has its own token or buyers pay per call on-chain or by Lightning.",
+        ['Project', 'Type', 'Crypto', 'Token · chain', 'Fee model', 'Benefits', 'Sources'], set())
 
 
 def block_providers():
@@ -121,12 +119,12 @@ def block_providers():
 def block_chart():
     ps = sorted(priced(), key=ratio)
     top = max(ratio(p) for p in ps)
-    bars = ''.join(f'<tr><th scope="row">{esc(p["name"])}</th><td><span class="bar" style="width:{100 * ratio(p) / top:.1f}%"></span> {ratio(p):.2f}×</td></tr>\n' for p in ps)
+    bars = ''.join(f'<tr><th scope="row">{esc(p["name"])}</th><td><span class="bar" style="width:{100 * ratio(p) / top:.1f}%"></span> {ratio(p):.2f}×</td><td>${money(basket(p))}</td></tr>\n' for p in ps)
     stamp = max(p['price']['date'] for p in ps)
     yield f"""<section id="prices">
 <h2>What inference costs today</h2>
 <p>In-plus-out price for {esc(data['matched']['label'])}, as a multiple of OpenRouter's. Rates as listed by each router, read {day(stamp)}.</p>
-<div class="scroll"><table class="bars"><caption class="sr">In-plus-out price as a multiple of OpenRouter</caption><thead><tr><th scope="col">Router</th><th scope="col">Multiple of OpenRouter</th></tr></thead>
+<div class="scroll"><table class="bars"><caption class="sr">In-plus-out price as a multiple of OpenRouter</caption><thead><tr><th scope="col">Router</th><th scope="col">Multiple of OpenRouter</th><th scope="col">In+out $/1M</th></tr></thead>
 <tbody>
 {bars}</tbody></table></div>
 </section>"""
