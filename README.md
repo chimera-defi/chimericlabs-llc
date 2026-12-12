@@ -4,7 +4,7 @@ Minimal static site for ChimericLabs LLC, published with GitHub Pages.
 
 ## Live Site
 
-[GitHub Pages](https://chimera-defi.github.io/chimericlabs-llc/)
+[GitHub Pages](https://chimericlabs.xyz/)
 
 ## Portfolio References
 
@@ -17,6 +17,11 @@ Minimal static site for ChimericLabs LLC, published with GitHub Pages.
 
 Open `index.html` directly in a browser, or serve the directory with any static file server.
 
+Run `python3 scripts/share.py check .` from the checkout root to check share tags
+and cards. The Pages workflow stages `_site` without `page.src.html` templates
+before checking links. Running the orphan check on the source tree includes
+those unpublished templates.
+
 ## Research pages
 
 `research.html` lists every article, newest first, with a date and one line each. Add a card there for each new page: the deploy runs `python3 scripts/check_orphans.py _site`, which fails when a page cannot be reached by links from the home page (`--report` shows who links to what). The DispatchBench page is pulled from the
@@ -27,11 +32,13 @@ and daily. To refresh now, run:
 gh workflow run pages.yml -R chimera-defi/chimericlabs-llc
 ```
 
-Local preview of `/dispatchbench/` needs the report downloaded first:
+For the local preview, download both pages that the workflow stages under
+`/dispatchbench/`.
 
 ```sh
 mkdir -p dispatchbench
 curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbench/main/results/report/page.html -o dispatchbench/index.html
+curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbench/main/results/report/ergo.html -o dispatchbench/ergo.html
 ```
 
 Four eth2-quickstart articles are mirrored into `/research/eth2/` on every deploy
