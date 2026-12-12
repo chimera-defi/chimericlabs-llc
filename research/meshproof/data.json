@@ -1623,6 +1623,204 @@
    "price": null,
    "crypto": true,
    "kind": "provider"
+  },
+  {
+   "name": "OpenCheap",
+   "group": "Agent gateway",
+   "token": "USDC · Base (x402)",
+   "fee": "Per 1M tokens, set per model; pay from a balance or per call in USDC.",
+   "benefit": "Every major model behind one OpenAI-compatible API, routed to the cheapest healthy source.",
+   "sources": [
+    "https://opencheap.si/",
+    "https://opencheap.si/llms.txt"
+   ],
+   "checked": "2026-12-12",
+   "price": {
+    "in": 1.63,
+    "out": 2.47,
+    "date": "2026-12-12",
+    "time": "17:23",
+    "src": "https://opencheap.si/llms.txt"
+   },
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "Gondola",
+   "group": "Venice credit resale",
+   "token": "USDC · Base",
+   "fee": "Posted seller price plus a platform fee of up to 2%.",
+   "benefit": "Holders of staked DIEM sell idle Venice allowance, and a broker routes to the cheapest seller.",
+   "sources": [
+    "https://gondola-ai.com/",
+    "https://gondola-ai.com/llms.txt",
+    "https://api.gondola-ai.com/v1/models"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "JarvisClaw",
+   "group": "Agent gateway",
+   "token": "USDC · Base and Solana (x402)",
+   "fee": "Pay per call; a free tier needs no key.",
+   "benefit": "40+ models behind one OpenAI-compatible API, with no account.",
+   "sources": [
+    "https://jarvisclaw.ai/",
+    "https://jarvisclaw.ai/llms.txt"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "MapleAI",
+   "group": "Agent gateway",
+   "token": "USDC · Solana (x402)",
+   "fee": "Pay per request, $0.0010 minimum. GPT-6 Luna $0.07 in, $0.35 out per 1M.",
+   "benefit": "14 chat models and 7 image models behind one OpenAI-compatible endpoint.",
+   "sources": [
+    "https://mapleai.shop/"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "Gliana Labs",
+   "group": "Agent gateway",
+   "token": "Crypto or card, per request",
+   "fee": "Pay per request; the price endpoint quotes each model.",
+   "benefit": "Models from several labs behind one API, with no signup.",
+   "sources": [
+    "https://glianalabs.com/",
+    "https://api.glianalabs.com/v1/models"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "Synap402",
+   "group": "Agent gateway",
+   "token": "USDC · Base (x402)",
+   "fee": "Pay per request from $0.001.",
+   "benefit": "Open-model inference over an OpenAI-style request, with no account or key.",
+   "sources": [
+    "https://synap402.com/",
+    "https://synap402.com/x402"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "x402engine",
+   "group": "Agent gateway",
+   "token": "USDC · Base and Solana, USDm · MegaETH",
+   "fee": "Per call; LLM calls are quoted per request, from $0.001875.",
+   "benefit": "125 pay-per-call tools for agents, 87 of them LLM routes.",
+   "sources": [
+    "https://x402engine.app/",
+    "https://x402engine.app/llms.txt"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "InterAI+",
+   "group": "Agent gateway",
+   "token": "USDC · Base (x402)",
+   "fee": "0.002 USDC per call up to 256 tokens; 0.005 up to 1,024.",
+   "benefit": "Automatic model choice, or pick a model, with no account.",
+   "sources": [
+    "https://interai-x402.intellaisolution.com/skill.md"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "Keyless",
+   "group": "Agent gateway",
+   "token": "USDC · Base (x402)",
+   "fee": "Per call: fast $0.002, smart $0.01, best $0.05.",
+   "benefit": "Three chat tiers in front of OpenRouter, plus search and page text.",
+   "sources": [
+    "https://keyless.run/"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "router"
+  },
+  {
+   "name": "ioi",
+   "group": "Open model gateway",
+   "token": "USDC · Base (x402)",
+   "fee": "Open models at provider cost with no markup; $0.001 USDC minimum.",
+   "benefit": "OpenAI-shaped API with no account or key.",
+   "sources": [
+    "https://www.ioi.md/",
+    "https://www.ioi.md/llms.txt"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "provider"
+  },
+  {
+   "name": "GEDX402",
+   "group": "Open model gateway",
+   "token": "USDC · Base (x402)",
+   "fee": "Pay per request through the Coinbase CDP facilitator.",
+   "benefit": "OpenAI-compatible chat on Workers AI models.",
+   "sources": [
+    "https://gedx402.com/",
+    "https://chat.gedx402.com/llms.txt"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "provider"
+  },
+  {
+   "name": "Diempool",
+   "group": "Venice credit resale",
+   "token": "DIEM · Base (sDIEM, csDIEM)",
+   "fee": "Suppliers receive USDC revenue from buyers of the pooled credits.",
+   "benefit": "Pooled Venice credits sold as discounted inference.",
+   "sources": [
+    "https://www.diempool.com/"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": true,
+   "kind": "provider"
+  },
+  {
+   "name": "Cerebras",
+   "group": "Inference cloud",
+   "token": "",
+   "fee": "Free, Developer and Enterprise tiers.",
+   "benefit": "Inference on its own chips, listed at 2,000 tokens per second for Kimi K3.1.",
+   "sources": [
+    "https://cerebras.ai/inference",
+    "https://cerebras.ai/pricing"
+   ],
+   "checked": "2026-12-12",
+   "price": null,
+   "crypto": false,
+   "kind": "provider"
   }
  ],
  "matched": {
