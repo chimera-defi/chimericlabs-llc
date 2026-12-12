@@ -164,7 +164,7 @@
 </div>
 <details><summary>Default speed and assumptions</summary>
 <p>The 104.6 default is the median of a 3-run pilot with the default backend and 6 pinned threads on a shared i7-8700. The unpinned median of 87.6 gives about 12 seconds for six letters ignoring case. The tests did not isolate pinning.</p>
-<p>The fast path needs a message that fits one SHA-256 block. Speed depends on the CPU.</p>
+<p>The fast path needs a message that fits one SHA-256 block.</p>
 <p>The model assumes a steady speed and independent random hashes, so trying counters in sequence does not improve the odds. For <var>N</var> expected guesses, the chance of a hit by then is 1 − (1 − 1/<var>N</var>)<sup><var>N</var></sup>, about 63.2% for large <var>N</var>. Runs can finish much sooner or later than the average.</p>
 </details>
 <details><summary>Nonce limit</summary>
