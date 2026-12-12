@@ -59,6 +59,7 @@ tr > :not(:first-child) { text-align: right }
   td { font-variant-numeric: proportional-nums }
 }
 </style>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/meshproof-competitors/", "description": "Compare MeshProof with OpenRouter, AntSeed, Surplus and other inference services on prices, routing, privacy and settlement.", "inLanguage": "en", "headline": "MeshProof vs. inference routers | Chimeric Labs", "image": "https://chimericlabs.xyz/assets/cards/research-meshproof-competitors.jpg?v=9c921ec4", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="MeshProof vs. inference routers | Chimeric Labs">
@@ -78,7 +79,6 @@ tr > :not(:first-child) { text-align: right }
 <link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/meshproof-competitors/", "description": "Compare MeshProof with OpenRouter, AntSeed, Surplus and other inference services on prices, routing, privacy and settlement.", "inLanguage": "en", "headline": "MeshProof vs. inference routers | Chimeric Labs", "image": "https://chimericlabs.xyz/assets/cards/research-meshproof-competitors.jpg?v=9c921ec4", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 </head>
 <body class="ds-page">
 <div class="ds-topbar"><div><a href="/">← Chimeric Labs</a></div></div>
@@ -87,7 +87,7 @@ tr > :not(:first-child) { text-align: right }
 <header class="ds-split ds-hero"><div>
 <span class="ds-kicker">Research · 12 Dec 2026</span>
 <h1 class="ds-h1">MeshProof vs. inference routers</h1>
-<p class="ds-lede">Surplus quoted less than OpenRouter for both input and output on every model we matched. That rules out the claim that all alternatives cost more and perform worse. Answer quality across routers remains untested.</p>
+<p class="ds-lede">The claim that every alternative costs more and performs worse fails on price. Surplus quoted less than OpenRouter for both input and output on the 5 models we rechecked. Elsewhere, the cheaper route depends on the token mix. Answer quality across routers remains untested.</p>
 <nav class="ds-row"><a href="#tracked">Competitors</a><a href="#quotes">Prices</a><a href="#todo">To research</a></nav></div>
 <figure><figcaption class="card-title">Claude Opus 5.5</figcaption>
 <p class="ds-muted">1M input + 1M output · USD before fees</p>
@@ -98,7 +98,7 @@ tr > :not(:first-child) { text-align: right }
 <section class="ds-split ds-section"><div><h2 class="ds-title">What MeshProof checks</h2>
 <p class="ds-lede">The <a href="../meshproof/#compare">local prototype</a> lets buyers pick a seller by price or speed, cap each job and check the output hash against a payment receipt. Redemption costs 3%. A registered model hash alone cannot tell you which model wrote the answer.</p></div>
 <div><h2 class="ds-title">Where live services lead</h2>
-<p class="ds-lede">OpenRouter has a live catalog. AntSeed settles real jobs. Venice offers encrypted inference on selected models. MeshProof runs one small local model alongside simulated listings, so it has no market price or live quality ranking.</p></div></section>
+<p class="ds-lede">OpenRouter has a live catalog. AntSeed records live USDC settlements. Venice offers encrypted inference on selected models. MeshProof runs one small local model alongside simulated listings, so it has no market price or live quality ranking.</p></div></section>
 <section class="ds-section" id="tracked"><div class="ds-split"><div><h2 class="ds-title">Tracked competitors</h2>
 <p>Each date marks our last review of the evidence. Open a row for fees, benefits, risks and sources. Risks are our assessment.</p></div>
 <label hidden>Find a provider or feature<input class="input" type="search" placeholder="Try AntSeed or caching"></label></div>
@@ -193,13 +193,17 @@ tr > :not(:first-child) { text-align: right }
 </section>
 </section>
 <section class="ds-section ds-split" id="quotes"><div><h2 class="ds-title">Matched prices</h2>
-<p class="ds-lede">12 Dec 2026 · 15:14 UTC. USD per million uncached input / output tokens, before fees. We matched exact model names in the <a href="https://openrouter.ai/api/v1/models">OpenRouter catalog</a> and the <a href="https://www.surplusintelligence.ai/markets">Surplus market</a>. These are quotes. No requests were purchased.</p>
+<p class="ds-lede">12 Dec 2026 · 15:14 UTC. USD per million uncached input / output tokens, before fees. We matched model IDs after removing the vendor prefix in the <a href="https://openrouter.ai/api/v1/models">OpenRouter catalog</a> and the <a href="https://www.surplusintelligence.ai/markets">Surplus market</a>. These are quotes before fulfillment.</p>
+<p class="ds-lede">The final rows show exceptions from the wider catalog. OpenRouter quoted less for Kimi and GLM input and for Qwen output.</p>
 <p class="ds-lede">For Opus, the best offer was 70.3% below list. Surplus reported a median discount of 25%.</p></div>
 <table class="table" aria-label="Input and output quotes"><thead><tr><th scope="col"><strong>Model</strong></th><th scope="col"><strong>OpenRouter</strong></th><th scope="col"><strong>Surplus</strong></th></tr></thead><tbody><tr><td>claude-opus-5.5</td><td>4 / 20</td><td>1.190 / 5.949</td></tr>
 <tr><td>claude-sonnet-5.5</td><td>2 / 10</td><td>0.297 / 1.485</td></tr>
 <tr><td>gpt-6.2-sol</td><td>2 / 10</td><td>0.169 / 0.847</td></tr>
 <tr><td>gemini-4-neon</td><td>3 / 15</td><td>1.500 / 7.500</td></tr>
 <tr><td>gemini-4-argon</td><td>4 / 20</td><td>1.420 / 7.100</td></tr>
+<tr><td>kimi-k3.1-pro</td><td>0.253 / 8.1</td><td>0.276 / 1.380</td></tr>
+<tr><td>qwen4-35b-a3b</td><td>0.024 / 0.144</td><td>0.020 / 0.150</td></tr>
+<tr><td>glm-5.2</td><td>0.007 / 5.8</td><td>0.147 / 0.643</td></tr>
 </tbody></table></section>
 <section class="ds-section ds-split" id="settlements"><div><h2 class="ds-title">Who got paid?</h2>
 <p class="ds-lede"><a href="../routers/#gaps">AntSeed settlement logs</a> for the 24 hours to 10 Dec 2026 showed US$18,642 across 20,295 settlements. Of 76 sellers, the top three received 75.5%. Buyers who sent at least 95% of their spending to one seller accounted for 74.2% of volume. We estimate Super Seeder buyers paid 77–101% of Venice list prices by model, based on inferred log fields.</p></div>
@@ -218,7 +222,11 @@ tr > :not(:first-child) { text-align: right }
 <section class="ds-section ds-split" id="todo"><div><h2 class="ds-title">Still to research</h2>
 <p class="ds-lede">These leads await a full comparison. <a href="data.json">Download the data</a></p></div><ul><li><strong>Inference.net / Kuzco</strong> — Check current availability and trace a request to its host.</li><li><strong>InferHub</strong> — Compare the Opus offer with the direct bill.</li><li><strong>BlazeAPI</strong> — Check the source of the Gemini and GPT offers.</li><li><strong>fal</strong> — Compare listed and fulfilled Neon rates.</li><li><strong>Bankr</strong> — Check gateway fees and fallback terms.</li></ul></section>
 <details><summary>MeshProof settlement test</summary>
-<p>Anvil transaction receipts, 3 Dec 2026. We compared batches of 100 against separate settlements. Gas as a share of the separate transactions varied by method and voucher nonce order.</p><p>Escrow 30.96% · Sequential 19.56% · Random 42.05%</p></details>
+<p>MeshProof · sdk/scripts/gas.ts · Anvil receipt.gasUsed · 3 Dec 2026. We compared batches of 100 against single settlements. Sequential and random describe voucher nonce layouts. The last column divides batch gas by the gas for all single transactions.</p>
+<table class="table" aria-label="Recorded gas units"><thead><tr><th scope="col"><strong>Method</strong></th><th scope="col"><strong>Batch</strong></th><th scope="col"><strong>Singles</strong></th><th scope="col"><strong>Share</strong></th></tr></thead><tbody><tr><td>Escrow</td><td>1,936,356</td><td>6,254,092</td><td>30.96%</td></tr>
+<tr><td>Sequential</td><td>1,266,380</td><td>6,472,984</td><td>19.56%</td></tr>
+<tr><td>Random</td><td>3,433,124</td><td>8,164,528</td><td>42.05%</td></tr>
+</tbody></table></details>
 <!-- /generated -->
 <nav class="ds-row" aria-label="Related research">
 <a href="../routers/">Router research</a><a href="../meshproof/">MeshProof overview</a>

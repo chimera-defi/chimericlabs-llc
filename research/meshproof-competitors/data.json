@@ -4,16 +4,18 @@
   "catalog": "https://openrouter.ai/api/v1/models",
   "market": "https://www.surplusintelligence.ai/markets",
   "earlierUTC": "14:09",
-  "earlierOpusUSD": [
-    0.415384,
-    2.07692
-  ],
+  "earlierOpusUSD": [0.415384, 2.07692],
   "prices": [
     {"model": "anthropic/claude-opus-5.5", "listUSD": [4.0, 20.0], "offerUSD": [1.189856, 5.94928], "medianDiscountPct": 25},
     {"model": "anthropic/claude-sonnet-5.5", "listUSD": [2.0, 10.0], "offerUSD": [0.297, 1.485], "medianDiscountPct": 20},
     {"model": "openai/gpt-6.2-sol", "listUSD": [2.0, 10.0], "offerUSD": [0.1694, 0.847], "medianDiscountPct": 71},
     {"model": "google/gemini-4-neon", "listUSD": [3.0, 15.0], "offerUSD": [1.5, 7.5], "medianDiscountPct": 15},
     {"model": "google/gemini-4-argon", "listUSD": [4.0, 20.0], "offerUSD": [1.42, 7.1], "medianDiscountPct": 15}
+  ],
+  "crossovers": [
+    {"model": "moonshotai/kimi-k3.1-pro", "listUSD": [0.253, 8.1], "offerUSD": [0.275936, 1.37968], "medianDiscountPct": 50},
+    {"model": "qwen/qwen4-35b-a3b", "listUSD": [0.024, 0.144], "offerUSD": [0.02, 0.15], "medianDiscountPct": 18},
+    {"model": "z-ai/glm-5.2", "listUSD": [0.007, 5.8], "offerUSD": [0.146988, 0.643262], "medianDiscountPct": 63.1}
   ],
   "monthlyCAD": 26.99,
   "quota": [
@@ -26,7 +28,7 @@
     {"model": "GPT-6.3 Astra Fast", "date": "2026-12-12", "tried": 12, "passed": 12, "totalUSD": 1.119952, "medianSeconds": 9.46818103059195}
   ],
   "bench": "https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results",
-  "mesh": {"name": "MeshProof", "source": "../meshproof/#compare", "feePct": 3, "date": "2026-12-03", "batchSize": 100, "gas": {"escrow": [1936356, 6254092], "sequential": [1266380, 6472984], "random": [3433124, 8164528]}},
+  "mesh": {"name": "MeshProof", "source": "../meshproof/#compare", "feePct": 3, "date": "2026-12-03", "receiptSource": "MeshProof · sdk/scripts/gas.ts · Anvil receipt.gasUsed", "batchSize": 100, "gas": {"escrow": [1936356, 6254092], "sequential": [1266380, 6472984], "random": [3433124, 8164528]}},
   "settlements": {"date": "2026-12-10", "source": "../routers/#gaps", "volumeUSD": 18642, "settlements": 20295, "sellers": 76, "buyers": 295, "topThreePct": 75.5, "thresholdPct": 95, "loyalPct": 74.2, "estimatedRange": "77–101%"},
   "traffic": {"date": "2026-12-11", "oneIn": 355, "source": "https://x.com/AskSurplus/status/2131482673629540788"},
   "todo": {"Inference.net / Kuzco": "Check current availability and trace a request to its host.", "InferHub": "Compare the Opus offer with the direct bill.", "BlazeAPI": "Check the source of the Gemini and GPT offers.", "fal": "Compare listed and fulfilled Neon rates.", "Bankr": "Check gateway fees and fallback terms."},

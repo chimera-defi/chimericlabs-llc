@@ -56,7 +56,7 @@ def render():
     listed, best = sum(opus['listUSD']), sum(opus['offerUSD'])
     stamp = f"{day(d['checked'])} · {d['catalogUTC']} UTC"
     lower = all(x < y for r in quotes for x, y in zip(r['offerUSD'], r['listUSD'], strict=True))
-    verdict = ('Surplus quoted less than OpenRouter for both input and output on every model we matched. That rules out the claim that all alternatives cost more and perform worse.'
+    verdict = (f"The claim that every alternative costs more and performs worse fails on price. Surplus quoted less than OpenRouter for both input and output on the {len(quotes)} models we rechecked. Elsewhere, the cheaper route depends on the token mix."
                if lower else 'Compare input and output separately for each model.')
     yield f"""<header class="ds-split ds-hero"><div>
 <span class="ds-kicker">Research · {day(d['checked'])}</span>
@@ -72,7 +72,7 @@ def render():
 <section class="ds-split ds-section"><div><h2 class="ds-title">What MeshProof checks</h2>
 <p class="ds-lede">The {link(m['source'], 'local prototype')} lets buyers pick a seller by price or speed, cap each job and check the output hash against a payment receipt. Redemption costs {m['feePct']}%. A registered model hash alone cannot tell you which model wrote the answer.</p></div>
 <div><h2 class="ds-title">Where live services lead</h2>
-<p class="ds-lede">OpenRouter has a live catalog. AntSeed settles real jobs. Venice offers encrypted inference on selected models. MeshProof runs one small local model alongside simulated listings, so it has no market price or live quality ranking.</p></div></section>
+<p class="ds-lede">OpenRouter has a live catalog. AntSeed records live USDC settlements. Venice offers encrypted inference on selected models. MeshProof runs one small local model alongside simulated listings, so it has no market price or live quality ranking.</p></div></section>
 <section class="ds-section" id="tracked"><div class="ds-split"><div><h2 class="ds-title">Tracked competitors</h2>
 <p>Each date marks our last review of the evidence. Open a row for fees, benefits, risks and sources. Risks are our assessment.</p></div>
 <label hidden>Find a provider or feature<input class="input" type="search" placeholder="Try AntSeed or caching"></label></div>
@@ -80,9 +80,10 @@ def render():
     yield from tracker()
     yield '</section>'
     pairs = [(r['model'].split('/')[1], ' / '.join(f'{x:g}' for x in r['listUSD']),
-              ' / '.join(f'{x:.3f}' for x in r['offerUSD'])) for r in quotes]
+              ' / '.join(f'{x:.3f}' for x in r['offerUSD'])) for r in quotes + d['crossovers']]
     yield f"""<section class="ds-section ds-split" id="quotes"><div><h2 class="ds-title">Matched prices</h2>
-<p class="ds-lede">{stamp}. USD per million uncached input / output tokens, before fees. We matched exact model names in the {link(d['catalog'], 'OpenRouter catalog')} and the {link(d['market'], 'Surplus market')}. These are quotes. No requests were purchased.</p>
+<p class="ds-lede">{stamp}. USD per million uncached input / output tokens, before fees. We matched model IDs after removing the vendor prefix in the {link(d['catalog'], 'OpenRouter catalog')} and the {link(d['market'], 'Surplus market')}. These are quotes before fulfillment.</p>
+<p class="ds-lede">The final rows show exceptions from the wider catalog. OpenRouter quoted less for Kimi and GLM input and for Qwen output.</p>
 <p class="ds-lede">For Opus, the best offer was {100*(1-best/listed):.1f}% below list. Surplus reported a median discount of {opus['medianDiscountPct']}%.</p></div>
 {table('Input and output quotes', ['Model','OpenRouter','Surplus'], pairs)}</section>
 <section class="ds-section ds-split" id="settlements"><div><h2 class="ds-title">Who got paid?</h2>
@@ -101,12 +102,13 @@ def render():
 <section class="ds-section ds-split"><div><h2 class="ds-title">Speed and correctness</h2>
 <p class="ds-lede">{link(d['bench'],'DispatchBench')} first attempts on the same Python problems. The rows compare pass rates, mean API cost equivalents in USD and median elapsed time. SubQ matched the other models on passes but took longer. Router quality would require sending the same prompts through each route.</p></div>
 {table('First attempts', ['Model','Run','Pass','$/try','Median'], attempts)}</section>"""
-    gas = ' · '.join(f'{esc(k.title())} {100*x/y:.2f}%' for k,(x,y) in m['gas'].items())
+    gas = [(k.title(), f'{x:,}', f'{y:,}', f'{100*x/y:.2f}%') for k,(x,y) in m['gas'].items()]
     tasks = ''.join(f'<li><strong>{esc(k)}</strong> — {esc(v)}</li>' for k,v in d['todo'].items())
     yield f"""<section class="ds-section ds-split" id="todo"><div><h2 class="ds-title">Still to research</h2>
 <p class="ds-lede">These leads await a full comparison. <a href="data.json">Download the data</a></p></div><ul>{tasks}</ul></section>
 <details><summary>MeshProof settlement test</summary>
-<p>Anvil transaction receipts, {day(m['date'])}. We compared batches of {m['batchSize']} against separate settlements. Gas as a share of the separate transactions varied by method and voucher nonce order.</p><p>{gas}</p></details>"""
+<p>{esc(m['receiptSource'])} · {day(m['date'])}. We compared batches of {m['batchSize']} against single settlements. Sequential and random describe voucher nonce layouts. The last column divides batch gas by the gas for all single transactions.</p>
+{table('Recorded gas units', ['Method','Batch','Singles','Share'], gas)}</details>"""
 
 
 parser = argparse.ArgumentParser(description=__doc__)
