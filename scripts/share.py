@@ -129,7 +129,8 @@ def videos(src):
         cap = caption(src, prev_end, m.start(), m.end())
         out.append({"mp4": mp4.group(1), "poster": poster, "title": title, "caption": cap,
                     "w": attr(tag, "width") or "1280", "h": attr(tag, "height") or "720",
-                    "lang": attr(tag, "lang"), "anchor": anchor, "end": m.end()})
+                    "lang": attr(tag, "lang"), "anchor": anchor, "end": m.end(),
+                    "tracks": re.findall(r"<track\b[^>]*>", inner)})
         prev_end = m.end()
         if not title:
             sys.exit(f"video {mp4.group(1)} has no aria-label, heading or summary to title it")
@@ -227,6 +228,8 @@ def watch_page(root, p, info, v):
     nav = (f'<header class="site-header">\n<div class="site-header-inner">\n<a href="{pre}index.html" class="site-brand inline-flex">ChimericLabs</a>\n'
            f'<nav class="site-nav" aria-label="Primary">\n{links}</nav>\n</div>\n</header>')
     lang = f' lang="{v["lang"]}"' if v["lang"] else ""
+    # captions stay opt-in on the shared page: drop "default"
+    tracks = "".join(re.sub(r'src="([^"]+)"', lambda m: f'src="{pre}{at(m.group(1))}"', re.sub(r"\sdefault(?=[\s>/])", "", t)) + "\n" for t in v["tracks"])
     back = f'{pre}{base + "/" if base != "." else ""}{"" if p.name == "index.html" else p.name}'
     doc = (f'<!doctype html>\n<html lang="{v["lang"] or "en"}">\n<head>\n<meta charset="utf-8">\n'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>{esc(t)}</title>\n'
@@ -237,7 +240,7 @@ def watch_page(root, p, info, v):
            f'{nav}\n<main class="art-wrap">\n<nav class="art-crumb" aria-label="Breadcrumb"><a href="{back}{"#" + v["anchor"] if v["anchor"] else ""}">'
            f'&larr; {esc(info["title"])}</a></nav>\n<article class="art" id="article">\n<h1{lang}>{esc(v["title"])}</h1>\n'
            f'<video class="film" controls preload="none" poster="{rel_poster}" width="{v["w"]}" height="{v["h"]}"{lang}>\n'
-           f'<source src="{rel_mp4}" type="video/mp4">\n</video>\n</article>\n</main>\n</body>\n</html>\n')
+           f'<source src="{rel_mp4}" type="video/mp4">\n{tracks}</video>\n</article>\n</main>\n</body>\n</html>\n')
     return d, doc, vi, vtags
 
 
