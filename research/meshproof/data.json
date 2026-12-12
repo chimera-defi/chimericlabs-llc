@@ -108,56 +108,6 @@
    "medianDiscountPct": 63.1
   }
  ],
- "monthlyCAD": 26.99,
- "quota": [
-  {
-   "model": "neon-medium",
-   "date": "2026-11-25",
-   "calls": 60,
-   "tokens": 858449,
-   "weeklyPct": [
-    91,
-    84
-   ]
-  },
-  {
-   "model": "argon-medium",
-   "date": "2026-11-26",
-   "calls": 48,
-   "tokens": 874637,
-   "weeklyPct": [
-    40,
-    33
-   ]
-  }
- ],
- "attempts": [
-  {
-   "model": "SubQ Savant 1.4",
-   "date": "2026-12-03",
-   "tried": 12,
-   "passed": 12,
-   "totalUSD": 0.0521404,
-   "medianSeconds": 150.21382303640712
-  },
-  {
-   "model": "Sonnet 5.5",
-   "date": "2026-10-22",
-   "tried": 12,
-   "passed": 12,
-   "totalUSD": 0.1554837,
-   "medianSeconds": 10.13702149654273
-  },
-  {
-   "model": "GPT-6.3 Astra Fast",
-   "date": "2026-12-12",
-   "tried": 12,
-   "passed": 12,
-   "totalUSD": 1.119952,
-   "medianSeconds": 9.46818103059195
-  }
- ],
- "bench": "https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results",
  "mesh": {
   "name": "MeshProof",
   "source": "../meshproof/#compare",
@@ -223,7 +173,8 @@
    "evidence": "settlements",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "ClawRouter",
@@ -241,7 +192,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Hugging Face Inference Providers",
@@ -258,7 +210,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Martian",
@@ -276,7 +229,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "NotDiamond",
@@ -294,7 +248,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "OpenRouter",
@@ -319,7 +274,8 @@
     "in": 0.253
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "RouteLLM",
@@ -337,7 +293,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Surplus",
@@ -361,7 +318,8 @@
     "in": 0.275936
    },
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Venice",
@@ -386,7 +344,8 @@
     "in": 2.0
    },
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Bittensor — Chutes (SN64)",
@@ -404,7 +363,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Bittensor — Targon (SN4)",
@@ -422,7 +382,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Morpheus (MOR)",
@@ -440,7 +401,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "NEAR AI (Agent Market and Cloud)",
@@ -458,7 +420,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Phala Network (RedPill / Phala Cloud)",
@@ -476,7 +439,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Prime Intellect",
@@ -494,7 +458,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference networks"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Atoma Network",
@@ -511,7 +476,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Ritual",
@@ -529,7 +495,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "io.net",
@@ -547,7 +514,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Cloudflare AI Gateway",
@@ -565,7 +533,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Helicone",
@@ -583,7 +552,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "LiteLLM",
@@ -601,7 +571,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Nous Research Portal",
@@ -619,7 +590,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Portkey",
@@ -637,7 +609,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Requesty",
@@ -661,7 +634,8 @@
     "in": 2.0
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Unify",
@@ -678,7 +652,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Vercel AI Gateway",
@@ -702,7 +677,8 @@
     "in": 2.0
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Fireworks AI",
@@ -720,7 +696,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Hyperbolic",
@@ -738,7 +715,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Parasail",
@@ -756,7 +734,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Together AI",
@@ -780,7 +759,8 @@
     "in": 2.0
    },
    "crypto": false,
-   "class": "Inference hosts"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Anthropic Claude API",
@@ -797,7 +777,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Direct APIs"
+   "class": "Direct APIs",
+   "kind": "provider"
   },
   {
    "name": "OpenAI API",
@@ -814,7 +795,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Direct APIs"
+   "class": "Direct APIs",
+   "kind": "provider"
   },
   {
    "name": "Super Seeder",
@@ -832,7 +814,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "SayGM",
@@ -854,7 +837,8 @@
     "in": 1.12
    },
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Bankr",
@@ -870,7 +854,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "OffRouter",
@@ -886,7 +871,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "OpenGradient",
@@ -903,7 +889,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Heurist",
@@ -921,7 +908,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "0G",
@@ -937,7 +925,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "engy",
@@ -954,7 +943,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Aethir Mesh",
@@ -971,7 +961,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Ablion",
@@ -988,7 +979,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "b.ai",
@@ -1004,7 +996,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Solid.xyz AI",
@@ -1020,7 +1013,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Architect Inference",
@@ -1036,7 +1030,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Prism402",
@@ -1052,7 +1047,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "ArcRouter (Arc)",
@@ -1068,7 +1064,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "ArcRouter (agent API)",
@@ -1084,7 +1081,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "OptimAI Router",
@@ -1100,7 +1098,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Routstr",
@@ -1116,7 +1115,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "PayPerQ (PPQ)",
@@ -1132,7 +1132,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Private Inference",
@@ -1148,7 +1149,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Dagon Inference",
@@ -1164,7 +1166,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Gonka",
@@ -1180,7 +1183,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Gonka Broker",
@@ -1196,7 +1200,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Swan Chain",
@@ -1212,7 +1217,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "OpenAgents",
@@ -1228,7 +1234,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "AIBTC",
@@ -1244,7 +1251,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "HPP Router",
@@ -1260,7 +1268,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "GenKaKu",
@@ -1276,7 +1285,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "AgentRouter",
@@ -1292,7 +1302,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "TrulyOpenRouter",
@@ -1308,7 +1319,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Xona Agent",
@@ -1324,7 +1336,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "LLMwithCrypto",
@@ -1340,7 +1353,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Tangle Inference Bazaar",
@@ -1356,7 +1370,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "Cheaper Inference",
@@ -1378,7 +1393,8 @@
     "in": 0.238
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "CheapestInference",
@@ -1394,7 +1410,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Kilo Gateway",
@@ -1411,7 +1428,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "NanoGPT",
@@ -1434,7 +1452,8 @@
     "in": 1.4
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "RouterPlus",
@@ -1456,7 +1475,8 @@
     "in": 2.5
    },
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "OrcaRouter",
@@ -1479,7 +1499,8 @@
    },
    "crypto": false,
    "class": "Routers and gateways",
-   "unverified": true
+   "unverified": true,
+   "kind": "router"
   },
   {
    "name": "Concentrate",
@@ -1496,7 +1517,8 @@
    "price": null,
    "crypto": false,
    "class": "Routers and gateways",
-   "unverified": true
+   "unverified": true,
+   "kind": "router"
   },
   {
    "name": "LLM Gateway",
@@ -1519,7 +1541,8 @@
    },
    "crypto": false,
    "class": "Routers and gateways",
-   "unverified": true
+   "unverified": true,
+   "kind": "router"
   },
   {
    "name": "Bifrost",
@@ -1535,7 +1558,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Hopscotch",
@@ -1551,7 +1575,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "NoMask AI",
@@ -1568,7 +1593,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Straitly",
@@ -1584,7 +1610,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Eden AI",
@@ -1601,7 +1628,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "AIML API",
@@ -1618,7 +1646,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Inference.net / Kuzco",
@@ -1641,7 +1670,8 @@
     "in": 1.8
    },
    "crypto": false,
-   "class": "Inference hosts"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Novita",
@@ -1657,7 +1687,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Featherless",
@@ -1673,7 +1704,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Baseten",
@@ -1695,7 +1727,8 @@
     "in": 2.0
    },
    "crypto": false,
-   "class": "Inference hosts"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Morph",
@@ -1718,7 +1751,8 @@
    },
    "crypto": false,
    "class": "Inference hosts",
-   "unverified": true
+   "unverified": true,
+   "kind": "provider"
   },
   {
    "name": "Sail",
@@ -1735,7 +1769,8 @@
    "price": null,
    "crypto": false,
    "class": "Inference hosts",
-   "unverified": true
+   "unverified": true,
+   "kind": "provider"
   },
   {
    "name": "Ramp Router",
@@ -1758,7 +1793,8 @@
    },
    "crypto": false,
    "class": "Routers and gateways",
-   "unverified": true
+   "unverified": true,
+   "kind": "router"
   },
   {
    "name": "OpenGateway",
@@ -1781,7 +1817,8 @@
    },
    "crypto": false,
    "class": "Routers and gateways",
-   "unverified": true
+   "unverified": true,
+   "kind": "router"
   },
   {
    "name": "Darkbloom",
@@ -1798,7 +1835,8 @@
    "price": null,
    "crypto": false,
    "class": "Routers and gateways",
-   "unverified": true
+   "unverified": true,
+   "kind": "router"
   },
   {
    "name": "Isoquant",
@@ -1815,7 +1853,8 @@
    "price": null,
    "crypto": false,
    "class": "Routers and gateways",
-   "unverified": true
+   "unverified": true,
+   "kind": "router"
   },
   {
    "name": "Hetzner",
@@ -1832,7 +1871,8 @@
    "price": null,
    "crypto": false,
    "class": "Inference hosts",
-   "unverified": true
+   "unverified": true,
+   "kind": "provider"
   },
   {
    "name": "Switchpoint",
@@ -1848,7 +1888,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Opper",
@@ -1864,7 +1905,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "ZenMux",
@@ -1880,7 +1922,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Makora",
@@ -1897,7 +1940,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Keywords AI",
@@ -1913,7 +1957,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "TrueFoundry",
@@ -1929,7 +1974,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Kong",
@@ -1945,7 +1991,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "SubQ",
@@ -1962,7 +2009,8 @@
    "price": null,
    "crypto": false,
    "class": "Inference hosts",
-   "unverified": true
+   "unverified": true,
+   "kind": "provider"
   },
   {
    "name": "TypeSafe",
@@ -1979,7 +2027,8 @@
    "price": null,
    "crypto": false,
    "class": "Inference hosts",
-   "unverified": true
+   "unverified": true,
+   "kind": "provider"
   },
   {
    "name": "fal",
@@ -1995,7 +2044,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Inference hosts"
+   "class": "Inference hosts",
+   "kind": "provider"
   },
   {
    "name": "Gatewayz",
@@ -2012,7 +2062,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto routers and marketplaces",
+   "kind": "router"
   },
   {
    "name": "dphnAI (Dolphin)",
@@ -2029,7 +2080,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Inference networks"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "Lyber",
@@ -2046,7 +2098,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "DiemSum",
@@ -2062,7 +2115,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": true,
-   "class": "Crypto routers and marketplaces"
+   "class": "Crypto inference sellers",
+   "kind": "provider"
   },
   {
    "name": "APIMart",
@@ -2078,7 +2132,8 @@
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "class": "Routers and gateways"
+   "class": "Routers and gateways",
+   "kind": "router"
   },
   {
    "name": "Tempo API Marketplace",
@@ -2095,7 +2150,25 @@
    "price": null,
    "crypto": true,
    "class": "Crypto routers and marketplaces",
-   "unverified": true
+   "unverified": true,
+   "kind": "router"
+  },
+  {
+   "name": "Free Pi",
+   "group": "Free coding agent with ads",
+   "token": "",
+   "fee": "Credit packs: $5 for 50,000 credits up to $250 for 2,750,000. Free daily credits. No per-token rate listed.",
+   "benefit": "Ads pay for a free daily allowance. Sign-in needs no card.",
+   "complaint": "It may train on session data, and opt-out is not available yet. Several frontier models show as temporarily unavailable, and upstream providers are not named.",
+   "mesh": "MeshProof has no free tier and no ads.",
+   "sources": [
+    "https://freepi.ai/",
+    "https://freepi.ai/credits"
+   ],
+   "checked": "2026-12-12",
+   "crypto": false,
+   "class": "Inference hosts",
+   "kind": "provider"
   }
  ],
  "matched": {
@@ -2114,20 +2187,8 @@
    "text": "One key reaches many models. Most add a platform fee to provider rates: OpenRouter takes 5.5% on card top-ups, Requesty 5% and Cloudflare 5%. Helicone, Vercel and Hugging Face pass provider rates through at 0%. For the matched model, {cheaper} below OpenRouter. The recorded risks are a fallback to a host with different data handling (Cloudflare) and a policy name that cannot show which providers were eligible (Requesty)."
   },
   {
-   "name": "Inference hosts",
-   "text": "These sellers run models on their own capacity and bill per token. {cheaper} below OpenRouter for the matched model. Together AI lists it at USD 2.00 in and 10.00 out, the rate many routers also quote. The recorded risks are regional constraints that change the price (Together) and dedicated capacity that sits idle (Baseten)."
-  },
-  {
-   "name": "Direct APIs",
-   "text": "Model makers sell their own models at list price, and pass-through routers repeat those rates. Neither lists the matched model. Anthropic bills input, output and cache reads and writes separately, and a cache write can cost more than it saves on a one-off prompt."
-  },
-  {
    "name": "Crypto routers and marketplaces",
    "text": "Buyers pay in USDC, BTC or a native token, usually per call and without a card. This is MeshProof's direct field. For the matched model, {cheaper} below OpenRouter. Most rows list no price. The recorded risks are sellers who can read prompts outside verified enclaves (AntSeed), offers that vanish before a job runs (Surplus) and second-hand supply (Gatewayz)."
-  },
-  {
-   "name": "Inference networks",
-   "text": "Node networks sell inference through confidential hardware, validators or signed receipts. None lists a matched price. Phala offers signed receipts from confidential hardware, and Ritual lets a buyer pick a verifier. The shared limit is that proof of hardware or of a run does not show which model produced an answer (io.net, Prime Intellect)."
   }
  ]
 }
