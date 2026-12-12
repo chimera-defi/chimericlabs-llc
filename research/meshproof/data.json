@@ -1215,22 +1215,6 @@
    "class": "Inference networks"
   },
   {
-   "name": "Metaplex x402",
-   "group": "Agent API",
-   "token": "USDC · Solana",
-   "fee": "Per request",
-   "benefit": "Text and image calls without an account.",
-   "complaint": "RPC charges are a separate meter.",
-   "mesh": "MeshProof handles text.",
-   "sources": [
-    "https://www.metaplex.com/docs/agents/x402"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true,
-   "class": "Crypto routers and marketplaces"
-  },
-  {
    "name": "OpenAgents",
    "group": "Agent API",
    "token": "BTC · Lightning",
