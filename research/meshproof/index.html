@@ -90,7 +90,7 @@
 <rect class="hit" x="60" y="76" width="200" height="34" rx="2"/><text class="hit-t" x="160" y="90" text-anchor="middle">Base: USDC deposit, batch redeem,</text><text class="hit-t" x="160" y="103" text-anchor="middle">3% fee, stake, rewards</text>
 <path class="ln" d="M44 50 V93 H60"/><path class="ln" d="M276 50 V93 H260"/>
 </svg>
-<figcaption>The buyer deposits USDC once. Each job adds a signed voucher. The provider redeems in batches: 100 vouchers, 10 minutes, or $100 owed.</figcaption>
+<figcaption>The buyer deposits USDC once. Each job adds a signed voucher. The provider redeems in batches: 100 vouchers, 10 minutes, or 100 USDC owed.</figcaption>
 </figure>
 <ul>
 <li>To sell, a provider stakes 100 USDC and registers for 30 days.</li>
@@ -137,7 +137,7 @@
 <ul>
 <li><strong>MeshProof.</strong> Independent providers serve. Buyers pay in USDC per job, in batches, with a 3% fee on redeem. A MESH token is designed but not issued. Not live.</li>
 <li><strong>OpenRouter.</strong> Model companies and hosts serve. Buyers prepay credits and pay 5.5% on card top-ups or 5% on crypto.</li>
-<li><strong>Venice.</strong> Venice serves, hosted. Staked DIEM gives $1 of API credit a day. DIEM is minted by locking staked VVV.</li>
+<li><strong>Venice.</strong> Venice serves, hosted. Each staked DIEM gives USD 1 of API credit a day. DIEM is minted by locking staked VVV.</li>
 <li><strong>AntSeed.</strong> Independent providers serve, as in MeshProof. Prices are in USD per million tokens, and sellers stake a minimum of 10 USDC.</li>
 </ul>
 <p>MeshProof bets on independent sellers paid per job, with stake at risk. The cheat check is not built, and MeshProof is not live.</p>
@@ -145,17 +145,18 @@
 
 <section id="token">
 <h2>5. Token options</h2>
-<p>The design notes lay out four options. They recommend D, in two stages. Nothing is built for it yet.</p>
+<p>The 6 Dec 2026 design notes recommend option D in two stages. The fee split and rebate are proposals.</p>
 <table>
 <thead><tr><th>Option</th><th>How it works</th></tr></thead>
 <tbody>
-<tr><td>A. Earn and burn</td><td>The 3% fee splits three ways: router, treasury, burn. MESH is minted at 1 per $1 of fee, with halvings at 50M, 75M and so on.</td></tr>
-<tr><td>B. Venice-style credit</td><td>2% of volume funds a credit pool. Locking MESH earns $1 a day of credit.</td></tr>
-<tr><td>C. Fixed emission</td><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which mints a fixed 1,000 MESH a week.</td></tr>
-<tr><td>D. A plus a rebate</td><td>Option A, then a 0.5% USDC rebate for buyers who lock MESH. Staged in two steps.</td></tr>
+<tr><td>A. Earn and burn</td><td>The router, treasury and burn fund each receive 1% of volume. Rewards start at 1 MESH per USD 1 in fees and halve at 50M, 75M and subsequent allocation thresholds.</td></tr>
+<tr><td>B. Venice-style credit</td><td>2% of volume funds a pool. Each credit pays up to USD 1 a day. If volume falls, the pool may cover less.</td></tr>
+<tr><td>C. Fixed emission</td><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake.</td></tr>
+<tr><td>D. A plus a rebate</td><td>Option A, then a 0.5% USDC rebate on eligible spending for buyers who lock MESH. Rewards use fees after rebates.</td></tr>
 </tbody>
 </table>
-<p>The notes lean to D in two stages. The risk in B and C is farming: people can earn more in rewards than they pay in fees. The local deploy caps supply at 100M. It sets the minimum stake at 100 USDC and limits a slash to 50%.</p>
+<p>In B and C, a provider paying itself for jobs can earn rewards worth more than the fees it pays.</p>
+<p><strong>Local test chain.</strong> When providers have positive total reward weight, the contract reserves up to 1,000 MESH for the week, subject to the 100M supply cap. It mints tokens when providers claim them. The minimum stake is 100 USDC and a single slash can take up to 50%.</p>
 </section>
 
 <section id="more">
