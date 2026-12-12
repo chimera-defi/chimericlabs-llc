@@ -46,7 +46,7 @@ body { margin: 0; min-height: 100vh; }
 .art a:where(:not(.fl-btn)) { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .art a:hover { text-decoration-thickness: 2px; }
 .art code { font: .875em var(--f-mono); overflow-wrap: anywhere; }
-.art sup a { text-decoration: none; font-size: .75em; color: var(--accent-ink); }
+.art sup a { text-decoration: none; font-size: max(.75em, .75rem); color: var(--accent-ink); }
 .art pre { margin: var(--space-3) 0 0; padding: var(--space-3); overflow-x: auto; font: .75rem/1.5 var(--f-mono); background: var(--bg); border: 1px solid var(--line); }
 
 /* Notes: an ink plate with a message, like fl-notice but free of a tag. */
