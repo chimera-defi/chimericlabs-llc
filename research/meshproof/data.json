@@ -128,9 +128,10 @@
    "group": "Routers and marketplaces",
    "token": "USDC offers",
    "fee": "Separate input and output rates per million tokens.",
-   "benefit": "Buyers can compare the lowest offer with the typical discount.",
+   "benefit": "Buyers can compare the lowest offer with the typical discount. Says it carries about 1 in 355 tokens worldwide, 0.28% (X post, 11 Dec 2026).",
    "sources": [
-    "https://www.surplusintelligence.ai/markets"
+    "https://www.surplusintelligence.ai/markets",
+    "https://x.com/AskSurplus/status/2131482673629540788"
    ],
    "checked": "2026-12-12",
    "price": {
