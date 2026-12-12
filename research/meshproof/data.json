@@ -1103,37 +1103,39 @@
    "name": "OrcaRouter",
    "group": "Automatic routing",
    "token": "",
-   "fee": "No token markup; plans from free to $499 a month",
-   "benefit": "Each provider's own rate with no markup per token.",
+   "fee": "Top-ups bill at provider price. Hacker plan free with 0% token markup; Team $499 a month.",
+   "benefit": "One API across 200+ models with automatic failover.",
    "sources": [
-    "https://www.orcarouter.ai/",
-    "https://www.orcarouter.ai/pricing"
+    "https://orcarouter.ai",
+    "https://orcarouter.ai/models"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "router"
+   "kind": "router",
+   "complaint": "The data-region setting does not yet pin where data is stored or inference runs."
   },
   {
    "name": "LLM Gateway",
    "group": "Open-source gateway",
    "token": "",
-   "fee": "Provider list prices, with a 5% fee on top-ups",
-   "benefit": "250+ models behind one API, or run the open-source gateway yourself.",
+   "fee": "Provider list prices, no token markup; 5% on top-ups. Self-hosting and bring-your-own-key are free.",
+   "benefit": "Self-hostable under AGPLv3, with failover to another provider.",
    "sources": [
-    "https://llmgateway.io/",
-    "https://docs.llmgateway.io"
+    "https://llmgateway.io",
+    "https://llmgateway.io/models/kimi-k3.1-pro"
    ],
    "checked": "2026-12-12",
    "price": {
-    "in": 2.0,
-    "out": 10.0,
+    "in": 1.84,
+    "out": 9.5,
     "date": "2026-12-12",
-    "time": "18:20",
+    "time": "18:19",
     "src": "https://llmgateway.io/models/kimi-k3.1-pro"
    },
    "crypto": false,
-   "kind": "router"
+   "kind": "router",
+   "complaint": "SSO, audit logs and team budgets need an Enterprise plan."
   },
   {
    "name": "Bifrost",
@@ -1295,11 +1297,10 @@
    "name": "Morph",
    "group": "Coding inference",
    "token": "",
-   "fee": "Per token, no per-seat fees",
-   "benefit": "Models built for coding-agent edits, search and context compaction.",
+   "fee": "Per 1M tokens: morph-v3-fast $0.80 in, $1.20 out. Free tier of 200 requests a month.",
+   "benefit": "Specialized coding models for edit, search and compaction behind one API.",
    "sources": [
-    "https://www.morphllm.com/",
-    "https://www.morphllm.com/pricing.md"
+    "https://morphllm.com"
    ],
    "checked": "2026-12-12",
    "price": {
@@ -1310,17 +1311,17 @@
     "src": "https://www.morphllm.com/pricing.md"
    },
    "crypto": false,
-   "kind": "provider"
+   "kind": "provider",
+   "complaint": "No complaint recorded."
   },
   {
    "name": "Sail",
    "group": "Open inference",
    "token": "",
-   "fee": "Per token with prepaid credits; rates differ by completion window",
-   "benefit": "Serverless inference for open models and fine-tunes.",
+   "fee": "Prepaid credits, billed per token. Pro adds 20% and Enterprise 10% for US-only inference.",
+   "benefit": "Balanced and Flex tiers cost less on the same models.",
    "sources": [
-    "https://www.sailresearch.com/",
-    "https://docs.sailresearch.com/pricing.md"
+    "https://docs.sailresearch.com/pricing"
    ],
    "checked": "2026-12-12",
    "price": {
@@ -1328,84 +1329,88 @@
     "out": 10.0,
     "date": "2026-12-12",
     "time": "18:20",
-    "src": "https://docs.sailresearch.com/pricing.md"
+    "src": "https://docs.sailresearch.com/pricing"
    },
    "crypto": false,
-   "kind": "provider"
+   "kind": "provider",
+   "complaint": "Not every core model supports every service tier."
   },
   {
    "name": "Ramp Router",
    "group": "Cost-based routing",
    "token": "",
-   "fee": "Free through 31 Dec 2026",
-   "benefit": "Fallback between models and providers, with spend limits.",
+   "fee": "Free through 31 Dec 2026. No figures published after that date.",
+   "benefit": "Routes to the lowest-cost model that meets a quality bar, with fallback and spend limits.",
    "sources": [
-    "https://router.com/",
-    "https://docs.router.com"
+    "https://ramp.com/blog/router-launch",
+    "https://router.com/models"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "router"
+   "kind": "router",
+   "complaint": "Pricing after 2026 is not published."
   },
   {
    "name": "OpenGateway",
    "group": "Multi-provider gateway",
    "token": "",
-   "fee": "Prepaid credits",
-   "benefit": "One OpenAI-compatible API with failover and per-model cost tracking.",
+   "fee": "No prices or fees on the page.",
+   "benefit": "Append :cheapest or :fastest to a model ID to pick routing across 13 providers.",
    "sources": [
-    "https://opengateway.ai/",
-    "https://opengateway.ai/docs"
+    "https://opengateway-web.pages.dev/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "router"
+   "kind": "router",
+   "complaint": "The page names no operator or contact."
   },
   {
    "name": "Darkbloom",
-   "group": "Compatible gateway",
+   "group": "Decentralized gateway",
    "token": "",
-   "fee": "Per token; rates on its pricing page",
-   "benefit": "Private, OpenAI-compatible inference on Apple Silicon Macs.",
+   "fee": "Per-model prices at GET /v1/models, which needs a key. Per-key spend caps.",
+   "benefit": "Independent providers, including Apple silicon Macs, behind one OpenAI-compatible API.",
    "sources": [
-    "https://www.darkbloom.ai/",
-    "https://www.darkbloom.ai/pricing"
+    "https://docs.darkbloom.dev/quickstart-consumer.md"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "router"
+   "kind": "router",
+   "complaint": "The docs call it an experimental research prototype, not for production."
   },
   {
    "name": "Isoquant",
-   "group": "Retention-focused gateway",
+   "group": "Hosted endpoints",
    "token": "",
-   "fee": "Prepaid credit; cached prefixes bill at the cached input rate",
-   "benefit": "Dedicated endpoints tuned to the customer's workload.",
+   "fee": "No pricing on the page. Dedicated endpoints by quote.",
+   "benefit": "Hosts Kimi, DeepSeek, Qwen and GLM families.",
    "sources": [
-    "https://isoquant.ai/",
-    "https://isoquant.ai/docs"
+    "https://isoquant.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "router"
+   "kind": "provider",
+   "complaint": "The page publishes no pricing or retention terms.",
+   "class": "Inference hosts"
   },
   {
    "name": "Hetzner",
    "group": "Hosted models",
    "token": "",
-   "fee": "Per million tokens, with input, cached input and output rates in EUR, excluding VAT",
-   "benefit": "Hosted in EU data centers with zero data retention.",
+   "fee": "Per 1M tokens, EUR excl. VAT: GLM 5.3 Flash 0.10 in, 0.40 out; GLM 5.3 0.63 in, 2.52 out.",
+   "benefit": "Prompts and responses are not stored or used for training. Hosted in Europe.",
    "sources": [
     "https://www.hetzner.com/inference-api/"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "provider"
+   "kind": "provider",
+   "complaint": "Four models. 100 requests a minute per model."
   },
   {
    "name": "Switchpoint",
@@ -1510,29 +1515,31 @@
    "name": "SubQ",
    "group": "Long-context inference",
    "token": "",
-   "fee": "$0.10 input, $0.50 output and $0.01 cached input per 1M tokens",
+   "fee": "Free until 13 Dec 2026, then $0.10 per 1M input and $0.50 per 1M output.",
    "benefit": "A 4M-token context window.",
    "sources": [
-    "https://subq.ai/"
+    "https://subq.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "provider"
+   "kind": "provider",
+   "complaint": "Behind Sonnet 5.5 on DeepSWE (66.4 vs 71.0) on its own benchmark table."
   },
   {
    "name": "TypeSafe",
    "group": "Model API",
    "token": "",
-   "fee": "$42 per billion input tokens",
-   "benefit": "Typed decisions with a confidence score from its Jev model.",
+   "fee": "Jev costs $42 per billion input tokens.",
+   "benefit": "Typed answers with probabilities from one decision model.",
    "sources": [
-    "https://typesafe.ai/"
+    "https://typesafe.ai"
    ],
    "checked": "2026-12-12",
    "price": null,
    "crypto": false,
-   "kind": "provider"
+   "kind": "provider",
+   "complaint": "Early access only."
   },
   {
    "name": "fal",
