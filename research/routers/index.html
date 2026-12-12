@@ -17,6 +17,19 @@
 <style>
 .art th, .art td { text-align: left; }
 .scroll table { min-width: 38rem; }
+.routes { margin: 2rem 0 0; color: var(--ink); }
+.routes dl { display: grid; grid-template-columns: auto 1fr; margin: 0 0 1rem; border-top: 1px solid var(--ink); }
+.routes dt, .routes dd { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.routes dt { font-weight: 600; padding-right: 1.5rem; }
+.routes dd { display: flex; align-items: center; gap: .6rem; margin: 0; }
+.routes span { flex: 1; text-align: center; background: var(--surface); padding: .4rem; }
+.routes span:first-child { flex: 0 0 3rem; }
+@media (max-width: 42rem) {
+  .routes dl { display: block; }
+  .routes dt { border: 0; padding-bottom: 0; }
+  .routes dd { gap: .25rem; }
+  .routes span { padding-inline: .1rem; overflow-wrap: anywhere; }
+}
 </style>
 <meta property="article:published_time" content="2026-12-12">
 <script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/routers/", "description": "How AntSeed, OpenRouter, ClawRouter and Venice compare with MeshProof on fees and trust. Includes Base settlements and 28 other routers, marketplaces and compute networks.", "inLanguage": "en", "headline": "Inference routers and networks compared", "image": "https://chimericlabs.xyz/assets/cards/research-routers.jpg?v=fcc1134a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-12"}</script>
@@ -87,6 +100,19 @@
 <li>Our <a href="#gaps">10 Dec 2026 Base snapshot</a> recorded USD 18,642 in AntSeed settlements over 24 hours. The top three sellers received 75.5%. Estimated Super Seeder prices were 1.55–2.05 times the advertised base rates.</li>
 <li>We read public pages without signing in. We took one chain snapshot and ran no live router tests.</li>
 </ul>
+<figure class="routes" aria-label="Each router sends requests from an app to a different kind of service.">
+<dl>
+<dt>AntSeed</dt>
+<dd><span>App</span> &rarr; <span>AntSeed gateway</span> &rarr; <span>Independent provider</span></dd>
+<dt>OpenRouter</dt>
+<dd><span>App</span> &rarr; <span>Hosted router</span> &rarr; <span>Model host</span></dd>
+<dt>ClawRouter</dt>
+<dd><span>App</span> &rarr; <span>Local proxy</span> &rarr; <span>BlockRun gateway</span></dd>
+<dt>Venice</dt>
+<dd><span>App</span> &rarr; <span>Venice API</span></dd>
+</dl>
+<figcaption>Where a request goes, according to the <a href="#tracker">documentation we read on 2 Dec 2026</a>. ClawRouter runs locally but forwards requests to BlockRun. The arrows show the services involved. They do not tell us who can read an encrypted prompt.</figcaption>
+</figure>
 </section>
 
 <section id="tracker">
