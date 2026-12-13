@@ -160,7 +160,7 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 "Do not panic. Do not rush." — 8–12 weeks for custodians (his advocacy, not EF policy)
 
 **Preston Van Loon @preston_vanloon** — Prysm lead  
-"Now the incentive is PQ threat." Consolidation adoption was low for a real reason: source validators stop attesting during the merge (brief outage, no rewards). PQ threat resets that trade-off.
+"I think the incentives weren't there… Now the incentive is PQ threat." (verbatim excerpt, X Dec 12 2026) Consolidation adoption was low for a real reason: source validators stop attesting during the merge (brief outage, no rewards). PQ threat resets that trade-off.
 
 **@jchaskin22** — Ethereum researcher  
 "PQ sigs 23× larger AND aggregation is lost"
