@@ -128,9 +128,9 @@ def find_checkouts(roots):
 def sweep_store(common, d, cache):
     """Yield one row per commit of one object store. Deterministic: does not depend on which worktree d is."""
     project = os.path.basename(os.path.dirname(common)) if common.endswith("/.git") else os.path.basename(common)
-    tips = [h for h in (git(d, "rev-parse", "HEAD").stdout.strip(),) if h]
+    tips = [h for h in (git(d, "rev-parse", "--verify", "-q", "HEAD").stdout.strip(),) if h]
     for line in git(d, "worktree", "list", "--porcelain").stdout.splitlines():
-        if line.startswith("HEAD "):
+        if line.startswith("HEAD ") and line.split()[1].strip("0"):  # a repo with no commits yet lists HEAD as 000…0
             tips.append(line.split()[1])
     main = set()
     for ref in ("refs/heads/main", "refs/heads/master", "refs/remotes/origin/main", "refs/remotes/origin/master"):

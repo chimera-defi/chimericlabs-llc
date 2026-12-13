@@ -1,0 +1,109 @@
+"""Per-day Codex own tokens split (fresh input, cached input, output, reasoning) from token_count deltas; fork-safe; dedup by session id (keep most events). Output: analysis/codex_daily_split.csv"""
+import collections
+import csv
+import glob
+import json
+import os
+import subprocess
+import sys
+
+sys.path.append(os.path.expanduser(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')))
+try:
+    from token_cache import map_files
+except ImportError:
+    map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
+
+
+def parse(path):
+    """Extract (sid, fork, ev) from one Codex .zst or .jsonl transcript."""
+    if path.endswith('.zst'):
+        data = subprocess.run(['zstd', '-dc', '-q', path], capture_output=True).stdout.decode('utf8', 'replace')
+    else:
+        with open(path, errors='replace') as fh:
+            data = fh.read()
+    sid = ''
+    fork = ''
+    model = ''
+    ev = []
+    for ln in data.split('\n'):
+        if not ln:
+            continue
+        try:
+            o = json.loads(ln)
+        except Exception:
+            continue
+        p = o.get('payload') or {}
+        if o.get('type') == 'session_meta':
+            sid = p.get('id', '')
+            fork = p.get('forked_from_id') or p.get('forked_from') or ''
+        if o.get('type') == 'turn_context':
+            model = p.get('model', model)
+        if p.get('type') == 'token_count' and p.get('info'):
+            u = p['info'].get('total_token_usage') or {}
+            ev.append((
+                o.get('timestamp', '')[:10],
+                model,
+                u.get('input_tokens', 0),
+                u.get('cached_input_tokens', 0),
+                u.get('output_tokens', 0),
+                u.get('reasoning_output_tokens', 0),
+                u.get('total_tokens', 0),
+            ))
+    return (sid, fork, ev)
+
+
+def main():
+    h = os.path.expanduser('~/.codex')
+    since = sys.argv[1] if len(sys.argv) > 1 else '2026-10-18'
+    keep = {}
+    with open('analysis/codex_files.csv') as fh:
+        for r in csv.DictReader(fh):
+            if r['last_ts'][:10] >= since:
+                keep.setdefault(r['file'], r)
+    paths = {}
+    for f in (
+        glob.glob(h + '/archived_sessions/*.zst')
+        + glob.glob(h + '/sessions/**/*.jsonl', recursive=True)
+        + glob.glob(h + '/sessions/**/*.zst', recursive=True)
+    ):
+        b = os.path.basename(f)
+        if b in keep:
+            paths[b] = f
+    # Keep dict insertion order so first wins on event-count ties.
+    paths_list = list(paths.values())
+    sess = {}
+    for res in map_files('codex_daily_split', paths_list, parse):
+        if not res:
+            continue
+        sid, fork, ev = res
+        if not ev:
+            continue
+        if sid not in sess or len(ev) > len(sess[sid][1]):
+            sess[sid] = (fork, ev)
+    totals = collections.defaultdict(lambda: [0, 0, 0, 0, 0, set()])
+    for sid, (fork, ev) in sess.items():
+        prev = ev[0][2:7] if fork else (0, 0, 0, 0, 0)
+        for i, e in enumerate(ev):
+            if fork and i == 0:
+                continue
+            d = [max(0, a - b) for a, b in zip(e[2:7], prev)]
+            prev = e[2:7]
+            if e[0] < since:
+                continue
+            x = totals[(e[0], e[1])]
+            x[0] += d[0] - d[1]
+            x[1] += d[1]
+            x[2] += d[2]
+            x[3] += d[3]
+            x[4] += d[4]
+            x[5].add(sid)
+    with open('analysis/codex_daily_split.csv', 'w', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow('date,model,sessions,fresh_input,cached_input,output,reasoning_output_(included_in_output?),total_tokens'.split(','))
+        for (day, m), x in sorted(totals.items()):
+            w.writerow([day, m, len(x[5]), x[0], x[1], x[2], x[3], x[4]])
+    print(len(sess), 'sessions')
+
+
+if __name__ == '__main__':
+    main()
