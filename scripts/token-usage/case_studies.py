@@ -46,9 +46,8 @@ def _scan_compact(f):
     """Module-level parse for token_cache: return list of (stamp, meta) for compactMetadata lines."""
     try:
         if f.endswith('.zst'):
-            import zstandard as _zstd
-            with open(f, 'rb') as fh:
-                text = _zstd.ZstdDecompressor().stream_reader(fh).read().decode('utf8', 'replace')
+            import subprocess
+            text = subprocess.run(['zstd', '-dc', '-q', f], capture_output=True).stdout.decode('utf8', 'replace')
         else:
             text = Path(f).read_text(errors='ignore')
     except Exception:
