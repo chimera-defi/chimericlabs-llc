@@ -693,20 +693,6 @@
    "kind": "router"
   },
   {
-   "name": "ArcRouter (Arc)",
-   "group": "On-chain router",
-   "token": "USDC · Arc or Base",
-   "fee": "Per call",
-   "benefit": "Stablecoin settlement.",
-   "sources": [
-    "https://arcrouter.co"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true,
-   "kind": "router"
-  },
-  {
    "name": "ArcRouter (agent API)",
    "group": "Semantic router",
    "token": "USDC · x402",
@@ -868,20 +854,6 @@
    "benefit": "Can bring a backend.",
    "sources": [
     "https://router.hpp.io"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": true,
-   "kind": "router"
-  },
-  {
-   "name": "GenKaKu",
-   "group": "Peer market",
-   "token": "No token",
-   "fee": "Escrow per started minute",
-   "benefit": "Direct peer connections.",
-   "sources": [
-    "https://docs.genkaku.app/"
    ],
    "checked": "2026-12-12",
    "price": null,
@@ -1358,7 +1330,7 @@
    "fee": "Flat rate",
    "benefit": "Predictable unit pricing.",
    "sources": [
-    "https://www.switchpoint.dev"
+    "https://openrouter.ai/switchpoint/router"
    ],
    "checked": "2026-12-12",
    "price": null,
@@ -1387,21 +1359,6 @@
    "benefit": "Access to preview models.",
    "sources": [
     "https://zenmux.ai"
-   ],
-   "checked": "2026-12-12",
-   "price": null,
-   "crypto": false,
-   "kind": "router"
-  },
-  {
-   "name": "Makora",
-   "group": "OpenRouter host",
-   "token": "",
-   "fee": "Provider rates",
-   "benefit": "Another backend for open models.",
-   "sources": [
-    "https://makora.ai",
-    "https://x.com/OpenRouter/status/2092365709582193019"
    ],
    "checked": "2026-12-12",
    "price": null,
