@@ -23,7 +23,7 @@
 .lesson .w label:has(input[type=range]) { flex: 1 1 18rem; max-width: 24rem; }
 .lesson .w input[type=range] { width: min(100%, 18rem); min-height: 44px; accent-color: var(--accent); }
 .lesson .w .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.lesson .w button { min-height: 44px; padding: 0 var(--space-3); font: 600 .8125rem var(--f-mono); color: var(--ink); background: transparent; border: 1.5px solid var(--ink); cursor: pointer; }
+.lesson .w button { min-width: 44px; min-height: 44px; padding: 0 var(--space-3); font: 600 .8125rem var(--f-mono); color: var(--ink); background: transparent; border: 1.5px solid var(--ink); cursor: pointer; }
 .lesson .w button:hover { background: var(--bg); }
 .lesson .w-out { margin-top: var(--space-3); }
 .lesson .w-out table { max-width: 40rem; }
@@ -36,8 +36,20 @@
 .lesson details details { margin-top: var(--space-2); }
 .lesson .map { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); }
 .lesson .map ol { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-.lesson .map label { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
-.lesson .map input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+.lesson .map li { display: flex; align-items: center; gap: var(--space-1); min-height: 44px; }
+.lesson .map label { display: grid; place-items: center; min-width: 44px; min-height: 44px; cursor: pointer; }
+.lesson .map input { width: 2.75rem; height: 2.75rem; margin: 0; accent-color: var(--accent); }
+.lesson .map li a { display: inline-flex; align-items: center; min-height: 44px; }
 .lesson .step-nav { margin-top: var(--space-4); }
+.lesson .step-nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.cec { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; }
+.cec > div { padding: var(--space-3) var(--space-4); border: 1.5px solid var(--ink); background: var(--surface); }
+.cec dt { margin: 0; font: 600 .75rem var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--accent-ink); }
+.cec dd { margin: var(--space-1) 0 0; }
+@media (min-width: 52rem) { .cec { grid-template-columns: repeat(3, 1fr); } }
+.hero-src { margin: var(--space-3) 0 0; font-size: .9375rem; line-height: 1.5; color: var(--ink-2); }
+.hero-src a { display: inline-block; padding-block: 11px; }
+a.skip, a.site-brand, .art-crumb a { min-height: 44px; display: inline-flex; align-items: center; }
+.lesson .srcs a { display: inline-block; padding-block: 11px; }
 .lesson .srcs { padding-left: 0; list-style: none; } .lesson .srcs li { margin-bottom: var(--space-3); }
 @media (prefers-reduced-motion: reduce) { .lesson * { transition: none; } }
