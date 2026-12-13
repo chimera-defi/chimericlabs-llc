@@ -204,7 +204,7 @@
     <div class="tldr">
       <div class="tldr-label">TL;DR</div>
       <ul>
-        <li><strong>Months, not days.</strong> EF targets Hegotá on mainnet Q1 2027 (Dec 8 blog "PQAI #2"); Glamsterdam mainnet Jan 26, 2027. EIP-8483 and EIP-8365 scheduled for Hegotá (ACDC — All Core Devs Consensus — call #193, Dec 10). Drake's Dec 3 post: rotate "within weeks, e.g. 8–12 weeks" for custodians — his advocacy, not EF policy. Under $10M: no immediate action needed. Sequence: 0x00→0x01 by early January; 0x01→0x02 in January after Dec 17/22 calls; register PQ keys when EIP-8483 contract is live.</li>
+        <li><strong>Months, not days.</strong> EF targets Hegotá on mainnet Q1 2027 (Dec 8 blog "PQAI #2"); Glamsterdam mainnet Jan 26, 2027. EIP-8483 and EIP-8365 scheduled for Hegotá (ACDC — All Core Devs Consensus — call #193, Dec 10). Drake's Dec 3 post: rotate "within weeks, e.g. 8–12 weeks" for custodians — his advocacy, not EF policy. Under $10M: no immediate action needed. Sequence: 0x00→0x01 now (free, no downtime); 0x01→0x02 after Dec 17/22 calls; register PQ keys when EIP-8483 contract is live.</li>
         <li><strong>Move to 0x02 — two reasons, not one.</strong> It is the prerequisite for PQ key registration per EIP-8483 (spec #5975 also accepts 0x01; firm rule: not 0x00). It also reduces network validator count, essential for making PQ signatures physically possible (see below).</li>
         <li><strong>No exit needed.</strong> 0x00 → 0x01 via BLSToExecutionChange; 0x01 → 0x02 via self-consolidation. Neither step exits your validator. Do not exit.</li>
       </ul>
@@ -465,7 +465,7 @@
     </ol>
 
     <h3>Verdict</h3>
-    <p><strong>No public break of BLS12-381 is known.</strong> Validator keys remain secure against classical attack; the quantum threat is theoretical and no current hardware can exploit it. The EF's one firm, published action item covers BN254 and ZK proof tools only — not validators or ordinary accounts. Drake's Dec 3 concern about BLS12-381 and secp256k1 is a credible but unconfirmed estimate, with "speculative best guesses" as his own label and no published runtime. The credential upgrade steps below are the right hedge regardless: free, no downtime, and they set you up for the PQ transition that is coming whether or not the classical threat proves out.</p>
+    <p><strong>No public break of BLS12-381 is known as of December 2026.</strong> The EF's one firm, published action item covers BN254 and ZK proof tools only — not validators or ordinary accounts. Drake's Dec 3 concern about BLS12-381 and secp256k1 is a credible but unconfirmed estimate, with "speculative best guesses" as his own label and no published runtime. The credential upgrade steps below are the right hedge regardless: free, no downtime, and they set you up for the PQ transition that is coming whether or not the classical threat proves out.</p>
 
     <h3>The long-term quantum threat (Shor's algorithm)</h3>
     <p>Separate from the classical concern: a large quantum computer running Shor's algorithm would break both secp256k1 and BLS12-381. No such computer exists yet — estimates require hundreds of thousands to millions of physical qubits. This is the primary motivation behind the PQ roadmap and the draft EIPs below. The credential upgrade steps set you up for this transition too.</p>
@@ -699,7 +699,7 @@
     </div>
 
     <div class="alert a-green">
-      <p><strong>Summary:</strong> Any <code>0x00</code> → upgrade to <code>0x01</code> by early January (free, no downtime, funds locked at PQ fork if skipped). All <code>0x01</code> → plan 0x02 in January, after the Dec 17 and Dec 22 core-dev calls. All <code>0x02</code> → current; watch for EIP-8483 PQ key registration when the contract is deployed. No validator exits. Do not panic; do not rush.</p>
+      <p><strong>Summary:</strong> Any <code>0x00</code> → upgrade to <code>0x01</code> now (free, no downtime, funds locked at PQ fork if skipped). All <code>0x01</code> → plan 0x02 after the Dec 17 and Dec 22 core-dev calls. All <code>0x02</code> → current; watch for EIP-8483 PQ key registration when the contract is deployed. No validator exits. Do not panic; do not rush.</p>
     </div>
   </section>
 
