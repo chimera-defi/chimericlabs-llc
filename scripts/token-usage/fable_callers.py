@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Who talks to Fable, who invokes it, and how. Read-only; aggregates only (no session names, prompts or paths).
-usage: python3 -I fable_callers.py OUT.json [--merge DATA.json] [--snippet SECTION10.html (needs --merge or --mcp-data DATA.json for the headline counts)]
+usage: python3 -I fable_callers.py OUT.json [--reuse (read OUT.json instead of scanning)] [--merge DATA.json] [--snippet SECTION10.html (needs --merge or --mcp-data DATA.json for the headline counts)]
   OUT.json     writes the traffic block
   --merge      also sets DATA.json["traffic"] = block (run after refresh.sh copies data.json into the repo)
 env: CLAUDE_TRANSCRIPTS (default agent-memory live/claude-projects mirror), BUS_DB (default agent-host-chat-control state.sqlite), CODEX_SESSIONS (default ~/.codex/sessions)
@@ -14,14 +14,9 @@ Method:
  - Launch paths other than the Agent tool (CLI flag, session-send, bus post, Agent Host MCP call) are counted from command text in
    Claude and Codex logs only where a command or bus summary names Fable as the model; zero is reported as zero with the window."""
 import subprocess, html, os, sys, json, glob, re, sqlite3, collections, datetime
-# token_cache lives in the acquisition tree (claude-usage-audit); add to path if present
-_tc_path = os.path.expanduser('~/claude-usage-audit')
-if _tc_path not in sys.path and os.path.exists(os.path.join(_tc_path, 'token_cache.py')):
-    sys.path.insert(0, _tc_path)
-try:
-    import token_cache
-except ImportError:
-    token_cache = None
+sys.path.append(os.path.expanduser(os.environ.get("TOKEN_USAGE_SRC", "~/claude-usage-audit")))  # python -I drops the script dir and PYTHONPATH
+try: from token_cache import map_files  # per-file cache: a transcript is parsed again only when its size or mtime changes
+except ImportError: map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
 
 TR = os.environ.get("CLAUDE_TRANSCRIPTS", os.path.expanduser("~/agent-memory/agents/claude/private/live/claude-projects"))
 DB = os.environ.get("BUS_DB", os.path.expanduser("~/agent-host-chat-control/state/state.sqlite"))
@@ -66,70 +61,27 @@ def scan_file(f):
     return counts, ep, win
 
 
-def _scan_file_cached(f):
-    """Module-level wrapper for token_cache.map_files (must be picklable).
-    Accepts the stat path (which may be the .zst file when no .jsonl exists);
-    scan_file expects the logical .jsonl path."""
-    logical = f[:-4] if f.endswith(".zst") else f
-    return scan_file(logical)
+def real(f):
+    return f if os.path.exists(f) else f + ".zst"
 
 
-def _file_stat(f):
-    """Return (mtime, size) for f, falling back to f+'.zst' if f doesn't exist."""
-    real = f if os.path.exists(f) else (f + ".zst" if os.path.exists(f + ".zst") else f)
-    try: return os.path.getmtime(real), os.path.getsize(real)
-    except OSError: return 0, 0
+def _scan(p):
+    return scan_file(p[:-4] if p.endswith(".zst") else p)
 
 
 def transcripts():
-    cache_path = os.path.abspath(sys.argv[1]) + ".fable_scan_cache.json"
     runs = []; main_model = {}
-    files = jsonl_glob(TR + "/**/*.jsonl")
-    if token_cache is not None:
-        # Fix 3: per-file cache via token_cache.map_files (skips unchanged files)
-        # For zst-only files the .jsonl path doesn't exist on disk; map_files uses os.stat on the path
-        # so we pass the path that actually exists (the .zst file) for those entries.
-        stat_paths = [f if os.path.exists(f) else f + ".zst" for f in files]
-        results = token_cache.map_files("fable_callers_scan", stat_paths, _scan_file_cached)
-        for f, r in zip(files, results):
-            if r is None: continue
-            counts, ep, win = r
-            if not counts: continue
-            sub = "/subagents/" in f
-            meta = {}
-            mf = f[:-6] + ".meta.json"
-            if os.path.exists(mf):
-                try: meta = json.load(open(mf))
-                except Exception: pass
-            main_model[f] = counts.most_common(1)[0][0]
-            runs.append(dict(f=f, sub=sub, counts=counts, ep=ep, win=win, agentType=meta.get("agentType") or ""))
-    else:
-        # Fallback: JSON sidecar cache alongside OUT.json
-        try: cache = json.load(open(cache_path))
-        except Exception: cache = {}
-        cache_dirty = False
-        for f in files:
-            abs_f = os.path.abspath(f)
-            fmtime, fsize = _file_stat(f)
-            ce = cache.get(abs_f)
-            if ce and ce.get("mtime") == fmtime and ce.get("size") == fsize:
-                counts = collections.Counter(ce["counts"]); ep = ce["ep"]; win = ce["win"]
-            else:
-                counts, ep, win = scan_file(f)
-                cache[abs_f] = {"mtime": fmtime, "size": fsize, "counts": dict(counts), "ep": ep, "win": win}
-                cache_dirty = True
-            if not counts: continue
-            sub = "/subagents/" in f
-            meta = {}
-            mf = f[:-6] + ".meta.json"
-            if os.path.exists(mf):
-                try: meta = json.load(open(mf))
-                except Exception: pass
-            main_model[f] = counts.most_common(1)[0][0]
-            runs.append(dict(f=f, sub=sub, counts=counts, ep=ep, win=win, agentType=meta.get("agentType") or ""))
-        if cache_dirty:
-            try: json.dump(cache, open(cache_path, "w"))
+    files = [f for f in jsonl_glob(TR + "/**/*.jsonl") if os.path.exists(real(f))]  # a transcript can be compressed or removed mid-run
+    for f, (counts, ep, win) in zip(files, map_files("fable_scan", [real(f) for f in files], _scan)):
+        if not counts: continue
+        sub = "/subagents/" in f
+        meta = {}
+        mf = f[:-6] + ".meta.json"
+        if os.path.exists(mf):
+            try: meta = json.load(open(mf))
             except Exception: pass
+        main_model[f] = counts.most_common(1)[0][0]
+        runs.append(dict(f=f, sub=sub, counts=counts, ep=ep, win=win, agentType=meta.get("agentType") or ""))
     return runs, main_model, len(files)
 
 
@@ -235,16 +187,22 @@ def commands(d):
     return out
 
 
+def _launches(p):
+    n = 0
+    for l in opn(p[:-4] if p.endswith(".zst") else p):
+        if "fable" not in l: continue
+        try: d = json.loads(l)
+        except Exception: continue
+        n += sum(1 for c in commands(d) if CMD.search(c))
+    return n
+
+
 def launch_commands():
     """Shell commands that start Claude with Fable as the model, by log source."""
     res = collections.Counter()
     for src, root in (("claude", TR), ("codex", CX)):
-        for f in jsonl_glob(root + "/**/*.jsonl"):
-            for l in opn(f):
-                if "fable" not in l: continue
-                try: d = json.loads(l)
-                except Exception: continue
-                res[src] += sum(1 for c in commands(d) if CMD.search(c))
+        files = [f for f in jsonl_glob(root + "/**/*.jsonl") if os.path.exists(real(f))]
+        res[src] = sum(map_files("fable_launch_" + src, [real(f) for f in files], _launches))
     return {k: v for k, v in res.items() if v}
 
 
@@ -304,37 +262,16 @@ def snippet(b, mcp):
             + css + CHART_HOVER + '<section class="chart-card" id="mcp">' + head + find + grid + cov + '</section>')
 
 
-def _anon_memory_sample():
-    """Fix 8: log real (anon) memory use once so we can tune MemoryHigh."""
-    try:
-        stat = open("/sys/fs/cgroup/user.slice/user-%d.slice/session-%s.scope/memory.stat" % (os.getuid(), os.environ.get("XDG_SESSION_ID", "1"))).read()
-    except OSError:
-        try: stat = open("/proc/self/status").read()
-        except OSError: return
-        anon = next((int(l.split()[1]) * 1024 for l in stat.splitlines() if l.startswith("VmRSS:")), None)
-        if anon: print("fable_callers anon_rss_bytes=%d (%.1f MB)" % (anon, anon / 1e6), file=sys.stderr)
-        return
-    anon = next((int(l.split()[1]) for l in stat.splitlines() if l.startswith("anon ")), None)
-    if anon: print("fable_callers anon_bytes=%d (%.1f MB)" % (anon, anon / 1e6), file=sys.stderr)
-
-
-def main():
-    out = sys.argv[1]; merge = sys.argv[sys.argv.index("--merge") + 1] if "--merge" in sys.argv else None
-    reuse_json = "--reuse-json" in sys.argv  # Fix 2: --merge step reuses step 5's JSON
-    if reuse_json and os.path.exists(out):
-        block = json.load(open(out))
-        print("fable_callers --reuse-json: loaded", out, file=sys.stderr)
-    else:
-        runs, main_model, nfiles = transcripts()
-        by_model, inv, path, sub_type, weekly = summarize(runs, main_model)
-        w0, w1 = window(runs)
-        f0, f1 = window(runs, "fable")
-        b, names = bus()
-        named = named_fable_models(names)
-        launch = launch_commands()
-        _anon_memory_sample()  # Fix 8
-        ser = lambda c: [[k, v] for k, v in c.most_common()]
-        block = dict(
+def build():
+    runs, main_model, nfiles = transcripts()
+    by_model, inv, path, sub_type, weekly = summarize(runs, main_model)
+    w0, w1 = window(runs)
+    f0, f1 = window(runs, "fable")
+    b, names = bus()
+    named = named_fable_models(names)
+    launch = launch_commands()
+    ser = lambda c: [[k, v] for k, v in c.most_common()]
+    block = dict(
         schema=1, built=datetime.date.today().isoformat(),
         coverage=dict(transcripts=dict(files=nfiles, first=w0, last=w1, fable_first=f0, fable_last=f1,
                                        gaps=["Advisor-tool calls are not separate transcripts, so Fable-as-advisor is not counted.",
@@ -353,15 +290,22 @@ def main():
                     messages_to_fable_named=b["kepler_to_fable_named"]),
         other_paths=dict(bus_posts_naming_fable_model=b["summaries_naming_fable_model"], mcp_coordination_post_calls=b["mcp_coordination_post_calls"],
                          launch_commands_naming_fable=dict(launch)),
-        )
-        json.dump(block, open(out, "w"), indent=1)
-        print("fable runs", by_model.get("fable", {}).get("runs"), "opus-5-5 runs", by_model.get("opus-5-5", {}).get("runs"), "->", out)
+    )
+    return block
+
+
+def main():
+    out = sys.argv[1]; merge = sys.argv[sys.argv.index("--merge") + 1] if "--merge" in sys.argv else None
+    if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out): block = json.load(open(out))  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
+    else: block = build(); json.dump(block, open(out, "w"), indent=1)
     if "--snippet" in sys.argv:
         m = json.load(open(merge))["mcp"]["summary"] if merge else json.load(open(sys.argv[sys.argv.index("--mcp-data") + 1]))["mcp"]["summary"]
         open(sys.argv[sys.argv.index("--snippet") + 1], "w").write(snippet(block, m))
     if merge:
         d = json.load(open(merge)); d["traffic"] = block
         open(merge, "w").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+    by_model = block["invocations_by_model"]
+    print("fable runs", by_model.get("fable", {}).get("runs"), "opus-5-5 runs", by_model.get("opus-5-5", {}).get("runs"), "->", out)
 
 
 if __name__ == "__main__":

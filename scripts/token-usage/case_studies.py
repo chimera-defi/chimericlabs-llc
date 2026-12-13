@@ -6,18 +6,12 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from statistics import mean, median
 
-# token_cache lives in the acquisition tree (claude-usage-audit)
-_tc_path = os.path.expanduser('~/claude-usage-audit')
-if _tc_path not in sys.path and os.path.exists(os.path.join(_tc_path, 'token_cache.py')):
-    sys.path.insert(0, _tc_path)
-try:
-    import token_cache as _token_cache
-except ImportError:
-    _token_cache = None
-
 H = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit('usage: case_studies.py HANDOFF_DIR')
 SRC = Path(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')).expanduser()
 BENCH = Path(os.environ.get('DISPATCHBENCH', '~/workspace/dispatchbench/results')).expanduser()
+sys.path.append(str(SRC))  # python -I drops the script dir and PYTHONPATH
+try: from token_cache import map_files  # per-file cache: a transcript is read again only when its size or mtime changes
+except ImportError: map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
 PROJECTS = Path(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects')).expanduser()
 OUT = Path(__file__).resolve().parents[2]/'research/token-usage'
 
@@ -42,26 +36,16 @@ def study(id, title, story, setup, happened, number, lesson, sources, caveat, nu
     return dict(id=id, title=title, story=story, setup=setup, happened=happened, number=number, lesson=lesson, sources=sources, caveat=caveat, numbers=numbers)
 
 
-def _scan_compact(f):
-    """Module-level parse for token_cache: return list of (stamp, meta) for compactMetadata lines."""
-    try:
-        if f.endswith('.zst'):
-            import subprocess
-            text = subprocess.run(['zstd', '-dc', '-q', f], capture_output=True).stdout.decode('utf8', 'replace')
-        else:
-            text = Path(f).read_text(errors='ignore')
-    except Exception:
-        return []
+def compactions(name):
+    """(uuid, timestamp, compactMetadata) of every compaction record in one transcript (.jsonl, or .jsonl.zst for old ones)."""
+    path = Path(name)
+    text = path.read_text(errors='ignore') if path.suffix == '.jsonl' else subprocess.run(['zstd', '-dc', '-q', name], capture_output=True).stdout.decode('utf8', 'replace')
     out = []
-    for line in text.splitlines():
-        if 'compactMetadata' not in line: continue
-        try: obj = json.loads(line)
-        except Exception: continue
-        meta = obj.get('compactMetadata'); stamp = obj.get('timestamp')
-        if not isinstance(meta, dict) or not stamp: continue
-        if meta.get('preTokens') is None or meta.get('postTokens') is None: continue
-        meta = dict(meta); meta['_uuid'] = obj.get('uuid')  # carry uuid for dedup
-        out.append((stamp, meta))
+    for l in text.splitlines():
+        if 'compactMetadata' not in l: continue
+        try: o = json.loads(l)
+        except ValueError: continue  # a live transcript can end mid-line
+        if isinstance(o, dict): out.append((o.get('uuid'), o.get('timestamp'), o.get('compactMetadata')))
     return out
 
 
@@ -75,18 +59,13 @@ def main():
     if not PROJECTS.is_dir(): raise FileNotFoundError('CLAUDE_PROJECTS directory is missing')
     boundaries = defaultdict(list); seen = set()
     files = sorted({Path(str(g)[:-4]) if str(g).endswith('.zst') else g for g in [*PROJECTS.glob('*/*.jsonl'), *PROJECTS.glob('*/*.jsonl.zst')]})   # old transcripts are .zst
+    files = [p for p in files if p.exists() or Path(str(p) + '.zst').exists()]   # a transcript can be compressed or removed between glob and read
     if not files: raise ValueError('no Claude project transcripts found')
-    # Fix 5: per-file cache of compactMetadata records (skips unchanged files)
-    # Pass the path that actually exists on disk: .zst for compressed-only files, .jsonl otherwise.
-    str_files = [str(p) if p.exists() else str(p) + '.zst' for p in files]
-    if _token_cache is not None:
-        raw_results = _token_cache.map_files('case_studies_compact', str_files, _scan_compact)
-    else:
-        raw_results = [_scan_compact(f) for f in str_files]
-    for path, records in zip(files, raw_results):
-        for stamp, meta in (records or []):
-            if datetime.fromisoformat(stamp.replace('Z', '+00:00')) > cutoff: continue
-            key = meta.get('_uuid') or (str(path), stamp)
+    for path, found in zip(files, map_files('case_compactions', [str(p) if p.exists() else str(p) + '.zst' for p in files], compactions)):
+        for uuid, stamp, meta in found:
+            if not isinstance(meta, dict) or not stamp or datetime.fromisoformat(stamp.replace('Z', '+00:00')) > cutoff: continue
+            if meta.get('preTokens') is None or meta.get('postTokens') is None: continue
+            key = uuid or (str(path), stamp)
             if key in seen: continue
             seen.add(key); boundaries[path].append((stamp, meta))
     all_b = [b for group in boundaries.values() for b in group]

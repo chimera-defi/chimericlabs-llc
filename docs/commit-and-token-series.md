@@ -88,7 +88,7 @@ From June on `commit_log.months` and the daily `commits` agree (June 1,999) beca
 
 1. Switch `build_v5.py` (outside this repo, owned by the usage page work) to read `daily.csv` and write `data.json["daily"]`; run `validate_daily.py` without `--legacy` as the last step of `refresh.sh`.
 2. Point `commits_by_project.py` and the building page at `commits_unified.csv` so the by-project totals use the same commit set. Until then the building page total (16,792) follows the old rules.
-3. Retire `commit_sweep.py`, `commit_scope.py` and `loc_sweep.py` in the generator checkout.
+3. Retire `commit_sweep.py`, `commit_scope.py` and `loc_sweep.py` in the generator checkout. Done 12-13 for the refresh: `refresh.sh` no longer runs them; the old scripts and handoff copies can be deleted.
 4. Add a Claude transcript backup before the 30-day cleanup, so the pre-7-Sep gap does not widen.
 5. Measure the local-time day shift if a local-day view is ever wanted.
 

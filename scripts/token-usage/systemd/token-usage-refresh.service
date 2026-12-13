@@ -6,10 +6,10 @@ Type=oneshot
 Environment=PATH=%h/.local/bin:%h/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
 # Before enabling: clone origin/main to %h/workspace/chimericlabs-data-refresh-src (a pinned copy; not a working checkout).
 # land.sh works in its own worktree and refuses non-data files. NOT enabled until the operator approves: merging deploys the live site.
-# Full run (commit data from prior sweep reused; no live commit sweep). flock: never alongside a manual refresh.
+# Full run (the unified commit sweep included, incremental by SHA): a --quick run would fill new days with zero commits. flock: never alongside a manual refresh.
 ExecStartPre=/usr/bin/git -C %h/workspace/chimericlabs-data-refresh-src pull --ff-only
 ExecStart=/usr/bin/flock -n %t/token-usage-refresh.lock /bin/bash %h/workspace/chimericlabs-data-refresh-src/scripts/token-usage/land.sh
-# After perf fixes 1-6 expected runtime ~4 min; revert to 14400 if a slow host day kills it.
+# A full run takes about 5 min since the 12-13 speed fixes (28 min before): 3600 catches a hang in 1 h. Revert if a slow host day kills it.
 TimeoutStartSec=3600
 # Two audit scripts hold a week of transcripts in memory (11G and 10G, measured 2026-11-25; the 14:11 run peaked at 22.7G with file cache). Cap so the host keeps its RAM; MemoryHigh reclaims cache first, MemoryMax stops the job.
 MemoryHigh=12G
