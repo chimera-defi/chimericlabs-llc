@@ -204,5 +204,5 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 - Spec #5975 (Dec 8): 0x01 may be sufficient for PQ registration — firm rule is "not 0x00"; final Hegotá scope at ACDC Dec 17 and Dec 22
 - EF targets Hegotá Q1 2027; Glamsterdam Jan 26, 2027
 - Preston Van Loon framing (scene 6): consolidation adoption was low due to real costs (brief outage, no rewards during merge); PQ threat is the new incentive. Source: @preston_vanloon X Dec 12 2026.
-- Break-even math (consolidation vs PQ overhead): at 23× PQ sig size (jchaskin22), 23-to-1 consolidation exactly cancels the per-ETH penalty; 64-to-1 max (EIP-7251: 2,048÷32) leaves PQ 2.8× lighter per ETH than today's BLS. (Arithmetic: 64/23≈2.8; break-even k=23.)
+- Break-even math (consolidation vs PQ overhead): at 23× PQ sig size (jchaskin22), 23-to-1 consolidation roughly cancels the per-ETH penalty; 64-to-1 max (EIP-7251: 2,048÷32) leaves PQ 2.8× lighter per ETH than today's BLS. (Arithmetic: 64/23≈2.8; break-even k≈23.)
 
