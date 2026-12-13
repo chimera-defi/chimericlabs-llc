@@ -9,6 +9,9 @@ from statistics import mean, median
 H = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit('usage: case_studies.py HANDOFF_DIR')
 SRC = Path(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')).expanduser()
 BENCH = Path(os.environ.get('DISPATCHBENCH', '~/workspace/dispatchbench/results')).expanduser()
+sys.path.append(str(SRC))  # python -I drops the script dir and PYTHONPATH
+try: from token_cache import map_files  # per-file cache: a transcript is read again only when its size or mtime changes
+except ImportError: map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
 PROJECTS = Path(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects')).expanduser()
 OUT = Path(__file__).resolve().parents[2]/'research/token-usage'
 
@@ -33,6 +36,13 @@ def study(id, title, story, setup, happened, number, lesson, sources, caveat, nu
     return dict(id=id, title=title, story=story, setup=setup, happened=happened, number=number, lesson=lesson, sources=sources, caveat=caveat, numbers=numbers)
 
 
+def compactions(name):
+    """(uuid, timestamp, compactMetadata) of every compaction record in one transcript (.jsonl, or .jsonl.zst for old ones)."""
+    path = Path(name)
+    text = path.read_text(errors='ignore') if path.suffix == '.jsonl' else subprocess.run(['zstd', '-dc', '-q', name], capture_output=True).stdout.decode('utf8', 'replace')
+    return [(o.get('uuid'), o.get('timestamp'), o.get('compactMetadata')) for o in (json.loads(l) for l in text.splitlines() if 'compactMetadata' in l)]
+
+
 def main():
     through = (H/'data_through.txt').read_text().strip(); day = date.fromisoformat(through[:10]); cutoff = datetime.fromisoformat(through[:19].replace(' ', 'T')).replace(tzinfo=timezone.utc)
     copies = list(SRC.glob('dashboard-v5-*/case09_copy.md'))
@@ -44,18 +54,13 @@ def main():
     boundaries = defaultdict(list); seen = set()
     files = sorted({Path(str(g)[:-4]) if str(g).endswith('.zst') else g for g in [*PROJECTS.glob('*/*.jsonl'), *PROJECTS.glob('*/*.jsonl.zst')]})   # old transcripts are .zst
     if not files: raise ValueError('no Claude project transcripts found')
-    for path in files:
-        zst = Path(str(path) + '.zst')
-        text = path.read_text(errors='ignore') if path.exists() else subprocess.run(['zstd', '-dc', '-q', str(zst)], capture_output=True).stdout.decode('utf8', 'replace')
-        if True:
-            for line in text.splitlines():
-                if 'compactMetadata' not in line: continue
-                obj = json.loads(line); meta = obj.get('compactMetadata'); stamp = obj.get('timestamp')
-                if not isinstance(meta, dict) or not stamp or datetime.fromisoformat(stamp.replace('Z', '+00:00')) > cutoff: continue
-                if meta.get('preTokens') is None or meta.get('postTokens') is None: continue
-                key = obj.get('uuid') or (str(path), stamp)
-                if key in seen: continue
-                seen.add(key); boundaries[path].append((stamp, meta))
+    for path, found in zip(files, map_files('case_compactions', [str(p) if p.exists() else str(p) + '.zst' for p in files], compactions)):
+        for uuid, stamp, meta in found:
+            if not isinstance(meta, dict) or not stamp or datetime.fromisoformat(stamp.replace('Z', '+00:00')) > cutoff: continue
+            if meta.get('preTokens') is None or meta.get('postTokens') is None: continue
+            key = uuid or (str(path), stamp)
+            if key in seen: continue
+            seen.add(key); boundaries[path].append((stamp, meta))
     all_b = [b for group in boundaries.values() for b in group]
     if not all_b: raise ValueError('no compaction boundaries with token counts')
     busy = max(boundaries.values(), key=len); stamps = sorted(b[0] for b in busy)

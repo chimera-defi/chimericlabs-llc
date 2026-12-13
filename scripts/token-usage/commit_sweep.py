@@ -15,12 +15,16 @@ Rules (the doc is docs/commit-and-token-series.md):
   so a moved file is an add plus a delete. Merge commits carry 0 lines (git log --numstat prints no diff for them);
   the lines of a merged branch are counted on its own commits.
 - If a commit is in several clones of one project, it is landed when it is on main in any of them.
-usage: commit_sweep.py OUT_CSV [--roots DIR ...]   Python 3 standard library only, no network.
+Incremental: a commit's row never changes (only on_main can), so rows are cached by SHA in ~/.cache/token-usage/commit_rows.pkl and
+`git log --numstat` runs only for SHAs not seen before; the ref set and on_main are recomputed every run. --full ignores the cache.
+usage: commit_sweep.py OUT_CSV [--roots DIR ...] [--full]   Python 3 standard library only, no network.
 """
 import argparse
 import csv
 import datetime
+import hashlib
 import os
+import pickle
 import re
 import subprocess
 import sys
@@ -121,7 +125,7 @@ def find_checkouts(roots):
     return stores
 
 
-def sweep_store(common, d):
+def sweep_store(common, d, cache):
     """Yield one row per commit of one object store. Deterministic: does not depend on which worktree d is."""
     project = os.path.basename(os.path.dirname(common)) if common.endswith("/.git") else os.path.basename(common)
     tips = [h for h in (git(d, "rev-parse", "HEAD").stdout.strip(),) if h]
@@ -134,7 +138,17 @@ def sweep_store(common, d):
             main |= set(git_ok(d, "rev-list", "--no-merges", ref).split())
     rs, us = "\x1e", "\x1f"
     fmt = rs + us.join(["%H", "%P", "%an", "%ae", "%aI", "%s", "%B"]) + us + "END"
-    out = git_ok(d, "log", "--branches", "--remotes", "--tags", *sorted(set(tips)), "--no-renames", "--numstat", "--format=" + fmt)
+    shas = git_ok(d, "rev-list", "--branches", "--remotes", "--tags", *sorted(set(tips))).split()
+    for k in set(cache) - set(shas):
+        del cache[k]  # history was rewritten or a ref was deleted
+    new = [h for h in shas if h not in cache]
+    out = ""
+    if new:
+        p = subprocess.run(["git", "-C", d, "log", "--no-walk", "--stdin", "--no-renames", "--numstat", "--format=" + fmt], input="\n".join(new) + "\n",
+                           capture_output=True, text=True, errors="replace", timeout=1500)
+        if p.returncode != 0:
+            raise RuntimeError(f"git log failed in {d}: {p.stderr.strip()[:200]}")
+        out = p.stdout
     for rec in out.split(rs)[1:]:
         head, _, stat = rec.partition(us + "END")
         f = head.split(us)
@@ -160,22 +174,34 @@ def sweep_store(common, d):
         if scope == "agent_author":
             tools |= tools_from_author(author)
         date_utc = datetime.datetime.fromisoformat(adate).astimezone(datetime.timezone.utc).strftime("%Y-%m-%d")
-        yield [sha[:12], project, date_utc, author, scope, "|".join(sorted(tools)), len(parents) > 1, files, binary,
-               1 if sha in main else 0, subject[:100]] + [add[c] for c in CATS] + [rem[c] for c in CATS], sha
+        cache[sha] = [sha[:12], project, date_utc, author, scope, "|".join(sorted(tools)), len(parents) > 1, files, binary,
+                      0, subject[:100]] + [add[c] for c in CATS] + [rem[c] for c in CATS]
+    for sha in shas:
+        if sha in cache:
+            yield cache[sha][:9] + [1 if sha in main else 0] + cache[sha][10:], sha
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("out")
     ap.add_argument("--roots", nargs="*", default=ROOTS)
+    ap.add_argument("--full", action="store_true", help="ignore the row cache and read every commit")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any repo could not be read (default: warn, skip it, exit 0)")
     args = ap.parse_args()
     stores = find_checkouts(args.roots)
     print(f"object stores: {len(stores)}", file=sys.stderr)
     seen, rows, skipped = {}, [], []
+    store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.pkl")
+    ver = hashlib.sha1(open(__file__, "rb").read()).hexdigest()[:12]  # an edit to the category or scope rules invalidates every cached row
+    try:
+        with open(store_file, "rb") as fh:
+            cached = pickle.load(fh)
+        cached = cached["rows"] if cached.get("ver") == ver and not args.full else {}
+    except Exception:
+        cached = {}
     for common, d in stores.items():
         try:
-            swept = list(sweep_store(common, d))
+            swept = list(sweep_store(common, d, cached.setdefault(common, {})))
         except (RuntimeError, subprocess.TimeoutExpired) as e:
             skipped.append(str(e))
             print(f"WARNING skipped unreadable repo: {e}", file=sys.stderr)
@@ -187,6 +213,11 @@ def main():
             seen[full] = row
             rows.append(row)
         print(f"{os.path.basename(os.path.dirname(common)) or common}: {len(rows)}", file=sys.stderr, flush=True)
+    cached = {k: v for k, v in cached.items() if k in stores}
+    os.makedirs(os.path.dirname(store_file), exist_ok=True)
+    with open(store_file + ".tmp", "wb") as fh:
+        pickle.dump({"ver": ver, "rows": cached}, fh, 4)
+    os.replace(store_file + ".tmp", store_file)
     rows.sort(key=lambda r: (r[2], r[0]))
     header = ["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject"] \
         + ["added_" + c for c in CATS] + ["removed_" + c for c in CATS]
