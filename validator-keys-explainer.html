@@ -277,7 +277,7 @@
       </div>
     </div>
 
-    <p>Here is why these numbers matter together. <strong>BLS signature aggregation</strong> is what makes today's Ethereum work: 700,000 validators each attest once per epoch (~6.4 min), and those signatures compress mathematically into aggregates — small enough that home nodes can keep up. The 96-byte figure is the size of a single BLS signature; in practice there are multiple aggregates per slot, but the total is tiny compared to what XMSS would require.</p>
+    <p>Here is why these numbers matter together. <strong>BLS signature aggregation</strong> is what makes today's Ethereum work: 700,000 validators each attest once per epoch (~6.4 min), and those signatures compress mathematically into aggregates — small enough that home nodes can keep up. The 96-byte figure is the size of a single BLS signature; in practice there are multiple aggregates per slot, but the total is tiny compared to what XMSS would require. The math behind this: BLS signatures are points in an elliptic curve group whose bilinear pairing property allows n signatures on the same message to collapse into a single group element — 96 bytes (compressed G2) regardless of n. Post-quantum schemes (XMSS, ML-DSA, Falcon) have no such algebraic structure, so n signatures stay n signatures; aggregating them requires a STARK proof.</p>
 
     <figure class="fig">
       <svg viewBox="0 0 720 240" width="100%" xmlns="http://www.w3.org/2000/svg">
@@ -339,7 +339,7 @@
 
     <p><strong>Post-quantum signatures (XMSS) have no native aggregation.</strong> EIP-8530 uses STARK proofs to aggregate them, but STARK aggregation is far more expensive than BLS aggregation and only becomes feasible with far fewer validators. Each XMSS signature is roughly 23× larger than BLS (per jchaskin22). At 700,000 validators, the STARK aggregation load is infeasible for home node operators.</p>
 
-    <p>The fix: consolidation. Under EIP-7251, up to 2,048 ETH can sit in one validator slot. A large staker running 64 × 32 ETH validators can merge them into a single 2,048 ETH validator — 64 validator-slots become 1. That is 63 fewer validator signatures per epoch. If every large staker consolidates, the active validator count drops dramatically, and PQ becomes feasible.</p>
+    <p>The fix: consolidation. Under EIP-7251, up to 2,048 ETH can sit in one validator slot. A large staker running 64 × 32 ETH validators can merge them into a single 2,048 ETH validator — 64 validator-slots become 1. That is 63 fewer validator signatures per epoch. If every large staker consolidates, the active validator count drops dramatically, and PQ becomes feasible. At jchaskin22's 23× figure, a 23-to-1 consolidation exactly cancels the per-ETH signature size increase; EIP-7251's maximum of 64-to-1 (2,048 ÷ 32 ETH) leaves the PQ network load 2.8× lighter per ETH than today's BLS. <em>(Arithmetic: 2,048 / 32 = 64× maximum; 64 / 23 ≈ 2.8; break-even consolidation ratio = 23.)</em></p>
 
     <div class="quote">
       "If you run a large staking operation on Ethereum, please accelerate your validator consolidations… With PQ each individual signature is 23x larger AND we lose the ability to aggregate them so easily."
@@ -351,6 +351,13 @@
       <cite>— <a href="https://x.com/donnoh_eth/status/2131677188894199970" target="_blank" rel="noopener">@donnoh_eth</a>, X, Dec 12 2026</cite>
     </div>
 
+    <div class="quote">
+      "I think the incentives weren't there. It costs time and there was a short outage where the ETH was not earning rewards during the consolidation. Now the incentive is PQ threat."
+      <cite>— <a href="https://x.com/preston_vanloon/status/2131861316612637039" target="_blank" rel="noopener">Preston Van Loon (@preston_vanloon)</a>, Prysm lead, X, Dec 12 2026</cite>
+    </div>
+
+    <p>Van Loon runs the Prysm client and his framing explains the adoption gap: only 28k validators have consolidated (0x02) against 687k still on 0x01. During a consolidation the source validator temporarily stops attesting — a brief window with no rewards. That cost, plus the operational work, wasn't worth it at BLS rates. The PQ threat changes the trade-off: the same brief outage now buys protection against a potential key-compromise scenario and directly reduces the network's PQ load. The incentive to consolidate fully has changed.</p>
+
     <p><strong>Lido is leading by example.</strong> Per research pass data: Lido accounted for 88% of all Ethereum consolidations in November 2026, moving ~265,000 validators into ~4,000 consolidated ones. Total active validators have already fallen from ~975,000 (January 2026) to ~863,000–868,000 (October 2026). This trend needs to continue and accelerate.</p>
 
     <div class="alert a-blue">
@@ -358,7 +365,7 @@
     </div>
 
     <div class="alert a-accent">
-      <p><strong>This is a collective action ask.</strong> Every large staker who consolidates reduces the validator count and makes PQ feasible for the whole network — including home stakers who cannot consolidate. The Ethereum research community is explicitly asking large stakers to do this now.</p>
+      <p><strong>This is a collective action ask.</strong> Every large staker who consolidates reduces the validator count and makes PQ feasible for the whole network — including home stakers who cannot consolidate. The Ethereum research community is explicitly asking large stakers to do this now. The incentive is new: at BLS costs, consolidation was optional. At PQ costs, it is what makes the transition viable.</p>
     </div>
   </section>
 

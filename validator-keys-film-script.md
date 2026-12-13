@@ -160,7 +160,7 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 "Do not panic. Do not rush." — 8–12 weeks for custodians (his advocacy, not EF policy)
 
 **Preston Van Loon @preston_vanloon** — Prysm lead  
-"Now the incentive is the PQ threat."
+"Now the incentive is PQ threat." Consolidation adoption was low for a real reason: source validators stop attesting during the merge (brief outage, no rewards). PQ threat resets that trade-off.
 
 **@jchaskin22** — Ethereum researcher  
 "PQ sigs 23× larger AND aggregation is lost"
@@ -203,4 +203,6 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 - Queue math in scene 5: "2 requests/block, 687k validators, 48–95 days" — from confirmed EIP-7251 and chain data, Dec 13
 - Spec #5975 (Dec 8): 0x01 may be sufficient for PQ registration — firm rule is "not 0x00"; final Hegotá scope at ACDC Dec 17 and Dec 22
 - EF targets Hegotá Q1 2027; Glamsterdam Jan 26, 2027
+- Preston Van Loon framing (scene 6): consolidation adoption was low due to real costs (brief outage, no rewards during merge); PQ threat is the new incentive. Source: @preston_vanloon X Dec 12 2026.
+- Break-even math (consolidation vs PQ overhead): at 23× PQ sig size (jchaskin22), 23-to-1 consolidation exactly cancels the per-ETH penalty; 64-to-1 max (EIP-7251: 2,048÷32) leaves PQ 2.8× lighter per ETH than today's BLS. (Arithmetic: 64/23≈2.8; break-even k=23.)
 
