@@ -80,7 +80,7 @@ EVIDENCE: 169 CurveSmash estimates, 0 accepted; memory bound ignored
 > 2. CurveSmash accepted submission (zero so far)  
 > 3. Drake's attack runtime, published
 
-**VO:** As of December 2026: no public break of BLS12-381 is known. The EF's one firm action item covers BN254 and ZK proof tools. Drake's claim about BLS12-381 is a credible but unconfirmed estimate — his own words: "speculative best guesses."
+**VO:** As of December 2026: no public break of BLS12-381 is known. On December 5, OpenAI and Anthropic jointly reported undisclosed weaknesses in some classical cryptography, naming no specific curve. BLS12-381 is neither confirmed nor cleared — exposure is unknown. The EF's one firm action item covers BN254 and ZK proof tools. Drake's claim about BLS12-381 is a credible but unconfirmed estimate — his own words: "speculative best guesses."
 
 ---
 
@@ -195,7 +195,7 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 
 ## NOTES FOR PRODUCTION
 
-- Verdict in scene 2: "No public break of BLS12-381 is known as of December 2026." (Research confirmed Dec 13.)
+- Verdict in scene 2: "No public break of BLS12-381 is known as of December 2026. OpenAI/Anthropic reported undisclosed classical weaknesses Dec 5 without naming curves; BLS12-381 exposure unknown." (Research confirmed Dec 13.)
 - Scene 1 four-voice sequence: each card holds for ~8 seconds; total ~30 sec paced
 - Scene 2 grid: animate rows in sequence, final three "settling tests" held until VO finishes
 - Drake caveats ("speculative best guesses", "do not panic") must appear on screen, not just in VO

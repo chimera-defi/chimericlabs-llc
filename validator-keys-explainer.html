@@ -465,7 +465,7 @@
     </ol>
 
     <h3>Verdict</h3>
-    <p><strong>No public break of BLS12-381 is known as of December 2026.</strong> The EF's one firm, published action item covers BN254 and ZK proof tools only — not validators or ordinary accounts. Drake's Dec 3 concern about BLS12-381 and secp256k1 is a credible but unconfirmed estimate, with "speculative best guesses" as his own label and no published runtime. The credential upgrade steps below are the right hedge regardless: free, no downtime, and they set you up for the PQ transition that is coming whether or not the classical threat proves out.</p>
+    <p><strong>No public break of BLS12-381 is known as of December 2026.</strong> On December 5, OpenAI and Anthropic <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" target="_blank" rel="noopener">jointly reported</a> undisclosed weaknesses in the underlying mathematics of some classical cryptography; they named no specific curve and declared no immediate threat. BLS12-381 is neither confirmed nor cleared by that statement — exposure is unknown. The EF's one firm, published action item covers BN254 and ZK proof tools only — not validators or ordinary accounts. Drake's Dec 3 concern about BLS12-381 and secp256k1 is a credible but unconfirmed estimate, with "speculative best guesses" as his own label and no published runtime. The credential upgrade steps below are the right hedge regardless: free, no downtime, and they set you up for the PQ transition that is coming whether or not the classical threat proves out.</p>
 
     <h3>The long-term quantum threat (Shor's algorithm)</h3>
     <p>Separate from the classical concern: a large quantum computer running Shor's algorithm would break both secp256k1 and BLS12-381. No such computer exists yet — estimates require hundreds of thousands to millions of physical qubits. This is the primary motivation behind the PQ roadmap and the draft EIPs below. The credential upgrade steps set you up for this transition too.</p>
@@ -809,6 +809,9 @@
       </li>
       <li>
         <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-193-december-10-2026/30538" target="_blank" rel="noopener">ACDC #193 notes (Dec 10, 2026)</a> — advanced EIP-8483 and EIP-8365 to Scheduled for Inclusion in Hegotá; "agreement in principle" on soft-fork mechanism to limit attester slashings in Glamsterdam.
+      </li>
+      <li>
+        <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" target="_blank" rel="noopener">OpenAI + Anthropic joint statement on recent advances in cryptography, Dec 5, 2026</a> (mirror: <a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">anthropic.com</a>) — undisclosed weaknesses in "the underlying mathematics" of some classical cryptography; no specific curve named; no immediate threat declared; NIST post-quantum standards unaffected. BLS12-381 is neither confirmed nor cleared.
       </li>
     </ol>
   </section>
