@@ -158,7 +158,7 @@
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="Ethereum Validator Keys: What&#x27;s Really Happening and What to Do">
-<meta property="og:description" content="Written 2026-12-13 · Three-pass review (Sonnet, Neon, Fable) + Haiku independent review applied 2026-12-13 · Primary X posts fetched in full (Drake, Vitalik, EF, Guillemet, chaskin, donnoh_eth, Preston Van Loon) · Verdict line pending research lane · Draft only">
+<meta property="og:description" content="Ethereum validator key architecture, the December 2026 elliptic curve threat claims, and what credential rotation actually costs — with primary sources.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chimericlabs.xyz/validator-keys-explainer.html">
 <meta property="og:image" content="https://chimericlabs.xyz/assets/cards/validator-keys-explainer.jpg?v=0cfc8e86">
@@ -167,7 +167,7 @@
 <meta property="og:image:alt" content="Ethereum Validator Keys: What&#x27;s Really Happening and What to Do">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ethereum Validator Keys: What&#x27;s Really Happening and What to Do">
-<meta name="twitter:description" content="Written 2026-12-13 · Three-pass review (Sonnet, Neon, Fable) + Haiku independent review applied 2026-12-13 · Primary X posts fetched in full (Drake, Vitalik, EF, Guillemet, chaskin, donnoh_eth…">
+<meta name="twitter:description" content="Ethereum validator key architecture, the December 2026 elliptic curve threat claims, and what credential rotation actually costs — with primary sources.">
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/validator-keys-explainer.jpg?v=0cfc8e86">
 <meta name="twitter:image:alt" content="Ethereum Validator Keys: What&#x27;s Really Happening and What to Do">
 <link rel="stylesheet" href="assets/share.css">
@@ -178,7 +178,7 @@
 <div class="wrap">
 
   <h1>Ethereum Validator Keys: What's Really Happening and What to Do</h1>
-  <p class="meta">Written 2026-12-13 · Three-pass review (Sonnet, Neon, Fable) + Haiku independent review applied 2026-12-13 · Primary X posts fetched in full (Drake, Vitalik, EF, Guillemet, chaskin, donnoh_eth, Preston Van Loon) · Verdict line pending research lane · Draft only</p>
+  <p class="meta">Written 2026-12-13 · Primary X posts fetched in full (Drake, Vitalik, EF, Guillemet, chaskin, donnoh_eth, Preston Van Loon)</p>
 
   <nav class="toc">
     <ol>
@@ -247,13 +247,6 @@
             <td>
               <span class="badge b-no">Incomplete</span>
               The bigger network-level reason: post-quantum signatures (XMSS) are ~23× larger than BLS and have no native aggregation. EIP-8530 uses STARK proofs to aggregate them, but STARK aggregation is only feasible with far fewer validators. 0x02 consolidation (up to 2,048 ETH per validator) reduces count. This is a collective action request from the Ethereum research community.
-            </td>
-          </tr>
-          <tr>
-            <td>BLS12-381 or secp256k1 are deprecated today</td>
-            <td>
-              <span class="badge b-part">In progress</span>
-              EIP-8365 and EIP-8483 are scheduled for Hegotá (no mainnet date). EIP-8530 (the PQ signature fork) is a Draft with no assigned fork. BLS12-381 and secp256k1 remain active; migration is staged.
             </td>
           </tr>
         </tbody>
@@ -820,7 +813,7 @@
     </ol>
   </section>
 
-  <p class="byline">Claude Sonnet 4.6 as Wren, on behalf of ChimericLabs · 2026-12-13</p>
+  <p class="byline">On behalf of ChimericLabs · 2026-12-13</p>
 
 </div>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">

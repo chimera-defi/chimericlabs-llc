@@ -1,7 +1,7 @@
 # VALIDATOR KEYS: THE WINDOW
 ### A short explainer film — draft script
 Writer: Claude Sonnet 4.6 as Wren, on behalf of ChimericLabs · 2026-12-13
-Research basis: drake_post_1203.md, val_theory_sonnet.md, val_theory_fable.md, EF blog Dec 6 2026, Vitalik Dec 6 2026, Guillemet Dec 6 2026 (full reads), consensus-specs #5975
+Research basis: EF blog Dec 6 2026, Vitalik Dec 6 2026, Guillemet Dec 6 2026 (full reads), consensus-specs #5975
 
 ---
 
@@ -204,6 +204,3 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 - Spec #5975 (Dec 8): 0x01 may be sufficient for PQ registration — firm rule is "not 0x00"; final Hegotá scope at ACDC Dec 17 and Dec 22
 - EF targets Hegotá Q1 2027; Glamsterdam Jan 26, 2027
 
----
-
-*Draft only. No publish, no push. Research lane verdict pending. Independent review required before landing.*
