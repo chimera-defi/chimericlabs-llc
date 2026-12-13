@@ -1,0 +1,104 @@
+"""Tests for error_families.py."""
+import csv
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = os.path.join(HERE, 'error_families.py')
+
+
+def write_jsonl(path, records):
+    with open(path, 'w') as fh:
+        for rec in records:
+            fh.write(json.dumps(rec) + '\n')
+
+
+class TestErrorFamilies(unittest.TestCase):
+    def test_mining_and_normalisation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = os.path.join(tmp, 'projects', 'demo')
+            home = os.path.join(tmp, 'home')
+            out = os.path.join(tmp, 'out.csv')
+            os.makedirs(proj)
+            os.makedirs(home)
+
+            write_jsonl(os.path.join(proj, 'a.jsonl'), [
+                {
+                    'type': 'assistant',
+                    'timestamp': '2026-12-01T10:00:00Z',
+                    'message': {'role': 'assistant', 'content': [
+                        {'type': 'tool_use', 'id': 'u1', 'name': 'Bash'},
+                        {'type': 'tool_use', 'id': 'u2', 'name': 'Read'},
+                    ]},
+                },
+                {
+                    'type': 'user',
+                    'timestamp': '2026-12-01T10:00:05Z',
+                    'message': {'role': 'user', 'content': [
+                        {
+                            'type': 'tool_result',
+                            'tool_use_id': 'u1',
+                            'is_error': True,
+                            'content': '<tool_use_error>Failed at /tmp/work/foo.py commit deadbeef42 exit 127\nsecond line</tool_use_error>',
+                        },
+                        {
+                            'type': 'tool_result',
+                            'tool_use_id': 'u2',
+                            'is_error': False,
+                            'content': 'ok output',
+                        },
+                    ]},
+                },
+            ])
+
+            write_jsonl(os.path.join(proj, 'b.jsonl'), [
+                {
+                    'type': 'assistant',
+                    'timestamp': '2026-12-01T11:00:00Z',
+                    'message': {'role': 'assistant', 'content': [
+                        {'type': 'tool_use', 'id': 'u3', 'name': 'Bash'},
+                    ]},
+                },
+                {
+                    'type': 'user',
+                    'timestamp': '2026-12-01T11:00:02Z',
+                    'message': {'role': 'user', 'content': [
+                        {
+                            'type': 'tool_result',
+                            'tool_use_id': 'u3',
+                            'is_error': True,
+                            'content': [{'type': 'text', 'text': '\nFailed at /home/u/bar.py commit 5f9983a9-fcff-4168-a225-f04004051e45 exit 2'}],
+                        },
+                    ]},
+                },
+            ])
+            # Non-jsonl archive must be ignored.
+            with open(os.path.join(proj, 'ignored.jsonl.zst'), 'wb') as fh:
+                fh.write(b'not jsonl')
+
+            env = dict(os.environ, CLAUDE_PROJECTS=os.path.join(tmp, 'projects'), HOME=home, TOKEN_USAGE_SRC=tmp)  # no token_cache there: the uncached path, same rows
+            res = subprocess.run([sys.executable, SCRIPT, out], env=env, capture_output=True, text=True, check=True)
+            self.assertEqual(res.stdout.strip(), f'1 rows, 2 errors, 2 files -> {out}')
+            self.assertNotIn('Failed at', res.stdout)
+
+            with open(out) as fh:
+                rows = list(csv.reader(fh))
+            self.assertEqual(rows, [
+                ['date', 'tool', 'family', 'count'],
+                ['2026-12-01', 'Bash', 'Failed at <path> commit <id> exit <n>', '2'],
+            ])
+
+
+    def test_bare_exit_code_keeps_next_line(self):
+        sys.path.insert(0, HERE)
+        from error_families import normalise
+        self.assertEqual(normalise('Exit code 128\nfatal: bad object 0000abc1234 in /home/u/r'), 'Exit code <n> | fatal: bad object <id> in <path>')
+        self.assertEqual(normalise('Exit code 1'), 'Exit code <n>')
+
+
+if __name__ == '__main__':
+    unittest.main()

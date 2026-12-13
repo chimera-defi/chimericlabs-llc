@@ -48,6 +48,11 @@ class Sweep(unittest.TestCase):
             self.assertEqual(feat[2], "2026-10-02")  # 23:30 at -05:00 is 04:30 UTC the next day
             self.assertEqual(feat[9], 0)  # not on main
 
+    def test_repo_without_commits_gives_no_rows(self):
+        with tempfile.TemporaryDirectory() as t:
+            git(t, "init", "-q", "-b", "master")  # worktree list shows HEAD 000…0 here; it used to be skipped as unreadable
+            self.assertEqual(list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, {})), [])
+
     def test_broken_ref_fails_loudly(self):
         with tempfile.TemporaryDirectory() as t:
             git(t, "init", "-q", "-b", "main")
