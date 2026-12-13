@@ -54,9 +54,9 @@ git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$
 python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
 rm -f "$PAGE/handoff/.old_data.json"
 # section 10: who talks to Fable and how (bus + transcripts); the second build reads these two handoff files
-# the transcript scan runs weekly (#393): skipped while fable_callers.json is under 7 days old; step 6b merges it into data.json every run
-if [ -n "$(find "$PAGE/handoff/fable_callers.json" -mtime -7 2>/dev/null)" ]; then
-  echo "fable_callers.json is under 7 days old: scan skipped (weekly)"
+# the transcript scan runs weekly (#393): skipped while fable_callers.json is under 6 days old (its mtime is the scan's end, so -7 drifts to 8 days); step 6b merges it into data.json every run
+if [ -n "$(find "$PAGE/handoff/fable_callers.json" -mtime -6 2>/dev/null)" ]; then
+  echo "fable_callers.json is under 6 days old: scan skipped (weekly)"
 else
   python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_callers.json" --mcp-data "$PAGE/data.json" --snippet "$PAGE/handoff/section10-snippet.html"
 fi

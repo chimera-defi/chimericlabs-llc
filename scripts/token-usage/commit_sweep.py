@@ -213,11 +213,13 @@ def main():
             seen[full] = row
             rows.append(row)
         print(f"{os.path.basename(os.path.dirname(common)) or common}: {len(rows)}", file=sys.stderr, flush=True)
-    cached = {k: v for k, v in cached.items() if k in stores}
+    if args.roots == ROOTS:  # a --roots run sees only some stores: keep the others' rows
+        cached = {k: v for k, v in cached.items() if k in stores}
     os.makedirs(os.path.dirname(store_file), exist_ok=True)
-    with open(store_file + ".tmp", "wb") as fh:
+    tmp = f"{store_file}.{os.getpid()}.tmp"
+    with open(tmp, "wb") as fh:
         pickle.dump({"ver": ver, "rows": cached}, fh, 4)
-    os.replace(store_file + ".tmp", store_file)
+    os.replace(tmp, store_file)
     rows.sort(key=lambda r: (r[2], r[0]))
     header = ["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject"] \
         + ["added_" + c for c in CATS] + ["removed_" + c for c in CATS]

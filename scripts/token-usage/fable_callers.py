@@ -71,7 +71,7 @@ def _scan(p):
 
 def transcripts():
     runs = []; main_model = {}
-    files = jsonl_glob(TR + "/**/*.jsonl")
+    files = [f for f in jsonl_glob(TR + "/**/*.jsonl") if os.path.exists(real(f))]  # a transcript can be compressed or removed mid-run
     for f, (counts, ep, win) in zip(files, map_files("fable_scan", [real(f) for f in files], _scan)):
         if not counts: continue
         sub = "/subagents/" in f
@@ -201,7 +201,7 @@ def launch_commands():
     """Shell commands that start Claude with Fable as the model, by log source."""
     res = collections.Counter()
     for src, root in (("claude", TR), ("codex", CX)):
-        files = jsonl_glob(root + "/**/*.jsonl")
+        files = [f for f in jsonl_glob(root + "/**/*.jsonl") if os.path.exists(real(f))]
         res[src] = sum(map_files("fable_launch_" + src, [real(f) for f in files], _launches))
     return {k: v for k, v in res.items() if v}
 
@@ -296,7 +296,7 @@ def build():
 
 def main():
     out = sys.argv[1]; merge = sys.argv[sys.argv.index("--merge") + 1] if "--merge" in sys.argv else None
-    if "--reuse" in sys.argv or "--reuse-json" in sys.argv: block = json.load(open(out))  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
+    if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out): block = json.load(open(out))  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
     else: block = build(); json.dump(block, open(out, "w"), indent=1)
     if "--snippet" in sys.argv:
         m = json.load(open(merge))["mcp"]["summary"] if merge else json.load(open(sys.argv[sys.argv.index("--mcp-data") + 1]))["mcp"]["summary"]

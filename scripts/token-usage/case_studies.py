@@ -40,7 +40,13 @@ def compactions(name):
     """(uuid, timestamp, compactMetadata) of every compaction record in one transcript (.jsonl, or .jsonl.zst for old ones)."""
     path = Path(name)
     text = path.read_text(errors='ignore') if path.suffix == '.jsonl' else subprocess.run(['zstd', '-dc', '-q', name], capture_output=True).stdout.decode('utf8', 'replace')
-    return [(o.get('uuid'), o.get('timestamp'), o.get('compactMetadata')) for o in (json.loads(l) for l in text.splitlines() if 'compactMetadata' in l)]
+    out = []
+    for l in text.splitlines():
+        if 'compactMetadata' not in l: continue
+        try: o = json.loads(l)
+        except ValueError: continue  # a live transcript can end mid-line
+        if isinstance(o, dict): out.append((o.get('uuid'), o.get('timestamp'), o.get('compactMetadata')))
+    return out
 
 
 def main():
@@ -53,6 +59,7 @@ def main():
     if not PROJECTS.is_dir(): raise FileNotFoundError('CLAUDE_PROJECTS directory is missing')
     boundaries = defaultdict(list); seen = set()
     files = sorted({Path(str(g)[:-4]) if str(g).endswith('.zst') else g for g in [*PROJECTS.glob('*/*.jsonl'), *PROJECTS.glob('*/*.jsonl.zst')]})   # old transcripts are .zst
+    files = [p for p in files if p.exists() or Path(str(p) + '.zst').exists()]   # a transcript can be compressed or removed between glob and read
     if not files: raise ValueError('no Claude project transcripts found')
     for path, found in zip(files, map_files('case_compactions', [str(p) if p.exists() else str(p) + '.zst' for p in files], compactions)):
         for uuid, stamp, meta in found:
