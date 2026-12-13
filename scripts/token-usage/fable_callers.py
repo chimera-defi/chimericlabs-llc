@@ -67,8 +67,11 @@ def scan_file(f):
 
 
 def _scan_file_cached(f):
-    """Module-level wrapper for token_cache.map_files (must be picklable)."""
-    return scan_file(f)
+    """Module-level wrapper for token_cache.map_files (must be picklable).
+    Accepts the stat path (which may be the .zst file when no .jsonl exists);
+    scan_file expects the logical .jsonl path."""
+    logical = f[:-4] if f.endswith(".zst") else f
+    return scan_file(logical)
 
 
 def transcripts():
@@ -76,13 +79,10 @@ def transcripts():
     files = jsonl_glob(TR + "/**/*.jsonl")
     # Fix 3: per-file cache via token_cache.map_files (skips unchanged files)
     if token_cache is not None:
-        # For zst files the logical path ends in .jsonl; key by (size, mtime) of whichever exists
-        def _stat(f):
-            real = f if os.path.exists(f) else f + ".zst"
-            try: s = os.stat(real); return (s.st_size, s.st_mtime_ns)
-            except OSError: return (0, 0)
-        # Build paths list; map_files keys by path with (size,mtime) from stat
-        results = token_cache.map_files("fable_callers_scan", files, _scan_file_cached)
+        # For zst-only files the .jsonl path doesn't exist on disk; map_files uses os.stat on the path
+        # so we pass the path that actually exists (the .zst file) for those entries.
+        stat_paths = [f if os.path.exists(f) else f + ".zst" for f in files]
+        results = token_cache.map_files("fable_callers_scan", stat_paths, _scan_file_cached)
     else:
         results = [scan_file(f) for f in files]
     for f, r in zip(files, results):

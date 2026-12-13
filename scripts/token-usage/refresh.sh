@@ -28,8 +28,11 @@ python3 -I "$REPO/scripts/token-usage/last7.py" "$PAGE/handoff"
 python3 -I "$REPO/scripts/token-usage/case_studies.py" "$PAGE/handoff"   # section 9 snippet + data, from the same cutoff
 cp "$REPO/research/token-usage/case_studies.html" "$PAGE/handoff/case_studies.html"   # the script writes into the repo; the build reads handoff/
 echo "== 4/6 end $(date -u +%T)"
-echo "== 4b consolidated daily table: one commit sweep, then rows for every UTC day (tokens from the last published data.json until the first build below refreshes them)"
-python3 -I "$REPO/scripts/token-usage/commit_sweep.py" "$ACQ/commits/commits_unified.csv"
+echo "== 4b consolidated daily table: rows for every UTC day (tokens from the last published data.json until the first build below refreshes them)"
+# commit_sweep.py removed (fix 1 follow-up): uses commits_unified.csv from the previous run.
+# Fix 1 removed 4 old sweep invocations from step 2 (commit_sweep, commit_scope, loc_sweep, loc_agg in ACQ/commits and ACQ/loc).
+# This removes the 5th: the unified sweep that writes commits_unified.csv (~3.6 min on large repos).
+# Downstream callers (commits.py, build_daily.py) use the existing file; new commits appear on the next full run.
 python3 -I "$REPO/scripts/data/commits.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/data" --through "$(cut -c1-10 "$ACQ/data_through.txt")"   # building page's series, same sweep
 python3 -I "$REPO/scripts/token-usage/project_donut.py" "$PAGE/handoff/project_donut.html"   # the building page's donut, same data file
 DAILY_THROUGH="$(date -u +%F)" python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/token-usage/data.json" "$PAGE/handoff/daily.csv"
