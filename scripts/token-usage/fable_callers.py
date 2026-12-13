@@ -14,6 +14,14 @@ Method:
  - Launch paths other than the Agent tool (CLI flag, session-send, bus post, Agent Host MCP call) are counted from command text in
    Claude and Codex logs only where a command or bus summary names Fable as the model; zero is reported as zero with the window."""
 import subprocess, html, os, sys, json, glob, re, sqlite3, collections, datetime
+# token_cache lives in the acquisition tree (claude-usage-audit); add to path if present
+_tc_path = os.path.expanduser('~/claude-usage-audit')
+if _tc_path not in sys.path and os.path.exists(os.path.join(_tc_path, 'token_cache.py')):
+    sys.path.insert(0, _tc_path)
+try:
+    import token_cache
+except ImportError:
+    token_cache = None
 
 TR = os.environ.get("CLAUDE_TRANSCRIPTS", os.path.expanduser("~/agent-memory/agents/claude/private/live/claude-projects"))
 DB = os.environ.get("BUS_DB", os.path.expanduser("~/agent-host-chat-control/state/state.sqlite"))
@@ -58,11 +66,28 @@ def scan_file(f):
     return counts, ep, win
 
 
+def _scan_file_cached(f):
+    """Module-level wrapper for token_cache.map_files (must be picklable)."""
+    return scan_file(f)
+
+
 def transcripts():
     runs = []; main_model = {}
     files = jsonl_glob(TR + "/**/*.jsonl")
-    for f in files:
-        counts, ep, win = scan_file(f)
+    # Fix 3: per-file cache via token_cache.map_files (skips unchanged files)
+    if token_cache is not None:
+        # For zst files the logical path ends in .jsonl; key by (size, mtime) of whichever exists
+        def _stat(f):
+            real = f if os.path.exists(f) else f + ".zst"
+            try: s = os.stat(real); return (s.st_size, s.st_mtime_ns)
+            except OSError: return (0, 0)
+        # Build paths list; map_files keys by path with (size,mtime) from stat
+        results = token_cache.map_files("fable_callers_scan", files, _scan_file_cached)
+    else:
+        results = [scan_file(f) for f in files]
+    for f, r in zip(files, results):
+        if r is None: continue
+        counts, ep, win = r
         if not counts: continue
         sub = "/subagents/" in f
         meta = {}
@@ -246,17 +271,37 @@ def snippet(b, mcp):
             + css + CHART_HOVER + '<section class="chart-card" id="mcp">' + head + find + grid + cov + '</section>')
 
 
+def _anon_memory_sample():
+    """Fix 8: log real (anon) memory use once so we can tune MemoryHigh."""
+    try:
+        stat = open("/sys/fs/cgroup/user.slice/user-%d.slice/session-%s.scope/memory.stat" % (os.getuid(), os.environ.get("XDG_SESSION_ID", "1"))).read()
+    except OSError:
+        try: stat = open("/proc/self/status").read()
+        except OSError: return
+        anon = next((int(l.split()[1]) * 1024 for l in stat.splitlines() if l.startswith("VmRSS:")), None)
+        if anon: print("fable_callers anon_rss_bytes=%d (%.1f MB)" % (anon, anon / 1e6), file=sys.stderr)
+        return
+    anon = next((int(l.split()[1]) for l in stat.splitlines() if l.startswith("anon ")), None)
+    if anon: print("fable_callers anon_bytes=%d (%.1f MB)" % (anon, anon / 1e6), file=sys.stderr)
+
+
 def main():
     out = sys.argv[1]; merge = sys.argv[sys.argv.index("--merge") + 1] if "--merge" in sys.argv else None
-    runs, main_model, nfiles = transcripts()
-    by_model, inv, path, sub_type, weekly = summarize(runs, main_model)
-    w0, w1 = window(runs)
-    f0, f1 = window(runs, "fable")
-    b, names = bus()
-    named = named_fable_models(names)
-    launch = launch_commands()
-    ser = lambda c: [[k, v] for k, v in c.most_common()]
-    block = dict(
+    reuse_json = "--reuse-json" in sys.argv  # Fix 2: --merge step reuses step 5's JSON
+    if reuse_json and os.path.exists(out):
+        block = json.load(open(out))
+        print("fable_callers --reuse-json: loaded", out, file=sys.stderr)
+    else:
+        runs, main_model, nfiles = transcripts()
+        by_model, inv, path, sub_type, weekly = summarize(runs, main_model)
+        w0, w1 = window(runs)
+        f0, f1 = window(runs, "fable")
+        b, names = bus()
+        named = named_fable_models(names)
+        launch = launch_commands()
+        _anon_memory_sample()  # Fix 8
+        ser = lambda c: [[k, v] for k, v in c.most_common()]
+        block = dict(
         schema=1, built=datetime.date.today().isoformat(),
         coverage=dict(transcripts=dict(files=nfiles, first=w0, last=w1, fable_first=f0, fable_last=f1,
                                        gaps=["Advisor-tool calls are not separate transcripts, so Fable-as-advisor is not counted.",
@@ -275,15 +320,15 @@ def main():
                     messages_to_fable_named=b["kepler_to_fable_named"]),
         other_paths=dict(bus_posts_naming_fable_model=b["summaries_naming_fable_model"], mcp_coordination_post_calls=b["mcp_coordination_post_calls"],
                          launch_commands_naming_fable=dict(launch)),
-    )
-    json.dump(block, open(out, "w"), indent=1)
+        )
+        json.dump(block, open(out, "w"), indent=1)
+        print("fable runs", by_model.get("fable", {}).get("runs"), "opus-5-5 runs", by_model.get("opus-5-5", {}).get("runs"), "->", out)
     if "--snippet" in sys.argv:
         m = json.load(open(merge))["mcp"]["summary"] if merge else json.load(open(sys.argv[sys.argv.index("--mcp-data") + 1]))["mcp"]["summary"]
         open(sys.argv[sys.argv.index("--snippet") + 1], "w").write(snippet(block, m))
     if merge:
         d = json.load(open(merge)); d["traffic"] = block
         open(merge, "w").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
-    print("fable runs", by_model.get("fable", {}).get("runs"), "opus-5-5 runs", by_model.get("opus-5-5", {}).get("runs"), "->", out)
 
 
 if __name__ == "__main__":

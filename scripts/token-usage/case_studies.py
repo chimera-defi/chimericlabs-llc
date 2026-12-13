@@ -6,6 +6,15 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from statistics import mean, median
 
+# token_cache lives in the acquisition tree (claude-usage-audit)
+_tc_path = os.path.expanduser('~/claude-usage-audit')
+if _tc_path not in sys.path and os.path.exists(os.path.join(_tc_path, 'token_cache.py')):
+    sys.path.insert(0, _tc_path)
+try:
+    import token_cache as _token_cache
+except ImportError:
+    _token_cache = None
+
 H = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit('usage: case_studies.py HANDOFF_DIR')
 SRC = Path(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')).expanduser()
 BENCH = Path(os.environ.get('DISPATCHBENCH', '~/workspace/dispatchbench/results')).expanduser()
@@ -33,6 +42,27 @@ def study(id, title, story, setup, happened, number, lesson, sources, caveat, nu
     return dict(id=id, title=title, story=story, setup=setup, happened=happened, number=number, lesson=lesson, sources=sources, caveat=caveat, numbers=numbers)
 
 
+def _scan_compact(f):
+    """Module-level parse for token_cache: return list of (stamp, meta) for compactMetadata lines."""
+    import subprocess as _sp
+    path = Path(f); zst = Path(f + '.zst')
+    try:
+        text = path.read_text(errors='ignore') if path.exists() else _sp.run(['zstd', '-dc', '-q', str(zst)], capture_output=True).stdout.decode('utf8', 'replace')
+    except Exception:
+        return []
+    out = []
+    for line in text.splitlines():
+        if 'compactMetadata' not in line: continue
+        try: obj = json.loads(line)
+        except Exception: continue
+        meta = obj.get('compactMetadata'); stamp = obj.get('timestamp')
+        if not isinstance(meta, dict) or not stamp: continue
+        if meta.get('preTokens') is None or meta.get('postTokens') is None: continue
+        meta = dict(meta); meta['_uuid'] = obj.get('uuid')  # carry uuid for dedup
+        out.append((stamp, meta))
+    return out
+
+
 def main():
     through = (H/'data_through.txt').read_text().strip(); day = date.fromisoformat(through[:10]); cutoff = datetime.fromisoformat(through[:19].replace(' ', 'T')).replace(tzinfo=timezone.utc)
     copies = list(SRC.glob('dashboard-v5-*/case09_copy.md'))
@@ -44,18 +74,18 @@ def main():
     boundaries = defaultdict(list); seen = set()
     files = sorted({Path(str(g)[:-4]) if str(g).endswith('.zst') else g for g in [*PROJECTS.glob('*/*.jsonl'), *PROJECTS.glob('*/*.jsonl.zst')]})   # old transcripts are .zst
     if not files: raise ValueError('no Claude project transcripts found')
-    for path in files:
-        zst = Path(str(path) + '.zst')
-        text = path.read_text(errors='ignore') if path.exists() else subprocess.run(['zstd', '-dc', '-q', str(zst)], capture_output=True).stdout.decode('utf8', 'replace')
-        if True:
-            for line in text.splitlines():
-                if 'compactMetadata' not in line: continue
-                obj = json.loads(line); meta = obj.get('compactMetadata'); stamp = obj.get('timestamp')
-                if not isinstance(meta, dict) or not stamp or datetime.fromisoformat(stamp.replace('Z', '+00:00')) > cutoff: continue
-                if meta.get('preTokens') is None or meta.get('postTokens') is None: continue
-                key = obj.get('uuid') or (str(path), stamp)
-                if key in seen: continue
-                seen.add(key); boundaries[path].append((stamp, meta))
+    # Fix 5: per-file cache of compactMetadata records (skips unchanged files)
+    str_files = [str(p) for p in files]
+    if _token_cache is not None:
+        raw_results = _token_cache.map_files('case_studies_compact', str_files, _scan_compact)
+    else:
+        raw_results = [_scan_compact(f) for f in str_files]
+    for path, records in zip(files, raw_results):
+        for stamp, meta in (records or []):
+            if datetime.fromisoformat(stamp.replace('Z', '+00:00')) > cutoff: continue
+            key = meta.get('_uuid') or (str(path), stamp)
+            if key in seen: continue
+            seen.add(key); boundaries[path].append((stamp, meta))
     all_b = [b for group in boundaries.values() for b in group]
     if not all_b: raise ValueError('no compaction boundaries with token counts')
     busy = max(boundaries.values(), key=len); stamps = sorted(b[0] for b in busy)
