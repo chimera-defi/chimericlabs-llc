@@ -75,7 +75,7 @@ const freyOut = (a, b) => {
   const verdict = times >= 1 ? `&Delta; is ${times.toFixed(1)} times bigger than rad<sup>6</sup>.` : `&Delta; is ${(1 / times).toFixed(1)} times smaller than rad<sup>6</sup>.`;
   return `<table><tbody><tr><th scope="row">abc</th><td>${fmt(a)} &times; ${fmt(b)} &times; ${fmt(c)} = ${fmt(n)}</td></tr>
 <tr><th scope="row">&Delta; = 16(abc)&sup2;</th><td>${fmt(delta)}</td></tr>
-<tr><th scope="row">N = rad(abc)</th><td>${fmt(r)}</td></tr>
+<tr><th scope="row">N (about rad(abc))</th><td>${fmt(r)}</td></tr>
 <tr><th scope="row">rad<sup>6</sup></th><td>${fmt(r6)}</td></tr></tbody></table>
 <p class="big">${verdict}</p><p>That is rad to the power ${(Math.log(Number(delta)) / Math.log(r)).toFixed(2)}.</p>`;
 };
