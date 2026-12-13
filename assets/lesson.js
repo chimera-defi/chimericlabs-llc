@@ -67,6 +67,39 @@ const expOut = (n) => {
 const fermatOut = (m) => m <= 3
   ? `<p class="big">m = ${m}: nothing follows.</p><p>With m = 3, z<sup>3</sup> is no bigger than z<sup>3.3</sup>, so abc says nothing here.</p>`
   : `<p class="big">m = ${m}: z &lt; K<sup>${(1 / (m - 3.3)).toFixed(3)}</sup>.</p><p>The sum is x<sup>m</sup> + y<sup>m</sup> = z<sup>m</sup>, with x, y and z sharing no prime. Its rad is at most x &middot; y &middot; z, which is below z<sup>3</sup>. Take the claim with its power set to 1.1 (that is n = 9, so K is the constant for n = 9). Then z<sup>${m}</sup> &le; K &middot; z<sup>3.3</sup>, so z<sup>${(m - 3.3).toFixed(1)}</sup> &le; K. The bigger m is, the smaller the limit on z. But K is a tower of 2s, so z is squeezed only for astronomically large m.</p>`;
+const freyOut = (a, b) => {
+  const g = gcd(a, b);
+  if (g > 1) return `<p>${fmt(a)} and ${fmt(b)} share the prime ${fac(g)[0][0]}. Frey&rsquo;s recipe wants a sum with no shared prime, so divide it out first: try ${fmt(a / g)} + ${fmt(b / g)}.</p>`;
+  const c = a + b, n = BigInt(a) * BigInt(b) * BigInt(c), r = rad(a) * rad(b) * rad(c), delta = 16n * n * n, r6 = BigInt(r) ** 6n;
+  const times = Number(delta) / Number(r6);
+  const verdict = times >= 1 ? `&Delta; is ${times.toFixed(1)} times bigger than rad<sup>6</sup>.` : `&Delta; is ${(1 / times).toFixed(1)} times smaller than rad<sup>6</sup>.`;
+  return `<table><tbody><tr><th scope="row">abc</th><td>${fmt(a)} &times; ${fmt(b)} &times; ${fmt(c)} = ${fmt(n)}</td></tr>
+<tr><th scope="row">&Delta; = 16(abc)&sup2;</th><td>${fmt(delta)}</td></tr>
+<tr><th scope="row">N = rad(abc)</th><td>${fmt(r)}</td></tr>
+<tr><th scope="row">rad<sup>6</sup></th><td>${fmt(r6)}</td></tr></tbody></table>
+<p class="big">${verdict}</p><p>That is rad to the power ${(Math.log(Number(delta)) / Math.log(r)).toFixed(2)}.</p>`;
+};
+const rootOf = { 2: ['&radic;2', Math.SQRT2], 3: ['&sup3;&radic;2', Math.cbrt(2)] };
+const approxOut = (k, Q) => {
+  const [name, x] = rootOf[k], recs = [];
+  let best = Infinity;
+  for (let q = 1; q <= Q; q++) {
+    const p = Math.round(x * q), err = Math.abs(x - p / q);
+    if (err < best - 1e-12) { best = err; recs.push({ p, q, err }); }
+  }
+  const { p, q, err } = recs.at(-1), limit = 1 / (q * q);
+  return `<p class="big">Best fraction with denominator up to ${Q}: ${p}/${q}.</p>
+<p>${name} is about ${x.toFixed(5)}, and ${p}/${q} is about ${(p / q).toFixed(5)}. The gap is ${err.toPrecision(2)}, and 1/${q}&sup2; is ${limit.toPrecision(2)}. ${err < limit ? 'The gap is smaller, so it beats 1/q&sup2;.' : 'The gap is not smaller, so it does not beat 1/q&sup2;.'}</p>
+<p>Each new record on the way: ${recs.map((r) => `${r.p}/${r.q}`).join(', ')}.</p>`;
+};
+const skolemOut = ([w0, w1, w2]) => {
+  const w = [w0, w1, w2];
+  while (w.length < 12) w.push(2 * w.at(-1) - 3 * w.at(-2) + 2 * w.at(-3));
+  const zeros = w.flatMap((v, n) => (v === 0 ? [n] : []));
+  const shown = w.map((v) => (v === 0 ? '<strong>0</strong>' : fmt(v).replace('-', '&minus;'))).join(', ');
+  return `<p>w(n) = 2w(n&minus;1) &minus; 3w(n&minus;2) + 2w(n&minus;3), first 12 terms (n = 0 to 11):</p><p class="big">${shown}</p>
+<p>${zeros.length ? `It hits zero at n = ${zeros.join(', ')}.` : 'It does not hit zero in these 12 terms.'}</p>`;
+};
 
 // field: [name, label, default, min, max]; presets: [label, ...values]; range: a slider, computed on release.
 export const widgets = {
@@ -74,6 +107,9 @@ export const widgets = {
   abc: { fields: [['a', 'a', 3, 1, 9999999], ['b', 'b', 125, 1, 9999999]], presets: [['2 + 9', 2, 9], ['1 + 8', 1, 8], ['1 + 80', 1, 80], ['3 + 125', 3, 125], ['1 + 4374', 1, 4374]], out: ([a, b]) => abcOut(a, b) },
   hits: { fields: [['N', 'Largest c', 1000, 100, 10000]], range: true, heavy: true, out: ([N]) => huntOut(N) },
   exp: { fields: [['n', 'n', 3, 1, 99]], range: true, heavy: true, out: ([n]) => expOut(n) },
+  frey: { fields: [['a', 'a', 1, 1, 9999], ['b', 'b', 8, 1, 9999]], presets: [['1 + 8', 1, 8], ['1 + 4374', 1, 4374], ['3 + 125', 3, 125]], out: ([a, b]) => freyOut(a, b) },
+  approx: { fields: [['k', 'Root (2 = square root, 3 = cube root)', 2, 2, 3], ['Q', 'Largest denominator', 30, 1, 200]], presets: [['Square root of 2', 2, 30], ['Cube root of 2', 3, 30]], out: ([k, Q]) => approxOut(k, Q) },
+  skolem: { fields: [['w0', 'w(0)', 1, -9, 9], ['w1', 'w(1)', 1, -9, 9], ['w2', 'w(2)', 0, -9, 9]], presets: [['1, 1, 0', 1, 1, 0], ['1, 2, 3', 1, 2, 3]], out: skolemOut },
   fermat: { fields: [['m', 'Power m', 10, 3, 60]], range: true, out: ([m]) => fermatOut(m) },
 };
 
@@ -96,7 +132,8 @@ const build = (w, def) => {
   });
   // Out-of-range input is clamped and written back, so the box always shows what was used.
   const show = () => {
-    const vals = inputs.map((i) => Math.max(+i.min, Math.min(+i.max, Math.floor(+i.value) || +i.min)));
+    const num = (i) => { const n = Math.floor(+i.value); return i.value === '' || Number.isNaN(n) ? +i.min : Math.max(+i.min, Math.min(+i.max, n)); };
+    const vals = inputs.map(num);
     inputs.forEach((input, i) => { input.value = vals[i]; });
     out.innerHTML = def.out(vals);
     out.setAttribute('aria-live', 'polite');
