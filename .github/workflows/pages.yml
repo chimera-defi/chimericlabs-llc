@@ -91,3 +91,6 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # The artifact is ~980 MB; file sync took over the 10 min default on 12-13 (three failed deploys).
+          timeout: 1800000
