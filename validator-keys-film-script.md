@@ -195,7 +195,7 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 
 ## NOTES FOR PRODUCTION
 
-- Verdict in scene 2: "No public break of BLS12-381 is known as of December 2026. OpenAI/Anthropic reported undisclosed classical weaknesses Dec 5 without naming curves; BLS12-381 exposure unknown." (Research confirmed Dec 13.)
+- Verdict in scene 2: "No public break of BLS12-381 is known as of December 2026. OpenAI/Anthropic reported undisclosed classical weaknesses Dec 5 without naming curves; BLS12-381 exposure unknown."
 - Scene 1 four-voice sequence: each card holds for ~8 seconds; total ~30 sec paced
 - Scene 2 grid: animate rows in sequence, final three "settling tests" held until VO finishes
 - Drake caveats ("speculative best guesses", "do not panic") must appear on screen, not just in VO
