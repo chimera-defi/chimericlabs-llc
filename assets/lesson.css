@@ -53,3 +53,4 @@ a.skip, a.site-brand, .art-crumb a { min-height: 44px; display: inline-flex; ali
 .lesson .srcs a { display: inline-block; padding-block: 11px; }
 .lesson .srcs { padding-left: 0; list-style: none; } .lesson .srcs li { margin-bottom: var(--space-3); }
 @media (prefers-reduced-motion: reduce) { .lesson * { transition: none; } }
+.lesson sup { font-size: max(.83em, .75rem); }
