@@ -74,29 +74,62 @@ def _scan_file_cached(f):
     return scan_file(logical)
 
 
+def _file_stat(f):
+    """Return (mtime, size) for f, falling back to f+'.zst' if f doesn't exist."""
+    real = f if os.path.exists(f) else (f + ".zst" if os.path.exists(f + ".zst") else f)
+    try: return os.path.getmtime(real), os.path.getsize(real)
+    except OSError: return 0, 0
+
+
 def transcripts():
+    cache_path = os.path.abspath(sys.argv[1]) + ".fable_scan_cache.json"
     runs = []; main_model = {}
     files = jsonl_glob(TR + "/**/*.jsonl")
-    # Fix 3: per-file cache via token_cache.map_files (skips unchanged files)
     if token_cache is not None:
+        # Fix 3: per-file cache via token_cache.map_files (skips unchanged files)
         # For zst-only files the .jsonl path doesn't exist on disk; map_files uses os.stat on the path
         # so we pass the path that actually exists (the .zst file) for those entries.
         stat_paths = [f if os.path.exists(f) else f + ".zst" for f in files]
         results = token_cache.map_files("fable_callers_scan", stat_paths, _scan_file_cached)
+        for f, r in zip(files, results):
+            if r is None: continue
+            counts, ep, win = r
+            if not counts: continue
+            sub = "/subagents/" in f
+            meta = {}
+            mf = f[:-6] + ".meta.json"
+            if os.path.exists(mf):
+                try: meta = json.load(open(mf))
+                except Exception: pass
+            main_model[f] = counts.most_common(1)[0][0]
+            runs.append(dict(f=f, sub=sub, counts=counts, ep=ep, win=win, agentType=meta.get("agentType") or ""))
     else:
-        results = [scan_file(f) for f in files]
-    for f, r in zip(files, results):
-        if r is None: continue
-        counts, ep, win = r
-        if not counts: continue
-        sub = "/subagents/" in f
-        meta = {}
-        mf = f[:-6] + ".meta.json"
-        if os.path.exists(mf):
-            try: meta = json.load(open(mf))
+        # Fallback: JSON sidecar cache alongside OUT.json
+        try: cache = json.load(open(cache_path))
+        except Exception: cache = {}
+        cache_dirty = False
+        for f in files:
+            abs_f = os.path.abspath(f)
+            fmtime, fsize = _file_stat(f)
+            ce = cache.get(abs_f)
+            if ce and ce.get("mtime") == fmtime and ce.get("size") == fsize:
+                counts = collections.Counter(ce["counts"]); ep = ce["ep"]; win = ce["win"]
+            else:
+                counts, ep, win = scan_file(f)
+                cache[abs_f] = {"mtime": fmtime, "size": fsize, "counts": dict(counts), "ep": ep, "win": win}
+                cache_dirty = True
+            if not counts: continue
+            sub = "/subagents/" in f
+            meta = {}
+            mf = f[:-6] + ".meta.json"
+            if os.path.exists(mf):
+                try: meta = json.load(open(mf))
+                except Exception: pass
+            main_model[f] = counts.most_common(1)[0][0]
+            runs.append(dict(f=f, sub=sub, counts=counts, ep=ep, win=win, agentType=meta.get("agentType") or ""))
+        if cache_dirty:
+            try: json.dump(cache, open(cache_path, "w"))
             except Exception: pass
-        main_model[f] = counts.most_common(1)[0][0]
-        runs.append(dict(f=f, sub=sub, counts=counts, ep=ep, win=win, agentType=meta.get("agentType") or ""))
     return runs, main_model, len(files)
 
 

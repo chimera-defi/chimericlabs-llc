@@ -54,7 +54,13 @@ git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$
 python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
 rm -f "$PAGE/handoff/.old_data.json"
 # section 10: who talks to Fable and how (bus + transcripts); the second build reads these two handoff files
-python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_callers.json" --mcp-data "$PAGE/data.json" --snippet "$PAGE/handoff/section10-snippet.html"
+_FABLE_JSON="$PAGE/handoff/fable_callers.json"
+_FABLE_AGE=$(python3 -c "import os,time; f='$_FABLE_JSON'; print(int((time.time()-os.path.getmtime(f))/86400)) if os.path.exists(f) else print(999)" 2>/dev/null || echo 999)
+if [ "$_FABLE_AGE" -lt 7 ]; then
+  echo "fable_callers.json is $_FABLE_AGE days old, skipping (weekly gate)"
+else
+  python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$_FABLE_JSON" --mcp-data "$PAGE/data.json" --snippet "$PAGE/handoff/section10-snippet.html"
+fi
 ( cd "$PAGE" && python3 -I build_v5.py && python3 -I build_v5.py --public && python3 -I check_v5.py && python3 -I public_leak_scan.py )
 echo "== 5/6 end $(date -u +%T)"
 echo "== 6/6 copy into repo and run the repo's own check"
@@ -63,7 +69,7 @@ python3 -I "$REPO/scripts/share.py" apply "$REPO" >/dev/null   # the generator p
 cp "$PAGE/public/data.json" "$REPO/research/token-usage/data.json"
 echo "== 6b traffic block into data.json (paused consumer masked: its name never ships), snippet copy"
 # Fix 2: reuse step 5's fable_callers.json (same run, no rescan) with --reuse-json
-python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_callers.json" --reuse-json --merge "$REPO/research/token-usage/data.json" --snippet "$REPO/research/token-usage/section10-snippet.html"
+python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$_FABLE_JSON" --reuse-json --merge "$REPO/research/token-usage/data.json" --snippet "$REPO/research/token-usage/section10-snippet.html"
 python3 -I - "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/section10-snippet.html" <<'PY'
 import json, sys
 data_path, snippet_path = sys.argv[1:3]
