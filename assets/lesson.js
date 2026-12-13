@@ -62,7 +62,7 @@ const huntOut = (N) => {
 };
 const expOut = (n) => {
   const p = 1 + 1 / (n + 1), k = all().hits.filter((x) => x.q > p).length;
-  return `<p class="big">n = ${n}: the power on rad is ${p.toFixed(3)}.</p><p>${fmt(k)} of the sums up to 10,000 have c bigger than rad to that power. K is there to cover exceptions like these: the closer the power is to 1, the more of them K has to cover.</p>`;
+  return `<p class="big">n = ${n}: the power on rad is ${p.toFixed(3)}.</p><p>${fmt(k)} of the sums up to 10,000 have c bigger than rad to that power. Sums like these are why the formula needs a constant K. The closer the power is to 1, the more of them K has to cover.</p>`;
 };
 const fermatOut = (m) => m <= 3
   ? `<p class="big">m = ${m}: nothing follows.</p><p>With m = 3, z<sup>3</sup> is no bigger than z<sup>3.3</sup>, so abc says nothing here.</p>`
