@@ -10,7 +10,7 @@ except ImportError:
 TAG_RE = re.compile(r'</?tool_use_error>')
 PATH_RE = re.compile(r'(?<![:\w/])/(?:[\w.@~+-]+/?)+')
 UUID_RE = re.compile(r'\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\b')
-HEX_RE = re.compile(r'\b(?:0x[0-9a-fA-F]+|(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{7,})\b')
+HEX_RE = re.compile(r'\b(?:0x[0-9a-fA-F]+|(?=[0-9a-fA-F]*\d)(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{7,})\b')  # needs a digit, so words like "defaced" stay
 NUM_RE = re.compile(r'\d+')
 EXIT_RE = re.compile(r'Exit code \d+')
 
@@ -42,10 +42,11 @@ def parse(path):
                 rec = json.loads(ln)
             except Exception:
                 continue
-            blocks = (rec.get('message') or {}).get('content')
+            msg = rec.get('message') if isinstance(rec, dict) else None
+            blocks = msg.get('content') if isinstance(msg, dict) else None
             if not isinstance(blocks, list):
                 continue
-            day = rec.get('timestamp', '')[:10]
+            day = str(rec.get('timestamp') or '')[:10]
             for b in blocks:
                 if not isinstance(b, dict):
                     continue

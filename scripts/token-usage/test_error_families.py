@@ -98,6 +98,16 @@ class TestErrorFamilies(unittest.TestCase):
         from error_families import normalise
         self.assertEqual(normalise('Exit code 128\nfatal: bad object 0000abc1234 in /home/u/r'), 'Exit code <n> | fatal: bad object <id> in <path>')
         self.assertEqual(normalise('Exit code 1'), 'Exit code <n>')
+        self.assertEqual(normalise('defaced at deadbeef42'), 'defaced at <id>')
+
+    def test_odd_json_lines_are_skipped(self):
+        sys.path.insert(0, HERE)
+        from error_families import parse
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, 'x.jsonl')
+            with open(p, 'w') as fh:
+                fh.write('{"message":"tool_use"}\n["is_error"]\n{"timestamp":5,"message":{"content":[{"type":"tool_result","is_error":true,"content":"boom"}]}}\n')
+            self.assertEqual(dict(parse(p)), {('5', 'unknown', 'boom'): 1})
 
 
 if __name__ == '__main__':
