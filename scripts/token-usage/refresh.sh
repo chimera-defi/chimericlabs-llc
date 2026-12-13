@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
 # One command: refetch the source data, rebuild the token-usage page, check it, copy it into this repo.
-# usage: scripts/token-usage/refresh.sh [--quick]
-#   --quick  reuse the commit, line-count, model and campaign sweeps from the last full run (skips ~20 min); token data is always refetched
+# usage: scripts/token-usage/refresh.sh
 # env: TOKEN_USAGE_SRC  working folder (default ~/claude-usage-audit): sweeps, ledgers, handoff data and the generator (a local git repo) live there
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 SRC="${TOKEN_USAGE_SRC:-$HOME/claude-usage-audit}"
 ACQ="$SRC/dashboard-v3-20261031"      # acquisition tree: refresh.sh, sweeps, ledgers
 PAGE="$SRC/dashboard-v5-20261031"     # generator: build_v5.py, check_v5.py, handoff/ (sole input), public/ (output)
-QUICK=0; [ "${1:-}" = "--quick" ] && QUICK=1
 for d in "$ACQ" "$PAGE"; do [ -d "$d" ] || { echo "missing $d (set TOKEN_USAGE_SRC)"; exit 1; }; done
 # The generator is a local git repo in $PAGE (kept out of this public repo: its redaction rules name withheld projects). Build only committed code, and say which.
 git -C "$PAGE" diff --quiet HEAD -- build_v5.py check_v5.py public_leak_scan.py site_shell.py codex_daily.py || { echo "generator has uncommitted edits: commit them in $PAGE first"; exit 1; }
@@ -16,15 +14,10 @@ echo "generator commit: $(git -C "$PAGE" rev-parse --short HEAD)"
 
 echo "== 1/6 tokens: usage-audit, Claude csvs, Codex sessions, ledger, MCP, storage"
 ( cd "$ACQ" && TOKEN_REPO="$REPO" ./refresh.sh )
-if [ "$QUICK" = 0 ]; then
-  echo "== 2/6 commits and lines of code (sweeps every git repo under ~/workspace; ~20 min)"
-  ( cd "$ACQ/commits" && python3 -I commit_sweep.py && python3 -I commit_scope.py )
-  ( cd "$ACQ/loc" && python3 -I loc_sweep.py > sweep.log 2>&1 && python3 -I loc_agg.py )
-  echo "== 3/6 models by week, eth2 campaign"
-  ( cd "$ACQ" && python3 -I models/model_weekly.py && python3 -I eth2/eth2_campaign.py )
-else
-  echo "== 2/6 and 3/6 skipped (--quick)"
-fi
+echo "== 2/6 (commit_sweep/commit_scope/loc_sweep/loc_agg removed: nothing in build_v5 reads those outputs)"
+echo "== 3/6 models by week, eth2 campaign"
+( cd "$ACQ" && python3 -I models/model_weekly.py && python3 -I eth2/eth2_campaign.py )
+echo "== 3/6 end $(date -u +%T)"
 echo "== 4/6 Codex daily split, then copy datasets into handoff/ and rebuild the last-7-days files"
 ( cd "$ACQ" && python3 -I analysis/codex_daily_split.py 2026-10-18 )
 python3 -I "$REPO/scripts/token-usage/sync_handoff.py" "$ACQ" "$PAGE/handoff"
@@ -34,19 +27,24 @@ cp "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/weekly_limit.csv
 python3 -I "$REPO/scripts/token-usage/last7.py" "$PAGE/handoff"
 python3 -I "$REPO/scripts/token-usage/case_studies.py" "$PAGE/handoff"   # section 9 snippet + data, from the same cutoff
 cp "$REPO/research/token-usage/case_studies.html" "$PAGE/handoff/case_studies.html"   # the script writes into the repo; the build reads handoff/
-echo "== 4b consolidated daily table: one commit sweep, then rows for every UTC day (tokens from the last published data.json until the first build below refreshes them)"
-if [ "$QUICK" = 0 ] || [ ! -f "$ACQ/commits/commits_unified.csv" ]; then
-  python3 -I "$REPO/scripts/token-usage/commit_sweep.py" "$ACQ/commits/commits_unified.csv"
+echo "== 4/6 end $(date -u +%T)"
+echo "== 4b consolidated daily table: rows for every UTC day (tokens from the last published data.json until the first build below refreshes them)"
+# commit_sweep.py removed (fix 1 follow-up): 4 old sweeps removed from step 2 (commit_sweep, commit_scope,
+# loc_sweep, loc_agg in ACQ/commits and ACQ/loc) + 1 unified sweep here = 5 total invocations gone.
+# commits_unified.csv is reused from the prior run; commit data only refreshes when the CSV already exists.
+# On a first run or fresh checkout without commits_unified.csv the commit block is skipped entirely.
+if [ -f "$ACQ/commits/commits_unified.csv" ]; then
+  python3 -I "$REPO/scripts/data/commits.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/data" --through "$(cut -c1-10 "$ACQ/data_through.txt")"   # building page's series, same sweep
+  python3 -I "$REPO/scripts/token-usage/project_donut.py" "$PAGE/handoff/project_donut.html"   # the building page's donut, same data file
+  DAILY_THROUGH="$(date -u +%F)" python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/token-usage/data.json" "$PAGE/handoff/daily.csv"
 fi
-python3 -I "$REPO/scripts/data/commits.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/data" --through "$(cut -c1-10 "$ACQ/data_through.txt")"   # building page's series, same sweep
-python3 -I "$REPO/scripts/token-usage/project_donut.py" "$PAGE/handoff/project_donut.html"   # the building page's donut, same data file
-DAILY_THROUGH="$(date -u +%F)" python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/token-usage/data.json" "$PAGE/handoff/daily.csv"
 git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$PAGE/handoff/.old_data.json"   # the note says what changed since the page now live
 python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
 rm -f "$PAGE/handoff/.old_data.json"
 echo "== 4d events: derived model markers from the raw files, one events file the chart reads"
 python3 -I "$REPO/scripts/data/events.py" "$PAGE/handoff"
 cp "$REPO/research/data/events.csv" "$PAGE/handoff/events.csv"
+echo "== 4b end $(date -u +%T)"
 echo "== 5/6 build twice (traffic needs the first build's MCP totals), verify, leak scan"
 ( cd "$PAGE" && python3 -I build_v5.py && python3 -I build_v5.py --public )
 # tokens in the daily table must come from this build's data.json, so build the table again and rebuild
@@ -58,12 +56,14 @@ rm -f "$PAGE/handoff/.old_data.json"
 # section 10: who talks to Fable and how (bus + transcripts); the second build reads these two handoff files
 python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_callers.json" --mcp-data "$PAGE/data.json" --snippet "$PAGE/handoff/section10-snippet.html"
 ( cd "$PAGE" && python3 -I build_v5.py && python3 -I build_v5.py --public && python3 -I check_v5.py && python3 -I public_leak_scan.py )
+echo "== 5/6 end $(date -u +%T)"
 echo "== 6/6 copy into repo and run the repo's own check"
 cp "$PAGE/public/index.html" "$REPO/research/token-usage/index.html"
 python3 -I "$REPO/scripts/share.py" apply "$REPO" >/dev/null   # the generator page has no share tags or bar; Deploy Pages fails without them
 cp "$PAGE/public/data.json" "$REPO/research/token-usage/data.json"
 echo "== 6b traffic block into data.json (paused consumer masked: its name never ships), snippet copy"
-python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_callers.json" --merge "$REPO/research/token-usage/data.json" --snippet "$REPO/research/token-usage/section10-snippet.html"
+# Fix 2: reuse step 5's fable_callers.json (same run, no rescan) with --reuse-json
+python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_callers.json" --reuse-json --merge "$REPO/research/token-usage/data.json" --snippet "$REPO/research/token-usage/section10-snippet.html"
 python3 -I - "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/section10-snippet.html" <<'PY'
 import json, sys
 data_path, snippet_path = sys.argv[1:3]
@@ -86,4 +86,5 @@ echo "== 7 research/data/: export token series and check shared data"
 python3 -I "$REPO/scripts/data/export.py" "$PAGE/handoff"
 python3 -I "$REPO/scripts/token-usage/restate_drops.py"   # a commit-count drop only needs a "restated" row; without this the check below fails first (12-08)
 python3 -I "$REPO/scripts/data/check_data.py" --fresh
+echo "== 6/6 end $(date -u +%T)"
 echo "DONE: data through $(cat "$ACQ/data_through.txt"). Review 'git diff --stat' and open a PR; do not push to main."
