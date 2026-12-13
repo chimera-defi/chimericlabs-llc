@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethereum Validator Keys: Scene by Scene</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; font-size: 16px; background: #0d0e14; color: #e0e3f0; line-height: 1.6; }
+.wrap { max-width: 800px; margin: 0 auto; padding: 1.5rem 1rem; }
+h1, h2, h3 { font-weight: 600; }
+h1 { font-size: 1.6rem; color: #fff; margin-bottom: 0.4rem; }
+.meta { font-size: 1rem; color: #9ba8cc; margin-bottom: 2rem; max-width: 68ch; }
+.scene { margin-bottom: 3rem; border-bottom: 1px solid #1e2130; padding-bottom: 2.5rem; }
+.scene:last-child { border-bottom: none; }
+.scene-num { font-size: 0.8rem; color: #8a92b2; font-family: monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+.scene h2 { font-size: 1.15rem; font-weight: 600; color: #c8d4ff; margin: 0.3rem 0 0.2rem; }
+.scene .sub { font-size: 0.9rem; color: #8898c0; margin-bottom: 1rem; }
+.scene-img { display: block; width: 100%; max-width: 640px; border-radius: 6px; margin: 1rem 0; border: 1px solid #1e2130; }
+.scene p { margin-bottom: 0.8rem; font-size: 1rem; max-width: 68ch; }
+.scene ul, .scene ol { margin: 0.6rem 0 0.8rem 1.4rem; font-size: 1rem; }
+.scene li { margin-bottom: 0.4rem; max-width: 68ch; }
+.def { background: #131520; border-left: 3px solid #3a4480; padding: 0.6rem 0.8rem; border-radius: 0 4px 4px 0; font-size: 0.9rem; color: #9ba8cc; margin-top: 0.6rem; max-width: 68ch; }
+.tag { display: inline-block; padding: 0.1em 0.5em; border-radius: 3px; font-size: 0.8rem; font-weight: 600; }
+.tag.red { background: #3d1010; color: #ff6060; }
+.tag.amber { background: #2d2200; color: #f2c230; }
+.tag.green { background: #0d2d16; color: #2fb36d; }
+a { color: #6a9fff; }
+a:focus-visible, button:focus-visible { outline: 2px solid #6a9fff; outline-offset: 2px; }
+@media (max-width: 480px) { h1 { font-size: 1.3rem; } .scene h2 { font-size: 1rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ethereum Validator Keys: Scene by Scene</h1>
+  <p class="meta">Illustrated companion to the explainer film · ChimericLabs · 2026-12-13</p>
+  
+  <section class="scene" id="s01">
+    <div class="scene-num">Scene 01 · s01</div>
+    <h2>Your Validator Keys</h2>
+    <div class="sub">Two separate key systems — not one. The withdrawal credential is the one you can change.</div>
+    <img src="frames/s01.jpg" alt="s01 still from the explainer film" class="scene-img" loading="lazy">
+    <p>Every Ethereum validator has two completely separate key systems.</p>
+<p>The <strong>signing key</strong> (BLS12-381 curve) is public by design. It attests once per epoch and is known to the whole network. You cannot hide it and you do not need to.</p>
+<p>The <strong>withdrawal credential</strong> is different: a 32-byte entry in the Ethereum beacon state that says where your ETH goes when you exit or receive rewards. It has a one-byte prefix — 0x00, 0x01, or 0x02 — that controls everything that follows.</p>
+<p class="def"><strong>Withdrawal prefix:</strong> a single byte at the start of your withdrawal credential. It is not a key or a curve — it is a type tag that determines how your validator receives funds.</p>
+  </section>
+  <section class="scene" id="s02">
+    <div class="scene-num">Scene 02 · s02</div>
+    <h2>An elliptic curve: easy forward, impossible to reverse</h2>
+    <div class="sub">The math behind private keys — and why it might not be permanent</div>
+    <img src="frames/s02.jpg" alt="s02 still from the explainer film" class="scene-img" loading="lazy">
+    <p>An elliptic curve is a mathematical structure where multiplying a point by a number is easy to compute but impossible to reverse without testing every possibility.</p>
+<p>Your private key is a large number. Your public key is that number multiplied onto the curve. Anyone can verify a signature using the public key; recovering the private key from the public key requires solving the <strong>elliptic curve discrete logarithm problem</strong> — currently believed to be hard for classical computers.</p>
+<p>Ethereum uses three different curves for three different purposes. Each has different security properties and a different threat level as of December 2026.</p>
+<p class="def"><strong>Elliptic curve discrete log:</strong> given a public key Q = k·G, find k. Easy to check, hard to reverse — that asymmetry is the basis of all three Ethereum key systems.</p>
+  </section>
+  <section class="scene" id="s03">
+    <div class="scene-num">Scene 03 · s03</div>
+    <h2>Three curves. Three jobs.</h2>
+    <div class="sub">BN254 is for ZK proofs. BLS12-381 is for validators. secp256k1 is for wallets.</div>
+    <img src="frames/s03.jpg" alt="s03 still from the explainer film" class="scene-img" loading="lazy">
+    <p>The Ethereum ecosystem uses three elliptic curves, each for a distinct job:</p>
+<ul>
+<li><strong>BN254</strong> (<span class="tag red">ZK PROOFS</span>): Used in Tornado Cash and some L2 proof systems. The Ethereum Foundation's Dec 6 blog explicitly called BN254 insecure. This is <em>not</em> your validator signing curve and not your wallet key.</li>
+<li><strong>BLS12-381</strong> (<span class="tag amber">VALIDATORS</span>): The validator signing curve. Vitalik Buterin wrote on Dec 6 that it "may no longer be comfortably safe" — his words: "maybe within nation-state reach." No public break is known as of December 2026.</li>
+<li><strong>secp256k1</strong> (<span class="tag green">WALLETS</span>): Used for all ETH wallet keys and withdrawal addresses. The EF Dec 6 post: "no action needed for accounts." Drake is reported to have named this curve in his Dec 3 claim, but no published break exists.</li>
+</ul>
+<p>Source: <a href="https://ethereum.org/en/roadmap/pq-security/" target="_blank">EF Dec 6 blog</a> · @VitalikButerin Dec 6 · Drake Dec 3 (secondary coverage only — see Scene 7)</p>
+  </section>
+  <section class="scene" id="s04">
+    <div class="scene-num">Scene 04 · s04</div>
+    <h2>0x00, 0x01, and 0x02 are withdrawal prefixes</h2>
+    <div class="sub">Not keys, not curves — type tags that control how rewards are paid out</div>
+    <img src="frames/s04.jpg" alt="s04 still from the explainer film" class="scene-img" loading="lazy">
+    <p>The hex prefixes 0x00, 0x01, and 0x02 are not cryptographic keys and have nothing to do with which elliptic curve your signing key uses. They are type tags on your withdrawal credential.</p>
+<ul>
+<li><strong>0x00:</strong> The original format. No automatic reward sweeps. Under draft EIP-8530 (Izar fork, no date yet), 0x00 validators who have not migrated would be unable to register a PQ key — the specific consequence is defined in a draft EIP and subject to change before any fork.</li>
+<li><strong>0x01:</strong> Points to an execution (EVM) address. Partial rewards sweep automatically every few days. Compatible with PQ key registration per draft EIP-8483 (confirmed by consensus-specs #5975).</li>
+<li><strong>0x02:</strong> Compounding credentials introduced in EIP-7251. Can hold up to 2,048 ETH per validator. Also compatible with PQ key registration.</li>
+</ul>
+<p class="def"><strong>EIP (Ethereum Improvement Proposal):</strong> a formal specification for a change to Ethereum. "Draft" means it is proposed but not yet scheduled for a fork.</p>
+  </section>
+  <section class="scene" id="s05">
+    <div class="scene-num">Scene 05 · s05</div>
+    <h2>0x00 → 0x01: one message, no exit required</h2>
+    <div class="sub">Free, no validator downtime, eliminates the worst-case outcome from draft EIP-8530</div>
+    <img src="frames/s05.jpg" alt="s05 still from the explainer film" class="scene-img" loading="lazy">
+    <p>If your withdrawal credential starts with 0x00, you can upgrade it to 0x01 for free with a single signed message called a <strong>BLSToExecutionChange</strong>.</p>
+<p>Your validator keeps attesting the whole time — no exit, no queue wait, no downtime, no lost rewards. You sign with the BLS withdrawal key derived from your original mnemonic (not your signing key).</p>
+<p>Under draft EIP-8530 as currently written, 0x00 validators at the PQ fork would be unable to register a PQ key. Because both the fork and the EIP are still drafts, the exact outcome could change — but moving to 0x01 now costs nothing and removes that exposure regardless of how the EIP evolves.</p>
+<p><strong>When to do it:</strong> Now. It is free and irreversible; there is no cost to waiting other than remaining exposed to whatever locked-funds risk the final EIP-8530 defines.</p>
+  </section>
+  <section class="scene" id="s06">
+    <div class="scene-num">Scene 06 · s06</div>
+    <h2>0x01 → 0x02: compounding rewards, with an optional PQ route</h2>
+    <div class="sub">EIP-8483 (draft) accepts both 0x01 and 0x02; 0x02 also unlocks compounding</div>
+    <img src="frames/s06.jpg" alt="s06 still from the explainer film" class="scene-img" loading="lazy">
+    <p>Moving from 0x01 to 0x02 is a <strong>self-consolidation</strong> transaction from your withdrawal address. It costs a small gas fee and is irreversible.</p>
+<p>Benefits: rewards compound (stake grows above 32 ETH, up to 2,048 ETH). It is also one route to PQ key registration under draft EIP-8483 — but so is staying on 0x01. Consensus-specs #5975 (Dec 8) confirmed that 0x01 is accepted; the firm rule is <em>not 0x00</em>. Moving to 0x02 is therefore about compounding and network health, not a PQ requirement.</p>
+<p><strong>Queue math:</strong> The network processes 2 consolidation requests per block. With ~687,000 validators on 0x01 as of Dec 2026 (data: @donnoh_eth), clearing the queue takes 48–95 days. Early movers pay lower gas.</p>
+<p><strong>Caution:</strong> Source validators in a multi-validator consolidation stop attesting during the merge (brief outage, no rewards for that period). For a same-validator credential switch only, there is no pause.</p>
+  </section>
+  <section class="scene" id="s07">
+    <div class="scene-num">Scene 07 · s07</div>
+    <h2>Reported: Drake's Dec 3 claim</h2>
+    <div class="sub">Secondary sources only — the Dec 3 primary post was not reached</div>
+    <img src="frames/s07.jpg" alt="s07 still from the explainer film" class="scene-img" loading="lazy">
+    <p>Coinotag, Forklog, Unchained and Bankless report that on December 3, Justin Drake (EF researcher, @drakefjustin) said an AI had found a faster classical attack on elliptic-curve cryptography; the details were not made public. These outlets report that Drake named three curves: secp256k1, BLS12-381, and BN254, and that his security estimate for secp256k1 shifted from ~128 bits to ~85 bits — his own words, per the outlets: "speculative best guesses." They also report that Drake said "Do not panic. Do not rush." For custodians, he advocated rotation "within weeks, e.g. 8–12 weeks" — his personal view, not EF policy.</p>
+<p class="def"><em>Source note:</em> Drake's Dec 3 post was not reached directly (the primary text was unavailable). The account above comes from Coinotag, Forklog, Unchained and Bankless. The only primary Drake text read is his Oct 7, 2026 post (<a href="https://x.com/drakefjustin/status/2107837081313505768" target="_blank">x.com/drakefjustin/status/2107837081313505768</a>), which says to brace for ECDSA breaking before Q-day — this predates the December claims.</p>
+<p>Vitalik Buterin (Dec 6, primary): BLS12-381 goes from "comfortably safe" to "maybe within nation-state reach, in any case no longer comfortably safe." He cited "whisper networks pointing strongly toward elliptic curves having been significantly weakened" — explicitly not a first-hand claim.</p>
+<p>Counter-evidence from Charles Guillemet (Ledger CTO, @P3b7_, Dec 6): CurveSmash submitted 169 estimates and accepted zero. Guillemet's figure: 78-bit estimate for the attack ignores memory cost (2^108 RAM). "Don't panic, don't trust, verify." Note: Drake's outlets reported ~85 bits; Guillemet's 78-bit figure is a different estimate — both are contested and unverified.</p>
+<p><strong>Verdict (Dec 2026):</strong> No public break of BLS12-381 is known. On Dec 5, OpenAI and Anthropic announced undisclosed weaknesses in some classical cryptography without naming a curve (reported; primary announcement not independently verified in this article); BLS12-381 exposure is unknown. This is a claimed improvement in classical algorithms — not a quantum computer (CRQC).</p>
+  </section>
+  <section class="scene" id="s08">
+    <div class="scene-num">Scene 08 · s08</div>
+    <h2>PQ signatures need far fewer validators</h2>
+    <div class="sub">23× larger signatures mean the current validator count makes PQ blocks impractical</div>
+    <img src="frames/s08.jpg" alt="s08 still from the explainer film" class="scene-img" loading="lazy">
+    <p>Post-quantum (PQ) signatures using leanXMSS are roughly 23× larger than current BLS12-381 signatures (per researcher @jchaskin22; aggregation is also lost).</p>
+<p>With ~700,000 active validators (December 2026 figure), aggregating PQ signatures for every validator per block would produce blocks far beyond current Ethereum block limits.</p>
+<p>The PQ roadmap therefore requires dramatically reducing the validator count first. EIP-7251 (the consolidation EIP) lets validators hold up to 2,048 ETH each, allowing the same total stake with far fewer validators. The 0x01 → 0x02 migration is the mechanism that makes this consolidation possible.</p>
+<p>Break-even arithmetic: at 23× signature overhead, consolidating 23 validators into one roughly cancels the PQ size penalty per unit of ETH. Consolidating 64 validators (the maximum, to 2,048 ETH) leaves PQ signatures about 2.8× lighter per ETH than today's BLS setup.</p>
+  </section>
+  <section class="scene" id="s09">
+    <div class="scene-num">Scene 09 · s09</div>
+    <h2>ETH PQ plan: leanXMSS + EIP-8530</h2>
+    <div class="sub">Two planned upgrades — Hegotá (Q1 2027 target) and Izar (after). No confirmed mainnet dates.</div>
+    <img src="frames/s09.jpg" alt="s09 still from the explainer film" class="scene-img" loading="lazy">
+    <p>The Ethereum Foundation's post-quantum roadmap targets two upgrades:</p>
+<ul>
+<li><strong>Hegotá fork:</strong> EF targets Q1 2027. Includes draft EIP-8365 (blocks new 0x00 deposits) and draft EIP-8483 (adds PQ key registration for 0x01/0x02 validators). No confirmed mainnet date as of December 2026; the core-dev call on Dec 10 scheduled Hegotá but no fork date was set.</li>
+<li><strong>Izar fork</strong> (after Hegotá): Includes draft EIP-8530 — replaces BLS12-381 signing keys with leanXMSS + STARKs. No fork date.</li>
+</ul>
+<p>Draft proposal PQ-Orbit proposes a network of 6,144 finality validators as the PQ target — a dramatic reduction from the ~700,000 active today. This is a draft; exact numbers will evolve.</p>
+<p class="def"><strong>leanXMSS:</strong> a post-quantum signature scheme based on hash functions rather than elliptic curves. Secure against quantum computers, but roughly 23× larger per signature than current BLS (per @jchaskin22; individual signature size is larger still, but aggregation behavior differs).</p>
+  </section>
+  <section class="scene" id="s10">
+    <div class="scene-num">Scene 10 · s10</div>
+    <h2>Not 0x00 is the firm PQ rule</h2>
+    <div class="sub">Both 0x01 and 0x02 work for PQ key registration under draft EIP-8483</div>
+    <img src="frames/s10.jpg" alt="s10 still from the explainer film" class="scene-img" loading="lazy">
+    <p>Draft EIP-8483 defines which validators can register a post-quantum key before the Izar fork. The rule is simple: not 0x00.</p>
+<p>Both 0x01 and 0x02 are compatible with PQ key registration. This was confirmed by consensus-specs PR #5975 (merged Dec 8, 2026), which added 0x01 as an accepted credential type alongside 0x02.</p>
+<p>Under draft EIP-8530 as currently written, validators on 0x00 at the Izar fork would be unable to register a PQ key. Because this is a draft EIP with no fork date, the exact rules may change — but 0x00 → 0x01 is free, and there is no reason to wait.</p>
+<p>This is the reason 0x00 → 0x01 is the most urgent step. 0x01 → 0x02 is a separate, optional move that unlocks compounding and is one of two valid PQ routes.</p>
+  </section>
+  <section class="scene" id="s11">
+    <div class="scene-num">Scene 11 · s11</div>
+    <h2>No emergency. No fork date. Check, migrate, done.</h2>
+    <div class="sub">Three steps in order, at a measured pace</div>
+    <img src="frames/s11.jpg" alt="s11 still from the explainer film" class="scene-img" loading="lazy">
+    <p>The EF's headline from Dec 6: "Ethereum L1 is not at risk." ETH and tokens in normal accounts are not affected by BN254. The PQ upgrade has not been scheduled for mainnet. Drake (per secondary reporting) said "do not panic, do not rush."</p>
+<p>The sequence that handles everything:</p>
+<ol>
+<li><strong>Check your credentials.</strong> beaconcha.in shows your withdrawal credential type for every validator. No keys, no signing, no transactions required just to check.</li>
+<li><strong>If 0x00: migrate to 0x01 now.</strong> Free. No downtime. Removes exposure to draft EIP-8530's locked-funds risk, regardless of how the cryptographic threat resolves.</li>
+<li><strong>Consider 0x01 → 0x02 after the Dec 17/22 core-dev calls.</strong> This is optional for PQ eligibility (0x01 also qualifies) but enables compounding and network health consolidation. Queue math: 48–95 days at 2 requests/block — early movers get shorter waits and lower gas.</li>
+</ol>
+<p>Nobody working on this upgrade will ask for your keys. Never act on messages telling you to migrate or register keys by clicking a link.</p>
+  </section>
+  <section class="scene" id="s12">
+    <div class="scene-num">Scene 12 · s12</div>
+    <h2>What they said</h2>
+    <div class="sub">Five researchers, three primary sources and one reported claim</div>
+    <img src="frames/s12.jpg" alt="s12 still from the explainer film" class="scene-img" loading="lazy">
+    <p>Sources used in this film and article, with their status:</p>
+<ul>
+<li><strong>Ethereum Foundation (@ethereumfndn)</strong> — Dec 6 blog: BN254 insecure, L1 not at risk, no action needed for ETH accounts. <em>Primary, fetched in full.</em></li>
+<li><strong>Vitalik Buterin (@VitalikButerin)</strong> — Dec 6: BLS12-381 "maybe within nation-state reach, no longer comfortably safe." <em>Primary, fetched in full.</em></li>
+<li><strong>Charles Guillemet (@P3b7_)</strong>, Ledger CTO — Dec 6: CurveSmash 169 submitted / 0 accepted; 78-bit estimate ignores 2^108 RAM. "Don't panic, don't trust, verify." <em>Primary, fetched in full.</em></li>
+<li><strong>Justin Drake (@drakefjustin)</strong>, EF researcher — Dec 3 claim: AI found a faster classical attack on elliptic-curve cryptography. <em>Reported only</em> — Coinotag, Forklog, Unchained, Bankless; primary Dec 3 post not reached. Oct 7 post (bunker mode, pre-December) is primary: <a href="https://x.com/drakefjustin/status/2107837081313505768" target="_blank">link</a>.</li>
+<li><strong>Preston Van Loon (@preston_vanloon)</strong>, Prysm lead — Dec 12: consolidation adoption was low due to real costs (source validators stop attesting during merge); PQ threat resets that trade-off. <em>Primary, fetched in full.</em></li>
+<li><strong>@jchaskin22</strong>, Ethereum researcher — "PQ sigs 23× larger AND aggregation is lost." <em>Primary.</em></li>
+<li><strong>@donnoh_eth</strong> — 687k validators on 0x01, 28k on 0x02 as of December 2026. <em>Primary.</em></li>
+<li><strong>consensus-specs PR #5975</strong> (Dec 8): 0x01 confirmed as an accepted credential type for PQ key registration alongside 0x02.</li>
+</ul>
+  </section>
+</div>
+</body>
+</html>
