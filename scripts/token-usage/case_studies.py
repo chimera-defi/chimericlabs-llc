@@ -44,10 +44,13 @@ def study(id, title, story, setup, happened, number, lesson, sources, caveat, nu
 
 def _scan_compact(f):
     """Module-level parse for token_cache: return list of (stamp, meta) for compactMetadata lines."""
-    import subprocess as _sp
-    path = Path(f); zst = Path(f + '.zst')
     try:
-        text = path.read_text(errors='ignore') if path.exists() else _sp.run(['zstd', '-dc', '-q', str(zst)], capture_output=True).stdout.decode('utf8', 'replace')
+        if f.endswith('.zst'):
+            import zstandard as _zstd
+            with open(f, 'rb') as fh:
+                text = _zstd.ZstdDecompressor().stream_reader(fh).read().decode('utf8', 'replace')
+        else:
+            text = Path(f).read_text(errors='ignore')
     except Exception:
         return []
     out = []
