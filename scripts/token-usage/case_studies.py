@@ -75,7 +75,8 @@ def main():
     files = sorted({Path(str(g)[:-4]) if str(g).endswith('.zst') else g for g in [*PROJECTS.glob('*/*.jsonl'), *PROJECTS.glob('*/*.jsonl.zst')]})   # old transcripts are .zst
     if not files: raise ValueError('no Claude project transcripts found')
     # Fix 5: per-file cache of compactMetadata records (skips unchanged files)
-    str_files = [str(p) for p in files]
+    # Pass the path that actually exists on disk: .zst for compressed-only files, .jsonl otherwise.
+    str_files = [str(p) if p.exists() else str(p) + '.zst' for p in files]
     if _token_cache is not None:
         raw_results = _token_cache.map_files('case_studies_compact', str_files, _scan_compact)
     else:

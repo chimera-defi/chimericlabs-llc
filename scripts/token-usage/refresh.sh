@@ -29,13 +29,15 @@ python3 -I "$REPO/scripts/token-usage/case_studies.py" "$PAGE/handoff"   # secti
 cp "$REPO/research/token-usage/case_studies.html" "$PAGE/handoff/case_studies.html"   # the script writes into the repo; the build reads handoff/
 echo "== 4/6 end $(date -u +%T)"
 echo "== 4b consolidated daily table: rows for every UTC day (tokens from the last published data.json until the first build below refreshes them)"
-# commit_sweep.py removed (fix 1 follow-up): uses commits_unified.csv from the previous run.
-# Fix 1 removed 4 old sweep invocations from step 2 (commit_sweep, commit_scope, loc_sweep, loc_agg in ACQ/commits and ACQ/loc).
-# This removes the 5th: the unified sweep that writes commits_unified.csv (~3.6 min on large repos).
-# Downstream callers (commits.py, build_daily.py) use the existing file; new commits appear on the next full run.
-python3 -I "$REPO/scripts/data/commits.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/data" --through "$(cut -c1-10 "$ACQ/data_through.txt")"   # building page's series, same sweep
-python3 -I "$REPO/scripts/token-usage/project_donut.py" "$PAGE/handoff/project_donut.html"   # the building page's donut, same data file
-DAILY_THROUGH="$(date -u +%F)" python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/token-usage/data.json" "$PAGE/handoff/daily.csv"
+# commit_sweep.py removed (fix 1 follow-up): 4 old sweeps removed from step 2 (commit_sweep, commit_scope,
+# loc_sweep, loc_agg in ACQ/commits and ACQ/loc) + 1 unified sweep here = 5 total invocations gone.
+# commits_unified.csv is reused from the prior run; commit data only refreshes when the CSV already exists.
+# On a first run or fresh checkout without commits_unified.csv the commit block is skipped entirely.
+if [ -f "$ACQ/commits/commits_unified.csv" ]; then
+  python3 -I "$REPO/scripts/data/commits.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/data" --through "$(cut -c1-10 "$ACQ/data_through.txt")"   # building page's series, same sweep
+  python3 -I "$REPO/scripts/token-usage/project_donut.py" "$PAGE/handoff/project_donut.html"   # the building page's donut, same data file
+  DAILY_THROUGH="$(date -u +%F)" python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/token-usage/data.json" "$PAGE/handoff/daily.csv"
+fi
 git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$PAGE/handoff/.old_data.json"   # the note says what changed since the page now live
 python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
 rm -f "$PAGE/handoff/.old_data.json"
