@@ -37,9 +37,11 @@ class Sweep(unittest.TestCase):
             git(main, "update-ref", "refs/rewritten/heads/old", "HEAD")
             git(main, "checkout", "-q", "main")
             common = os.path.join(main, ".git")
-            a = [r for r, _ in commit_sweep.sweep_store(common, main)]
-            b = [r for r, _ in commit_sweep.sweep_store(common, wt)]
+            cache = {}
+            a = [r for r, _ in commit_sweep.sweep_store(common, main, cache)]
+            b = [r for r, _ in commit_sweep.sweep_store(common, wt, {})]
             self.assertEqual(sorted(a), sorted(b))
+            self.assertEqual([r for r, _ in commit_sweep.sweep_store(common, main, cache)], a)  # warm SHA cache gives the same rows
             subjects = {r[10] for r in a}
             self.assertEqual(subjects, {"c0", "c1", "c2", "feat work"})  # the refs/rewritten commit is not counted
             feat = next(r for r in a if r[10] == "feat work")
@@ -52,7 +54,7 @@ class Sweep(unittest.TestCase):
             git(t, "commit", "-q", "--allow-empty", "-m", "a")
             open(os.path.join(t, ".git/refs/heads/broken"), "w").write("0" * 40 + "\n")
             with self.assertRaises(RuntimeError):
-                list(commit_sweep.sweep_store(os.path.join(t, ".git"), t))
+                list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, {}))
 
     def test_categories(self):
         c = commit_sweep.category

@@ -73,6 +73,7 @@ def project_rows(kind):
             (esc(p['token'] or 'None'), (p['token'] or '').lower()),
         ]
         cells += [
+            (f'${money(basket(p))}' if pr else '–', f'{basket(p):.4f}' if pr else ''),
             (esc(p['fee']), p['fee'].lower()),
             (esc(p['benefit']), p['benefit'].lower()),
             (srcs, ''),
@@ -106,14 +107,14 @@ def table_block(kind, sid, title, intro, cols, num):
 def block_table():
     m = data['matched']
     yield from table_block('router', 'compare-table', 'Inference routers',
-        f"One API in front of many models. Prices for {esc(m['label'])} are in the chart above. Crypto means the project has its own token or buyers pay per call on-chain or by Lightning.",
-        ['Project', 'Type', 'Crypto', 'Token · chain', 'Fee model', 'Benefits', 'Sources'], set())
+        f"One API in front of many models. The price column is in plus out per 1M tokens for {esc(m['label'])}, where the project lists one; – means no public price. Crypto means the project has its own token or buyers pay per call on-chain or by Lightning.",
+        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M', 'Fee model', 'Benefits', 'Sources'], {4})
 
 
 def block_providers():
     yield from table_block('provider', 'providers', 'Inference providers',
         'Projects that run or resell their own inference capacity.',
-        ['Project', 'Type', 'Crypto', 'Token · chain', 'Fee model', 'Benefits', 'Sources'], set())
+        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M', 'Fee model', 'Benefits', 'Sources'], {4})
 
 
 def block_chart():

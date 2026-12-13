@@ -296,7 +296,7 @@ def build():
 
 def main():
     out = sys.argv[1]; merge = sys.argv[sys.argv.index("--merge") + 1] if "--merge" in sys.argv else None
-    if "--reuse" in sys.argv: block = json.load(open(out))  # refresh.sh step 6b: the same run wrote OUT minutes ago, do not scan again
+    if "--reuse" in sys.argv or "--reuse-json" in sys.argv: block = json.load(open(out))  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
     else: block = build(); json.dump(block, open(out, "w"), indent=1)
     if "--snippet" in sys.argv:
         m = json.load(open(merge))["mcp"]["summary"] if merge else json.load(open(sys.argv[sys.argv.index("--mcp-data") + 1]))["mcp"]["summary"]
