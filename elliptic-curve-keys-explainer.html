@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Elliptic-Curve Keys Work, and How a Quantum Computer Breaks Them</title>
+  <style>
+    :root {
+      --bg: #0f0f11;
+      --surface: #18181c;
+      --surface2: #1f1f26;
+      --border: #28282f;
+      --text: #e4e4eb;
+      --muted: #8888a0;
+      --accent: #8b1a2a;
+      --accent-light: #c4293d;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #60a5fa;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    @media (prefers-color-scheme: light) { :root {
+      --bg: #f8f8fa; --surface: #fff; --surface2: #f1f1f5;
+      --border: #d8d8e0; --text: #1a1a22; --muted: #606070;
+    }}
+    :root[data-theme="dark"] {
+      --bg: #0f0f11; --surface: #18181c; --surface2: #1f1f26;
+      --border: #28282f; --text: #e4e4eb; --muted: #8888a0;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8f8fa; --surface: #fff; --surface2: #f1f1f5;
+      --border: #d8d8e0; --text: #1a1a22; --muted: #606070;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font);
+           font-size: 16px; line-height: 1.65; padding: 0 16px; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 48px 0 64px; }
+    h1 { font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
+    .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 32px; }
+    h2 { font-size: 1.05rem; font-weight: 600; margin: 44px 0 14px;
+         padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 0.95rem; font-weight: 600; margin: 24px 0 10px; color: var(--muted); }
+    p { margin-bottom: 14px; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--mono); font-size: 0.84em;
+           background: rgba(255,255,255,0.08); padding: 2px 5px; border-radius: 3px; }
+    @media (prefers-color-scheme: light) { code { background: rgba(0,0,0,0.07); } }
+    pre { background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+          padding: 14px 18px; overflow-x: auto; margin: 14px 0;
+          font-family: var(--mono); font-size: 0.84rem; line-height: 1.55; }
+    pre code { background: none; padding: 0; }
+    .toc { background: var(--surface); border: 1px solid var(--border);
+           border-radius: 8px; padding: 16px 20px; margin-bottom: 36px;
+           font-size: 0.9rem; }
+    .toc ol { padding-left: 18px; }
+    .toc li { margin-bottom: 4px; }
+    /* TL;DR */
+    .tldr { background: var(--surface2); border: 2px solid var(--accent);
+            border-radius: 10px; padding: 20px 24px; margin-bottom: 36px; }
+    .tldr-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+                  color: var(--accent-light); text-transform: uppercase; margin-bottom: 10px; }
+    .tldr ul { padding-left: 18px; }
+    .tldr li { margin-bottom: 7px; font-size: 0.95rem; font-weight: 500; }
+    /* Stat callout */
+    .stat-row { display: flex; gap: 14px; margin: 20px 0; flex-wrap: wrap; }
+    .stat { background: var(--surface); border: 1px solid var(--border);
+            border-radius: 10px; padding: 16px 20px; flex: 1; min-width: 140px; text-align: center; }
+    .stat-num { font-size: 1.9rem; font-weight: 800; color: var(--accent-light);
+                line-height: 1.1; display: block; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; display: block; }
+    /* Truth table */
+    .truth { background: var(--surface); border: 1px solid var(--border);
+              border-radius: 8px; overflow: hidden; margin-bottom: 36px; }
+    .truth-head { padding: 12px 18px 8px; font-size: 0.75rem; font-weight: 600;
+                   color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .truth table { width: 100%; border-collapse: collapse; }
+    .truth th { text-align: left; padding: 8px 18px; font-size: 0.78rem;
+                color: var(--muted); border-bottom: 1px solid var(--border);
+                background: rgba(255,255,255,0.025); }
+    .truth td { padding: 13px 18px; border-bottom: 1px solid var(--border);
+                vertical-align: top; font-size: 0.9rem; }
+    .truth tr:last-child td { border-bottom: none; }
+    .truth td:first-child { width: 36%; color: var(--muted); font-size: 0.85rem; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 4px;
+              font-size: 0.72rem; font-weight: 700; margin-right: 5px; vertical-align: middle; }
+    .b-no   { background: rgba(239,68,68,0.12); color: var(--red); }
+    .b-part { background: rgba(245,158,11,0.12); color: var(--amber); }
+    .b-yes  { background: rgba(34,197,94,0.12);  color: var(--green); }
+    .b-open { background: rgba(96,165,250,0.12); color: var(--blue); }
+    /* Diagram */
+    .fig { background: var(--surface); border: 1px solid var(--border);
+           border-radius: 8px; padding: 20px; margin: 20px 0; overflow-x: auto; }
+    .fig figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 10px;
+                       text-align: center; }
+    /* Alert */
+    .alert { border-radius: 7px; padding: 14px 18px; margin: 18px 0; border-left: 3px solid; }
+    .a-amber { background: rgba(245,158,11,0.07); border-color: var(--amber); }
+    .a-blue  { background: rgba(96,165,250,0.07); border-color: var(--blue); }
+    .a-green { background: rgba(34,197,94,0.07);  border-color: var(--green); }
+    .a-red   { background: rgba(239,68,68,0.07);  border-color: var(--red); }
+    .a-accent { background: rgba(139,26,42,0.09); border-color: var(--accent); }
+    .alert p { margin: 0; font-size: 0.9rem; }
+    .alert p + p { margin-top: 8px; }
+    /* Steps / checklist */
+    .steps { counter-reset: s; }
+    .step  { display: flex; gap: 14px; margin-bottom: 20px; }
+    .step::before { counter-increment: s; content: counter(s);
+                     flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+                     background: var(--accent); color: #fff; font-size: 0.78rem;
+                     font-weight: 700; display: flex; align-items: center;
+                     justify-content: center; margin-top: 2px; }
+    .step-body { flex: 1; }
+    .step-body strong { color: var(--text); }
+    .step-body p { margin: 4px 0 0; }
+    /* Checklist */
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { display: flex; gap: 10px; align-items: flex-start;
+                     padding: 10px 0; border-bottom: 1px solid var(--border);
+                     font-size: 0.92rem; }
+    .checklist li:last-child { border-bottom: none; }
+    .check-icon { flex-shrink: 0; width: 20px; height: 20px; border-radius: 4px;
+                   border: 1.5px solid var(--border); display: flex; align-items: center;
+                   justify-content: center; margin-top: 2px; }
+    .check-yes .check-icon { background: rgba(34,197,94,0.15); border-color: var(--green); color: var(--green); font-size: 11px; }
+    .check-now .check-icon { background: rgba(239,68,68,0.15); border-color: var(--red); color: var(--red); font-size: 11px; }
+    .check-plan .check-icon { background: rgba(245,158,11,0.1); border-color: var(--amber); color: var(--amber); font-size: 11px; }
+    /* EIP table */
+    .eip-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.88rem; }
+    .eip-table th { text-align: left; padding: 8px 12px; font-size: 0.78rem;
+                     color: var(--muted); border-bottom: 1px solid var(--border);
+                     background: rgba(255,255,255,0.025); }
+    .eip-table td { padding: 10px 12px; border-bottom: 1px solid var(--border);
+                     vertical-align: top; }
+    .eip-table tr:last-child td { border-bottom: none; }
+    /* Call-quote */
+    .quote { border-left: 3px solid var(--border); padding: 10px 18px;
+              margin: 14px 0; font-style: italic; color: var(--muted); font-size: 0.9rem; }
+    .quote cite { display: block; font-style: normal; font-size: 0.8rem;
+                   margin-top: 4px; color: var(--muted); opacity: 0.7; }
+    /* Sources */
+    .sources { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .sources ol { padding-left: 18px; }
+    .sources li { margin-bottom: 7px; font-size: 0.82rem; color: var(--muted); }
+    .byline { margin-top: 32px; font-size: 0.75rem; color: var(--muted); }
+    /* Light mode SVG fix */
+    @media (prefers-color-scheme: light) {
+      .fig svg rect[fill="#18181c"] { fill: #f1f1f5; }
+    }
+    :root[data-theme="light"] .fig svg rect[fill="#18181c"] { fill: #f1f1f5; }
+    @media (max-width: 540px) {
+      .truth td:first-child { width: 100%; display: block; }
+      .stat-row { gap: 10px; }
+    }
+    /* Light-mode text colours with enough contrast */
+    @media (prefers-color-scheme: light) { :root {
+      --green: #15803d; --amber: #b45309; --red: #b91c1c; --blue: #1d4ed8; --accent-light: #8b1a2a;
+    }}
+    :root[data-theme="light"] { --green: #15803d; --amber: #b45309; --red: #b91c1c; --blue: #1d4ed8; --accent-light: #8b1a2a; }
+    :root[data-theme="dark"] { --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --blue: #60a5fa; --accent-light: #c4293d; }
+    .lede { font-size: 1.02rem; color: var(--muted); margin-bottom: 28px; }
+    .note { font-size: 0.82rem; color: var(--muted); }
+    ul.plain { padding-left: 20px; margin-bottom: 14px; }
+    ul.plain li { margin-bottom: 8px; }
+    section { scroll-margin-top: 12px; }
+    h2 { scroll-margin-top: 12px; }
+    caption { caption-side: top; text-align: left; font-size: 0.8rem; font-weight: 600;
+              color: var(--muted); padding: 0 0 6px; }
+    details { background: var(--surface); border: 1px solid var(--border);
+              border-radius: 8px; padding: 10px 16px; margin: 16px 0; }
+    details summary { cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+    details[open] summary { margin-bottom: 10px; }
+    /* CSS bar table */
+    .bars .bar { display: inline-block; height: 10px; border-radius: 3px; background: var(--accent-light);
+                 vertical-align: middle; margin-right: 8px; min-width: 4px; }
+    .bars td { white-space: nowrap; }
+    /* Figures */
+    .fig svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+    .fig .t12 { font-size: 12px; font-family: var(--font); }
+    .fig .t13 { font-size: 13px; font-family: var(--font); }
+    .fig .t13b { font-size: 13px; font-weight: 700; font-family: var(--font); }
+    .s-ink { fill: var(--text); }
+    .s-mute { fill: var(--muted); }
+    .s-start-t { fill: var(--green); font-weight: 700; }
+    .s-end-t { fill: var(--accent-light); font-weight: 700; }
+    .s-ring { fill: none; stroke: var(--border); stroke-width: 1.5; }
+    .s-path { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-opacity: 0.55; stroke-linejoin: round; }
+    .s-dot { fill: var(--muted); }
+    .s-dot.s-start { fill: var(--green); }
+    .s-dot.s-end { fill: var(--accent-light); }
+    .s-dot.s-mid { fill: var(--amber); }
+    .s-axis { stroke: var(--border); stroke-width: 1; }
+    .s-curve { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
+    .s-chord { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .s-flip { stroke: var(--accent-light); stroke-width: 1.5; stroke-dasharray: 2 3; }
+    .s-grid { stroke: var(--border); stroke-width: 0.6; }
+    .s-node { fill: var(--surface2); stroke: var(--muted); stroke-width: 1; }
+    .s-nstart { stroke: var(--green); stroke-width: 2.4; }
+    .s-nend { stroke: var(--accent-light); stroke-width: 2.4; }
+    .s-dotlabel { fill: var(--text); text-anchor: middle; }
+    .s-cell { fill: var(--accent-light); }
+    .s-hl { fill: none; stroke: var(--green); stroke-width: 1.6; }
+    .s-box { fill: var(--surface2); stroke-width: 1.5; }
+    .s-good { stroke: var(--green); }
+    .s-warn { stroke: var(--amber); }
+    .s-bad { stroke: var(--red); }
+    .s-arrow { stroke: var(--muted); stroke-width: 1.5; }
+    .s-arrowhead { fill: var(--muted); }
+    @media (max-width: 540px) {
+      .wrap { padding-top: 32px; }
+      .fig { padding: 12px 8px; }
+      .tldr { padding: 16px 16px; }
+      table.rt thead { display: none; }
+      table.rt, table.rt tbody, table.rt tr, table.rt td, table.rt caption { display: block; width: 100%; }
+      table.rt tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+      table.rt td { border: none; padding: 3px 0; }
+      table.rt td::before { content: attr(data-label); display: block; font-size: 0.75rem;
+                            font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+      .bars td { white-space: normal; }
+    }
+    sup { font-size: 12px; line-height: 0; }
+    .badge { font-size: 0.78rem; }
+    .tldr-label { font-size: 0.75rem; color: #e46a79; }
+    @media (prefers-color-scheme: light) { .tldr-label { color: var(--accent-light); } }
+    :root[data-theme="light"] .tldr-label { color: var(--accent-light); }
+    :root[data-theme="dark"] .tldr-label { color: #e46a79; }
+  </style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="How Elliptic-Curve Keys Work, and How a Quantum Computer Breaks Them">
+<meta property="og:description" content="Written 2026-12-13 · Companion to the validator keys explainer">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chimericlabs.xyz/elliptic-curve-keys-explainer.html">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/elliptic-curve-keys-explainer.jpg?v=548e92e9">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="How Elliptic-Curve Keys Work, and How a Quantum Computer Breaks Them">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Elliptic-Curve Keys Work, and How a Quantum Computer Breaks Them">
+<meta name="twitter:description" content="Written 2026-12-13 · Companion to the validator keys explainer">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/elliptic-curve-keys-explainer.jpg?v=548e92e9">
+<meta name="twitter:image:alt" content="How Elliptic-Curve Keys Work, and How a Quantum Computer Breaks Them">
+<link rel="stylesheet" href="assets/share.css">
+<link rel="stylesheet" href="assets/disclose.css">
+<script type="module" src="assets/share.js"></script>
+<!-- /share:meta -->
+</head>
+<body>
+<div class="wrap">
+
+  <h1>How Elliptic-Curve Keys Work, and How a Quantum Computer Breaks Them</h1>
+  <p class="meta">Written 2026-12-13 · Companion to the <a href="validator-keys-explainer.html">validator keys explainer</a></p>
+
+  <p class="lede">For anyone who holds ETH or runs a validator and wants to see why a quantum computer threatens their keys. Pictures first, no proofs.</p>
+
+  <nav class="toc">
+    <ol>
+      <li><a href="#tldr">The short version</a></li>
+      <li><a href="#hops">A key is a number of hops</a></li>
+      <li><a href="#curve">Hopping on a curve</a></li>
+      <li><a href="#oneway">The one-way street, on a curve you can search by hand</a></li>
+      <li><a href="#shor">How Shor's algorithm breaks it</a></li>
+      <li><a href="#needs">What it takes, and by when</a></li>
+      <li><a href="#exposed">Which keys are exposed</a></li>
+      <li><a href="#intuition">Why it is a weakness, and what it is not</a></li>
+      <li><a href="#ethereum">What Ethereum's post-quantum path changes</a></li>
+      <li><a href="#sources">Sources and credits</a></li>
+    </ol>
+  </nav>
+
+  <section id="tldr">
+    <div class="tldr">
+      <div class="tldr-label">The short version</div>
+      <ul>
+        <li><strong>A key is a hop count.</strong> The private key is how many hops you took along a curve. The public key is where you landed.</li>
+        <li><strong>Hopping forward is instant. Counting back has no fast shortcut</strong> on an ordinary computer.</li>
+        <li><strong>Shor's algorithm is the shortcut.</strong> It reads the rhythm hidden in the hops. Google Quantum AI's March 2026 estimate for the secp256k1 curve is at most 1,200 logical qubits. No machine that size exists yet.</li>
+        <li><strong>Hashes survive.</strong> The exposure is public keys that sit on chain for good.</li>
+        <li><strong>Ethereum's plan swaps in hash-based signatures.</strong> The Ethereum Foundation prefers Hegotá on mainnet in Q1 2027.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="hops">
+    <h2>A key is a number of hops</h2>
+    <p>Start with a clock, because the idea is the same. Take a clock with 17 positions and start at 0. Hop 3 positions forward, 13 times. You land on 5.</p>
+    <p>The hop count, 13, is the <strong>private key</strong>. The landing spot, 5, is the <strong>public key</strong>.</p>
+
+    <p>The picture shows the 13 hops. They form a regular star, and that regularity is the trouble.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 340 330" role="img" aria-label="A clock with 17 positions. Thirteen hops of 3 steps each start at 0 and land on 5."><circle cx="170" cy="160" r="105" class="s-ring"/><polyline class="s-path" points="170.0,55.0 264.0,113.2 253.8,223.3 150.7,263.2 69.0,188.7 99.3,82.4 207.9,62.1 274.6,150.3 225.3,249.3 114.7,249.3 65.4,150.3 132.1,62.1 240.7,82.4 271.0,188.7"/><circle cx="170.0" cy="55.0" r="6" class="s-dot s-start"/><text x="170.0" y="34.0" text-anchor="middle" class="s-mute t12">0</text><circle cx="207.9" cy="62.1" r="4" class="s-dot"/><text x="217.0" y="42.8" text-anchor="middle" class="s-mute t12">1</text><circle cx="240.7" cy="82.4" r="4" class="s-dot"/><text x="257.6" y="67.9" text-anchor="middle" class="s-mute t12">2</text><circle cx="264.0" cy="113.2" r="4" class="s-dot"/><text x="286.4" y="106.1" text-anchor="middle" class="s-mute t12">3</text><circle cx="274.6" cy="150.3" r="4" class="s-dot"/><text x="299.4" y="152.0" text-anchor="middle" class="s-mute t12">4</text><circle cx="271.0" cy="188.7" r="6" class="s-dot s-end"/><text x="295.0" y="199.6" text-anchor="middle" class="s-mute t12">5</text><circle cx="253.8" cy="223.3" r="4" class="s-dot"/><text x="273.7" y="242.3" text-anchor="middle" class="s-mute t12">6</text><circle cx="225.3" cy="249.3" r="4" class="s-dot"/><text x="238.4" y="274.5" text-anchor="middle" class="s-mute t12">7</text><circle cx="189.3" cy="263.2" r="4" class="s-dot"/><text x="193.9" y="291.8" text-anchor="middle" class="s-mute t12">8</text><circle cx="150.7" cy="263.2" r="4" class="s-dot"/><text x="146.1" y="291.8" text-anchor="middle" class="s-mute t12">9</text><circle cx="114.7" cy="249.3" r="4" class="s-dot"/><text x="101.6" y="274.5" text-anchor="middle" class="s-mute t12">10</text><circle cx="86.2" cy="223.3" r="4" class="s-dot"/><text x="66.3" y="242.3" text-anchor="middle" class="s-mute t12">11</text><circle cx="69.0" cy="188.7" r="4" class="s-dot"/><text x="45.0" y="199.6" text-anchor="middle" class="s-mute t12">12</text><circle cx="65.4" cy="150.3" r="4" class="s-dot"/><text x="40.6" y="152.0" text-anchor="middle" class="s-mute t12">13</text><circle cx="76.0" cy="113.2" r="4" class="s-dot"/><text x="53.6" y="106.1" text-anchor="middle" class="s-mute t12">14</text><circle cx="99.3" cy="82.4" r="4" class="s-dot"/><text x="82.4" y="67.9" text-anchor="middle" class="s-mute t12">15</text><circle cx="132.1" cy="62.1" r="4" class="s-dot"/><text x="123.0" y="42.8" text-anchor="middle" class="s-mute t12">16</text><text x="170" y="156" text-anchor="middle" class="s-ink t13">13 hops of 3</text><text x="170" y="174" text-anchor="middle" class="s-mute t12">on a 17-step clock</text><text x="10" y="318" class="s-start-t t13">start: 0</text><text x="330" y="318" text-anchor="end" class="s-end-t t13">land: 5 = public key</text></svg>
+      <figcaption>Thirteen hops of 3 on a 17-position clock land on 5. The pattern is so regular that anyone can undo it.</figcaption>
+    </figure>
+
+    <p>Anyone can undo this one. The "undo" for 3 is 6, since 3 × 6 = 18, which is 1 on this clock. Then 5 × 6 = 30, which is 13 on this clock. The private key falls out in one step.</p>
+    <p>A curve is built so that this shortcut does not exist.</p>
+  </section>
+
+  <section id="curve">
+    <h2>Hopping on a curve</h2>
+    <p>Ethereum accounts use a curve called <strong>secp256k1</strong>: <code>y² = x³ + 7</code>, worked over numbers with 256 bits (<a href="https://en.bitcoin.it/wiki/Secp256k1" target="_blank" rel="noopener">SEC 2 parameters</a>). Validators use <strong>BLS12-381</strong>, over numbers with 381 bits.</p>
+    <p>Points on a curve can be added. The picture uses an easier curve to show the one move that matters.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 340 300" role="img" aria-label="A smooth curve. A line through points P and Q crosses the curve a third time. Flipping that crossing over the horizontal axis gives P plus Q."><line x1="20.0" y1="150.0" x2="320.0" y2="150.0" class="s-axis"/><polyline class="s-curve" points="313.7,-35.3 312.5,-33.4 311.3,-31.5 310.2,-29.7 309.0,-27.8 307.9,-26.0 306.7,-24.2 305.6,-22.3 304.4,-20.5 303.3,-18.7 302.1,-16.9 301.0,-15.1 299.8,-13.3 298.7,-11.5 297.5,-9.7 296.3,-8.0 295.2,-6.2 294.0,-4.5 292.9,-2.7 291.7,-1.0 290.6,0.7 289.4,2.5 288.3,4.2 287.1,5.9 286.0,7.6 284.8,9.2 283.7,10.9 282.5,12.6 281.3,14.2 280.2,15.9 279.0,17.5 277.9,19.2 276.7,20.8 275.6,22.4 274.4,24.0 273.3,25.6 272.1,27.2 271.0,28.7 269.8,30.3 268.7,31.8 267.5,33.4 266.3,34.9 265.2,36.4 264.0,37.9 262.9,39.4 261.7,40.9 260.6,42.4 259.4,43.9 258.3,45.3 257.1,46.8 256.0,48.2 254.8,49.6 253.7,51.0 252.5,52.4 251.3,53.8 250.2,55.1 249.0,56.5 247.9,57.8 246.7,59.2 245.6,60.5 244.4,61.8 243.3,63.0 242.1,64.3 241.0,65.6 239.8,66.8 238.7,68.0 237.5,69.2 236.3,70.4 235.2,71.6 234.0,72.7 232.9,73.9 231.7,75.0 230.6,76.1 229.4,77.1 228.3,78.2 227.1,79.2 226.0,80.3 224.8,81.3 223.7,82.2 222.5,83.2 221.3,84.1 220.2,85.0 219.0,85.9 217.9,86.8 216.7,87.6 215.6,88.4 214.4,89.2 213.3,90.0 212.1,90.7 211.0,91.5 209.8,92.1 208.7,92.8 207.5,93.4 206.3,94.0 205.2,94.6 204.0,95.2 202.9,95.7 201.7,96.2 200.6,96.6 199.4,97.1 198.3,97.5 197.1,97.9 196.0,98.2 194.8,98.5 193.7,98.8 192.5,99.1 191.3,99.3 190.2,99.5 189.0,99.6 187.9,99.8 186.7,99.9 185.6,100.0 184.4,100.0 183.3,100.1 182.1,100.1 181.0,100.1 179.8,100.0 178.7,99.9 177.5,99.8 176.3,99.7 175.2,99.6 174.0,99.4 172.9,99.3 171.7,99.1 170.6,98.8 169.4,98.6 168.3,98.4 167.1,98.1 166.0,97.8 164.8,97.5 163.7,97.2 162.5,96.9 161.3,96.5 160.2,96.2 159.0,95.8 157.9,95.5 156.7,95.1 155.6,94.7 154.4,94.3 153.3,93.9 152.1,93.5 151.0,93.1 149.8,92.7 148.7,92.3 147.5,91.9 146.3,91.5 145.2,91.1 144.0,90.6 142.9,90.2 141.7,89.8 140.6,89.4 139.4,88.9 138.3,88.5 137.1,88.1 136.0,87.7 134.8,87.2 133.7,86.8 132.5,86.4 131.3,86.0 130.2,85.6 129.0,85.2 127.9,84.8 126.7,84.4 125.6,84.1 124.4,83.7 123.3,83.3 122.1,82.9 121.0,82.6 119.8,82.2 118.7,81.9 117.5,81.6 116.3,81.3 115.2,80.9 114.0,80.6 112.9,80.3 111.7,80.1 110.6,79.8 109.4,79.5 108.3,79.3 107.1,79.0 106.0,78.8 104.8,78.6 103.7,78.4 102.5,78.2 101.3,78.0 100.2,77.8 99.0,77.7 97.9,77.5 96.7,77.4 95.6,77.3 94.4,77.2 93.3,77.1 92.1,77.1 91.0,77.0 89.8,77.0 88.7,77.0 87.5,77.0 86.3,77.0 85.2,77.0 84.0,77.1 82.9,77.2 81.7,77.3 80.6,77.4 79.4,77.5 78.3,77.7 77.1,77.9 76.0,78.1 74.8,78.3 73.7,78.5 72.5,78.8 71.3,79.1 70.2,79.4 69.0,79.8 67.9,80.2 66.7,80.6 65.6,81.0 64.4,81.5 63.3,82.0 62.1,82.5 61.0,83.1 59.8,83.7 58.7,84.3 57.5,85.0 56.3,85.7 55.2,86.5 54.0,87.3 52.9,88.1 51.7,89.0 50.6,90.0 49.4,91.0 48.3,92.0 47.1,93.2 46.0,94.3 44.8,95.6 43.7,96.9 42.5,98.3 41.3,99.8 40.2,101.4 39.0,103.2 37.9,105.0 36.7,107.0 35.6,109.1 34.4,111.4 33.3,114.0 32.1,116.8 31.0,120.0 29.8,123.7 28.7,128.1 27.5,133.8 26.3,143.9 26.3,156.1 27.5,166.2 28.7,171.9 29.8,176.3 31.0,180.0 32.1,183.2 33.3,186.0 34.4,188.6 35.6,190.9 36.7,193.0 37.9,195.0 39.0,196.8 40.2,198.6 41.3,200.2 42.5,201.7 43.7,203.1 44.8,204.4 46.0,205.7 47.1,206.8 48.3,208.0 49.4,209.0 50.6,210.0 51.7,211.0 52.9,211.9 54.0,212.7 55.2,213.5 56.3,214.3 57.5,215.0 58.7,215.7 59.8,216.3 61.0,216.9 62.1,217.5 63.3,218.0 64.4,218.5 65.6,219.0 66.7,219.4 67.9,219.8 69.0,220.2 70.2,220.6 71.3,220.9 72.5,221.2 73.7,221.5 74.8,221.7 76.0,221.9 77.1,222.1 78.3,222.3 79.4,222.5 80.6,222.6 81.7,222.7 82.9,222.8 84.0,222.9 85.2,223.0 86.3,223.0 87.5,223.0 88.7,223.0 89.8,223.0 91.0,223.0 92.1,222.9 93.3,222.9 94.4,222.8 95.6,222.7 96.7,222.6 97.9,222.5 99.0,222.3 100.2,222.2 101.3,222.0 102.5,221.8 103.7,221.6 104.8,221.4 106.0,221.2 107.1,221.0 108.3,220.7 109.4,220.5 110.6,220.2 111.7,219.9 112.9,219.7 114.0,219.4 115.2,219.1 116.3,218.7 117.5,218.4 118.7,218.1 119.8,217.8 121.0,217.4 122.1,217.1 123.3,216.7 124.4,216.3 125.6,215.9 126.7,215.6 127.9,215.2 129.0,214.8 130.2,214.4 131.3,214.0 132.5,213.6 133.7,213.2 134.8,212.8 136.0,212.3 137.1,211.9 138.3,211.5 139.4,211.1 140.6,210.6 141.7,210.2 142.9,209.8 144.0,209.4 145.2,208.9 146.3,208.5 147.5,208.1 148.7,207.7 149.8,207.3 151.0,206.9 152.1,206.5 153.3,206.1 154.4,205.7 155.6,205.3 156.7,204.9 157.9,204.5 159.0,204.2 160.2,203.8 161.3,203.5 162.5,203.1 163.7,202.8 164.8,202.5 166.0,202.2 167.1,201.9 168.3,201.6 169.4,201.4 170.6,201.2 171.7,200.9 172.9,200.7 174.0,200.6 175.2,200.4 176.3,200.3 177.5,200.2 178.7,200.1 179.8,200.0 181.0,199.9 182.1,199.9 183.3,199.9 184.4,200.0 185.6,200.0 186.7,200.1 187.9,200.2 189.0,200.4 190.2,200.5 191.3,200.7 192.5,200.9 193.7,201.2 194.8,201.5 196.0,201.8 197.1,202.1 198.3,202.5 199.4,202.9 200.6,203.4 201.7,203.8 202.9,204.3 204.0,204.8 205.2,205.4 206.3,206.0 207.5,206.6 208.7,207.2 209.8,207.9 211.0,208.5 212.1,209.3 213.3,210.0 214.4,210.8 215.6,211.6 216.7,212.4 217.9,213.2 219.0,214.1 220.2,215.0 221.3,215.9 222.5,216.8 223.7,217.8 224.8,218.7 226.0,219.7 227.1,220.8 228.3,221.8 229.4,222.9 230.6,223.9 231.7,225.0 232.9,226.1 234.0,227.3 235.2,228.4 236.3,229.6 237.5,230.8 238.7,232.0 239.8,233.2 241.0,234.4 242.1,235.7 243.3,237.0 244.4,238.2 245.6,239.5 246.7,240.8 247.9,242.2 249.0,243.5 250.2,244.9 251.3,246.2 252.5,247.6 253.7,249.0 254.8,250.4 256.0,251.8 257.1,253.2 258.3,254.7 259.4,256.1 260.6,257.6 261.7,259.1 262.9,260.6 264.0,262.1 265.2,263.6 266.3,265.1 267.5,266.6 268.7,268.2 269.8,269.7 271.0,271.3 272.1,272.8 273.3,274.4 274.4,276.0 275.6,277.6 276.7,279.2 277.9,280.8 279.0,282.5 280.2,284.1 281.3,285.8 282.5,287.4 283.7,289.1 284.8,290.8 286.0,292.4 287.1,294.1 288.3,295.8 289.4,297.5 290.6,299.3 291.7,301.0 292.9,302.7 294.0,304.5 295.2,306.2 296.3,308.0 297.5,309.7 298.7,311.5 299.8,313.3 301.0,315.1 302.1,316.9 303.3,318.7 304.4,320.5 305.6,322.3 306.7,324.2 307.9,326.0 309.0,327.8 310.2,329.7 311.3,331.5 312.5,333.4 313.7,335.3"/><line x1="25.8" y1="73.9" x2="302.7" y2="285.2" class="s-chord"/><line x1="192.2" y1="200.9" x2="192.2" y2="99.1" class="s-flip"/><circle cx="48.8" cy="91.5" r="5" class="s-dot s-start"/><text x="32.8" y="85.5" class="s-ink t13">P</text><circle cx="250.8" cy="245.5" r="5" class="s-dot s-start"/><text x="246.8" y="233.5" class="s-ink t13">Q</text><circle cx="192.2" cy="200.9" r="5" class="s-dot s-mid"/><text x="88.2" y="236.9" class="s-ink t13">third crossing</text><circle cx="192.2" cy="99.1" r="5" class="s-dot s-end"/><text x="200.2" y="104.1" class="s-ink t13">P + Q</text></svg>
+      <figcaption>Adding two points: draw a line through P and Q, find the third place it crosses the curve, then flip that crossing over the horizontal axis. The flipped point is P + Q. Curve: y² = x³ − 2x + 3.</figcaption>
+    </figure>
+    <p>One <strong>hop</strong> means adding a fixed base point <em>G</em> to where you are. Hop <em>k</em> times and you reach <em>P = k × G</em>. The number <em>k</em> is the private key. The point <em>P</em> is the public key.</p>
+    <p>Software does not hop one at a time. It doubles its way forward, so even a 256-bit <em>k</em> takes only a few hundred steps.</p>
+  </section>
+
+  <section id="oneway">
+    <h2>The one-way street, on a curve you can search by hand</h2>
+    <p>To feel the one-way street, shrink everything until you can search it with a pencil. This toy curve is <code>y² = x³ + 2x + 2</code>, with x and y taken on the 17-position clock. It has 18 points. Pick the base point G = (5, 1). Hopping from G visits every point once, then closes the loop after 19 hops.</p>
+    <p>Each dot below is a point, numbered by its hops from G. The numbers jump around, and no order shows.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 327 345" role="img" aria-label="The 18 points of the toy curve on a 17 by 17 grid, each labelled with the number of hops from the base point. The numbers jump around with no visible order."><line x1="34" y1="286.5" x2="323" y2="286.5" class="s-grid"/><line x1="42.5" y1="6" x2="42.5" y2="295" class="s-grid"/><line x1="34" y1="269.5" x2="323" y2="269.5" class="s-grid"/><line x1="59.5" y1="6" x2="59.5" y2="295" class="s-grid"/><line x1="34" y1="252.5" x2="323" y2="252.5" class="s-grid"/><line x1="76.5" y1="6" x2="76.5" y2="295" class="s-grid"/><line x1="34" y1="235.5" x2="323" y2="235.5" class="s-grid"/><line x1="93.5" y1="6" x2="93.5" y2="295" class="s-grid"/><line x1="34" y1="218.5" x2="323" y2="218.5" class="s-grid"/><line x1="110.5" y1="6" x2="110.5" y2="295" class="s-grid"/><line x1="34" y1="201.5" x2="323" y2="201.5" class="s-grid"/><line x1="127.5" y1="6" x2="127.5" y2="295" class="s-grid"/><line x1="34" y1="184.5" x2="323" y2="184.5" class="s-grid"/><line x1="144.5" y1="6" x2="144.5" y2="295" class="s-grid"/><line x1="34" y1="167.5" x2="323" y2="167.5" class="s-grid"/><line x1="161.5" y1="6" x2="161.5" y2="295" class="s-grid"/><line x1="34" y1="150.5" x2="323" y2="150.5" class="s-grid"/><line x1="178.5" y1="6" x2="178.5" y2="295" class="s-grid"/><line x1="34" y1="133.5" x2="323" y2="133.5" class="s-grid"/><line x1="195.5" y1="6" x2="195.5" y2="295" class="s-grid"/><line x1="34" y1="116.5" x2="323" y2="116.5" class="s-grid"/><line x1="212.5" y1="6" x2="212.5" y2="295" class="s-grid"/><line x1="34" y1="99.5" x2="323" y2="99.5" class="s-grid"/><line x1="229.5" y1="6" x2="229.5" y2="295" class="s-grid"/><line x1="34" y1="82.5" x2="323" y2="82.5" class="s-grid"/><line x1="246.5" y1="6" x2="246.5" y2="295" class="s-grid"/><line x1="34" y1="65.5" x2="323" y2="65.5" class="s-grid"/><line x1="263.5" y1="6" x2="263.5" y2="295" class="s-grid"/><line x1="34" y1="48.5" x2="323" y2="48.5" class="s-grid"/><line x1="280.5" y1="6" x2="280.5" y2="295" class="s-grid"/><line x1="34" y1="31.5" x2="323" y2="31.5" class="s-grid"/><line x1="297.5" y1="6" x2="297.5" y2="295" class="s-grid"/><line x1="34" y1="14.5" x2="323" y2="14.5" class="s-grid"/><line x1="314.5" y1="6" x2="314.5" y2="295" class="s-grid"/><text x="42.5" y="311" text-anchor="middle" class="s-mute t12">0</text><text x="28" y="290.5" text-anchor="end" class="s-mute t12">0</text><text x="110.5" y="311" text-anchor="middle" class="s-mute t12">4</text><text x="28" y="222.5" text-anchor="end" class="s-mute t12">4</text><text x="178.5" y="311" text-anchor="middle" class="s-mute t12">8</text><text x="28" y="154.5" text-anchor="end" class="s-mute t12">8</text><text x="246.5" y="311" text-anchor="middle" class="s-mute t12">12</text><text x="28" y="86.5" text-anchor="end" class="s-mute t12">12</text><text x="314.5" y="311" text-anchor="middle" class="s-mute t12">16</text><text x="28" y="18.5" text-anchor="end" class="s-mute t12">16</text><polyline class="s-path" points="127.5,269.5 144.5,235.5 212.5,184.5 93.5,269.5 195.5,14.5 314.5,65.5 42.5,184.5 263.5,167.5 161.5,184.5 161.5,99.5 263.5,116.5 42.5,99.5 314.5,218.5 195.5,269.5 93.5,14.5 212.5,99.5 144.5,48.5 127.5,14.5"/><circle cx="127.5" cy="269.5" r="8.2" class="s-node s-nstart"/><text x="127.5" y="273.7" text-anchor="middle" class="s-dotlabel t12">1</text><circle cx="144.5" cy="235.5" r="8.2" class="s-node"/><text x="144.5" y="239.7" text-anchor="middle" class="s-dotlabel t12">2</text><circle cx="212.5" cy="184.5" r="8.2" class="s-node"/><text x="212.5" y="188.7" text-anchor="middle" class="s-dotlabel t12">3</text><circle cx="93.5" cy="269.5" r="8.2" class="s-node"/><text x="93.5" y="273.7" text-anchor="middle" class="s-dotlabel t12">4</text><circle cx="195.5" cy="14.5" r="8.2" class="s-node"/><text x="195.5" y="18.7" text-anchor="middle" class="s-dotlabel t12">5</text><circle cx="314.5" cy="65.5" r="8.2" class="s-node"/><text x="314.5" y="69.7" text-anchor="middle" class="s-dotlabel t12">6</text><circle cx="42.5" cy="184.5" r="8.2" class="s-node"/><text x="42.5" y="188.7" text-anchor="middle" class="s-dotlabel t12">7</text><circle cx="263.5" cy="167.5" r="8.2" class="s-node"/><text x="263.5" y="171.7" text-anchor="middle" class="s-dotlabel t12">8</text><circle cx="161.5" cy="184.5" r="8.2" class="s-node"/><text x="161.5" y="188.7" text-anchor="middle" class="s-dotlabel t12">9</text><circle cx="161.5" cy="99.5" r="8.2" class="s-node"/><text x="161.5" y="103.7" text-anchor="middle" class="s-dotlabel t12">10</text><circle cx="263.5" cy="116.5" r="8.2" class="s-node"/><text x="263.5" y="120.7" text-anchor="middle" class="s-dotlabel t12">11</text><circle cx="42.5" cy="99.5" r="8.2" class="s-node"/><text x="42.5" y="103.7" text-anchor="middle" class="s-dotlabel t12">12</text><circle cx="314.5" cy="218.5" r="8.2" class="s-node s-nend"/><text x="314.5" y="222.7" text-anchor="middle" class="s-dotlabel t12">13</text><circle cx="195.5" cy="269.5" r="8.2" class="s-node"/><text x="195.5" y="273.7" text-anchor="middle" class="s-dotlabel t12">14</text><circle cx="93.5" cy="14.5" r="8.2" class="s-node"/><text x="93.5" y="18.7" text-anchor="middle" class="s-dotlabel t12">15</text><circle cx="212.5" cy="99.5" r="8.2" class="s-node"/><text x="212.5" y="103.7" text-anchor="middle" class="s-dotlabel t12">16</text><circle cx="144.5" cy="48.5" r="8.2" class="s-node"/><text x="144.5" y="52.7" text-anchor="middle" class="s-dotlabel t12">17</text><circle cx="127.5" cy="14.5" r="8.2" class="s-node"/><text x="127.5" y="18.7" text-anchor="middle" class="s-dotlabel t12">18</text></svg>
+      <figcaption>The 18 points of the toy curve. Green ring: G, one hop. Red ring: the public key (16, 4), which is 13 hops from G.</figcaption>
+    </figure>
+    <p><strong>The challenge.</strong> A public key is the point (16, 4). Find its hop count. Hop from G and compare each landing with (16, 4). The 13th hop matches. That took 13 tries. The worst case is 18.</p>
+
+    <details>
+      <summary>All 18 landings, k × G on the toy curve</summary>
+      <table class="eip-table">
+        <thead><tr><th>Hops k</th><th>Point</th><th>Hops k</th><th>Point</th><th>Hops k</th><th>Point</th></tr></thead>
+        <tbody><tr><td>1</td><td>(5, 1)</td><td>7</td><td>(0, 6)</td><td>13</td><td>(16, 4)</td></tr><tr><td>2</td><td>(6, 3)</td><td>8</td><td>(13, 7)</td><td>14</td><td>(9, 1)</td></tr><tr><td>3</td><td>(10, 6)</td><td>9</td><td>(7, 6)</td><td>15</td><td>(3, 16)</td></tr><tr><td>4</td><td>(3, 1)</td><td>10</td><td>(7, 11)</td><td>16</td><td>(10, 11)</td></tr><tr><td>5</td><td>(9, 16)</td><td>11</td><td>(13, 10)</td><td>17</td><td>(6, 14)</td></tr><tr><td>6</td><td>(16, 13)</td><td>12</td><td>(0, 11)</td><td>18</td><td>(5, 16)</td></tr></tbody>
+      </table>
+      <p style="margin-top:10px">After 18 hops comes a 19th that lands back at the start (the "zero" point), so the loop has 19 steps.</p>
+    </details>
+
+    <h3>Now scale up</h3>
+    <p>Real attackers on ordinary computers need roughly the square root of the loop length. Every 2 extra bits of key double that work. A quantum computer's cost grows only in step with the bit count.</p>
+    <table class="eip-table rt bars" aria-describedby="growth-cap">
+      <caption id="growth-cap">Classical work doubles every 2 bits. Quantum cost grows with the bit count. Bar length shows the number of digits in the classical count.</caption>
+      <thead><tr><th>Key size</th><th>Classical hops, about 2<sup>n/2</sup></th><th>Shor logical qubits, 2017 formula</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Key size">16 bits</td><td data-label="Classical hops"><span class="bar" style="width:6%"></span> 256</td><td data-label="Shor logical qubits">162</td></tr>
+        <tr><td data-label="Key size">32 bits</td><td data-label="Classical hops"><span class="bar" style="width:12.5%"></span> 65,536</td><td data-label="Shor logical qubits">308</td></tr>
+        <tr><td data-label="Key size">64 bits</td><td data-label="Classical hops"><span class="bar" style="width:25%"></span> 4.3 × 10<sup>9</sup></td><td data-label="Shor logical qubits">598</td></tr>
+        <tr><td data-label="Key size">128 bits</td><td data-label="Classical hops"><span class="bar" style="width:50%"></span> 1.8 × 10<sup>19</sup></td><td data-label="Shor logical qubits">1,176</td></tr>
+        <tr><td data-label="Key size">256 bits</td><td data-label="Classical hops"><span class="bar" style="width:100%"></span> 3.4 × 10<sup>38</sup></td><td data-label="Shor logical qubits">2,330</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Both columns are derived. Classical: 2<sup>n/2</sup>. Quantum: 9n + 2⌈log₂ n⌉ + 10, a bound from <a href="https://arxiv.org/abs/1706.06752" target="_blank" rel="noopener">Roetteler et al. (June 2017)</a>. The 2026 estimate below is lower.</p>
+    <p>NIST rates a 256-bit curve key at 128 bits of strength (<a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final" target="_blank" rel="noopener">SP 800-57 Rev. 5, May 2020, Table 2</a>). "128 bits" means about 2<sup>128</sup> operations (<a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener">NIST IR 8547, Oct 2026</a>).</p>
+  </section>
+
+  <section id="shor">
+    <h2>How Shor's algorithm breaks it</h2>
+    <p>The hand search checks one landing at a time. Shor's algorithm asks a different question.</p>
+    <p>Pick two hop counts, <em>a</em> and <em>b</em>. Hop <em>a</em> times from G and <em>b</em> times from the public key <em>P</em>. Because P = 13 × G, you land where <em>a + 13 × b</em> says, and only there. Many pairs (a, b) land on the same point.</p>
+    <p>Plot every pair and shade it by where it lands. The matching cells line up in stripes.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 321 343" role="img" aria-label="A 19 by 19 grid. Cells that land on the same curve point form parallel diagonal stripes. One stripe is outlined; every stripe steps 6 right and 1 up."><rect x="30" y="276" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="30" y="276" width="14" height="14" class="s-hl"/><rect x="45" y="276" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="60" y="276" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="75" y="276" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="90" y="276" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="105" y="276" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="120" y="276" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="135" y="276" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="150" y="276" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="165" y="276" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="180" y="276" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="195" y="276" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="210" y="276" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="225" y="276" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="240" y="276" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="255" y="276" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="270" y="276" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="285" y="276" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="300" y="276" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="30" y="261" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="45" y="261" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="60" y="261" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="75" y="261" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="90" y="261" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="105" y="261" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="120" y="261" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="120" y="261" width="14" height="14" class="s-hl"/><rect x="135" y="261" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="150" y="261" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="165" y="261" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="180" y="261" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="195" y="261" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="210" y="261" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="225" y="261" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="240" y="261" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="255" y="261" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="270" y="261" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="285" y="261" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="300" y="261" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="30" y="246" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="45" y="246" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="60" y="246" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="75" y="246" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="90" y="246" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="105" y="246" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="120" y="246" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="135" y="246" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="150" y="246" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="165" y="246" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="180" y="246" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="195" y="246" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="210" y="246" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="210" y="246" width="14" height="14" class="s-hl"/><rect x="225" y="246" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="240" y="246" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="255" y="246" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="270" y="246" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="285" y="246" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="300" y="246" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="30" y="231" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="45" y="231" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="60" y="231" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="75" y="231" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="90" y="231" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="105" y="231" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="120" y="231" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="135" y="231" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="150" y="231" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="165" y="231" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="180" y="231" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="195" y="231" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="210" y="231" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="225" y="231" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="240" y="231" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="255" y="231" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="270" y="231" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="285" y="231" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="300" y="231" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="300" y="231" width="14" height="14" class="s-hl"/><rect x="30" y="216" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="45" y="216" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="60" y="216" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="75" y="216" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="90" y="216" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="105" y="216" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="105" y="216" width="14" height="14" class="s-hl"/><rect x="120" y="216" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="135" y="216" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="150" y="216" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="165" y="216" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="180" y="216" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="195" y="216" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="210" y="216" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="225" y="216" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="240" y="216" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="255" y="216" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="270" y="216" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="285" y="216" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="300" y="216" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="30" y="201" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="45" y="201" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="60" y="201" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="75" y="201" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="90" y="201" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="105" y="201" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="120" y="201" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="135" y="201" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="150" y="201" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="165" y="201" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="180" y="201" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="195" y="201" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="195" y="201" width="14" height="14" class="s-hl"/><rect x="210" y="201" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="225" y="201" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="240" y="201" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="255" y="201" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="270" y="201" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="285" y="201" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="300" y="201" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="30" y="186" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="45" y="186" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="60" y="186" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="75" y="186" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="90" y="186" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="105" y="186" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="120" y="186" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="135" y="186" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="150" y="186" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="165" y="186" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="180" y="186" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="195" y="186" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="210" y="186" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="225" y="186" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="240" y="186" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="255" y="186" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="270" y="186" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="285" y="186" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="285" y="186" width="14" height="14" class="s-hl"/><rect x="300" y="186" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="30" y="171" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="45" y="171" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="60" y="171" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="75" y="171" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="90" y="171" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="90" y="171" width="14" height="14" class="s-hl"/><rect x="105" y="171" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="120" y="171" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="135" y="171" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="150" y="171" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="165" y="171" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="180" y="171" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="195" y="171" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="210" y="171" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="225" y="171" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="240" y="171" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="255" y="171" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="270" y="171" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="285" y="171" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="300" y="171" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="30" y="156" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="45" y="156" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="60" y="156" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="75" y="156" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="90" y="156" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="105" y="156" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="120" y="156" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="135" y="156" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="150" y="156" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="165" y="156" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="180" y="156" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="180" y="156" width="14" height="14" class="s-hl"/><rect x="195" y="156" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="210" y="156" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="225" y="156" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="240" y="156" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="255" y="156" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="270" y="156" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="285" y="156" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="300" y="156" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="30" y="141" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="45" y="141" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="60" y="141" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="75" y="141" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="90" y="141" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="105" y="141" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="120" y="141" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="135" y="141" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="150" y="141" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="165" y="141" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="180" y="141" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="195" y="141" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="210" y="141" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="225" y="141" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="240" y="141" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="255" y="141" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="270" y="141" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="270" y="141" width="14" height="14" class="s-hl"/><rect x="285" y="141" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="300" y="141" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="30" y="126" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="45" y="126" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="60" y="126" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="75" y="126" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="75" y="126" width="14" height="14" class="s-hl"/><rect x="90" y="126" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="105" y="126" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="120" y="126" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="135" y="126" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="150" y="126" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="165" y="126" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="180" y="126" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="195" y="126" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="210" y="126" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="225" y="126" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="240" y="126" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="255" y="126" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="270" y="126" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="285" y="126" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="300" y="126" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="30" y="111" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="45" y="111" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="60" y="111" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="75" y="111" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="90" y="111" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="105" y="111" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="120" y="111" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="135" y="111" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="150" y="111" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="165" y="111" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="165" y="111" width="14" height="14" class="s-hl"/><rect x="180" y="111" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="195" y="111" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="210" y="111" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="225" y="111" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="240" y="111" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="255" y="111" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="270" y="111" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="285" y="111" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="300" y="111" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="30" y="96" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="45" y="96" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="60" y="96" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="75" y="96" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="90" y="96" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="105" y="96" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="120" y="96" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="135" y="96" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="150" y="96" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="165" y="96" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="180" y="96" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="195" y="96" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="210" y="96" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="225" y="96" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="240" y="96" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="255" y="96" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="255" y="96" width="14" height="14" class="s-hl"/><rect x="270" y="96" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="285" y="96" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="300" y="96" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="30" y="81" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="45" y="81" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="60" y="81" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="60" y="81" width="14" height="14" class="s-hl"/><rect x="75" y="81" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="90" y="81" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="105" y="81" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="120" y="81" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="135" y="81" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="150" y="81" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="165" y="81" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="180" y="81" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="195" y="81" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="210" y="81" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="225" y="81" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="240" y="81" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="255" y="81" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="270" y="81" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="285" y="81" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="300" y="81" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="30" y="66" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="45" y="66" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="60" y="66" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="75" y="66" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="90" y="66" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="105" y="66" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="120" y="66" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="135" y="66" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="150" y="66" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="150" y="66" width="14" height="14" class="s-hl"/><rect x="165" y="66" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="180" y="66" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="195" y="66" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="210" y="66" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="225" y="66" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="240" y="66" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="255" y="66" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="270" y="66" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="285" y="66" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="300" y="66" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="30" y="51" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="45" y="51" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="60" y="51" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="75" y="51" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="90" y="51" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="105" y="51" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="120" y="51" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="135" y="51" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="150" y="51" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="165" y="51" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="180" y="51" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="195" y="51" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="210" y="51" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="225" y="51" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="240" y="51" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="240" y="51" width="14" height="14" class="s-hl"/><rect x="255" y="51" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="270" y="51" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="285" y="51" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="300" y="51" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="30" y="36" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="45" y="36" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="45" y="36" width="14" height="14" class="s-hl"/><rect x="60" y="36" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="75" y="36" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="90" y="36" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="105" y="36" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="120" y="36" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="135" y="36" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="150" y="36" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="165" y="36" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="180" y="36" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="195" y="36" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="210" y="36" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="225" y="36" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="240" y="36" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="255" y="36" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="270" y="36" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="285" y="36" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="300" y="36" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="30" y="21" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="45" y="21" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="60" y="21" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="75" y="21" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="90" y="21" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="105" y="21" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="120" y="21" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="135" y="21" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="135" y="21" width="14" height="14" class="s-hl"/><rect x="150" y="21" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="165" y="21" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="180" y="21" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="195" y="21" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="210" y="21" width="14" height="14" class="s-cell" fill-opacity="0.32"/><rect x="225" y="21" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="240" y="21" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="255" y="21" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="270" y="21" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="285" y="21" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="300" y="21" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="30" y="6" width="14" height="14" class="s-cell" fill-opacity="0.37"/><rect x="45" y="6" width="14" height="14" class="s-cell" fill-opacity="0.41"/><rect x="60" y="6" width="14" height="14" class="s-cell" fill-opacity="0.46"/><rect x="75" y="6" width="14" height="14" class="s-cell" fill-opacity="0.50"/><rect x="90" y="6" width="14" height="14" class="s-cell" fill-opacity="0.54"/><rect x="105" y="6" width="14" height="14" class="s-cell" fill-opacity="0.59"/><rect x="120" y="6" width="14" height="14" class="s-cell" fill-opacity="0.63"/><rect x="135" y="6" width="14" height="14" class="s-cell" fill-opacity="0.68"/><rect x="150" y="6" width="14" height="14" class="s-cell" fill-opacity="0.72"/><rect x="165" y="6" width="14" height="14" class="s-cell" fill-opacity="0.77"/><rect x="180" y="6" width="14" height="14" class="s-cell" fill-opacity="0.81"/><rect x="195" y="6" width="14" height="14" class="s-cell" fill-opacity="0.86"/><rect x="210" y="6" width="14" height="14" class="s-cell" fill-opacity="0.90"/><rect x="225" y="6" width="14" height="14" class="s-cell" fill-opacity="0.10"/><rect x="225" y="6" width="14" height="14" class="s-hl"/><rect x="240" y="6" width="14" height="14" class="s-cell" fill-opacity="0.14"/><rect x="255" y="6" width="14" height="14" class="s-cell" fill-opacity="0.19"/><rect x="270" y="6" width="14" height="14" class="s-cell" fill-opacity="0.23"/><rect x="285" y="6" width="14" height="14" class="s-cell" fill-opacity="0.28"/><rect x="300" y="6" width="14" height="14" class="s-cell" fill-opacity="0.32"/><text x="37.0" y="305" text-anchor="middle" class="s-mute t12">0</text><text x="24" y="286.5" text-anchor="end" class="s-mute t12">0</text><text x="127.0" y="305" text-anchor="middle" class="s-mute t12">6</text><text x="24" y="196.5" text-anchor="end" class="s-mute t12">6</text><text x="217.0" y="305" text-anchor="middle" class="s-mute t12">12</text><text x="24" y="106.5" text-anchor="end" class="s-mute t12">12</text><text x="307.0" y="305" text-anchor="middle" class="s-mute t12">18</text><text x="24" y="16.5" text-anchor="end" class="s-mute t12">18</text><text x="172" y="325" text-anchor="middle" class="s-ink t12">across: a hops of G · up: b hops of P</text><text x="172" y="340" text-anchor="middle" class="s-mute t12">outlined cells all land on the same point</text></svg>
+      <figcaption>All 19 × 19 hop pairs on the toy curve. Stronger colour means a later point on the loop. Every stripe steps 6 right and 1 up.</figcaption>
+    </figure>
+    <p>That step is the <strong>rhythm</strong>. It hides the key: 6 steps right equals −13 on a 19-step loop, so k = 13.</p>
+    <p>A classical computer sees one cell at a time. It learns the rhythm only by finding two cells that match. That is the square-root hunt from before.</p>
+    <p>A quantum computer holds the whole grid as one state and computes every landing point in one pass. A Fourier transform, the same maths that reads a pitch out of a sound wave, then makes the stripes interfere. The rhythm shows up as a sharp peak. A few runs give the stripe step, and the stripe step gives k.</p>
+    <p>This is not "trying every key at once". A measurement returns one result. The Fourier step makes the useful results the likely ones.</p>
+    <p>So "go around the clock" becomes "read off the rhythm". <a href="https://arxiv.org/abs/quant-ph/9508027" target="_blank" rel="noopener">Peter Shor's paper</a> (current arXiv version Jan 25, 1996) showed that a quantum computer solves factoring and discrete logs in polynomial time.</p>
+  </section>
+
+  <section id="needs">
+    <h2>What it takes, and by when</h2>
+    <p>The estimates for the secp256k1 curve have fallen. The newest needs fewer than 500,000 physical qubits.</p>
+
+    <table class="eip-table rt">
+      <caption>Published estimates</caption>
+      <thead><tr><th>Date</th><th>Source and target</th><th>Logical qubits</th><th>Physical qubits and time</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Date">2017-06-21</td><td data-label="Source and target"><a href="https://arxiv.org/abs/1706.06752" target="_blank" rel="noopener">Roetteler et al.</a>, 256-bit prime curve</td><td data-label="Logical qubits">2,330 (formula at n = 256)</td><td data-label="Physical qubits and time">not stated in the abstract</td></tr>
+        <tr><td data-label="Date">2025-05-21</td><td data-label="Source and target"><a href="https://arxiv.org/abs/2505.15917" target="_blank" rel="noopener">Gidney</a>, RSA-2048 (for scale)</td><td data-label="Logical qubits">not in the headline</td><td data-label="Physical qubits and time">under 1 million noisy qubits, under a week. The 2019 estimate: 20 million, 8 hours</td></tr>
+        <tr><td data-label="Date">2026-03-30 (v2: Apr 15)</td><td data-label="Source and target"><a href="https://arxiv.org/abs/2603.28846" target="_blank" rel="noopener">Babbush et al., Google Quantum AI</a>, secp256k1</td><td data-label="Logical qubits">at most 1,200 (90 million Toffoli gates) or at most 1,450 (70 million)</td><td data-label="Physical qubits and time">under 500,000, superconducting. Minutes: 18 or 23 with a 10 µs reaction time; about 9 or 12 with the first half precomputed</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The 2026 paper calls its result "nearly a 20 fold reduction over prior estimates". It withholds the circuits and publishes a zero-knowledge proof instead (<a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" target="_blank" rel="noopener">Google Research, Mar 31, 2026</a>).</p>
+
+    <table class="eip-table rt">
+      <caption>What has been built</caption>
+      <thead><tr><th>Date</th><th>Machine</th><th>What it reports</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Date">2025-11-05</td><td data-label="Machine"><a href="https://www.quantinuum.com/press-releases/quantinuum-announces-commercial-launch-of-new-helios-quantum-computer-that-offers-unprecedented-accuracy-to-enable-generative-quantum-ai-genqai" target="_blank" rel="noopener">Quantinuum Helios</a></td><td data-label="What it reports">98 physical qubits; 48 error-corrected logical qubits</td></tr>
+        <tr><td data-label="Date">2026-11-11</td><td data-label="Machine"><a href="https://newsroom.ibm.com/2026-11-11-ibm-quantum-nighthawk-demonstrates-new-levels-of-speed-and-quality,-with-plans-to-scale-beyond-1,000-qubits-in-2027" target="_blank" rel="noopener">IBM Nighthawk r3</a></td><td data-label="What it reports">designed for 10,000 operations across 520 qubits</td></tr>
+        <tr><td data-label="Date">2025-06-10</td><td data-label="Machine"><a href="https://newsroom.ibm.com/2025-06-10-IBM-Sets-the-Course-to-Build-Worlds-First-Large-Scale,-Fault-Tolerant-Quantum-Computer-at-New-IBM-Quantum-Data-Center" target="_blank" rel="noopener">IBM Starling</a>, a target</td><td data-label="What it reports">200 logical qubits and 100 million operations, delivered by 2029</td></tr>
+      </tbody>
+    </table>
+
+    <p>None of our sources gives a date for the machine. The dates below are deadlines to be ready by, not forecasts.</p>
+    <table class="eip-table rt">
+      <caption>Migration deadlines</caption>
+      <thead><tr><th>Date set</th><th>Who</th><th>Deadline</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Date set">2026-03-25</td><td data-label="Who"><a href="https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/" target="_blank" rel="noopener">Google</a></td><td data-label="Deadline">post-quantum migration by 2029</td></tr>
+        <tr><td data-label="Date set">2026-10-27</td><td data-label="Who"><a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener">NIST IR 8547 (final)</a></td><td data-label="Deadline">ECDSA and EdDSA deprecated after 2030, disallowed after 2035</td></tr>
+        <tr><td data-label="Date set">2026-12-08</td><td data-label="Who"><a href="https://blog.ethereum.org/2026/12/08/pqai-2" target="_blank" rel="noopener">Ethereum Foundation</a></td><td data-label="Deadline">prefers Hegotá on mainnet in Q1 2027</td></tr>
+      </tbody>
+    </table>
+    <p class="note">A separate worry, a faster <em>classical</em> attack found with AI, is unconfirmed as of Dec 13, 2026. The <a href="validator-keys-explainer.html#quantum">validator explainer</a> covers it.</p>
+  </section>
+
+  <section id="exposed">
+    <h2>Which keys are exposed</h2>
+    <p>For encrypted messages, "harvest now, decrypt later" means recording ciphertext today to read later. Signatures carry nothing to decrypt, and past transactions stay valid.</p>
+    <p>The risk is different: a public key that stays visible. Break it later and you can sign as its owner, if it still guards funds. So ask three things per key. Is the public key visible, for how long, and does it still guard anything?</p>
+
+    <p>The exposure of an Ethereum account has three stages.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 340 340" role="img" aria-label="Three stages of an Ethereum account key. Before the first transaction only a hash is public. During the transaction the key is public for one slot. After it, the key is on chain forever."><rect x="6" y="6" width="328" height="82" rx="8" class="s-box s-good"/><text x="18" y="28" class="s-ink t13b">1. Never sent a transaction</text><text x="18" y="48" class="s-mute t12">Chain holds only a hash of the key.</text><text x="18" y="65" class="s-mute t12">The attacker has nothing to attack yet.</text><line x1="170" y1="88" x2="170" y2="118" class="s-arrow"/><polygon points="164,112 176,112 170,122" class="s-arrowhead"/><text x="184" y="109" class="s-mute t12">first transaction</text><rect x="6" y="122" width="328" height="98" rx="8" class="s-box s-warn"/><text x="18" y="144" class="s-ink t13b">2. Key public for about one slot</text><text x="18" y="164" class="s-mute t12">Slot = 12 s on Ethereum. The attacker must</text><text x="18" y="181" class="s-mute t12">finish before the block lands: an</text><text x="18" y="198" class="s-mute t12">“on-spend” attack.</text><line x1="170" y1="220" x2="170" y2="250" class="s-arrow"/><polygon points="164,244 176,244 170,254" class="s-arrowhead"/><text x="184" y="241" class="s-mute t12">block included</text><rect x="6" y="254" width="328" height="80" rx="8" class="s-box s-bad"/><text x="18" y="276" class="s-ink t13b">3. Key public on chain forever</text><text x="18" y="296" class="s-mute t12">Any funds left there can be attacked at</text><text x="18" y="313" class="s-mute t12">leisure: an “at-rest” attack.</text></svg>
+      <figcaption>An account's public key is hidden behind a hash until its first transaction. After that it is public for good.</figcaption>
+    </figure>
+    <p>Speed decides which attack is possible. The 2026 Google paper says fast machines (superconducting, photonic) could attack a key in flight. Slow machines (neutral atom, ion trap) likely only reach keys at rest.</p>
+
+    <table class="eip-table rt">
+      <caption>Exposure by key type</caption>
+      <thead><tr><th>Key</th><th>What the chain shows</th><th>If broken later</th><th>Exposure</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="Key">Account that never sent a transaction (secp256k1)</td>
+          <td data-label="What the chain shows">Only the last 20 bytes of a Keccak-256 hash of the public key (<a href="https://ethereum.org/en/developers/docs/accounts/" target="_blank" rel="noopener">ethereum.org</a>)</td>
+          <td data-label="If broken later">Nothing to attack until the first transaction</td>
+          <td data-label="Exposure"><span class="badge b-yes">Low</span></td>
+        </tr>
+        <tr>
+          <td data-label="Key">Account that has sent a transaction</td>
+          <td data-label="What the chain shows">The full public key, revealed by the signature (<a href="https://arxiv.org/abs/2603.28846" target="_blank" rel="noopener">Google paper</a>)</td>
+          <td data-label="If broken later">Funds left there can be moved. The paper counts the 1,000 richest accounts, about 20.5 million ETH at writing, at under nine days on a fast machine</td>
+          <td data-label="Exposure"><span class="badge b-no">High</span></td>
+        </tr>
+        <tr>
+          <td data-label="Key">Validator signing key (BLS12-381)</td>
+          <td data-label="What the chain shows">Public by design</td>
+          <td data-label="If broken later">An attacker can forge attestations. Under a third of validators: forced slashing. Over a third: finality stalls. Over two thirds: conflicting chains can be finalized. It is not a route to withdrawals. The paper puts about 37 million ETH staked as of Feb 2026, and says 20 machines would need over nine months for two-thirds of validators</td>
+          <td data-label="Exposure"><span class="badge b-part">Real, spread thin</span></td>
+        </tr>
+        <tr>
+          <td data-label="Key">0x00 withdrawal credential</td>
+          <td data-label="What the chain shows">A SHA-256 hash of a BLS key. The key surfaces for about 13 to 20 minutes when a change to 0x01 is broadcast (<a href="validator-keys-explainer.html#quantum">validator explainer</a>)</td>
+          <td data-label="If broken later">Rotate while BLS is intact. Draft EIP-8530 locks funds still on 0x00 at the post-quantum fork</td>
+          <td data-label="Exposure"><span class="badge b-part">Low now, deadline-driven</span></td>
+        </tr>
+        <tr>
+          <td data-label="Key">0x01 and 0x02 withdrawal address</td>
+          <td data-label="What the chain shows">An ordinary Ethereum address. Its key shows at the first outgoing transaction. Switching to 0x02, consolidating and registering a post-quantum key each need one</td>
+          <td data-label="If broken later">Same as an account that has sent a transaction</td>
+          <td data-label="Exposure"><span class="badge b-part">Low until first use, then high</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">The credential rows apply the Google paper's account and validator findings to the credential types, as in the <a href="validator-keys-explainer.html#creds">validator explainer</a>. That mapping is our analysis.</p>
+  </section>
+
+  <section id="intuition">
+    <h2>Why it is a weakness, and what it is not</h2>
+    <p>Here is the human version. Three pictures.</p>
+    <ul class="plain">
+      <li><strong>The lock has a rhythm.</strong> Hops are spaced evenly around a loop of fixed length. That order is what lets points add. It is also what a period-finder can hear.</li>
+      <li><strong>Ordinary computers cannot hear it.</strong> The landing spots look like noise. The only plan is to guess and wait for a repeat.</li>
+      <li><strong>A hash has no loop.</strong> A hash function is built to scramble. There is no rhythm in it to read.</li>
+    </ul>
+
+    <table class="eip-table rt">
+      <caption>What a quantum computer does and does not change</caption>
+      <thead><tr><th>Worry</th><th>What is true</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="Worry">"Quantum breaks every key"</td>
+          <td data-label="What is true">Shor targets the loop: factoring and discrete logs. The other famous algorithm, <a href="https://arxiv.org/abs/quant-ph/9605043" target="_blank" rel="noopener">Grover's (1996)</a>, searches an unsorted pile of N items in about √N steps. Against a 256-bit hash that turns 2<sup>256</sup> into 2<sup>128</sup>, a derived figure and still out of reach. NIST uses SHA-256 and AES as the yardsticks for post-quantum strength (<a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener">IR 8547, Table 1</a>).</td>
+        </tr>
+        <tr>
+          <td data-label="Worry">"Old transactions can be read or rewritten"</td>
+          <td data-label="What is true">No. Nothing on chain is encrypted. The Ethereum Foundation says harvest-now-decrypt-later <a href="https://pq.ethereum.org/for-you/" target="_blank" rel="noopener">does not threaten past transactions</a>.</td>
+        </tr>
+        <tr>
+          <td data-label="Worry">"My address leaks my key"</td>
+          <td data-label="What is true">No. The address is a hash of the key. The key appears at the first transaction.</td>
+        </tr>
+        <tr>
+          <td data-label="Worry">"It is here"</td>
+          <td data-label="What is true">The best error-corrected machine reports 48 logical qubits. The estimate asks for at most 1,200 plus a long run of gates. Both are dated in the tables above.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="ethereum">
+    <h2>What Ethereum's post-quantum path changes</h2>
+    <p>If the loop is the weakness, build signatures that have no loop. A hash-based signature rests only on hash functions, and Shor has nothing to hear in them.</p>
+    <table class="eip-table rt">
+      <caption>Ethereum's plan, per layer (EF post-quantum team, Dec 8 and 11, 2026)</caption>
+      <thead><tr><th>Layer</th><th>Today</th><th>Plan</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="Layer">Validator signatures</td>
+          <td data-label="Today">BLS12-381, merged into small proofs</td>
+          <td data-label="Plan">Hash-based leanXMSS signatures, with leanVM proving the aggregate in one SNARK. Two consensus paths are open: PQ Gasper (<a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a>) and PQ Orbit</td>
+        </tr>
+        <tr>
+          <td data-label="Layer">Validator registration</td>
+          <td data-label="Today">none</td>
+          <td data-label="Plan"><a href="https://eips.ethereum.org/EIPS/eip-8483" target="_blank" rel="noopener">EIP-8483</a> adds a leanXMSS key beside the BLS key. Scheduled for Hegotá on Dec 10. Under PQ Gasper, validators that have not registered are exited at the fork</td>
+        </tr>
+        <tr>
+          <td data-label="Layer">New 0x00 credentials</td>
+          <td data-label="Today">allowed</td>
+          <td data-label="Plan"><a href="https://eips.ethereum.org/EIPS/eip-8365" target="_blank" rel="noopener">EIP-8365</a> blocks them</td>
+        </tr>
+        <tr>
+          <td data-label="Layer">Accounts (ECDSA)</td>
+          <td data-label="Today">secp256k1</td>
+          <td data-label="Plan">Unchanged until a later "post-quantum by default" step. Frame transactions (<a href="https://eips.ethereum.org/EIPS/eip-8141" target="_blank" rel="noopener">EIP-8141</a>, scheduled for Hegotá) let an account pick its own signature check, such as a hash-based one</td>
+        </tr>
+        <tr>
+          <td data-label="Layer">Timing</td>
+          <td data-label="Today">n/a</td>
+          <td data-label="Plan">The EF prefers Hegotá on mainnet in Q1 2027, for the execution layer. Consensus layer timing is still open. The baseline plan runs to December 2029, with a minimum fallback to keep Ethereum running through Q-day</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>The price is size. Hash-based signatures are about 23 times larger and do not compress as easily (<a href="https://x.com/jchaskin22/status/2131811453548085565" target="_blank" rel="noopener">jchaskin22, Dec 12, 2026</a>). That is why researchers ask stakers to consolidate to 0x02.</p>
+    <p>For what to do with your own validator, use the checklist in the <a href="validator-keys-explainer.html#checklist">validator keys explainer</a>. If a figure here looks wrong, tell us at <a href="mailto:hello@chimericlabs.xyz">hello@chimericlabs.xyz</a>.</p>
+  </section>
+
+  <section class="sources" id="sources">
+    <h2>Sources and credits</h2>
+    <ol>
+      <li><a href="https://arxiv.org/abs/2603.28846" target="_blank" rel="noopener">Babbush, Zalcman, Gidney, Broughton, Khattar, Neven, Bergamaschi, Drake and Boneh, "Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities"</a>, arXiv:2603.28846, v1 Mar 30, 2026, v2 Apr 15, 2026. Source of the qubit counts, run times, on-spend and at-rest attacks, Ethereum account and validator figures.</li>
+      <li><a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/" target="_blank" rel="noopener">Babbush and Neven, Google Research blog</a>, Mar 31, 2026. Disclosure by zero-knowledge proof.</li>
+      <li><a href="https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/" target="_blank" rel="noopener">Adkins and Schmieg, Google, "Quantum frontiers may be closer than they appear"</a>, Mar 25, 2026. The 2029 migration timeline.</li>
+      <li><a href="https://arxiv.org/abs/2505.15917" target="_blank" rel="noopener">Craig Gidney, "How to factor 2048 bit RSA integers with less than a million noisy qubits"</a>, arXiv:2505.15917, May 21, 2025.</li>
+      <li><a href="https://arxiv.org/abs/1706.06752" target="_blank" rel="noopener">Roetteler, Naehrig, Svore and Lauter, "Quantum resource estimates for computing elliptic curve discrete logarithms"</a>, arXiv:1706.06752, v1 Jun 21, 2017.</li>
+      <li><a href="https://arxiv.org/abs/quant-ph/9508027" target="_blank" rel="noopener">Peter Shor, "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer"</a>, arXiv:quant-ph/9508027, current version Jan 25, 1996.</li>
+      <li><a href="https://arxiv.org/abs/quant-ph/9605043" target="_blank" rel="noopener">Lov Grover, "A fast quantum mechanical algorithm for database search"</a>, arXiv:quant-ph/9605043, current version Nov 19, 1996.</li>
+      <li><a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener">Moody, Perlner, Regenscheid, Robinson and Cooper, NIST IR 8547, "Transition to Post-Quantum Cryptography Standards"</a>, final Oct 27, 2026.</li>
+      <li><a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final" target="_blank" rel="noopener">Elaine Barker, NIST SP 800-57 Part 1 Rev. 5</a>, May 2020. Table 2: 256 to 383-bit ECC keys at 128 bits of strength.</li>
+      <li><a href="https://www.quantinuum.com/press-releases/quantinuum-announces-commercial-launch-of-new-helios-quantum-computer-that-offers-unprecedented-accuracy-to-enable-generative-quantum-ai-genqai" target="_blank" rel="noopener">Quantinuum, Helios launch release</a>, Nov 5, 2025.</li>
+      <li>IBM newsroom: <a href="https://newsroom.ibm.com/2026-11-11-ibm-quantum-nighthawk-demonstrates-new-levels-of-speed-and-quality,-with-plans-to-scale-beyond-1,000-qubits-in-2027" target="_blank" rel="noopener">Nighthawk, Nov 11, 2026</a>; <a href="https://newsroom.ibm.com/2025-06-10-IBM-Sets-the-Course-to-Build-Worlds-First-Large-Scale,-Fault-Tolerant-Quantum-Computer-at-New-IBM-Quantum-Data-Center" target="_blank" rel="noopener">Starling, Jun 10, 2025</a>.</li>
+      <li><a href="https://blog.ethereum.org/2026/12/08/pqai-2" target="_blank" rel="noopener">Ethereum Foundation, "PQAI #2: Cryptographic War Mode"</a>, Dec 8, 2026; <a href="https://pq.ethereum.org/plan/" target="_blank" rel="noopener">pq.ethereum.org plan</a> and <a href="https://pq.ethereum.org/for-you/" target="_blank" rel="noopener">for-you</a> pages, Dec 11, 2026.</li>
+      <li><a href="https://ethereum.org/en/developers/docs/accounts/" target="_blank" rel="noopener">ethereum.org, Accounts</a>. Address derivation.</li>
+      <li><a href="https://en.bitcoin.it/wiki/Secp256k1" target="_blank" rel="noopener">Bitcoin Wiki, secp256k1</a>, quoting SEC 2. The curve equation.</li>
+      <li><a href="https://x.com/jchaskin22/status/2131811453548085565" target="_blank" rel="noopener">jchaskin22 (@jchaskin22), X</a>, Dec 12, 2026. The 23× signature size.</li>
+      <li><a href="validator-keys-explainer.html">ChimericLabs, Ethereum Validator Keys: What's Really Happening and What to Do</a>, Dec 13, 2026. Credential types and the unconfirmed classical claim.</li>
+    </ol>
+    <p class="note">Toy-curve tables, the clock and the stripe grid were computed by script from the curve equations above. Figures drawn by ChimericLabs.</p>
+  </section>
+
+  <p class="byline">On behalf of ChimericLabs · 2026-12-13</p>
+
+</div>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=How%20Elliptic-Curve%20Keys%20Work%2C%20and%20How%20a%20Quantum%20Computer%20Breaks%20Them&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Felliptic-curve-keys-explainer.html" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/elliptic-curve-keys-explainer.html" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</body>
+</html>
