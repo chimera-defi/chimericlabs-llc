@@ -107,7 +107,7 @@ const build = (w, def) => {
 
 // Optional step map: tick the stages you understood; kept in this browser only.
 const stepMap = () => {
-  const m = document.getElementById('map'), stages = [...document.querySelectorAll('.stage[id]')];
+  const m = document.getElementById('map'), stages = [...document.querySelectorAll('.stage[id^="st"]')];
   if (!m || !stages.length) return;
   const key = `lesson:${location.pathname}`;
   let done = {};

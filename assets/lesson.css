@@ -1,10 +1,11 @@
 /* Illustrated lesson pages (research/abc/*): a still per scene, plain words, optional widgets.
  * Load after article.css. Tokens only; every widget has static text, so the page reads without JavaScript. */
+.lesson section[aria-labelledby] { margin-top: var(--space-6); }
 .lesson .stage { margin-top: var(--space-8); scroll-margin-top: 5rem; }
 .lesson .stage > h2 { margin-top: var(--space-1); }
 .lesson .stage p, .lesson .stage li { max-width: 42.5rem; }
 .lesson .bridge { color: var(--ink-2); margin-top: var(--space-2); }
-.lesson .strip { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.lesson .strip { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 18rem)); }
 .lesson .sc { margin: 0; }
 .lesson .sc img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--surface); }
 .lesson .sc figcaption { margin-top: var(--space-2); font-size: .875rem; line-height: 1.45; color: var(--ink-2); }
@@ -19,6 +20,7 @@
 .lesson .w form { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin: 0; }
 .lesson .w label { display: grid; gap: var(--space-1); font: 600 .8125rem var(--f-mono); }
 .lesson .w input[type=number] { width: 8rem; min-height: 44px; padding: 0 var(--space-2); font: 500 1rem var(--f-mono); color: var(--ink); background: var(--bg); border: 1.5px solid var(--ink); }
+.lesson .w label:has(input[type=range]) { flex: 1 1 18rem; max-width: 24rem; }
 .lesson .w input[type=range] { width: min(100%, 18rem); min-height: 44px; accent-color: var(--accent); }
 .lesson .w .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .lesson .w button { min-height: 44px; padding: 0 var(--space-3); font: 600 .8125rem var(--f-mono); color: var(--ink); background: transparent; border: 1.5px solid var(--ink); cursor: pointer; }
@@ -29,11 +31,11 @@
 .lesson .bar { height: .75rem; margin-top: var(--space-1); background: var(--hairline); }
 .lesson .bar i { display: block; height: 100%; background: var(--accent); }
 .lesson .bar.alt i { background: var(--ink-2); }
-.lesson .chk > summary, .lesson .place > summary, .lesson .review > summary { padding: 0; }
+.lesson details > summary { display: flex; align-items: center; min-height: 44px; padding: 0; cursor: pointer; font-weight: 700; }
 .lesson .chk summary + p, .lesson .place summary + p { margin-top: var(--space-2); }
 .lesson details details { margin-top: var(--space-2); }
 .lesson .map { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); }
-.lesson .map ol { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.lesson .map ol { display: grid; gap: 0 var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .lesson .map label { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
 .lesson .map input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
 .lesson .step-nav { margin-top: var(--space-4); }
