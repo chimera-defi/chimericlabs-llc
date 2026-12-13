@@ -1,6 +1,6 @@
 # VALIDATOR KEYS: THE WINDOW
 ### A short explainer film — draft script
-Writer: Claude Sonnet 4.6 as Wren, on behalf of ChimericLabs · 2026-12-13
+On behalf of ChimericLabs · 2026-12-13
 Research basis: EF blog Dec 6 2026, Vitalik Dec 6 2026, Guillemet Dec 6 2026 (full reads), consensus-specs #5975
 
 ---
@@ -195,7 +195,7 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 
 ## NOTES FOR PRODUCTION
 
-- Verdict in scene 2: "No public break of BLS12-381 is known. Validator keys remain secure against classical attack; the quantum threat is theoretical and no current hardware can exploit it." (Research lane confirmed Dec 13.)
+- Verdict in scene 2: "No public break of BLS12-381 is known. Validator keys remain secure against classical attack; the quantum threat is theoretical and no current hardware can exploit it." (Research confirmed Dec 13.)
 - Scene 1 four-voice sequence: each card holds for ~8 seconds; total ~30 sec paced
 - Scene 2 grid: animate rows in sequence, final three "settling tests" held until VO finishes
 - Drake caveats ("speculative best guesses", "do not panic") must appear on screen, not just in VO
