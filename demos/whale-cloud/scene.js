@@ -42,16 +42,22 @@ const TOD = [
 TOD[2].c = sunsetKey();
 TOD.push({ ...TOD[0], at: 4 / 3 });  // final quarter of the cycle returns to dawn
 const GLOW = [[.25, 1, 1.1], [.95, .35, 1.1]];   // teal and magenta, the whale's bioluminescence
+const wrap = a => a - 360 * Math.floor((a + 180) / 360);
+function sunAngles(tod = P.tod ?? TOD[2].at, bearing = P.bearing ?? 0) {
+  let i = 0; while (i < TOD.length - 2 && tod > TOD[i + 1].at) i++;
+  const A = TOD[i], B = TOD[i + 1], u = sm(A.at, B.at, tod);
+  const delta = (B.b - A.b + 540) % 360 - 180;
+  const b = P.tod == null ? view.sunB : A.b + delta * u + bearing;
+  return [P.azimuth ?? wrap(b), P.elevation ?? (P.tod == null ? view.sunE : lerp(A.e, B.e, u))];
+}
 function setTod(tod, bearing) {
   let i = 0; while (i < TOD.length - 2 && tod > TOD[i + 1].at) i++;
   const A = TOD[i], B = TOD[i + 1], u = sm(A.at, B.at, tod), f = x => lerp(A[x], B[x], u);
   const c = A.c.map((x, j) => mixv(x, B.c[j], u)), set = [cu.sunCol, cu.hor, cu.zen, cu.hazeCol, uni.sunCol, uni.skyCol, uni.bounceCol, uni.hazeCol, cu.discCol, cu.haloTint];
   set.forEach((un, j) => un.value.set(...c[j]));
   cu.sunR.value = f('r'); cu.expo.value = f('expo'); const n = P.nightBlend ?? f('night'); cu.night.value = n; uni.night.value = n;
-  const delta = (B.b - A.b + 540) % 360 - 180;
-  const b = P.tod == null ? view.sunB : A.b + delta*u + bearing;
-  direction(P.azimuth ?? b, P.elevation ?? (P.tod == null ? view.sunE : f('e')));
-  cu.aur.value = P.auroraGain ?? (film ? 1 + 1.5 * clamp(tod * 3 - 2) : 1);
+  const [az, el] = sunAngles(tod, bearing); direction(az, el);
+  cu.aur.value = P.auroraGain ?? (film ? 1 + 1.5 * clamp(tod * 3 - 2) : 1 + 1.5 * n);
   uni.glowCol.value.set(...GLOW[0]); uni.glowCol2.value.set(...GLOW[1]); cu.glowCol.value.set(...mixv(GLOW[0], GLOW[1], .35));
 }
 
@@ -143,14 +149,18 @@ function dropsAt(t) {
 // ---- one frame. passes > 1 accumulates jittered passes at a fixed time (film stills); the live page adds one pass per frame.
 const wRT = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), size = new THREE.Vector2(), depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
 const LV = [.3, .4, .5, .65, .8, 1]; const mobile = matchMedia('(pointer: coarse), (max-width: 700px)').matches;
-let lv = !film && mobile ? 2 : 3, scale = LV[lv], sceneT = -1, sunKey = '';   // fixed steps: a size change drops the history
+let lv = !film && mobile ? 2 : 3, scale = LV[lv], sceneT = -1, sunKey = '', prevTod = null;   // fixed steps: a size change drops the history
 function frame(t, { reset = false, passes = 1, live = false, moving = false } = {}) {
   R.getDrawingBufferSize(size); const w = size.x, h = size.y;
   if (wRT.width !== w || wRT.height !== h) { wRT.setSize(w, h); reset = true; }
-  const key = [P.tod, P.azimuth, P.elevation, P.cut, P.nightBlend, P.auroraGain, P.bearing, P.cover, view.sunB, view.sunE].join();
-  if (key !== sunKey) {
-    sunKey = key; setTod(P.tod ?? TOD[2].at, P.bearing);
-    cu.cut.value = P.cut; cu.covK.value = (P.cover - .5) * 2; reset = true;
+  const key = [P.azimuth, P.elevation, P.cut, P.nightBlend, P.auroraGain, P.bearing, P.cover, view.sunB, view.sunE].join();
+  const tod = P.tod ?? TOD[2].at;
+  let todChanged = false;
+  if (key !== sunKey || tod !== prevTod) {
+    const todJump = prevTod == null || key !== sunKey || Math.min(Math.abs(tod - prevTod), Math.abs(Math.abs(tod - prevTod) - 4 / 3)) > .02;
+    sunKey = key; prevTod = tod; setTod(tod, P.bearing);
+    cu.cut.value = P.cut; cu.covK.value = (P.cover - .5) * 2;
+    if (todJump) reset = true; else todChanged = true;
   }
   const timeMoved = t !== sceneT; sceneT = t;
   let dt = t - phaseT; if (dt < -T / 2) dt += T; phaseT = t; phase = live ? phase + dt * P.wind : t * P.wind;   // a wind change never jumps the clouds; the loop wrap neither
@@ -162,13 +172,13 @@ function frame(t, { reset = false, passes = 1, live = false, moving = false } = 
   R.setRenderTarget(wRT); R.setClearColor(0, 0); R.clear(); R.render(wScene, cam); R.setRenderTarget(null);
   const cw = Math.max(64, Math.round(w * scale)), ch = Math.max(64, Math.round(h * scale));
   cu.steps.value = moving ? 90 : 160;
-  for (let i = 0; i < passes; i++) clouds.render(cam, cw, ch, { reset: reset && i === 0, minBlend: live && timeMoved ? .06 : 0, splashBlend: live && timeMoved ? .6 : 0, whaleBlend: live && timeMoved ? .75 : 0 });
+  for (let i = 0; i < passes; i++) clouds.render(cam, cw, ch, { reset: reset && i === 0, minBlend: live && (timeMoved || todChanged) ? .06 : 0, splashBlend: live && timeMoved ? .6 : 0, whaleBlend: live && timeMoved ? .75 : 0 });
   R.setRenderTarget(null); R.clear(); clouds.composite(wRT.texture);
   wScene.overrideMaterial = depthOnly; R.render(wScene, cam); wScene.overrideMaterial = null; R.render(dScene, cam);   // whale depth first, so drops behind the body stay hidden
 }
 
 const report = () => {                                // Live measures the home apex. Film measures the last rendered frame.
-  if (!film) { place(HOME); poseAt(TM); }
+  if (!film) { place(HOME); uni.clock.value = TM; poseAt(TM); }
   const v = new THREE.Vector3(), b = [1e9, 1e9, -1e9, -1e9];
   for (const m of whale.meshes) { const a = m.geometry.attributes.position.array; for (let o = 0; o < a.length; o += 3) { v.set(a[o], a[o + 1], a[o + 2]).applyMatrix4(m.matrixWorld).project(cam); b[0] = Math.min(b[0], v.x); b[1] = Math.min(b[1], v.y); b[2] = Math.max(b[2], v.x); b[3] = Math.max(b[3], v.y); } }
   const s = v.copy(SUN).add(cam.position).project(cam);
@@ -202,6 +212,7 @@ function startLive() {
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   canvas.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (e.defaultPrevented) return;
     if (pts.size === 1 && P.cam === 'fly') {
       steer.x = clamp(steer.x - dx*.004, -.7, .7); steer.y = clamp(steer.y - dy*.004, -.45, .45);
       camMoved = true; poke();
@@ -260,6 +271,7 @@ function startLive() {
     },
     resetView: () => { Object.assign(view, HOME); P.cam = 'orbit'; camMoved = true; },
     setTod: v => live.update({ tod: v }), defaults: DEF,
+    get azimuth() { return sunAngles()[0]; }, get elevation() { return sunAngles()[1]; },
     get samples() { return clouds.samples; }, get scale() { return scale; }, get ft() { return ft; }, get dpr() { return DPRS[di]; },
     set: v => { Object.assign(view, v); lim(); },
   };

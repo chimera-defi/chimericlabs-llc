@@ -197,11 +197,11 @@ void main(){
   for(int r = 0; r < 2; r++){ vec4 B = bound[r]; if(B.w > 0.){ vec3 oc = ro - B.xyz; float bb = dot(oc, rd), c = dot(oc,oc) - B.w*B.w; splash = splash || (bb*bb - c > 0. && -bb + sqrt(bb*bb - c) > 0.); } }
   vec3 col = vec3(0.), cF = vec3(0.); float T = 1., TF = 1., tw = 0., twF = 0.; bool snap = false;
   float mu = dot(rd, sunDir);
-  vec3 ph = vec3(phase(mu,1.),.5*phase(mu,.5),steps < 100. ? 0. : .25*phase(mu,.25));
+  vec3 ph = vec3(phase(mu,1.),.5*phase(mu,.5),.25*phase(mu,.25));
   float forward = smoothstep(.2,.95,mu);
   if(t1 > t0){
     // Keep a reserve through the arch and splash so the deck behind them survives.
-    float ns = throughBank ? 200. : (splash ? max(steps,160.) : steps);
+    float ns = throughBank ? steps * 1.25 : (splash ? max(steps,160.) : steps);
     float t = t0 + max(.02,t0*.006)*bn, last = 0., fineUntil = -1.;
     bool coarse = false;
     for(int i = 0; i < 200; i++){
@@ -209,7 +209,7 @@ void main(){
       vec3 p = ro + rd*t; float top, gapBank, s = density(p,t,top,gapBank), fine = max(.02, t*.006);
       if(s > .002){
         if(coarse){ coarse = false; fineUntil = t + fine; t = max(t0, t - last) + fine*bn; continue; }   // overshot the surface: back up and walk in
-        float od = 0., lt = 0., tp, gb; int nl = steps < 100. || t > 30. ? 3 : 5;
+        float od = 0., lt = 0., tp, gb; int nl = t > 30. ? 3 : 5;
         for(int j = 0; j < 5; j++){
           if(j >= nl) break;
           float l = .04*pow(nl == 3 ? 3.8 : 2.4,float(j));
