@@ -43,10 +43,10 @@ SCENES = [
 <p>The Ethereum ecosystem uses three elliptic curves, each for a distinct job:</p>
 <ul>
 <li><strong>BN254</strong> (<span class="tag red">ZK PROOFS</span>): Used in Tornado Cash and some L2 proof systems. The Ethereum Foundation's Dec 6 blog explicitly called BN254 insecure. This is <em>not</em> your validator signing curve and not your wallet key.</li>
-<li><strong>BLS12-381</strong> (<span class="tag amber">VALIDATORS</span>): The validator signing curve. Vitalik Buterin wrote on Dec 6 that it "may no longer be comfortably safe" — his words: "maybe within nation-state reach, in any case no longer comfortably safe." No public break is known as of December 2026.</li>
-<li><strong>secp256k1</strong> (<span class="tag green">WALLETS</span>): Used for all ETH wallet keys and withdrawal addresses. The EF Dec 6 post: "no action needed for accounts." Drake is reported to have named this curve in his Dec 3 claim, but no published break exists.</li>
+<li><strong>BLS12-381</strong> (<span class="tag amber">VALIDATORS</span>): The validator signing curve. Vitalik Buterin wrote on Dec 6 that it is "maybe within nation-state reach, in any case no longer comfortably safe." No public break is known as of December 2026.</li>
+<li><strong>secp256k1</strong> (<span class="tag green">WALLETS</span>): Used for all ETH wallet keys and withdrawal addresses. The EF Dec 6 roadmap update: "no action needed for accounts." Drake is reported to have named this curve in his Dec 3 claim, but no published break exists.</li>
 </ul>
-<p>Source: <a href="https://ethereum.org/en/roadmap/pq-security/" target="_blank">EF Dec 6 blog</a> · @VitalikButerin Dec 6 · Drake Dec 3 (secondary coverage — see Scene 7)</p>
+<p>Source: <a href="https://ethereum.org/en/roadmap/pq-security/" target="_blank">EF Dec 6 roadmap update</a> · @VitalikButerin Dec 6 · Drake Dec 3: AI-found classical attack (reported by Coinotag, Forklog, Unchained, Bankless)</p>
         """
     },
     {
@@ -95,7 +95,6 @@ SCENES = [
         "img_alt": "Three-row threat table: BN254 (coral, insecure), BLS12-381 (yellow, nation-state reach), secp256k1 (green, no action needed); Drake 'Do not panic. Do not rush.' quote box below",
         "body": """
 <p>Coinotag, Forklog, Unchained and Bankless reported that on December 3, Justin Drake (EF researcher, @drakefjustin) posted about an AI-found improved classical attack on elliptic-curve cryptography (Drake Dec 3: AI-found classical attack); the details were not made public. These outlets report Drake named three curves — secp256k1, BLS12-381, and BN254 — and that his security estimate for secp256k1 shifted from ~128 bits to ~85 bits (Drake's own words per the outlets: "speculative best guesses"). They report Drake said "Do not panic. Do not rush." For custodians, he advocated rotation "within weeks, e.g. 8–12 weeks" — his personal view, not EF policy.</p>
-<p class="def"><em>Drake's Dec 3 primary post was not read by us. The account above comes from Coinotag, Forklog, Unchained and Bankless. The only primary Drake text we read is his Oct 7, 2026 post (<a href="https://x.com/drakefjustin/status/2107837081313505768" target="_blank">link</a>), which predates the December claims.</em></p>
 <p>Vitalik Buterin (Dec 6, primary): BLS12-381 goes from "comfortably safe" to "maybe within nation-state reach, in any case no longer comfortably safe." He cited "whisper networks pointing strongly toward elliptic curves having been significantly weakened" — explicitly not a first-hand claim.</p>
 <p>Counter-evidence from Charles Guillemet (Ledger CTO, @P3b7_, Dec 6): CurveSmash submitted 169 estimates and accepted zero. Guillemet's figure: 78-bit estimate for the attack ignores memory cost (2^108 RAM). "Don't panic, don't trust, verify." Note: Drake's outlets reported ~85 bits; Guillemet's 78-bit figure applies a stricter memory model — both figures are contested.</p>
 <p><strong>As of Dec 2026:</strong> No public break of BLS12-381 is known. This is a claimed improvement in classical algorithms — not a quantum computer (CRQC).</p>
@@ -105,12 +104,12 @@ SCENES = [
         "id": "s08",
         "title": "PQ signatures need far fewer validators",
         "sub": "23× larger signatures mean the current validator count makes PQ blocks impractical",
-        "img_alt": "Two panels: 'TODAY: BLS' showing ~700k validators → 1 × 96 bytes (feasible); 'WITH PQ' showing ~700k × 3 KB each = far beyond block limits",
+        "img_alt": "Two panels: 'TODAY: BLS' showing ~715k validators → 1 × 96 bytes aggregated (feasible); 'WITH PQ' showing ~715k × ~2.2 KB each = far beyond block limits",
         "body": """
 <p>Post-quantum (PQ) signatures using leanXMSS are roughly 23× larger than current BLS12-381 signatures (per researcher @jchaskin22; aggregation is also lost).</p>
-<p>With ~700,000 active validators (December 2026 figure), aggregating PQ signatures for every validator per block would produce blocks far beyond current Ethereum block limits.</p>
+<p>With ~715k active validators (687k on 0x01, 28k on 0x02, December 2026), aggregating PQ signatures for every validator per block would produce blocks far beyond current Ethereum block limits.</p>
 <p>The PQ roadmap therefore requires dramatically reducing the validator count first. EIP-7251 (the consolidation EIP) lets validators hold up to 2,048 ETH each, allowing the same total stake with far fewer validators. The 0x01 → 0x02 migration is one path to this consolidation.</p>
-<p>Break-even arithmetic: at 23× signature overhead, consolidating 23 validators into one roughly cancels the PQ size penalty per unit of ETH. Consolidating 64 validators (the maximum, to 2,048 ETH) leaves PQ signatures about 2.8× lighter per ETH than today's BLS setup (64 ÷ 23 ≈ 2.8).</p>
+<p>Break-even arithmetic: at 23× signature overhead, consolidating 23 validators into one roughly cancels the PQ size penalty per unit of ETH. Consolidating 64 validators (the maximum, to 2,048 ETH) shrinks per-ETH PQ overhead by 64 ÷ 23 ≈ 2.8× compared to unmerged validators. Note: today's BLS achieves far smaller per-validator footprint still, because it aggregates all validator signatures to a single 96-byte value regardless of count.</p>
         """
     },
     {
@@ -124,7 +123,7 @@ SCENES = [
 <li><strong>Hegóta fork:</strong> Added to the roadmap at the Dec 10 core-dev call; no mainnet date set. Includes draft EIP-8365 (blocks new 0x00 deposits) and draft EIP-8483 (adds PQ key registration for 0x01/0x02 validators).</li>
 <li><strong>Izar fork</strong> (after Hegóta): Includes draft EIP-8530 — replaces BLS12-381 signing keys with leanXMSS + STARKs. No fork date.</li>
 </ul>
-<p>Draft proposal PQ-Orbit proposes a network of 6,144 finality validators as the PQ target — a dramatic reduction from the ~700,000 active today. This is a draft; exact numbers will evolve.</p>
+<p>Draft proposal PQ-Orbit proposes a network of 6,144 finality validators as the PQ target — a dramatic reduction from the ~715k active today (Dec 2026). This is a draft; exact numbers will evolve.</p>
 <p class="def"><strong>leanXMSS:</strong> a post-quantum signature scheme based on hash functions rather than elliptic curves. Secure against quantum computers, but roughly 23× larger per validator signature than current BLS (per @jchaskin22; individual size increases and native aggregation is lost).</p>
         """
     },
@@ -151,7 +150,7 @@ SCENES = [
 <ol>
 <li><strong>Check your credentials.</strong> beaconcha.in shows your withdrawal credential type for every validator. No keys, no signing, no transactions required just to check.</li>
 <li><strong>If 0x00: migrate to 0x01 now.</strong> Free. No downtime. Removes exposure to draft EIP-8530's risk, regardless of how the cryptographic threat resolves.</li>
-<li><strong>Consider 0x01 → 0x02 after the planned Dec 17 and Dec 22 core-dev calls.</strong> This is optional for PQ eligibility (0x01 also qualifies) but enables compounding and network health consolidation. Queue math: 48–95 days at 2 requests/block.</li>
+<li><strong>Consider 0x01 → 0x02 after the planned Dec 17 and Dec 22 core-dev calls.</strong> This is optional for PQ eligibility (0x01 also qualifies) but enables compounding and network health consolidation. Multi-validator merge queue: 48–95 days at the EIP-7251 consolidation rate. A same-validator credential switch (0x01→0x02 without merging) is not in this queue.</li>
 </ol>
 <p>Nobody working on this upgrade will ask for your keys. Never act on messages telling you to migrate or register keys by clicking a link.</p>
         """
@@ -167,7 +166,7 @@ SCENES = [
 <li><strong>Ethereum Foundation (@ethereumfndn)</strong> — Dec 6 blog: BN254 insecure, L1 not at risk, no action needed for ETH accounts. <em>Primary.</em></li>
 <li><strong>Vitalik Buterin (@VitalikButerin)</strong> — Dec 6: BLS12-381 "maybe within nation-state reach, in any case no longer comfortably safe." <em>Primary.</em></li>
 <li><strong>Charles Guillemet (@P3b7_)</strong>, Ledger CTO — Dec 6: CurveSmash 169 submitted / 0 accepted; 78-bit estimate ignores 2^108 RAM. "Don't panic, don't trust, verify." <em>Primary.</em></li>
-<li><strong>Justin Drake (@drakefjustin)</strong>, EF researcher — Dec 3 AI-found classical attack claim. <em>Reported by Coinotag, Forklog, Unchained, Bankless; primary Dec 3 post not read.</em> Oct 7 post: <a href="https://x.com/drakefjustin/status/2107837081313505768" target="_blank">link</a>.</li>
+<li><strong>Justin Drake (@drakefjustin)</strong>, EF researcher — Dec 3 AI-found classical attack claim. <em>Reported by Coinotag, Forklog, Unchained, Bankless.</em></li>
 <li><strong>Preston Van Loon (@preston_vanloon)</strong>, Prysm lead — Dec 12: consolidation adoption was low due to real costs (source validators stop attesting during merge); PQ threat resets that trade-off. <em>Primary.</em></li>
 <li><strong>@jchaskin22</strong>, Ethereum researcher — "PQ sigs 23× larger AND aggregation is lost." <em>Primary.</em></li>
 <li><strong>@donnoh_eth</strong> — 687k validators on 0x01, 28k on 0x02 as of December 2026. <em>Primary.</em></li>
