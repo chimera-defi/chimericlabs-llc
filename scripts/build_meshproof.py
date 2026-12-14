@@ -35,6 +35,9 @@ def money(x):
     return f'{x:,.2f}' if x >= 0.1 else f'{x:.3f}'
 
 
+TABLES = ('router', 'provider')  # the kinds that get a table; any other kind would vanish from the page
+
+
 def of_kind(k):
     return [p for p in data['projects'] if p['kind'] == k]
 
@@ -164,10 +167,43 @@ def synced(text):
     return COUNT.sub(lambda m: re.sub(r'\d+', str(len(routers())), m.group(0)), text)
 
 
+def check_checklist():
+    """Names and keys the page ever carried must stay, or be listed as pending/retired."""
+    lst = json.loads((ROOT / "checklist.json").read_text())
+    pending, retired = lst['pending'], lst['retired']
+    # tracked: names listed on the page outside the tables, each with a one-line reason
+    tracked = data.get('tracked', [])
+    have = {p['name'] for p in data['projects'] if p.get('kind') in TABLES} | {t['name'] for t in tracked}
+    reasons = [*(('tracked name', t['name'], t.get('why')) for t in tracked),
+               *((f'retired {kind[:-1]}', k, why) for kind in ('names', 'keys') for k, why in retired[kind].items())]
+    gone = [f'{what} {k!r} needs a reason' for what, k, why in reasons if not (isinstance(why, str) and why.strip())]
+    gone += [f'project {p["name"]!r} has kind {p.get("kind")!r}; no table shows it' for p in data['projects'] if p.get('kind') not in TABLES]
+    # anything new must be enrolled, or it could later vanish unnoticed
+    gone += [f'add {n!r} to checklist.json names' for n in sorted(have - set(lst['names']))]
+    gone += [f'add key {k!r} to checklist.json keys' for k in sorted(set(data) - set(lst['keys']))]
+    for name in lst['names']:
+        new = lst['renamed'].get(name)
+        here = name in have or (new in have if new else False)
+        if here and name in pending['names']:
+            gone.append(f'{name!r} is back: remove it from checklist.json pending.names')
+        elif not here and name not in [*pending['names'], *retired['names']]:
+            gone.append(f'project {name!r} dropped from data.json')
+    for key in lst['keys']:
+        if key in data and key in pending['keys']:
+            gone.append(f'key {key!r} is back: remove it from checklist.json pending.keys')
+        elif key not in data and key not in [*pending['keys'], *retired['keys']]:
+            gone.append(f'data.json key {key!r} dropped')
+    return gone
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 args = parser.parse_args()
 repo = ROOT.parents[1]
+if args.check:
+    missing = check_checklist()
+    if missing:
+        raise SystemExit('MeshProof checklist: ' + '; '.join(missing))
 targets = {page: lambda t: synced(build(t)), repo / 'research.html': synced, repo / 'llms.txt': synced}
 stale = []
 for path, fn in targets.items():
