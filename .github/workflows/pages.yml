@@ -94,3 +94,7 @@ jobs:
         with:
           # The artifact is ~980 MB; file sync took over the 10 min default on 12-13 (three failed deploys).
           timeout: 1800000
+
+      - name: Every page is served with content
+        # 12-13: a deploy reported success after a 5 s file sync and served 42 pages as 0 bytes.
+        run: bash scripts/check_live_pages.sh _site "${{ steps.deployment.outputs.page_url }}"

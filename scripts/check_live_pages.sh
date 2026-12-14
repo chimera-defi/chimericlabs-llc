@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Fail if any page in the built site is served empty or non-200 on the live site.
+# 12-13: deploy run 49181182421 reported success while 42 pages served 0 bytes.
+# Usage: scripts/check_live_pages.sh SITE_DIR BASE_URL
+set -uo pipefail
+site=${1:?site dir}; base=${2:?base url}; base=${base%/}
+bust=${GITHUB_SHA:-$(date +%s)}  # query string skips any cached copy from the previous deploy
+
+# curl prints "000 0" itself when the request fails.
+fetch() { curl -sS -o /dev/null -m 30 -w '%{http_code} %{size_download}' "$base/$1?v=$bust" 2>/dev/null; }
+
+check() {  # prints the pages that fail, as "code size path"
+  local page code size
+  for page in "$@"; do
+    read -r code size < <(fetch "$page")
+    [ "$code" = 200 ] && [ "${size:-0}" -gt 0 ] || echo "$code $size $page"
+  done
+}
+
+mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
+mapfile -t bad < <(check "${pages[@]}")
+# Two batch retries 20 s apart, in case the CDN is still catching up.
+for _ in 1 2; do
+  [ ${#bad[@]} -eq 0 ] && break
+  sleep 20
+  mapfile -t bad < <(check "${bad[@]##* }")
+done
+
+if [ ${#bad[@]} -gt 0 ]; then
+  printf 'EMPTY OR MISSING: %s\n' "${bad[@]}"
+  echo "${#bad[@]} of ${#pages[@]} pages failed on $base; re-run the deploy"
+  exit 1
+fi
+echo "${#pages[@]} of ${#pages[@]} pages served with content on $base"
