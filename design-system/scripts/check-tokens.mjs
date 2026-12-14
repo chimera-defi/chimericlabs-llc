@@ -2,7 +2,7 @@
 //   node design-system/scripts/check-tokens.mjs
 // Token files (tokens/*.css, any tokens.css) and guidelines/ specimen sheets may hold literals.
 import { readdirSync, readFileSync, lstatSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 const named = "red|green|blue|black|white|gray|grey|orange|yellow|purple|pink|brown|cyan|magenta|teal|navy|maroon|crimson|tomato|coral|gold|silver|lime|olive|indigo|violet|salmon|khaki|ivory|beige";
 const hex = "#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})";
@@ -18,16 +18,17 @@ const patterns = [
 const skipDirs = new Set(["node_modules", ".git", "tokens", "guidelines", "field-lab", "research"]);
 // research explainers served from the root: self-contained inline palette, no Fable stylesheet (12-14: they failed the daily data refresh)
 const skipFiles = new Set(["validator-keys-explainer.html", "elliptic-curve-keys-explainer.html"]);
+const root = process.argv[2] ?? ".";
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
   if (lstatSync(path).isSymbolicLink()) return [];
   if (lstatSync(path).isDirectory()) return skipDirs.has(name) || name.startsWith(".") ? [] : walk(path);
-  return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" && !skipFiles.has(name) ? [path] : [];
+  return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" && !skipFiles.has(relative(root, path)) ? [path] : [];
 });
 
 let bad = 0;
-for (const file of walk(process.argv[2] ?? ".")) {
+for (const file of walk(root)) {
   for (const [i, line] of readFileSync(file, "utf8").split("\n").entries()) {
     // theme-color meta and the data-URI favicon cannot read CSS variables; mask #000 is alpha, not colour
     if (/name="theme-color"|rel="icon"|mask-image/.test(line)) continue;
