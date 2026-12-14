@@ -2630,31 +2630,31 @@
   {
    "feature": "OpenAI-compatible endpoint",
    "who": "AntSeed, OpenRouter, ClawRouter (local proxy on port 8402), Venice",
-   "mesh": "Built: /v1/chat/completions works with the stock openai npm client, plus /v1/messages, /v1/responses and /openapi.json.",
+   "mesh": "/v1/chat/completions works with the stock openai npm client, plus /v1/messages, /v1/responses and /openapi.json.",
    "status": "Built"
   },
   {
    "feature": "Key budgets",
    "who": "AntSeed, OpenRouter (not seen on ClawRouter or Venice)",
-   "mesh": "Built: a key over its budget gets HTTP 402.",
+   "mesh": "A key over its budget gets HTTP 402.",
    "status": "Built"
   },
   {
    "feature": "Routing modes",
    "who": "AntSeed (price, speed, trust), OpenRouter (:floor, :nitro, :exacto), ClawRouter (auto, eco, premium, free)",
-   "mesh": "Built: cheapest by default, :fast for lowest latency, and provider@model to pick a provider by name.",
+   "mesh": "Cheapest by default, :fast for lowest latency, and provider@model to pick a provider by name.",
    "status": "Built"
   },
   {
    "feature": "Per-provider latency",
    "who": "OpenRouter (latency and throughput), AntSeed (trust score), ClawRouter (reliability in ranking)",
-   "mesh": "Built: p50 and last latency, plus success and failure counts.",
+   "mesh": "p50 and last latency, plus success and failure counts.",
    "status": "Built"
   },
   {
    "feature": "Serving disclosure headers",
    "who": "ClawRouter (x-clawrouter-* debug headers); AntSeed (console logs); OpenRouter (per-provider activity)",
-   "mesh": "Built: x-meshproof-* response headers plus the response body.",
+   "mesh": "x-meshproof-* response headers plus the response body.",
    "status": "Built"
   },
   {

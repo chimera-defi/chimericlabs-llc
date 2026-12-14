@@ -77,8 +77,8 @@
 <div class="stats" role="list">
 <div class="stat" role="listitem"><b>4</b><span>contracts built</span></div>
 <div class="stat" role="listitem"><b>3%</b><span>redemption fee</span></div>
-<div class="stat" role="listitem"><b>352</b><span>tests pass</span></div>
-<div class="stat" role="listitem"><b>4</b><span>chain forks pass</span></div>
+<div class="stat" role="listitem"><b>100</b><span>USDC provider stake</span></div>
+<div class="stat" role="listitem"><b>100</b><span>vouchers per batch redeem</span></div>
 </div>
 <nav aria-label="On this page">
 <ol class="jump">
@@ -133,7 +133,7 @@
 <tr><td><span class="chip-s ok">Built</span> SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>168 tests pass, including a local-chain and peer-to-peer run</td></tr>
 <tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets any OpenAI client buy jobs; the demo site shows a job end to end with two providers</td><td>69 tests pass</td></tr>
 <tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>Keeps vouchers on disk until they are redeemed</td><td>Built 3 Dec 2026</td></tr>
-<tr><td><span class="chip-s ok">Passed</span> The same flow on forks of four chains</td><td>Runs the buyer and provider flow against real chain state and real USDC</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
+<tr><td><span class="chip-s ok">Passed</span> The same flow on forks of four chains</td><td>Runs the buyer and provider flow against a copy of each live chain; a separate contract test moves real USDC</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
 </tbody></table></div>
 <p class="note">Test counts from a clean run of the mesh-proof repository at commit ab2f236, 14 Dec 2026.</p>
 </section>
@@ -150,7 +150,19 @@
 
 <section id="forks">
 <h2>Tested on four chains</h2>
-<p>On 5 Dec 2026 we ran MeshProof on local forks of four live chains, with test keys only. The 12-step browser check clicks through the whole buyer and provider flow with a mock USDC. ForkUSDC uses the real chain id and real USDC: it deposits, redeems 3 vouchers, lets the provider withdraw, then lets the buyer withdraw after 2 days.</p>
+<p>On 5 Dec 2026 we ran MeshProof on local forks of four live chains, with test keys only. The 12-step browser check clicks through the whole buyer and provider flow with a mock USDC. A separate contract test uses the real chain id and real USDC: it deposits, redeems 3 vouchers, lets the provider withdraw, then lets the buyer withdraw after 2 days.</p>
+<figure class="pic">
+<svg viewBox="0 0 320 150" role="img" aria-labelledby="f1t f1d">
+<title id="f1t">Fork, then two checks</title>
+<desc id="f1d">A local copy of a real chain on the left. Two arrows lead to two checks. The 12-step browser check uses a mock USDC. The USDC check uses the real chain id and real USDC.</desc>
+<rect class="box" x="4" y="50" width="88" height="44" rx="2"/><text class="t" x="48" y="70" text-anchor="middle">Local fork</text><text class="t2" x="48" y="86" text-anchor="middle">chain id 31337</text>
+<path class="ln" d="M92 66 H140 V28 H168"/><path class="arr" d="M174 28 L166 23 V33 Z"/>
+<path class="ln" d="M92 78 H140 V118 H168"/><path class="arr" d="M174 118 L166 113 V123 Z"/>
+<rect class="hit" x="176" y="8" width="140" height="40" rx="2"/><text class="hit-t" x="246" y="26" text-anchor="middle">12-step browser check</text><text class="hit-t" x="246" y="40" text-anchor="middle">mock USDC</text>
+<rect class="hit" x="176" y="98" width="140" height="40" rx="2"/><text class="hit-t" x="246" y="116" text-anchor="middle">USDC check</text><text class="hit-t" x="246" y="130" text-anchor="middle">real USDC, real chain id</text>
+</svg>
+<figcaption>Both checks ran on each of the four forks.</figcaption>
+</figure>
 <div class="scroll"><table class="stage">
 <caption class="sr">Fork test results by chain</caption>
 <thead><tr><th scope="col">Chain</th><th scope="col">12-step browser check</th><th scope="col">Real-USDC check</th></tr></thead>
@@ -162,7 +174,7 @@
 </tbody></table></div>
 <ul>
 <li>The browser check keeps chain id 31337 and clears the smart-wallet code that some well-known test accounts carry on these chains.</li>
-<li>An Arbitrum fork needs <code>--block-time 1 --mixed-mining</code> so its blocks keep coming; all four chains were rerun on the final code.</li>
+<li>An Arbitrum fork runs with a one-second block time so its blocks keep coming; all four chains were rerun on the final code.</li>
 <li>Design rule from the forks: a receipt signer is an account with no code. A buyer whose account was upgraded with EIP-7702 pays through an ERC-1271 signature check.</li>
 </ul>
 </section>
@@ -187,14 +199,14 @@
 <div class="scroll"><table class="stage"><caption class="sr">Router features, who has them and where MeshProof stands</caption>
 <thead><tr><th scope="col">Feature</th><th scope="col">Who has it</th><th scope="col">MeshProof</th></tr></thead>
 <tbody>
-<tr><th scope="row">OpenAI-compatible endpoint</th><td>AntSeed, OpenRouter, ClawRouter (local proxy on port 8402), Venice</td><td><span class="chip-s ok">Built</span> Built: /v1/chat/completions works with the stock openai npm client, plus /v1/messages, /v1/responses and /openapi.json.</td></tr>
-<tr><th scope="row">Key budgets</th><td>AntSeed, OpenRouter (not seen on ClawRouter or Venice)</td><td><span class="chip-s ok">Built</span> Built: a key over its budget gets HTTP 402.</td></tr>
-<tr><th scope="row">Routing modes</th><td>AntSeed (price, speed, trust), OpenRouter (:floor, :nitro, :exacto), ClawRouter (auto, eco, premium, free)</td><td><span class="chip-s ok">Built</span> Built: cheapest by default, :fast for lowest latency, and provider@model to pick a provider by name.</td></tr>
-<tr><th scope="row">Per-provider latency</th><td>OpenRouter (latency and throughput), AntSeed (trust score), ClawRouter (reliability in ranking)</td><td><span class="chip-s ok">Built</span> Built: p50 and last latency, plus success and failure counts.</td></tr>
-<tr><th scope="row">Serving disclosure headers</th><td>ClawRouter (x-clawrouter-* debug headers); AntSeed (console logs); OpenRouter (per-provider activity)</td><td><span class="chip-s ok">Built</span> Built: x-meshproof-* response headers plus the response body.</td></tr>
+<tr><th scope="row">OpenAI-compatible endpoint</th><td>AntSeed, OpenRouter, ClawRouter (local proxy on port 8402), Venice</td><td><span class="chip-s ok">Built</span> /v1/chat/completions works with the stock openai npm client, plus /v1/messages, /v1/responses and /openapi.json.</td></tr>
+<tr><th scope="row">Key budgets</th><td>AntSeed, OpenRouter (not seen on ClawRouter or Venice)</td><td><span class="chip-s ok">Built</span> A key over its budget gets HTTP 402.</td></tr>
+<tr><th scope="row">Routing modes</th><td>AntSeed (price, speed, trust), OpenRouter (:floor, :nitro, :exacto), ClawRouter (auto, eco, premium, free)</td><td><span class="chip-s ok">Built</span> Cheapest by default, :fast for lowest latency, and provider@model to pick a provider by name.</td></tr>
+<tr><th scope="row">Per-provider latency</th><td>OpenRouter (latency and throughput), AntSeed (trust score), ClawRouter (reliability in ranking)</td><td><span class="chip-s ok">Built</span> p50 and last latency, plus success and failure counts.</td></tr>
+<tr><th scope="row">Serving disclosure headers</th><td>ClawRouter (x-clawrouter-* debug headers); AntSeed (console logs); OpenRouter (per-provider activity)</td><td><span class="chip-s ok">Built</span> x-meshproof-* response headers plus the response body.</td></tr>
 <tr><th scope="row">Per-request receipts</th><td>ClawRouter (clawrouter reconcile against BlockRun&#x27;s ledger); AntSeed (settles on-chain)</td><td><span class="chip-s">Partly built</span> The demo returns a jobRef and an outputHash with a five-check Verify view. Provider-signed receipts come next.</td></tr>
 </tbody></table></div>
-<h3>28 design ideas from other projects</h3>
+<h3>Design ideas from other projects</h3>
 <div class="scroll"><table class="stage"><caption class="sr">Design ideas for MeshProof and the project each comes from</caption>
 <thead><tr><th scope="col">From</th><th scope="col">Idea for MeshProof</th></tr></thead>
 <tbody>
@@ -239,13 +251,13 @@
 <tbody>
 <tr><th scope="row">A. Earn and burn</th><td>The 3% fee splits three ways: 1% router, 1% treasury, 1% burn. Providers earn 1 MESH per $1 of fee, weighted by quality score; the rate halves at 50M, 75M and so on, toward a 100M cap.</td></tr>
 <tr><th scope="row">B. Venice-style credit</th><td>2% of volume funds a credit pool. Locking MESH earns $1 a day of credit.</td></tr>
-<tr><th scope="row">C. Fixed emission</th><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which mints 1,000 MESH a week.</td></tr>
-<tr><th scope="row"><span class="chip-s ok">D. A plus a rebate</span></th><td>Stage 1 is option A: buyers and the bond stay in USDC and MESH is only earned. Stage 2, once MESH trades: a buyer who locks MESH gets 0.5% of its spend back in USDC.</td></tr>
+<tr><th scope="row">C. Fixed emission</th><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which reserves up to 1,000 MESH a week.</td></tr>
+<tr><th scope="row"><span class="chip-s ok">D. A plus a rebate</span></th><td>Stage 1 is option A: buyers and the bond stay in USDC and MESH is only earned. Stage 2, once MESH trades: a buyer who locks MESH gets 0.5% of its spend back in USDC, on up to $1 a week of spend per locked MESH.</td></tr>
 </tbody></table></div>
 <ul>
 <li>D takes the smallest cut of the open marketplaces: 3% from the provider's payout, against AntSeed's 4% and OpenRouter's 5.5%.</li>
 <li>Under D, farming MESH loses money at any price once MESH trades. In B and C, rewards can exceed fees.</li>
-<li>Providers bond one week of their own volume in USDC, at least $100; AntSeed sellers post 10 USDC.</li>
+<li>Under D, providers bond one week of their own volume in USDC, at least $100; AntSeed sellers post 10 USDC.</li>
 <li>The local deployment caps supply at 100M MESH, sets the minimum stake at 100 USDC and limits a slash to 50%.</li>
 </ul>
 </section>
@@ -298,7 +310,7 @@
 <tr><td>Third-party audit of the contracts</td><td>Review before a public launch</td></tr>
 <tr><td>Sybil and self-dealing checks</td><td>Rewards that count only real buyer volume</td></tr>
 <tr><td>Legal read on the MESH token</td><td>Settles option D or the no-token fallback</td></tr>
-<tr><td>Cheaper escrow batch claims</td><td>Escrow batches under 20% of singles, as voucher batches already are</td></tr>
+<tr><td>Cheaper escrow batch claims</td><td>Escrow batches under 20% of singles, as sequential-nonce voucher batches already are</td></tr>
 </tbody></table></div>
 </section>
 
@@ -312,7 +324,6 @@
 <li>OpenRouter fees: <a href="https://openrouter.ai/docs/faq" rel="noopener">openrouter.ai/docs/faq</a>, read 8 Dec 2026.</li>
 <li>Venice DIEM: <a href="https://docs.venice.ai/overview/vvv-diem" rel="noopener">docs.venice.ai/overview/vvv-diem</a>, read 8 Dec 2026.</li>
 <li>AntSeed: its public documentation and repository, commit 1ba0667 of 5 Dec 2026.</li>
-<li>SubQ Savant 1.4: our <a href="../inference-prices/">DispatchBench run</a>, 12 of 12 problems at $0.0043 per attempt, run 3 Dec 2026.</li>
 <li><a href="data.json">Download the data</a> (JSON).</li>
 </ul>
 </section>
@@ -326,6 +337,11 @@
 </div>
 <!-- /share:bar -->
 </main>
+<script type="module">
+// The router tables and price chart moved to /research/routers/; forward their old anchors.
+const moved = new Set(['prices', 'compare-table', 'providers', 'table']);
+if (moved.has(location.hash.slice(1))) location.replace('../routers/' + location.hash);
+</script>
 
 <footer class="site-footer">
 <div class="site-footer-inner">

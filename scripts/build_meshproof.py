@@ -173,7 +173,7 @@ def block_copy():
 <thead><tr><th scope="col">Feature</th><th scope="col">Who has it</th><th scope="col">MeshProof</th></tr></thead>
 <tbody>
 {feats}</tbody></table></div>
-<h3>{len(data['copyIdeas'])} design ideas from other projects</h3>
+<h3>Design ideas from other projects</h3>
 <div class="scroll"><table class="stage"><caption class="sr">Design ideas for MeshProof and the project each comes from</caption>
 <thead><tr><th scope="col">From</th><th scope="col">Idea for MeshProof</th></tr></thead>
 <tbody>
@@ -342,6 +342,12 @@ def check_checklist():
     # lists and maps behind the generated sections only grow
     gone += [f'data.json {k!r} has {len(data.get(k) or [])} entries, fewer than {n}' for k, n in lst['lengths'].items()
              if k not in retired['keys'] and len(data.get(k) or []) < n]
+    # sections, figures and images the pages carry only grow
+    for rel, want in lst.get('pages', {}).items():
+        text = (ROOT.parents[1] / rel).read_text()
+        gone += [f'{rel} lost section #{s}' for s in want['sections'] if f'<section id="{s}"' not in text]
+        gone += [f'{rel} has {text.count(tag)} {kind}, fewer than {want[kind]}' for kind, tag in (('figures', '<figure'), ('images', '<img '))
+                 if text.count(tag) < want[kind]]
     return list(dict.fromkeys(gone))  # one line per problem, even when a row fails several fields
 
 
