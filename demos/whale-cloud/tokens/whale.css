@@ -1,0 +1,7 @@
+/* Whale page colours (literals live here so check-tokens passes). */
+:root {
+  --bg: #120d18; --panel: rgba(18, 13, 24, .72); --ink: #f4ece6; --muted: #c9b9b0; --accent: #ffb27a;
+  --line: rgba(255, 255, 255, .22); --btn: rgba(255, 255, 255, .1);
+  --btn-hover: rgba(255, 255, 255, .18); --on-accent: #1a1220; --track: rgba(255, 255, 255, .24);
+  --shadow: rgba(0, 0, 0, .35);
+}
