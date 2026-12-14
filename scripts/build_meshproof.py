@@ -1,5 +1,5 @@
-"""Rebuild the generated blocks of research/meshproof/index.html from data.json.
-Run with --check to detect drift."""
+"""Rebuild the generated blocks of research/meshproof/ and research/routers/ from data.json.
+Run with --check to detect drift and dropped names, keys or fields (checklist.json)."""
 import argparse
 import json
 import re
@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1] / "research/meshproof"
 page = ROOT / "index.html"
+routers_page = ROOT.parent / "routers/index.html"
 data = json.loads((ROOT / "data.json").read_text())
 
 
@@ -58,6 +59,15 @@ def priced():
     return [p for p in routers() if p.get('price')]
 
 
+FIELDS = {'routing': 'How it routes', 'trust': 'Trust and checks', 'complaint': 'Risk', 'mesh': 'Next to MeshProof'}
+
+
+def details(p):
+    # one closed disclosure per row keeps the table narrow
+    lines = ''.join(f'<p><b>{label}:</b> {esc(p[k])}</p>' for k, label in FIELDS.items() if p.get(k))
+    return f'<details><summary>Routing and risk</summary>{lines}</details>' if lines else ''
+
+
 def project_rows(kind):
     seen = set()
     for p in data['projects']:
@@ -78,7 +88,7 @@ def project_rows(kind):
         cells += [
             (f'${money(basket(p))}' if pr else '–', f'{basket(p):.4f}' if pr else ''),
             (esc(p['fee']), p['fee'].lower()),
-            (esc(p['benefit']), p['benefit'].lower()),
+            (esc(p['benefit']) + details(p), p['benefit'].lower()),
             (srcs, ''),
         ]
         out = ''
@@ -111,19 +121,19 @@ def block_table():
     m = data['matched']
     yield from table_block('router', 'compare-table', 'Inference routers',
         f"One API in front of many models. The price column is in plus out per 1M tokens for {esc(m['label'])}, where the project lists one; – means no public price. Crypto means the project has its own token or buyers pay per call on-chain or by Lightning.",
-        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M', 'Fee model', 'Benefits', 'Sources'], {4})
+        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M', 'Fee model', 'Benefit, routing and risk', 'Sources'], {4})
 
 
 def block_providers():
     yield from table_block('provider', 'providers', 'Inference providers',
         'Projects that run or resell their own inference capacity.',
-        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M', 'Fee model', 'Benefits', 'Sources'], {4})
+        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M', 'Fee model', 'Benefit, routing and risk', 'Sources'], {4})
 
 
 def block_chart():
     ps = sorted(priced(), key=ratio)
     top = max(ratio(p) for p in ps)
-    bars = ''.join(f'<tr><th scope="row">{esc(p["name"])}</th><td><span class="bar" style="width:{100 * ratio(p) / top:.1f}%"></span> {ratio(p):.2f}×</td><td>${money(basket(p))}</td></tr>\n' for p in ps)
+    bars = ''.join(f'<tr><th scope="row">{esc(p["name"])}</th><td><span class="bar" style="width:{80 * ratio(p) / top:.1f}%"></span> {ratio(p):.2f}×</td><td>${money(basket(p))}</td></tr>\n' for p in ps)
     stamp = max(p['price']['date'] for p in ps)
     yield f"""<section id="prices">
 <h2>What inference costs today</h2>
@@ -148,11 +158,119 @@ def block_gas():
 </section>"""
 
 
-BLOCKS = {'table': block_table, 'providers': block_providers, 'chart': block_chart, 'gas': block_gas}
+def usd(x):
+    return f'{x:,.2f}' if x >= 1 else f'{x:.4g}'
 
 
-def build(text):
-    for name, fn in BLOCKS.items():
+def block_matched():
+    rows = data['prices'] + data['crossovers']
+    below = sum(r['offerUSD'][0] < r['listUSD'][0] and r['offerUSD'][1] < r['listUSD'][1] for r in rows)
+    def cell(x, other):
+        return f'<b>{usd(x)}</b>' if x < other else usd(x)
+    body = ''.join(
+        f'<tr><th scope="row">{esc(r["model"].split("/")[1])}</th>'
+        f'<td>{cell(r["listUSD"][0], r["offerUSD"][0])} / {cell(r["listUSD"][1], r["offerUSD"][1])}</td>'
+        f'<td>{cell(r["offerUSD"][0], r["listUSD"][0])} / {cell(r["offerUSD"][1], r["listUSD"][1])}</td>'
+        f'<td>{r["medianDiscountPct"]:g}%</td><td>{r["offers"]} from {r["sellers"]}</td></tr>\n' for r in rows)
+    opus = next(r for r in rows if r['model'].endswith('opus-5.5'))
+    was = data['earlierOpusUSD']
+    yield f"""<section id="matched">
+<h2>Discounts on the Surplus market</h2>
+<p>The best Surplus offer is below the OpenRouter list price, in and out, for {below} of {len(rows)} models. The lower price in each pair is bold. Opus 5.5 was offered at {usd(was[0])} / {usd(was[1])} on {day(data['earlierUTC'][:10])} and {usd(opus['offerUSD'][0])} / {usd(opus['offerUSD'][1])} now.</p>
+<div class="scroll"><table class="stage"><caption class="sr">OpenRouter list price and best Surplus offer per model, USD per 1M input / output tokens</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">OpenRouter list $/1M</th><th scope="col">Surplus best $/1M</th><th scope="col">Surplus median discount</th><th scope="col">Offers</th></tr></thead>
+<tbody>
+{body}</tbody></table></div>
+<p class="note">USD per 1M uncached input / output tokens, before fees. Quotes before a job runs. <a href="{esc(data['catalog'])}">OpenRouter catalog</a> and <a href="{esc(data['market'])}">Surplus market</a>, read {day(data['catalogUTC'][:10])}, {data['catalogUTC'][11:]} UTC.</p>
+</section>"""
+
+
+def block_paid():
+    s, ss, t = data['settlements'], data['settlements']['superSeeder'], data['traffic']
+    yield f"""<section id="paid">
+<h2>Who got paid</h2>
+<p>On AntSeed, three sellers took {s['topThreePct']}% of a day's settlements. Base logs for the 24 hours to {day(s['date'])}:</p>
+<div class="stats" role="list">
+<div class="stat" role="listitem"><b>${s['volumeUSD']:,}</b><span>settled in USDC</span></div>
+<div class="stat" role="listitem"><b>{s['settlements']:,}</b><span>settlements</span></div>
+<div class="stat" role="listitem"><b>{s['sellers']} / {s['buyers']}</b><span>sellers / buyers</span></div>
+<div class="stat" role="listitem"><b>{s['topThreePct']}%</b><span>to the top three sellers</span></div>
+</div>
+<ul>
+<li>Buyers who sent at least {s['thresholdPct']}% of their spend to one seller made up {s['loyalPct']}% of volume. The top three buyers made up {s['topThreeBuyersPct']}%. No settlement had the same buyer and seller address.</li>
+<li>The AntSeed dashboard showed ${s['dashboardUSD']:,} and {s['dashboardSettlements']:,} settlements for the same day. Logs read through Base block {s['block']:,}.</li>
+<li>Super Seeder, an AntSeed seller: ${ss['volumeUSD']:,} across {ss['settlements']:,} settlements and {ss['buyers']} buyers in {ss['days']} days (dashboard: {ss['dashboardSettlements']:,} settlements, {ss['dashboardBuyers']} buyers). Its prices, estimated from log fields, ran {ss['priceMultiple'][0]}–{ss['priceMultiple'][1]}× that day's base rates: {esc(s['estimatedRange'])} of Venice list prices by model, against a stated {ss['statedPct']}%. Some Claude offers quoted {esc(ss['claudeOfferPct'])} of list. It advertised a {ss['yieldPct']}% return in SEED.</li>
+<li>AntSeed's documentation puts the ANTS buyer reward pool at about ${s['emissions']['buyerPoolUSD']:,}, against about ${s['emissions']['weeklySpendUSD']:,} of weekly spend.</li>
+<li>Surplus said on {day(t['date'])} that it served about one in {t['oneIn']} tokens worldwide ({100 / t['oneIn']:.2f}%).</li>
+</ul>
+</section>"""
+
+
+def block_subscription():
+    cad = data['monthlyCAD']
+    week = cad * 12 / 52
+    rows = ''.join(
+        f'<tr><th scope="row">{esc(q["model"].split("-")[0].title())}</th><td>{day(q["date"])}</td><td>{q["weeklyPct"][0]}→{q["weeklyPct"][1]}%</td><td>{q["tokens"]:,}</td>'
+        f'<td>{week * (q["weeklyPct"][0] - q["weeklyPct"][1]) / 100 / (q["tokens"] / 1e6):.2f}</td></tr>\n' for q in data['quota'])
+    yield f"""<section id="subscription">
+<h2>What a subscription works out to</h2>
+<p>Google AI Pro costs CA${cad} a month. Two Gemini 4 runs used a measured share of the weekly quota, which prices their tokens at about CA$0.50 per 1M.</p>
+<div class="scroll"><table class="stage"><caption class="sr">Gemini 4 subscription runs: quota used, tokens and CA$ per 1M tokens</caption>
+<thead><tr><th scope="col">Gemini 4</th><th scope="col">Run</th><th scope="col">Weekly quota left</th><th scope="col">Tokens in + out</th><th scope="col">CA$ per 1M</th></tr></thead>
+<tbody>
+{rows}</tbody></table></div>
+<p class="note">CA${cad} × 12 / 52 per week, times the quota share used, divided by tokens in millions. Medium effort on a shared account; quota readings are rounded.</p>
+</section>"""
+
+
+def block_speed():
+    rows = ''.join(
+        f'<tr><th scope="row">{esc(a["model"])}</th><td>{day(a["date"])}</td><td>{a["passed"]}/{a["tried"]}</td><td>{a["totalUSD"] / a["tried"]:.4f}</td><td>{a["medianSeconds"]:.1f} s</td></tr>\n'
+        for a in data['attempts'])
+    slow = max(data['attempts'], key=lambda a: a['medianSeconds'])
+    yield f"""<section id="speed">
+<h2>Speed and correctness</h2>
+<p>All three models solved the same {slow['tried']} Python problems on the first try. {esc(slow['model'])} took longest, at a median of {slow['medianSeconds']:.0f} s.</p>
+<div class="scroll"><table class="stage"><caption class="sr">DispatchBench first attempts: passes, USD per try and median time</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Run</th><th scope="col">Passed</th><th scope="col">$ per try</th><th scope="col">Median time</th></tr></thead>
+<tbody>
+{rows}</tbody></table></div>
+<p class="note">DispatchBench first attempts, API-price equivalents in USD. <a href="{esc(data['bench'])}">Raw results</a>.</p>
+</section>"""
+
+
+def block_kinds():
+    rows = ''.join(f'<tr><th scope="row">{esc(c["name"])}</th><td>{esc(c["text"])}</td></tr>\n' for c in data['classes'])
+    yield f"""<section id="kinds">
+<h2>Five kinds of seller</h2>
+<div class="scroll"><table class="stage"><caption class="sr">Kinds of inference seller and how each charges</caption>
+<thead><tr><th scope="col">Kind</th><th scope="col">How it sells</th></tr></thead>
+<tbody>
+{rows}</tbody></table></div>
+</section>"""
+
+
+def block_tracked():
+    items = ''.join(f'<li><b>{esc(t["name"])}</b>: {esc(t["why"])}{" " + link(t["url"], host(t["url"])) if t.get("url") else ""}</li>\n'
+                    for t in sorted(data['tracked'], key=lambda t: t['name'].lower()))
+    yield f"""<section id="tracked">
+<h2>Tracked, not compared</h2>
+<p>These sell compute, training, tokens or payment rails rather than inference per call, have moved or closed, or have no public price page.</p>
+<ul class="cols">
+{items}</ul>
+</section>"""
+
+
+PAGE_BLOCKS = {
+    page: {'table': block_table, 'providers': block_providers, 'chart': block_chart, 'gas': block_gas},
+    routers_page: {'chart': block_chart, 'table': block_table, 'providers': block_providers, 'kinds': block_kinds,
+                   'matched': block_matched, 'paid': block_paid, 'subscription': block_subscription,
+                   'speed': block_speed, 'tracked': block_tracked},
+}
+
+
+def build(text, blocks):
+    for name, fn in blocks.items():
         pat = re.compile(rf'(<!-- generated:{name} -->\n).*?(<!-- /generated:{name} -->)', re.S)
         if not pat.search(text):
             raise SystemExit(f'missing marker {name}')
@@ -160,18 +278,21 @@ def build(text):
     return text
 
 
-COUNT = re.compile(r'(?:a )?(?:sortable )?table of \d+ inference routers')
+COUNTS = {'router': re.compile(r'(?:a )?(?:sortable )?table of \d+ inference routers|\d+ inference routers and'),
+          'provider': re.compile(r'\d+ inference providers')}
 
 
 def synced(text):
-    return COUNT.sub(lambda m: re.sub(r'\d+', str(len(routers())), m.group(0)), text)
+    for kind, pat in COUNTS.items():
+        text = pat.sub(lambda m: re.sub(r'\d+', str(len(of_kind(kind))), m.group(0), count=1), text)
+    return text
 
 
 def check_checklist():
-    """Names and keys the page ever carried must stay, or be listed as pending/retired."""
+    """Names, keys and row details the pages ever carried must stay, or be retired with a reason."""
     lst = json.loads((ROOT / "checklist.json").read_text())
-    pending, retired = lst['pending'], lst['retired']
-    # tracked: names listed on the page outside the tables, each with a one-line reason
+    retired = lst['retired']
+    # tracked: names listed on the routers page outside the tables, each with a one-line reason
     tracked = data.get('tracked', [])
     have = {p['name'] for p in data['projects'] if p.get('kind') in TABLES} | {t['name'] for t in tracked}
     reasons = [*(('tracked name', t['name'], t.get('why')) for t in tracked),
@@ -183,17 +304,22 @@ def check_checklist():
     gone += [f'add key {k!r} to checklist.json keys' for k in sorted(set(data) - set(lst['keys']))]
     for name in lst['names']:
         new = lst['renamed'].get(name)
-        here = name in have or (new in have if new else False)
-        if here and name in pending['names']:
-            gone.append(f'{name!r} is back: remove it from checklist.json pending.names')
-        elif not here and name not in [*pending['names'], *retired['names']]:
+        if name not in have and new not in have and name not in retired['names']:
             gone.append(f'project {name!r} dropped from data.json')
-    for key in lst['keys']:
-        if key in data and key in pending['keys']:
-            gone.append(f'key {key!r} is back: remove it from checklist.json pending.keys')
-        elif key not in data and key not in [*pending['keys'], *retired['keys']]:
-            gone.append(f'data.json key {key!r} dropped')
-    return gone
+    gone += [f'data.json key {k!r} dropped' for k in lst['keys'] if k not in data and k not in retired['keys']]
+    # row details only grow: each named row keeps its fee, benefit, price, routing, trust, risk and MeshProof notes
+    rows = {p['name']: p for p in data['projects']}
+    for field, names in lst['fields'].items():
+        for name in names:
+            p = rows.get(name) or rows.get(lst['renamed'].get(name))
+            if p is None and name not in retired['names']:
+                gone.append(f'{name!r} left the tables; retire it in checklist.json with a reason')
+            elif p is not None and len(str(p.get(field) or '').strip()) < 12:
+                gone.append(f'{name!r} lost its {field!r} text')
+    # lists and maps behind the generated sections only grow
+    gone += [f'data.json {k!r} has {len(data.get(k) or [])} entries, fewer than {n}' for k, n in lst['lengths'].items()
+             if k not in retired['keys'] and len(data.get(k) or []) < n]
+    return list(dict.fromkeys(gone))  # one line per problem, even when a row fails several fields
 
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -204,7 +330,8 @@ if args.check:
     missing = check_checklist()
     if missing:
         raise SystemExit('MeshProof checklist: ' + '; '.join(missing))
-targets = {page: lambda t: synced(build(t)), repo / 'research.html': synced, repo / 'llms.txt': synced}
+targets = {**{path: (lambda t, b=blocks: synced(build(t, b))) for path, blocks in PAGE_BLOCKS.items()},
+           repo / 'research.html': synced, repo / 'llms.txt': synced}
 stale = []
 for path, fn in targets.items():
     before = path.read_text()
