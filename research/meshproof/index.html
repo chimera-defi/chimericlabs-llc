@@ -99,6 +99,7 @@
 <div class="art-col">
 <section id="how">
 <h2>How a job works</h2>
+<p>The model runs off-chain; the money and the job records live on-chain.</p>
 <figure class="pic">
 <svg viewBox="0 0 320 120" role="img" aria-labelledby="g1t g1d">
 <title id="g1t">One job, from prompt to payout</title>
@@ -131,7 +132,7 @@
 <tbody>
 <tr><td><span class="chip-s ok">Built</span> Four contracts: token, registry, channels, rewards</td><td>Holds USDC channels, provider stakes and MESH rewards</td><td>787 lines of Solidity; 115 tests pass</td></tr>
 <tr><td><span class="chip-s ok">Built</span> SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>168 tests pass, including a local-chain and peer-to-peer run</td></tr>
-<tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets OpenAI-compatible clients buy jobs; the demo site shows a job end to end with two providers</td><td>69 tests pass</td></tr>
+<tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets OpenAI-compatible clients buy jobs; the demo site shows a job end to end with two providers running a mock echo model</td><td>69 tests pass</td></tr>
 <tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>With a store configured, keeps vouchers on disk until they are redeemed</td><td>Built 3 Dec 2026</td></tr>
 <tr><td><span class="chip-s ok">Passed</span> The same flow on forks of four chains</td><td>Runs the buyer and provider flow against a copy of each live chain; a separate contract test uses the real USDC contract</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
 </tbody></table></div>
@@ -175,7 +176,7 @@
 <ul>
 <li>The browser check keeps chain id 31337 and clears the smart-wallet code that some well-known test accounts carry on these chains.</li>
 <li>An Arbitrum fork runs with a one-second block time so its blocks keep coming; all four chains were rerun on the final code.</li>
-<li>Design rule from the forks: a receipt signer is an account with no code. A buyer whose account was upgraded with EIP-7702 pays through an ERC-1271 signature check.</li>
+<li>Design rule from the forks: a receipt signer is an account with no code. A buyer whose account was upgraded with EIP-7702 can pay only if the account its code points to supports ERC-1271 signature checks.</li>
 </ul>
 </section>
 
@@ -250,9 +251,9 @@
 <thead><tr><th scope="col">Option</th><th scope="col">How it works</th></tr></thead>
 <tbody>
 <tr><th scope="row">A. Earn and burn</th><td>The 3% fee splits three ways: 1% router, 1% treasury, 1% burn. Providers earn 1 MESH per $1 of fee, weighted by quality score; the rate halves at 50M, 75M and so on, toward a 100M cap.</td></tr>
-<tr><th scope="row">B. Venice-style credit</th><td>2% of volume funds a credit pool. Locking MESH earns $1 a day of credit.</td></tr>
-<tr><th scope="row">C. Fixed emission</th><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which reserves up to 1,000 MESH a week.</td></tr>
-<tr><th scope="row"><span class="chip-s ok">D. A plus a rebate</span></th><td>Stage 1 is option A: buyers and the bond stay in USDC and MESH is only earned. Stage 2, once MESH trades: a buyer who locks MESH gets 0.5% of its spend back in USDC, on up to $1 a week of spend per locked MESH.</td></tr>
+<tr><th scope="row">B. Venice-style credit</th><td>2% of volume funds a credit pool. Locking MESH earns up to $1 a day of credit; if volume falls, the pool covers less.</td></tr>
+<tr><th scope="row">C. Fixed emission</th><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which reserves up to 1,000 MESH a week and mints it when providers claim.</td></tr>
+<tr><th scope="row"><span class="chip-s ok">D. A plus a rebate</span></th><td>Stage 1 is option A: buyers and the bond stay in USDC and MESH is only earned. Stage 2, once MESH trades: a buyer who locks MESH gets 0.5% of its spend back in USDC, on up to $1 a week of spend per locked MESH. Rewards count fees after rebates.</td></tr>
 </tbody></table></div>
 <ul>
 <li>D's cut is 3%, taken from the provider's payout. AntSeed takes 4% at settlement; OpenRouter charges buyers 5.5% on card top-ups ($0.80 minimum) and 5% on crypto.</li>
