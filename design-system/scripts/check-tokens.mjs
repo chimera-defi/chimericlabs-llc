@@ -9,6 +9,7 @@ const hex = "#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})";
 const patterns = [
   new RegExp(`(?<![\\w"'=.\\[])${hex}(?![\\w-])`),                       // hex in CSS values (not JS selectors such as "#feed")
   /(?<=["'])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})(?=["'])/,                       // quoted 6/8-digit hex: fill="#ff0000"
+  /(?<![\w-])(?:fill|stroke|color|stop-color|flood-color|lighting-color|bgcolor)\s*=\s*["']#(?:[0-9a-fA-F]{3,4})["']/i, // short hex only in colour attributes; "#abc" selectors and href="#top" stay allowed
   /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*(?!var\(|from\b)[\d.]/,       // colour functions with literal args
   /\bcolor\(\s*(?!var\(|from\b)[\w-]+\s+[\d.]/,                              // color(display-p3 1 0 0)
   new RegExp(`(?:color|background(?:-color)?|border(?:-[a-z]+)*|fill|stroke|outline(?:-color)?|box-shadow)\\s*:[^;{}]*\\b(?:${named})\\b`), // named colour values
