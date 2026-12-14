@@ -46,8 +46,11 @@ export const mountUI = live => {
   let shown = '';
   live.onFrame = (t, s) => {
     if (document.activeElement !== time) time.value = t;
-    const state = `${live.playing} ${live.params.cam}`;   // a drag in Fly hands the camera back, so the toggle follows the scene
-    if (state !== shown) { shown = state; syncPlay(); syncCam(); }
+    const state = [live.playing, live.params.cam, ...PARAMS.map(k => live.params[k])].join();   // a drag in Fly or a live.update() elsewhere moves the scene, so the controls follow it
+    if (state !== shown) {
+      shown = state; syncPlay(); syncCam();
+      for (const k of PARAMS) if (document.activeElement !== $(k)) $(k).value = live.params[k];
+    }
     const now = performance.now();
     if (now - lastStats < 500) return;
     lastStats = now;
