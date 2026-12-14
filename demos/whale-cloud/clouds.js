@@ -160,20 +160,48 @@ vec3 sky(vec3 rd){
   vec3 disc = mix(sunCol*haloTint*1.5, discCol, .32 + .68*core);
   c += disc*limb*(1. - .18*night) + sunCol*haloTint*(innerBloom*.95 + midBloom*.72);
 
-  if(night > 0.){   // night: richer stars and a glowing aurora ribbon over the horizon
+  if(night > 0.){   // night: richer stars and two layered flowing aurora curtains
     float starMask = smoothstep(1.0, 2.4, r);
-    float wave = .04*sin(rd.x*3.6 + clock*.15) + .022*sin(rd.z*5.2 - clock*.12);
-    float ay = e - (.115 + wave);
-    float curtain = ay > 0. ? exp(-ay*28.) : exp(-ay*ay*900.);
-    float rayPhase = rd.x*24. + rd.z*14. + 1.8*sin(rd.x*5. + clock*.2);
-    float rays = .3 + .7*pow(.5 + .5*sin(rayPhase + clock*.35), 2.4);
-    vec3 aurCol = mix(vec3(.05, .95, .62), vec3(.14, .72, 1.08), smoothstep(0., .045, ay));
-    aurCol = mix(aurCol, vec3(.68, .18, 1.12), smoothstep(.03, .10, ay));
-    c += night*(stars(rd)*3.8*starMask + curtain*rays*aurCol*.34*aur);
+    float az = atan(rd.x, max(.15, -rd.z));
+    float w1 = .042*sin(az*2.7 + clock*.11) + .024*sin(az*5.8 - clock*.08) + .011*sin(az*11.6 + 1.2*sin(az*3.2) - clock*.13);
+    float ay1 = e - (.102 + w1);
+    float fold1 = .40 + .60*smoothstep(-.5, .65, sin(az*4.5 + clock*.07));
+    float sk1 = smoothstep(-.008, .004, ay1) * (.60*exp(-max(ay1, 0.)*9.5) + .62*exp(-max(ay1, 0.)*28.));
+    float s1a = sin(az*56. + 2.8*sin(az*6.2 + clock*.12) - ay1*11. + clock*.20);
+    float s1b = sin(az*124. - 1.9*cos(az*13.4 - clock*.16) + ay1*7. - clock*.14);
+    float rays1 = (.14 + .76*pow(clamp(.5 + .36*s1a + .24*s1b, 0., 1.), 2.8) + .52*pow(max(s1a, 0.), 8.)) * fold1;
+    vec3 col1 = mix(vec3(.06, .98, .66), vec3(.14, .72, 1.08), smoothstep(.003, .052, ay1));
+    col1 = mix(col1, vec3(.72, .20, 1.20), smoothstep(.038, .13, ay1));
+
+    float w2 = .048*sin(az*2.1 - clock*.09 + 1.7) + .022*cos(az*5.1 + clock*.11) + .010*sin(az*10.4 - clock*.10);
+    float ay2 = e - (.150 + w2);
+    float fold2 = .38 + .62*smoothstep(-.4, .6, cos(az*3.8 - clock*.06 + .9));
+    float sk2 = smoothstep(-.012, .007, ay2) * exp(-max(ay2, 0.)*9.0);
+    float s2a = sin(az*68. - 2.2*sin(az*7.6 - clock*.10) + ay2*9. - clock*.16);
+    float s2b = sin(az*138. + 1.6*cos(az*14.8 - clock*.13) - clock*.11);
+    float rays2 = (.12 + .78*pow(clamp(.5 + .34*s2a + .22*s2b, 0., 1.), 2.8)) * fold2;
+    vec3 col2 = mix(vec3(.10, .86, .90), vec3(.48, .28, 1.16), smoothstep(.008, .082, ay2));
+    col2 = mix(col2, vec3(.82, .22, 1.12), smoothstep(.062, .16, ay2));
+
+    float aurFade = smoothstep(.85, 2.5, r);
+    vec3 aurora = (sk1*rays1*col1*.30 + sk2*rays2*col2*.22) * aur * mix(.32, 1., aurFade);
+    c += night*(stars(rd)*3.8*starMask + aurora);
   }
   return c;
 }
-vec3 tm(vec3 x){ x *= expo; vec3 c = pow(clamp((x*(2.51*x + .03)) / (x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2)); return clamp(mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.25), 0., 1.); }
+vec3 tm(vec3 x){
+  x *= expo;
+  if(night > 0.){
+    vec3 xn = x / (1. + .24*x);
+    x = mix(x, xn, night);
+  }
+  vec3 c = pow(clamp((x*(2.51*x + .03)) / (x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2));
+  if(night > 0.){
+    vec3 cn = c * .94 + vec3(.010, .009, .026) * (1. - c);
+    c = mix(c, cn, night);
+  }
+  return clamp(mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.25), 0., 1.);
+}
 void main(){
   vec2 px = gl_FragCoord.xy + jit, uv = px/res;
   vec4 v = projInv * vec4(uv*2. - 1., 1., 1.); vec3 rd = normalize((camW * vec4(normalize(v.xyz/v.w), 0.)).xyz), ro = camPos;
@@ -201,7 +229,7 @@ void main(){
   float forward = smoothstep(.2,.95,mu);
   if(t1 > t0){
     // Keep a reserve through the arch and splash so the deck behind them survives.
-    float ns = throughBank ? steps * 1.25 : (splash ? max(steps,160.) : steps);
+    float ns = throughBank ? steps * 1.25 : steps; if(splash) ns = max(ns, 160.);
     float t = t0 + max(.02,t0*.006)*bn, last = 0., fineUntil = -1.;
     bool coarse = false;
     for(int i = 0; i < 200; i++){
@@ -220,16 +248,17 @@ void main(){
         float depth = clamp((top-p.y)/.7,0.,1.);
         float up = smoothstep(1.,6.,p.y)*(1.-depth);
         vec3 dayAmb = mix(vec3(.085,.125,.23)+hor*.035, zen*.38+vec3(.05,.12,.19), up);
-        vec3 nightAmb = mix(vec3(.018,.010,.055), vec3(.022,.038,.098), up);
+        vec3 nightAmb = mix(vec3(.036,.028,.092), vec3(.048,.062,.145), up);
         vec3 ambient = mix(dayAmb, nightAmb, night);
         if(gapBank <= 0.){
           float occ = bank(p+vec3(.04,.32,.1),t,gb);
           ambient *= mix(1.48,.5,occ);
         }
-        vec3 rimCol = mix(sunCol, discCol*.67, forward*(.39 + .25*night));
-        float moonRim = mix(light, pow(max(light, 0.), 1.75) * mix(.38, 1.15, forward), night);
-        vec3 L = rimCol*moonRim*(.74 - .16*night) + ambient*(1. - (.56 + .16*night)*depth)*(.55 + .45*exp(-tau*.16));
-        if(night > 0.) L += night*mix(vec3(.012,.030,.085), vec3(.028,.006,.065), depth)*exp(-tau*.25);
+        vec3 rimCol = mix(sunCol, mix(discCol*.67, vec3(.78, .84, 1.04), .42*night), forward*(.39 + .25*night));
+        float mLight = light * mix(.38, .92, forward);
+        float moonRim = mix(light, mLight / (1. + .52 * mLight), night);
+        vec3 L = rimCol*moonRim*(.74 - .16*night) + ambient*(1. - (.56 - .12*night)*depth)*(.55 + .45*exp(-tau*.16));
+        if(night > 0.) L += night*mix(vec3(.024,.044,.115), vec3(.048,.024,.105), depth)*exp(-tau*.22);
         if(glowPos.w > 0.){ vec3 dw = p - glowPos.xyz; L += glowCol*glowPos.w*exp(-dot(dw, dw)*.16); }   // the whale's own light on the clouds around it
         float ds = min(fine,t1-t), tr = exp(-SE*s*ds);
         if(!snap && t+ds >= zW){
@@ -254,9 +283,11 @@ void main(){
   }
   if(!snap){ cF = col; TF = T; twF = tw; }
   vec3 fl = normalize(vec3(rd.x, .001, rd.z)), hz = mix(sky(fl), hazeCol, .77);
-  float haze = fog(tw,T);
+  if(night > 0.) hz = mix(hz, sky(fl) + vec3(.018, .025, .055), .55 * night);
+  float dEff = T < .99999 ? tw/(1.-T) : 140.;
+  float haze = mix(fog(tw,T), 1. - exp(-dEff*(.012 + .00048*dEff)), night);
   col = mix(col,hz*(1.-T),haze); cF = mix(cF,hz*(1.-TF),fog(twF,TF));
-  vec3 full = tm(col + T*mix(hz, sky(rd), smoothstep(-.035, .01, rd.y)));
+  vec3 full = tm(col + T*mix(hz, sky(rd), smoothstep(mix(-.035, -.045, night), mix(.01, .065, night), rd.y)));
   float fw = zW < 1e3 ? (1. - exp(-zW/32.))*.5 : haze;
   vec3 front = (TF < .999 ? tm(cF/(1. - TF))*(1. - TF) : vec3(0.)) + TF*fw*tm(hz); float TFo = TF*(1. - fw);   // display-space 'over': the whale is display-referred
   vec4 hA = texture(histA, gl_FragCoord.xy/res), hB = texture(histB, gl_FragCoord.xy/res);

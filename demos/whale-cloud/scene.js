@@ -68,10 +68,12 @@ const view = { ...HOME, sunB: SUN0.b, sunE: SUN0.e };
 const P = { tod: null, azimuth: null, elevation: null, cut: 0, nightBlend: null, auroraGain: null, cover: .5, wind: 1, bearing: 0, cam: 'orbit' }, WIND = .04;
 let phase = 0, phaseT = 0;
 function place(v) {
-  const cp = Math.cos(v.pitch); cam.position.set(P0.x + v.r * Math.sin(v.yaw) * cp, P0.y + v.r * Math.sin(v.pitch), P0.z + v.r * Math.cos(v.yaw) * cp);
+  const r = cam.aspect < 1 ? v.r * Math.min(1.65, (Math.tan(20 * rad) * 1.778) / (Math.tan(cam.fov * rad / 2) * cam.aspect)) : v.r;
+  const ry = cam.aspect < 1 ? v.r : r;
+  const cp = Math.cos(v.pitch); cam.position.set(P0.x + r * Math.sin(v.yaw) * cp, P0.y + ry * Math.sin(v.pitch), P0.z + r * Math.cos(v.yaw) * cp);
   cam.lookAt(P0); cam.updateMatrixWorld();
 }
-function setAspect(w, h) { const a = w / h; cam.aspect = a; cam.fov = a < 1 ? Math.min(75, 2 * Math.atan(Math.tan(28 * rad) / a) / rad) : 40; cam.updateProjectionMatrix(); }   // portrait: keep the leap's width in frame
+function setAspect(w, h) { const a = w / h; cam.aspect = a; cam.fov = a < 1 ? Math.min(82, 2 * Math.atan(Math.tan(28 * rad) / a) / rad) : 40; cam.updateProjectionMatrix(); }   // portrait: keep the leap's width in frame
 
 // ---- timeline (s): the whale leaves the deck, hangs on the sun at TM, and re-enters
 const T = 10, TM = 3.5, HALF = 3.35, L = 3, X1 = -3.4, X2 = 3.4, Y0 = -.4;
