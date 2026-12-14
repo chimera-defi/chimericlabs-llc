@@ -148,7 +148,7 @@ if (film) {
 
 function startLive() {
   const DPR = Math.min(devicePixelRatio || 1, 1.5), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, ui = document.getElementById('ui');
-  let t = reduce ? TM : 0, play = !reduce, last = performance.now(), camMoved = true, dragging = false, ft = 16, raf = 0, tick = 0, lastIn = -1e9;
+  let t = reduce ? TM : 0, play = !reduce, last = performance.now(), camMoved = true, dragging = false, ft = 16, raf = 0, tick = 0, lastIn = -1e9, wasStill = false, drawnT = -1;
   const poke = () => { lastIn = performance.now(); };   // any input counts as moving for 300 ms, so a paused slider drag stays cheap
   const resize = () => { R.setPixelRatio(DPR); R.setSize(innerWidth, innerHeight, false); setAspect(innerWidth, innerHeight); camMoved = true; };
   addEventListener('resize', resize); resize();
@@ -170,7 +170,7 @@ function startLive() {
   });
   const up = e => { pts.delete(e.pointerId); pinch0 = 0; if (!pts.size) dragging = false; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); view.r *= Math.exp(e.deltaY * .001); lim(); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.r *= Math.exp(e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .001); lim(); }, { passive: false });   // line-mode wheels (Firefox) report lines, not pixels
   addEventListener('keydown', e => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); setPlay(!play); } });
   // adaptive cost: the cloud pass resolution follows the frame time; once nothing moves it climbs to full and the image settles
   function loop(now) {
@@ -179,7 +179,9 @@ function startLive() {
     const moving = dragging || now - lastIn < 300, still = !play && !camMoved && !moving;
     if (still) tick = now; else if (now - tick > 400) { tick = now; lv = ft > 34 ? Math.max(0, lv - 1) : ft < 20 ? Math.min(LV.length - 1, lv + 1) : lv; }
     scale = still ? 1 : LV[lv];
-    if (!(still && clouds.samples > 48)) { place(view); frame(t, { reset: camMoved, live: true, moving }); }
+    // settling restarts the history when motion stops or the time jumps while still, so a pause or scrub sharpens at full scale with no trails
+    const settle = still && (!wasStill || t !== drawnT); wasStill = still;
+    if (settle || !(still && clouds.samples > 48)) { place(view); frame(t, { reset: camMoved || settle, live: true, moving }); drawnT = t; }
     camMoved = false; raf = requestAnimationFrame(loop);
   }
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } });
