@@ -766,8 +766,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">156</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">30</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">158</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">32</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-14">2026-12-14</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -786,6 +786,24 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-14">2026-12-14</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Fable 5.2 (independent advisor)</td>
+<td data-label="What">Benchmark comparison and a 200-day screen for the live book review</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. One year of daily closes for the index fund, its 3x fund and the held names was read from a public quote source for accounting on the live book. No strategy was scored.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-14">2026-12-14</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Codex</td>
+<td data-label="What">Verify the combined exit watcher using completed daily closes</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">The dry run used historical prices inside the sealed window to warm up moving averages for current alerts. No research score or holdout evaluation.</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-14">2026-12-14</time></th>
 <td data-label="Kind">looked</td>
