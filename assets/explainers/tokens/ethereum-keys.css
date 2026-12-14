@@ -1,0 +1,27 @@
+/* Colours for research/ethereum-keys: the diagram colours of the validator-keys page plus the light-mode text colours and TL;DR label of the elliptic-curve page. */
+:root {
+  --fig-panel: #18181c;
+  --fig-ink: #18181c;
+  --fig-muted: #8888a0;
+  --fig-line: #28282f;
+  --fig-line-strong: #38383f;
+  --fig-red: #ef4444;
+  --fig-green: #22c55e;
+  --fig-amber: #f59e0b;
+  --fig-blue: #60a5fa;
+  --fig-blue-strong: #3b82f6;
+  --fig-accent: #8b1a2a;
+  --fig-accent-light: #c4293d;
+  --video-bg: #000;
+  --caption-grey: #888;
+  --tldr-dark: #e46a79;
+}
+@media (prefers-color-scheme: light) { :root {
+  --fig-panel: #f1f1f5;
+  --green: #15803d; --amber: #b45309; --red: #b91c1c; --blue: #1d4ed8; --accent-light: #8b1a2a;
+}}
+:root[data-theme="light"] {
+  --fig-panel: #f1f1f5;
+  --green: #15803d; --amber: #b45309; --red: #b91c1c; --blue: #1d4ed8; --accent-light: #8b1a2a;
+}
+:root[data-theme="dark"] { --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --blue: #60a5fa; --accent-light: #c4293d; }
