@@ -25,10 +25,10 @@ SCENES = [
         "id": "s02",
         "title": "An elliptic curve: easy forward, hard to reverse",
         "sub": "The math behind private keys — and why the security estimate, not the problem itself, is what shifts",
-        "img_alt": "Elliptic curve with points P, Q, R' (third intersection of secant line through P and Q), and P+Q (reflection of R' across the x-axis) marked; callout box on the right: 'Easy forward: k·G = Public Key' (yellow) and 'Hard to reverse: k from Public Key = ?' (red), with 'Classical computers: no.'; inset note: 'Shor attacks EC discrete log, not keccak preimages'",
+        "img_alt": "Elliptic curve with points P, Q, R' (third intersection of secant line through P and Q), and P+Q (reflection of R' across the x-axis) marked; callout box on the right: 'Easy forward: k·G = Public Key' (yellow) and 'Hard to reverse: k from Public Key = ?' (red), with 'Classical computers: no.'",
         "body": """
 <p>An elliptic curve is a mathematical structure where multiplying a point by a number is easy to compute but hard to reverse.</p>
-<p>Your private key is a large number. Your public key is that number multiplied onto the curve. Anyone can verify a signature using the public key; recovering the private key from the public key requires solving the <strong>elliptic curve discrete logarithm problem</strong>. The best known classical algorithm, Pollard's rho, takes roughly √n steps where n is the group order — for a 256-bit group, that is about √(2^256) = 2^128 steps. For secp256k1 (256-bit group) this gives ~128 bits of classical security. BLS12-381 and BN254 have lower estimated classical security levels by this measure.</p>
+<p>Your private key is a large number. Your public key is that number multiplied onto the curve. Anyone can verify a signature using the public key; recovering the private key from the public key requires solving the <strong>elliptic curve discrete logarithm problem</strong>. The best known classical algorithm, Pollard's rho, takes roughly √n steps where n is the group order — for a 256-bit group, that is about √(2^256) = 2^128 steps. For secp256k1 (256-bit group) this gives ~128 bits of classical security. BLS12-381 and BN254 also have ~255-bit subgroups, so the rho measure also gives ~127 bits — comparable to secp256k1. Their practical security estimates are lower not from rho itself but from pairing-specific and embedding-field attacks that reduce the effective security margin.</p>
 <p>Ethereum uses three different curves for three different purposes. Each has different security properties and a different threat level as of December 2026.</p>
 <p><strong>Quantum threat (Shor's algorithm):</strong> A cryptographically relevant quantum computer (CRQC) running Shor's algorithm could solve the elliptic-curve discrete log in polynomial time — breaking BLS12-381 (validator signing), secp256k1 (the keys underlying 0x01 and 0x02 withdrawal addresses — usually EOAs), and BN254 (ZK proofs, used in some L2s and protocols). Note: a 0x01 or 0x02 withdrawal credential stores an execution-layer address directly (the standard Ethereum address is the keccak hash of a secp256k1 public key). An account that has never signed a transaction has not yet exposed its public key on-chain, so Shor cannot attack the underlying key yet. Once the account signs any transaction, the public key is on-chain. Under 0x00, the credential hashes a BLS withdrawal key; that key is revealed at BLSToExecutionChange. The hash delays exposure; it does not eliminate the threat. The keccak hash of a secp256k1 public key is not broken by Shor — Shor attacks elliptic-curve discrete log, not hash preimages. Symmetric keys rely on different math; Grover's algorithm gives only a quadratic speedup, not a full break. Outlets reported the claim as "Drake Dec 3: AI-found classical attack" — meaning a claimed improvement in classical algorithms, not a CRQC; no such computer exists yet.</p>
 <p class="def"><strong>Elliptic curve discrete log:</strong> given a public key Q = k·G, find k. Computing Q from k is fast; reversing it takes roughly √n steps (classical) or polynomial time (quantum Shor). This asymmetry underlies all three elliptic-curve systems in Ethereum (BN254 for ZK proofs, BLS12-381 for validator signing, secp256k1 for wallets).</p>
@@ -44,7 +44,7 @@ SCENES = [
 <ul>
 <li><strong>BN254</strong> (<span class="tag red">ZK PROOFS</span>): Used in Tornado Cash and some L2 proof systems. The EF Dec 6 post-quantum roadmap update explicitly called BN254 insecure. This is <em>not</em> your validator signing curve and not your wallet key.</li>
 <li><strong>BLS12-381</strong> (<span class="tag amber">VALIDATORS</span>): The validator signing curve. Vitalik Buterin wrote on Dec 6 that it is "maybe within nation-state reach, in any case no longer comfortably safe." No public break is known as of December 2026.</li>
-<li><strong>secp256k1</strong> (<span class="tag green">WALLETS</span>): Used for all ETH wallet keys and withdrawal addresses. The EF Dec 6 roadmap update: "no action needed for accounts." Drake is reported to have named this curve in his Dec 3 claim, but no published break exists.</li>
+<li><strong>secp256k1</strong> (<span class="tag green">WALLETS</span>): Used for EOA wallet keys and withdrawal addresses (also standard Ethereum addresses). The EF Dec 6 roadmap update: "no action needed for accounts." Drake is reported to have named this curve in his Dec 3 claim, but no published break exists.</li>
 </ul>
 <p>Source: <a href="https://ethereum.org/en/roadmap/pq-security/" target="_blank" rel="noopener noreferrer">EF post-quantum roadmap</a> (updated Dec 6) · @VitalikButerin Dec 6 · "Drake Dec 3: AI-found classical attack" (reported by Coinotag, Forklog, Unchained, Bankless)</p>
         """
@@ -57,7 +57,7 @@ SCENES = [
         "body": """
 <p>The hex prefixes 0x00, 0x01, and 0x02 are not cryptographic keys and have nothing to do with which elliptic curve your signing key uses. They are type tags on your withdrawal credential.</p>
 <ul>
-<li><strong>0x00:</strong> The original format. No automatic reward sweeps — no withdrawals at all until migrated. Under draft EIP-8483 (Hegóta fork, no date yet), 0x00 validators would be unable to register a PQ key. The specific consequence is defined in a draft EIP and subject to change before any fork.</li>
+<li><strong>0x00:</strong> The original format. No automatic reward sweeps — no withdrawals at all until migrated. Under draft EIP-8483 (Hegotá fork, no date yet), 0x00 validators would be unable to register a PQ key. The specific consequence is defined in a draft EIP and subject to change before any fork.</li>
 <li><strong>0x01:</strong> Points to an execution (EVM) address. Partial rewards sweep automatically about every 8–9 days (across the full validator set). Available since the Shapella/Capella hard fork (April 2023). Compatible with PQ key registration per draft EIP-8483 (confirmed by consensus-specs #5975).</li>
 <li><strong>0x02:</strong> Compounding credentials introduced in EIP-7251. Can hold up to 2,048 ETH per validator. Also compatible with PQ key registration.</li>
 </ul>
@@ -72,7 +72,7 @@ SCENES = [
         "body": """
 <p>If your withdrawal credential starts with 0x00, you can upgrade it to 0x01 for free with a single signed message called a <strong>BLSToExecutionChange</strong>.</p>
 <p>Your validator keeps attesting the whole time — no exit, no queue wait, no downtime, no lost rewards. You sign with the BLS withdrawal key derived from your original mnemonic (not your signing key).</p>
-<p>Under draft EIP-8483 as currently written, 0x00 validators at the Hegóta fork would be unable to register a PQ key. Moving to 0x01 costs nothing and removes that exposure under the EIP as currently drafted.</p>
+<p>Under draft EIP-8483 as currently written, 0x00 validators at the Hegotá fork would be unable to register a PQ key. Moving to 0x01 costs nothing and removes that exposure under the EIP as currently drafted.</p>
 <p><strong>When to do it:</strong> Soon — it is free and irreversible; delay has no benefit other than remaining exposed to whatever risk the final EIP-8483 defines.</p>
         """
     },
@@ -80,11 +80,11 @@ SCENES = [
         "id": "s06",
         "title": "0x01 → 0x02: compounding rewards, with an optional PQ route",
         "sub": "EIP-8483 (draft) accepts both 0x01 and 0x02; 0x02 also unlocks compounding",
-        "img_alt": "Flow: 0x01 card → consolidation request → 0x02 card; left note: multi-validator merge uses pending_consolidations queue at 2/block cap, source validator stops attesting; right note: same-validator credential switch (self-consolidation) is processed in-block, no queue, no attestation pause; EIP-8483 accepts 0x01 or 0x02 for PQ key registration",
+        "img_alt": "Flow: 0x01 card → consolidation request box (EIP-7251, multi-val: source exits) → 0x02 card; small grey note below box: self-consolidation processed in-block, no exit, no pending_consolidations queue; both paths subject to 2/block EL contract cap; orange banner: EIP-8483 accepts 0x01 or 0x02 for PQ key registration",
         "body": """
 <p>Moving from 0x01 to 0x02 is a <strong>self-consolidation</strong> transaction from your withdrawal address. It costs a small gas fee and is irreversible.</p>
 <p>Benefits: rewards compound (stake grows above 32 ETH, up to 2,048 ETH). It is also one route to PQ key registration under draft EIP-8483 — but so is staying on 0x01. Consensus-specs #5975 (Dec 8) confirmed that 0x01 is accepted; the current rule as drafted is <em>not 0x00</em>. Moving to 0x02 is therefore about compounding, not a PQ requirement.</p>
-<p><strong>Queue math (multi-validator merges only):</strong> EIP-7251 sets a maximum of 2 consolidation requests per block for multi-validator merges (source ≠ target), where the source validator exits. At ~687,000 validators on 0x01 and ~7,200 blocks per day, all merging at once would take 687,000 ÷ (2 × 7,200) ≈ 48 days at the per-block rate — a floor estimate. EIP-7251 also defines a balance-based churn limit that likely binds by a wide margin and would extend the timeline further. A same-validator credential switch (0x01 → 0x02 without merging another validator, also called a self-consolidation) is processed in the same block it is submitted — it does not enter the pending_consolidations queue and the validator does not stop attesting. The queue and 48-day estimate do not apply to self-consolidations.</p>
+<p><strong>Queue math:</strong> EIP-7251 consolidation requests pass through the execution-layer system contract, which caps them at 2 per block — this applies to both multi-validator merges and same-validator credential switches (self-consolidations). At ~687,000 validators on 0x01 and ~7,200 blocks per day, all switching at once would take 687,000 ÷ (2 × 7,200) ≈ 48 days — a floor estimate at the EL cap rate. For multi-validator merges (source ≠ target), the source validator also exits, and the pending_consolidations queue and balance-based churn limit apply, further extending the timeline. For a same-validator credential switch (self-consolidation, 0x01 → 0x02 without merging another validator), the request is processed in the same block it is submitted — it does not enter the pending_consolidations queue and the validator does not stop attesting. The 48-day 2/block rate floor applies at scale to both paths; the pending_consolidations queue and churn overhead apply only to multi-validator merges.</p>
 <p>On adoption context: before the PQ discussion, actual consolidation was low partly because the source validator stops attesting during a multi-validator merge — a real cost when compounding was the only benefit. The PQ context changes that trade-off for many stakers (Preston Van Loon, Prysm lead, @preston_vanloon, Dec 12).</p>
         """
     },
@@ -92,12 +92,12 @@ SCENES = [
         "id": "s07",
         "title": "What news outlets reported Drake said on Dec 3",
         "sub": "Four outlets — Coinotag, Forklog, Unchained, Bankless — reported Drake Dec 3: AI-found classical attack",
-        "img_alt": "Three-row curve table: BN254 (coral, EF Dec 6: insecure), BLS12-381 (yellow, Vitalik: nation-state reach), secp256k1 (green, EF: no action needed); Drake quote box: 'Do not panic. Do not rush.' rotation 'within weeks, e.g. 8–12 weeks'; VERDICT box: no public break of BLS12-381 known Dec 2026; secp256k1 ~85 bits (reported from Drake) and BLS12-381 ~78 bits (Guillemet, 2^108 RAM) are estimates for two different curves and are not directly comparable",
+        "img_alt": "Three-row curve table: BN254 (coral, EF Dec 6: insecure), BLS12-381 (yellow, Vitalik: nation-state reach), secp256k1 (green, EF: no action needed); violet box: Drake 'Do not panic. Do not rush.' — figures are speculative best guesses, rotation within weeks; cobalt VERDICT box: no public break of BLS12-381 known Dec 2026; Drake secp256k1 ~85 bits vs Guillemet BLS12-381 ~78 bits — different curves; CurveSmash 169/0 (Guillemet's reading)",
         "body": """
 <p>Coinotag, Forklog, Unchained and Bankless reported that on December 3, Justin Drake (EF researcher, @drakefjustin) posted about a claimed classical attack on elliptic-curve cryptography — "Drake Dec 3: AI-found classical attack" — the details of which were not made public. These outlets report Drake named three curves — secp256k1, BLS12-381, and BN254 — and that his security estimate for secp256k1 shifted from ~128 bits to ~85 bits (Drake's own words per the outlets: "speculative best guesses"). They report Drake said "Do not panic. Do not rush." For custodians, he advocated rotation "within weeks, e.g. 8–12 weeks" — his personal view, not EF policy.</p>
 <p>Vitalik Buterin (Dec 6, primary): BLS12-381 goes from "comfortably safe" to "maybe within nation-state reach, in any case no longer comfortably safe." He cited "whisper networks pointing strongly toward elliptic curves having been significantly weakened" — explicitly not a first-hand claim.</p>
 <p>Charles Guillemet (Ledger CTO, @P3b7_, Dec 6) ran CurveSmash — a public tool that checks claimed attack cost estimates against known mathematical bounds for elliptic-curve discrete-log problems. Of 169 public entries submitted, zero were accepted as valid within the tool's bounds. Guillemet's reading: no public submission matched the claimed attack's parameters. (Drake's specific attack was never published, so this is Guillemet's inference about what submissions represent, not a direct refutation of Drake.)</p>
-<p>Separately, Guillemet published two independent security estimates: ~78 bits for BLS12-381 (the validator signing curve), assuming 2^108 RAM is free — an attacker-favourable bound. The outlets report Drake's figure as ~85 bits for secp256k1 (the EOA wallet curve) — a different curve. These figures are for different curves and are not directly comparable. "Don't panic, don't trust, verify." Both estimates remain contested.</p>
+<p>Separately, Guillemet published a security estimate of ~78 bits for BLS12-381 (the validator signing curve), assuming 2^108 RAM is free — an attacker-favourable bound. The outlets report Drake's figure as ~85 bits for secp256k1 (the EOA wallet curve) — a different curve. These two figures, one from Guillemet and one attributed to Drake via outlets, are for different curves and are not directly comparable. "Don't panic, don't trust, verify." Both estimates remain contested.</p>
 <p><strong>As of Dec 2026:</strong> No public break of BLS12-381 is known. This is a claimed improvement in classical algorithms — not a CRQC.</p>
         """
     },
@@ -105,24 +105,24 @@ SCENES = [
         "id": "s08",
         "title": "PQ signatures need far fewer validators",
         "sub": "23× larger signatures (per @jchaskin22) mean the current validator count makes PQ aggregation impractical",
-        "img_alt": "Two panels: 'TODAY: BLS' showing ~715k validators → 96 bytes per committee (feasible); 'WITH PQ' showing ~715k × ~2.2 KB each = far beyond block limits",
+        "img_alt": "Two panels: 'TODAY: BLS' showing ~715k validators → 96 bytes per committee (feasible); 'WITH PQ: leanXMSS' showing ~715k × ~2.2 KB each = far beyond block limits; green banner: Fix: consolidation — 64 validators at 32 ETH → 1 at 2048 ETH",
         "body": """
 <p>Post-quantum (PQ) signatures using leanXMSS are roughly 23× larger than current BLS12-381 signatures (per researcher @jchaskin22; aggregation is also lost).</p>
-<p>With ~715k active validators on 0x01/0x02 (687k and 28k respectively, per @donnoh_eth, December 2026), aggregating PQ signatures for every validator per block would produce blocks far beyond current Ethereum block limits.</p>
+<p>With ~715k active validators on 0x01/0x02 (687k and 28k respectively, per @donnoh_eth, December 2026), including every validator's individual PQ signature in each block would exceed current Ethereum block limits by far.</p>
 <p>The PQ roadmap therefore requires dramatically reducing the validator count first. EIP-7251 (the consolidation EIP) lets validators hold up to 2,048 ETH each, allowing the same total stake with far fewer validators. The 0x01 → 0x02 migration is one path to this consolidation.</p>
-<p>Break-even arithmetic: at 23× signature overhead per validator, consolidating 64 validators (32 ETH → 2,048 ETH) gives ~2.8× fewer PQ signature bytes than today's un-aggregated validator count (64 ÷ 23 ≈ 2.8). Today's BLS goes further still — signatures across a committee slot aggregate to a single 96-byte value per committee.</p>
+<p>Consolidation savings: consolidating 64 validators (each at 32 ETH → 1 at 2,048 ETH) replaces 64 BLS signatures with 1 leanXMSS signature. Since leanXMSS is 23× larger than a single BLS signature, the total bytes drop from 64 BLS-units to 23 BLS-units: a 2.8× reduction (64 ÷ 23 ≈ 2.8) compared to 64 un-merged PQ validators. Break-even — where merging neutralises the PQ overhead — is consolidating 23 validators into 1. Today's BLS goes further still — signatures across a committee slot aggregate to a single 96-byte value per committee.</p>
         """
     },
     {
         "id": "s09",
         "title": "ETH PQ plan: leanXMSS + EIP-8530",
-        "sub": "Two planned upgrades — Hegóta added to roadmap Dec 10, Izar after. No confirmed mainnet dates.",
+        "sub": "Two planned upgrades — Hegotá (noted in December 2026 core-dev discussions), Izar after. No confirmed mainnet dates.",
         "img_alt": "Three cards: leanXMSS (purple, hash-based, quantum-safe, ~23× larger than BLS), EIP-8530 draft (yellow, BLS to leanXMSS, Izar fork, no fork date), PQ-Orbit (blue, 6,144 finality validators, STARK aggregation, under development)",
         "body": """
 <p>The Ethereum Foundation's post-quantum roadmap targets two upgrades:</p>
 <ul>
-<li><strong>Hegóta fork:</strong> Added to the roadmap at the Dec 10 core-dev call; no mainnet date set. Includes draft EIP-8365 (blocks new 0x00 deposits) and draft EIP-8483 (adds PQ key registration for 0x01/0x02 validators).</li>
-<li><strong>Izar fork</strong> (after Hegóta): Includes draft EIP-8530 — replaces BLS12-381 signing keys with leanXMSS + STARKs. No fork date.</li>
+<li><strong>Hegotá fork:</strong> Noted in December 2026 Ethereum core-dev discussions; no mainnet date set. Includes draft EIP-8365 (blocks new 0x00 deposits) and draft EIP-8483 (adds PQ key registration for 0x01/0x02 validators).</li>
+<li><strong>Izar fork</strong> (after Hegotá): Includes draft EIP-8530 — replaces BLS12-381 signing keys with leanXMSS + STARKs. No fork date.</li>
 </ul>
 <p>Draft proposal PQ-Orbit proposes a network of 6,144 finality validators as the PQ target — a dramatic reduction from the ~715k on 0x01/0x02 today (Dec 2026). PQ-Orbit uses STARK proofs to replace BLS signature aggregation. This is a draft; exact numbers will evolve.</p>
 <p class="def"><strong>leanXMSS:</strong> a post-quantum signature scheme based on hash functions rather than elliptic curves. Secure against quantum computers, but roughly 23× larger per validator signature than current BLS (per @jchaskin22; individual size increases and native aggregation is lost).</p>
@@ -136,22 +136,22 @@ SCENES = [
         "body": """
 <p>Draft EIP-8483 defines which validators can register a post-quantum key before the Izar fork. The rule is simple: not 0x00.</p>
 <p>Both 0x01 and 0x02 are compatible with PQ key registration. This was confirmed by consensus-specs PR #5975 (merged Dec 8, 2026), which added 0x01 as an accepted credential type alongside 0x02.</p>
-<p>Under draft EIP-8483 as currently written, validators on 0x00 at the Hegóta fork would be unable to register a PQ key. 0x00 → 0x01 is free, and there is no reason to wait.</p>
-<p>If you are on 0x00, migrating to 0x01 is the action item — it is free, requires no downtime, and removes exposure under the draft as currently written. How many validators remain on 0x00 is not publicly reported; check yours on beaconcha.in (validator → Deposits tab). 0x01 → 0x02 is a separate, optional move that unlocks compounding and is one of two valid PQ routes. When the EIP-8483 contract goes live on Hegóta, eligible validators will register their PQ key at that point — Hegóta has no fork date as of December 2026.</p>
+<p>Under draft EIP-8483 as currently written, validators on 0x00 at the Hegotá fork would be unable to register a PQ key. 0x00 → 0x01 is free, and there is no reason to wait.</p>
+<p>If you are on 0x00, migrating to 0x01 is the action item — it is free, requires no downtime, and removes exposure under the draft as currently written. The count of validators still on 0x00 is not easily visible in one place; check yours on beaconcha.in (validator → Deposits tab). 0x01 → 0x02 is a separate, optional move that unlocks compounding and is one of two valid PQ routes. When the EIP-8483 contract goes live on Hegotá, eligible validators will register their PQ key at that point — Hegotá has no fork date as of December 2026.</p>
         """
     },
     {
         "id": "s11",
         "title": "EF: L1 not at risk. No fork date. Check, migrate, done.",
         "sub": "Three steps in order, at a measured pace",
-        "img_alt": "Three-step checklist: 1) Check prefix on beaconcha.in validator Deposits tab; 2) If 0x00, BLSToExecutionChange — free, no downtime, requires mnemonic or BLS withdrawal key on official site; 3) If 0x01 → 0x02 (optional, EIP-8483 accepts both) after upcoming core-dev calls",
+        "img_alt": "Three-step checklist: 1) Check prefix on beaconcha.in validator Deposits tab — no keys, no signing; 2) If 0x00, BLSToExecutionChange — free, no downtime, use Ethereum Staking Launchpad; 3) If 0x01 → 0x02 optional — no rush, 0x01 also qualifies for PQ key registration, EIP-8483 for Hegotá, no fork date; orange banner: Do not panic. Do not rush.",
         "body": """
 <p>The EF's headline from Dec 6: "Ethereum L1 is not at risk." ETH and tokens in normal accounts are not affected by BN254. The PQ upgrade has not been scheduled for mainnet. Drake (per secondary reporting) said "Do not panic. Do not rush."</p>
 <p>The sequence that handles everything:</p>
 <ol>
 <li><strong>Check your credentials.</strong> beaconcha.in → validator → Deposits tab shows your withdrawal credential type for every validator. No keys, no signing, no transactions required just to check.</li>
 <li><strong>If 0x00: migrate to 0x01 soon.</strong> Free. No downtime. Removes exposure to draft EIP-8483's exclusion as currently written. Use the Ethereum Staking Launchpad (launchpad.ethereum.org) or an air-gapped offline tool to generate and submit the BLSToExecutionChange message — this step requires your mnemonic or BLS withdrawal key. Use only the official site.</li>
-<li><strong>If 0x01 → plan 0x02 (optional) after the upcoming core-dev calls.</strong> This is optional for PQ eligibility (0x01 also qualifies) but enables compounding and consolidation. A same-validator credential switch (self-consolidation, 0x01→0x02 without merging another validator) is processed in-block — no exit, no queue wait, no attestation pause. Multi-validator merges enter the pending_consolidations queue: at 2/block, 48 days is a floor estimate; EIP-7251's balance-based churn limit likely binds and would extend it further.</li>
+<li><strong>If 0x01 → plan 0x02 (optional).</strong> This is optional for PQ eligibility (0x01 also qualifies) but enables compounding and consolidation. A same-validator credential switch (self-consolidation, 0x01→0x02 without merging another validator) is processed in-block — no exit, no pending_consolidations queue, no attestation pause. The 2-per-block execution-layer contract cap applies to both paths. Multi-validator merges also exit the source validator and enter the pending_consolidations queue; balance-based churn adds further delay. At scale (all 687k validators switching), both paths yield the same 48-day floor from the EL cap.</li>
 </ol>
 <p>Nobody working on this upgrade will ask for your keys. Never act on messages telling you to migrate or register keys by clicking a link.</p>
         """
