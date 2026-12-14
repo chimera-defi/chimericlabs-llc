@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://chimericlabs.xyz/sitemap.xml
-# llms: https://chimericlabs.xyz/llms.txt
