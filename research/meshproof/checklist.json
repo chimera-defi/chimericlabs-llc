@@ -159,6 +159,8 @@
   "catalogUTC",
   "checked",
   "classes",
+  "copyFeatures",
+  "copyIdeas",
   "crossovers",
   "earlierOpusUSD",
   "earlierUTC",
@@ -172,8 +174,8 @@
   "quota",
   "settlements",
   "todo",
-  "traffic",
-  "tracked"
+  "tracked",
+  "traffic"
  ],
  "renamed": {
   "SubQ": "SubQ Savant 1.4"
@@ -783,6 +785,43 @@
   "attempts": 3,
   "classes": 5,
   "tracked": 25,
-  "projects": 125
+  "projects": 125,
+  "copyFeatures": 6,
+  "copyIdeas": 28
+ },
+ "pages": {
+  "research/meshproof/index.html": {
+   "sections": [
+    "how",
+    "built",
+    "checks",
+    "forks",
+    "gas",
+    "copy",
+    "token",
+    "compare",
+    "next",
+    "sources"
+   ],
+   "figures": 3,
+   "images": 3
+  },
+  "research/routers/index.html": {
+   "sections": [
+    "prices",
+    "paths",
+    "compare-table",
+    "providers",
+    "kinds",
+    "matched",
+    "paid",
+    "subscription",
+    "speed",
+    "tracked",
+    "sources"
+   ],
+   "figures": 1,
+   "images": 0
+  }
  }
 }
