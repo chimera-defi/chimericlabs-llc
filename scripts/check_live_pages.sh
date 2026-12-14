@@ -9,14 +9,14 @@ bust=${GITHUB_RUN_ID:-$(date +%s)}-${GITHUB_RUN_ATTEMPT:-1}
 
 # curl prints "000 0" itself when the request fails.
 tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
-fetch() { curl -sS -o "$tmp" -m 30 -w '%{http_code} %{size_download}' "$base/$1?v=$bust" 2>/dev/null; }
+fetch() { curl -sS -o "$tmp" -m 30 -w '%{http_code} %{size_download}' "$base/${1// /%20}?v=$bust" 2>/dev/null; }
 
-check() {  # prints failures: "code size path", or "STALE path"
+check() {  # prints failures as "code size<TAB>path" or "STALE<TAB>path" (paths may hold spaces)
   local page code size
   for page in "$@"; do
     read -r code size < <(fetch "$page")
-    if [ "$code" != 200 ] || [ "${size:-0}" -eq 0 ]; then echo "$code $size $page"
-    elif [ "$(sha256sum <"$tmp")" != "$(sha256sum <"$site/$page")" ]; then echo "STALE $page"; fi
+    if [ "$code" != 200 ] || [ "${size:-0}" -eq 0 ]; then printf '%s %s\t%s\n' "$code" "$size" "$page"
+    elif [ "$(sha256sum <"$tmp")" != "$(sha256sum <"$site/$page")" ]; then printf 'STALE\t%s\n' "$page"; fi
   done
 }
 
@@ -26,12 +26,12 @@ mapfile -t bad < <(check "${pages[@]}")
 for _ in 1 2; do
   [ ${#bad[@]} -eq 0 ] && break
   sleep "${RETRY_WAIT:-20}"
-  mapfile -t bad < <(check "${bad[@]##* }")
+  mapfile -t bad < <(check "${bad[@]#*$'\t'}")
 done
 
 if [ ${#bad[@]} -gt 0 ]; then
-  printf '%s\n' "${bad[@]}" | grep -v '^STALE ' | sed 's/^/EMPTY OR MISSING: /'
-  printf '%s\n' "${bad[@]}" | grep '^STALE ' || true
+  printf '%s\n' "${bad[@]}" | grep -v '^STALE' | sed 's/^/EMPTY OR MISSING: /; s/\t/ /'
+  printf '%s\n' "${bad[@]}" | grep '^STALE' | tr '\t' ' ' || true
   echo "${#bad[@]} of ${#pages[@]} pages failed on $base; re-run the deploy"
   exit 1
 fi
