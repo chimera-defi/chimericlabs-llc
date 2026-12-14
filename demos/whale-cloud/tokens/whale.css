@@ -1,7 +1,14 @@
 /* Whale page colours (literals live here so check-tokens passes). */
 :root {
-  --bg: #120d18; --panel: rgba(18, 13, 24, .72); --ink: #f4ece6; --muted: #c9b9b0; --accent: #ffb27a;
+  --bg: #120d18; --panel: rgba(18, 13, 24, .84); --ink: #f4ece6; --muted: #c9b9b0; --accent: #ffb27a;
   --line: rgba(255, 255, 255, .22); --btn: rgba(255, 255, 255, .1);
   --btn-hover: rgba(255, 255, 255, .18); --on-accent: #1a1220; --track: rgba(255, 255, 255, .24);
   --shadow: rgba(0, 0, 0, .35);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fff7ed; --panel: rgba(255, 247, 237, .92); --ink: #321f2a; --muted: #61434d; --accent: #983b19;
+    --line: rgba(80, 36, 24, .2); --btn: rgba(255, 255, 255, .48); --btn-hover: #fff;
+    --on-accent: #fff; --shadow: rgba(54, 25, 30, .18);
+  }
 }

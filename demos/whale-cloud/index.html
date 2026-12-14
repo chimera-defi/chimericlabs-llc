@@ -14,34 +14,13 @@
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; }
   canvas:active { cursor: grabbing; }
   a { color: var(--accent); }
-  #msg { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--muted); }
-  #ui { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); width: min(720px, calc(100vw - 24px)); max-height: 55dvh; overflow: auto;
-    padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 32px var(--shadow); }
-  #ui[hidden], #panel[hidden] { display: none; }
-  #ui button { font: inherit; color: var(--ink); background: var(--btn); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
-  #ui button:hover { background: var(--btn-hover); }
-  #ui button[aria-pressed=true]:not(#play) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-  #play { min-width: 64px; }
-  #time { flex: 1 1 140px; min-width: 0; }
-  #ui input[type=range] { width: 100%; accent-color: var(--accent); min-height: 28px; margin: 0; }
-  .seg { display: flex; }
-  .seg button { border-radius: 0; }
-  .seg button:first-child { border-radius: 10px 0 0 10px; }
-  .seg button:last-child { border-radius: 0 10px 10px 0; margin-left: -1px; }
-  #panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 18px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-  #panel label { display: block; color: var(--muted); font-size: 12px; }
-  .ticks { position: relative; height: 16px; font-size: 12px; color: var(--muted); }
-  .ticks span { position: absolute; transform: translateX(-50%); }
-  .ticks span:first-child { transform: none; }
-  .ticks span:last-child { transform: translateX(-100%); }
-  #panel .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-  #stats, #hint { font-size: 12px; color: var(--muted); margin: 0; }
-  #hint { grid-column: 1 / -1; }
-  :is(#ui, #about) :is(button, input, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  @media (max-width: 700px), (pointer: coarse) { #ui button, #ui input[type=range] { min-height: 44px; } #hint { display: none; } }   /* finger-sized targets on phones */
-  @media (max-width: 700px) { #ui { max-height: 68dvh; } #panel { gap: 4px 18px; margin-top: 8px; padding-top: 8px; } }   /* the open sheet fits a phone without scrolling */
-  #about { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; max-width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 220px); overflow: auto;
+  #msg { background: var(--panel); margin: 0; position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--muted); }
+  header, #ui {
+    position: fixed; left: 50%; transform: translateX(-50%); width: min(736px, calc(100% - 24px));
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+    backdrop-filter: blur(18px); box-shadow: 0 6px 24px var(--shadow);
+  }
+  #about { position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 58px); left: 12px; max-width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 220px); overflow: auto;
     padding: 0 14px; background: var(--panel); border-radius: 12px; backdrop-filter: blur(6px); color: var(--ink); }
   #about summary { color: var(--ink); }
   #about[open] { padding-bottom: 12px; }
@@ -49,6 +28,46 @@
   #about p { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
   #about .share { margin: 8px 0 0; padding-top: 8px; border-top-color: var(--line); }
   #about footer { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  header { top: max(12px, env(safe-area-inset-top)); width: max-content; max-width: calc(100% - 24px);
+    display: flex; align-items: center; padding: 3px 4px 3px 16px; gap: 16px; }
+  h1 { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: -.02em; }
+  header a { display: flex; align-items: center; gap: 7px; padding: 0 12px; text-decoration: none; white-space: nowrap; }
+  #ui { bottom: max(12px, env(safe-area-inset-bottom)); max-height: 70dvh; overflow: auto; padding: 8px; }
+  #ui[hidden] ~ header, #panel[hidden] { display: none; }
+  button, header a { min-height: 44px; min-width: 44px; font: inherit; background: var(--btn);
+    border: 1px solid var(--line); border-radius: 11px; cursor: pointer; }
+  button { color: inherit; padding: 0 12px; }
+  button:hover, header a:hover { background: var(--btn-hover); }
+  button[aria-pressed=true]:not(#play) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  #bar, .seg { display: flex; align-items: center; gap: 6px; }
+  #play { min-width: 68px; }
+  #time { flex: 1; }
+  input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .seg { gap: 0; }
+  .seg button { flex: 1 0 auto; border-radius: 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .seg svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+  .seg button:first-child { border-radius: 11px 0 0 11px; }
+  .seg button:last-child { border-radius: 0 11px 11px 0; }
+  #panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 22px;
+    margin-top: 8px; padding: 10px 6px 0; border-top: 1px solid var(--line); }
+  label, #stats, #hint, .ticks { font-size: 12px; color: var(--muted); }
+  label, .ticks, .foot { display: flex; align-items: center; justify-content: space-between; }
+  output { color: var(--ink); font-variant-numeric: tabular-nums; }
+  #panel input { display: block; }
+  .foot { grid-column: 1 / -1; gap: 8px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 699px) {
+    #bar { display: grid; grid-template-columns: auto 1fr auto; }
+    .seg { grid-column: 1 / 3; grid-row: 2; }
+    #panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+    #hint { display: none; }
+    #panel > div:has(#cut) { grid-area: 1 / 2; }
+    button { padding: 0 9px; }
+    header { gap: 8px; padding-left: 12px; }
+    header a { font-size: 13px; padding: 0 9px; }
+  }
+  @media (max-width: 370px) { .seg svg { display: none; } }
 </style>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
@@ -89,21 +108,39 @@
 </details>
 <div id="ui" hidden>
   <div id="bar">
-    <button id="play" type="button" aria-pressed="true">Pause</button>
-    <input id="time" type="range" min="0" max="10" step="0.01" value="0" aria-label="Time">
-    <div class="seg" role="group" aria-label="Camera"><button id="orbit" type="button" aria-pressed="true">Orbit</button><button id="fly" type="button" aria-pressed="false">Fly</button></div>
-    <button id="more" type="button" aria-expanded="false" aria-controls="panel">Controls</button>
+    <button id="play" aria-pressed="true">Pause</button>
+    <input id="time" type="range" min="0" max="10" step="0.01" value="0" aria-label="Breach time in seconds">
+    <div class="seg" role="group" aria-label="Drag mode">
+      <button id="orbit" aria-pressed="true">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="3" transform="rotate(-32 12 12)"/></svg>Orbit</button>
+      <button id="sun" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Sun</button>
+      <button id="fly" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8zM11 13 21 3"/></svg>Fly</button>
+    </div>
+    <button id="cycle" aria-pressed="false" aria-label="Cycle time of day">Cycle</button>
+    <button id="more" aria-expanded="false" aria-controls="panel">Controls</button>
   </div>
   <div id="panel" hidden>
     <div><label for="tod">Time of day</label><input id="tod" type="range" min="0" max="1" step="0.001" value="0.67">
-      <div class="ticks" aria-hidden="true"><span style="left:0">Dawn</span><span style="left:33%">Day</span><span style="left:67%">Sunset</span><span style="left:100%">Night</span></div></div>
+      <div class="ticks" aria-hidden="true"><span>Dawn</span><span>Day</span><span>Sunset</span><span>Night</span></div></div>
+    <div><label for="azimuth">Azimuth <output id="az" for="azimuth"></output></label>
+      <input id="azimuth" type="range" min="-180" max="180" step="0.1"></div>
+    <div><label for="elevation">Elevation <output id="el" for="elevation"></output></label>
+      <input id="elevation" type="range" min="-35" max="89" step="0.1"></div>
+    <div><label for="cut">Cut <output id="section" for="cut"></output></label>
+      <input id="cut" type="range" min="0" max="1" step="0.01" value="0"></div>
     <div><label for="cover">Cloud cover</label><input id="cover" type="range" min="0" max="1" step="0.01" value="0.5"></div>
     <div><label for="wind">Wind</label><input id="wind" type="range" min="0" max="3" step="0.01" value="1"></div>
-    <div><label for="bearing">Light direction</label><input id="bearing" type="range" min="-180" max="180" step="1" value="0"></div>
-    <div class="foot"><button id="reset" type="button">Reset</button><p id="stats">Quality auto</p></div>
-    <p id="hint">Drag to orbit · pinch or scroll to zoom · space plays or pauses · G flies</p>
+    <div class="foot"><button id="reset">Reset</button><span id="hint">Drag to orbit · pinch or scroll to zoom · G flies</span><span id="stats">Quality auto</span></div>
   </div>
 </div>
+<header>
+  <h1>Whale above the clouds</h1>
+  <a href="/research/filmkit/whale-above-the-clouds.mp4">
+    <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14"><path fill="currentColor" d="M1 1L11 7 1 13Z"/></svg>Watch the film
+  </a>
+</header>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/+esm" } }</script>
 <script type="module" src="scene.js"></script>
 </body>

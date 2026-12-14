@@ -20,31 +20,44 @@ const cam = new THREE.PerspectiveCamera(40, 1, .05, 400);
 const uni = { sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Vector3() }, skyCol: { value: new THREE.Vector3() }, bounceCol: { value: new THREE.Vector3() }, hazeCol: { value: new THREE.Vector3() },
   upV: { value: new THREE.Vector3() }, night: { value: 0 }, clock: { value: 0 }, glowCol: { value: new THREE.Vector3() }, glowCol2: { value: new THREE.Vector3() }, objScale: { value: 1 }, deckY: { value: 0 }, deckSoft: { value: 1 }, H: { value: 1 }, deckW: { value: 1 }, deckWY: { value: -1e3 }, deckWSoft: { value: 1 } };
 const SUN = new THREE.Vector3();
-function setSun(b, e) {
+function direction(b, e) {
   SUN.set(Math.sin(b * rad) * Math.cos(e * rad), Math.sin(e * rad), -Math.cos(b * rad) * Math.cos(e * rad));
-  const k = sm(3, 40, e); cu.sunDir.value.copy(SUN);
+  cu.sunDir.value.copy(SUN);
+}
+function setSun(b, e) {
+  direction(b, e);
+  const k = sm(3, 40, e);
   cu.sunCol.value.set(...mixv([1.9, .72, .32], [1.6, 1.32, 1.05], k)); cu.hor.value.set(...mixv([1.15, .4, .18], [.86, .76, .72], k));
   cu.zen.value.set(...mixv([.14, .07, .24], [.2, .3, .55], k)); cu.hazeCol.value.set(...mixv([.9, .4, .28], [.8, .74, .72], k));
   uni.sunCol.value.set(...mixv([1.5, 1, .6], [1.4, 1.25, 1.05], k)); uni.skyCol.value.set(...mixv([.3, .22, .36], [.45, .52, .68], k));
   uni.bounceCol.value.set(...mixv([.62, .42, .4], [.8, .74, .72], k)); uni.hazeCol.value.set(...mixv([.8, .5, .4], [.75, .7, .7], k));
 }
 // time of day 0 dawn, .33 day, .67 sunset (the setSun(0, 7) look above), 1 night. Night swaps the sun for a silver moon and turns the glow on: brighter, not darker.
-const KEY = ['sunCol', 'hor', 'zen', 'hazeCol', 'wSun', 'wSky', 'wBounce', 'wHaze', 'disc', 'halo'];
 const sunsetKey = () => { setSun(0, 7); return [cu.sunCol, cu.hor, cu.zen, cu.hazeCol, uni.sunCol, uni.skyCol, uni.bounceCol, uni.hazeCol].map(u => u.value.toArray()).concat([[3.6, 2.6, 1.6], [1, .62, .4]]); };
 const TOD = [
   { at: 0, e: 5, b: -70, r: .07, expo: .62, night: 0, c: [[2.3, 1.15, .95], [1.15, .66, .7], [.17, .22, .46], [.95, .64, .7], [1.5, 1.05, .9], [.36, .34, .52], [.72, .52, .58], [.85, .62, .66], [3.4, 2.4, 2], [1, .7, .62]] },
   { at: .33, e: 22, b: -105, r: .07, expo: .52, night: 0, c: [[1.9, 1.75, 1.55], [.68, .82, 1.02], [.1, .28, .78], [.74, .83, .98], [1.4, 1.32, 1.18], [.46, .56, .82], [.86, .86, .9], [.75, .8, .9], [3.5, 3.3, 3], [1, .9, .8]] },
   { at: .67, e: 7, b: 0, r: .07, expo: .62, night: 0, c: null },
-  { at: 1, e: 13, b: 0, r: .05, expo: .9, night: 1, c: [[.7, .8, 1.2], [.22, .1, .44], [.008, .012, .06], [.24, .14, .5], [1, 1.1, 1.45], [.2, .22, .5], [.3, .25, .6], [.3, .24, .6], [2.4, 2.6, 3.2], [.3, .42, .8]] }];
+  { at: 1, e: 9, b: 3, r: .038, expo: .75, night: 1, c: [[.34, .40, .64], [.045, .035, .11], [.0015, .003, .022], [.015, .065, .10], [1.05, 1.15, 1.45], [.08, .11, .28], [.1, .14, .32], [.06, .1, .24], [2.4, 2.7, 3.3], [.35, .55, .95]] }];
 TOD[2].c = sunsetKey();
+TOD.push({ ...TOD[0], at: 4 / 3 });  // final quarter of the cycle returns to dawn
 const GLOW = [[.25, 1, 1.1], [.95, .35, 1.1]];   // teal and magenta, the whale's bioluminescence
+const wrap = a => a - 360 * Math.floor((a + 180) / 360);
+function sunAngles(tod = P.tod ?? TOD[2].at, bearing = P.bearing ?? 0) {
+  let i = 0; while (i < TOD.length - 2 && tod > TOD[i + 1].at) i++;
+  const A = TOD[i], B = TOD[i + 1], u = sm(A.at, B.at, tod);
+  const delta = (B.b - A.b + 540) % 360 - 180;
+  const b = P.tod == null ? view.sunB : A.b + delta * u + bearing;
+  return [P.azimuth ?? wrap(b), P.elevation ?? (P.tod == null ? view.sunE : lerp(A.e, B.e, u))];
+}
 function setTod(tod, bearing) {
   let i = 0; while (i < TOD.length - 2 && tod > TOD[i + 1].at) i++;
-  const A = TOD[i], B = TOD[i + 1], u = sm(A.at, B.at, tod), f = x => lerp(A[x], B[x], u), e = f('e'), b = f('b') + bearing;
-  SUN.set(Math.sin(b * rad) * Math.cos(e * rad), Math.sin(e * rad), -Math.cos(b * rad) * Math.cos(e * rad)); cu.sunDir.value.copy(SUN);
+  const A = TOD[i], B = TOD[i + 1], u = sm(A.at, B.at, tod), f = x => lerp(A[x], B[x], u);
   const c = A.c.map((x, j) => mixv(x, B.c[j], u)), set = [cu.sunCol, cu.hor, cu.zen, cu.hazeCol, uni.sunCol, uni.skyCol, uni.bounceCol, uni.hazeCol, cu.discCol, cu.haloTint];
   set.forEach((un, j) => un.value.set(...c[j]));
-  cu.sunR.value = f('r'); cu.expo.value = f('expo'); const n = f('night'); cu.night.value = n; uni.night.value = n;
+  cu.sunR.value = f('r'); cu.expo.value = f('expo'); const n = P.nightBlend ?? f('night'); cu.night.value = n; uni.night.value = n;
+  const [az, el] = sunAngles(tod, bearing); direction(az, el);
+  cu.aur.value = P.auroraGain ?? (film ? 1 + 1.5 * clamp(tod * 3 - 2) : 1 + 1.5 * n);
   uni.glowCol.value.set(...GLOW[0]); uni.glowCol2.value.set(...GLOW[1]); cu.glowCol.value.set(...mixv(GLOW[0], GLOW[1], .35));
 }
 
@@ -52,13 +65,15 @@ function setTod(tod, bearing) {
 const P0 = new THREE.Vector3(0, 3.3, 0), HOME = { yaw: 0, pitch: .07, r: 8.5 }, SUN0 = { b: 0, e: 7 };
 const view = { ...HOME, sunB: SUN0.b, sunE: SUN0.e };
 // live controls; tod null = the film's fixed sun (view.sunB/sunE). WIND: drift in units per second at wind 1, deck, splash and drops alike
-const P = { tod: null, cover: .5, wind: 1, bearing: 0, cam: 'orbit' }, WIND = .04;
+const P = { tod: null, azimuth: null, elevation: null, cut: 0, nightBlend: null, auroraGain: null, cover: .5, wind: 1, bearing: 0, cam: 'orbit' }, WIND = .04;
 let phase = 0, phaseT = 0;
 function place(v) {
-  const cp = Math.cos(v.pitch); cam.position.set(P0.x + v.r * Math.sin(v.yaw) * cp, P0.y + v.r * Math.sin(v.pitch), P0.z + v.r * Math.cos(v.yaw) * cp);
+  const r = cam.aspect < 1 ? v.r * Math.min(1.65, (Math.tan(20 * rad) * 1.778) / (Math.tan(cam.fov * rad / 2) * cam.aspect)) : v.r;
+  const ry = cam.aspect < 1 ? v.r : r;
+  const cp = Math.cos(v.pitch); cam.position.set(P0.x + r * Math.sin(v.yaw) * cp, P0.y + ry * Math.sin(v.pitch), P0.z + r * Math.cos(v.yaw) * cp);
   cam.lookAt(P0); cam.updateMatrixWorld();
 }
-function setAspect(w, h) { const a = w / h; cam.aspect = a; cam.fov = a < 1 ? Math.min(75, 2 * Math.atan(Math.tan(28 * rad) / a) / rad) : 40; cam.updateProjectionMatrix(); }   // portrait: keep the leap's width in frame
+function setAspect(w, h) { const a = w / h; cam.aspect = a; cam.fov = a < 1 ? Math.min(82, 2 * Math.atan(Math.tan(28 * rad) / a) / rad) : 40; cam.updateProjectionMatrix(); }   // portrait: keep the leap's width in frame
 
 // ---- timeline (s): the whale leaves the deck, hangs on the sun at TM, and re-enters
 const T = 10, TM = 3.5, HALF = 3.35, L = 3, X1 = -3.4, X2 = 3.4, Y0 = -.4;
@@ -135,29 +150,38 @@ function dropsAt(t) {
 
 // ---- one frame. passes > 1 accumulates jittered passes at a fixed time (film stills); the live page adds one pass per frame.
 const wRT = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), size = new THREE.Vector2(), depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
-const LV = [.3, .4, .5, .65, .8, 1]; let lv = 3, scale = LV[lv], sceneT = -1, sunKey = '';   // fixed steps: a size change drops the history
+const LV = [.3, .4, .5, .65, .8, 1]; const mobile = matchMedia('(pointer: coarse), (max-width: 700px)').matches;
+let lv = !film && mobile ? 2 : 3, scale = LV[lv], sceneT = -1, sunKey = '', prevTod = null;   // fixed steps: a size change drops the history
 function frame(t, { reset = false, passes = 1, live = false, moving = false } = {}) {
   R.getDrawingBufferSize(size); const w = size.x, h = size.y;
   if (wRT.width !== w || wRT.height !== h) { wRT.setSize(w, h); reset = true; }
-  const key = [P.tod, P.bearing, P.cover, view.sunB, view.sunE].join();
-  if (key !== sunKey) { sunKey = key; if (P.tod == null) setSun(view.sunB, view.sunE); else setTod(P.tod, P.bearing); cu.covK.value = (P.cover - .5) * 2; reset = true; }
+  const key = [P.azimuth, P.elevation, P.cut, P.nightBlend, P.auroraGain, P.bearing, P.cover, view.sunB, view.sunE].join();
+  const tod = P.tod ?? TOD[2].at;
+  let todChanged = false;
+  if (key !== sunKey || tod !== prevTod) {
+    const todJump = prevTod == null || key !== sunKey || Math.min(Math.abs(tod - prevTod), Math.abs(Math.abs(tod - prevTod) - 4 / 3)) > .02;
+    sunKey = key; prevTod = tod; setTod(tod, P.bearing);
+    cu.cut.value = P.cut; cu.covK.value = (P.cover - .5) * 2;
+    if (todJump) reset = true; else todChanged = true;
+  }
   const timeMoved = t !== sceneT; sceneT = t;
   let dt = t - phaseT; if (dt < -T / 2) dt += T; phaseT = t; phase = live ? phase + dt * P.wind : t * P.wind;   // a wind change never jumps the clouds; the loop wrap neither
   cu.time.value = phase; cu.hfP.value.w = phase * WIND; cu.clock.value = uni.clock.value = t; poseAt(t); splashAt(t); dropsAt(t);
-  const wp = path(t); cu.glowPos.value.set(wp.x, wp.y, wp.z, 1.1 * cu.night.value);
+  const wp = path(t); cu.glowPos.value.set(wp.x, wp.y, wp.z, .55 * cu.night.value);
   uni.sunDir.value.copy(SUN).transformDirection(cam.matrixWorldInverse); uni.upV.value.set(0, 1, 0).transformDirection(cam.matrixWorldInverse);
   dU.px.value = h / (2 * Math.tan(cam.fov * rad / 2));
   clouds.whaleDistance(wScene, cam, w, h);
   R.setRenderTarget(wRT); R.setClearColor(0, 0); R.clear(); R.render(wScene, cam); R.setRenderTarget(null);
   const cw = Math.max(64, Math.round(w * scale)), ch = Math.max(64, Math.round(h * scale));
   cu.steps.value = moving ? 90 : 160;
-  for (let i = 0; i < passes; i++) clouds.render(cam, cw, ch, { reset: reset && i === 0, minBlend: live && timeMoved ? .06 : 0, splashBlend: live && timeMoved ? .6 : 0, whaleBlend: live && timeMoved ? .75 : 0 });
+  for (let i = 0; i < passes; i++) clouds.render(cam, cw, ch, { reset: reset && i === 0, minBlend: live && (timeMoved || todChanged) ? .06 : 0, splashBlend: live && timeMoved ? .6 : 0, whaleBlend: live && timeMoved ? .75 : 0 });
   R.setRenderTarget(null); R.clear(); clouds.composite(wRT.texture);
   wScene.overrideMaterial = depthOnly; R.render(wScene, cam); wScene.overrideMaterial = null; R.render(dScene, cam);   // whale depth first, so drops behind the body stay hidden
 }
 
-const report = () => {                                // numeric gate: the whole whale in frame at the pause, the sun inside its outline
-  place(HOME); poseAt(TM); const v = new THREE.Vector3(), b = [1e9, 1e9, -1e9, -1e9];
+const report = () => {                                // Live measures the home apex. Film measures the last rendered frame.
+  if (!film) { place(HOME); uni.clock.value = TM; poseAt(TM); }
+  const v = new THREE.Vector3(), b = [1e9, 1e9, -1e9, -1e9];
   for (const m of whale.meshes) { const a = m.geometry.attributes.position.array; for (let o = 0; o < a.length; o += 3) { v.set(a[o], a[o + 1], a[o + 2]).applyMatrix4(m.matrixWorld).project(cam); b[0] = Math.min(b[0], v.x); b[1] = Math.min(b[1], v.y); b[2] = Math.max(b[2], v.x); b[3] = Math.max(b[3], v.y); } }
   const s = v.copy(SUN).add(cam.position).project(cam);
   return { bboxNdc: b.map(x => +x.toFixed(3)), sunNdc: [+s.x.toFixed(3), +s.y.toFixed(3)], sunInside: s.x > b[0] && s.x < b[2] && s.y > b[1] && s.y < b[3], tA: +tA.toFixed(2), tHit: +tHit.toFixed(2), apexY: +YA.toFixed(2) };
@@ -166,60 +190,90 @@ const report = () => {                                // numeric gate: the whole
 if (film) {
   const W = +q.get('w') || 1280, H = +q.get('h') || 720, SPP = +q.get('spp') || 8;
   R.setPixelRatio(1); R.setSize(W, H, false); setAspect(W, H);
-  const filmCam = t => { const u = (t - TM) / (t < TM ? TM : T - TM), k = 1 - Math.abs(u); return { yaw: HOME.yaw - .36 * u * (1 - .2 * Math.abs(u)), pitch: HOME.pitch + .04 * Math.sin(u * 1.6), r: HOME.r * (1 - .16 * sm(.2, 1, k)) }; };
-  window.drawAt = (t, fmt = 'jpeg') => { Object.assign(view, filmCam(t)); place(view); frame(t, { reset: true, passes: SPP }); return fmt === 'png' ? canvas.toDataURL('image/png').slice(22) : canvas.toDataURL('image/jpeg', .93).slice(23); };
+  // film clock: the breach slows into the hang (the sun and the whale lock together), then the sky turns to night; film seconds map to scene seconds
+  const FT = 14, spd = s => 1 - .62 * Math.exp(-(((s - TM) / 1.3) ** 2)), tab = [0]; for (let s = 0; s < T; s += .005) tab.push(tab[tab.length - 1] + .005 / spd(s));
+  const sceneAt = t => { const x = clamp(t / FT) * tab[tab.length - 1]; let i = 0, j = tab.length - 1; while (j - i > 1) { const m = (i + j) >> 1; tab[m] < x ? (i = m) : (j = m); } return (i + (x - tab[i]) / (tab[j] - tab[i])) * .005; };
+  const todAt = s => lerp(TOD[2].at, 1, sm(2.6, 4.2, s)), filmCam = s => { const u = (s - TM) / (s < TM ? TM : T - TM), k = 1 - Math.abs(u), n = sm(2.6, TM + 1.6, s), e = sm(7, 9.6, s); return { yaw: HOME.yaw - .36 * u * (1 - .2 * Math.abs(u)), pitch: HOME.pitch + .04 * Math.sin(u * 1.6) + .08 * n , r: HOME.r * (1 - .16 * sm(.2, 1, k)) }; };
+  window.drawAt = (t, fmt = 'jpeg') => { const s = sceneAt(t); P.tod = todAt(s); Object.assign(view, filmCam(s)); place(view); cam.lookAt(P0.x, P0.y + 3.6 * sm(6.6, 9.4, s), P0.z); cam.updateMatrixWorld(); frame(s, { reset: true, passes: SPP }); return fmt === 'png' ? canvas.toDataURL('image/png').slice(22) : canvas.toDataURL('image/jpeg', .93).slice(23); };
+  window.filmSeconds = FT; window.sceneAt = sceneAt;
   window.report = report; msg.remove(); window.ready = true;
 } else startLive();
 
 function startLive() {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, ui = document.getElementById('ui'), DPRS = [1.5, 1.25, 1, .75].filter(d => d <= Math.max(1, devicePixelRatio || 1));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, ui = document.getElementById('ui'), DPRS = mobile ? [1, .75] : [1.5, 1.25, 1, .75].filter(d => d <= Math.max(1, devicePixelRatio || 1));
   Object.assign(P, { tod: TOD[2].at });
   const DEF = { ...P };
   let t = reduce ? TM : 0, play = !reduce, last = performance.now(), camMoved = true, dragging = false, ft = 16, raf = 0, tick = 0, lastIn = -1e9, wasStill = false, drawnT = -1, di = 0, slow = 0, fly = 0;
   const poke = () => { lastIn = performance.now(); };   // any input counts as moving for 300 ms, so a paused slider drag stays cheap
   const resize = () => { R.setPixelRatio(DPRS[di]); R.setSize(innerWidth, innerHeight, false); setAspect(innerWidth, innerHeight); camMoved = true; };
   addEventListener('resize', resize); resize();
-  // one finger or mouse orbits, two fingers pinch to zoom, the wheel zooms; the camera stays above the cloud tops. Dragging while flying takes the camera back.
+  // one finger or mouse orbits, two fingers pinch to zoom, the wheel zooms; the camera stays above the cloud tops. In flight, drag steers relative to the tangent.
   const pts = new Map(); let pinch0 = 0;
   const lim = () => { view.r = clamp(view.r, 4, 40); view.pitch = clamp(view.pitch, Math.asin(clamp((2.5 - P0.y) / view.r, -1, 1)), 1.35); camMoved = true; poke(); };
   const takeOver = () => { if (P.cam === 'fly') P.cam = 'orbit'; };
-  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; takeOver(); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   canvas.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) { view.yaw -= dx * .005; view.pitch += dy * .004; lim(); }
-    else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0 > 0) { view.r *= pinch0 / d; lim(); } pinch0 = d; }
+    if (e.defaultPrevented) return;
+    if (pts.size === 1 && P.cam === 'fly') {
+      steer.x = clamp(steer.x - dx*.004, -.7, .7); steer.y = clamp(steer.y - dy*.004, -.45, .45);
+      camMoved = true; poke();
+    } else if (pts.size === 1) { view.yaw -= dx * .005; view.pitch += dy * .004; lim(); }
+    else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0 > 0) { takeOver(); view.r *= pinch0 / d; lim(); } pinch0 = d; }
   });
   const up = e => { pts.delete(e.pointerId); pinch0 = 0; if (!pts.size) dragging = false; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => { e.preventDefault(); takeOver(); view.r *= Math.exp(e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .001); lim(); }, { passive: false });   // line-mode wheels (Firefox) report lines, not pixels
-  // fly: a slow figure-of-eight about the whale that starts from wherever the camera is
-  const flyFrom = { ...HOME }, flyView = s => ({ yaw: flyFrom.yaw + .55 * Math.sin(s * .13), pitch: clamp(flyFrom.pitch + .1 * Math.sin(s * .21), .02, .6), r: flyFrom.r * (1 - .12 * Math.sin(s * .09)) });
+  // Closed centripetal spline. Skim the near lip, cross the window and climb out behind it.
+  const rail = new THREE.CatmullRomCurve3([
+    [-2,4.4,9], [-5.25,3.8,4], [-6.1,3.15,-1], [-6.1,3.6,-5], [-6.1,3.8,-9],
+    [-3,5,-13], [4,5.6,-11], [8,3.1,-3], [7,3.8,6], [3,5,10]
+  ].map(p => new THREE.Vector3(...p)), true);
+  const steer = new THREE.Vector2(), ahead = new THREE.Vector3();
+  function placeFlight() {
+    const u = (fly / 36) % 1;
+    rail.getPointAt(u, cam.position);
+    cam.lookAt(rail.getPointAt((u + .045) % 1, ahead));
+    cam.rotateY(steer.x); cam.rotateX(steer.y); cam.updateMatrixWorld();
+  }
   // adaptive cost: the cloud pass resolution follows the frame time; once nothing moves it climbs to full and the image settles. If the lowest level still runs slow, the pixel ratio drops too.
   function loop(now) {
     const raw = Math.min(1000, now - last), dt = Math.min(.1, raw / 1000); last = now; ft = lerp(ft, raw, .25);
     if (play) { t += dt; if (t >= T) t -= T; }
-    if (P.cam === 'fly') { fly += dt; Object.assign(view, flyView(fly)); camMoved = true; }
+    if (P.cam === 'fly' && play) { fly += dt; camMoved = true; }
     const moving = dragging || now - lastIn < 300, still = !play && !camMoved && !moving;
-    if (still) tick = now; else if (now - tick > 400) {
+    if (still || !tick) tick = now; else if (now - tick > 400) {
       tick = now; lv = ft > 34 ? Math.max(0, lv - 1) : ft < 20 ? Math.min(LV.length - 1, lv + 1) : lv;
       slow = lv === 0 && ft > 40 ? slow + 1 : 0;
       if (slow > 4 && di < DPRS.length - 1) { di++; slow = 0; resize(); }
     }
+    if (di && (still || (lv === LV.length - 1 && ft < 20))) { di--; resize(); }
     scale = still ? 1 : LV[lv];
     // settling restarts the history when motion stops or the time jumps while still, so a pause or scrub sharpens at full scale with no trails
     const settle = still && (!wasStill || t !== drawnT); wasStill = still;
-    if (settle || !(still && clouds.samples > 48)) { place(view); frame(t, { reset: camMoved || settle, live: true, moving }); drawnT = t; }
+    if (settle || !(still && clouds.samples >= 48)) {
+      if (P.cam === 'fly') placeFlight(); else place(view);
+      frame(t, { reset: camMoved || settle, live: true, moving: !still }); drawnT = t;
+    }
     camMoved = false; live.onFrame?.(t, { fps: 1000 / ft, scale: scale * DPRS[di] / DPRS[0], level: lv });
     raf = requestAnimationFrame(loop);
   }
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } });
   const live = window.live = {
     T, view, home: HOME, params: P, report,
-    get t() { return t; }, setT: v => { t = v; play = false; poke(); },
+    get t() { return t; }, setT: v => { t = v; play = false; camMoved = true; poke(); },
     get playing() { return play; }, setPlay: p => { play = p; },
-    update: v => { if (v.cam === 'fly' && P.cam !== 'fly') { Object.assign(flyFrom, { yaw: view.yaw, pitch: view.pitch, r: view.r }); fly = 0; } Object.assign(P, v); poke(); },
+    update: v => {
+      if (v.cam && v.cam !== P.cam) { camMoved = true; fly = 0; steer.set(0, 0); }
+      Object.assign(P, v);
+      for (const [k, lo, hi] of [['azimuth', -180, 180], ['elevation', -35, 89], ['cut', 0, 1], ['nightBlend', 0, 1]]) {
+        if (P[k] != null) P[k] = clamp(P[k], lo, hi);
+      }
+      poke();
+    },
     resetView: () => { Object.assign(view, HOME); P.cam = 'orbit'; camMoved = true; },
     setTod: v => live.update({ tod: v }), defaults: DEF,
+    get azimuth() { return sunAngles()[0]; }, get elevation() { return sunAngles()[1]; },
     get samples() { return clouds.samples; }, get scale() { return scale; }, get ft() { return ft; }, get dpr() { return DPRS[di]; },
     set: v => { Object.assign(view, v); lim(); },
   };
