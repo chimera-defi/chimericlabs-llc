@@ -21,6 +21,7 @@ date,label,kind,source
 2026-10-04,Codex gpt-5.5 last used,model,raw: codex_session_files.csv (last session end)
 2026-10-08,Haiku 5.5 first appears,model,raw: claude_daily_dim.csv (first day with tokens)
 2026-10-23,Codex gpt-5.6-luna last used,model,raw: codex_session_files.csv (last session end)
+2026-10-23,Sonnet 4.6 first appears,model,raw: claude_daily_dim.csv (first day with tokens)
 2026-10-25,Codex gpt-6-luna last used,model,raw: codex_session_files.csv (last session end)
 2026-10-28,Fable 5.1 reads paused; fast mode off,policy,unsourced: carried from the previous page; no raw source on record
 2026-10-29,Older Pro plans lowered,plan,https://newsletter.semianalysis.com/p/anthropic-subscriptions-offer-5x
