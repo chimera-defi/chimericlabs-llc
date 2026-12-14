@@ -18,7 +18,7 @@ const cam = new THREE.PerspectiveCamera(40, 1, .05, 400);
 
 // ---- light: one sun direction; colours follow its height (ember at the horizon, paler higher up)
 const uni = { sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Vector3() }, skyCol: { value: new THREE.Vector3() }, bounceCol: { value: new THREE.Vector3() }, hazeCol: { value: new THREE.Vector3() },
-  upV: { value: new THREE.Vector3() }, objScale: { value: 1 }, deckY: { value: 0 }, deckSoft: { value: 1 }, H: { value: 1 }, deckW: { value: 1 }, deckWY: { value: -1e3 }, deckWSoft: { value: 1 } };
+  upV: { value: new THREE.Vector3() }, night: { value: 0 }, clock: { value: 0 }, glowCol: { value: new THREE.Vector3() }, glowCol2: { value: new THREE.Vector3() }, objScale: { value: 1 }, deckY: { value: 0 }, deckSoft: { value: 1 }, H: { value: 1 }, deckW: { value: 1 }, deckWY: { value: -1e3 }, deckWSoft: { value: 1 } };
 const SUN = new THREE.Vector3();
 function setSun(b, e) {
   SUN.set(Math.sin(b * rad) * Math.cos(e * rad), Math.sin(e * rad), -Math.cos(b * rad) * Math.cos(e * rad));
@@ -28,10 +28,32 @@ function setSun(b, e) {
   uni.sunCol.value.set(...mixv([1.5, 1, .6], [1.4, 1.25, 1.05], k)); uni.skyCol.value.set(...mixv([.3, .22, .36], [.45, .52, .68], k));
   uni.bounceCol.value.set(...mixv([.62, .42, .4], [.8, .74, .72], k)); uni.hazeCol.value.set(...mixv([.8, .5, .4], [.75, .7, .7], k));
 }
+// time of day 0 dawn, .33 day, .67 sunset (the setSun(0, 7) look above), 1 night. Night swaps the sun for a silver moon and turns the glow on: brighter, not darker.
+const KEY = ['sunCol', 'hor', 'zen', 'hazeCol', 'wSun', 'wSky', 'wBounce', 'wHaze', 'disc', 'halo'];
+const sunsetKey = () => { setSun(0, 7); return [cu.sunCol, cu.hor, cu.zen, cu.hazeCol, uni.sunCol, uni.skyCol, uni.bounceCol, uni.hazeCol].map(u => u.value.toArray()).concat([[3.6, 2.6, 1.6], [1, .62, .4]]); };
+const TOD = [
+  { at: 0, e: 5, b: -70, r: .07, expo: .62, night: 0, c: [[2.3, 1.15, .95], [1.15, .66, .7], [.17, .22, .46], [.95, .64, .7], [1.5, 1.05, .9], [.36, .34, .52], [.72, .52, .58], [.85, .62, .66], [3.4, 2.4, 2], [1, .7, .62]] },
+  { at: .33, e: 22, b: -105, r: .07, expo: .52, night: 0, c: [[1.9, 1.75, 1.55], [.68, .82, 1.02], [.1, .28, .78], [.74, .83, .98], [1.4, 1.32, 1.18], [.46, .56, .82], [.86, .86, .9], [.75, .8, .9], [3.5, 3.3, 3], [1, .9, .8]] },
+  { at: .67, e: 7, b: 0, r: .07, expo: .62, night: 0, c: null },
+  { at: 1, e: 13, b: 0, r: .05, expo: .9, night: 1, c: [[.7, .8, 1.2], [.22, .1, .44], [.008, .012, .06], [.24, .14, .5], [1, 1.1, 1.45], [.2, .22, .5], [.3, .25, .6], [.3, .24, .6], [2.4, 2.6, 3.2], [.3, .42, .8]] }];
+TOD[2].c = sunsetKey();
+const GLOW = [[.25, 1, 1.1], [.95, .35, 1.1]];   // teal and magenta, the whale's bioluminescence
+function setTod(tod, bearing) {
+  let i = 0; while (i < TOD.length - 2 && tod > TOD[i + 1].at) i++;
+  const A = TOD[i], B = TOD[i + 1], u = sm(A.at, B.at, tod), f = x => lerp(A[x], B[x], u), e = f('e'), b = f('b') + bearing;
+  SUN.set(Math.sin(b * rad) * Math.cos(e * rad), Math.sin(e * rad), -Math.cos(b * rad) * Math.cos(e * rad)); cu.sunDir.value.copy(SUN);
+  const c = A.c.map((x, j) => mixv(x, B.c[j], u)), set = [cu.sunCol, cu.hor, cu.zen, cu.hazeCol, uni.sunCol, uni.skyCol, uni.bounceCol, uni.hazeCol, cu.discCol, cu.haloTint];
+  set.forEach((un, j) => un.value.set(...c[j]));
+  cu.sunR.value = f('r'); cu.expo.value = f('expo'); const n = f('night'); cu.night.value = n; uni.night.value = n;
+  uni.glowCol.value.set(...GLOW[0]); uni.glowCol2.value.set(...GLOW[1]); cu.glowCol.value.set(...mixv(GLOW[0], GLOW[1], .35));
+}
 
 // ---- camera: orbit about a pivot over the deck; the home view puts the sun behind the whale at the top of its leap
 const P0 = new THREE.Vector3(0, 3.3, 0), HOME = { yaw: 0, pitch: .07, r: 8.5 }, SUN0 = { b: 0, e: 7 };
 const view = { ...HOME, sunB: SUN0.b, sunE: SUN0.e };
+// live controls; tod null = the film's fixed sun (view.sunB/sunE). WIND: drift in units per second at wind 1, deck, splash and drops alike
+const P = { tod: null, cover: .5, wind: 1, bearing: 0, cam: 'orbit' }, WIND = .04;
+let phase = 0, phaseT = 0;
 function place(v) {
   const cp = Math.cos(v.pitch); cam.position.set(P0.x + v.r * Math.sin(v.yaw) * cp, P0.y + v.r * Math.sin(v.pitch), P0.z + v.r * Math.cos(v.yaw) * cp);
   cam.lookAt(P0); cam.updateMatrixWorld();
@@ -70,8 +92,7 @@ function poseAt(t) {
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
 const blobs = [];
 function crown(ev, n, x, t0, up, out, rmax) { for (let i = 0; i < n; i++) { const a = rnd() * 6.283; blobs.push({ ev, t0: t0 + rr(-.1, .45), life: rr(1.3, 2.4), p: [x + .5 * Math.cos(a), .9, .5 * Math.sin(a)], v: [Math.cos(a) * rr(out * .4, out), rr(up * .45, up), Math.sin(a) * rr(out * .4, out)], g: 3.2, r: .16 + rmax * rnd() ** 3, a: 1 }); } }
-crown(0, 12, xA, tA - .2, 3.0, 1.7, .55);
-for (let i = 0; i < 4; i++) { const t0 = tA + i * .3, tl = tail(t0); blobs.push({ ev: 0, t0, life: rr(1.5, 2), p: [tl[0], Math.max(.9, tl[1] - .3), tl[2]], v: [rr(-.5, -.1), rr(.4, .9), rr(-.2, .2)], g: .3, r: rr(.3, .6), a: .9 }); }
+crown(0, 12, xA, tA - .2, 1.5, 1.6, .55);   // a collar at the deck: rising at the whale's own speed made the lumps ride up its tail
 crown(1, 14, xB, tHit, 4.2, 2.4, .7);
 for (let i = 0; i < 4; i++) blobs.push({ ev: 1, t0: tHit + rr(.1, .5), life: rr(1.6, 2.2), p: [xB + rr(-.2, .2), .9, rr(-.2, .2)], v: [rr(-.3, .3), rr(3.5, 5.5), rr(-.3, .3)], g: 4.5, r: rr(.28, .55), a: 1 });
 for (let i = 0; i < 3; i++) blobs.push({ ev: 1, t0: tHit + rr(0, .3), life: rr(2.2, 2.8), p: [xB + rr(-.8, .8), .9, rr(-.6, .6)], v: [rr(-.3, .3), rr(.3, .6), rr(-.3, .3)], g: .2, r: rr(.85, 1.25), a: .8 });
@@ -79,14 +100,14 @@ function splashAt(t) {
   const list = [], ev = [[], []];
   for (const b of blobs) {
     const age = t - b.t0, pr = age / b.life; if (age < 0 || pr > 1) continue;
-    const k = 1 - .35 * pr, p = [b.p[0] + b.v[0] * age * k, Math.max(.4, b.p[1] + b.v[1] * age * k - .5 * b.g * age * age), b.p[2] + b.v[2] * age * k];
+    const k = 1 - .35 * pr, p = [b.p[0] + b.v[0] * age * k - WIND * P.wind * age, Math.max(.4, b.p[1] + b.v[1] * age * k - .5 * b.g * age * age), b.p[2] + b.v[2] * age * k];
     const vel = [b.v[0] * (1 - .7 * pr), b.v[1] * (1 - .7 * pr) - b.g * age, b.v[2] * (1 - .7 * pr)], sp = Math.hypot(...vel), st = Math.min(1.5, sp * .12) / Math.max(sp, 1e-6);
     const e = { p, r: b.r * (1 + .6 * Math.sqrt(pr)), v: vel.map(x => x * st), a: b.a * sm(0, .08, pr) * (1 - pr) ** .7 };
     list.push(e); ev[b.ev].push(e);
   }
   const bounds = ev.map(l => { if (!l.length) return [0, 0, 0, 0]; const c = [0, 1, 2].map(i => l.reduce((s, e) => s + e.p[i], 0) / l.length); return [...c, Math.max(...l.map(e => Math.hypot(...e.p.map((x, i) => x - c[i])) + e.r * (1 + Math.hypot(...e.v))))]; });
   clouds.setBlobs(list.sort((a, b) => b.a * b.r - a.a * a.r), bounds);
-  const top = Math.max(2.2, ...bounds.filter(b => b[3] > 0).map(b => b[1] + b[3])); cu.slabTop.value = top;
+  const top = Math.max(2.2 + .3 * Math.max(0, cu.covK.value), ...bounds.filter(b => b[3] > 0).map(b => b[1] + b[3])); cu.slabTop.value = top;
   const hole = (x, t0, dur, r0, r1, d) => { const pr = (t - t0) / dur; return pr < 0 || pr > 1 ? [0, 0, 0, 0] : [x, 0, r0 + (r1 - r0) * Math.sqrt(pr), d * sm(0, .1, pr) * (1 - sm(.4, 1, pr))]; };
   cu.holes.value[0].set(...hole(xA + .4, tA - .4, 3, .6, 1.9, .8)); cu.holes.value[1].set(...hole(xB, tHit - .1, 3.2, .8, 2.4, 1));
 }
@@ -95,32 +116,35 @@ function splashAt(t) {
 const drops = [], G = 5;
 const fling = (n, x, t0, t1, up, out, s0, s1) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, o = rr(out * .3, out); drops.push({ t0: rr(t0, t1), p: [x + rr(-.5, .5), .9, rr(-.4, .4)], v: [Math.cos(a) * o, rr(up * .4, up), Math.sin(a) * o], life: rr(1, 1.8), s: rr(s0, s1) }); } };
 fling(110, xA, tA - .3, tA + .6, 6, 2.2, .02, .045); fling(170, xB, tHit - .05, tHit + .5, 7.5, 3, .02, .05);
-for (let i = 0; i < 140; i++) { const t0 = rr(.2, 3.2), p = path(t0), f = rr(-.5, .5); drops.push({ t0, p: [p.x + Math.cos(p.heading) * f * L * .9, p.y + Math.sin(p.heading) * f * L * .9 - .1, p.z + rr(-.25, .25)], v: [rr(-.4, .4), rr(-.2, .5), rr(-.3, .3)], life: rr(1, 2), s: rr(.015, .04) }); }
+for (let i = 0; i < 140; i++) { const t0 = rr(.2, 3.2), p = path(t0), f = rr(-.5, .5); drops.push({ t0, p: [p.x + Math.cos(p.heading) * f * L * .9, p.y + Math.sin(p.heading) * f * L * .9 - .3, p.z + rr(-.25, .25)], v: [rr(-.4, .4), rr(-.6, 0), rr(-.3, .3)], life: rr(1, 2), s: rr(.015, .04) }); }
 const DN = drops.length, dpos = new Float32Array(DN * 3), dal = new Float32Array(DN), dsz = new Float32Array(DN), dg = new THREE.BufferGeometry();
 dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); dg.setAttribute('alpha', new THREE.BufferAttribute(dal, 1)); dg.setAttribute('size', new THREE.BufferAttribute(dsz, 1));
-const dU = { px: { value: 500 }, sunCol: uni.sunCol };
-const dScene = new THREE.Scene(), dPts = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: dU,
+const dU = { px: { value: 500 }, sunCol: uni.sunCol, night: uni.night, glowCol: uni.glowCol };
+const dScene = new THREE.Scene(), dPts = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthTest: true, depthWrite: false, uniforms: dU,
   vertexShader: 'attribute float alpha, size; varying float vA; uniform float px; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); float s = size*px/-mv.z; vA = alpha*clamp(s/1.5, .25, 1.); gl_PointSize = max(s, 1.); gl_Position = projectionMatrix*mv; }',
-  fragmentShader: 'varying float vA; uniform vec3 sunCol; void main(){ float d = length(gl_PointCoord - .5)*2.; gl_FragColor = vec4(mix(vec3(1., .93, .85), sunCol*.5, d*d), smoothstep(1., .4, d)*vA); }' }));
+  fragmentShader: 'varying float vA; uniform vec3 sunCol, glowCol; uniform float night; void main(){ float d = length(gl_PointCoord - .5)*2.; gl_FragColor = vec4(mix(mix(vec3(1., .93, .85), sunCol*.5, d*d), glowCol*1.4, night), smoothstep(1., .4, d)*vA*(1. + night)); }' }));
 dPts.frustumCulled = false; dScene.add(dPts);
 function dropsAt(t) {
   for (let i = 0; i < DN; i++) {
     const d = drops[i], age = t - d.t0, pr = age / d.life; dal[i] = 0; if (age < 0 || pr > 1) continue;
     const y = d.p[1] + d.v[1] * age - .5 * G * age * age, fall = d.v[1] - G * age; if (fall < 0 && y < DECK + .2) continue;   // back into the cloud
-    dpos.set([d.p[0] + d.v[0] * age, y, d.p[2] + d.v[2] * age], i * 3); dal[i] = .6 * (1 - sm(.6, 1, pr)) * Math.min(1, age * 10); dsz[i] = d.s;
+    dpos.set([d.p[0] + d.v[0] * age - WIND * P.wind * age, y, d.p[2] + d.v[2] * age], i * 3); dal[i] = .6 * (1 - sm(.6, 1, pr)) * Math.min(1, age * 10); dsz[i] = d.s;
   }
   for (const k of ['position', 'alpha', 'size']) dg.attributes[k].needsUpdate = true;
 }
 
 // ---- one frame. passes > 1 accumulates jittered passes at a fixed time (film stills); the live page adds one pass per frame.
-const wRT = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), size = new THREE.Vector2();
+const wRT = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), size = new THREE.Vector2(), depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
 const LV = [.3, .4, .5, .65, .8, 1]; let lv = 3, scale = LV[lv], sceneT = -1, sunKey = '';   // fixed steps: a size change drops the history
 function frame(t, { reset = false, passes = 1, live = false, moving = false } = {}) {
   R.getDrawingBufferSize(size); const w = size.x, h = size.y;
   if (wRT.width !== w || wRT.height !== h) { wRT.setSize(w, h); reset = true; }
-  const key = view.sunB + ',' + view.sunE; if (key !== sunKey) { sunKey = key; setSun(view.sunB, view.sunE); reset = true; }
+  const key = [P.tod, P.bearing, P.cover, view.sunB, view.sunE].join();
+  if (key !== sunKey) { sunKey = key; if (P.tod == null) setSun(view.sunB, view.sunE); else setTod(P.tod, P.bearing); cu.covK.value = (P.cover - .5) * 2; reset = true; }
   const timeMoved = t !== sceneT; sceneT = t;
-  cu.time.value = t; poseAt(t); splashAt(t); dropsAt(t);
+  let dt = t - phaseT; if (dt < -T / 2) dt += T; phaseT = t; phase = live ? phase + dt * P.wind : t * P.wind;   // a wind change never jumps the clouds; the loop wrap neither
+  cu.time.value = phase; cu.hfP.value.w = phase * WIND; cu.clock.value = uni.clock.value = t; poseAt(t); splashAt(t); dropsAt(t);
+  const wp = path(t); cu.glowPos.value.set(wp.x, wp.y, wp.z, 1.1 * cu.night.value);
   uni.sunDir.value.copy(SUN).transformDirection(cam.matrixWorldInverse); uni.upV.value.set(0, 1, 0).transformDirection(cam.matrixWorldInverse);
   dU.px.value = h / (2 * Math.tan(cam.fov * rad / 2));
   clouds.whaleDistance(wScene, cam, w, h);
@@ -128,7 +152,8 @@ function frame(t, { reset = false, passes = 1, live = false, moving = false } = 
   const cw = Math.max(64, Math.round(w * scale)), ch = Math.max(64, Math.round(h * scale));
   cu.steps.value = moving ? 90 : 160;
   for (let i = 0; i < passes; i++) clouds.render(cam, cw, ch, { reset: reset && i === 0, minBlend: live && timeMoved ? .06 : 0, splashBlend: live && timeMoved ? .6 : 0, whaleBlend: live && timeMoved ? .75 : 0 });
-  R.setRenderTarget(null); R.clear(); clouds.composite(wRT.texture); R.render(dScene, cam);
+  R.setRenderTarget(null); R.clear(); clouds.composite(wRT.texture);
+  wScene.overrideMaterial = depthOnly; R.render(wScene, cam); wScene.overrideMaterial = null; R.render(dScene, cam);   // whale depth first, so drops behind the body stay hidden
 }
 
 const report = () => {                                // numeric gate: the whole whale in frame at the pause, the sun inside its outline
@@ -147,22 +172,18 @@ if (film) {
 } else startLive();
 
 function startLive() {
-  const DPR = Math.min(devicePixelRatio || 1, 1.5), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, ui = document.getElementById('ui');
-  let t = reduce ? TM : 0, play = !reduce, last = performance.now(), camMoved = true, dragging = false, ft = 16, raf = 0, tick = 0, lastIn = -1e9, wasStill = false, drawnT = -1;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, ui = document.getElementById('ui'), DPRS = [1.5, 1.25, 1, .75].filter(d => d <= Math.max(1, devicePixelRatio || 1));
+  Object.assign(P, { tod: TOD[2].at });
+  const DEF = { ...P };
+  let t = reduce ? TM : 0, play = !reduce, last = performance.now(), camMoved = true, dragging = false, ft = 16, raf = 0, tick = 0, lastIn = -1e9, wasStill = false, drawnT = -1, di = 0, slow = 0, fly = 0;
   const poke = () => { lastIn = performance.now(); };   // any input counts as moving for 300 ms, so a paused slider drag stays cheap
-  const resize = () => { R.setPixelRatio(DPR); R.setSize(innerWidth, innerHeight, false); setAspect(innerWidth, innerHeight); camMoved = true; };
+  const resize = () => { R.setPixelRatio(DPRS[di]); R.setSize(innerWidth, innerHeight, false); setAspect(innerWidth, innerHeight); camMoved = true; };
   addEventListener('resize', resize); resize();
-  const $ = id => document.getElementById(id), sT = $('time'), sE = $('sunE'), sB = $('sunB'), bP = $('play');
-  const setPlay = p => { play = p; bP.textContent = p ? 'Pause' : 'Play'; bP.setAttribute('aria-pressed', String(!p)); };
-  setPlay(play); sE.value = view.sunE; sB.value = view.sunB; sT.value = t;
-  bP.onclick = () => setPlay(!play);
-  sT.oninput = () => { t = +sT.value; setPlay(false); poke(); };
-  sE.oninput = () => { view.sunE = +sE.value; poke(); }; sB.oninput = () => { view.sunB = +sB.value; poke(); };
-  $('reset').onclick = () => { Object.assign(view, HOME, { sunB: SUN0.b, sunE: SUN0.e }); sE.value = view.sunE; sB.value = view.sunB; camMoved = true; };
-  // one finger or mouse orbits, two fingers pinch to zoom, the wheel zooms; the camera stays above the cloud tops
+  // one finger or mouse orbits, two fingers pinch to zoom, the wheel zooms; the camera stays above the cloud tops. Dragging while flying takes the camera back.
   const pts = new Map(); let pinch0 = 0;
   const lim = () => { view.r = clamp(view.r, 4, 40); view.pitch = clamp(view.pitch, Math.asin(clamp((2.5 - P0.y) / view.r, -1, 1)), 1.35); camMoved = true; poke(); };
-  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  const takeOver = () => { if (P.cam === 'fly') P.cam = 'orbit'; };
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; takeOver(); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   canvas.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 1) { view.yaw -= dx * .005; view.pitch += dy * .004; lim(); }
@@ -170,21 +191,38 @@ function startLive() {
   });
   const up = e => { pts.delete(e.pointerId); pinch0 = 0; if (!pts.size) dragging = false; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); view.r *= Math.exp(e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .001); lim(); }, { passive: false });   // line-mode wheels (Firefox) report lines, not pixels
-  addEventListener('keydown', e => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); setPlay(!play); } });
-  // adaptive cost: the cloud pass resolution follows the frame time; once nothing moves it climbs to full and the image settles
+  canvas.addEventListener('wheel', e => { e.preventDefault(); takeOver(); view.r *= Math.exp(e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .001); lim(); }, { passive: false });   // line-mode wheels (Firefox) report lines, not pixels
+  // fly: a slow figure-of-eight about the whale that starts from wherever the camera is
+  const flyFrom = { ...HOME }, flyView = s => ({ yaw: flyFrom.yaw + .55 * Math.sin(s * .13), pitch: clamp(flyFrom.pitch + .1 * Math.sin(s * .21), .02, .6), r: flyFrom.r * (1 - .12 * Math.sin(s * .09)) });
+  // adaptive cost: the cloud pass resolution follows the frame time; once nothing moves it climbs to full and the image settles. If the lowest level still runs slow, the pixel ratio drops too.
   function loop(now) {
     const raw = Math.min(1000, now - last), dt = Math.min(.1, raw / 1000); last = now; ft = lerp(ft, raw, .25);
-    if (play) { t += dt; if (t >= T) { t -= T; } sT.value = t.toFixed(2); }
+    if (play) { t += dt; if (t >= T) t -= T; }
+    if (P.cam === 'fly') { fly += dt; Object.assign(view, flyView(fly)); camMoved = true; }
     const moving = dragging || now - lastIn < 300, still = !play && !camMoved && !moving;
-    if (still) tick = now; else if (now - tick > 400) { tick = now; lv = ft > 34 ? Math.max(0, lv - 1) : ft < 20 ? Math.min(LV.length - 1, lv + 1) : lv; }
+    if (still) tick = now; else if (now - tick > 400) {
+      tick = now; lv = ft > 34 ? Math.max(0, lv - 1) : ft < 20 ? Math.min(LV.length - 1, lv + 1) : lv;
+      slow = lv === 0 && ft > 40 ? slow + 1 : 0;
+      if (slow > 4 && di < DPRS.length - 1) { di++; slow = 0; resize(); }
+    }
     scale = still ? 1 : LV[lv];
     // settling restarts the history when motion stops or the time jumps while still, so a pause or scrub sharpens at full scale with no trails
     const settle = still && (!wasStill || t !== drawnT); wasStill = still;
     if (settle || !(still && clouds.samples > 48)) { place(view); frame(t, { reset: camMoved || settle, live: true, moving }); drawnT = t; }
-    camMoved = false; raf = requestAnimationFrame(loop);
+    camMoved = false; live.onFrame?.(t, { fps: 1000 / ft, scale: scale * DPRS[di] / DPRS[0], level: lv });
+    raf = requestAnimationFrame(loop);
   }
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } });
-  window.live = { view, home: HOME, setT: v => { t = v; setPlay(false); }, get t() { return t; }, get samples() { return clouds.samples; }, get scale() { return scale; }, get ft() { return ft; }, report, set: v => { Object.assign(view, v); lim(); sE.value = view.sunE; sB.value = view.sunB; } };
-  msg.remove(); ui.hidden = false; window.ready = true; raf = requestAnimationFrame(loop);
+  const live = window.live = {
+    T, view, home: HOME, params: P, report,
+    get t() { return t; }, setT: v => { t = v; play = false; poke(); },
+    get playing() { return play; }, setPlay: p => { play = p; },
+    update: v => { if (v.cam === 'fly' && P.cam !== 'fly') { Object.assign(flyFrom, { yaw: view.yaw, pitch: view.pitch, r: view.r }); fly = 0; } Object.assign(P, v); poke(); },
+    resetView: () => { Object.assign(view, HOME); P.cam = 'orbit'; camMoved = true; },
+    setTod: v => live.update({ tod: v }), defaults: DEF,
+    get samples() { return clouds.samples; }, get scale() { return scale; }, get ft() { return ft; }, get dpr() { return DPRS[di]; },
+    set: v => { Object.assign(view, v); lim(); },
+  };
+  import('./ui.js').then(({ mountUI }) => { mountUI(live); ui.hidden = false; });
+  msg.remove(); window.ready = true; raf = requestAnimationFrame(loop);
 }

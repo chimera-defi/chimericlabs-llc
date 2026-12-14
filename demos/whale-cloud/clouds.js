@@ -52,12 +52,15 @@ function bakeBlueNoise(seed = 5) {            // void-and-cluster ranks on a tor
 const FRAG = `precision highp float; precision highp sampler3D;
 uniform sampler3D nTex; uniform sampler2D bnTex, histA, histB, hfTex, wDist;
 uniform mat4 projInv, camW; uniform vec3 camPos, sunDir, sunCol, zen, hor, hazeCol;
-uniform vec2 res, jit; uniform float frame, blend, splashBlend, whaleBlend, steps, time, sunR, slabTop;
+uniform vec2 res, jit; uniform float frame, blend, splashBlend, whaleBlend, steps, time, sunR, slabTop, covK, night, expo, clock;
+uniform vec3 discCol, haloTint, glowCol; uniform vec4 glowPos;
 uniform vec4 hfP, holes[2], blobA[${MAXB}], blobB[${MAXB}], bound[2]; uniform int nBlob;
 in vec2 vUv; layout(location = 0) out vec4 oFull; layout(location = 1) out vec4 oFront;
 const float SE = 14.;
 float deckTop(vec2 xz){
-  float t = hfP.y + hfP.z * texture(hfTex, (xz + vec2(hfP.w, 0.)) * hfP.x).r;
+  float hv = texture(hfTex, (xz + vec2(hfP.w, 0.)) * hfP.x).r;
+  hv = covK >= 0. ? mix(hv, sqrt(hv), covK) + .12*covK : (hv + .4*covK) / (1. + .4*covK);   // cover: fill the valleys, or sink them below the slab into gaps
+  float t = hfP.y + hfP.z * hv + min(hv, 0.) * 2.5;
   for(int i = 0; i < 2; i++){ vec4 o = holes[i]; if(o.z > 0.){ float d = length(xz - o.xy) / o.z; t += o.w * (.45*exp(-(d-1.)*(d-1.)*5.) - exp(-d*d*2.2)); } }
   return t;
 }
@@ -88,13 +91,24 @@ float density(vec3 p, out float top){
   return max(d, e);
 }
 float hg(float c, float g){ float g2 = g*g; return (1.-g2) / pow(1. + g2 - 2.*g*c, 1.5); }
+float h13(vec3 p){ p = fract(p*.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y)*p.z); }
+vec3 stars(vec3 rd){   // a star in some cells of a grid on the sky, sized to survive the low-res cloud pass, twinkling
+  vec3 d = rd*90., id = floor(d), f = fract(d) - .5; float h = h13(id), o = h13(id + 7.1);
+  float s = step(.86, h) * smoothstep(.2, .02, length(f - (vec3(o, h13(id + 3.3), h13(id + 5.9)) - .5)*.5));
+  vec3 tint = mix(vec3(.75, .85, 1.3), vec3(1.3, .9, 1.2), o);
+  return tint * s * (1. + 3.*step(.985, h)) * (.65 + .35*sin(clock*(2. + 3.*o) + o*40.)) * smoothstep(.0, .12, rd.y);
+}
 vec3 sky(vec3 rd){
   float e = rd.y, mu = dot(rd, sunDir);
-  vec3 c = mix(hor, zen, smoothstep(-.02, .32, e)) + sunCol*vec3(1., .62, .4)*(.45*pow(max(mu,0.), 5.) + .7*pow(max(mu,0.), 40.));
+  vec3 c = mix(hor, zen, smoothstep(-.02, .32, e)) + sunCol*haloTint*(.45*pow(max(mu,0.), 5.) + .7*pow(max(mu,0.), 40.));
   c = mix(c, hazeCol, exp(-max(e, 0.)*18.)*.35);
-  return c + smoothstep(cos(sunR*1.03), cos(sunR*.97), mu)*vec3(3.6, 2.6, 1.6);
+  if(night > 0.){   // night: stars and a slow ribbon of aurora over the horizon
+    float band = exp(-pow((e - .26 - .07*sin(rd.x*3.1 + clock*.15) - .04*sin(rd.z*5.3 - clock*.1))/.07, 2.));
+    c += night*(stars(rd)*3. + band*mix(vec3(.1, .9, .7), vec3(.8, .3, 1.), .5 + .5*sin(rd.x*2. + rd.z*1.7 + clock*.2))*.75);
+  }
+  return c + smoothstep(cos(sunR*1.03), cos(sunR*.97), mu)*discCol;
 }
-vec3 tm(vec3 x){ x *= .62; vec3 c = pow(clamp((x*(2.51*x + .03)) / (x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2)); return clamp(mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.25), 0., 1.); }
+vec3 tm(vec3 x){ x *= expo; vec3 c = pow(clamp((x*(2.51*x + .03)) / (x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2)); return clamp(mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.25), 0., 1.); }
 void main(){
   vec2 px = gl_FragCoord.xy + jit, uv = px/res;
   vec4 v = projInv * vec4(uv*2. - 1., 1., 1.); vec3 rd = normalize((camW * vec4(normalize(v.xyz/v.w), 0.)).xyz), ro = camPos;
@@ -120,6 +134,8 @@ void main(){
         float beer = exp(-SE*od*.55), powder = 1. - exp(-SE*od*1.1 - s*2.), depth = clamp((top - p.y)/.7, 0., 1.);
         vec3 amb = mix(hor*.4, zen*1.1 + vec3(.04, .0, .07), .4 + .4*depth) * (1. - .7*depth);
         vec3 L = sunCol*ph*beer*mix(1., powder, .55)*1.5 + amb;
+        if(night > 0.) L += night*mix(vec3(.15, .85, 1.), vec3(.85, .2, 1.15), depth)*(.45 + 1.3*depth);   // night: the deck glows from inside, teal at the top, violet deeper
+        if(glowPos.w > 0.){ vec3 dw = p - glowPos.xyz; L += glowCol*glowPos.w*exp(-dot(dw, dw)*.3); }   // the whale's own light on the clouds around it
         float tr = exp(-SE*s*fine);
         col += T*L*(1. - tr); tw += T*(1.-tr)*t; wsum += T*(1.-tr); T *= tr;
         t += fine; last = fine;
@@ -158,7 +174,8 @@ export function createClouds(renderer) {
     projInv: { value: new THREE.Matrix4() }, camW: { value: new THREE.Matrix4() }, camPos: { value: new THREE.Vector3() },
     sunDir: { value: new THREE.Vector3(0, .2, -1).normalize() }, sunCol: { value: new THREE.Vector3(1.6, .95, .55) }, zen: { value: new THREE.Vector3(.16, .13, .3) }, hor: { value: new THREE.Vector3(1.05, .52, .36) },
     hazeCol: { value: new THREE.Vector3(.95, .55, .45) }, res: { value: new THREE.Vector2(4, 4) }, jit: { value: new THREE.Vector2() }, frame: { value: 0 }, blend: { value: 1 }, splashBlend: { value: 0 }, whaleBlend: { value: 0 },
-    steps: { value: 160 }, time: { value: 0 }, sunR: { value: .07 }, slabTop: { value: 2 }, blobA: { value: v4(MAXB) }, blobB: { value: v4(MAXB) }, bound: { value: v4(2) }, nBlob: { value: 0 } };
+    steps: { value: 160 }, time: { value: 0 }, sunR: { value: .07 }, covK: { value: 0 }, night: { value: 0 }, expo: { value: .62 }, clock: { value: 0 },
+    discCol: { value: new THREE.Vector3(3.6, 2.6, 1.6) }, haloTint: { value: new THREE.Vector3(1, .62, .4) }, glowCol: { value: new THREE.Vector3() }, glowPos: { value: new THREE.Vector4() }, slabTop: { value: 2 }, blobA: { value: v4(MAXB) }, blobB: { value: v4(MAXB) }, bound: { value: v4(2) }, nBlob: { value: 0 } };
   const quad = m => { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(); q.frustumCulled = false; s.add(q); return s; };
   const march = quad(new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, depthTest: false, depthWrite: false, fragmentShader: FRAG,
     vertexShader: 'out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }' }));

@@ -147,7 +147,8 @@
     .bars td { white-space: nowrap; }
     /* Figures */
     .fig { overflow-x: auto; }
-    table:not(.rt) { display: block; overflow-x: auto; }
+    /* Narrow screens only: a block table scrolls instead of widening the page, but at desktop width it shrinks to its content. */
+    @media (max-width: 700px) { table:not(.rt) { display: block; overflow-x: auto; } }
     .scene p, .scene li { overflow-wrap: anywhere; }
     .fig svg[role="img"] { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
     .fig .t12 { font-size: 12px; font-family: var(--font); }
@@ -1157,7 +1158,7 @@
     <div class="scene-num">Scene 12 · s12</div>
     <h3>Sources</h3>
     <div class="sub">Seven primary sources, one spec (EF, Vitalik, Guillemet, Drake, Preston, jchaskin22, donnoh)</div>
-    <img src="../validator-keys/frames/s12.jpg" alt="Sources card with 8 entries: Drake, Vitalik Buterin, Ethereum Foundation, consensus-specs PR #5975, Preston Van Loon, jchaskin22, donnoh_eth, Charles Guillemet (Ledger CTO)" class="scene-img" loading="lazy">
+    <img src="../validator-keys/frames/s12.jpg" alt="Sources card with 8 entries: Drake (reported by outlets), Vitalik Buterin, Ethereum Foundation, consensus-specs PR #5975, Preston Van Loon, jchaskin22, donnoh_eth, Charles Guillemet (Ledger CTO)" class="scene-img" loading="lazy">
     <p>Every source for this article, with the quotes and links, is in <a href="#credits">Who said what — credits</a> and <a href="#sources">Sources and credits</a>. The EF warning is the <a href="https://blog.ethereum.org/2026/12/06/bn254-security-warning" target="_blank" rel="noopener noreferrer">EF BN254 security warning (Dec 6)</a>; the 0x01 rule is <a href="https://github.com/ethereum/consensus-specs/pull/5975" target="_blank" rel="noopener noreferrer">consensus-specs PR #5975</a> (Dec 8).</p>
   </section>
   </section>

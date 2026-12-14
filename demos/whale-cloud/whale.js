@@ -91,7 +91,7 @@ function pecGeo(side, spread) {                         // long scalloped pector
 const VERT = `attribute vec3 rp; varying vec3 vN, vP, vC, vR, vW; varying float vA;
 void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vP = mv.xyz; vW = (modelMatrix * vec4(position,1.)).xyz; vN = normalize(normalMatrix * normal); vC = color; vR = rp; gl_Position = projectionMatrix * mv;
   vA = 1.; }`;
-const FRAG = `varying vec3 vN, vP, vC, vR, vW; varying float vA; uniform vec3 sunDir, sunCol, skyCol, bounceCol, hazeCol, upV; uniform float thin, bumpAmt, objScale, deckY, deckSoft, H, deckW, deckWY, deckWSoft;
+const FRAG = `varying vec3 vN, vP, vC, vR, vW; varying float vA; uniform vec3 sunDir, sunCol, skyCol, bounceCol, hazeCol, upV; uniform vec3 glowCol, glowCol2; uniform float night, clock, glowAmt; uniform float thin, bumpAmt, objScale, deckY, deckSoft, H, deckW, deckWY, deckWSoft;
 float h31(vec3 p){ p = fract(p*.3183099+.1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
   return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x), mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x), f.y),
@@ -119,6 +119,12 @@ void main(){
   vec3 hv = L+V; vec3 H2 = length(hv) > 1e-4 ? normalize(hv) : N; float spec = (pow(max(dot(N,H2),0.), 90.)*.9 + pow(max(dot(N,H2),0.), 16.)*.1) * smoothstep(-.2,.5,ndl) + pow(max(dot(R,L),0.),160.)*1.6;
   float mott = .9 + .2*vn(vR*vec3(9.,26.,26.)), ao = mix(.62, 1., smoothstep(.05, .5, dot(vC, vec3(.33))));   // grooves and dark skin hold less bounce
   vec3 c = vC*mott*(amb*ao + key) + env*F*.85 + rim*(.55 + vC) + trans*(.5 + vC) + spec*sunCol;
+  if(night > 0.){   // bioluminescence: freckles on the back, lit pleats, a pulse that runs nose to tail, a glowing rim
+    float spot = smoothstep(.8, .9, vn(vR*vec3(40., 120., 120.))), pleat = pow(.5 - .5*cos(atan(vR.y, vR.z)*46.), 6.)*step(vR.y, -.03);
+    float wave = .55 + .45*sin(vR.x*14. - clock*2.6);
+    vec3 g = mix(glowCol, glowCol2, .5 + .5*sin(vR.x*7. + clock*.7));
+    c += night*g*(glowAmt*(spot*2.4 + pleat*1.4 + .12)*wave + pow(f1, 2.2)*1.3 + thin*1.4*(.4 + .6*wave));
+  }
   c = shoulder(mix(c, hazeCol, .05));
   float below = gl_FragCoord.y;                            // screen px from bottom; whale dissolves into the cloud deck
   float a = smoothstep(H - deckY - deckSoft, H - deckY + deckSoft, below);
@@ -126,7 +132,7 @@ void main(){
   gl_FragColor = vec4(c, a);
 }`;
 export function makeWhale(uniforms) {
-  const mat = (thin, bump) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side: THREE.DoubleSide, transparent: true, uniforms: { ...uniforms, thin: { value: thin }, bumpAmt: { value: bump } } });
+  const mat = (thin, bump) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side: THREE.DoubleSide, transparent: true, uniforms: { ...uniforms, thin: { value: thin }, bumpAmt: { value: bump }, glowAmt: { value: thin ? 0 : 1 } } });
   const body = bodyGeo(), fluke = flukeGeo(), dorsal = dorsalGeo(), pecs = [pecGeo(1, .5), pecGeo(-1, .5)];
   const mB = mat(0, .0011), mF = mat(.6, .0005), mT = mat(.35, .0005), root = new THREE.Group();
   const parts = [[body, mB], [fluke, mF], [dorsal, mB], [pecs[0], mT], [pecs[1], mT]].map(([g, m]) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; root.add(me); return me; });
