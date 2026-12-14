@@ -2,7 +2,7 @@
 //   node design-system/scripts/check-tokens.mjs
 // Token files (tokens/*.css, any tokens.css) and guidelines/ specimen sheets may hold literals.
 import { readdirSync, readFileSync, lstatSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 
 const named = "red|green|blue|black|white|gray|grey|orange|yellow|purple|pink|brown|cyan|magenta|teal|navy|maroon|crimson|tomato|coral|gold|silver|lime|olive|indigo|violet|salmon|khaki|ivory|beige";
 const hex = "#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})";
@@ -16,23 +16,31 @@ const patterns = [
 ];
 // field-lab and research pages keep their own frozen Field Lab palette; this checks Fable pages
 const skipDirs = new Set(["node_modules", ".git", "tokens", "guidelines", "field-lab", "research"]);
-// research explainers served from the root: self-contained inline palette, no Fable stylesheet (12-14: they failed the daily data refresh)
-const skipFiles = new Set(["validator-keys-explainer.html", "elliptic-curve-keys-explainer.html"]);
 const root = process.argv[2] ?? ".";
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
   if (lstatSync(path).isSymbolicLink()) return [];
   if (lstatSync(path).isDirectory()) return skipDirs.has(name) || name.startsWith(".") ? [] : walk(path);
-  return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" && !skipFiles.has(relative(root, path)) ? [path] : [];
+  return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" ? [path] : [];
 });
+
+// Text between tags is prose ("spec #5975"), not style: blank it, keeping <style>/<script> bodies and line numbers.
+const markupOnly = (src) => src.replace(/(<(style|script)\b[\s\S]*?<\/\2>)|>[^<]+(?=<)/gi,
+  (m, raw) => raw ?? m.replace(/[^\n>]/g, " "));
+// A custom-property name such as var(--blue) is a reference, not a named colour.
+const dropVarNames = (line) => line.replace(/var\(--[\w-]+/g, "var(");
 
 let bad = 0;
 for (const file of walk(root)) {
-  for (const [i, line] of readFileSync(file, "utf8").split("\n").entries()) {
+  const src = readFileSync(file, "utf8");
+  const lines = src.split("\n");
+  const checked = (/\.(html|svg)$/.test(file) ? markupOnly(src) : src).split("\n");
+  for (const [i, line] of lines.entries()) {
     // theme-color meta and the data-URI favicon cannot read CSS variables; mask #000 is alpha, not colour
     if (/name="theme-color"|rel="icon"|mask-image/.test(line)) continue;
-    if (patterns.some((re) => re.test(line))) { console.log(`${file}:${i + 1}: ${line.trim().slice(0, 100)}`); bad++; }
+    const text = dropVarNames(checked[i]);
+    if (patterns.some((re) => re.test(text))) { console.log(`${file}:${i + 1}: ${line.trim().slice(0, 100)}`); bad++; }
   }
 }
 
