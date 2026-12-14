@@ -1,6 +1,6 @@
 #!/usr/bin/env python3 -I
 """Build case studies from local benchmark results and handoff data."""
-import subprocess, csv, html, json, os, sys
+import csv, html, json, os, sys
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -9,6 +9,9 @@ from statistics import mean, median
 H = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit('usage: case_studies.py HANDOFF_DIR')
 SRC = Path(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')).expanduser()
 BENCH = Path(os.environ.get('DISPATCHBENCH', '~/workspace/dispatchbench/results')).expanduser()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from transcript_lines import text_lines
+
 sys.path.append(str(SRC))  # python -I drops the script dir and PYTHONPATH
 try: from token_cache import map_files  # per-file cache: a transcript is read again only when its size or mtime changes
 except ImportError: map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
@@ -38,10 +41,8 @@ def study(id, title, story, setup, happened, number, lesson, sources, caveat, nu
 
 def compactions(name):
     """(uuid, timestamp, compactMetadata) of every compaction record in one transcript (.jsonl, or .jsonl.zst for old ones)."""
-    path = Path(name)
-    text = path.read_text(errors='ignore') if path.suffix == '.jsonl' else subprocess.run(['zstd', '-dc', '-q', name], capture_output=True).stdout.decode('utf8', 'replace')
     out = []
-    for l in text.splitlines():
+    for l in text_lines(name):
         if 'compactMetadata' not in l: continue
         try: o = json.loads(l)
         except ValueError: continue  # a live transcript can end mid-line

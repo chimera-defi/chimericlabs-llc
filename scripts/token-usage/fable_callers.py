@@ -13,7 +13,10 @@ Method:
    the transcript of such a session is checked for its real model (`named_fable_sessions`).
  - Launch paths other than the Agent tool (CLI flag, session-send, bus post, Agent Host MCP call) are counted from command text in
    Claude and Codex logs only where a command or bus summary names Fable as the model; zero is reported as zero with the window."""
-import subprocess, html, os, sys, json, glob, re, sqlite3, collections, datetime
+import html, os, sys, json, glob, re, sqlite3, collections, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from transcript_lines import text_lines
+
 sys.path.append(os.path.expanduser(os.environ.get("TOKEN_USAGE_SRC", "~/claude-usage-audit")))  # python -I drops the script dir and PYTHONPATH
 try: from token_cache import map_files  # per-file cache: a transcript is parsed again only when its size or mtime changes
 except ImportError: map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
@@ -24,12 +27,6 @@ CX = os.environ.get("CODEX_SESSIONS", os.path.expanduser("~/.codex/sessions"))
 ENTRY = {"cli": "CLI session", "claude-desktop": "desktop session", "sdk-cli": "headless claude -p"}
 SUBTYPE = {"reviewer": "reviewer subagent", "fable-reviewer": "reviewer subagent", "gpt-relay": "other subagent"}
 
-
-
-def opn(f):
-    """Lines of a transcript path ending .jsonl; since 2026-11-23 older ones exist only as .jsonl.zst, so fall back to that."""
-    if os.path.exists(f): return open(f, errors="ignore")
-    return iter(subprocess.run(["zstd", "-dc", "-q", f + ".zst"], capture_output=True).stdout.decode("utf8", "replace").splitlines())
 
 
 def jsonl_glob(pattern):
@@ -46,11 +43,14 @@ def fam(model):
 
 def scan_file(f):
     counts = collections.Counter(); ep = None; win = {}
-    for l in opn(f):
-        if '"assistant"' not in l: continue
+    launches = 0
+    for l in text_lines(f):
+        if '"assistant"' not in l and "fable" not in l: continue
         try: d = json.loads(l)
         except Exception: continue
-        if d.get("type") != "assistant": continue
+        if "fable" in l:
+            launches += sum(1 for c in commands(d) if CMD.search(c))
+        if '"assistant"' not in l or d.get("type") != "assistant": continue
         m = d.get("message") or {}
         k = fam(m.get("model"))
         if not k: continue
@@ -58,21 +58,19 @@ def scan_file(f):
         ts = (d.get("timestamp") or "")[:10]
         if ts:
             a, z = win.get(k, (ts, ts)); win[k] = (min(a, ts), max(z, ts))
-    return counts, ep, win
+    return counts, ep, win, launches
 
 
 def real(f):
     return f if os.path.exists(f) else f + ".zst"
 
 
-def _scan(p):
-    return scan_file(p[:-4] if p.endswith(".zst") else p)
-
-
 def transcripts():
     runs = []; main_model = {}
+    launches = 0
     files = [f for f in jsonl_glob(TR + "/**/*.jsonl") if os.path.exists(real(f))]  # a transcript can be compressed or removed mid-run
-    for f, (counts, ep, win) in zip(files, map_files("fable_scan", [real(f) for f in files], _scan)):
+    for f, (counts, ep, win, n) in zip(files, map_files("fable_scan", [real(f) for f in files], scan_file)):
+        launches += n
         if not counts: continue
         sub = "/subagents/" in f
         meta = {}
@@ -82,7 +80,7 @@ def transcripts():
             except Exception: pass
         main_model[f] = counts.most_common(1)[0][0]
         runs.append(dict(f=f, sub=sub, counts=counts, ep=ep, win=win, agentType=meta.get("agentType") or ""))
-    return runs, main_model, len(files)
+    return runs, main_model, len(files), launches
 
 
 def summarize(runs, main_model):
@@ -142,15 +140,14 @@ def bus():
                 kepler_sent_to=kep, kepler_received_from=kep_in, kepler_to_fable_named=kep_f, mcp_range=mcp, mcp_coordination_post_calls=mcp_posts), set(to_fable)
 
 
-def named_fable_models(names):
+def named_fable_models(names, counts_by_path):
     """Real model of sessions whose bus name contains 'fable': match transcript project dirs by name."""
     out = collections.Counter()
     for n in names:
         tail = n.replace("claude-", "", 1)
         for d in glob.glob(TR + "/*%s*" % tail):
             for f in jsonl_glob(d + "/*.jsonl"):
-                counts, _, _ = scan_file(f)
-                for k, v in counts.items(): out[k] += v
+                out.update(counts_by_path.get(f, {}))
     return out
 
 
@@ -189,7 +186,7 @@ def commands(d):
 
 def _launches(p):
     n = 0
-    for l in opn(p[:-4] if p.endswith(".zst") else p):
+    for l in text_lines(p):
         if "fable" not in l: continue
         try: d = json.loads(l)
         except Exception: continue
@@ -197,13 +194,11 @@ def _launches(p):
     return n
 
 
-def launch_commands():
-    """Shell commands that start Claude with Fable as the model, by log source."""
-    res = collections.Counter()
-    for src, root in (("claude", TR), ("codex", CX)):
-        files = [f for f in jsonl_glob(root + "/**/*.jsonl") if os.path.exists(real(f))]
-        res[src] = sum(map_files("fable_launch_" + src, [real(f) for f in files], _launches))
-    return {k: v for k, v in res.items() if v}
+def launch_commands(claude):
+    """Claude launch counts came from the model scan. Codex needs a separate pass."""
+    files = [real(f) for f in jsonl_glob(CX + "/**/*.jsonl") if os.path.exists(real(f))]
+    codex = sum(map_files("fable_launch_codex", files, _launches))
+    return {k: v for k, v in (("claude", claude), ("codex", codex)) if v}
 
 
 def donut(id_, title, rows, note):
@@ -263,13 +258,13 @@ def snippet(b, mcp):
 
 
 def build():
-    runs, main_model, nfiles = transcripts()
+    runs, main_model, nfiles, launches = transcripts()
     by_model, inv, path, sub_type, weekly = summarize(runs, main_model)
     w0, w1 = window(runs)
     f0, f1 = window(runs, "fable")
     b, names = bus()
-    named = named_fable_models(names)
-    launch = launch_commands()
+    named = named_fable_models(names, {r["f"]: r["counts"] for r in runs})
+    launch = launch_commands(launches)
     ser = lambda c: [[k, v] for k, v in c.most_common()]
     block = dict(
         schema=1, built=datetime.date.today().isoformat(),
