@@ -144,17 +144,40 @@ def block_chart():
 </section>"""
 
 
+GAS = {'escrow': 'Escrow batch claim', 'sequential': 'Voucher batch, sequential nonces', 'random': 'Voucher batch, random nonces'}
+
+
 def block_gas():
     m = data['mesh']
-    gas = list(m['gas'].items())
-    bars = ''.join(f'<tr><th scope="row">{esc(k.title())}</th><td><span class="bar" style="width:{100 * x / y:.1f}%"></span> {100 * x / y:.1f}%</td></tr>\n' for k, (x, y) in gas)
-    lo, hi = min(100 * x / y for _, (x, y) in gas), max(100 * x / y for _, (x, y) in gas)
+    n = m['batchSize']
+    gas = [(GAS.get(k, k.title()), x, y) for k, (x, y) in m['gas'].items()]
+    rows = ''.join(f'<tr><th scope="row">{esc(k)}</th><td>{x:,}</td><td>{y:,}</td><td><span class="bar" style="width:{100 * x / y:.1f}%"></span> {100 * x / y:.2f}%</td></tr>\n' for k, x, y in gas)
+    lo, hi = min(100 * x / y for _, x, y in gas), max(100 * x / y for _, x, y in gas)
     yield f"""<section id="gas">
 <h2>Batching cuts settlement gas</h2>
-<p>A batch of {m['batchSize']} vouchers uses {lo:.0f}% to {hi:.0f}% of the gas of {m['batchSize']} single claims. Local test chain, {day(m['date'])}. Sequential and random are voucher nonce layouts.</p>
-<div class="scroll"><table class="bars"><caption class="sr">Batch gas as a share of single-claim gas</caption><thead><tr><th scope="col">Method</th><th scope="col">Batch gas, % of singles</th></tr></thead>
+<p>Redeeming {n} vouchers in one batch uses {lo:.0f}% to {hi:.0f}% of the gas of {n} single claims. Gas from local test-chain receipts, {day(m['date'])}.</p>
+<div class="scroll"><table class="bars"><caption class="sr">Gas for one batch of {n} against {n} single claims</caption><thead><tr><th scope="col">Method</th><th scope="col">Batch of {n}, gas</th><th scope="col">{n} singles, gas</th><th scope="col">Batch, % of singles</th></tr></thead>
 <tbody>
-{bars}</tbody></table></div>
+{rows}</tbody></table></div>
+</section>"""
+
+
+def block_copy():
+    feats = ''.join(f'<tr><th scope="row">{esc(c["feature"])}</th><td>{esc(c["who"])}</td><td><span class="chip-s{" ok" if c["status"] == "Built" else ""}">{esc(c["status"])}</span> {esc(c["mesh"])}</td></tr>\n'
+                    for c in data['copyFeatures'])
+    ideas = ''.join(f'<tr><th scope="row">{esc(c["from"])}</th><td>{esc(c["idea"])}</td></tr>\n' for c in data['copyIdeas'])
+    yield f"""<section id="copy">
+<h2>What we copy</h2>
+<p>Features live routers offer and where MeshProof stands on each. Who has what, from each router's docs, read 2 Dec 2026.</p>
+<div class="scroll"><table class="stage"><caption class="sr">Router features, who has them and where MeshProof stands</caption>
+<thead><tr><th scope="col">Feature</th><th scope="col">Who has it</th><th scope="col">MeshProof</th></tr></thead>
+<tbody>
+{feats}</tbody></table></div>
+<h3>{len(data['copyIdeas'])} design ideas from other projects</h3>
+<div class="scroll"><table class="stage"><caption class="sr">Design ideas for MeshProof and the project each comes from</caption>
+<thead><tr><th scope="col">From</th><th scope="col">Idea for MeshProof</th></tr></thead>
+<tbody>
+{ideas}</tbody></table></div>
 </section>"""
 
 
@@ -262,7 +285,7 @@ def block_tracked():
 
 
 PAGE_BLOCKS = {
-    page: {'table': block_table, 'providers': block_providers, 'chart': block_chart, 'gas': block_gas},
+    page: {'gas': block_gas, 'copy': block_copy},
     routers_page: {'chart': block_chart, 'table': block_table, 'providers': block_providers, 'kinds': block_kinds,
                    'matched': block_matched, 'paid': block_paid, 'subscription': block_subscription,
                    'speed': block_speed, 'tracked': block_tracked},

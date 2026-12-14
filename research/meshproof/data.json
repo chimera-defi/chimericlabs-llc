@@ -48,7 +48,7 @@
    "group": "Routers and marketplaces",
    "token": "USDC · Solana or Base (x402)",
    "fee": "Paid x402 requests add US$0.001 per call. Card top-ups add 5.5% plus US$0.30.",
-   "benefit": "x-clawrouter-* response headers show how each call was routed, for ledger reconciliation.",
+   "benefit": "x-clawrouter-* debug headers show how each call was routed, and clawrouter reconcile checks local usage against BlockRun's billing ledger.",
    "sources": [
     "https://github.com/BlockRunAI/ClawRouter",
     "https://blockrun.ai/pricing"
@@ -2527,8 +2527,7 @@
   },
   {
    "name": "GenKaKu",
-   "why": "Peer GPU market billed per started minute: it rents GPU time, not per-call inference.",
-   "url": "https://docs.genkaku.app/"
+   "why": "Peer GPU market billed per started minute: it rents GPU time, not per-call inference."
   },
   {
    "name": "Grass",
@@ -2592,8 +2591,7 @@
   },
   {
    "name": "ArcRouter (Arc)",
-   "why": "On-chain router settling in USDC on Arc or Base; it posts no per-model price to compare.",
-   "url": "https://arcrouter.co"
+   "why": "On-chain router settling in USDC on Arc or Base; it posts no per-model price to compare."
   },
   {
    "name": "Clore",
@@ -2626,6 +2624,158 @@
   {
    "name": "x402 and d402",
    "why": "Payment protocols several listed routers use; they sell no inference."
+  }
+ ],
+ "copyFeatures": [
+  {
+   "feature": "OpenAI-compatible endpoint",
+   "who": "AntSeed, OpenRouter, ClawRouter (local proxy on port 8402), Venice",
+   "mesh": "Built: /v1/chat/completions works with the stock openai npm client, plus /v1/messages, /v1/responses and /openapi.json.",
+   "status": "Built"
+  },
+  {
+   "feature": "Key budgets",
+   "who": "AntSeed, OpenRouter (not seen on ClawRouter or Venice)",
+   "mesh": "Built: a key over its budget gets HTTP 402.",
+   "status": "Built"
+  },
+  {
+   "feature": "Routing modes",
+   "who": "AntSeed (price, speed, trust), OpenRouter (:floor, :nitro, :exacto), ClawRouter (auto, eco, premium, free)",
+   "mesh": "Built: cheapest by default, :fast for lowest latency, and provider@model to pick a provider by name.",
+   "status": "Built"
+  },
+  {
+   "feature": "Per-provider latency",
+   "who": "OpenRouter (latency and throughput), AntSeed (trust score), ClawRouter (reliability in ranking)",
+   "mesh": "Built: p50 and last latency, plus success and failure counts.",
+   "status": "Built"
+  },
+  {
+   "feature": "Serving disclosure headers",
+   "who": "ClawRouter (x-clawrouter-* debug headers); AntSeed (console logs); OpenRouter (per-provider activity)",
+   "mesh": "Built: x-meshproof-* response headers plus the response body.",
+   "status": "Built"
+  },
+  {
+   "feature": "Per-request receipts",
+   "who": "ClawRouter (clawrouter reconcile against BlockRun's ledger); AntSeed (settles on-chain)",
+   "mesh": "The demo returns a jobRef and an outputHash with a five-check Verify view. Provider-signed receipts come next.",
+   "status": "Partly built"
+  }
+ ],
+ "copyIdeas": [
+  {
+   "from": "Bittensor Chutes (SN64)",
+   "idea": "Put GPU requirements, a TEE requirement and a price ceiling in the signed job voucher."
+  },
+  {
+   "from": "Bittensor Constantinople (SN97)",
+   "idea": "Commit to the job transcript before revealing random layer and token positions for a bonded challenge."
+  },
+  {
+   "from": "Akash Network",
+   "idea": "Let a buyer name acceptable auditor keys in the voucher before providers bid."
+  },
+  {
+   "from": "io.net",
+   "idea": "Expire a worker's eligibility when its last successful compute challenge goes stale."
+  },
+  {
+   "from": "Nous Research Portal",
+   "idea": "Show inference and tool debits separately under one agent job budget."
+  },
+  {
+   "from": "Portkey",
+   "idea": "Keep settlement receipts separate from the quota on detailed diagnostic logs."
+  },
+  {
+   "from": "LiteLLM",
+   "idea": "Pin related calls to an attested deployment and recheck eligibility before switching hosts."
+  },
+  {
+   "from": "Helicone",
+   "idea": "Mark cache hits on the receipt and bind them to the original response digest."
+  },
+  {
+   "from": "Requesty",
+   "idea": "Hash the resolved policy into each voucher so later configuration changes cannot alter a pending job."
+  },
+  {
+   "from": "Unify",
+   "idea": "Require a buyer-defined evaluation margin before a new model digest joins a standing job policy."
+  },
+  {
+   "from": "Martian",
+   "idea": "Benchmark the router against a simple mix of fixed models at the same spend."
+  },
+  {
+   "from": "NotDiamond",
+   "idea": "Separate model selection from execution so the buyer can approve the model and price before signing."
+  },
+  {
+   "from": "Together AI",
+   "idea": "Put the region and separate cached, uncached and output prices in the signed quote."
+  },
+  {
+   "from": "Fireworks AI",
+   "idea": "Offer discounted vouchers with an explicit completion deadline for batch work."
+  },
+  {
+   "from": "Hyperbolic",
+   "idea": "Sign raw token counts apart from the rate so both parties can recompute the USDC amount."
+  },
+  {
+   "from": "Gensyn",
+   "idea": "Store intermediate hashes so a challenger can narrow a disputed job to a single computation."
+  },
+  {
+   "from": "Morpheus (MOR)",
+   "idea": "Bind each voucher to a provider bid and session ID so both parties can audit the agreed terms."
+  },
+  {
+   "from": "Ritual",
+   "idea": "Sign the required verifier and redundancy count alongside the model digest."
+  },
+  {
+   "from": "OpenPipe",
+   "idea": "Attach a task tag and a model version to each receipt to compare future fine-tunes on the same workload."
+  },
+  {
+   "from": "Vercel AI Gateway",
+   "idea": "Attach the ordered attempt history to the final receipt so buyers can reconcile retries."
+  },
+  {
+   "from": "Cloudflare AI Gateway",
+   "idea": "Return a machine-readable routing reason and the buyer's allowed model set with each receipt."
+  },
+  {
+   "from": "NEAR AI",
+   "idea": "Give each voucher a dispute window with explicit outcomes: release, refund, split payment or redelivery."
+  },
+  {
+   "from": "RouteLLM",
+   "idea": "Calibrate the routing threshold against a buyer's own prompts and desired share of premium calls."
+  },
+  {
+   "from": "Parasail",
+   "idea": "Quote a priority surcharge apart from token fees and sign the requested service tier."
+  },
+  {
+   "from": "Bittensor Targon (SN4)",
+   "idea": "Combine synthetic validator challenges, deterministic output checks and CVM attestation (Intel TDX and NVIDIA CC) to catch model substitution."
+  },
+  {
+   "from": "Phala Network",
+   "idea": "Sign a receipt for every response and ship an open-source client verifier (Phala-Network/private-ai-verifier)."
+  },
+  {
+   "from": "Atoma Network",
+   "idea": "Combine sampling with hardware isolation for private inference."
+  },
+  {
+   "from": "Prime Intellect",
+   "idea": "Report the exact USD cost in every response's usage payload."
   }
  ]
 }
