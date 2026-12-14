@@ -59,7 +59,7 @@ def priced():
     return [p for p in routers() if p.get('price')]
 
 
-FIELDS = {'routing': 'How it routes', 'complaint': 'Risk', 'mesh': 'Next to MeshProof'}
+FIELDS = {'routing': 'How it routes', 'trust': 'Trust and checks', 'complaint': 'Risk', 'mesh': 'Next to MeshProof'}
 
 
 def details(p):
@@ -133,7 +133,7 @@ def block_providers():
 def block_chart():
     ps = sorted(priced(), key=ratio)
     top = max(ratio(p) for p in ps)
-    bars = ''.join(f'<tr><th scope="row">{esc(p["name"])}</th><td><span class="bar" style="width:{100 * ratio(p) / top:.1f}%"></span> {ratio(p):.2f}×</td><td>${money(basket(p))}</td></tr>\n' for p in ps)
+    bars = ''.join(f'<tr><th scope="row">{esc(p["name"])}</th><td><span class="bar" style="width:{80 * ratio(p) / top:.1f}%"></span> {ratio(p):.2f}×</td><td>${money(basket(p))}</td></tr>\n' for p in ps)
     stamp = max(p['price']['date'] for p in ps)
     yield f"""<section id="prices">
 <h2>What inference costs today</h2>
@@ -176,12 +176,12 @@ def block_matched():
     was = data['earlierOpusUSD']
     yield f"""<section id="matched">
 <h2>Discounts on the Surplus market</h2>
-<p>The best Surplus offer is below the OpenRouter list price, in and out, for {below} of {len(rows)} models. The lower price in each pair is bold. Opus 5.5 was offered at {usd(was[0])} / {usd(was[1])} on {data['earlierUTC'][:10]} and {usd(opus['offerUSD'][0])} / {usd(opus['offerUSD'][1])} now.</p>
+<p>The best Surplus offer is below the OpenRouter list price, in and out, for {below} of {len(rows)} models. The lower price in each pair is bold. Opus 5.5 was offered at {usd(was[0])} / {usd(was[1])} on {day(data['earlierUTC'][:10])} and {usd(opus['offerUSD'][0])} / {usd(opus['offerUSD'][1])} now.</p>
 <div class="scroll"><table class="stage"><caption class="sr">OpenRouter list price and best Surplus offer per model, USD per 1M input / output tokens</caption>
 <thead><tr><th scope="col">Model</th><th scope="col">OpenRouter list $/1M</th><th scope="col">Surplus best $/1M</th><th scope="col">Surplus median discount</th><th scope="col">Offers</th></tr></thead>
 <tbody>
 {body}</tbody></table></div>
-<p class="note">USD per 1M uncached input / output tokens, before fees. Quotes before a job runs. <a href="{esc(data['catalog'])}">OpenRouter catalog</a> and <a href="{esc(data['market'])}">Surplus market</a>, read {data['catalogUTC']} UTC.</p>
+<p class="note">USD per 1M uncached input / output tokens, before fees. Quotes before a job runs. <a href="{esc(data['catalog'])}">OpenRouter catalog</a> and <a href="{esc(data['market'])}">Surplus market</a>, read {day(data['catalogUTC'][:10])}, {data['catalogUTC'][11:]} UTC.</p>
 </section>"""
 
 
@@ -199,7 +199,7 @@ def block_paid():
 <ul>
 <li>Buyers who sent at least {s['thresholdPct']}% of their spend to one seller made up {s['loyalPct']}% of volume. The top three buyers made up {s['topThreeBuyersPct']}%. No settlement had the same buyer and seller address.</li>
 <li>The AntSeed dashboard showed ${s['dashboardUSD']:,} and {s['dashboardSettlements']:,} settlements for the same day. Logs read through Base block {s['block']:,}.</li>
-<li>Super Seeder, an AntSeed seller: ${ss['volumeUSD']:,} across {ss['settlements']:,} settlements and {ss['buyers']} buyers in {ss['days']} days (dashboard: {ss['dashboardSettlements']:,} settlements, {ss['dashboardBuyers']} buyers). Its prices, estimated from log fields, ran {ss['priceMultiple'][0]}–{ss['priceMultiple'][1]}× that day's base rates: {s['estimatedRange']} of Venice list prices by model, against a stated {ss['statedPct']}%. Some Claude offers quoted {ss['claudeOfferPct']} of list. It advertised a {ss['yieldPct']}% return in SEED.</li>
+<li>Super Seeder, an AntSeed seller: ${ss['volumeUSD']:,} across {ss['settlements']:,} settlements and {ss['buyers']} buyers in {ss['days']} days (dashboard: {ss['dashboardSettlements']:,} settlements, {ss['dashboardBuyers']} buyers). Its prices, estimated from log fields, ran {ss['priceMultiple'][0]}–{ss['priceMultiple'][1]}× that day's base rates: {esc(s['estimatedRange'])} of Venice list prices by model, against a stated {ss['statedPct']}%. Some Claude offers quoted {esc(ss['claudeOfferPct'])} of list. It advertised a {ss['yieldPct']}% return in SEED.</li>
 <li>AntSeed's documentation puts the ANTS buyer reward pool at about ${s['emissions']['buyerPoolUSD']:,}, against about ${s['emissions']['weeklySpendUSD']:,} of weekly spend.</li>
 <li>Surplus said on {day(t['date'])} that it served about one in {t['oneIn']} tokens worldwide ({100 / t['oneIn']:.2f}%).</li>
 </ul>
@@ -261,20 +261,11 @@ def block_tracked():
 </section>"""
 
 
-def block_next():
-    items = ''.join(f'<li><b>{esc(k)}</b>: {esc(v)}</li>\n' for k, v in [*data['todo'].items(), *data['notYet'].items()])
-    yield f"""<section id="next-up">
-<h2>Next on the list</h2>
-<ul>
-{items}</ul>
-</section>"""
-
-
 PAGE_BLOCKS = {
     page: {'table': block_table, 'providers': block_providers, 'chart': block_chart, 'gas': block_gas},
     routers_page: {'chart': block_chart, 'table': block_table, 'providers': block_providers, 'kinds': block_kinds,
                    'matched': block_matched, 'paid': block_paid, 'subscription': block_subscription,
-                   'speed': block_speed, 'tracked': block_tracked, 'next': block_next},
+                   'speed': block_speed, 'tracked': block_tracked},
 }
 
 
@@ -316,12 +307,20 @@ def check_checklist():
         if name not in have and new not in have and name not in retired['names']:
             gone.append(f'project {name!r} dropped from data.json')
     gone += [f'data.json key {k!r} dropped' for k in lst['keys'] if k not in data and k not in retired['keys']]
-    # row details only grow: a refresh that loses routing, risk or MeshProof notes must say so here
-    for field, least in lst['fields'].items():
-        n = sum(1 for p in data['projects'] if p.get(field))
-        if n < least:
-            gone.append(f'{n} rows have {field!r}, fewer than the {least} in checklist.json fields')
+    # row details only grow: each named row keeps its fee, benefit, price, routing, trust, risk and MeshProof notes
+    rows = {p['name']: p for p in data['projects']}
+    for field, names in lst['fields'].items():
+        for name in names:
+            p = rows.get(name) or rows.get(lst['renamed'].get(name))
+            if p is None and name not in retired['names']:
+                gone.append(f'{name!r} left the tables; retire it in checklist.json with a reason')
+            elif p is not None and len(str(p.get(field) or '').strip()) < 12:
+                gone.append(f'{name!r} lost its {field!r} text')
+    # lists and maps behind the generated sections only grow
+    gone += [f'data.json {k!r} has {len(data.get(k) or [])} entries, fewer than {n}' for k, n in lst['lengths'].items()
+             if k not in retired['keys'] and len(data.get(k) or []) < n]
     return gone
+
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')

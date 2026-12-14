@@ -30,7 +30,8 @@
    "benefit": "Live settlement records and statistical checks for model substitution.",
    "sources": [
     "https://antseed.com/docs/",
-    "https://antseed.com/docs/provide/payments/"
+    "https://antseed.com/docs/provide/payments/",
+    "https://antseedstats.com/"
    ],
    "checked": "2026-12-12",
    "price": null,
@@ -96,6 +97,7 @@
    "crypto": false,
    "kind": "router",
    "routing": "Routes each question by the reasoning type it needs, based on what each model can do. The page describes this as a method.",
+   "trust": "RouterBench compares cost and quality across routing strategies.",
    "complaint": "On most RouterBench tasks, basic routers do no better than the Zero router.",
    "mesh": "MeshProof selects a provider by price or speed for a model the buyer names."
   },
@@ -114,6 +116,7 @@
    "crypto": false,
    "kind": "router",
    "routing": "Predicts which model to use for each prompt from candidates; integrates with existing gateways rather than being one.",
+   "trust": "The router can learn from session outcomes and feedback signals.",
    "mesh": "MeshProof pins a model and selects a seller."
   },
   {
@@ -169,14 +172,14 @@
    "name": "Venice",
    "group": "Routers and marketplaces",
    "token": "VVV and DIEM · Base",
-   "fee": "Text by token. Pro costs US$18 a month. Web search adds US$0.01 per request.",
+   "fee": "Text by token. Pro costs US$18 a month, Pro Plus US$68 and Max US$200. Web search adds US$0.01 per request.",
    "benefit": "Selected models support encrypted requests and hardware attestation.",
    "sources": [
     "https://docs.venice.ai",
     "https://venice.ai/pricing",
     "https://venice.ai/privacy"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-14",
    "price": {
     "out": 10.0,
     "date": "2026-12-12",
@@ -205,6 +208,7 @@
    "crypto": true,
    "kind": "provider",
    "routing": "Private deployments run in a TEE on one GPU per instance, chosen by GPU type and count.",
+   "trust": "Featured models run in trusted execution environments (TEEs).",
    "complaint": "A confidential GPU alone does not establish how many output tokens the buyer received.",
    "mesh": "MeshProof caps job cost."
   },
@@ -223,6 +227,7 @@
    "crypto": true,
    "kind": "provider",
    "routing": "Sells on-demand GPU VMs, bare metal and Intel TDX confidential VMs; no miner-routed API is described.",
+   "trust": "Validators run deterministic challenges, models run in confidential VMs (TargonOS with Intel TDX and NVIDIA Confidential Computing), and stake-weighted Yuma Consensus sets scores.",
    "complaint": "The hosted gateway depends on a single operator.",
    "mesh": "MeshProof has a registry."
   },
@@ -241,6 +246,7 @@
    "crypto": true,
    "kind": "router",
    "routing": "A consumer selects a provider bid and opens an on-chain session. Reliability and speed influence matching. Paired proxies stream the work.",
+   "trust": "On-chain session stake and provider reputation. The hosted API describes provider-side TEE attestation with a managed gateway.",
    "complaint": "A provider TEE leaves the managed gateway as a separate trust boundary.",
    "mesh": "MeshProof authorizes each job individually within a common deposit."
   },
@@ -259,6 +265,7 @@
    "crypto": true,
    "kind": "provider",
    "routing": "Buyers hire a listed agent at its posted price, or post a job and accept a bid. Cloud runs open models in hardware-enforced enclaves.",
+   "trust": "Market holds funds pending acceptance and pauses release during disputes. Cloud private inference provides hardware-signed response attestations.",
    "complaint": "To open a dispute, a party stakes a deposit of 5% of the job budget.",
    "mesh": "MeshProof handles inference jobs."
   },
@@ -278,7 +285,9 @@
    "crypto": true,
    "kind": "router",
    "routing": "RedPill routes calls through confidential hardware; Phala Cloud deploys Docker apps into TEEs.",
-   "complaint": "Confidential GPUs limit the pool of eligible hosts."
+   "trust": "Intel TDX and NVIDIA H100/H200 confidential-computing attestation reports, plus signed per-response receipts that an open-source SDK can check.",
+   "complaint": "Confidential GPUs limit the pool of eligible hosts.",
+   "mesh": "MeshProof checks the output hash locally."
   },
   {
    "name": "Prime Intellect",
@@ -313,6 +322,7 @@
    "crypto": true,
    "kind": "provider",
    "routing": "Renters choose GPU capacity and eligible regions for a cluster, or call a predeployed model through IO Intelligence.",
+   "trust": "For block rewards a worker must maintain IO stake and pass a recent zkTFLOPs work challenge. Cluster tests also check hardware.",
    "complaint": "Proving available FLOPs does not show that the promised model served a particular job.",
    "mesh": "MeshProof records a declared model for each provider, beyond a hardware check."
   },
@@ -331,6 +341,7 @@
    "crypto": false,
    "kind": "router",
    "routing": "Provider order is a preference, and a request can name allowed providers in a header.",
+   "trust": "Routing reasons and request logs provide an audit trail.",
    "complaint": "An automatic fallback could move a request to a provider with different handling of sensitive data.",
    "mesh": "MeshProof permits pinning a seller."
   },
@@ -350,6 +361,7 @@
    "crypto": false,
    "kind": "router",
    "routing": "Gateway routes requests with intelligent routing and automatic fallbacks behind one OpenAI-compatible API.",
+   "trust": "The gateway collects request and performance records.",
    "complaint": "Without cache provenance a replay could be billed as fresh compute.",
    "mesh": "MeshProof binds an output hash to a job."
   },
@@ -368,6 +380,7 @@
    "crypto": false,
    "kind": "router",
    "routing": "A model alias maps to multiple deployments. Session affinity can narrow the pool before balancing, with retries across deployments.",
+   "trust": "A self-hosted operator controls keys, budgets, policy checks and usage logs.",
    "complaint": "Affinity can concentrate load on a slow provider as a session grows.",
    "mesh": "MeshProof adds seller settlement to gateway budgets."
   },
@@ -386,6 +399,7 @@
    "crypto": false,
    "kind": "provider",
    "routing": "Portal catalog spans hundreds of models; hosted tools bill to the same credit balance as models.",
+   "trust": "Privacy Mode restricts Nous's retention and use of certain inference payloads.",
    "complaint": "An agent subscription can leave programmatic calls outside the included allowance.",
    "mesh": "MeshProof itemizes inference jobs."
   },
@@ -404,6 +418,7 @@
    "crypto": false,
    "kind": "router",
    "routing": "Conditional rules choose upstream providers. Load balancing distributes calls and fallback rules redirect failures.",
+   "trust": "Gateway policies, logs and traces support operational review.",
    "mesh": "MeshProof verifies a payment against an output hash even without a hosted trace."
   },
   {
@@ -427,6 +442,7 @@
    "crypto": false,
    "kind": "router",
    "routing": "Routing policies, caching and fallbacks sit behind one base URL across 600+ models.",
+   "trust": "Approved model lists, per-user budgets and enterprise audit logs constrain gateway use.",
    "complaint": "A mutable policy name alone cannot reconstruct which providers were eligible when the buyer signed.",
    "mesh": "A MeshProof voucher names the chosen provider."
   },
@@ -451,6 +467,7 @@
    "crypto": false,
    "kind": "router",
    "routing": "Recent availability and latency drive provider selection. Callers can override provider order and fallback behavior.",
+   "trust": "The gateway records each routing attempt, provider, latency and usage.",
    "complaint": "Automatic provider changes could invalidate an attestation tied to the initial host.",
    "mesh": "MeshProof stops failover when payment is signed to avoid paying twice."
   },
@@ -488,6 +505,7 @@
    "crypto": false,
    "kind": "provider",
    "routing": "Flux selects a backend by model name. It can forward calls to an external provider or use Hyperbolic capacity managed by Forge.",
+   "trust": "Hyperbolic described Proof of Sampling for DeepSeek-R1.",
    "complaint": "An external backend may use different metering rules, especially for cached inputs and reasoning tokens.",
    "mesh": "MeshProof caps the amount payable even when token counts vary."
   },
@@ -506,6 +524,7 @@
    "crypto": false,
    "kind": "provider",
    "routing": "Elastic Endpoints serve peak traffic first, billed per token, as a separate endpoint for the model.",
+   "trust": "Parasail reports a SOC 2 Type II examination.",
    "complaint": "Queue priority alone does not ensure a completion deadline during a demand spike.",
    "mesh": "MeshProof ranks by speed."
   },
@@ -529,7 +548,7 @@
    },
    "crypto": false,
    "kind": "provider",
-   "routing": "Serverless calls name a hosted model from the model library; the page shows no separate US endpoint.",
+   "routing": "Serverless calls name a hosted model from the model library.",
    "complaint": "A regional constraint changes the cost even when the requested model stays the same.",
    "mesh": "MeshProof can cap a job."
   },
@@ -1791,6 +1810,7 @@
    "crypto": false,
    "kind": "router",
    "routing": "The router estimates the stronger model's chance of winning on each prompt. It chooses that model when the estimate meets a calibrated threshold and otherwise uses the cheaper one.",
+   "trust": "Local benchmark evaluation and threshold calibration measure routing quality.",
    "complaint": "A target fraction of premium calls does not cap total USDC spend when response lengths vary.",
    "mesh": "MeshProof enforces a ceiling on each job."
   },
@@ -1808,6 +1828,7 @@
    "crypto": true,
    "kind": "provider",
    "routing": "Independent nodes handle inference requests such as text and image generation.",
+   "trust": "Atoma describes sampling and trusted execution environments (TEEs).",
    "complaint": "The overview gives no way to check which node served a request.",
    "mesh": "MeshProof lets a buyer select a provider directly."
   },
@@ -1825,6 +1846,7 @@
    "crypto": true,
    "kind": "provider",
    "routing": "The client finds nodes running a given container and creates subscriptions; schedule and node count are not shown.",
+   "trust": "Nodes can integrate zero-knowledge proofs, optimistic verification or TEEs. A subscription can specify a verifier.",
    "complaint": "The default configuration can leave verification unset.",
    "mesh": "MeshProof checks registration on selection."
   },
@@ -1842,7 +1864,7 @@
    "crypto": true,
    "kind": "provider",
    "routing": "A decentralized AI inference network with web chat, a Telegram bot, a model list and a node-operator page.",
-   "complaint": "Token and per-token price not verified."
+   "complaint": "No public price, so a job cannot be costed in advance."
   },
   {
    "name": "OpenCheap",
@@ -2152,6 +2174,7 @@
    "crypto": true,
    "kind": "router",
    "routing": "The gateway dispatches Qwen2.5-7B-Instruct requests to miners. Validator scores combine speed, latency and challenge results.",
+   "trust": "Validators sample hidden activations at random layers and token positions and compare them with reference values. Epoch scores are public.",
    "complaint": "Sparse checks can miss substitutions outside the sampled positions.",
    "mesh": "MeshProof checks a declaration before routing."
   },
@@ -2169,7 +2192,8 @@
    "crypto": false,
    "kind": "provider",
    "routing": "Runs models on your machine; the FAQ also covers cloud models with accounts and API keys.",
-   "complaint": "Memory limits model size and context."
+   "complaint": "Memory limits model size and context.",
+   "mesh": "MeshProof runs Ollama locally and adds provider discovery and settlement."
   },
   {
    "name": "Metaplex x402",
@@ -2450,11 +2474,7 @@
   }
  ],
  "bench": "https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results",
- "notYet": {
-  "Itô / Jump Trading compute desk": "An article about compute pricing, not a router or provider.",
-  "USD.AI": "GPU loans and compute financing, not a router or provider.",
-  "x402 and d402": "Payment protocols several tracked routers use, not routers themselves."
- },
+ "notYet": {},
  "todo": {
   "Inference.net / Kuzco": "Check current availability and trace a request to its host.",
   "InferHub": "Compare the Opus offer with the direct bill.",
@@ -2474,7 +2494,7 @@
   },
   {
    "name": "Direct APIs",
-   "text": "Model makers sell their own models at list price, and pass-through routers repeat those rates. Neither lists Kimi K3.1 Pro. Anthropic bills input, output and cache reads and writes separately, and a cache write can cost more than it saves on a one-off prompt."
+   "text": "Model makers sell their own models at list price, and pass-through routers repeat those rates. Neither OpenAI nor Anthropic lists Kimi K3.1 Pro. Anthropic bills input, output and cache reads and writes separately, and a cache write can cost more than it saves on a one-off prompt."
   },
   {
    "name": "Crypto routers and marketplaces",
@@ -2595,6 +2615,18 @@
    "name": "Vast.ai",
    "why": "GPU rental marketplace, billed by rental time.",
    "url": "https://vast.ai"
+  },
+  {
+   "name": "Itô / Jump Trading compute desk",
+   "why": "An article about compute pricing; it sells no inference."
+  },
+  {
+   "name": "USD.AI",
+   "why": "GPU loans and compute financing; it sells no inference."
+  },
+  {
+   "name": "x402 and d402",
+   "why": "Payment protocols several listed routers use; they sell no inference."
   }
  ]
 }
