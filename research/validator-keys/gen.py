@@ -228,6 +228,12 @@ html = f"""<!doctype html>
   <p class="meta">Illustrated companion to the explainer film · ChimericLabs · 2026-12-14</p>
   {''.join(sections)}
 </div>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Ethereum%20Validator%20Keys%3A%20Scene%20by%20Scene&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fvalidator-keys%2Fval-eth-article.html" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/validator-keys/val-eth-article.html" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
 </body>
 </html>
 """
