@@ -1,7 +1,0 @@
-/* Light-mode text colours with enough contrast, and the dark TL;DR label, for elliptic-curve-keys-explainer.html. */
-:root { --tldr-dark: #e46a79; }
-@media (prefers-color-scheme: light) { :root {
-  --green: #15803d; --amber: #b45309; --red: #b91c1c; --blue: #1d4ed8; --accent-light: #8b1a2a;
-}}
-:root[data-theme="light"] { --green: #15803d; --amber: #b45309; --red: #b91c1c; --blue: #1d4ed8; --accent-light: #8b1a2a; }
-:root[data-theme="dark"] { --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --blue: #60a5fa; --accent-light: #c4293d; }

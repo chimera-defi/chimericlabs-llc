@@ -342,10 +342,47 @@ def check_checklist():
     # lists and maps behind the generated sections only grow
     gone += [f'data.json {k!r} has {len(data.get(k) or [])} entries, fewer than {n}' for k, n in lst['lengths'].items()
              if k not in retired['keys'] and len(data.get(k) or []) < n]
-    # sections, figures and images the pages carry only grow
-    for rel, want in lst.get('pages', {}).items():
-        text = (ROOT.parents[1] / rel).read_text()
-        gone += [f'{rel} lost section #{s}' for s in want['sections'] if f'<section id="{s}"' not in text]
+    mesh = data.get('mesh') or {}
+    gas = mesh['gas'] if isinstance(mesh.get('gas'), dict) else {}
+    gone += [f'mesh.gas missing key {k}' for k in GAS if k not in gas]
+    gone += [f'mesh.gas unexpected key {k}' for k in gas if k not in GAS]
+    for key, pair in gas.items():
+        if not (isinstance(pair, list) and len(pair) == 2 and all(type(x) is int for x in pair) and 0 < pair[0] < pair[1]):
+            gone.append(f'mesh.gas.{key} needs two positive integers with batch < singles')
+    for key, field, others in [('copyFeatures', 'feature', {'who', 'status', 'mesh'}), ('copyIdeas', 'idea', {'from'})]:
+        seen = set()
+        for i, row in enumerate(data.get(key) or []):
+            row = row if isinstance(row, dict) else {}
+            gone += [f'{key}[{i}].{k} needs a non-empty string' for k in sorted(row.keys() | others | {field})
+                     if not isinstance(row.get(k), str) or not row[k].strip()]
+            name = row.get(field)
+            if not isinstance(name, str):
+                continue
+            if name in seen:
+                gone.append(f'duplicate {key}.{field}: {name!r}')
+            seen.add(name)
+    # Commented-out content no longer counts towards the page minimums.
+    pages = lst.get('pages') or {}
+    if str(page.relative_to(repo)) not in pages:
+        gone.append('checklist.json needs pages with the MeshProof page')
+    for rel, want in pages.items():
+        path = repo / rel
+        text = re.sub(r'<!--.*?-->', '', path.read_text(), flags=re.S)
+        for s in want['sections']:
+            section = re.search(rf'<section id="{re.escape(s)}"[^>]*>(.*?)</section>', text, re.S)
+            if not section or len(' '.join(re.sub(r'<[^>]*>', '', section[1]).split())) < 40:
+                gone.append(f'{rel} section #{s} missing or under 40 characters')
+        srcs = re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", text, re.I)
+        if len(srcs) < text.count('<img '):
+            gone.append(f'{rel} has an <img> without a src')
+        for src in (''.join(m) for m in srcs):
+            url = urlparse(src)
+            # Remote and data: images are not files in the repo; /x paths start at the site root.
+            local = repo / url.path.lstrip('/') if url.path.startswith('/') else path.parent / url.path
+            if not (url.scheme or url.netloc) and not local.is_file():
+                gone.append(f'{rel} missing image {src!r}')
+        if path == page and f'<b>{mesh.get("feePct")}%</b>' not in text:
+            gone.append(f'{rel} missing mesh.feePct {mesh.get("feePct")}%')
         gone += [f'{rel} has {text.count(tag)} {kind}, fewer than {want[kind]}' for kind, tag in (('figures', '<figure'), ('images', '<img '))
                  if text.count(tag) < want[kind]]
     return list(dict.fromkeys(gone))  # one line per problem, even when a row fails several fields
