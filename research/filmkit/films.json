@@ -1,6 +1,25 @@
 {
-  "description": "Twenty-five short films made in code with FilmKit: a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.",
+  "description": "Twenty-seven short films made in code with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.",
   "films": [
+    {
+      "id": "whale-above-the-clouds",
+      "title": "Whale above the clouds",
+      "mp4": "whale-above-the-clouds.mp4",
+      "poster": "whale-above-the-clouds-poster.jpg",
+      "w": 1920, "h": 1080, "seconds": 18.0, "aspect": "16:9",
+      "line": "A striped whale rolls under the stars and dives into a sea of clouds.",
+      "link": ["https://chimericlabs.xyz/demos/whale-cloud/", "Explore the interactive scene"],
+      "credits": "ChimericLabs, from the interactive whale scene."
+    },
+    {
+      "id": "skull-crack",
+      "title": "Claymation: the skull-crack joke",
+      "mp4": "skull-crack.mp4",
+      "poster": "skull-crack-poster.jpg",
+      "w": 1080, "h": 1350, "seconds": 34.0, "aspect": "4:5",
+      "line": "The plan was to invite him to dinner and pick his brain. Then his head hits the corner of the table.",
+      "credits": "ChimericLabs, made with FilmKit."
+    },
     {
       "id": "lantern-thief",
       "title": "The Lantern Thief",
