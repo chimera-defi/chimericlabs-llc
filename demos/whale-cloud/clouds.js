@@ -108,9 +108,9 @@ void main(){
   vec3 col = vec3(0.), cF = vec3(0.); float T = 1., TF = 1., tw = 0., wsum = 0.; bool snap = false;
   float mu = dot(rd, sunDir), ph = mix(hg(mu, .6), hg(mu, -.25), .3);
   if(t1 > t0){
-    float fine0 = max(.02, t0*.006), t = t0 + fine0*bn, last = 0., fineUntil = -1.; bool coarse = false;
+    float fine0 = max(.02, t0*.006), t = t0 + fine0*bn, last = 0., fineUntil = -1., ns = splash ? max(steps, 160.) : steps; bool coarse = false;   // splash rays keep the full budget while moving, or they run out inside the lobes and show flat haze
     for(int i = 0; i < 200; i++){
-      if(float(i) >= steps || t > t1 || T < .01) break;
+      if(float(i) >= ns || t > t1 || T < .01) break;
       if(!snap && t >= zW){ snap = true; cF = col; TF = T; }
       vec3 p = ro + rd*t; float top, s = density(p, top), fine = max(.02, t*.006);
       if(s > .002){
