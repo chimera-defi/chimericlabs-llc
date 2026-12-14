@@ -35,6 +35,9 @@ def money(x):
     return f'{x:,.2f}' if x >= 0.1 else f'{x:.3f}'
 
 
+TABLES = ('router', 'provider')  # the kinds that get a table; any other kind would vanish from the page
+
+
 def of_kind(k):
     return [p for p in data['projects'] if p['kind'] == k]
 
@@ -170,10 +173,11 @@ def check_checklist():
     pending, retired = lst['pending'], lst['retired']
     # tracked: names listed on the page outside the tables, each with a one-line reason
     tracked = data.get('tracked', [])
-    have = {p['name'] for p in data['projects']} | {t['name'] for t in tracked}
+    have = {p['name'] for p in data['projects'] if p.get('kind') in TABLES} | {t['name'] for t in tracked}
     reasons = [*(('tracked name', t['name'], t.get('why')) for t in tracked),
                *((f'retired {kind[:-1]}', k, why) for kind in ('names', 'keys') for k, why in retired[kind].items())]
     gone = [f'{what} {k!r} needs a reason' for what, k, why in reasons if not (isinstance(why, str) and why.strip())]
+    gone += [f'project {p["name"]!r} has kind {p.get("kind")!r}; no table shows it' for p in data['projects'] if p.get('kind') not in TABLES]
     # anything new must be enrolled, or it could later vanish unnoticed
     gone += [f'add {n!r} to checklist.json names' for n in sorted(have - set(lst['names']))]
     gone += [f'add key {k!r} to checklist.json keys' for k in sorted(set(data) - set(lst['keys']))]
