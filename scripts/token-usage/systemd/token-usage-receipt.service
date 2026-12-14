@@ -1,0 +1,6 @@
+[Unit]
+Description=Post the last token-usage-refresh run (Result, stage times, peak anon memory) to the bus
+
+[Service]
+Type=oneshot
+ExecStart=%h/workspace/chimericlabs-data-refresh-src/scripts/token-usage/post_receipt.sh wren-owner-1214
