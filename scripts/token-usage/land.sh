@@ -9,9 +9,29 @@ git -C "$MAIN" fetch -q origin main:refs/remotes/origin/main
 git -C "$MAIN" worktree remove --force "$WT" 2>/dev/null || true
 git -C "$MAIN" worktree add -q -B "$BR" "$WT" refs/remotes/origin/main
 cd "$WT"
-# real program memory: the cgroup peak counts file cache, so log anon (not cache) every 30 s into the journal, and the highest anon seen when the run ends
-( m=0; trap 'echo "mem peak anon=${m}MB"; kill $s 2>/dev/null; exit' TERM; while :; do sleep 30 & s=$!; wait $s; a=$(awk '/^anon /{print int($2/1e6)}' "/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/memory.stat"); echo "mem anon=${a}MB"; [ "$a" -gt "$m" ] && m=$a; done ) & SAMPLER=$!
-trap 'kill $SAMPLER 2>/dev/null' EXIT
+# The service peak includes cached files. Sample both components independently.
+sample_memory() {
+  local stat="/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/memory.stat"
+  local key bytes anon=0 file=0 peak_anon=0 peak_file=0 sleeper=
+  trap 'if [[ -n $sleeper ]]; then kill "$sleeper" 2>/dev/null || :; wait "$sleeper" || :; fi
+        echo "mem peak anon=${peak_anon}MB file=${peak_file}MB"; exit 0' TERM
+  while :; do
+    while read -r key bytes; do
+      case "$key" in
+        anon) anon=$((bytes / 1000000)) ;;
+        file) file=$((bytes / 1000000)) ;;
+      esac
+    done < "$stat"
+    if (( anon > peak_anon )); then peak_anon=$anon; fi
+    if (( file > peak_file )); then peak_file=$file; fi
+    echo "mem anon=${anon}MB file=${file}MB"
+    sleep 5 & sleeper=$!
+    wait "$sleeper"
+    sleeper=
+  done
+}
+sample_memory & SAMPLER=$!
+trap 'kill "$SAMPLER" 2>/dev/null || :; wait "$SAMPLER" || :' EXIT
 bash scripts/token-usage/refresh.sh                       # a full run: --quick would fill new days with zero commits
 python3 scripts/token-usage/restate_drops.py             # a commit-count drop only needs a 'restated' row: add it with the old and new counts
 python3 scripts/data/check_data.py --fresh
