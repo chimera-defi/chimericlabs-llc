@@ -78,7 +78,7 @@
 <div class="stat" role="listitem"><b>4</b><span>contracts built</span></div>
 <div class="stat" role="listitem"><b>3%</b><span>redemption fee</span></div>
 <div class="stat" role="listitem"><b>100</b><span>USDC provider stake</span></div>
-<div class="stat" role="listitem"><b>100</b><span>vouchers per batch redeem</span></div>
+<div class="stat" role="listitem"><b>100</b><span>vouchers per batch, at most</span></div>
 </div>
 <nav aria-label="On this page">
 <ol class="jump">
@@ -133,7 +133,7 @@
 <tr><td><span class="chip-s ok">Built</span> SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>168 tests pass, including a local-chain and peer-to-peer run</td></tr>
 <tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets any OpenAI client buy jobs; the demo site shows a job end to end with two providers</td><td>69 tests pass</td></tr>
 <tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>Keeps vouchers on disk until they are redeemed</td><td>Built 3 Dec 2026</td></tr>
-<tr><td><span class="chip-s ok">Passed</span> The same flow on forks of four chains</td><td>Runs the buyer and provider flow against a copy of each live chain; a separate contract test moves real USDC</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
+<tr><td><span class="chip-s ok">Passed</span> The same flow on forks of four chains</td><td>Runs the buyer and provider flow against a copy of each live chain; a separate contract test uses the real USDC contract</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
 </tbody></table></div>
 <p class="note">Test counts from a clean run of the mesh-proof repository at commit ab2f236, 14 Dec 2026.</p>
 </section>
@@ -324,6 +324,7 @@
 <li>OpenRouter fees: <a href="https://openrouter.ai/docs/faq" rel="noopener">openrouter.ai/docs/faq</a>, read 8 Dec 2026.</li>
 <li>Venice DIEM: <a href="https://docs.venice.ai/overview/vvv-diem" rel="noopener">docs.venice.ai/overview/vvv-diem</a>, read 8 Dec 2026.</li>
 <li>AntSeed: its public documentation and repository, commit 1ba0667 of 5 Dec 2026.</li>
+<li>SubQ Savant 1.4: our <a href="../inference-prices/">DispatchBench run</a>, 12 of 12 problems at $0.0043 per attempt, run 3 Dec 2026.</li>
 <li><a href="data.json">Download the data</a> (JSON).</li>
 </ul>
 </section>
@@ -339,8 +340,9 @@
 </main>
 <script type="module">
 // The router tables and price chart moved to /research/routers/; forward their old anchors.
-const moved = new Set(['prices', 'compare-table', 'providers', 'table']);
-if (moved.has(location.hash.slice(1))) location.replace('../routers/' + location.hash);
+const moved = { prices: 'prices', 'compare-table': 'compare-table', providers: 'providers', table: 'compare-table' };
+const to = moved[location.hash.slice(1)];
+if (to) location.replace(`../routers/#${to}`);
 </script>
 
 <footer class="site-footer">
