@@ -52,7 +52,7 @@ function bakeBlueNoise(seed = 5) {            // void-and-cluster ranks on a tor
 const FRAG = `precision highp float; precision highp sampler3D;
 uniform sampler3D nTex; uniform sampler2D bnTex, histA, histB, hfTex, wDist;
 uniform mat4 projInv, camW; uniform vec3 camPos, sunDir, sunCol, zen, hor, hazeCol;
-uniform vec2 res, jit; uniform float frame, blend, splashBlend, whaleBlend, steps, time, sunR, slabTop, covK, night, expo, clock;
+uniform vec2 res, jit; uniform float frame, blend, splashBlend, whaleBlend, steps, time, sunR, slabTop, covK, night, expo, clock, aur, cut;
 uniform vec3 discCol, haloTint, glowCol; uniform vec4 glowPos;
 uniform vec4 hfP, holes[2], blobA[${MAXB}], blobB[${MAXB}], bound[2]; uniform int nBlob;
 in vec2 vUv; layout(location = 0) out vec4 oFull; layout(location = 1) out vec4 oFront;
@@ -81,32 +81,97 @@ float blobs(vec3 p){
   }
   return f;
 }
-float density(vec3 p, out float top){
+// A detached arch. Distances underestimate the gap on the long axes.
+const vec3 centre = vec3(-6.1, 3.6, -5.), extent = vec3(5., 4., 4.);
+float lobe(vec3 q, vec3 r){ return (length(q/r)-1.) * min(r.x,min(r.y,r.z)); }
+float bank(vec3 p, float range, out float gap){
+  vec3 q = p-centre;
+  gap = max(max(abs(q.x)-extent.x,abs(q.y)-extent.y),abs(q.z)-extent.z);
+  if(gap > 0.) return 0.;
+  float d = lobe(q-vec3(-1.6,.15,0.), vec3(1.34,2.1,1.9));
+  d = min(d,lobe(q-vec3(-.9,1.7,-.3),vec3(1.48,1.33,1.5)));
+  d = min(d,lobe(q-vec3(.35,1.25,0.),vec3(1.15,.62,1.25)));
+  d = min(d,lobe(q-vec3(1.25,-.2,-.55),vec3(.73,1.46,1.18)));
+  d = min(d,lobe(q-vec3(-.2,-1.45,.2),vec3(2.85,.88,1.65)));
+  d = min(d,lobe(q-vec3(-2.2,-.85,1.3),vec3(1.7,1.28,1.55)));
+  d = min(d,lobe(q-vec3(2.03,-1.15,.5),vec3(1.16,.65,.95)));
+  d = min(d,lobe(q-vec3(-.84,.24,1.35),vec3(.69,.78,.76)));
+  d = min(d,lobe(q-vec3(-1.85,1.66,1.12),vec3(.83,.69,.66)));
+  d = min(d,lobe(q-vec3(.44,-1.,1.4),vec3(1.,.51,.71)));
+  d = min(d,lobe(q-vec3(2.95,-1.43,.2),vec3(.76,.42,.55)));
+  gap = d-1.08;
+  if(gap > 0.) return 0.;
+  vec3 w = q + vec3(.025, -.009, .012)*time;
+  float n = texture(nTex,w*.093).r;
+  float detail = mix(billow(w*1.35),.47,smoothstep(18.,50.,range));
+  float shell = d - (n-.56)*1.17 - (detail-.53)*1.21;
+  // The straight middle span of the flight runs down local Z.
+  if(cut > 0.){
+    float slot = cut*4.4-abs(q.x)-.16;
+    gap = max(gap,slot-.13);
+    shell = max(shell,slot);
+  }
+  return smoothstep(-.13,.14,-shell);
+}
+float density(vec3 p, float range, out float top, out float gap){
+  float cloud = bank(p,range,gap);
   top = deckTop(p.xz);
   float h = top - p.y, b = blobs(p);
-  if(h < -.45 && b <= 0.) return 0.;
+  if(h < -.45 && b <= 0.) return cloud;
   float n = billow(p + vec3(time*.03, 0., time*.012));
-  float d = clamp((h + (n - .5)*.9)*7., 0., 1.);   // thin ramp: a crisp surface, displaced by the billows
-  float e = b > 0. ? clamp((b - .3 + (billow(p*3.6 + 4.1) - .5)*1.3)*9., 0., 1.) : 0.;   // noise at the lobes' own scale (radius .3-1) breaks each outline, so lobes are not balls
-  return max(d, e);
+  float d = clamp((h + (n - .5)*.9)*7., 0., 1.);
+  float e = b > 0. ? clamp((b - .3 + (billow(p*3.6 + 4.1) - .5)*1.3)*9., 0., 1.) : 0.;
+  return max(cloud,max(d,e));
 }
 float hg(float c, float g){ float g2 = g*g; return (1.-g2) / pow(1. + g2 - 2.*g*c, 1.5); }
+float phase(float mu,float k){ return mix(hg(mu,.72*k),hg(mu,-.25*k),.25); }
+float fog(float moment,float tr){
+  float d = tr < .99999 ? moment/(1.-tr) : 140.;
+  return 1.-exp(-d*(.005+.00019*d));
+}
 float h13(vec3 p){ p = fract(p*.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y)*p.z); }
-vec3 stars(vec3 rd){   // a star in some cells of a grid on the sky, sized to survive the low-res cloud pass, twinkling
-  vec3 d = rd*90., id = floor(d), f = fract(d) - .5; float h = h13(id), o = h13(id + 7.1);
-  float s = step(.86, h) * smoothstep(.2, .02, length(f - (vec3(o, h13(id + 3.3), h13(id + 5.9)) - .5)*.5));
-  vec3 tint = mix(vec3(.75, .85, 1.3), vec3(1.3, .9, 1.2), o);
-  return tint * s * (1. + 3.*step(.985, h)) * (.65 + .35*sin(clock*(2. + 3.*o) + o*40.)) * smoothstep(.0, .12, rd.y);
+vec3 stars(vec3 rd){   // two-layer starfield: crisp hero stars with subtle halo + dense pinpoint stars, twinkling
+  vec3 col = vec3(0.);
+  vec3 d1 = rd*58., id1 = floor(d1), f1 = fract(d1) - .5; float h1 = h13(id1), o1 = h13(id1 + 7.1);
+  float dist1 = length(f1 - (vec3(o1, h13(id1 + 3.3), h13(id1 + 5.9)) - .5)*.5);
+  float s1 = step(.88, h1) * (smoothstep(.15, .01, dist1) + .28*exp(-dist1*dist1*85.));
+  vec3 t1 = mix(vec3(.65, .85, 1.45), vec3(1.4, 1.08, .75), o1);
+  col += t1 * s1 * (1.2 + 2.5*step(.98, h1)) * (.68 + .32*sin(clock*(1.8 + 2.6*o1) + o1*40.));
+
+  vec3 d2 = rd*120., id2 = floor(d2), f2 = fract(d2) - .5; float h2 = h13(id2 + 13.7), o2 = h13(id2 + 2.9);
+  float dist2 = length(f2 - (vec3(o2, h13(id2 + 4.1), h13(id2 + 8.3)) - .5)*.5);
+  float s2 = step(.80, h2) * smoothstep(.16, .01, dist2);
+  vec3 t2 = mix(vec3(.75, .88, 1.35), vec3(1.25, .88, 1.3), o2);
+  col += t2 * s2 * (.7 + 1.4*step(.97, h2)) * (.65 + .35*sin(clock*(2.2 + 3.*o2) + o2*31.));
+  return col * smoothstep(.01, .16, rd.y);
 }
 vec3 sky(vec3 rd){
   float e = rd.y, mu = dot(rd, sunDir);
-  vec3 c = mix(hor, zen, smoothstep(-.02, .32, e)) + sunCol*haloTint*(.45*pow(max(mu,0.), 5.) + .7*pow(max(mu,0.), 40.));
-  c = mix(c, hazeCol, exp(-max(e, 0.)*18.)*.35);
-  if(night > 0.){   // night: stars and a slow ribbon of aurora over the horizon
-    float band = exp(-pow((e - .26 - .07*sin(rd.x*3.1 + clock*.15) - .04*sin(rd.z*5.3 - clock*.1))/.07, 2.));
-    c += night*(stars(rd)*3. + band*mix(vec3(.1, .9, .7), vec3(.8, .3, 1.), .5 + .5*sin(rd.x*2. + rd.z*1.7 + clock*.2))*.75);
+  float ang = acos(clamp(mu, -1., 1.)), r = ang / max(sunR, 1e-4);
+  vec3 c = mix(hor, zen, smoothstep(-.02, mix(.34, .18, night), e));
+  c = mix(c, hazeCol, exp(-max(e, 0.)*16.)*.38);
+
+  float limb = smoothstep(1.35, .45, r), core = smoothstep(.85, .15, r);
+  float innerBloom = exp(-max(r - .4, 0.)*1.85) * (1. - .45*night);
+  float midBloom = exp(-max(r - .2, 0.)*.55) * (.68 - .45*night);
+  float wideHalo = (.45*pow(max(mu,0.), 5.) + .68*pow(max(mu,0.), 28.)) * (1. - .55*night);
+
+  c += sunCol*haloTint*wideHalo;
+  vec3 disc = mix(sunCol*haloTint*1.5, discCol, .32 + .68*core);
+  c += disc*limb*(1. - .18*night) + sunCol*haloTint*(innerBloom*.95 + midBloom*.72);
+
+  if(night > 0.){   // night: richer stars and a glowing aurora ribbon over the horizon
+    float starMask = smoothstep(1.0, 2.4, r);
+    float wave = .04*sin(rd.x*3.6 + clock*.15) + .022*sin(rd.z*5.2 - clock*.12);
+    float ay = e - (.115 + wave);
+    float curtain = ay > 0. ? exp(-ay*28.) : exp(-ay*ay*900.);
+    float rayPhase = rd.x*24. + rd.z*14. + 1.8*sin(rd.x*5. + clock*.2);
+    float rays = .3 + .7*pow(.5 + .5*sin(rayPhase + clock*.35), 2.4);
+    vec3 aurCol = mix(vec3(.05, .95, .62), vec3(.14, .72, 1.08), smoothstep(0., .045, ay));
+    aurCol = mix(aurCol, vec3(.68, .18, 1.12), smoothstep(.03, .10, ay));
+    c += night*(stars(rd)*3.8*starMask + curtain*rays*aurCol*.34*aur);
   }
-  return c + smoothstep(cos(sunR*1.03), cos(sunR*.97), mu)*discCol;
+  return c;
 }
 vec3 tm(vec3 x){ x *= expo; vec3 c = pow(clamp((x*(2.51*x + .03)) / (x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2)); return clamp(mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.25), 0., 1.); }
 void main(){
@@ -117,42 +182,82 @@ void main(){
   float yBot = hfP.y - .6, t0 = 0., t1 = 140.;
   if(abs(rd.y) > 1e-5){ float a = (slabTop - ro.y)/rd.y, b = (yBot - ro.y)/rd.y; t0 = max(0., min(a,b)); t1 = min(t1, max(a,b)); }
   else if(ro.y > slabTop || ro.y < yBot) t1 = -1.;
+  float deckEntry = t0;
+  // Slab intersection with finite bank, including parallel and inside rays.
+  vec3 inv = mix(vec3(1.),vec3(-1.),lessThan(rd,vec3(0.)))/max(abs(rd),vec3(1e-8));
+  vec3 mid = (centre-ro)*inv, halfSpan = extent*abs(inv);
+  vec3 lo = mid-halfSpan, hi = mid+halfSpan;
+  float enter = max(0.,max(lo.x,max(lo.y,lo.z))), leave = min(140.,min(hi.x,min(hi.y,hi.z)));
+  bool throughBank = enter < leave;
+  if(throughBank){
+    if(t1 <= t0){ t0 = enter; t1 = leave; }
+    else { t0 = min(t0,enter); t1 = max(t1,leave); }
+  }
   bool splash = false;
   for(int r = 0; r < 2; r++){ vec4 B = bound[r]; if(B.w > 0.){ vec3 oc = ro - B.xyz; float bb = dot(oc, rd), c = dot(oc,oc) - B.w*B.w; splash = splash || (bb*bb - c > 0. && -bb + sqrt(bb*bb - c) > 0.); } }
-  vec3 col = vec3(0.), cF = vec3(0.); float T = 1., TF = 1., tw = 0., wsum = 0.; bool snap = false;
-  float mu = dot(rd, sunDir), ph = mix(hg(mu, .6), hg(mu, -.25), .3);
+  vec3 col = vec3(0.), cF = vec3(0.); float T = 1., TF = 1., tw = 0., twF = 0.; bool snap = false;
+  float mu = dot(rd, sunDir);
+  vec3 ph = vec3(phase(mu,1.),.5*phase(mu,.5),steps < 100. ? 0. : .25*phase(mu,.25));
+  float forward = smoothstep(.2,.95,mu);
   if(t1 > t0){
-    float fine0 = max(.02, t0*.006), t = t0 + fine0*bn, last = 0., fineUntil = -1., ns = splash ? max(steps, 160.) : steps; bool coarse = false;   // splash rays keep the full budget while moving, or they run out inside the lobes and show flat haze
+    // Keep a reserve through the arch and splash so the deck behind them survives.
+    float ns = throughBank ? 200. : (splash ? max(steps,160.) : steps);
+    float t = t0 + max(.02,t0*.006)*bn, last = 0., fineUntil = -1.;
+    bool coarse = false;
     for(int i = 0; i < 200; i++){
       if(float(i) >= ns || t > t1 || T < .01) break;
-      if(!snap && t >= zW){ snap = true; cF = col; TF = T; }
-      vec3 p = ro + rd*t; float top, s = density(p, top), fine = max(.02, t*.006);
+      vec3 p = ro + rd*t; float top, gapBank, s = density(p,t,top,gapBank), fine = max(.02, t*.006);
       if(s > .002){
         if(coarse){ coarse = false; fineUntil = t + fine; t = max(t0, t - last) + fine*bn; continue; }   // overshot the surface: back up and walk in
-        float od = 0., lt = 0., tp; int nl = t > 30. ? 3 : 5;
-        for(int j = 0; j < 5; j++){ if(j >= nl) break; float l = .04*pow(2.4, float(j)); od += density(p + sunDir*(lt + l*.5), tp) * l; lt += l; }
-        float beer = exp(-SE*od*.55), powder = 1. - exp(-SE*od*1.1 - s*2.), depth = clamp((top - p.y)/.7, 0., 1.);
-        vec3 amb = mix(hor*.4, zen*1.1 + vec3(.04, .0, .07), .4 + .4*depth) * (1. - .7*depth);
-        vec3 L = sunCol*ph*beer*mix(1., powder, .55)*1.5 + amb;
-        if(night > 0.) L += night*mix(vec3(.15, .85, 1.), vec3(.85, .2, 1.15), depth)*(.45 + 1.3*depth);   // night: the deck glows from inside, teal at the top, violet deeper
-        if(glowPos.w > 0.){ vec3 dw = p - glowPos.xyz; L += glowCol*glowPos.w*exp(-dot(dw, dw)*.3); }   // the whale's own light on the clouds around it
-        float tr = exp(-SE*s*fine);
-        col += T*L*(1. - tr); tw += T*(1.-tr)*t; wsum += T*(1.-tr); T *= tr;
+        float od = 0., lt = 0., tp, gb; int nl = steps < 100. || t > 30. ? 3 : 5;
+        for(int j = 0; j < 5; j++){
+          if(j >= nl) break;
+          float l = .04*pow(nl == 3 ? 3.8 : 2.4,float(j));
+          od += density(p + sunDir*(lt + l*.5), t, tp, gb) * l; lt += l;
+        }
+        float tau = SE*od*.64, powder = 1.-exp(-2.*tau);
+        float light = dot(ph,exp(-tau*vec3(1.,.5,.25))) * mix(.42+.58*powder,1.,forward);
+        float depth = clamp((top-p.y)/.7,0.,1.);
+        float up = smoothstep(1.,6.,p.y)*(1.-depth);
+        vec3 dayAmb = mix(vec3(.085,.125,.23)+hor*.035, zen*.38+vec3(.05,.12,.19), up);
+        vec3 nightAmb = mix(vec3(.018,.010,.055), vec3(.022,.038,.098), up);
+        vec3 ambient = mix(dayAmb, nightAmb, night);
+        if(gapBank <= 0.){
+          float occ = bank(p+vec3(.04,.32,.1),t,gb);
+          ambient *= mix(1.48,.5,occ);
+        }
+        vec3 rimCol = mix(sunCol, discCol*.67, forward*(.39 + .25*night));
+        float moonRim = mix(light, pow(max(light, 0.), 1.75) * mix(.38, 1.15, forward), night);
+        vec3 L = rimCol*moonRim*(.74 - .16*night) + ambient*(1. - (.56 + .16*night)*depth)*(.55 + .45*exp(-tau*.16));
+        if(night > 0.) L += night*mix(vec3(.012,.030,.085), vec3(.028,.006,.065), depth)*exp(-tau*.25);
+        if(glowPos.w > 0.){ vec3 dw = p - glowPos.xyz; L += glowCol*glowPos.w*exp(-dot(dw, dw)*.16); }   // the whale's own light on the clouds around it
+        float ds = min(fine,t1-t), tr = exp(-SE*s*ds);
+        if(!snap && t+ds >= zW){
+          TF = T*exp(-SE*s*max(0.,zW-t));
+          cF = col + (T-TF)*L; twF = tw + (T-TF)*.5*(t+zW); snap = true;
+        }
+        float weight = T*(1.-tr);
+        col += weight*L; tw += weight*(t+.5*ds); T *= tr;
         t += fine; last = fine;
       } else {
         float st = t < fineUntil ? fine : max(fine*1.5, t*.03), gap = p.y - top - .45, db = boundDist(p); if(db < 0.) db = blobDist(p);
         if(gap > 0. && t >= fineUntil) st = max(st, gap*.6);
-        if(db < st) st = max(fine, db);
+        st = min(st,max(fine,db));
+        if(throughBank && t < leave){
+          // Coarse shell search with rewind. Never bridge the entrance from the deck.
+          float search = t < fineUntil ? fine : max(.105,1.8*fine);
+          st = min(st,max(search,max(enter-t,gapBank)));
+        } else if(t < deckEntry) st = deckEntry-t;
         coarse = st > fine*1.01; t += st; last = st;
       }
     }
   }
-  if(!snap){ cF = col; TF = T; }
-  vec3 fl = normalize(vec3(rd.x, .001, rd.z)), hz = mix(sky(fl), hazeCol, .5);
-  float far = wsum > 0. ? tw/wsum : 140., fog = 1. - exp(-far/40.);
-  col = mix(col, hz*(1. - T), fog); cF = mix(cF, hz*(1. - TF), fog);   // fog the front too, or a buried whale shows as an unfogged silhouette
-  vec3 full = tm(col + T*(rd.y < 0. ? hz : sky(rd)));
-  float fw = zW < 1e3 ? (1. - exp(-zW/32.))*.5 : fog;
+  if(!snap){ cF = col; TF = T; twF = tw; }
+  vec3 fl = normalize(vec3(rd.x, .001, rd.z)), hz = mix(sky(fl), hazeCol, .77);
+  float haze = fog(tw,T);
+  col = mix(col,hz*(1.-T),haze); cF = mix(cF,hz*(1.-TF),fog(twF,TF));
+  vec3 full = tm(col + T*mix(hz, sky(rd), smoothstep(-.035, .01, rd.y)));
+  float fw = zW < 1e3 ? (1. - exp(-zW/32.))*.5 : haze;
   vec3 front = (TF < .999 ? tm(cF/(1. - TF))*(1. - TF) : vec3(0.)) + TF*fw*tm(hz); float TFo = TF*(1. - fw);   // display-space 'over': the whale is display-referred
   vec4 hA = texture(histA, gl_FragCoord.xy/res), hB = texture(histB, gl_FragCoord.xy/res);
   float b = blend; if(splash) b = max(b, splashBlend); if(zW < 1e3 || hB.a > .01) b = max(b, whaleBlend);
@@ -174,7 +279,7 @@ export function createClouds(renderer) {
     projInv: { value: new THREE.Matrix4() }, camW: { value: new THREE.Matrix4() }, camPos: { value: new THREE.Vector3() },
     sunDir: { value: new THREE.Vector3(0, .2, -1).normalize() }, sunCol: { value: new THREE.Vector3(1.6, .95, .55) }, zen: { value: new THREE.Vector3(.16, .13, .3) }, hor: { value: new THREE.Vector3(1.05, .52, .36) },
     hazeCol: { value: new THREE.Vector3(.95, .55, .45) }, res: { value: new THREE.Vector2(4, 4) }, jit: { value: new THREE.Vector2() }, frame: { value: 0 }, blend: { value: 1 }, splashBlend: { value: 0 }, whaleBlend: { value: 0 },
-    steps: { value: 160 }, time: { value: 0 }, sunR: { value: .07 }, covK: { value: 0 }, night: { value: 0 }, expo: { value: .62 }, clock: { value: 0 },
+    cut: { value: 0 }, steps: { value: 160 }, time: { value: 0 }, sunR: { value: .07 }, covK: { value: 0 }, night: { value: 0 }, aur: { value: 1 }, expo: { value: .62 }, clock: { value: 0 },
     discCol: { value: new THREE.Vector3(3.6, 2.6, 1.6) }, haloTint: { value: new THREE.Vector3(1, .62, .4) }, glowCol: { value: new THREE.Vector3() }, glowPos: { value: new THREE.Vector4() }, slabTop: { value: 2 }, blobA: { value: v4(MAXB) }, blobB: { value: v4(MAXB) }, bound: { value: v4(2) }, nBlob: { value: 0 } };
   const quad = m => { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(); q.frustumCulled = false; s.add(q); return s; };
   const march = quad(new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, depthTest: false, depthWrite: false, fragmentShader: FRAG,
