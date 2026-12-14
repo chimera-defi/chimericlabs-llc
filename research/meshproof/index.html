@@ -73,12 +73,12 @@
 <header class="art-head">
 <p class="fl-label">Research · <time datetime="2026-12-14">14 Dec 2026</time> · on behalf of ChimericLabs</p>
 <h1>MeshProof: pay-per-job AI inference</h1>
-<p class="art-lede">MeshProof is a peer-to-peer market for AI answers, built for Base. A buyer pays per job in USDC, and each payment is tied to the answer it buys. It runs end to end on a local chain and on forks of Base, Base Sepolia, OP Mainnet and Arbitrum One. Next: live deployment on Base.</p>
+<p class="art-lede">MeshProof is a peer-to-peer market for AI answers, built for Base. A buyer pays per job in USDC, and each voucher names the request and the model it pays for. It runs end to end on a local chain and on forks of Base, Base Sepolia, OP Mainnet and Arbitrum One. Next: live deployment on Base.</p>
 <div class="stats" role="list">
 <div class="stat" role="listitem"><b>4</b><span>contracts built</span></div>
 <div class="stat" role="listitem"><b>3%</b><span>redemption fee</span></div>
 <div class="stat" role="listitem"><b>100</b><span>USDC provider stake</span></div>
-<div class="stat" role="listitem"><b>100</b><span>vouchers per batch, at most</span></div>
+<div class="stat" role="listitem"><b>100</b><span>vouchers trigger a batch redeem</span></div>
 </div>
 <nav aria-label="On this page">
 <ol class="jump">
@@ -99,6 +99,7 @@
 <div class="art-col">
 <section id="how">
 <h2>How a job works</h2>
+<p>The model runs off-chain; the money and the job records live on-chain.</p>
 <figure class="pic">
 <svg viewBox="0 0 320 120" role="img" aria-labelledby="g1t g1d">
 <title id="g1t">One job, from prompt to payout</title>
@@ -117,7 +118,7 @@
 <ul>
 <li>To sell, a provider stakes 100 USDC and registers a model for 30 days. To leave, it deactivates, waits 7 days, then withdraws its stake.</li>
 <li>The router asks for a price and picks the cheapest active provider by default. <code>:fast</code> picks the lowest latency, and <code>provider@model</code> picks a provider by name.</li>
-<li>The router sends the prompt with a signed voucher and gets back the answer and its hash. If a provider fails before it is paid, the router tries one more.</li>
+<li>The router sends the prompt with a signed voucher and gets back the answer and its hash. If a provider fails with a retryable error and the request did not name a provider, the router tries one more.</li>
 <li>The router signs with a session key the buyer's wallet allows: good for 1,000 vouchers over 30 days, with a cap per voucher. Each API key can carry its own budget.</li>
 <li>On redeem, the contract credits the provider's earnings minus the 3% fee.</li>
 </ul>
@@ -131,8 +132,8 @@
 <tbody>
 <tr><td><span class="chip-s ok">Built</span> Four contracts: token, registry, channels, rewards</td><td>Holds USDC channels, provider stakes and MESH rewards</td><td>787 lines of Solidity; 115 tests pass</td></tr>
 <tr><td><span class="chip-s ok">Built</span> SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>168 tests pass, including a local-chain and peer-to-peer run</td></tr>
-<tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets any OpenAI client buy jobs; the demo site shows a job end to end with two providers</td><td>69 tests pass</td></tr>
-<tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>Keeps vouchers on disk until they are redeemed</td><td>Built 3 Dec 2026</td></tr>
+<tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets OpenAI-compatible clients buy jobs; the demo site shows a job end to end with two providers running a mock echo model</td><td>69 tests pass</td></tr>
+<tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>With a store configured, keeps vouchers on disk until they are redeemed</td><td>Built 3 Dec 2026</td></tr>
 <tr><td><span class="chip-s ok">Passed</span> The same flow on forks of four chains</td><td>Runs the buyer and provider flow against a copy of each live chain; a separate contract test uses the real USDC contract</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
 </tbody></table></div>
 <p class="note">Test counts from a clean run of the mesh-proof repository at commit ab2f236, 14 Dec 2026.</p>
@@ -175,7 +176,7 @@
 <ul>
 <li>The browser check keeps chain id 31337 and clears the smart-wallet code that some well-known test accounts carry on these chains.</li>
 <li>An Arbitrum fork runs with a one-second block time so its blocks keep coming; all four chains were rerun on the final code.</li>
-<li>Design rule from the forks: a receipt signer is an account with no code. A buyer whose account was upgraded with EIP-7702 pays through an ERC-1271 signature check.</li>
+<li>Design rule from the forks: a receipt signer is an account with no code. A buyer whose account was upgraded with EIP-7702 can pay only if the account its code points to supports ERC-1271 signature checks.</li>
 </ul>
 </section>
 
@@ -250,13 +251,13 @@
 <thead><tr><th scope="col">Option</th><th scope="col">How it works</th></tr></thead>
 <tbody>
 <tr><th scope="row">A. Earn and burn</th><td>The 3% fee splits three ways: 1% router, 1% treasury, 1% burn. Providers earn 1 MESH per $1 of fee, weighted by quality score; the rate halves at 50M, 75M and so on, toward a 100M cap.</td></tr>
-<tr><th scope="row">B. Venice-style credit</th><td>2% of volume funds a credit pool. Locking MESH earns $1 a day of credit.</td></tr>
-<tr><th scope="row">C. Fixed emission</th><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which reserves up to 1,000 MESH a week.</td></tr>
-<tr><th scope="row"><span class="chip-s ok">D. A plus a rebate</span></th><td>Stage 1 is option A: buyers and the bond stay in USDC and MESH is only earned. Stage 2, once MESH trades: a buyer who locks MESH gets 0.5% of its spend back in USDC, on up to $1 a week of spend per locked MESH.</td></tr>
+<tr><th scope="row">B. Venice-style credit</th><td>2% of volume funds a credit pool. Locking MESH earns up to $1 a day of credit; if volume falls, the pool covers less.</td></tr>
+<tr><th scope="row">C. Fixed emission</th><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which reserves up to 1,000 MESH a week and mints it when providers claim.</td></tr>
+<tr><th scope="row"><span class="chip-s ok">D. A plus a rebate</span></th><td>Stage 1 is option A: buyers and the bond stay in USDC and MESH is only earned. Stage 2, once MESH trades: a buyer who locks MESH gets 0.5% of its spend back in USDC, on up to $1 a week of spend per locked MESH. Rewards count fees after rebates.</td></tr>
 </tbody></table></div>
 <ul>
-<li>D takes the smallest cut of the open marketplaces: 3% from the provider's payout, against AntSeed's 4% and OpenRouter's 5.5%.</li>
-<li>Under D, farming MESH loses money at any price once MESH trades. In B and C, rewards can exceed fees.</li>
+<li>D's cut is 3%, taken from the provider's payout. AntSeed takes 4% at settlement; OpenRouter charges buyers 5.5% on card top-ups ($0.80 minimum) and 5% on crypto.</li>
+<li>Under D, each $1 of fee earns MESH worth at most $0.17, so once MESH trades, farming loses money at any price. In B and C, rewards can exceed fees.</li>
 <li>Under D, providers bond one week of their own volume in USDC, at least $100; AntSeed sellers post 10 USDC.</li>
 <li>The local deployment caps supply at 100M MESH, sets the minimum stake at 100 USDC and limits a slash to 50%.</li>
 </ul>
@@ -264,7 +265,7 @@
 
 <section id="compare">
 <h2>How it compares</h2>
-<p>All five sell AI calls. They differ on who runs the models and who holds the money.</p>
+<p>MeshProof is built and tested; the other four are live services. They differ on who runs the models and who holds the money.</p>
 <div class="scroll"><table class="stage">
 <caption class="sr">MeshProof next to four live services: who serves and how buyers pay</caption>
 <thead><tr><th scope="col">Service</th><th scope="col">Who serves</th><th scope="col">How buyers pay</th></tr></thead>
@@ -301,6 +302,7 @@
 <thead><tr><th scope="col">Next</th><th scope="col">What it adds</th></tr></thead>
 <tbody>
 <tr><td>Signed receipts from the provider daemon</td><td>Evidence a slash can rest on</td></tr>
+<tr><td>Hold payment on disputed answers</td><td>Sign the answer's hash into the voucher, so a disputed answer cannot be redeemed</td></tr>
 <tr><td>Quality committee service</td><td>Scores each epoch that drive MESH rewards</td></tr>
 <tr><td>Proof of which model answered</td><td>Buyers can check the model they paid for, beyond the model hash</td></tr>
 <tr><td>More than one router, with fee sharing</td><td>Routers compete on one network</td></tr>
@@ -340,9 +342,13 @@
 </main>
 <script type="module">
 // The router tables and price chart moved to /research/routers/; forward their old anchors.
-const moved = { prices: 'prices', 'compare-table': 'compare-table', providers: 'providers', table: 'compare-table' };
-const to = moved[location.hash.slice(1)];
-if (to) location.replace(`../routers/#${to}`);
+const moved = new Map([['prices', 'prices'], ['compare-table', 'compare-table'], ['providers', 'providers'], ['table', 'compare-table']]);
+const forward = () => {
+  const to = moved.get(location.hash.slice(1));
+  if (to) location.replace(`../routers/#${to}`);
+};
+forward();
+addEventListener('hashchange', forward);
 </script>
 
 <footer class="site-footer">

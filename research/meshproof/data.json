@@ -426,7 +426,7 @@
    "kind": "router",
    "routing": "Conditional rules choose upstream providers. Load balancing distributes calls and fallback rules redirect failures.",
    "trust": "Gateway policies, logs and traces support operational review.",
-   "mesh": "MeshProof verifies a payment against an output hash even without a hosted trace."
+   "mesh": "On its peer-to-peer path, MeshProof signs the answer's hash into the payment, with no hosted trace."
   },
   {
    "name": "Requesty",
@@ -827,16 +827,16 @@
    "group": "On-chain router",
    "token": "USDG · Robinhood Chain, USDC · Base",
    "fee": "Metered calls",
-   "benefit": "Settles per token in USDG on Robinhood Chain, with no signup.",
+   "benefit": "Settles per token in USDG on Robinhood Chain or USDC on Base, with no signup.",
    "sources": [
     "https://prism402.com"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-14",
    "price": null,
    "crypto": true,
    "kind": "router",
-   "routing": "One OpenAI-compatible API for 27 models, metered per token and settled in USDG on Robinhood Chain.",
-   "complaint": "Settles only in USDG on Robinhood Chain."
+   "routing": "One OpenAI-compatible API for 27 models, metered per token and settled in USDG on Robinhood Chain or USDC on Base.",
+   "complaint": "A small catalog: 27 models."
   },
   {
    "name": "ArcRouter (agent API)",
