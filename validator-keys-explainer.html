@@ -13,8 +13,11 @@
 <p>This page now lives in the Ethereum keys article: <a href="research/ethereum-keys/">Ethereum Validator Keys: What's Really Happening and What to Do</a>.</p>
 <script>
 const ids = {};
-const id = location.hash.slice(1);
-const target = ids[id] ?? id;
+// Raw fragment passes through untouched; only an own key of ids (compared decoded) is renamed.
+const raw = location.hash.slice(1);
+let id = raw;
+try { id = decodeURIComponent(raw); } catch {}
+const target = Object.hasOwn(ids, id) ? ids[id] : raw;
 location.replace('research/ethereum-keys/' + (target ? '#' + target : ''));
 </script>
 </body>
