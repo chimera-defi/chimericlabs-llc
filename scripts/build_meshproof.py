@@ -168,9 +168,15 @@ def check_checklist():
     """Names and keys the page ever carried must stay, or be listed as pending/retired."""
     lst = json.loads((ROOT / "checklist.json").read_text())
     pending, retired = lst['pending'], lst['retired']
-    # tracked: names kept on the page outside the tables, each with a one-line reason
-    have = {p['name'] for p in data['projects']} | {t['name'] for t in data.get('tracked', []) if t.get('why')}
-    gone = [f'retired {kind[:-1]} {k!r} needs a reason' for kind in ('names', 'keys') for k, why in retired[kind].items() if not why.strip()]
+    # tracked: names listed on the page outside the tables, each with a one-line reason
+    tracked = data.get('tracked', [])
+    have = {p['name'] for p in data['projects']} | {t['name'] for t in tracked}
+    reasons = [*(('tracked name', t['name'], t.get('why')) for t in tracked),
+               *((f'retired {kind[:-1]}', k, why) for kind in ('names', 'keys') for k, why in retired[kind].items())]
+    gone = [f'{what} {k!r} needs a reason' for what, k, why in reasons if not (isinstance(why, str) and why.strip())]
+    # anything new must be enrolled, or it could later vanish unnoticed
+    gone += [f'add {n!r} to checklist.json names' for n in sorted(have - set(lst['names']))]
+    gone += [f'add key {k!r} to checklist.json keys' for k in sorted(set(data) - set(lst['keys']))]
     for name in lst['names']:
         new = lst['renamed'].get(name)
         here = name in have or (new in have if new else False)
