@@ -2394,13 +2394,13 @@
  "settlements": {
   "date": "2026-12-10",
   "source": "https://base.blockscout.com/address/0xBA66d3b4fbCf472F6F11D6F9F96aaCE96516F09d",
-  "volumeUSD": 18642,
-  "settlements": 20295,
+  "volumeUSD": 18633,
+  "settlements": 20283,
   "sellers": 76,
   "buyers": 295,
   "topThreePct": 75.5,
   "thresholdPct": 95,
-  "loyalPct": 74.2,
+  "loyalPct": 74.3,
   "estimatedRange": "77–101%",
   "dashboardUSD": 18621,
   "dashboardSettlements": 20275,
@@ -2408,9 +2408,9 @@
   "topThreeBuyersPct": 15.7,
   "superSeeder": {
    "days": 30,
-   "volumeUSD": 4365,
-   "settlements": 10132,
-   "buyers": 271,
+   "volumeUSD": 4145.77,
+   "settlements": 9529,
+   "buyers": 258,
    "dashboardSettlements": 10111,
    "dashboardBuyers": 272,
    "priceMultiple": [
@@ -2419,7 +2419,9 @@
    ],
    "statedPct": 73,
    "claudeOfferPct": "1–3%",
-   "yieldPct": 5
+   "yieldPct": 5,
+   "fromBlock": 56502455,
+   "reportedSettlements": 10132
   },
   "emissions": {
    "buyerPoolUSD": 80000,
