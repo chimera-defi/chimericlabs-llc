@@ -164,10 +164,36 @@ def synced(text):
     return COUNT.sub(lambda m: re.sub(r'\d+', str(len(routers())), m.group(0)), text)
 
 
+def check_checklist():
+    """Names and keys the page ever carried must stay, or be listed as pending/retired."""
+    lst = json.loads((ROOT / "checklist.json").read_text())
+    pending, retired = lst['pending'], lst['retired']
+    have = {p['name'] for p in data['projects']} | set(data.get('tracked', []))
+    gone = []
+    for name in lst['names']:
+        new = lst['renamed'].get(name)
+        here = name in have or (new in have if new else False)
+        if here and name in pending['names']:
+            gone.append(f'{name!r} is back: remove it from checklist.json pending.names')
+        elif not here and name not in pending['names'] + retired['names']:
+            gone.append(f'project {name!r} dropped from data.json')
+    for key in lst['keys']:
+        if key in data and key in pending['keys']:
+            gone.append(f'key {key!r} is back: remove it from checklist.json pending.keys')
+        elif key not in data and key not in pending['keys'] + retired['keys']:
+            gone.append(f'data.json key {key!r} dropped')
+    return gone
+
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 args = parser.parse_args()
 repo = ROOT.parents[1]
+if args.check:
+    missing = check_checklist()
+    if missing:
+        raise SystemExit('MeshProof checklist: ' + '; '.join(missing))
 targets = {page: lambda t: synced(build(t)), repo / 'research.html': synced, repo / 'llms.txt': synced}
 stale = []
 for path, fn in targets.items():
@@ -179,3 +205,4 @@ for path, fn in targets.items():
             path.write_text(after)
 if args.check and stale:
     raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
+
