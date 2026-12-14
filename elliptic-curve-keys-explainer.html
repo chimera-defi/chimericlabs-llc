@@ -4,34 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>How Elliptic-Curve Keys Work, and How a Quantum Computer Breaks Them</title>
+  <link rel="stylesheet" href="assets/explainers/tokens/base.css">
+  <link rel="stylesheet" href="assets/explainers/tokens/elliptic-curve-keys.css">
   <style>
     :root {
-      --bg: #0f0f11;
-      --surface: #18181c;
-      --surface2: #1f1f26;
-      --border: #28282f;
-      --text: #e4e4eb;
-      --muted: #8888a0;
-      --accent: #8b1a2a;
-      --accent-light: #c4293d;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --blue: #60a5fa;
       --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-    }
-    @media (prefers-color-scheme: light) { :root {
-      --bg: #f8f8fa; --surface: #fff; --surface2: #f1f1f5;
-      --border: #d8d8e0; --text: #1a1a22; --muted: #606070;
-    }}
-    :root[data-theme="dark"] {
-      --bg: #0f0f11; --surface: #18181c; --surface2: #1f1f26;
-      --border: #28282f; --text: #e4e4eb; --muted: #8888a0;
-    }
-    :root[data-theme="light"] {
-      --bg: #f8f8fa; --surface: #fff; --surface2: #f1f1f5;
-      --border: #d8d8e0; --text: #1a1a22; --muted: #606070;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: var(--font);
@@ -46,8 +24,7 @@
     a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
     code { font-family: var(--mono); font-size: 0.84em;
-           background: rgba(255,255,255,0.08); padding: 2px 5px; border-radius: 3px; }
-    @media (prefers-color-scheme: light) { code { background: rgba(0,0,0,0.07); } }
+           background: var(--code-bg); padding: 2px 5px; border-radius: 3px; }
     pre { background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
           padding: 14px 18px; overflow-x: auto; margin: 14px 0;
           font-family: var(--mono); font-size: 0.84rem; line-height: 1.55; }
@@ -79,17 +56,17 @@
     .truth table { width: 100%; border-collapse: collapse; }
     .truth th { text-align: left; padding: 8px 18px; font-size: 0.78rem;
                 color: var(--muted); border-bottom: 1px solid var(--border);
-                background: rgba(255,255,255,0.025); }
+                background: var(--head-bg); }
     .truth td { padding: 13px 18px; border-bottom: 1px solid var(--border);
                 vertical-align: top; font-size: 0.9rem; }
     .truth tr:last-child td { border-bottom: none; }
     .truth td:first-child { width: 36%; color: var(--muted); font-size: 0.85rem; }
     .badge { display: inline-block; padding: 2px 7px; border-radius: 4px;
               font-size: 0.72rem; font-weight: 700; margin-right: 5px; vertical-align: middle; }
-    .b-no   { background: rgba(239,68,68,0.12); color: var(--red); }
-    .b-part { background: rgba(245,158,11,0.12); color: var(--amber); }
-    .b-yes  { background: rgba(34,197,94,0.12);  color: var(--green); }
-    .b-open { background: rgba(96,165,250,0.12); color: var(--blue); }
+    .b-no   { background: var(--red-12); color: var(--red); }
+    .b-part { background: var(--amber-12); color: var(--amber); }
+    .b-yes  { background: var(--green-12);  color: var(--green); }
+    .b-open { background: var(--blue-12); color: var(--blue); }
     /* Diagram */
     .fig { background: var(--surface); border: 1px solid var(--border);
            border-radius: 8px; padding: 20px; margin: 20px 0; overflow-x: auto; }
@@ -97,11 +74,11 @@
                        text-align: center; }
     /* Alert */
     .alert { border-radius: 7px; padding: 14px 18px; margin: 18px 0; border-left: 3px solid; }
-    .a-amber { background: rgba(245,158,11,0.07); border-color: var(--amber); }
-    .a-blue  { background: rgba(96,165,250,0.07); border-color: var(--blue); }
-    .a-green { background: rgba(34,197,94,0.07);  border-color: var(--green); }
-    .a-red   { background: rgba(239,68,68,0.07);  border-color: var(--red); }
-    .a-accent { background: rgba(139,26,42,0.09); border-color: var(--accent); }
+    .a-amber { background: var(--amber-07); border-color: var(--amber); }
+    .a-blue  { background: var(--blue-07); border-color: var(--blue); }
+    .a-green { background: var(--green-07);  border-color: var(--green); }
+    .a-red   { background: var(--red-07);  border-color: var(--red); }
+    .a-accent { background: var(--accent-09); border-color: var(--accent); }
     .alert p { margin: 0; font-size: 0.9rem; }
     .alert p + p { margin-top: 8px; }
     /* Steps / checklist */
@@ -109,7 +86,7 @@
     .step  { display: flex; gap: 14px; margin-bottom: 20px; }
     .step::before { counter-increment: s; content: counter(s);
                      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
-                     background: var(--accent); color: #fff; font-size: 0.78rem;
+                     background: var(--accent); color: var(--on-accent); font-size: 0.78rem;
                      font-weight: 700; display: flex; align-items: center;
                      justify-content: center; margin-top: 2px; }
     .step-body { flex: 1; }
@@ -124,14 +101,14 @@
     .check-icon { flex-shrink: 0; width: 20px; height: 20px; border-radius: 4px;
                    border: 1.5px solid var(--border); display: flex; align-items: center;
                    justify-content: center; margin-top: 2px; }
-    .check-yes .check-icon { background: rgba(34,197,94,0.15); border-color: var(--green); color: var(--green); font-size: 11px; }
-    .check-now .check-icon { background: rgba(239,68,68,0.15); border-color: var(--red); color: var(--red); font-size: 11px; }
-    .check-plan .check-icon { background: rgba(245,158,11,0.1); border-color: var(--amber); color: var(--amber); font-size: 11px; }
+    .check-yes .check-icon { background: var(--green-15); border-color: var(--green); color: var(--green); font-size: 11px; }
+    .check-now .check-icon { background: var(--red-15); border-color: var(--red); color: var(--red); font-size: 11px; }
+    .check-plan .check-icon { background: var(--amber-10); border-color: var(--amber); color: var(--amber); font-size: 11px; }
     /* EIP table */
     .eip-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.88rem; }
     .eip-table th { text-align: left; padding: 8px 12px; font-size: 0.78rem;
                      color: var(--muted); border-bottom: 1px solid var(--border);
-                     background: rgba(255,255,255,0.025); }
+                     background: var(--head-bg); }
     .eip-table td { padding: 10px 12px; border-bottom: 1px solid var(--border);
                      vertical-align: top; }
     .eip-table tr:last-child td { border-bottom: none; }
@@ -145,21 +122,10 @@
     .sources ol { padding-left: 18px; }
     .sources li { margin-bottom: 7px; font-size: 0.82rem; color: var(--muted); }
     .byline { margin-top: 32px; font-size: 0.75rem; color: var(--muted); }
-    /* Light mode SVG fix */
-    @media (prefers-color-scheme: light) {
-      .fig svg rect[fill="#18181c"] { fill: #f1f1f5; }
-    }
-    :root[data-theme="light"] .fig svg rect[fill="#18181c"] { fill: #f1f1f5; }
     @media (max-width: 540px) {
       .truth td:first-child { width: 100%; display: block; }
       .stat-row { gap: 10px; }
     }
-    /* Light-mode text colours with enough contrast */
-    @media (prefers-color-scheme: light) { :root {
-      --green: #15803d; --amber: #b45309; --red: #b91c1c; --blue: #1d4ed8; --accent-light: #8b1a2a;
-    }}
-    :root[data-theme="light"] { --green: #15803d; --amber: #b45309; --red: #b91c1c; --blue: #1d4ed8; --accent-light: #8b1a2a; }
-    :root[data-theme="dark"] { --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --blue: #60a5fa; --accent-light: #c4293d; }
     .lede { font-size: 1.02rem; color: var(--muted); margin-bottom: 28px; }
     .note { font-size: 0.82rem; color: var(--muted); }
     ul.plain { padding-left: 20px; margin-bottom: 14px; }
@@ -222,10 +188,10 @@
     }
     sup { font-size: 12px; line-height: 0; }
     .badge { font-size: 0.78rem; }
-    .tldr-label { font-size: 0.75rem; color: #e46a79; }
+    .tldr-label { font-size: 0.75rem; color: var(--tldr-dark); }
     @media (prefers-color-scheme: light) { .tldr-label { color: var(--accent-light); } }
     :root[data-theme="light"] .tldr-label { color: var(--accent-light); }
-    :root[data-theme="dark"] .tldr-label { color: #e46a79; }
+    :root[data-theme="dark"] .tldr-label { color: var(--tldr-dark); }
   </style>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">

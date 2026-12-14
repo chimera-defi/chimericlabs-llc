@@ -1,0 +1,19 @@
+/* Diagram colours for validator-keys-explainer.html: fixed in both themes except the panel fill. */
+:root {
+  --fig-panel: #18181c;
+  --fig-ink: #18181c;
+  --fig-muted: #8888a0;
+  --fig-line: #28282f;
+  --fig-line-strong: #38383f;
+  --fig-red: #ef4444;
+  --fig-green: #22c55e;
+  --fig-amber: #f59e0b;
+  --fig-blue: #60a5fa;
+  --fig-blue-strong: #3b82f6;
+  --fig-accent: #8b1a2a;
+  --fig-accent-light: #c4293d;
+  --video-bg: #000;
+  --caption-grey: #888;
+}
+@media (prefers-color-scheme: light) { :root { --fig-panel: #f1f1f5; } }
+:root[data-theme="light"] { --fig-panel: #f1f1f5; }
