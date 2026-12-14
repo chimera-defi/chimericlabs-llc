@@ -4,7 +4,8 @@
 # Usage: scripts/check_live_pages.sh SITE_DIR BASE_URL
 set -uo pipefail
 site=${1:?site dir}; base=${2:?base url}; base=${base%/}
-bust=${GITHUB_SHA:-$(date +%s)}  # query string skips any cached copy from the previous deploy
+# Unique per run and attempt, so a re-dispatch of the same commit skips the cached copy too.
+bust=${GITHUB_RUN_ID:-$(date +%s)}-${GITHUB_RUN_ATTEMPT:-1}
 
 # curl prints "000 0" itself when the request fails.
 fetch() { curl -sS -o /dev/null -m 30 -w '%{http_code} %{size_download}' "$base/$1?v=$bust" 2>/dev/null; }
