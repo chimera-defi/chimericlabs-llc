@@ -26,12 +26,13 @@
    "name": "AntSeed",
    "group": "Routers and marketplaces",
    "token": "ANTS · Base (USDC settlement)",
-   "fee": "Input, cached input and output rates. Settlement deducts 4%. Paid ranking can cost extra.",
+   "fee": "Input, cached input and output rates. Settlement deducts 4%. Paid ranking can cost extra. Buyers fund a workspace by card or USDC.",
    "benefit": "Live settlement records and statistical checks for model substitution.",
    "sources": [
     "https://antseed.com/docs/",
     "https://antseed.com/docs/provide/payments/",
-    "https://antseedstats.com/"
+    "https://antseedstats.com/",
+    "https://antseed.com/docs/provide/staking/"
    ],
    "checked": "2026-12-12",
    "price": null,
@@ -39,14 +40,15 @@
    "kind": "router",
    "routing": "Independent sellers serve requests. Buyers can pin a peer or select by price, speed or trust.",
    "complaint": "Sellers can see prompts outside verified enclaves. Concentrated sales make a headline discount hard to generalize.",
-   "mesh": "MeshProof ties stake to a declared model hash."
+   "mesh": "MeshProof ties stake to a declared model hash.",
+   "trust": "Sellers can stake ANTS for rewards on top of USDC earnings, and the seller dashboard shows a wash-trading status."
   },
   {
    "name": "ClawRouter",
    "group": "Routers and marketplaces",
    "token": "USDC · Solana or Base (x402)",
    "fee": "Paid x402 requests add US$0.001 per call. Card top-ups add 5.5% plus US$0.30.",
-   "benefit": "Response headers identify the route for ledger reconciliation.",
+   "benefit": "x-clawrouter-* response headers show how each call was routed, for ledger reconciliation.",
    "sources": [
     "https://github.com/BlockRunAI/ClawRouter",
     "https://blockrun.ai/pricing"
@@ -123,12 +125,13 @@
    "name": "OpenRouter",
    "group": "Routers and marketplaces",
    "token": "",
-   "fee": "Provider token rates. Standard card top-ups add 5.5% with a US$0.80 minimum. Your own provider keys: free up to US$25,000 of list-price use a month on pay-as-you-go, then 5%.",
+   "fee": "Provider token rates. Standard card top-ups add 5.5% with a US$0.80 minimum. Your own provider keys: free up to US$25,000 of list-price use a month on pay-as-you-go, then 5%. Crypto top-ups cost 5%. Cards, AliPay and USDC are accepted.",
    "benefit": "Compare host latency and throughput before routing.",
    "sources": [
     "https://openrouter.ai/pricing",
     "https://openrouter.ai/docs/guides/privacy/provider-logging",
-    "https://openrouter.ai/docs/guides/overview/auth/byok"
+    "https://openrouter.ai/docs/guides/overview/auth/byok",
+    "https://openrouter.ai/docs/faq"
    ],
    "checked": "2026-12-14",
    "price": {
@@ -140,9 +143,10 @@
    },
    "crypto": false,
    "kind": "router",
-   "routing": "A hosted catalog lets you pin a provider or route by price or speed.",
+   "routing": "A hosted catalog lets you pin a provider or route by price or speed, with :floor, :nitro and :exacto model variants.",
    "complaint": "Standard and Business have no minimum spend; provider retention and training policies vary.",
-   "mesh": "MeshProof checks a registered model hash before routing."
+   "mesh": "MeshProof checks a registered model hash before routing.",
+   "trust": "Prompts and completions are not logged by default; request metadata such as time, model and token counts is."
   },
   {
    "name": "Surplus",
@@ -172,12 +176,14 @@
    "name": "Venice",
    "group": "Routers and marketplaces",
    "token": "VVV and DIEM · Base",
-   "fee": "Text by token. Pro costs US$18 a month, Pro Plus US$68 and Max US$200. Web search adds US$0.01 per request.",
+   "fee": "Text by token. Pro costs US$18 a month, Pro Plus US$68 and Max US$200. Web search adds US$0.01 per request. 100 credits cost US$1, and each staked DIEM gives US$1 of API credit a day.",
    "benefit": "Selected models support encrypted requests and hardware attestation.",
    "sources": [
     "https://docs.venice.ai",
     "https://venice.ai/pricing",
-    "https://venice.ai/privacy"
+    "https://venice.ai/privacy",
+    "https://docs.venice.ai/guides/features/tee-e2ee-models",
+    "https://cdn.venice.ai/lp/diem"
    ],
    "checked": "2026-12-14",
    "price": {
@@ -191,7 +197,8 @@
    "kind": "router",
    "routing": "A hosted chat app and API serve models directly or through partners.",
    "complaint": "Retention terms differ between Anonymous and Private modes.",
-   "mesh": "MeshProof can pin an independent seller."
+   "mesh": "MeshProof can pin an independent seller.",
+   "trust": "TEE models publish remote attestation at /api/v1/tee/attestation, and chat history stays on the device."
   },
   {
    "name": "Bittensor — Chutes (SN64)",
@@ -226,7 +233,7 @@
    "price": null,
    "crypto": true,
    "kind": "provider",
-   "routing": "Sells on-demand GPU VMs, bare metal and Intel TDX confidential VMs; no miner-routed API is described.",
+   "routing": "Sells managed API credits plus on-demand GPU VMs, bare metal and Intel TDX confidential VMs.",
    "trust": "Validators run deterministic challenges, models run in confidential VMs (TargonOS with Intel TDX and NVIDIA Confidential Computing), and stake-weighted Yuma Consensus sets scores.",
    "complaint": "The hosted gateway depends on a single operator.",
    "mesh": "MeshProof has a registry."
@@ -294,7 +301,7 @@
    "group": "Inference markets",
    "token": "",
    "fee": "Inference by token or rented GPU time.",
-   "benefit": "The response reports the cost of the call.",
+   "benefit": "One OpenAI-style gateway for hosted and dedicated inference endpoints.",
    "sources": [
     "https://docs.primeintellect.ai",
     "https://github.com/PrimeIntellect-ai"
@@ -304,7 +311,7 @@
    "crypto": false,
    "kind": "provider",
    "routing": "A gateway routes inference to hosted or dedicated endpoints.",
-   "complaint": "A cost record alone cannot establish which weights ran.",
+   "complaint": "Buyers rely on the gateway for which endpoint served each call.",
    "mesh": "A MeshProof buyer signs the maximum price before settlement."
   },
   {
@@ -1041,7 +1048,7 @@
    "price": null,
    "crypto": true,
    "kind": "router",
-   "complaint": "Demo availability is uncertain."
+   "complaint": "Known from an ETHGlobal showcase; it posts no price list."
   },
   {
    "name": "TrulyOpenRouter",
@@ -2063,7 +2070,7 @@
    "crypto": true,
    "kind": "provider",
    "routing": "Pooled DIEM supply is sold as inference credits; suppliers receive USDC from buyers' compute demand.",
-   "complaint": "Net yield showed 0% at the check, with no distribution yet."
+   "complaint": "Net yield read 0% on 12 Dec 2026, before the first distribution."
   },
   {
    "name": "Cerebras",
@@ -2095,7 +2102,7 @@
    "crypto": true,
    "kind": "router",
    "routing": "Access every Venice.ai model through one key, with on-chain escrow and encrypted keys.",
-   "complaint": "Only an X handle (@Ask_CarpeDiem) was found; no site was verified."
+   "complaint": "The 55% price holds until the marketplace is full; after that buyers pay Venice list plus 5%."
   },
   {
    "name": "Zerouter",
@@ -2475,14 +2482,6 @@
  ],
  "bench": "https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results",
  "notYet": {},
- "todo": {
-  "Inference.net / Kuzco": "Check current availability and trace a request to its host.",
-  "InferHub": "Compare the Opus offer with the direct bill.",
-  "BlazeAPI": "Check the source of the Gemini and GPT offers.",
-  "fal": "Compare listed and fulfilled Neon rates.",
-  "Bankr": "Check gateway fees and fallback terms.",
-  "Super Seeder and Gatewayz": "Read posted prices against a settled bill."
- },
  "classes": [
   {
    "name": "Routers and gateways",
@@ -2528,7 +2527,7 @@
   },
   {
    "name": "GenKaKu",
-   "why": "Peer GPU market billed per started minute; its site did not load on 14 Dec 2026.",
+   "why": "Peer GPU market billed per started minute: it rents GPU time, not per-call inference.",
    "url": "https://docs.genkaku.app/"
   },
   {
@@ -2543,7 +2542,7 @@
   },
   {
    "name": "Makora",
-   "why": "Host for open models behind OpenRouter; its site did not load on 14 Dec 2026.",
+   "why": "Host for open models sold through OpenRouter, which is compared above.",
    "url": "https://makora.ai"
   },
   {
@@ -2593,7 +2592,7 @@
   },
   {
    "name": "ArcRouter (Arc)",
-   "why": "On-chain router settling in USDC on Arc or Base; its site did not connect on 14 Dec 2026.",
+   "why": "On-chain router settling in USDC on Arc or Base; it posts no per-model price to compare.",
    "url": "https://arcrouter.co"
   },
   {

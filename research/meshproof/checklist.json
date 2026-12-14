@@ -180,7 +180,9 @@
  },
  "retired": {
   "names": {},
-  "keys": {}
+  "keys": {
+   "todo": "internal research to-dos; kept off the public data file (scan test, review 14 Dec 2026)"
+  }
  },
  "fields": {
   "routing": [
@@ -292,6 +294,7 @@
    "x402engine"
   ],
   "trust": [
+   "AntSeed",
    "Atoma Network",
    "Bittensor — Chutes (SN64)",
    "Bittensor — Constantinople (SN97)",
@@ -305,12 +308,14 @@
    "NEAR AI (Agent Market and Cloud)",
    "NotDiamond",
    "Nous Research Portal",
+   "OpenRouter",
    "Parasail",
    "Phala Network (RedPill / Phala Cloud)",
    "Portkey",
    "Requesty",
    "Ritual",
    "RouteLLM",
+   "Venice",
    "Vercel AI Gateway",
    "io.net"
   ],
@@ -776,7 +781,6 @@
   "traffic": 3,
   "quota": 2,
   "attempts": 3,
-  "todo": 6,
   "classes": 5,
   "tracked": 25,
   "projects": 125
