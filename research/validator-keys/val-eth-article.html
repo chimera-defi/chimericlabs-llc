@@ -39,21 +39,22 @@ a:focus-visible, button:focus-visible { outline: 2px solid #6a9fff; outline-offs
     <div class="scene-num">Scene 01 · s01</div>
     <h2>Your Validator Keys</h2>
     <div class="sub">Two separate key systems — not one. The withdrawal credential is the one you can change.</div>
-    <img src="frames/s01.jpg" alt="Title card: 'YOUR VALIDATOR KEYS' with three coloured tags — 0x00 in coral, 0x01 in blue, 0x02 in green" class="scene-img" loading="lazy">
-    <p>Every Ethereum validator has two completely separate key systems.</p>
+    <img src="frames/s01.jpg" alt="Title card: 'YOUR VALIDATOR KEYS' with three coloured tags — 0x00 in coral, 0x01 in blue, 0x02 in green, and tagline 'What they really are'" class="scene-img" loading="lazy">
+    <p>Every Ethereum validator runs two distinct key systems.</p>
 <p>The <strong>signing key</strong> (BLS12-381 curve) is public by design. It attests once per epoch and is known to the whole network. You cannot hide it and you do not need to.</p>
-<p>The <strong>withdrawal credential</strong> is different: a 32-byte entry in the Ethereum beacon state that says where your ETH goes when you exit or receive rewards. It has a one-byte prefix — 0x00, 0x01, or 0x02 — that controls everything that follows.</p>
-<p class="def"><strong>Withdrawal prefix:</strong> a single byte at the start of your withdrawal credential. It is not a key or a curve — it is a type tag that determines how your validator receives funds.</p>
+<p>The <strong>withdrawal credential</strong> controls where your ETH goes when you exit or receive rewards. Under 0x00 it is derived from a BLS withdrawal key (a separate key from your mnemonic). Under 0x01 and 0x02 it is an execution-layer address — a standard secp256k1 Ethereum account. The one-byte prefix 0x00, 0x01, or 0x02 is a type tag, not a curve name.</p>
+<p class="def"><strong>Withdrawal prefix:</strong> a single byte at the start of your withdrawal credential. It is not a key or a curve — it is a type tag that determines how your validator receives funds and which PQ upgrade path is available.</p>
   </section>
   <section class="scene" id="s02">
     <div class="scene-num">Scene 02 · s02</div>
     <h2>An elliptic curve: easy forward, hard to reverse</h2>
     <div class="sub">The math behind private keys — and why the security estimate, not the problem itself, is what shifts</div>
-    <img src="frames/s02.jpg" alt="Animated elliptic curve (y²=x³−3x+3) with two points P and Q and their sum R marked on the curve" class="scene-img" loading="lazy">
+    <img src="frames/s02.jpg" alt="Animated elliptic curve with two points P and Q and their sum P+Q marked; the point-addition operation is shown geometrically" class="scene-img" loading="lazy">
     <p>An elliptic curve is a mathematical structure where multiplying a point by a number is easy to compute but hard to reverse.</p>
 <p>Your private key is a large number. Your public key is that number multiplied onto the curve. Anyone can verify a signature using the public key; recovering the private key from the public key requires solving the <strong>elliptic curve discrete logarithm problem</strong>. The best known classical algorithm, Pollard's rho, takes roughly √n steps — that is why security is measured in bits (a 128-bit estimate means roughly 2^64 steps, not 2^128).</p>
 <p>Ethereum uses three different curves for three different purposes. Each has different security properties and a different threat level as of December 2026.</p>
-<p class="def"><strong>Elliptic curve discrete log:</strong> given a public key Q = k·G, find k. Computing Q from k is fast; reversing it takes roughly √n steps with Pollard's rho — that is the asymmetry both signing systems rely on.</p>
+<p><strong>Quantum threat (Shor's algorithm):</strong> A large-scale quantum computer running Shor's algorithm could solve the elliptic-curve discrete log in polynomial time — breaking both BLS12-381 (validator signing) and secp256k1 (wallet keys). What it cannot break: hash-based withdrawal credentials (0x01/0x02 point to execution addresses, whose security depends on hashing, not ECDLP) and symmetric keys (which face only a quadratic speedup from Grover). The December 2026 Drake claim is about a classical algorithm improvement, not a quantum computer — no CRQC of that scale exists yet.</p>
+<p class="def"><strong>Elliptic curve discrete log:</strong> given a public key Q = k·G, find k. Computing Q from k is fast; reversing it takes roughly √n steps (classical) or polynomial time (quantum Shor). This asymmetry underlies all three curve-based signing systems in Ethereum.</p>
   </section>
   <section class="scene" id="s03">
     <div class="scene-num">Scene 03 · s03</div>
@@ -72,7 +73,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #6a9fff; outline-offs
     <div class="scene-num">Scene 04 · s04</div>
     <h2>0x00, 0x01, and 0x02 are withdrawal prefixes</h2>
     <div class="sub">Not keys, not curves — type tags that control how rewards are paid out</div>
-    <img src="frames/s04.jpg" alt="Three cards side-by-side: 0x00 (coral, BLS key hash, no auto-withdrawals), 0x01 (blue, ETH address, partial rewards sweep), 0x02 (green, compounding, up to 2048 ETH)" class="scene-img" loading="lazy">
+    <img src="frames/s04.jpg" alt="Three cards side-by-side: 0x00 (coral, BLS key hash, 'No ETH address set yet', MIGRATE), 0x01 (blue, ETH withdrawal address, rewards auto-swept, STANDARD), 0x02 (green, Compounding Pectra, rewards compound, NEW)" class="scene-img" loading="lazy">
     <p>The hex prefixes 0x00, 0x01, and 0x02 are not cryptographic keys and have nothing to do with which elliptic curve your signing key uses. They are type tags on your withdrawal credential.</p>
 <ul>
 <li><strong>0x00:</strong> The original format. No automatic reward sweeps — no withdrawals at all until migrated. Under draft EIP-8530 (Izar fork, no date yet), 0x00 validators who have not migrated would be unable to register a PQ key. The specific consequence is defined in a draft EIP and subject to change before any fork.</li>
@@ -105,8 +106,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid #6a9fff; outline-offs
     <div class="scene-num">Scene 07 · s07</div>
     <h2>What news outlets reported Drake said on Dec 3</h2>
     <div class="sub">Four outlets — Coinotag, Forklog, Unchained, Bankless — reported an AI-found classical attack claim</div>
-    <img src="frames/s07.jpg" alt="Three-row threat table: BN254 (coral), BLS12-381 (yellow), secp256k1 (green), with Drake's caveats and Guillemet counter-evidence below" class="scene-img" loading="lazy">
-    <p>Coinotag, Forklog, Unchained and Bankless reported that on December 3, Justin Drake (EF researcher, @drakefjustin) said an AI had found a faster classical attack on elliptic-curve cryptography; the details were not made public. These outlets report Drake named three curves — secp256k1, BLS12-381, and BN254 — and that his security estimate for secp256k1 shifted from ~128 bits to ~85 bits (Drake's own words per the outlets: "speculative best guesses"). They report Drake said "Do not panic. Do not rush." For custodians, he advocated rotation "within weeks, e.g. 8–12 weeks" — his personal view, not EF policy.</p>
+    <img src="frames/s07.jpg" alt="Three-row threat table: BN254 (coral, insecure), BLS12-381 (yellow, nation-state reach), secp256k1 (green, no action needed); Drake 'Do not panic. Do not rush.' quote box below" class="scene-img" loading="lazy">
+    <p>Coinotag, Forklog, Unchained and Bankless reported that on December 3, Justin Drake (EF researcher, @drakefjustin) posted about an AI-found improved classical attack on elliptic-curve cryptography (Drake Dec 3: AI-found classical attack); the details were not made public. These outlets report Drake named three curves — secp256k1, BLS12-381, and BN254 — and that his security estimate for secp256k1 shifted from ~128 bits to ~85 bits (Drake's own words per the outlets: "speculative best guesses"). They report Drake said "Do not panic. Do not rush." For custodians, he advocated rotation "within weeks, e.g. 8–12 weeks" — his personal view, not EF policy.</p>
 <p class="def"><em>Drake's Dec 3 primary post was not read by us. The account above comes from Coinotag, Forklog, Unchained and Bankless. The only primary Drake text we read is his Oct 7, 2026 post (<a href="https://x.com/drakefjustin/status/2107837081313505768" target="_blank">link</a>), which predates the December claims.</em></p>
 <p>Vitalik Buterin (Dec 6, primary): BLS12-381 goes from "comfortably safe" to "maybe within nation-state reach, in any case no longer comfortably safe." He cited "whisper networks pointing strongly toward elliptic curves having been significantly weakened" — explicitly not a first-hand claim.</p>
 <p>Counter-evidence from Charles Guillemet (Ledger CTO, @P3b7_, Dec 6): CurveSmash submitted 169 estimates and accepted zero. Guillemet's figure: 78-bit estimate for the attack ignores memory cost (2^108 RAM). "Don't panic, don't trust, verify." Note: Drake's outlets reported ~85 bits; Guillemet's 78-bit figure applies a stricter memory model — both figures are contested.</p>
@@ -126,7 +127,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #6a9fff; outline-offs
     <div class="scene-num">Scene 09 · s09</div>
     <h2>ETH PQ plan: leanXMSS + EIP-8530</h2>
     <div class="sub">Two planned upgrades — Hegóta added to roadmap Dec 10, Izar after. No confirmed mainnet dates.</div>
-    <img src="frames/s09.jpg" alt="Three cards: leanXMSS (purple, hash-based, ~23× larger), EIP-8483 (yellow, PQ key registration for Hegóta), EIP-8530 (orange, replace BLS with leanXMSS for Izar)" class="scene-img" loading="lazy">
+    <img src="frames/s09.jpg" alt="Three cards: leanXMSS (purple, hash-based, quantum-safe, ~23× larger than BLS), EIP-8530 draft (yellow, BLS to leanXMSS, Izar fork, no fork date), PQ-Orbit (blue, 6144 finality validators, STARK aggregation, under development)" class="scene-img" loading="lazy">
     <p>The Ethereum Foundation's post-quantum roadmap targets two upgrades:</p>
 <ul>
 <li><strong>Hegóta fork:</strong> Added to the roadmap at the Dec 10 core-dev call; no mainnet date set. Includes draft EIP-8365 (blocks new 0x00 deposits) and draft EIP-8483 (adds PQ key registration for 0x01/0x02 validators).</li>
@@ -161,9 +162,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid #6a9fff; outline-offs
   </section>
   <section class="scene" id="s12">
     <div class="scene-num">Scene 12 · s12</div>
-    <h2>What they said</h2>
-    <div class="sub">Five primary sources, one secondary, one spec</div>
-    <img src="frames/s12.jpg" alt="Credits card listing five researchers: @drakefjustin (reported by four outlets), @preston_vanloon, @jchaskin22, @donnoh_eth, @P3b7_" class="scene-img" loading="lazy">
+    <h2>Sources</h2>
+    <div class="sub">Six primary sources, one secondary, one spec (EF, Vitalik, Guillemet, Preston, jchaskin22, donnoh + Drake secondary)</div>
+    <img src="frames/s12.jpg" alt="Credits card listing five researchers: @drakefjustin (reported by outlets), @preston_vanloon, @jchaskin22, @donnoh_eth, @P3b7_ (Ledger CTO)" class="scene-img" loading="lazy">
     <p>Sources used in this article, with their status:</p>
 <ul>
 <li><strong>Ethereum Foundation (@ethereumfndn)</strong> — Dec 6 blog: BN254 insecure, L1 not at risk, no action needed for ETH accounts. <em>Primary.</em></li>
