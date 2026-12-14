@@ -16,12 +16,14 @@ const patterns = [
 ];
 // field-lab and research pages keep their own frozen Field Lab palette; this checks Fable pages
 const skipDirs = new Set(["node_modules", ".git", "tokens", "guidelines", "field-lab", "research"]);
+// research explainers served from the root: self-contained inline palette, no Fable stylesheet (12-14: they failed the daily data refresh)
+const skipFiles = new Set(["validator-keys-explainer.html", "elliptic-curve-keys-explainer.html"]);
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
   if (lstatSync(path).isSymbolicLink()) return [];
   if (lstatSync(path).isDirectory()) return skipDirs.has(name) || name.startsWith(".") ? [] : walk(path);
-  return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" ? [path] : [];
+  return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" && !skipFiles.has(name) ? [path] : [];
 });
 
 let bad = 0;
