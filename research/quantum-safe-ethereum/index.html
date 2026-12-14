@@ -75,7 +75,7 @@
   <p>A powerful enough quantum computer could break Ethereum’s elliptic-curve signatures. Ethereum’s <a href="https://pq.ethereum.org/plan/">post-quantum plan</a> replaces them with signatures built from cryptographic hashes. Even quantum computers have trouble reversing those hashes.</p>
   <p>The plan uses <strong>leanSPHINCS</strong> for regular wallets and the smaller <strong>leanXMSS</strong> for validators. Under one proposal, STARK proofs would bundle thousands of validator signature checks. For blob data, a hash-based check called <strong>leanDA</strong> would replace KZG.</p>
   <p>You would keep your address by switching to smart-wallet code and permanently retiring your old key. The first opt-in features target the Hegotá upgrade in Q1 2027.</p>
-  <p><strong>Nothing to do yet:</strong> no quantum-safe wallet upgrade is live and there is no migration deadline (14 Dec 2026).</p>
+  <p><strong>No migration required yet:</strong> no quantum-safe wallet upgrade is live and there is no migration deadline (14 Dec 2026). A few checks are worth doing now (see <a href="#today">What to do today</a>).</p>
   <nav class="toc" aria-label="Contents">
     <ol>
       <li><a href="#risk">What could break?</a></li>
@@ -130,7 +130,7 @@
     <li>Aggregators check signatures inside <strong>leanVM</strong>, a small virtual machine designed for fast proofs. Each produces a <strong>STARK</strong>, a compact hash-based proof that the checks passed.</li>
     <li>The block proposer merges the proofs. If the block contains just one aggregate, the proposer can reuse its proof. Other nodes check one proof for the block’s votes.</li>
   </ol>
-  <p>In the <a href="https://github.com/leanEthereum/leanVM">leanVM benchmark</a> read on 14 December 2026, an M4 Max laptop CPU proved 1,300 signature checks in <strong>0.662 seconds</strong>. Checking the 239.1 KiB proof took <strong>7.907 milliseconds</strong>. Neither timing includes sending each 1,894-byte signature over the network to an aggregator.</p>
+  <p>In the <a href="https://github.com/leanEthereum/leanVM">leanVM benchmark</a> read on 14 December 2026, an M4 Max laptop CPU proved 1,300 signature checks in <strong>0.662 seconds</strong>. Checking the 239.1 KiB proof took <strong>7.907 milliseconds</strong>. Neither timing includes sending each signature over the network to an aggregator.</p>
   <p>The competing <a href="https://pq.ethereum.org/plan/"><strong>PQ Orbit</strong> proposal</a> limits who votes in each epoch. The 11 December draft allows up to 6,144 core seats and 2,048 sampled seats. Nodes could check raw signatures directly without proofs, allowing an earlier switch.</p>
 
   <h2 id="wallet">Keeping your address</h2>
