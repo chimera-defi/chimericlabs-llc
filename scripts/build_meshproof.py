@@ -319,7 +319,7 @@ def check_checklist():
     # lists and maps behind the generated sections only grow
     gone += [f'data.json {k!r} has {len(data.get(k) or [])} entries, fewer than {n}' for k, n in lst['lengths'].items()
              if k not in retired['keys'] and len(data.get(k) or []) < n]
-    return gone
+    return list(dict.fromkeys(gone))  # one line per problem, even when a row fails several fields
 
 
 parser = argparse.ArgumentParser(description=__doc__)
