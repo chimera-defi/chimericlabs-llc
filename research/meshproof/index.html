@@ -25,7 +25,8 @@
 .chip-s { display: inline-block; padding: .1rem .55rem; border: 1px solid var(--line); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
 .chip-s.ok { background: var(--accent); color: var(--on-accent); border-color: var(--ink); }
 .bars th, .bars td, .stage th, .stage td { padding: .35rem .6rem; border-bottom: 1px solid var(--line); }
-.bars td { width: 70%; white-space: nowrap; }
+.bars td { white-space: nowrap; }
+.bars td:last-child { width: 45%; }
 .bar { display: inline-block; height: .7rem; min-width: 2px; max-width: 80%; background: var(--ink); vertical-align: middle; }
 .scroll table.bars, .scroll table.stage { min-width: 0; }
 </style>
@@ -126,13 +127,13 @@
 <h2>What is built</h2>
 <div class="scroll"><table class="stage">
 <caption class="sr">Built parts, what each does and the test evidence</caption>
-<thead><tr><th scope="col">Part</th><th scope="col">State</th><th scope="col">What it does</th><th scope="col">Evidence</th></tr></thead>
+<thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Evidence</th></tr></thead>
 <tbody>
-<tr><td>Four contracts: token, registry, channels, rewards</td><td><span class="chip-s ok">Built</span></td><td>Holds USDC channels, provider stakes and MESH rewards</td><td>787 lines of Solidity; 115 tests pass</td></tr>
-<tr><td>SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td><span class="chip-s ok">Built</span></td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>168 tests pass, including a local-chain and peer-to-peer run</td></tr>
-<tr><td>OpenAI-compatible gateway and demo site</td><td><span class="chip-s ok">Built</span></td><td>Lets any OpenAI client buy jobs; the demo site shows a job end to end with two providers</td><td>69 tests pass</td></tr>
-<tr><td>Durable voucher queue</td><td><span class="chip-s ok">Built</span></td><td>Keeps vouchers on disk until they are redeemed</td><td>Built 3 Dec 2026</td></tr>
-<tr><td>The same flow on forks of four chains</td><td><span class="chip-s ok">Passed</span></td><td>Runs the buyer and provider flow against real chain state and real USDC</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
+<tr><td><span class="chip-s ok">Built</span> Four contracts: token, registry, channels, rewards</td><td>Holds USDC channels, provider stakes and MESH rewards</td><td>787 lines of Solidity; 115 tests pass</td></tr>
+<tr><td><span class="chip-s ok">Built</span> SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>168 tests pass, including a local-chain and peer-to-peer run</td></tr>
+<tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets any OpenAI client buy jobs; the demo site shows a job end to end with two providers</td><td>69 tests pass</td></tr>
+<tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>Keeps vouchers on disk until they are redeemed</td><td>Built 3 Dec 2026</td></tr>
+<tr><td><span class="chip-s ok">Passed</span> The same flow on forks of four chains</td><td>Runs the buyer and provider flow against real chain state and real USDC</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
 </tbody></table></div>
 <p class="note">Test counts from a clean run of the mesh-proof repository at commit ab2f236, 14 Dec 2026.</p>
 </section>
