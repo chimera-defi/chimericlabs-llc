@@ -426,7 +426,7 @@
    "kind": "router",
    "routing": "Conditional rules choose upstream providers. Load balancing distributes calls and fallback rules redirect failures.",
    "trust": "Gateway policies, logs and traces support operational review.",
-   "mesh": "MeshProof verifies a payment against an output hash even without a hosted trace."
+   "mesh": "On its peer-to-peer path, MeshProof signs the answer's hash into the payment, with no hosted trace."
   },
   {
    "name": "Requesty",

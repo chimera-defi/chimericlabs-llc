@@ -372,9 +372,14 @@ def check_checklist():
             section = re.search(rf'<section id="{re.escape(s)}"[^>]*>(.*?)</section>', text, re.S)
             if not section or len(' '.join(re.sub(r'<[^>]*>', '', section[1]).split())) < 40:
                 gone.append(f'{rel} section #{s} missing or under 40 characters')
-        for src in re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*["']([^"']*)["']""", text, re.I):
+        srcs = re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", text, re.I)
+        if len(srcs) < text.count('<img '):
+            gone.append(f'{rel} has an <img> without a src')
+        for src in (''.join(m) for m in srcs):
             url = urlparse(src)
-            if url.scheme not in ('http', 'https') and not (path.parent / url.path).is_file():
+            # Remote and data: images are not files in the repo; /x paths start at the site root.
+            local = repo / url.path.lstrip('/') if url.path.startswith('/') else path.parent / url.path
+            if not (url.scheme or url.netloc) and not local.is_file():
                 gone.append(f'{rel} missing image {src!r}')
         if path == page and f'<b>{mesh.get("feePct")}%</b>' not in text:
             gone.append(f'{rel} missing mesh.feePct {mesh.get("feePct")}%')
