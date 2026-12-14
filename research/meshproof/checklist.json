@@ -145,7 +145,9 @@
   "io.net",
   "ioi",
   "wstDIEM",
-  "x402engine"
+  "x402engine",
+  "Groq",
+  "SambaNova"
  ],
  "keys": [
   "attempts",
@@ -167,61 +169,19 @@
   "quota",
   "settlements",
   "todo",
-  "traffic"
+  "traffic",
+  "tracked"
  ],
  "renamed": {
   "SubQ": "SubQ Savant 1.4"
  },
- "pending": {
-  "names": [
-   "Akash Network",
-   "ArcRouter (Arc)",
-   "Basis",
-   "Bittensor — Constantinople (SN97)",
-   "Celeris",
-   "Clore",
-   "Concentrate",
-   "Fetch.ai / ASI",
-   "GenKaKu",
-   "Gensyn",
-   "Grass",
-   "Infernet Protocol",
-   "Makora",
-   "Metaplex x402",
-   "Nosana",
-   "Nous Psyche",
-   "Ollama",
-   "OpenPipe",
-   "Render",
-   "RunPod",
-   "Salad",
-   "Spheron",
-   "Tempo API Marketplace",
-   "TensorDock",
-   "Unify",
-   "Vast.ai",
-   "wstDIEM"
-  ],
-  "keys": [
-   "attempts",
-   "bench",
-   "catalog",
-   "catalogUTC",
-   "classes",
-   "crossovers",
-   "earlierOpusUSD",
-   "earlierUTC",
-   "monthlyCAD",
-   "notYet",
-   "prices",
-   "quota",
-   "settlements",
-   "todo",
-   "traffic"
-  ]
- },
  "retired": {
   "names": {},
   "keys": {}
+ },
+ "fields": {
+  "routing": 106,
+  "complaint": 110,
+  "mesh": 72
  }
 }
