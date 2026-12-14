@@ -147,7 +147,8 @@
     .bars td { white-space: nowrap; }
     /* Figures */
     .fig { overflow-x: auto; }
-    table:not(.rt) { display: block; overflow-x: auto; }
+    /* Narrow screens only: a block table scrolls instead of widening the page, but at desktop width it shrinks to its content. */
+    @media (max-width: 700px) { table:not(.rt) { display: block; overflow-x: auto; } }
     .scene p, .scene li { overflow-wrap: anywhere; }
     .fig svg[role="img"] { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
     .fig .t12 { font-size: 12px; font-family: var(--font); }
@@ -1033,7 +1034,7 @@
       <p class="cap">89-second animated explainer · ChimericLabs · 2026-12-13</p>
     </div>
     <p>Twelve annotated stills from the film, one per scene. The narration script is also available as <a href="../../validator-keys-film-script.md">plain text</a>.</p>
-    <p><em>Correction, 14 Dec 2026:</em> the stills and video predate this correction. Where they call the 78-bit figure Guillemet's BLS12-381 estimate, or give Drake's ~85 bits as a shift from 128 bits, or say Hegotá has no date, the text above governs (78 bits is Vitalik's BN254 figure; ~85 bits is Drake's conditional example; the EF targets Hegotá in Q1 2027).</p>
+    <p><em>Correction, 14 Dec 2026:</em> the stills and video predate this correction. Where they call the 78-bit figure Guillemet's BLS12-381 estimate, or give Drake's ~85 bits as a shift from 128 bits, or say Hegotá has no date, the text on this page governs (78 bits is Vitalik's BN254 figure; ~85 bits is Drake's conditional example; the EF targets Hegotá in Q1 2027). Still s11 calls 0x02 optional with "no rush" and says 0x01 qualifies for PQ key registration; this page says plan 0x02 for January. Stills s07 and s12 present Drake's post as outlet reporting, and s12 calls the EF Dec 6 post a "post-quantum roadmap update"; it is the BN254 security warning.</p>
   <section class="scene" id="s01">
     <div class="scene-num">Scene 01 · s01</div>
     <h3>Your Validator Keys</h3>
@@ -1093,7 +1094,7 @@
   </section>
   <section class="scene" id="s06">
     <div class="scene-num">Scene 06 · s06</div>
-    <h3>0x01 → 0x02: compounding rewards, with an optional PQ route</h3>
+    <h3>0x01 → 0x02: compounding rewards and the PQ key route</h3>
     <div class="sub">EIP-8483 text requires 0x02; spec #5975 also accepts 0x01; 0x02 also unlocks compounding</div>
     <img src="../validator-keys/frames/s06.jpg" alt="Flow: 0x01 card → consolidation request box (EIP-7251, multi-val: source exits) → 0x02 card; small grey note below box: self-consolidation processed in-block, no exit, no pending_consolidations queue; both paths subject to 2/block EL contract cap; orange banner: EIP-8483 accepts 0x01 or 0x02 for PQ key registration" class="scene-img" loading="lazy">
     <p>Moving from 0x01 to 0x02 is a <strong>self-consolidation</strong> transaction from your withdrawal address. It is irreversible.</p>
@@ -1157,7 +1158,7 @@
     <div class="scene-num">Scene 12 · s12</div>
     <h3>Sources</h3>
     <div class="sub">Seven primary sources, one spec (EF, Vitalik, Guillemet, Drake, Preston, jchaskin22, donnoh)</div>
-    <img src="../validator-keys/frames/s12.jpg" alt="Sources card with 8 entries: Drake, Vitalik Buterin, Ethereum Foundation, consensus-specs PR #5975, Preston Van Loon, jchaskin22, donnoh_eth, Charles Guillemet (Ledger CTO)" class="scene-img" loading="lazy">
+    <img src="../validator-keys/frames/s12.jpg" alt="Sources card with 8 entries: Drake (reported by outlets), Vitalik Buterin, Ethereum Foundation, consensus-specs PR #5975, Preston Van Loon, jchaskin22, donnoh_eth, Charles Guillemet (Ledger CTO)" class="scene-img" loading="lazy">
     <p>Every source for this article, with the quotes and links, is in <a href="#credits">Who said what — credits</a> and <a href="#sources">Sources and credits</a>. The EF warning is the <a href="https://blog.ethereum.org/2026/12/06/bn254-security-warning" target="_blank" rel="noopener noreferrer">EF BN254 security warning (Dec 6)</a>; the 0x01 rule is <a href="https://github.com/ethereum/consensus-specs/pull/5975" target="_blank" rel="noopener noreferrer">consensus-specs PR #5975</a> (Dec 8).</p>
   </section>
   </section>
@@ -1241,7 +1242,7 @@
         <a href="https://blog.ethereum.org/2026/12/06/bn254-security-warning" target="_blank" rel="noopener">EF blog — BN254 Security Warning, Dec 6, 2026</a> (Drake + Antonio Sanso) — BN254 insecure to classical attackers; ZK proof systems affected; L1/ETH/wallets not at risk; blog is silent on BLS12-381, secp256k1 and validators.
       </li>
       <li>
-        <a href="https://x.com/ethereumfndn/status/2129579712187949567" target="_blank" rel="noopener">EF @ethereumfndn on X, Dec 6, 2026</a> — same warning as the blog: "BN254 should now be treated as insecure, including against classical, non-quantum attackers. Ethereum L1 is not at risk."
+        <a href="https://x.com/ethereumfndn/status/2129579712187949567" target="_blank" rel="noopener">EF @ethereumfndn on X, Dec 6, 2026</a> — "BN254 should now be treated as insecure … applies to classical (non-quantum) attackers. Users of Tornado Cash are advised to withdraw funds over the coming weeks. Ethereum L1 is not at risk. ETH and tokens in normal accounts don't depend on BN254, so no action is needed."
       </li>
       <li>
         <a href="https://www.theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707" target="_blank" rel="noopener">The Block, Kyle Baird — December 3, 2026</a> — secondary coverage of Drake's Dec 3 post; Drake quotes corroborated.

@@ -9,8 +9,8 @@ git -C "$MAIN" fetch -q origin main:refs/remotes/origin/main
 git -C "$MAIN" worktree remove --force "$WT" 2>/dev/null || true
 git -C "$MAIN" worktree add -q -B "$BR" "$WT" refs/remotes/origin/main
 cd "$WT"
-# real program memory: the cgroup peak counts file cache, so log anon (not cache) every 30 s into the journal
-( trap 'kill $s 2>/dev/null; exit' TERM; while :; do sleep 30 & s=$!; wait $s; awk '/^anon /{a=$2} /^file /{f=$2} END{printf "mem anon=%dMB file=%dMB\n", a/1e6, f/1e6}' "/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/memory.stat"; done ) & SAMPLER=$!
+# real program memory: the cgroup peak counts file cache, so log anon (not cache) every 30 s into the journal, and the highest anon seen when the run ends
+( m=0; trap 'echo "mem peak anon=${m}MB"; kill $s 2>/dev/null; exit' TERM; while :; do sleep 30 & s=$!; wait $s; a=$(awk '/^anon /{print int($2/1e6)}' "/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/memory.stat"); echo "mem anon=${a}MB"; [ "$a" -gt "$m" ] && m=$a; done ) & SAMPLER=$!
 trap 'kill $SAMPLER 2>/dev/null' EXIT
 bash scripts/token-usage/refresh.sh                       # a full run: --quick would fill new days with zero commits
 python3 scripts/token-usage/restate_drops.py             # a commit-count drop only needs a 'restated' row: add it with the old and new counts

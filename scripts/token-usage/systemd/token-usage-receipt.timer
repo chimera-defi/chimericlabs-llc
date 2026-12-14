@@ -1,0 +1,9 @@
+[Unit]
+Description=Post the 01:30 CET token-usage-refresh run to the bus at 01:15Z (until the scheduled run has two green receipts)
+
+[Timer]
+OnCalendar=*-*-* 01:15:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target
