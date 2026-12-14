@@ -1,0 +1,188 @@
+// Whale breach over a cloud sea: one world-space scene (whale length 3, deck at y 0..1.25) for the live page and the film (?film=1, window.drawAt).
+import * as THREE from 'three';
+import { makeWhale } from './whale.js';
+import { createClouds } from './clouds.js';
+THREE.ColorManagement.enabled = false;
+
+const q = new URLSearchParams(location.search), film = q.get('film') === '1', msg = document.getElementById('msg');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
+const mixv = (a, b, k) => a.map((x, i) => lerp(x, b[i], k)), rad = Math.PI / 180;
+if (!document.createElement('canvas').getContext('webgl2')) { msg.textContent = 'This scene needs WebGL2, which this browser does not offer.'; throw new Error('no webgl2'); }
+await new Promise(r => setTimeout(r, 30));          // let the loading line paint before the bake
+
+const canvas = document.getElementById('out');
+const R = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: film, powerPreference: 'high-performance' });
+R.outputColorSpace = THREE.LinearSRGBColorSpace; R.autoClear = false;
+const clouds = createClouds(R), cu = clouds.uniforms;
+const cam = new THREE.PerspectiveCamera(40, 1, .05, 400);
+
+// ---- light: one sun direction; colours follow its height (ember at the horizon, paler higher up)
+const uni = { sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Vector3() }, skyCol: { value: new THREE.Vector3() }, bounceCol: { value: new THREE.Vector3() }, hazeCol: { value: new THREE.Vector3() },
+  upV: { value: new THREE.Vector3() }, objScale: { value: 1 }, deckY: { value: 0 }, deckSoft: { value: 1 }, H: { value: 1 }, deckW: { value: 1 }, deckWY: { value: -1e3 }, deckWSoft: { value: 1 } };
+const SUN = new THREE.Vector3();
+function setSun(b, e) {
+  SUN.set(Math.sin(b * rad) * Math.cos(e * rad), Math.sin(e * rad), -Math.cos(b * rad) * Math.cos(e * rad));
+  const k = sm(3, 40, e); cu.sunDir.value.copy(SUN);
+  cu.sunCol.value.set(...mixv([1.9, .72, .32], [1.6, 1.32, 1.05], k)); cu.hor.value.set(...mixv([1.15, .4, .18], [.86, .76, .72], k));
+  cu.zen.value.set(...mixv([.14, .07, .24], [.2, .3, .55], k)); cu.hazeCol.value.set(...mixv([.9, .4, .28], [.8, .74, .72], k));
+  uni.sunCol.value.set(...mixv([1.5, 1, .6], [1.4, 1.25, 1.05], k)); uni.skyCol.value.set(...mixv([.3, .22, .36], [.45, .52, .68], k));
+  uni.bounceCol.value.set(...mixv([.62, .42, .4], [.8, .74, .72], k)); uni.hazeCol.value.set(...mixv([.8, .5, .4], [.75, .7, .7], k));
+}
+
+// ---- camera: orbit about a pivot over the deck; the home view puts the sun behind the whale at the top of its leap
+const P0 = new THREE.Vector3(0, 3.3, 0), HOME = { yaw: 0, pitch: .07, r: 8.5 }, SUN0 = { b: 0, e: 7 };
+const view = { ...HOME, sunB: SUN0.b, sunE: SUN0.e };
+function place(v) {
+  const cp = Math.cos(v.pitch); cam.position.set(P0.x + v.r * Math.sin(v.yaw) * cp, P0.y + v.r * Math.sin(v.pitch), P0.z + v.r * Math.cos(v.yaw) * cp);
+  cam.lookAt(P0); cam.updateMatrixWorld();
+}
+function setAspect(w, h) { const a = w / h; cam.aspect = a; cam.fov = a < 1 ? Math.min(75, 2 * Math.atan(Math.tan(28 * rad) / a) / rad) : 40; cam.updateProjectionMatrix(); }   // portrait: keep the leap's width in frame
+
+// ---- timeline (s): the whale leaves the deck, hangs on the sun at TM, and re-enters
+const T = 10, TM = 3.5, HALF = 3.35, L = 3, X1 = -3.4, X2 = 3.4, Y0 = -.4;
+place(HOME); setSun(SUN0.b, SUN0.e);
+const sunYAt = z => cam.position.y + SUN.y * (cam.position.z - z) / -SUN.z;
+const YA = sunYAt(0) - .3;   // the arched body at the apex covers the sun from the home view
+function path(t) {
+  const tau = (t - TM) / HALF, s = .5 + .5 * Math.sign(tau) * Math.abs(tau) ** 3, calm = 1 - sm(0, .5, Math.abs(tau));
+  return { x: lerp(X1, X2, s) + .08 * Math.sin(t * 1.3) * calm, y: Y0 + (YA - Y0) * 4 * s * (1 - s) + .03 * Math.sin(t * 1.9) * calm, z: .7 * Math.sin(Math.PI * clamp((t - 1) / 6)),
+    heading: Math.atan2((YA - Y0) * 4 * (1 - 2 * s), X2 - X1), s, tau };
+}
+const nose = t => { const p = path(t); return [p.x + Math.cos(p.heading) * L / 2, p.y + Math.sin(p.heading) * L / 2]; };
+const tail = t => { const p = path(t); return [p.x - Math.cos(p.heading) * L / 2, p.y - Math.sin(p.heading) * L / 2, p.z]; };
+const firstT = (hit, a, b, none) => { for (let t = a; t < b; t += .01) if (hit(t)) return t; return none; };
+const DECK = 1.1, tA = firstT(t => tail(t)[1] > DECK, 0, TM, 1), tHit = firstT(t => nose(t)[1] < DECK, TM, T, 7.2);
+const xA = tail(tA)[0], xB = nose(tHit)[0];
+
+const whale = makeWhale(uni), wScene = new THREE.Scene(); wScene.add(whale.root);
+function poseAt(t) {
+  const p = path(t), a = Math.abs(p.tau), hang = 1 - clamp(a * 1.4);
+  const kappa = -(.5 + .75 * hang * hang) + .08 * Math.sin(t * 2.1);
+  const roll = lerp(.2, -.35, sm(-1, 0, p.tau)) + (p.tau > 0 ? -.9 * sm(0, 1, p.tau) : 0), tau = -.5 * hang + .25 * Math.sin(t * .9);
+  const flap = (p.tau < -.2 ? .5 * Math.sin(t * 4.2) * (1 - sm(-1, -.2, p.tau)) : .18 * Math.sin(t * 1.6) * hang) - .35 * sm(.3, .95, p.tau);
+  const fin = clamp(.15 + .55 * sm(-.9, -.1, p.tau) - .6 * sm(.3, .9, p.tau));
+  whale.pose({ kappa, roll, tau, lat: .06 * Math.sin(t * 1.4), flap, finL: fin, finR: clamp(fin * .85 + .1) });
+  const g = whale.root; g.position.set(p.x, p.y, p.z); g.rotation.set(0, -.5 + .25 * (p.tau > 0 ? sm(0, 1, p.tau) : 0), p.heading, 'ZYX');
+  g.scale.setScalar(L); uni.objScale.value = L; g.updateMatrixWorld(true);
+}
+
+// ---- splash: cloud blobs torn up by the breach, same density and light as the deck; sizes follow a power law so a few big heaps lead
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
+const blobs = [];
+function crown(ev, n, x, t0, up, out, rmax) { for (let i = 0; i < n; i++) { const a = rnd() * 6.283; blobs.push({ ev, t0: t0 + rr(-.1, .45), life: rr(1.3, 2.4), p: [x + .5 * Math.cos(a), .9, .5 * Math.sin(a)], v: [Math.cos(a) * rr(out * .4, out), rr(up * .45, up), Math.sin(a) * rr(out * .4, out)], g: 3.2, r: .16 + rmax * rnd() ** 3, a: 1 }); } }
+crown(0, 12, xA, tA - .2, 3.0, 1.7, .55);
+for (let i = 0; i < 4; i++) { const t0 = tA + i * .3, tl = tail(t0); blobs.push({ ev: 0, t0, life: rr(1.5, 2), p: [tl[0], Math.max(.9, tl[1] - .3), tl[2]], v: [rr(-.5, -.1), rr(.4, .9), rr(-.2, .2)], g: .3, r: rr(.3, .6), a: .9 }); }
+crown(1, 14, xB, tHit, 4.2, 2.4, .7);
+for (let i = 0; i < 4; i++) blobs.push({ ev: 1, t0: tHit + rr(.1, .5), life: rr(1.6, 2.2), p: [xB + rr(-.2, .2), .9, rr(-.2, .2)], v: [rr(-.3, .3), rr(3.5, 5.5), rr(-.3, .3)], g: 4.5, r: rr(.28, .55), a: 1 });
+for (let i = 0; i < 3; i++) blobs.push({ ev: 1, t0: tHit + rr(0, .3), life: rr(2.2, 2.8), p: [xB + rr(-.8, .8), .9, rr(-.6, .6)], v: [rr(-.3, .3), rr(.3, .6), rr(-.3, .3)], g: .2, r: rr(.85, 1.25), a: .8 });
+function splashAt(t) {
+  const list = [], ev = [[], []];
+  for (const b of blobs) {
+    const age = t - b.t0, pr = age / b.life; if (age < 0 || pr > 1) continue;
+    const k = 1 - .35 * pr, p = [b.p[0] + b.v[0] * age * k, Math.max(.4, b.p[1] + b.v[1] * age * k - .5 * b.g * age * age), b.p[2] + b.v[2] * age * k];
+    const vel = [b.v[0] * (1 - .7 * pr), b.v[1] * (1 - .7 * pr) - b.g * age, b.v[2] * (1 - .7 * pr)], sp = Math.hypot(...vel), st = Math.min(1.5, sp * .12) / Math.max(sp, 1e-6);
+    const e = { p, r: b.r * (1 + .6 * Math.sqrt(pr)), v: vel.map(x => x * st), a: b.a * sm(0, .08, pr) * (1 - pr) ** .7 };
+    list.push(e); ev[b.ev].push(e);
+  }
+  const bounds = ev.map(l => { if (!l.length) return [0, 0, 0, 0]; const c = [0, 1, 2].map(i => l.reduce((s, e) => s + e.p[i], 0) / l.length); return [...c, Math.max(...l.map(e => Math.hypot(...e.p.map((x, i) => x - c[i])) + e.r * (1 + Math.hypot(...e.v))))]; });
+  clouds.setBlobs(list.sort((a, b) => b.a * b.r - a.a * a.r), bounds);
+  const top = Math.max(2.2, ...bounds.filter(b => b[3] > 0).map(b => b[1] + b[3])); cu.slabTop.value = top;
+  const hole = (x, t0, dur, r0, r1, d) => { const pr = (t - t0) / dur; return pr < 0 || pr > 1 ? [0, 0, 0, 0] : [x, 0, r0 + (r1 - r0) * Math.sqrt(pr), d * sm(0, .1, pr) * (1 - sm(.4, 1, pr))]; };
+  cu.holes.value[0].set(...hole(xA + .4, tA - .4, 3, .6, 1.9, .8)); cu.holes.value[1].set(...hole(xB, tHit - .1, 3.2, .8, 2.4, 1));
+}
+
+// ---- drops: a few hundred ballistic sprites, sized by distance so near ones read as drops, far ones as glints
+const drops = [], G = 5;
+const fling = (n, x, t0, t1, up, out, s0, s1) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, o = rr(out * .3, out); drops.push({ t0: rr(t0, t1), p: [x + rr(-.5, .5), .9, rr(-.4, .4)], v: [Math.cos(a) * o, rr(up * .4, up), Math.sin(a) * o], life: rr(1, 1.8), s: rr(s0, s1) }); } };
+fling(110, xA, tA - .3, tA + .6, 6, 2.2, .02, .045); fling(170, xB, tHit - .05, tHit + .5, 7.5, 3, .02, .05);
+for (let i = 0; i < 140; i++) { const t0 = rr(.2, 3.2), p = path(t0), f = rr(-.5, .5); drops.push({ t0, p: [p.x + Math.cos(p.heading) * f * L * .9, p.y + Math.sin(p.heading) * f * L * .9 - .1, p.z + rr(-.25, .25)], v: [rr(-.4, .4), rr(-.2, .5), rr(-.3, .3)], life: rr(1, 2), s: rr(.015, .04) }); }
+const DN = drops.length, dpos = new Float32Array(DN * 3), dal = new Float32Array(DN), dsz = new Float32Array(DN), dg = new THREE.BufferGeometry();
+dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); dg.setAttribute('alpha', new THREE.BufferAttribute(dal, 1)); dg.setAttribute('size', new THREE.BufferAttribute(dsz, 1));
+const dU = { px: { value: 500 }, sunCol: uni.sunCol };
+const dScene = new THREE.Scene(), dPts = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: dU,
+  vertexShader: 'attribute float alpha, size; varying float vA; uniform float px; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); float s = size*px/-mv.z; vA = alpha*clamp(s/1.5, .25, 1.); gl_PointSize = max(s, 1.); gl_Position = projectionMatrix*mv; }',
+  fragmentShader: 'varying float vA; uniform vec3 sunCol; void main(){ float d = length(gl_PointCoord - .5)*2.; gl_FragColor = vec4(mix(vec3(1., .93, .85), sunCol*.5, d*d), smoothstep(1., .4, d)*vA); }' }));
+dPts.frustumCulled = false; dScene.add(dPts);
+function dropsAt(t) {
+  for (let i = 0; i < DN; i++) {
+    const d = drops[i], age = t - d.t0, pr = age / d.life; dal[i] = 0; if (age < 0 || pr > 1) continue;
+    const y = d.p[1] + d.v[1] * age - .5 * G * age * age, fall = d.v[1] - G * age; if (fall < 0 && y < DECK + .2) continue;   // back into the cloud
+    dpos.set([d.p[0] + d.v[0] * age, y, d.p[2] + d.v[2] * age], i * 3); dal[i] = .6 * (1 - sm(.6, 1, pr)) * Math.min(1, age * 10); dsz[i] = d.s;
+  }
+  for (const k of ['position', 'alpha', 'size']) dg.attributes[k].needsUpdate = true;
+}
+
+// ---- one frame. passes > 1 accumulates jittered passes at a fixed time (film stills); the live page adds one pass per frame.
+const wRT = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), size = new THREE.Vector2();
+const LV = [.3, .4, .5, .65, .8, 1]; let lv = 3, scale = LV[lv], sceneT = -1, sunKey = '';   // fixed steps: a size change drops the history
+function frame(t, { reset = false, passes = 1, live = false, moving = false } = {}) {
+  R.getDrawingBufferSize(size); const w = size.x, h = size.y;
+  if (wRT.width !== w || wRT.height !== h) { wRT.setSize(w, h); reset = true; }
+  const key = view.sunB + ',' + view.sunE; if (key !== sunKey) { sunKey = key; setSun(view.sunB, view.sunE); reset = true; }
+  const timeMoved = t !== sceneT; sceneT = t;
+  cu.time.value = t; poseAt(t); splashAt(t); dropsAt(t);
+  uni.sunDir.value.copy(SUN).transformDirection(cam.matrixWorldInverse); uni.upV.value.set(0, 1, 0).transformDirection(cam.matrixWorldInverse);
+  dU.px.value = h / (2 * Math.tan(cam.fov * rad / 2));
+  clouds.whaleDistance(wScene, cam, w, h);
+  R.setRenderTarget(wRT); R.setClearColor(0, 0); R.clear(); R.render(wScene, cam); R.setRenderTarget(null);
+  const cw = Math.max(64, Math.round(w * scale)), ch = Math.max(64, Math.round(h * scale));
+  cu.steps.value = moving ? 90 : 160;
+  for (let i = 0; i < passes; i++) clouds.render(cam, cw, ch, { reset: reset && i === 0, minBlend: live && timeMoved ? .06 : 0, splashBlend: live && timeMoved ? .6 : 0, whaleBlend: live && timeMoved ? .75 : 0 });
+  R.setRenderTarget(null); R.clear(); clouds.composite(wRT.texture); R.render(dScene, cam);
+}
+
+const report = () => {                                // numeric gate: the whole whale in frame at the pause, the sun inside its outline
+  place(HOME); poseAt(TM); const v = new THREE.Vector3(), b = [1e9, 1e9, -1e9, -1e9];
+  for (const m of whale.meshes) { const a = m.geometry.attributes.position.array; for (let o = 0; o < a.length; o += 3) { v.set(a[o], a[o + 1], a[o + 2]).applyMatrix4(m.matrixWorld).project(cam); b[0] = Math.min(b[0], v.x); b[1] = Math.min(b[1], v.y); b[2] = Math.max(b[2], v.x); b[3] = Math.max(b[3], v.y); } }
+  const s = v.copy(SUN).add(cam.position).project(cam);
+  return { bboxNdc: b.map(x => +x.toFixed(3)), sunNdc: [+s.x.toFixed(3), +s.y.toFixed(3)], sunInside: s.x > b[0] && s.x < b[2] && s.y > b[1] && s.y < b[3], tA: +tA.toFixed(2), tHit: +tHit.toFixed(2), apexY: +YA.toFixed(2) };
+};
+
+if (film) {
+  const W = +q.get('w') || 1280, H = +q.get('h') || 720, SPP = +q.get('spp') || 8;
+  R.setPixelRatio(1); R.setSize(W, H, false); setAspect(W, H);
+  const filmCam = t => { const u = (t - TM) / (t < TM ? TM : T - TM), k = 1 - Math.abs(u); return { yaw: HOME.yaw - .36 * u * (1 - .2 * Math.abs(u)), pitch: HOME.pitch + .04 * Math.sin(u * 1.6), r: HOME.r * (1 - .16 * sm(.2, 1, k)) }; };
+  window.drawAt = (t, fmt = 'jpeg') => { Object.assign(view, filmCam(t)); place(view); frame(t, { reset: true, passes: SPP }); return fmt === 'png' ? canvas.toDataURL('image/png').slice(22) : canvas.toDataURL('image/jpeg', .93).slice(23); };
+  window.report = report; msg.remove(); window.ready = true;
+} else startLive();
+
+function startLive() {
+  const DPR = Math.min(devicePixelRatio || 1, 1.5), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, ui = document.getElementById('ui');
+  let t = reduce ? TM : 0, play = !reduce, last = performance.now(), camMoved = true, dragging = false, ft = 16, raf = 0, tick = 0, lastIn = -1e9;
+  const poke = () => { lastIn = performance.now(); };   // any input counts as moving for 300 ms, so a paused slider drag stays cheap
+  const resize = () => { R.setPixelRatio(DPR); R.setSize(innerWidth, innerHeight, false); setAspect(innerWidth, innerHeight); camMoved = true; };
+  addEventListener('resize', resize); resize();
+  const $ = id => document.getElementById(id), sT = $('time'), sE = $('sunE'), sB = $('sunB'), bP = $('play');
+  const setPlay = p => { play = p; bP.textContent = p ? 'Pause' : 'Play'; bP.setAttribute('aria-pressed', String(!p)); };
+  setPlay(play); sE.value = view.sunE; sB.value = view.sunB; sT.value = t;
+  bP.onclick = () => setPlay(!play);
+  sT.oninput = () => { t = +sT.value; setPlay(false); poke(); };
+  sE.oninput = () => { view.sunE = +sE.value; poke(); }; sB.oninput = () => { view.sunB = +sB.value; poke(); };
+  $('reset').onclick = () => { Object.assign(view, HOME, { sunB: SUN0.b, sunE: SUN0.e }); sE.value = view.sunE; sB.value = view.sunB; camMoved = true; };
+  // one finger or mouse orbits, two fingers pinch to zoom, the wheel zooms; the camera stays above the cloud tops
+  const pts = new Map(); let pinch0 = 0;
+  const lim = () => { view.r = clamp(view.r, 4, 40); view.pitch = clamp(view.pitch, Math.asin(clamp((2.5 - P0.y) / view.r, -1, 1)), 1.35); camMoved = true; poke(); };
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  canvas.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { view.yaw -= dx * .005; view.pitch += dy * .004; lim(); }
+    else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0 > 0) { view.r *= pinch0 / d; lim(); } pinch0 = d; }
+  });
+  const up = e => { pts.delete(e.pointerId); pinch0 = 0; if (!pts.size) dragging = false; };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.r *= Math.exp(e.deltaY * .001); lim(); }, { passive: false });
+  addEventListener('keydown', e => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); setPlay(!play); } });
+  // adaptive cost: the cloud pass resolution follows the frame time; once nothing moves it climbs to full and the image settles
+  function loop(now) {
+    const raw = Math.min(1000, now - last), dt = Math.min(.1, raw / 1000); last = now; ft = lerp(ft, raw, .25);
+    if (play) { t += dt; if (t >= T) { t -= T; } sT.value = t.toFixed(2); }
+    const moving = dragging || now - lastIn < 300, still = !play && !camMoved && !moving;
+    if (still) tick = now; else if (now - tick > 400) { tick = now; lv = ft > 34 ? Math.max(0, lv - 1) : ft < 20 ? Math.min(LV.length - 1, lv + 1) : lv; }
+    scale = still ? 1 : LV[lv];
+    if (!(still && clouds.samples > 48)) { place(view); frame(t, { reset: camMoved, live: true, moving }); }
+    camMoved = false; raf = requestAnimationFrame(loop);
+  }
+  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } });
+  window.live = { view, home: HOME, setT: v => { t = v; setPlay(false); }, get t() { return t; }, get samples() { return clouds.samples; }, get scale() { return scale; }, get ft() { return ft; }, report, set: v => { Object.assign(view, v); lim(); sE.value = view.sunE; sB.value = view.sunB; } };
+  msg.remove(); ui.hidden = false; window.ready = true; raf = requestAnimationFrame(loop);
+}

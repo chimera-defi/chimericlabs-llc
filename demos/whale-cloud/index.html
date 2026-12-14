@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../../favicon.ico">
+<title>Whale breach over a cloud sea</title>
+<meta name="description" content="A humpback breaches out of a sea of volumetric clouds at sunset, rendered live in your browser. Drag to orbit, pinch to zoom, move the sun.">
+<meta name="color-scheme" content="dark">
+<style>
+  :root { --bg: #120d18; --panel: rgba(18, 13, 24, .72); --ink: #f4ece6; --muted: #c9b9b0; --accent: #ffb27a; --line: rgba(255, 255, 255, .22); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  a { color: var(--accent); }
+  #msg { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--muted); }
+  #ui { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); width: min(720px, calc(100vw - 24px));
+    display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; padding: 10px 14px; background: var(--panel); border-radius: 12px; backdrop-filter: blur(6px); }
+  #ui[hidden] { display: none; }
+  #ui label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  #ui input[type=range] { width: 100%; accent-color: var(--accent); min-height: 28px; }
+  #ui .row { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
+  #ui .row input { flex: 1; }
+  #ui button { font: inherit; color: var(--ink); background: rgba(255, 255, 255, .1); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+  :is(#ui, #about) :is(button, input, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #hint { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin: 0; }
+  #about { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; max-width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 220px); overflow: auto;
+    padding: 0 14px; background: var(--panel); border-radius: 12px; backdrop-filter: blur(6px); color: var(--ink); }
+  #about summary { color: var(--ink); }
+  #about[open] { padding-bottom: 12px; }
+  #about h1 { font-size: 17px; margin: 4px 0 6px; }
+  #about p { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+  #about .share { margin: 8px 0 0; padding-top: 8px; border-top-color: var(--line); }
+  #about footer { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  @media (max-width: 520px) { #ui { padding: 8px 10px; gap: 6px 10px; } #hint { display: none; } }
+</style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="Whale breach over a cloud sea">
+<meta property="og:description" content="A humpback breaches out of a sea of volumetric clouds at sunset, rendered live in your browser. Drag to orbit, pinch to zoom, move the sun.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/demos/whale-cloud/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/demos-whale-cloud.jpg?v=2a1bf8f6">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Whale breach over a cloud sea">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Whale breach over a cloud sea">
+<meta name="twitter:description" content="A humpback breaches out of a sea of volumetric clouds at sunset, rendered live in your browser. Drag to orbit, pinch to zoom, move the sun.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/demos-whale-cloud.jpg?v=2a1bf8f6">
+<meta name="twitter:image:alt" content="Whale breach over a cloud sea">
+<link rel="stylesheet" href="../../assets/share.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+</head>
+<body>
+<canvas id="out" aria-label="A whale breaching out of a sea of clouds at sunset. Drag to orbit, pinch or scroll to zoom."></canvas>
+<p id="msg">Building the cloud sea…</p>
+<details id="about">
+  <summary>About this scene</summary>
+  <h1>Whale breach over a cloud sea</h1>
+  <p>The clouds are raymarched live in your browser: a 3D noise density field, lit by a short march toward the sun (Beer–Lambert with a powder term), with blue-noise jitter averaged over frames so the edges sharpen once the view is still.</p>
+  <p>Visual reference: <a href="https://cloud-lab-lovis.vercel.app/" rel="noopener noreferrer">Cloud Lab</a> by Lovis Odin. None of its code is used here.</p>
+  <p><a href="../../research.html">&larr; All research and demos</a></p>
+  <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Whale%20breach%20over%20a%20cloud%20sea&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fdemos%2Fwhale-cloud%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/demos/whale-cloud/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<footer>ChimericLabs · three.js r187 (MIT)</footer>
+</details>
+<div id="ui" hidden>
+  <div class="row"><button id="play" type="button">Pause</button><input id="time" type="range" min="0" max="10" step="0.01" value="0" aria-label="Time"><button id="reset" type="button">Reset view</button></div>
+  <label for="sunE">Sun height</label><input id="sunE" type="range" min="2" max="60" step="0.5" value="7">
+  <label for="sunB">Sun direction</label><input id="sunB" type="range" min="-180" max="180" step="1" value="0">
+  <p id="hint">Drag to orbit · pinch or scroll to zoom · space plays or pauses.</p>
+</div>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/+esm" } }</script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
