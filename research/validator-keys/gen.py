@@ -25,12 +25,12 @@ SCENES = [
         "id": "s02",
         "title": "An elliptic curve: easy forward, hard to reverse",
         "sub": "The math behind private keys — and why the security estimate, not the problem itself, is what shifts",
-        "img_alt": "Animated elliptic curve with two points P and Q and their sum P+Q marked; the point-addition operation is shown geometrically",
+        "img_alt": "Elliptic curve with points P, Q, and P+Q marked; callout box on the right: 'Easy forward: k·G = Public Key' (yellow) and 'Hard to reverse: k from Public Key = ?' (red), with 'Classical computers: no.'",
         "body": """
 <p>An elliptic curve is a mathematical structure where multiplying a point by a number is easy to compute but hard to reverse.</p>
-<p>Your private key is a large number. Your public key is that number multiplied onto the curve. Anyone can verify a signature using the public key; recovering the private key from the public key requires solving the <strong>elliptic curve discrete logarithm problem</strong>. The best known classical algorithm, Pollard's rho, takes roughly √n steps — that is why security is measured in bits (a 128-bit estimate means roughly 2^64 steps, not 2^128).</p>
+<p>Your private key is a large number. Your public key is that number multiplied onto the curve. Anyone can verify a signature using the public key; recovering the private key from the public key requires solving the <strong>elliptic curve discrete logarithm problem</strong>. The best known classical algorithm, Pollard's rho, takes roughly √n steps where n is the group order — for a 256-bit group, that is about √(2^256) = 2^128 steps, so the security level is said to be 128 bits.</p>
 <p>Ethereum uses three different curves for three different purposes. Each has different security properties and a different threat level as of December 2026.</p>
-<p><strong>Quantum threat (Shor's algorithm):</strong> A large-scale quantum computer running Shor's algorithm could solve the elliptic-curve discrete log in polynomial time — breaking both BLS12-381 (validator signing) and secp256k1 (wallet keys). What it cannot break: hash-based withdrawal credentials (0x01/0x02 point to execution addresses, whose security depends on hashing, not ECDLP) and symmetric keys (which face only a quadratic speedup from Grover). The December 2026 Drake claim is about a classical algorithm improvement, not a quantum computer — no CRQC of that scale exists yet.</p>
+<p><strong>Quantum threat (Shor's algorithm):</strong> A large-scale quantum computer running Shor's algorithm could solve the elliptic-curve discrete log in polynomial time — breaking both BLS12-381 (validator signing) and secp256k1 (the keys underlying 0x01 and 0x02 withdrawal addresses). Note: a withdrawal credential stores only a hash of the execution address — an account that has never signed a transaction has not yet exposed its public key, so Shor cannot attack it yet. Once the account signs any transaction, the public key is on-chain. Under 0x00, the credential hashes a BLS withdrawal key; that key is revealed at BLSToExecutionChange. The hash delays exposure; it does not eliminate the threat. Symmetric keys (Grover gives only a quadratic speedup, not a full break). Drake Dec 3: AI-found classical attack — a claimed classical algorithm improvement, not a quantum computer; no large-scale quantum computer of that kind exists yet.</p>
 <p class="def"><strong>Elliptic curve discrete log:</strong> given a public key Q = k·G, find k. Computing Q from k is fast; reversing it takes roughly √n steps (classical) or polynomial time (quantum Shor). This asymmetry underlies all three curve-based signing systems in Ethereum.</p>
         """
     },
@@ -38,7 +38,7 @@ SCENES = [
         "id": "s03",
         "title": "Three curves. Three jobs.",
         "sub": "BN254 is for ZK proofs. BLS12-381 is for validators. secp256k1 is for wallets.",
-        "img_alt": "Three cards: BN254 (red, ZK PROOFS), BLS12-381 (blue, VALIDATORS), secp256k1 (green, WALLETS), each with threat labels",
+        "img_alt": "Three cards: BN254 (red, ZK PROOFS), BLS12-381 (blue, VALIDATORS), secp256k1 (green, WALLETS), each with tagline bullets and a status pill",
         "body": """
 <p>The Ethereum ecosystem uses three elliptic curves, each for a distinct job:</p>
 <ul>
@@ -68,7 +68,7 @@ SCENES = [
         "id": "s05",
         "title": "0x00 → 0x01: one message, no exit required",
         "sub": "Free, no validator downtime, eliminates the worst-case outcome from draft EIP-8530",
-        "img_alt": "Flow diagram: 0x00 card → BLSToExecutionChange message → 0x01 card, with 'Free. No exit. No downtime.' annotation",
+        "img_alt": "Flow diagram: 0x00 card → BLSToExecutionChange message box (signed by withdrawal key) → 0x01 card; 'Validator stays active throughout — no exit, no queue' in green, 'NO EXIT' pill, 'One-way. Cannot be undone.'",
         "body": """
 <p>If your withdrawal credential starts with 0x00, you can upgrade it to 0x01 for free with a single signed message called a <strong>BLSToExecutionChange</strong>.</p>
 <p>Your validator keeps attesting the whole time — no exit, no queue wait, no downtime, no lost rewards. You sign with the BLS withdrawal key derived from your original mnemonic (not your signing key).</p>
@@ -84,19 +84,18 @@ SCENES = [
         "body": """
 <p>Moving from 0x01 to 0x02 is a <strong>self-consolidation</strong> transaction from your withdrawal address. It costs a small gas fee and is irreversible.</p>
 <p>Benefits: rewards compound (stake grows above 32 ETH, up to 2,048 ETH). It is also one route to PQ key registration under draft EIP-8483 — but so is staying on 0x01. Consensus-specs #5975 (Dec 8) confirmed that 0x01 is accepted; the firm rule is <em>not 0x00</em>. Moving to 0x02 is therefore about compounding and network health, not a PQ requirement.</p>
-<p><strong>Queue math:</strong> The network processes 2 consolidation requests per block. At ~687,000 validators on 0x01 and ~7,200 blocks per day, that is 687,000 ÷ (2 × 7,200) ≈ 48 days if all consolidate at once; up to ~95 days depending on how quickly the queue fills.</p>
-<p><strong>Note:</strong> A same-validator credential switch has no attestation pause. For a multi-validator merge, source validators stop attesting during the merge period.</p>
+<p><strong>Queue math (multi-validator merges only):</strong> EIP-7251 sets a maximum of 2 consolidation requests per block. At ~687,000 validators on 0x01 and ~7,200 blocks per day, all consolidating at once would take 687,000 ÷ (2 × 7,200) ≈ 48 days at the maximum rate, or 687,000 ÷ (1 × 7,200) ≈ 95 days at the minimum rate. A same-validator credential switch (0x01 → 0x02 without merging) is not in this queue — no queue wait and no attestation pause.</p>
         """
     },
     {
         "id": "s07",
         "title": "What news outlets reported Drake said on Dec 3",
-        "sub": "Four outlets — Coinotag, Forklog, Unchained, Bankless — reported an AI-found classical attack claim",
-        "img_alt": "Three-row threat table: BN254 (coral, insecure), BLS12-381 (yellow, nation-state reach), secp256k1 (green, no action needed); Drake 'Do not panic. Do not rush.' quote box below",
+        "sub": "Four outlets — Coinotag, Forklog, Unchained, Bankless — reported Drake Dec 3: AI-found classical attack",
+        "img_alt": "Three-row curve table: BN254 (coral, insecure), BLS12-381 (yellow, nation-state reach), secp256k1 (green, no action needed); Drake quote box 'Do not panic. Do not rush.'; VERDICT box: 'No public break of BLS12-381 known, Dec 2026' with Guillemet counter-evidence",
         "body": """
-<p>Coinotag, Forklog, Unchained and Bankless reported that on December 3, Justin Drake (EF researcher, @drakefjustin) posted about an AI-found improved classical attack on elliptic-curve cryptography (Drake Dec 3: AI-found classical attack); the details were not made public. These outlets report Drake named three curves — secp256k1, BLS12-381, and BN254 — and that his security estimate for secp256k1 shifted from ~128 bits to ~85 bits (Drake's own words per the outlets: "speculative best guesses"). They report Drake said "Do not panic. Do not rush." For custodians, he advocated rotation "within weeks, e.g. 8–12 weeks" — his personal view, not EF policy.</p>
+<p>Coinotag, Forklog, Unchained and Bankless reported that on December 3, Justin Drake (EF researcher, @drakefjustin) posted about an AI-found classical attack on elliptic-curve cryptography (Drake Dec 3: AI-found classical attack); the details were not made public. These outlets report Drake named three curves — secp256k1, BLS12-381, and BN254 — and that his security estimate for secp256k1 shifted from ~128 bits to ~85 bits (Drake's own words per the outlets: "speculative best guesses"). They report Drake said "Do not panic. Do not rush." For custodians, he advocated rotation "within weeks, e.g. 8–12 weeks" — his personal view, not EF policy.</p>
 <p>Vitalik Buterin (Dec 6, primary): BLS12-381 goes from "comfortably safe" to "maybe within nation-state reach, in any case no longer comfortably safe." He cited "whisper networks pointing strongly toward elliptic curves having been significantly weakened" — explicitly not a first-hand claim.</p>
-<p>Counter-evidence from Charles Guillemet (Ledger CTO, @P3b7_, Dec 6): CurveSmash submitted 169 estimates and accepted zero. Guillemet's figure: 78-bit estimate for the attack ignores memory cost (2^108 RAM). "Don't panic, don't trust, verify." Note: Drake's outlets reported ~85 bits; Guillemet's 78-bit figure applies a stricter memory model — both figures are contested.</p>
+<p>Counter-evidence from Charles Guillemet (Ledger CTO, @P3b7_, Dec 6): CurveSmash submitted 169 estimates and accepted zero. Guillemet's figure: 78-bit estimate for the attack ignores memory cost (2^108 RAM). "Don't panic, don't trust, verify." Note: Drake's outlets reported ~85 bits; Guillemet's 78-bit figure also ignores memory cost (treating 2^108 RAM as free), so it reflects an even more attacker-favourable scenario — both figures remain contested.</p>
 <p><strong>As of Dec 2026:</strong> No public break of BLS12-381 is known. This is a claimed improvement in classical algorithms — not a quantum computer (CRQC).</p>
         """
     },
@@ -159,14 +158,14 @@ SCENES = [
         "id": "s12",
         "title": "Sources",
         "sub": "Six primary sources, one secondary, one spec (EF, Vitalik, Guillemet, Preston, jchaskin22, donnoh + Drake secondary)",
-        "img_alt": "Credits card listing five researchers: @drakefjustin (reported by outlets), @preston_vanloon, @jchaskin22, @donnoh_eth, @P3b7_ (Ledger CTO)",
+        "img_alt": "Sources card with 8 entries: Drake secondary (Coinotag/Forklog/Unchained/Bankless), Vitalik Buterin, Ethereum Foundation, consensus-specs PR #5975, Preston Van Loon, jchaskin22, donnoh_eth, Charles Guillemet (Ledger CTO)",
         "body": """
 <p>Sources used in this article, with their status:</p>
 <ul>
 <li><strong>Ethereum Foundation (@ethereumfndn)</strong> — Dec 6 blog: BN254 insecure, L1 not at risk, no action needed for ETH accounts. <em>Primary.</em></li>
 <li><strong>Vitalik Buterin (@VitalikButerin)</strong> — Dec 6: BLS12-381 "maybe within nation-state reach, in any case no longer comfortably safe." <em>Primary.</em></li>
 <li><strong>Charles Guillemet (@P3b7_)</strong>, Ledger CTO — Dec 6: CurveSmash 169 submitted / 0 accepted; 78-bit estimate ignores 2^108 RAM. "Don't panic, don't trust, verify." <em>Primary.</em></li>
-<li><strong>Justin Drake (@drakefjustin)</strong>, EF researcher — Dec 3 AI-found classical attack claim. <em>Reported by Coinotag, Forklog, Unchained, Bankless.</em></li>
+<li><strong>Justin Drake (@drakefjustin)</strong>, EF researcher — Drake Dec 3: AI-found classical attack. <em>Reported by Coinotag, Forklog, Unchained, Bankless. Secondary source.</em></li>
 <li><strong>Preston Van Loon (@preston_vanloon)</strong>, Prysm lead — Dec 12: consolidation adoption was low due to real costs (source validators stop attesting during merge); PQ threat resets that trade-off. <em>Primary.</em></li>
 <li><strong>@jchaskin22</strong>, Ethereum researcher — "PQ sigs 23× larger AND aggregation is lost." <em>Primary.</em></li>
 <li><strong>@donnoh_eth</strong> — 687k validators on 0x01, 28k on 0x02 as of December 2026. <em>Primary.</em></li>
