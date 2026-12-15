@@ -18,4 +18,4 @@
 - Devin: call it only through the wrapper, `devin-delegate --task "..."` (`devin-delegate --check` tests readiness), never raw `devin`. Scope the task and include acceptance criteria; if Devin asks for clarification, ask Codex, then Claude, before a human.
 
 ## New pages and the Pages deploy check
-- Deploy Pages runs `python3 scripts/share.py check .`. A new page needs a share card and tags: run `python3 scripts/share.py cards .` then `python3 scripts/share.py apply .`, and commit the new `assets/cards/<slug>.jpg` and that page. `apply` also rewrites unrelated pages (drift): `git checkout origin/main --` those files so the PR stays small. (12-12: research/routers merged without a card and broke the deploy until a follow-up PR.)
+- Deploy Pages runs `python3 scripts/share.py check .`. A new page needs a share card and tags: run `python3 scripts/share.py cards .` then `apply .`, and commit the new `assets/cards/<slug>.jpg` and that page. `apply` also rewrites unrelated pages (drift): `git checkout origin/main --` those files so the PR stays small. (12-12: research/routers merged without a card and broke the deploy until a follow-up PR.)

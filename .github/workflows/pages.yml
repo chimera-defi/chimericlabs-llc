@@ -46,6 +46,9 @@ jobs:
       - name: Token-usage commit exclusion is one rule
         run: node scripts/token-usage/test_exclusion.mjs
 
+      - name: Site script regression tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+
       - name: Pages carry share tags, a share bar and a page per video
         run: python3 scripts/share.py check .
 
