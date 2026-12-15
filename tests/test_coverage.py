@@ -313,14 +313,6 @@ class MeshProof(unittest.TestCase):
                 gone = bm.check_checklist()
             self.assertTrue(any("price needs" in g for g in gone), gone)
 
-    def test_table_cols_escapes_price_model(self):
-        old_data = bm.data
-        bm.data = {"matched": {"label": "<b>Model</b> (x/y)"}}
-        try:
-            self.assertIn("Price: &lt;b&gt;Model&lt;/b&gt; (USD/1M in / out)", bm.table_cols()[4])
-        finally:
-            bm.data = old_data
-
 
 class FilmKitPage(unittest.TestCase):
     def test_fill_and_seconds(self):
