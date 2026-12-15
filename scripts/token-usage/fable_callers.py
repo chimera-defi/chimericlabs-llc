@@ -13,7 +13,17 @@ Method:
    the transcript of such a session is checked for its real model (`named_fable_sessions`).
  - Launch paths other than the Agent tool (CLI flag, session-send, bus post, Agent Host MCP call) are counted from command text in
    Claude and Codex logs only where a command or bus summary names Fable as the model; zero is reported as zero with the window."""
-import html, os, sys, json, glob, re, sqlite3, collections, datetime
+import collections
+import datetime
+import glob
+import html
+import json
+import os
+import re
+import shlex
+import sqlite3
+import sys
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from transcript_lines import text_lines
 
@@ -29,8 +39,18 @@ SUBTYPE = {"reviewer": "reviewer subagent", "fable-reviewer": "reviewer subagent
 
 
 
+def load_json(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+def save_text(path, text):
+    with open(path, "w") as f:
+        f.write(text)
+
+
 def jsonl_glob(pattern):
-    return sorted({g[:-4] if g.endswith(".zst") else g for g in glob.glob(pattern, recursive=True) + glob.glob(pattern + ".zst", recursive=True)})
+    return sorted({g.removesuffix(".zst") for g in glob.glob(pattern, recursive=True) + glob.glob(pattern + ".zst", recursive=True)})
 
 
 def fam(model):
@@ -76,15 +96,17 @@ def transcripts():
         meta = {}
         mf = f[:-6] + ".meta.json"
         if os.path.exists(mf):
-            try: meta = json.load(open(mf))
+            try:
+                with open(mf) as fh:
+                    meta = json.load(fh)
             except Exception: pass
         main_model[f] = counts.most_common(1)[0][0]
-        runs.append(dict(f=f, sub=sub, counts=counts, ep=ep, win=win, agentType=meta.get("agentType") or ""))
+        runs.append({"f": f, "sub": sub, "counts": counts, "ep": ep, "win": win, "agentType": meta.get("agentType") or ""})
     return runs, main_model, len(files), launches
 
 
 def summarize(runs, main_model):
-    by_model = collections.defaultdict(lambda: dict(runs=0, messages=0, subagent_runs=0, main_sessions=0))
+    by_model = collections.defaultdict(lambda: {"runs": 0, "messages": 0, "subagent_runs": 0, "main_sessions": 0})
     inv = collections.Counter(); path = collections.Counter(); sub_type = collections.Counter(); weekly = collections.defaultdict(collections.Counter)
     for r in runs:
         for k, n in r["counts"].items():
@@ -135,9 +157,9 @@ def bus():
     kep_f = c.execute("select count(*) from coordination_messages where sender like '%kepler%' and lower(recipient) like '%fable%'").fetchone()[0]
     mcp = c.execute("select min(substr(created_at,1,10)), max(substr(created_at,1,10)) from usage_events").fetchone()
     mcp_posts = c.execute("select count(*) from usage_events where tool='coordination_post' and event_type='request_completed'").fetchone()[0]
-    return dict(range=rng[:2], messages=rng[2], sent=sent, received=recv, to_fable_named=sum(to_fable.values()), to_fable_named_recipients=len(to_fable),
-                to_fable_named_by_sender=to_fable_sender, to_fable_named_range=fable_rng, summaries_naming_fable_model=named,
-                kepler_sent_to=kep, kepler_received_from=kep_in, kepler_to_fable_named=kep_f, mcp_range=mcp, mcp_coordination_post_calls=mcp_posts), set(to_fable)
+    return {"range": rng[:2], "messages": rng[2], "sent": sent, "received": recv, "to_fable_named": sum(to_fable.values()), "to_fable_named_recipients": len(to_fable),
+                "to_fable_named_by_sender": to_fable_sender, "to_fable_named_range": fable_rng, "summaries_naming_fable_model": named,
+                "kepler_sent_to": kep, "kepler_received_from": kep_in, "kepler_to_fable_named": kep_f, "mcp_range": mcp, "mcp_coordination_post_calls": mcp_posts}, set(to_fable)
 
 
 def named_fable_models(names, counts_by_path):
@@ -149,9 +171,6 @@ def named_fable_models(names, counts_by_path):
             for f in jsonl_glob(d + "/*.jsonl"):
                 out.update(counts_by_path.get(f, {}))
     return out
-
-
-import shlex
 
 
 class CMD:
@@ -220,7 +239,8 @@ def donut(id_, title, rows, note):
             % (id_, title, title, format(tot, ","), html.escape(top, quote=True), "".join(arcs), format(tot, ","), format(tot, ","), "".join(lis), note))
 
 
-CHART_HOVER = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "chart_hover.html")).read()
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "chart_hover.html")) as f:
+    CHART_HOVER = f.read()
 
 
 def snippet(b, mcp):
@@ -266,39 +286,39 @@ def build():
     named = named_fable_models(names, {r["f"]: r["counts"] for r in runs})
     launch = launch_commands(launches)
     ser = lambda c: [[k, v] for k, v in c.most_common()]
-    block = dict(
-        schema=1, built=datetime.date.today().isoformat(),
-        coverage=dict(transcripts=dict(files=nfiles, first=w0, last=w1, fable_first=f0, fable_last=f1,
-                                       gaps=["Advisor-tool calls are not separate transcripts, so Fable-as-advisor is not counted.",
+    block = {
+        "schema": 1, "built": datetime.date.today().isoformat(),
+        "coverage": {"transcripts": {"files": nfiles, "first": w0, "last": w1, "fable_first": f0, "fable_last": f1,
+                                       "gaps": ["Advisor-tool calls are not separate transcripts, so Fable-as-advisor is not counted.",
                                              "Only transcripts mirrored from this host; laptop Claude not included.",
-                                             "Parents of subagents are matched by file layout; unmatched parents are shown as such."]),
-                      bus=dict(first=b["range"][0], last=b["range"][1], messages=b["messages"]),
-                      mcp=dict(first=b["mcp_range"][0], last=b["mcp_range"][1])),
-        invocations_by_model={k: v for k, v in by_model.items()},
-        fable_invokers=ser(inv), fable_paths=ser(path), fable_subagent_types=ser(sub_type),
-        weekly_runs=[[w] + [weekly[w].get(k, 0) for k in ("fable", "opus-5-5", "sonnet-5-5")] for w in sorted(weekly)],
-        bus=dict(sent=ser(b["sent"]), received=ser(b["received"])),
-        bus_to_fable_named=dict(messages=b["to_fable_named"], recipients=b["to_fable_named_recipients"], by_sender=ser(b["to_fable_named_by_sender"]),
-                                first=b["to_fable_named_range"][0], last=b["to_fable_named_range"][1],
-                                real_model_of_those_sessions_messages=ser(named)),
-        kepler=dict(sent_to=ser(b["kepler_sent_to"]), received_from=ser(b["kepler_received_from"]),
-                    messages_to_fable_named=b["kepler_to_fable_named"]),
-        other_paths=dict(bus_posts_naming_fable_model=b["summaries_naming_fable_model"], mcp_coordination_post_calls=b["mcp_coordination_post_calls"],
-                         launch_commands_naming_fable=dict(launch)),
-    )
+                                             "Parents of subagents are matched by file layout; unmatched parents are shown as such."]},
+                      "bus": {"first": b["range"][0], "last": b["range"][1], "messages": b["messages"]},
+                      "mcp": {"first": b["mcp_range"][0], "last": b["mcp_range"][1]}},
+        "invocations_by_model": {k: v for k, v in by_model.items()},
+        "fable_invokers": ser(inv), "fable_paths": ser(path), "fable_subagent_types": ser(sub_type),
+        "weekly_runs": [[w] + [weekly[w].get(k, 0) for k in ("fable", "opus-5-5", "sonnet-5-5")] for w in sorted(weekly)],
+        "bus": {"sent": ser(b["sent"]), "received": ser(b["received"])},
+        "bus_to_fable_named": {"messages": b["to_fable_named"], "recipients": b["to_fable_named_recipients"], "by_sender": ser(b["to_fable_named_by_sender"]),
+                                "first": b["to_fable_named_range"][0], "last": b["to_fable_named_range"][1],
+                                "real_model_of_those_sessions_messages": ser(named)},
+        "kepler": {"sent_to": ser(b["kepler_sent_to"]), "received_from": ser(b["kepler_received_from"]),
+                    "messages_to_fable_named": b["kepler_to_fable_named"]},
+        "other_paths": {"bus_posts_naming_fable_model": b["summaries_naming_fable_model"], "mcp_coordination_post_calls": b["mcp_coordination_post_calls"],
+                         "launch_commands_naming_fable": dict(launch)},
+    }
     return block
 
 
 def main():
     out = sys.argv[1]; merge = sys.argv[sys.argv.index("--merge") + 1] if "--merge" in sys.argv else None
-    if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out): block = json.load(open(out))  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
-    else: block = build(); json.dump(block, open(out, "w"), indent=1)
+    if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out): block = load_json(out)  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
+    else: block = build(); save_text(out, json.dumps(block, indent=1))
     if "--snippet" in sys.argv:
-        m = json.load(open(merge))["mcp"]["summary"] if merge else json.load(open(sys.argv[sys.argv.index("--mcp-data") + 1]))["mcp"]["summary"]
-        open(sys.argv[sys.argv.index("--snippet") + 1], "w").write(snippet(block, m))
+        m = load_json(merge)["mcp"]["summary"] if merge else load_json(sys.argv[sys.argv.index("--mcp-data") + 1])["mcp"]["summary"]
+        save_text(sys.argv[sys.argv.index("--snippet") + 1], snippet(block, m))
     if merge:
-        d = json.load(open(merge)); d["traffic"] = block
-        open(merge, "w").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+        d = load_json(merge); d["traffic"] = block
+        save_text(merge, json.dumps(d, indent=2, ensure_ascii=False) + "\n")
     by_model = block["invocations_by_model"]
     print("fable runs", by_model.get("fable", {}).get("runs"), "opus-5-5 runs", by_model.get("opus-5-5", {}).get("runs"), "->", out)
 
