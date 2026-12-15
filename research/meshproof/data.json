@@ -2529,7 +2529,8 @@
   },
   {
    "name": "GenKaKu",
-   "why": "Peer GPU market billed per started minute: it rents GPU time, not per-call inference."
+   "why": "Peer GPU market billed per started minute: it rents GPU time, not per-call inference.",
+   "url": "https://docs.genkaku.app/"
   },
   {
    "name": "Grass",
@@ -2593,7 +2594,8 @@
   },
   {
    "name": "ArcRouter (Arc)",
-   "why": "On-chain router settling in USDC on Arc or Base; it posts no per-model price to compare."
+   "why": "On-chain router settling in USDC on Arc or Base; it posts no per-model price to compare.",
+   "url": "https://arcrouter.co"
   },
   {
    "name": "Clore",

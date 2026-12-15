@@ -61,12 +61,41 @@ def priced():
 
 
 FIELDS = {'routing': 'How it routes', 'trust': 'Trust and checks', 'complaint': 'Risk', 'mesh': 'Next to MeshProof'}
+UNSOURCED = 'Not listed (unsourced)'
+
+
+def price_model():
+    return data['matched']['label'].split(' (')[0]
+
+
+def price_value(x):
+    return f'{x:g}'
+
+
+def price_cell(p):
+    pr = p.get('price')
+    if not pr:
+        return UNSOURCED, ''
+    model = price_model()
+    return f'{esc(model)}: ${price_value(pr["in"])} in / ${price_value(pr["out"])} out (USD per 1M)', f'{basket(p):.6f}'
+
+
+def price_date(p):
+    pr = p.get('price')
+    if not pr:
+        return 'Not listed', ''
+    return f'{day(pr["date"])}, {pr["time"]}', f'{pr["date"]}T{pr["time"]}'
 
 
 def details(p):
     # one closed disclosure per row keeps the table narrow
-    lines = ''.join(f'<p><b>{label}:</b> {esc(p[k])}</p>' for k, label in FIELDS.items() if p.get(k))
-    return f'<details><summary>Routing and risk</summary>{lines}</details>' if lines else ''
+    parts = []
+    for k, label in FIELDS.items():
+        if p.get(k):
+            parts.append(f'<p><b>{label}:</b> {esc(p[k])}</p>')
+        elif k == 'routing':
+            parts.append(f'<p><b>{label}:</b> {UNSOURCED}.</p>')
+    return f'<details><summary>Routing and risk</summary>{"".join(parts)}</details>'
 
 
 def project_rows(kind):
@@ -80,14 +109,19 @@ def project_rows(kind):
         crypto = 'Crypto' if p['crypto'] else 'Non-crypto'
         srcs_price = f' <a href="{esc(pr["src"])}">price: {esc(host(pr["src"]))}</a>' if pr else ''
         srcs = ' '.join(link(u, f'{host(u)} [{i}]') for i, u in enumerate(p['sources'], 1)) + srcs_price
+        srcs += f'<br><span class="note">Checked {day(p["checked"])}</span>'
+        price_html, price_key = price_cell(p)
+        date_html, date_key = price_date(p)
+        token = esc(p['token']) if p.get('token') else UNSOURCED
         cells = [
             (f'<th scope="row">{esc(p["name"])}</th>', p['name'].lower()),
             (esc(p['group']), p['group'].lower()),
             (crypto, crypto),
-            (esc(p['token'] or 'None'), (p['token'] or '').lower()),
+            (token, (p['token'] or '').lower()),
         ]
         cells += [
-            (f'${money(basket(p))}' if pr else '–', f'{basket(p):.4f}' if pr else ''),
+            (price_html, price_key),
+            (date_html, date_key),
             (esc(p['fee']), p['fee'].lower()),
             (esc(p['benefit']) + details(p), p['benefit'].lower()),
             (srcs, ''),
@@ -118,28 +152,31 @@ def table_block(kind, sid, title, intro, cols, num):
 </section>"""
 
 
+def table_cols():
+    return ['Project', 'Type', 'Crypto', 'Token · chain', f'Price: {price_model()} (USD/1M in / out)', 'Price as of', 'Fee model and subscription', 'Features, routing and risk', 'Sources']
+
+
 def block_table():
-    m = data['matched']
     yield from table_block('router', 'compare-table', 'Inference routers',
-        f"One API in front of many models. The price column is in plus out per 1M tokens for {esc(m['label'])}, where the project lists one; – means no public price. Crypto means the project has its own token or buyers pay per call on-chain or by Lightning.",
-        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M', 'Fee model', 'Benefit, routing and risk', 'Sources'], {4})
+        f"One API in front of many models. The price column is for {esc(data['matched']['label'])} in USD per 1M input / output tokens where the project lists one; {UNSOURCED} means no public price. Price as-of is the quote time and Checked is the row's last read date. Crypto means the project has its own token or buyers pay per call on-chain or by Lightning.",
+        table_cols(), {4})
 
 
 def block_providers():
     yield from table_block('provider', 'providers', 'Inference providers',
-        'Projects that run or resell their own inference capacity.',
-        ['Project', 'Type', 'Crypto', 'Token · chain', 'In+out $/1M', 'Fee model', 'Benefit, routing and risk', 'Sources'], {4})
+        f"Projects that run or resell their own inference capacity. Prices are for {esc(data['matched']['label'])} in USD per 1M input / output tokens; {UNSOURCED} means no public price.",
+        table_cols(), {4})
 
 
 def block_chart():
     ps = sorted(priced(), key=ratio)
     top = max(ratio(p) for p in ps)
-    bars = ''.join(f'<tr><th scope="row">{esc(p["name"])}</th><td><span class="bar" style="width:{80 * ratio(p) / top:.1f}%"></span> {ratio(p):.2f}×</td><td>${money(basket(p))}</td></tr>\n' for p in ps)
+    bars = ''.join(f'<tr><th scope="row">{esc(p["name"])}</th><td><span class="bar" style="width:{80 * ratio(p) / top:.1f}%"></span> {ratio(p):.2f}×</td><td>${money(basket(p))} USD</td><td>{day(p["price"]["date"])}</td></tr>\n' for p in ps)
     stamp = max(p['price']['date'] for p in ps)
     yield f"""<section id="prices">
 <h2>What inference costs today</h2>
-<p>In-plus-out price for {esc(data['matched']['label'])}, as a multiple of OpenRouter's. Rates as listed by each router, read {day(stamp)}.</p>
-<div class="scroll"><table class="bars"><caption class="sr">In-plus-out price as a multiple of OpenRouter</caption><thead><tr><th scope="col">Router</th><th scope="col">Multiple of OpenRouter</th><th scope="col">In+out $/1M</th></tr></thead>
+<p>In-plus-out price for {esc(data['matched']['label'])}, in USD per 1M tokens, as a multiple of OpenRouter's. Rates as listed by each router, read {day(stamp)}.</p>
+<div class="scroll"><table class="bars"><caption class="sr">In-plus-out price in USD per 1M tokens as a multiple of OpenRouter</caption><thead><tr><th scope="col">Router</th><th scope="col">Multiple of OpenRouter</th><th scope="col">In+out, USD/1M</th><th scope="col">Read</th></tr></thead>
 <tbody>
 {bars}</tbody></table></div>
 </section>"""
@@ -167,8 +204,8 @@ def block_copy():
     feats = ''.join(f'<tr><th scope="row">{esc(c["feature"])}</th><td>{esc(c["who"])}</td><td><span class="chip-s{" ok" if c["status"] == "Built" else ""}">{esc(c["status"])}</span> {esc(c["mesh"])}</td></tr>\n'
                     for c in data['copyFeatures'])
     ideas = ''.join(f'<tr><th scope="row">{esc(c["from"])}</th><td>{esc(c["idea"])}</td></tr>\n' for c in data['copyIdeas'])
-    yield f"""<section id="copy">
-<h2>What we copy</h2>
+    yield f"""<section id="features">
+<h2>Router features and design ideas</h2>
 <p>Features live routers offer and where MeshProof stands on each. Who has what, from each router's docs, read 2 Dec 2026.</p>
 <div class="scroll"><table class="stage"><caption class="sr">Router features, who has them and where MeshProof stands</caption>
 <thead><tr><th scope="col">Feature</th><th scope="col">Who has it</th><th scope="col">MeshProof</th></tr></thead>
@@ -201,8 +238,8 @@ def block_matched():
     yield f"""<section id="matched">
 <h2>Discounts on the Surplus market</h2>
 <p>The best Surplus offer is below the OpenRouter list price, in and out, for {below} of {len(rows)} models. The lower price in each pair is bold. Opus 5.5 was offered at {usd(was[0])} / {usd(was[1])} on {day(data['earlierUTC'][:10])} and {usd(opus['offerUSD'][0])} / {usd(opus['offerUSD'][1])} now.</p>
-<div class="scroll"><table class="stage"><caption class="sr">OpenRouter list price and best Surplus offer per model, USD per 1M input / output tokens</caption>
-<thead><tr><th scope="col">Model</th><th scope="col">OpenRouter list $/1M</th><th scope="col">Surplus best $/1M</th><th scope="col">Surplus median discount</th><th scope="col">Offers</th></tr></thead>
+<div class="scroll"><table class="stage"><caption class="sr">OpenRouter list price and best Surplus offer per model, USD per 1M input / output tokens, as of {day(data['catalogUTC'][:10])}</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">OpenRouter list, USD/1M</th><th scope="col">Surplus best, USD/1M</th><th scope="col">Surplus median discount</th><th scope="col">Offers</th></tr></thead>
 <tbody>
 {body}</tbody></table></div>
 <p class="note">USD per 1M uncached input / output tokens, before fees. Quotes before a job runs. <a href="{esc(data['catalog'])}">OpenRouter catalog</a> and <a href="{esc(data['market'])}">Surplus market</a>, read {day(data['catalogUTC'][:10])}, {data['catalogUTC'][11:]} UTC.</p>
@@ -256,7 +293,7 @@ def block_speed():
 <h2>Speed and correctness</h2>
 <p>All three models solved the same {slow['tried']} Python problems on the first try. {esc(slow['model'])} took longest, at a median of {slow['medianSeconds']:.0f} s.</p>
 <div class="scroll"><table class="stage"><caption class="sr">DispatchBench first attempts: passes, USD per try and median time</caption>
-<thead><tr><th scope="col">Model</th><th scope="col">Run</th><th scope="col">Passed</th><th scope="col">$ per try</th><th scope="col">Median time</th></tr></thead>
+<thead><tr><th scope="col">Model</th><th scope="col">Run</th><th scope="col">Passed</th><th scope="col">USD per try</th><th scope="col">Median time</th></tr></thead>
 <tbody>
 {rows}</tbody></table></div>
 <p class="note">DispatchBench first attempts, API-price equivalents in USD. <a href="{esc(data['bench'])}">Raw results</a>.</p>
@@ -275,7 +312,7 @@ def block_kinds():
 
 
 def block_tracked():
-    items = ''.join(f'<li><b>{esc(t["name"])}</b>: {esc(t["why"])}{" " + link(t["url"], host(t["url"])) if t.get("url") else ""}</li>\n'
+    items = ''.join(f'<li><b>{esc(t["name"])}</b>: {esc(t["why"])}{" " + link(t["url"], host(t["url"])) if t.get("url") else " No public link (unsourced)."}</li>\n'
                     for t in sorted(data['tracked'], key=lambda t: t['name'].lower()))
     yield f"""<section id="tracked">
 <h2>Tracked, not compared</h2>
@@ -286,8 +323,9 @@ def block_tracked():
 
 
 PAGE_BLOCKS = {
-    page: {'gas': block_gas, 'copy': block_copy},
-    routers_page: {'chart': block_chart, 'table': block_table, 'providers': block_providers, 'kinds': block_kinds,
+    page: {'gas': block_gas},
+    routers_page: {'chart': block_chart, 'table': block_table, 'providers': block_providers,
+                   'features': block_copy, 'kinds': block_kinds,
                    'matched': block_matched, 'paid': block_paid, 'subscription': block_subscription,
                    'speed': block_speed, 'tracked': block_tracked},
 }
@@ -323,6 +361,26 @@ def check_checklist():
                *((f'retired {kind[:-1]}', k, why) for kind in ('names', 'keys') for k, why in retired[kind].items())]
     gone = [f'{what} {k!r} needs a reason' for what, k, why in reasons if not (isinstance(why, str) and why.strip())]
     gone += [f'project {p["name"]!r} has kind {p.get("kind")!r}; no table shows it' for p in data['projects'] if p.get('kind') not in TABLES]
+    gone += [f'project {p["name"]!r} needs at least one source link' for p in data['projects']
+             if not isinstance(p.get('sources'), list) or not p['sources']]
+    for p in data['projects']:
+        pr = p.get('price')
+        if pr is None:
+            continue
+        ok = (isinstance(pr, dict)
+              and all(type(pr.get(k)) in (int, float) and pr[k] >= 0 for k in ('in', 'out'))
+              and isinstance(pr.get('date'), str) and isinstance(pr.get('time'), str)
+              and isinstance(pr.get('src'), str) and pr['src'].startswith('https://'))
+        if ok:
+            try:
+                date.fromisoformat(pr['date'])
+            except ValueError:
+                ok = False
+        if not ok:
+            gone.append(f'project {p["name"]!r} price needs in/out, date, time and https src')
+    routers = [p for p in data['projects'] if p.get('kind') == 'router']
+    if routers and not (any(p.get('crypto') for p in routers) and any(not p.get('crypto') for p in routers)):
+        gone.append('the router tables need both crypto and non-crypto rows')
     # anything new must be enrolled, or it could later vanish unnoticed
     gone += [f'add {n!r} to checklist.json names' for n in sorted(have - set(lst['names']))]
     gone += [f'add key {k!r} to checklist.json keys' for k in sorted(set(data) - set(lst['keys']))]
@@ -373,6 +431,9 @@ def check_checklist():
             section = re.search(rf'<section id="{re.escape(s)}"[^>]*>(.*?)</section>', text, re.DOTALL)
             if not section or len(' '.join(re.sub(r'<[^>]*>', '', section[1]).split())) < 40:
                 gone.append(f'{rel} section #{s} missing or under 40 characters')
+        for s in want.get('forbidden', []):
+            if re.search(rf'<section id="{re.escape(s)}"[^>]*>', text):
+                gone.append(f'{rel} keeps comparison section #{s} that belongs on the routers page')
         srcs = re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", text, re.IGNORECASE)
         if len(srcs) < len(re.findall(r'<img\b', text, re.IGNORECASE)):
             gone.append(f'{rel} has an <img> without a src')
