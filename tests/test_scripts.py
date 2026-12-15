@@ -37,12 +37,12 @@ class OrphanResolve(unittest.TestCase):
             (root / "foo").mkdir()
             (root / "foo" / "index.html").write_text("<html>foo</html>")
             page = root / "index.html"
-            self.assertEqual(co.resolve(root, page, "foo"), "foo/index.html")
-            self.assertEqual(co.resolve(root, page, "foo?x=1#top"), "foo/index.html")
-            self.assertEqual(co.resolve(root, page, "foo/"), "foo/index.html")
-            self.assertIsNone(co.resolve(root, page, "https://example.com/foo"))
-            self.assertEqual(co.resolve(root, page, "https://chimericlabs.xyz/foo"), "foo/index.html")
-            self.assertEqual(co.resolve(root, page, "https://chimera-defi.github.io/chimericlabs-llc/foo"), "foo/index.html")
+            self.assertEqual(co.resolve(str(root), "index.html", "foo"), "foo/index.html")
+            self.assertEqual(co.resolve(str(root), "index.html", "foo?x=1#top"), "foo/index.html")
+            self.assertEqual(co.resolve(str(root), "index.html", "foo/"), "foo/index.html")
+            self.assertIsNone(co.resolve(str(root), "index.html", "https://example.com/foo"))
+            self.assertEqual(co.resolve(str(root), "index.html", "https://chimericlabs.xyz/foo"), "foo/index.html")
+            self.assertEqual(co.resolve(str(root), "index.html", "https://chimera-defi.github.io/chimericlabs-llc/foo"), "foo/index.html")
 
 
 class DonutHtml(unittest.TestCase):
