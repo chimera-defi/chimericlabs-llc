@@ -10,6 +10,7 @@ const patterns = [
   new RegExp(`(?<![\\w"'=.\\[])${hex}(?![\\w-])`),                       // hex in CSS values (not JS selectors such as "#feed")
   /(?<=["'])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})(?=["'])/,                       // quoted 6/8-digit hex: fill="#ff0000"
   /(?<![\w-])(?:fill|stroke|color|stop-color|flood-color|lighting-color|bgcolor)\s*=\s*["']#(?:[0-9a-fA-F]{3,4})["']/i, // short hex only in colour attributes; "#abc" selectors and href="#top" stay allowed
+  /(?<![\w-])(?:fill|stroke|color|stop-color|flood-color|lighting-color|bgcolor)\s*=\s*#(?:[0-9a-fA-F]{3,8})(?![\w-])/i, // the same attributes unquoted, which HTML allows
   /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*(?!var\(|from\b)[\d.]/,       // colour functions with literal args
   /\bcolor\(\s*(?!var\(|from\b)[\w-]+\s+[\d.]/,                              // color(display-p3 1 0 0)
   new RegExp(`(?:color|background(?:-color)?|border(?:-[a-z]+)*|fill|stroke|outline(?:-color)?|box-shadow)\\s*:[^;{}]*\\b(?:${named})\\b`), // named colour values
@@ -26,9 +27,9 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => {
   return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" ? [path] : [];
 });
 
-// Text between tags is prose ("spec #5975"), not style: blank it, keeping <style>/<script> bodies and line numbers.
-const markupOnly = (src) => src.replace(/(<(style|script)\b[\s\S]*?<\/\2>)|>[^<]+(?=<)/gi,
-  (m, raw) => raw ?? m.replace(/[^\n>]/g, " "));
+// Text between tags is prose ("spec #5975") and comments are not style: blank both, keeping <style>/<script> bodies and line numbers.
+const markupOnly = (src) => src.replace(/(<(style|script)\b[\s\S]*?<\/\2>)|(<!--[\s\S]*?-->)|>[^<]+(?=<)/gi,
+  (m, raw, _tag, comment) => raw ?? (comment ? comment.replace(/[^\n]/g, " ") : m.replace(/[^\n>]/g, " ")));
 // A custom-property name such as var(--blue) is a reference, not a named colour.
 const dropVarNames = (line) => line.replace(/var\(--[\w-]+/g, "var(");
 
