@@ -92,15 +92,30 @@ const DECK = 1.1, tA = firstT(t => tail(t)[1] > DECK, 0, TM, 1), tHit = firstT(t
 const xA = tail(tA)[0], xB = nose(tHit)[0];
 
 const whale = makeWhale(uni), wScene = new THREE.Scene(); wScene.add(whale.root);
-function poseAt(t) {
+function poseParams(t) {
   const p = path(t), a = Math.abs(p.tau), hang = 1 - clamp(a * 1.4);
   const kappa = -(.5 + .75 * hang * hang) + .08 * Math.sin(t * 2.1);
   const roll = lerp(.2, -.35, sm(-1, 0, p.tau)) + (p.tau > 0 ? -.9 * sm(0, 1, p.tau) : 0), tau = -.5 * hang + .25 * Math.sin(t * .9);
   const flap = (p.tau < -.2 ? .5 * Math.sin(t * 4.2) * (1 - sm(-1, -.2, p.tau)) : .18 * Math.sin(t * 1.6) * hang) - .35 * sm(.3, .95, p.tau);
   const fin = clamp(.15 + .55 * sm(-.9, -.1, p.tau) - .6 * sm(.3, .9, p.tau));
-  whale.pose({ kappa, roll, tau, lat: .06 * Math.sin(t * 1.4), flap, finL: fin, finR: clamp(fin * .85 + .1) });
-  const g = whale.root; g.position.set(p.x, p.y, p.z); g.rotation.set(0, -.5 + .25 * (p.tau > 0 ? sm(0, 1, p.tau) : 0), p.heading, 'ZYX');
+  return { p, q: { kappa, roll, tau, lat: .06 * Math.sin(t * 1.4), flap, finL: fin, finR: clamp(fin * .85 + .1) }, yaw: -.5 + .25 * (p.tau > 0 ? sm(0, 1, p.tau) : 0) };
+}
+function poseAt(t) {
+  const { p, q, yaw } = poseParams(t);
+  whale.pose(q);
+  const g = whale.root; g.position.set(p.x, p.y, p.z); g.rotation.set(0, yaw, p.heading, 'ZYX');
   g.scale.setScalar(L); uni.objScale.value = L; g.updateMatrixWorld(true);
+}
+const _ptV = new THREE.Vector3(), _ptQ = new THREE.Quaternion(), _ptE = new THREE.Euler(), _ptM = new THREE.Matrix4();
+function pointAt(t, rest) {                          // world position of a rest-space whale point at time t, without deforming the meshes
+  const { p, q, yaw } = poseParams(t), l = whale.mapRest(rest, q, t);
+  _ptE.set(0, yaw, p.heading, 'ZYX');
+  _ptM.compose(_ptV.set(p.x, p.y, p.z), _ptQ.setFromEuler(_ptE), new THREE.Vector3(L, L, L));
+  return new THREE.Vector3(l[0], l[1], l[2]).applyMatrix4(_ptM).toArray();
+}
+function blowAt(t) {                                 // blowhole world position and the velocity it carries at time t
+  const p0 = pointAt(t, whale.blowholeRest), p1 = pointAt(t + .01, whale.blowholeRest);
+  return { p: p0, v: [(p1[0] - p0[0]) / .01, (p1[1] - p0[1]) / .01, (p1[2] - p0[2]) / .01] };
 }
 
 // ---- splash: cloud blobs torn up by the breach, same density and light as the deck; sizes follow a power law so a few big heaps lead
@@ -128,10 +143,45 @@ function splashAt(t) {
 }
 
 // ---- drops: a few hundred ballistic sprites, sized by distance so near ones read as drops, far ones as glints
-const drops = [], G = 5;
+const drops = [], mist = [], G = 5;
 const fling = (n, x, t0, t1, up, out, s0, s1) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, o = rr(out * .3, out); drops.push({ t0: rr(t0, t1), p: [x + rr(-.5, .5), .9, rr(-.4, .4)], v: [Math.cos(a) * o, rr(up * .4, up), Math.sin(a) * o], life: rr(1, 1.8), s: rr(s0, s1) }); } };
 fling(110, xA, tA - .3, tA + .6, 6, 2.2, .02, .045); fling(170, xB, tHit - .05, tHit + .5, 7.5, 3, .02, .05);
 for (let i = 0; i < 140; i++) { const t0 = rr(.2, 3.2), p = path(t0), f = rr(-.5, .5); drops.push({ t0, p: [p.x + Math.cos(p.heading) * f * L * .9, p.y + Math.sin(p.heading) * f * L * .9 - .3, p.z + rr(-.25, .25)], v: [rr(-.4, .4), rr(-.6, 0), rr(-.3, .3)], life: rr(1, 2), s: rr(.015, .04) }); }
+// ---- blowhole spout: on surfacing and at the apex, a sunlit V-shaped plume rises, spreads and falls back as droplets, with a small foam ring at the hole
+let sseed = 97; const srnd = () => (sseed = (sseed * 16807) % 2147483647) / 2147483647, sr = (a, b) => a + (b - a) * srnd();
+const SPOUT = [{ t: tA + .12, pow: .86 }, { t: TM - .38, pow: 1 }];
+for (const ev of SPOUT) {
+  for (let i = 0; i < 110; i++) {                   // two misty plumes leaning apart into a V, expanding as they climb
+    const side = srnd() < .5 ? -1 : 1, p0 = sr(0, .22), t0 = ev.t + p0, b = blowAt(t0);
+    mist.push({ t0, p: [b.p[0] + side * sr(.01, .045), b.p[1] + .02, b.p[2] + sr(-.04, .04)],
+      v: [b.v[0] + side * sr(.28, 1.0) * (.4 + .6 * ev.pow) + sr(-.08, .08), b.v[1] + sr(1.55, 3.1) * ev.pow, b.v[2] + sr(-.32, .32) * ev.pow],
+      g: sr(1.35, 2.3), life: sr(.7, 1.18), s0: sr(.065, .115), s1: sr(.24, .46), a: sr(.38, .62) });
+  }
+  for (let i = 0; i < 30; i++) {                    // a looser central veil joining the V
+    const t0 = ev.t + sr(0, .26), b = blowAt(t0);
+    mist.push({ t0, p: [b.p[0] + sr(-.03, .03), b.p[1] + .02, b.p[2] + sr(-.03, .03)],
+      v: [b.v[0] + sr(-.2, .2), b.v[1] + sr(1.0, 2.2) * ev.pow, b.v[2] + sr(-.24, .24)], g: sr(1.45, 2.4), life: sr(.6, 1), s0: sr(.055, .095), s1: sr(.18, .32), a: sr(.3, .5) });
+  }
+  for (let i = 0; i < 95; i++) {                    // droplets thrown up along the V, then pulled back down
+    const side = srnd() < .5 ? -1 : 1, t0 = ev.t + sr(0, .3), b = blowAt(t0);
+    drops.push({ t0, p: [b.p[0] + side * sr(0, .04), b.p[1] + .015, b.p[2] + sr(-.045, .045)],
+      v: [b.v[0] + side * sr(.2, .75) * (.4 + .6 * ev.pow) + sr(-.14, .14), b.v[1] + sr(1.15, 3.25) * ev.pow, b.v[2] + sr(-.4, .4) * ev.pow],
+      life: sr(.82, 1.5), s: sr(.018, .05), a: .92, g: 5, wind: 1 });
+  }
+  for (let i = 0; i < 10; i++) {                    // small ring of foam around the blowhole, hugging the head top
+    const a = srnd() * 6.283, rad = sr(.9, 1.65), t0 = ev.t + sr(0, .1), b = blowAt(t0);
+    const p0 = pointAt(t0, whale.surfacePoint(whale.blowholeU + Math.cos(a) * .022 * rad, whale.blowholePhi + Math.sin(a) * .13 * rad));
+    drops.push({ t0, p: [p0[0], p0[1] + .006, p0[2]],
+      v: [b.v[0] + Math.cos(a) * sr(.02, .11), b.v[1] + sr(.03, .14), b.v[2] + Math.sin(a) * sr(.02, .11)], life: sr(1.1, 1.75), s: sr(.02, .044), a: 1, g: .12, wind: 0 });
+  }
+}
+// ---- water sheeting off the body during the breach
+for (let i = 0; i < 20; i++) {
+  const t0 = sr(.42, 5.7), u = sr(.17, .93), phi = sr(0, 6.283), p0 = pointAt(t0, whale.surfacePoint(u, phi)), c = path(t0);
+  const dx = p0[0] - c.x, dy = p0[1] - c.y, dz = p0[2] - c.z, dn = Math.hypot(dx, dy, dz) || 1;
+  drops.push({ t0, p: p0, v: [dx / dn * sr(.15, .55) + sr(-.22, .22), dy / dn * sr(.1, .38) - sr(.08, .32), dz / dn * sr(.15, .55) + sr(-.18, .18)],
+    life: sr(.85, 1.6), s: sr(.014, .036), a: .84, g: 5, wind: 1 });
+}
 const DN = drops.length, dpos = new Float32Array(DN * 3), dal = new Float32Array(DN), dsz = new Float32Array(DN), dg = new THREE.BufferGeometry();
 dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); dg.setAttribute('alpha', new THREE.BufferAttribute(dal, 1)); dg.setAttribute('size', new THREE.BufferAttribute(dsz, 1));
 const dU = { px: { value: 500 }, sunCol: uni.sunCol, night: uni.night, glowCol: uni.glowCol };
@@ -141,11 +191,29 @@ const dScene = new THREE.Scene(), dPts = new THREE.Points(dg, new THREE.ShaderMa
 dPts.frustumCulled = false; dScene.add(dPts);
 function dropsAt(t) {
   for (let i = 0; i < DN; i++) {
-    const d = drops[i], age = t - d.t0, pr = age / d.life; dal[i] = 0; if (age < 0 || pr > 1) continue;
-    const y = d.p[1] + d.v[1] * age - .5 * G * age * age, fall = d.v[1] - G * age; if (fall < 0 && y < DECK + .2) continue;   // back into the cloud
-    dpos.set([d.p[0] + d.v[0] * age - WIND * P.wind * age, y, d.p[2] + d.v[2] * age], i * 3); dal[i] = .6 * (1 - sm(.6, 1, pr)) * Math.min(1, age * 10); dsz[i] = d.s;
+    const d = drops[i], age = t - d.t0, pr = age / d.life, g = d.g ?? G; dal[i] = 0; if (age < 0 || pr > 1) continue;
+    const y = d.p[1] + d.v[1] * age - .5 * g * age * age, fall = d.v[1] - g * age; if (fall < 0 && y < DECK + .2) continue;   // back into the cloud
+    dpos.set([d.p[0] + d.v[0] * age - WIND * P.wind * age * (d.wind ?? 1), y, d.p[2] + d.v[2] * age], i * 3);
+    dal[i] = (d.a ?? .6) * (1 - sm(.6, 1, pr)) * Math.min(1, age * 10); dsz[i] = d.s;
   }
   for (const k of ['position', 'alpha', 'size']) dg.attributes[k].needsUpdate = true;
+}
+// ---- spout mist: soft expanding lit puffs, separate from the hard droplets so they stay hazy
+const MN = mist.length, mpos = new Float32Array(MN * 3), mal = new Float32Array(MN), msz = new Float32Array(MN), mg = new THREE.BufferGeometry();
+mg.setAttribute('position', new THREE.BufferAttribute(mpos, 3)); mg.setAttribute('alpha', new THREE.BufferAttribute(mal, 1)); mg.setAttribute('size', new THREE.BufferAttribute(msz, 1));
+const mU = { px: dU.px, sunCol: uni.sunCol, night: uni.night, glowCol: uni.glowCol };
+const mPts = new THREE.Points(mg, new THREE.ShaderMaterial({ transparent: true, depthTest: true, depthWrite: false, uniforms: mU,
+  vertexShader: 'attribute float alpha, size; varying float vA; uniform float px; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); float s = size*px/-mv.z; vA = alpha*clamp(s/6., .25, 1.); gl_PointSize = max(s, 2.); gl_Position = projectionMatrix*mv; }',
+  fragmentShader: 'varying float vA; uniform vec3 sunCol, glowCol; uniform float night; void main(){ float d = length(gl_PointCoord - .5)*2.; vec3 lit = mix(vec3(1.28, 1.17, 1.02), sunCol, .22); gl_FragColor = vec4(mix(lit, glowCol*1.3, night*.75), smoothstep(1., .12, d)*vA); }' }));
+mPts.frustumCulled = false; mPts.renderOrder = 2; dScene.add(mPts);
+function spoutAt(t) {
+  for (let i = 0; i < MN; i++) {
+    const m = mist[i], age = t - m.t0, pr = age / m.life; mal[i] = 0; if (age < 0 || pr > 1) continue;
+    const k = 1 - .34 * pr;
+    mpos.set([m.p[0] + m.v[0] * age * k - WIND * P.wind * age * .35, m.p[1] + m.v[1] * age * k - .5 * m.g * age * age, m.p[2] + m.v[2] * age * k], i * 3);
+    mal[i] = m.a * sm(0, .12, pr) * (1 - pr) ** 1.35; msz[i] = m.s0 + (m.s1 - m.s0) * Math.sqrt(pr);
+  }
+  for (const k of ['position', 'alpha', 'size']) mg.attributes[k].needsUpdate = true;
 }
 
 // ---- one frame. passes > 1 accumulates jittered passes at a fixed time (film stills); the live page adds one pass per frame.
@@ -166,7 +234,7 @@ function frame(t, { reset = false, passes = 1, live = false, moving = false } = 
   }
   const timeMoved = t !== sceneT; sceneT = t;
   let dt = t - phaseT; if (dt < -T / 2) dt += T; phaseT = t; phase = live ? phase + dt * P.wind : t * P.wind;   // a wind change never jumps the clouds; the loop wrap neither
-  cu.time.value = phase; cu.hfP.value.w = phase * WIND; cu.clock.value = uni.clock.value = t; poseAt(t); splashAt(t); dropsAt(t);
+  cu.time.value = phase; cu.hfP.value.w = phase * WIND; cu.clock.value = uni.clock.value = t; poseAt(t); splashAt(t); dropsAt(t); spoutAt(t);
   const wp = path(t); cu.glowPos.value.set(wp.x, wp.y, wp.z, .55 * cu.night.value);
   uni.sunDir.value.copy(SUN).transformDirection(cam.matrixWorldInverse); uni.upV.value.set(0, 1, 0).transformDirection(cam.matrixWorldInverse);
   dU.px.value = h / (2 * Math.tan(cam.fov * rad / 2));
