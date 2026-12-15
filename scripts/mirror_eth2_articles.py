@@ -120,7 +120,9 @@ class ArticleMirror(HTMLParser):
             if "preload" in relations or "modulepreload" in relations:
                 return
             if "stylesheet" in relations:
-                self.output.append(shared_css(attributes["href"], self.source, self.origin, self.assets))
+                href = attributes.get("href")
+                if href:
+                    self.output.append(shared_css(href, self.source, self.origin, self.assets))
                 return
         # Preserve raw SVG attribute casing and all article markup.
         self.output.append(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))

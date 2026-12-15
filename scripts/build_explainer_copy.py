@@ -53,6 +53,8 @@ def relative(html):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit(__doc__.strip())
     out = pathlib.Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     ok = True

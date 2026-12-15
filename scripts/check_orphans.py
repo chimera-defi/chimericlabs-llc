@@ -38,6 +38,14 @@ def is_page_text(text):
     return "<html" in head or "<title" in head
 
 
+def inside_root(root, path):
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except (ValueError, OSError, RuntimeError):
+        return False
+
+
 def is_page(path):
     with open(path, errors="ignore") as f:
         return is_page_text(f.read(4000))
@@ -70,9 +78,14 @@ def main():
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
     root = pathlib.Path(args.site).resolve()
+    if not (root / "index.html").is_file():
+        print(f"check_orphans: {root}/index.html is missing; cannot walk links from the home page", file=sys.stderr)
+        sys.exit(1)
     root_str = os.fspath(root)
     texts, pages = {}, set()
     for p in root.rglob("*.html"):
+        if not inside_root(root, p):
+            continue
         rel = p.relative_to(root).as_posix()
         text = p.read_text(errors="ignore")
         if is_page_text(text):
