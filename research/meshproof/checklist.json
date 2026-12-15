@@ -807,6 +807,7 @@
     "compare-table",
     "providers",
     "copy",
+    "features",
     "compare"
    ]
   },

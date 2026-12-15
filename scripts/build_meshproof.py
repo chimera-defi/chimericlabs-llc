@@ -370,6 +370,7 @@ def check_checklist():
         ok = (isinstance(pr, dict)
               and all(type(pr.get(k)) in (int, float) and pr[k] >= 0 for k in ('in', 'out'))
               and isinstance(pr.get('date'), str) and isinstance(pr.get('time'), str)
+              and bool(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', pr['time']))
               and isinstance(pr.get('src'), str) and pr['src'].startswith('https://'))
         if ok:
             try:
