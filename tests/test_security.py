@@ -1,6 +1,9 @@
 """Security regression tests for site scripts. Run: python3 -m unittest tests/test_security.py"""
 import base64
+import datetime as dt
+import os
 import pathlib
+import pickle
 import subprocess
 import sys
 import tempfile
@@ -9,6 +12,7 @@ import unittest
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+import check_orphans  # noqa: E402
 import share  # noqa: E402
 
 GIF = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==")
@@ -47,6 +51,165 @@ class SymlinkBoundary(unittest.TestCase):
             self.assertNotIn("evil.html", p.stdout)
         finally:
             d.cleanup()
+
+
+class CheckOrphansBoundary(unittest.TestCase):
+    def test_resolve_rejects_traversal_outside_site(self):
+        d, root, outside = SymlinkBoundary().make()
+        try:
+            self.assertIsNone(check_orphans.resolve(str(root), "index.html", "../outside.html"))
+        finally:
+            outside.unlink()
+            d.cleanup()
+
+    def test_symlinked_index_outside_site_fails_instead_of_passing_empty(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        root.mkdir()
+        outside = pathlib.Path(d.name) / "outside.html"
+        outside.write_text(PAGE)
+        (root / "index.html").symlink_to(outside)
+        try:
+            p = subprocess.run([sys.executable, str(SCRIPTS / "check_orphans.py"), str(root)],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("index.html is missing", p.stderr)
+            self.assertNotIn("0 of 0", p.stdout)
+        finally:
+            d.cleanup()
+
+
+class ShareOutput(unittest.TestCase):
+    def test_watch_page_escapes_untrusted_video_fields(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        (root / "assets" / "cards" / "home.jpg").write_bytes(GIF)
+        (root / "watch" / "a").mkdir(parents=True)
+        (root / "watch" / "a" / "card.jpg").write_bytes(GIF)
+        (root / "index.html").write_text(
+            '<html><head><title>Home</title><link rel="icon" href="/favicon.ico" onload="alert(9)"></head>'
+            '<body><main><h2 id=\'x" onmouseover="alert(4)\'>Clip</h2>'
+            '<video controls poster=\'posters/a.png" onerror="alert(1)\' aria-label="Clip" width="1280" height="720" lang=\'en" onload="alert(2)\'>'
+            '<source src="films/a.mp4" type="video/mp4">'
+            '<track kind="captions" src="captions/en.vtt" onerror="alert(3)">'
+            '</video></main></body></html>')
+        try:
+            share.apply(root)
+            doc = (root / "watch" / "a" / "index.html").read_text()
+            for payload in ('onerror="alert(1)"', 'onload="alert(2)"', 'onerror="alert(3)"',
+                            'onmouseover="alert(4)"', 'onload="alert(9)"'):
+                self.assertNotIn(payload, doc)
+            self.assertIn('&quot; onerror=&quot;', doc)
+            self.assertIn('src="../../../captions/en.vtt"', doc)
+            self.assertNotIn(' default', doc.split("<track", 1)[1].split(">", 1)[0])
+        finally:
+            d.cleanup()
+
+    def test_apply_does_not_write_watch_page_through_symlink_outside(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        (root / "assets" / "cards" / "home.jpg").write_bytes(GIF)
+        (root / "watch" / "a").mkdir(parents=True)
+        outside = pathlib.Path(d.name) / "outside.html"
+        outside.write_text(PAGE)
+        (root / "watch" / "a" / "index.html").symlink_to(outside)
+        (root / "index.html").write_text(
+            '<html><head><title>Home</title></head><body><main><h2>Clip</h2>'
+            '<video poster="posters/a.png" aria-label="Clip"><source src="films/a.mp4" type="video/mp4"></video>'
+            '</main></body></html>')
+        try:
+            share.apply(root)
+            self.assertEqual(outside.read_text(), PAGE)
+        finally:
+            d.cleanup()
+
+    def test_cards_does_not_follow_dangling_card_symlink_outside(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        outside = pathlib.Path(d.name) / "outside" / "home.jpg"
+        (root / "assets" / "cards" / "home.jpg").symlink_to(outside)
+        (root / "index.html").write_text(
+            '<html><head><title>Home</title></head><body><main><p>hi</p></main></body></html>')
+        try:
+            share.cards(root)
+            self.assertFalse(outside.exists())
+        finally:
+            d.cleanup()
+
+
+class MirrorSanitizer(unittest.TestCase):
+    def test_drops_event_handlers_and_javascript_urls(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            parser.feed('<main><img src="/a.png" onerror="alert(1)">'
+                        '<a href="javascript:alert(2)">x</a>'
+                        '<a href="java&#115;cript:alert(3)">y</a>'
+                        '<a href="/ok">ok</a></main>')
+            parser.close()
+            out = "".join(parser.output)
+            self.assertNotIn("onerror", out)
+            self.assertNotIn("javascript:", out.lower())
+            self.assertNotIn("java&#115;cript:", out)
+            self.assertIn('href="https://example.test/ok"', out)
+
+
+class CleanTag(unittest.TestCase):
+    def test_neutralizes_unquoted_and_entity_split_schemes(self):
+        for tag, want in [
+            ("<a href=javascript:alert(1)>", '<a href="#">'),
+            ('<a href="java&#9;script:x">', '<a href="#">'),
+            ('<a href="java&#x0A;script:x" class=k>', '<a href="#" class=k>'),
+            ("<img src=x onerror=alert(1)/>", "<img src=x />"),
+        ]:
+            self.assertEqual(share.clean_tag(tag), want)
+
+    def test_leaves_benign_attribute_values_alone(self):
+        for tag in ['<p title="go onward = now">', '<a title="a onerror=b">', '<a href="/x" class="one">',
+                    '<a data-on="yes" title="on the way">', '<img src="data:image/png;base64,AA">',
+                    '<link rel="icon" href="data:image/svg+xml,%3Csvg%3E">']:
+            self.assertEqual(share.clean_tag(tag), tag)
+
+
+class LocalFileBoundaries(unittest.TestCase):
+    def test_commit_sweep_does_not_unpickle_cache(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = pathlib.Path(d) / "home"
+            cache = home / ".cache" / "token-usage" / "commit_rows.pkl"
+            cache.parent.mkdir(parents=True)
+            marker = pathlib.Path(d) / "pwned"
+
+            class Evil:
+                def __reduce__(self):
+                    return (open, (str(marker), "w"))
+
+            cache.write_bytes(pickle.dumps({"ver": "x", "rows": Evil()}))
+            env = dict(os.environ, HOME=str(home))
+            p = subprocess.run([sys.executable, str(REPO / "scripts/token-usage/commit_sweep.py"),
+                                str(pathlib.Path(d) / "out.csv"), "--roots", str(home)],
+                               capture_output=True, text=True, env=env)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertFalse(marker.exists())
+
+    def test_snapshot_weekly_does_not_overwrite_through_tmp_symlink(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            victim = root / "victim.txt"
+            victim.write_text("ORIGINAL")
+            today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+            target = root / "weekly_limit.csv"
+            cols = ("date,week_reset,percent_used,fable_percent,split_claude_code,split_chats,"
+                    "split_cowork,split_other,sampled_at")
+            target.write_text(cols + "\n" + f"{today},2026-12-20T00:00:00+00:00,50,,,,,,\n")
+            (root / "weekly_limit.tmp").symlink_to(victim)
+            p = subprocess.run([sys.executable, "-I", str(REPO / "scripts/token-usage/snapshot_weekly.py"),
+                                "--csv", str(target)], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(victim.read_text(), "ORIGINAL")
+            self.assertIn(today, target.read_text())
 
 
 if __name__ == "__main__":

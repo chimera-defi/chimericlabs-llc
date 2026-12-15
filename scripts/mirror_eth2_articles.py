@@ -12,6 +12,8 @@ from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
 
+from share import clean_tag
+
 
 ARTICLES = {
     "ethereum-client-bakeoff": ("Ethereum client bake-off",),
@@ -124,8 +126,8 @@ class ArticleMirror(HTMLParser):
                 if href:
                     self.output.append(shared_css(href, self.source, self.origin, self.assets))
                 return
-        # Preserve raw SVG attribute casing and all article markup.
-        self.output.append(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
+        # Preserve raw SVG attribute casing and all article markup, minus active attributes.
+        self.output.append(clean_tag(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text())))
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
             self.output.append(
