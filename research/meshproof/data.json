@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-14",
+ "checked": "2026-12-15",
  "market": "https://www.surplusintelligence.ai/markets",
  "mesh": {
   "name": "MeshProof",
@@ -53,13 +53,14 @@
     "https://github.com/BlockRunAI/ClawRouter",
     "https://blockrun.ai/pricing"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2026-12-12",
-    "time": "19:22",
-    "src": "https://blockrun.ai/pricing"
+    "date": "2026-12-15",
+    "time": "20:14",
+    "src": "https://blockrun.ai/pricing",
+    "currency": "USD"
    },
    "crypto": true,
    "kind": "router",
@@ -133,13 +134,14 @@
     "https://openrouter.ai/docs/guides/overview/auth/byok",
     "https://openrouter.ai/docs/faq"
    ],
-   "checked": "2026-12-14",
+   "checked": "2026-12-15",
    "price": {
     "out": 8.1,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 0.253
+    "in": 0.23,
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "router",
@@ -158,13 +160,14 @@
     "https://www.surplusintelligence.ai/markets",
     "https://x.com/AskSurplus/status/2131482673629540788"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
-    "out": 1.37968,
-    "date": "2026-12-12",
-    "time": "15:14",
+    "out": 0.63,
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://www.surplusintelligence.ai/markets",
-    "in": 0.275936
+    "in": 0.13,
+    "currency": "USD"
    },
    "crypto": true,
    "kind": "router",
@@ -185,13 +188,14 @@
     "https://docs.venice.ai/guides/features/tee-e2ee-models",
     "https://cdn.venice.ai/lp/diem"
    ],
-   "checked": "2026-12-14",
+   "checked": "2026-12-15",
    "price": {
     "out": 10.0,
-    "date": "2026-12-12",
-    "time": "16:39",
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://api.venice.ai/api/v1/models",
-    "in": 2.0
+    "in": 2.0,
+    "currency": "USD"
    },
    "crypto": true,
    "kind": "router",
@@ -438,13 +442,14 @@
     "https://www.requesty.ai/ai-gateway",
     "https://www.requesty.ai/pricing"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "out": 10.0,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 2.0
+    "in": 2.0,
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "router",
@@ -463,13 +468,14 @@
     "https://vercel.com/docs/ai-gateway/pricing",
     "https://vercel.com/docs/ai-gateway/models-and-providers/provider-options"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "out": 10.0,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 2.0
+    "in": 2.0,
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "router",
@@ -545,13 +551,14 @@
     "https://www.together.ai/serverless-inference",
     "https://www.together.ai/blog/serverless-ai-inference"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "out": 10.0,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 2.0
+    "in": 2.0,
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "provider",
@@ -620,13 +627,14 @@
    "sources": [
     "https://saygm.com"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
-    "out": 5.6,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "out": 5.96,
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 1.12
+    "in": 1.19,
+    "currency": "USD"
    },
    "crypto": true,
    "kind": "router",
@@ -1123,13 +1131,14 @@
    "sources": [
     "https://www.cheaperinference.com/docs"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "out": 4.95,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 0.238
+    "in": 0.228,
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "router",
@@ -1180,13 +1189,14 @@
     "https://nano-gpt.com",
     "https://byoklist.com/guides/openrouter-alternatives"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "out": 7.0,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 1.4
+    "in": 1.4,
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "router",
@@ -1202,13 +1212,14 @@
    "sources": [
     "https://routerplus.com"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "out": 14.0,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 2.5
+    "in": 2.5,
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "router",
@@ -1244,13 +1255,14 @@
     "https://llmgateway.io/models/kimi-k3.1-pro",
     "https://llmgateway.io/pricing"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "in": 1.84,
     "out": 9.5,
-    "date": "2026-12-12",
-    "time": "18:19",
-    "src": "https://llmgateway.io/models/kimi-k3.1-pro"
+    "date": "2026-12-15",
+    "time": "20:14",
+    "src": "https://llmgateway.io/models/kimi-k3.1-pro",
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "router",
@@ -1371,13 +1383,14 @@
     "https://inference.net",
     "https://x.com/inferencenet"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
-    "out": 9.0,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "out": 6.75,
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 1.8
+    "in": 1.35,
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "provider",
@@ -1425,13 +1438,14 @@
    "sources": [
     "https://www.baseten.co"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "out": 10.0,
-    "date": "2026-12-12",
-    "time": "16:38",
+    "date": "2026-12-15",
+    "time": "20:14",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
-    "in": 2.0
+    "in": 2.0,
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "provider",
@@ -1447,13 +1461,14 @@
    "sources": [
     "https://morphllm.com"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "in": 2.5,
     "out": 14.0,
-    "date": "2026-12-12",
-    "time": "18:20",
-    "src": "https://www.morphllm.com/pricing.md"
+    "date": "2026-12-15",
+    "time": "20:14",
+    "src": "https://www.morphllm.com/pricing.md",
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "provider",
@@ -1470,13 +1485,14 @@
    "sources": [
     "https://docs.sailresearch.com/pricing"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "in": 1.5,
     "out": 10.0,
-    "date": "2026-12-12",
-    "time": "18:20",
-    "src": "https://docs.sailresearch.com/pricing"
+    "date": "2026-12-15",
+    "time": "20:14",
+    "src": "https://docs.sailresearch.com/pricing",
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "provider",
@@ -1741,13 +1757,14 @@
     "https://www.lyber.ai/",
     "https://x.com/ConejoCapital/status/2129996137079943172"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "in": 4.0,
     "out": 15.0,
-    "date": "2026-12-12",
-    "time": "19:10",
-    "src": "https://www.lyber.ai/"
+    "date": "2026-12-15",
+    "time": "20:14",
+    "src": "https://www.lyber.ai/",
+    "currency": "USD"
    },
    "crypto": false,
    "kind": "router",
@@ -1883,13 +1900,14 @@
     "https://opencheap.si/",
     "https://opencheap.si/llms.txt"
    ],
-   "checked": "2026-12-12",
+   "checked": "2026-12-15",
    "price": {
     "in": 1.63,
     "out": 2.47,
-    "date": "2026-12-12",
-    "time": "17:23",
-    "src": "https://opencheap.si/llms.txt"
+    "date": "2026-12-15",
+    "time": "20:14",
+    "src": "https://opencheap.si/llms.txt",
+    "currency": "USD"
    },
    "crypto": true,
    "kind": "router",
