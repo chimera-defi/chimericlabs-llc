@@ -76,8 +76,8 @@ def price_cell(p):
     pr = p.get('price')
     if not pr:
         return UNSOURCED, ''
-    model = price_model()
-    return f'{esc(model)}: ${price_value(pr["in"])} in / ${price_value(pr["out"])} out (USD per 1M)', f'{basket(p):.6f}'
+    cur = pr.get('currency', 'USD')
+    return f'{esc(price_model())}: ${price_value(pr["in"])} in / ${price_value(pr["out"])} out ({cur} per 1M)', f'{basket(p):.6f}'
 
 
 def price_date(p):
@@ -95,7 +95,7 @@ def details(p):
             parts.append(f'<p><b>{label}:</b> {esc(p[k])}</p>')
         elif k == 'routing':
             parts.append(f'<p><b>{label}:</b> {UNSOURCED}.</p>')
-    return f'<details><summary>Routing and risk</summary>{"".join(parts)}</details>'
+    return f'<details><summary>Routing and risk</summary>{"".join(parts)}</details>' if parts else ''
 
 
 def project_rows(kind):
@@ -153,7 +153,7 @@ def table_block(kind, sid, title, intro, cols, num):
 
 
 def table_cols():
-    return ['Project', 'Type', 'Crypto', 'Token · chain', f'Price: {price_model()} (USD/1M in / out)', 'Price as of', 'Fee model and subscription', 'Features, routing and risk', 'Sources']
+    return ['Project', 'Type', 'Crypto', 'Token · chain', f'Price: {esc(price_model())} (USD/1M in / out)', 'Price as of', 'Fee model and subscription', 'Features, routing and risk', 'Sources']
 
 
 def block_table():
@@ -369,16 +369,17 @@ def check_checklist():
             continue
         ok = (isinstance(pr, dict)
               and all(type(pr.get(k)) in (int, float) and pr[k] >= 0 for k in ('in', 'out'))
-              and isinstance(pr.get('date'), str) and isinstance(pr.get('time'), str)
-              and bool(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', pr['time']))
-              and isinstance(pr.get('src'), str) and pr['src'].startswith('https://'))
+              and isinstance(pr.get('date'), str)
+              and isinstance(pr.get('time'), str) and bool(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', pr['time']))
+              and isinstance(pr.get('src'), str) and pr['src'].startswith('https://')
+              and pr.get('currency') == 'USD')
         if ok:
             try:
                 date.fromisoformat(pr['date'])
             except ValueError:
                 ok = False
         if not ok:
-            gone.append(f'project {p["name"]!r} price needs in/out, date, time and https src')
+            gone.append(f'project {p["name"]!r} price needs in/out, currency, date, time and https src')
     routers = [p for p in data['projects'] if p.get('kind') == 'router']
     if routers and not (any(p.get('crypto') for p in routers) and any(not p.get('crypto') for p in routers)):
         gone.append('the router tables need both crypto and non-crypto rows')

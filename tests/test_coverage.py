@@ -302,6 +302,17 @@ class MeshProof(unittest.TestCase):
                 gone = bm.check_checklist()
             self.assertTrue(any("without a src" in g for g in gone), gone)
 
+    def test_check_checklist_rejects_bad_price_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, mesh, data = self._mini_repo(tmp, "<p><b>1%</b></p>")
+            data["projects"][0]["price"] = {"in": 1, "out": 2, "date": "2026-12-15",
+                                            "time": "25:99", "src": "https://example.com",
+                                            "currency": "USD"}
+            with patch.object(bm, "ROOT", mesh), patch.object(bm, "repo", repo), \
+                    patch.object(bm, "page", mesh / "index.html"), patch.object(bm, "data", data):
+                gone = bm.check_checklist()
+            self.assertTrue(any("price needs" in g for g in gone), gone)
+
 
 class FilmKitPage(unittest.TestCase):
     def test_fill_and_seconds(self):
