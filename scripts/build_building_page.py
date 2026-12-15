@@ -235,7 +235,7 @@ def monthly_html(months, before_ai):
         sys.exit("monthly chart needs at least two full months of commits")
     base = before_ai["commits"] / before_ai["months"]
     left, right, top, bottom, w, h = 52, 56, 12, 28, 420, 220
-    top_n = -(-max(n for _, n, _, _ in months) // 1000) * 1000
+    top_n = max(1, -(-max(n for _, n, _, _ in months) // 1000) * 1000)
     slot = (w - left - right) / len(months)
     y = lambda v: top + (h - top - bottom) * (1 - v / top_n)
     parts = []

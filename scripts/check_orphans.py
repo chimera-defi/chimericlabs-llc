@@ -54,12 +54,16 @@ def is_page(path):
 def resolve(root, page, href):
     """Map an href on `page` to a site path like 'research/sha256/index.html', or None if off-site."""
     base = "https://chimericlabs.xyz/" + page
-    url = urlsplit(urljoin(base, href.strip()))
-    host_path = url.netloc + url.path
-    if url.netloc in SITE_HOSTS:
+    try:
+        url = urlsplit(urljoin(base, href.strip()))
+    except ValueError:
+        return None
+    netloc = url.netloc.lower()
+    host_path = netloc + url.path
+    if netloc in SITE_HOSTS:
         path = url.path
-    elif host_path.startswith(GH_PAGES_PREFIX):
-        path = host_path[len(GH_PAGES_PREFIX):]
+    elif netloc == "chimera-defi.github.io" and host_path.lower().startswith(GH_PAGES_PREFIX):
+        path = url.path[len(GH_PAGES_PREFIX) - len(netloc):]
     else:
         return None
     path = unquote(path).lstrip("/")

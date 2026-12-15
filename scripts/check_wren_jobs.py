@@ -55,9 +55,12 @@ def page_jobs(path):
 
 
 def main():
-    host = host_jobs()
+    try:
+        host = host_jobs()
+        page, bad_groups, crypto_n = page_jobs(PAGE)
+    except (OSError, subprocess.SubprocessError) as error:
+        sys.exit(f"check_wren_jobs: {error}")
     crypto = {j for j in host if "crypto" in j}
-    page, bad_groups, crypto_n = page_jobs(PAGE)
     if crypto_n != len(crypto):
         bad_groups.append(f"Crypto: heading says {crypto_n}, host has {len(crypto)}")
     missing = sorted(host - crypto - page)

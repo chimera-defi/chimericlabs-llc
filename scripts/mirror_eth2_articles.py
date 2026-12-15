@@ -2,6 +2,7 @@
 """Mirror the four server-rendered eth2-quickstart articles for GitHub Pages."""
 
 import argparse
+import http.client
 from functools import lru_cache
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -34,7 +35,7 @@ def fetch(url, attempts=3):
         try:
             with urlopen(url, timeout=60) as response:
                 return response.read()
-        except (OSError, URLError, ValueError) as error:
+        except (OSError, URLError, ValueError, http.client.HTTPException) as error:
             if attempt == attempts:
                 raise ValueError(f"Could not fetch {url}: {error}") from error
             time.sleep(2 * attempt)

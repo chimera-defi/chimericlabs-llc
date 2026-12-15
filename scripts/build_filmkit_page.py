@@ -62,8 +62,19 @@ def main():
     ap.add_argument("--check", action="store_true", help="fail if the page differs from films.json")
     args = ap.parse_args()
     page = DIR / "index.html"
-    data = json.loads((DIR / "films.json").read_text(encoding="utf-8"))
+    try:
+        data = json.loads((DIR / "films.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        sys.exit(f"films.json: {error}")
+    if not isinstance(data, dict) or not isinstance(data.get("description"), str) or not isinstance(data.get("films"), list):
+        sys.exit("films.json: expected a description string and a films list")
+    required = ("id", "title", "seconds", "aspect", "w", "h", "poster", "mp4", "line", "credits")
     for f in data["films"]:
+        if not isinstance(f, dict):
+            sys.exit("films.json: each film must be an object")
+        missing = [key for key in required if key not in f]
+        if missing:
+            sys.exit(f'films.json: film {f.get("id", "?")} is missing {", ".join(missing)}')
         for key in ("mp4", "poster"):
             if not (DIR / f[key]).resolve().is_file():
                 sys.exit(f'{f["id"]}: {key} {f[key]} is missing')

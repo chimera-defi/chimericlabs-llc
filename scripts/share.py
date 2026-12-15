@@ -260,7 +260,10 @@ def image_url(root, p):
 
 def tags(root, p, info, extra="", collapsible=False):
     t, d, u, img = info["title"], info["desc"], url_of(root, p), image_url(root, p)
-    dims = size(root / card_rel(root, p)) or (CARD_W, CARD_H)
+    try:
+        dims = size(root / card_rel(root, p)) or (CARD_W, CARD_H)
+    except OSError:
+        dims = (CARD_W, CARD_H)
     pairs = [("property", "og:site_name", "ChimericLabs"), ("property", "og:title", t), ("property", "og:description", d),
              ("property", "og:type", info["type"]), ("property", "og:url", u), ("property", "og:image", img),
              ("property", "og:image:width", str(dims[0])), ("property", "og:image:height", str(dims[1])),
@@ -276,6 +279,8 @@ def tags(root, p, info, extra="", collapsible=False):
 
 def put_block(src, block):
     src = BLOCK.sub("", OLD_META.sub("", src))
+    if "</head>" not in src:
+        sys.exit("no </head> to put the share tags before")
     return src.replace("</head>", block + "</head>", 1)
 
 
@@ -333,7 +338,10 @@ def watch_page(root, p, info, v):
     vtags = (f'<meta property="og:video" content="{mp4}">\n<meta property="og:video:secure_url" content="{mp4}">\n'
              f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{w}">\n'
              f'<meta property="og:video:height" content="{h}">\n')
-    head = re.search(r"<head>(.*?)</head>", info["src"], re.S).group(1)
+    head_match = re.search(r"<head>(.*?)</head>", info["src"], re.S)
+    if not head_match:
+        sys.exit(f"{p.relative_to(root)}: no <head> to build the watch page for {stem(v)}")
+    head = head_match.group(1)
     icon = re.search(r'<link rel="icon"[^\n]*', head)
     icon_text = clean_tag(icon.group(0)) if icon else ""
     fonts = "".join(clean_tag(tag) + "\n" for tag in re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>', head))
@@ -373,13 +381,11 @@ def apply(root):
             if not inside_root(root, target):
                 continue
             seen.add(d)
-            d.mkdir(parents=True, exist_ok=True)
-            if not write_inside(root, target, doc):
-                continue
-            made.append((target, vi, vtags))
-    for f, vi, vtags in made:
-        write_inside(root, f, put_block(f.read_text(), tags(root, f, vi, vtags)))
-        write_inside(root, f, put_bars(f.read_text(), bar(url_of(root, f), vi["title"], "Share this video"), []))
+            made.append((target, vi, vtags, doc))
+    for f, vi, vtags, doc in made:
+        src = put_block(doc, tags(root, f, vi, vtags))
+        src = put_bars(src, bar(url_of(root, f), vi["title"], "Share this video"), [])
+        write_inside(root, f, src)
     for p in pages(root):
         if "watch" in p.relative_to(root).parts[:1]:
             continue
@@ -408,13 +414,19 @@ def check(root):
             if not metas.get(k):
                 bad.append(f"{rel}: missing {k}")
         img = (metas.get("twitter:image") or "").split("?")[0]
-        card = card_rel(root, p)
-        if img != f"{SITE}/{card}":
-            bad.append(f"{rel}: twitter:image {img} is not this page's card {card}")
-        elif not (root / card).exists():
-            bad.append(f"{rel}: card image {card} is missing")
-        elif (dims := size(root / card)) and not (dims[0] >= 300 and abs(dims[0] / dims[1] - 2) < 0.02):
-            bad.append(f"{rel}: card is {dims}, want 2:1 and at least 300 wide")
+        card_path = card_rel(root, p)
+        if img != f"{SITE}/{card_path}":
+            bad.append(f"{rel}: twitter:image {img} is not this page's card {card_path}")
+        elif not (card := root / card_path).exists():
+            bad.append(f"{rel}: card image {card_path} is missing")
+        else:
+            try:
+                dims = size(card)
+            except OSError:
+                bad.append(f"{rel}: card image {card_path} is not a readable image")
+            else:
+                if dims and not (dims[0] >= 300 and abs(dims[0] / dims[1] - 2) < 0.02):
+                    bad.append(f"{rel}: card is {dims}, want 2:1 and at least 300 wide")
         if metas.get("twitter:title") != shorten(metas.get("og:title") or "", 70) or metas.get("twitter:image") != metas.get("og:image"):
             bad.append(f"{rel}: twitter:title or twitter:image does not match the og tags")
         if BUNDLED not in src and "<!-- share:bar -->" not in src:

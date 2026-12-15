@@ -26,22 +26,47 @@ def noscript(repos):
     return f'<noscript><ul>{items}</ul></noscript>'
 
 def load(text):
-    return json.loads(SNAP.search(text).group(2))
+    m = SNAP.search(text)
+    if not m:
+        sys.exit("portfolio.html: repo-snapshot block is missing")
+    try:
+        snap = json.loads(m.group(2))
+    except ValueError as error:
+        sys.exit(f"portfolio.html: repo-snapshot is not valid JSON: {error}")
+    if not isinstance(snap, dict) or not isinstance(snap.get("repos"), list):
+        sys.exit("portfolio.html: repo-snapshot has no repos list")
+    return snap
+
+def matched(pattern, text, name, label):
+    m = pattern.search(text)
+    if not m:
+        sys.exit(f"{name}: {label} markers are missing")
+    return m
 
 def main(mode):
+    if mode not in ("--check", "--write"):
+        sys.exit("usage: portfolio_inventory.py [--check|--write]")
     p, h = "portfolio.html", "index.html"
-    ptxt, htxt = open(p).read(), open(h).read()
+    try:
+        ptxt, htxt = open(p).read(), open(h).read()
+    except OSError as error:
+        sys.exit(f"portfolio_inventory: {error}")
     if mode == "--write":
         repos = fetch()
         snap = {"as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"), "repos": repos}
+        matched(SNAP, ptxt, p, "repo-snapshot"); matched(LIST, ptxt, p, "inventory-list"); matched(HOME, htxt, h, "homepage count")
         ptxt = SNAP.sub(lambda m: m.group(1) + json.dumps(snap, separators=(",", ":")).replace("</", "<\\/") + m.group(3), ptxt)
         ptxt = LIST.sub(lambda m: m.group(1) + noscript(repos) + m.group(3), ptxt)
         htxt = HOME.sub(lambda m: m.group(1) + str(len(repos)) + m.group(3), htxt)
         open(p, "w").write(ptxt); open(h, "w").write(htxt)
         print(f"snapshot {snap['as_of']}: {len(repos)} repos"); return 0
     snap = load(ptxt); repos = snap["repos"]; bad = []
-    if LIST.search(ptxt).group(2) != noscript(repos): bad.append("noscript list differs from snapshot")
-    n = int(HOME.search(htxt).group(2))
+    if matched(LIST, ptxt, p, "inventory-list").group(2) != noscript(repos): bad.append("noscript list differs from snapshot")
+    home = matched(HOME, htxt, h, "homepage count")
+    try:
+        n = int(home.group(2))
+    except ValueError:
+        sys.exit(f"{h}: homepage count is not a number")
     if n != len(repos): bad.append(f"homepage says {n}, snapshot has {len(repos)}")
     print("\n".join(bad) or f"ok: {len(repos)} repos as of {snap['as_of']}"); return 1 if bad else 0
 
