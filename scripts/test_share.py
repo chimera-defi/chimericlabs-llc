@@ -112,6 +112,19 @@ class Videos(unittest.TestCase):
         src2 = self.src('<p class="figcap">Prev.</p><h3>Other</h3>' + VIDEO)
         (v2,) = share.videos(src2)
         self.assertIsNone(v2["caption"])
+        src3 = self.src('<div class="vcell">' + VIDEO +
+                        '</div><div class="vcell"><p class="figcap">Next cell.</p></div>')
+        (v3,) = share.videos(src3)
+        self.assertIsNone(v3["caption"])
+
+    def test_caption_does_not_cross_details_boundary(self):
+        src = self.src('<p class="figcap">Outside.</p><details id="d1">' + VIDEO + "</details>")
+        (v,) = share.videos(src)
+        self.assertIsNone(v["caption"])
+        src2 = self.src('<details id="d1"><summary>S</summary>' + VIDEO +
+                        '</details><p class="figcap">Outside.</p>')
+        (v2,) = share.videos(src2)
+        self.assertIsNone(v2["caption"])
 
     def test_duplicate_titles_get_caption_suffix(self):
         v2 = VIDEO.replace("a.mp4", "b.mp4").replace("a.png", "b.png")
