@@ -204,8 +204,8 @@ def block_copy():
     feats = ''.join(f'<tr><th scope="row">{esc(c["feature"])}</th><td>{esc(c["who"])}</td><td><span class="chip-s{" ok" if c["status"] == "Built" else ""}">{esc(c["status"])}</span> {esc(c["mesh"])}</td></tr>\n'
                     for c in data['copyFeatures'])
     ideas = ''.join(f'<tr><th scope="row">{esc(c["from"])}</th><td>{esc(c["idea"])}</td></tr>\n' for c in data['copyIdeas'])
-    yield f"""<section id="copy">
-<h2>What we copy</h2>
+    yield f"""<section id="features">
+<h2>Router features and design ideas</h2>
 <p>Features live routers offer and where MeshProof stands on each. Who has what, from each router's docs, read 2 Dec 2026.</p>
 <div class="scroll"><table class="stage"><caption class="sr">Router features, who has them and where MeshProof stands</caption>
 <thead><tr><th scope="col">Feature</th><th scope="col">Who has it</th><th scope="col">MeshProof</th></tr></thead>
@@ -312,7 +312,7 @@ def block_kinds():
 
 
 def block_tracked():
-    items = ''.join(f'<li><b>{esc(t["name"])}</b>: {esc(t["why"])}{" " + link(t["url"], host(t["url"])) if t.get("url") else ""}</li>\n'
+    items = ''.join(f'<li><b>{esc(t["name"])}</b>: {esc(t["why"])}{" " + link(t["url"], host(t["url"])) if t.get("url") else " No public link (unsourced)."}</li>\n'
                     for t in sorted(data['tracked'], key=lambda t: t['name'].lower()))
     yield f"""<section id="tracked">
 <h2>Tracked, not compared</h2>
@@ -323,8 +323,9 @@ def block_tracked():
 
 
 PAGE_BLOCKS = {
-    page: {'gas': block_gas, 'copy': block_copy},
-    routers_page: {'chart': block_chart, 'table': block_table, 'providers': block_providers, 'kinds': block_kinds,
+    page: {'gas': block_gas},
+    routers_page: {'chart': block_chart, 'table': block_table, 'providers': block_providers,
+                   'features': block_copy, 'kinds': block_kinds,
                    'matched': block_matched, 'paid': block_paid, 'subscription': block_subscription,
                    'speed': block_speed, 'tracked': block_tracked},
 }
@@ -432,6 +433,9 @@ def check_checklist():
             section = re.search(rf'<section id="{re.escape(s)}"[^>]*>(.*?)</section>', text, re.DOTALL)
             if not section or len(' '.join(re.sub(r'<[^>]*>', '', section[1]).split())) < 40:
                 gone.append(f'{rel} section #{s} missing or under 40 characters')
+        for s in want.get('forbidden', []):
+            if re.search(rf'<section id="{re.escape(s)}"[^>]*>', text):
+                gone.append(f'{rel} keeps comparison section #{s} that belongs on the routers page')
         srcs = re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", text, re.IGNORECASE)
         if len(srcs) < len(re.findall(r'<img\b', text, re.IGNORECASE)):
             gone.append(f'{rel} has an <img> without a src')
