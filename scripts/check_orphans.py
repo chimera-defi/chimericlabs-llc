@@ -83,7 +83,7 @@ def main():
     while queue:
         page = queue.pop()
         parser = Links()
-        parser.feed(texts[page])
+        parser.feed(texts.get(page, ""))
         for href in parser.found:
             target = resolve(root_str, page, href)
             if target in pages:
