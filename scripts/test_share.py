@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Tests for scripts/share.py. Run: python3 -I scripts/test_share.py"""
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import share  # noqa: E402
+
+PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{title}</title>
+<meta name="description" content="{desc}"></head>
+<body><main>
+<h2 id="film">A film</h2>
+{body}
+</main><footer>f</footer></body></html>"""
+
+VIDEO = ('<video controls poster="posters/a.png" aria-label="Clip one" width="1280" height="720" lang="en">'
+         '<source src="films/a.mp4" type="video/mp4">'
+         '<track kind="captions" src="captions/en.vtt" srclang="en" label="English" default>'
+         '</video>')
+
+
+def write(root, rel, text):
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+    return p
+
+
+def card(root, rel="assets/cards/home.jpg", size=(1200, 600)):
+    from PIL import Image
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", size, "#0A1311").save(p, quality=88)
+    return p
+
+
+class Info(unittest.TestCase):
+    def test_prefers_og_meta_and_article_type(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            p = write(root, "research/x/index.html",
+                      '<html><head><title>T</title>'
+                      '<meta property="og:title" content="OG T">'
+                      '<meta property="og:description" content="OG D">'
+                      '<meta name="description" content="plain D"></head><body></body></html>')
+            info = share.page_info(root, p)
+            self.assertEqual(info["title"], "OG T")
+            self.assertEqual(info["desc"], "OG D")
+            self.assertEqual(info["type"], "article")
+
+    def test_falls_back_to_title_tag_and_first_paragraph(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            p = write(root, "index.html",
+                      '<html><head><title>Plain &amp; Title</title></head>'
+                      '<body><main><p>First <b>para</b>   here.</p><p>Second.</p></main></body></html>')
+            info = share.page_info(root, p)
+            self.assertEqual(info["title"], "Plain & Title")
+            self.assertEqual(info["desc"], "First para here.")
+            self.assertEqual(info["type"], "website")
+
+
+class Videos(unittest.TestCase):
+    def src(self, body, title="T"):
+        return PAGE.format(title=title, desc="d", body=body)
+
+    def test_parses_fields_caption_anchor_and_track(self):
+        src = self.src('<figure>' + VIDEO +
+                       '<p class="figcap">The caption.</p></figure>')
+        (v,) = share.videos(src)
+        self.assertEqual(v["mp4"], "films/a.mp4")
+        self.assertEqual(v["poster"], "posters/a.png")
+        self.assertEqual(v["title"], "Clip one")
+        self.assertEqual(v["caption"], "The caption.")
+        self.assertEqual(v["anchor"], "film")
+        self.assertEqual(v["w"], "1280")
+        self.assertEqual(v["h"], "720")
+        self.assertEqual(v["lang"], "en")
+        self.assertIn("default", v["tracks"][0])
+
+    def test_heading_titles_video_inside_details(self):
+        src = self.src('<details id="d1"><summary>Our film</summary>' + VIDEO + "</details>")
+        (v,) = share.videos(src)
+        # aria-label wins for the title, but the details anchor is still found
+        self.assertEqual(v["title"], "Clip one")
+        src2 = self.src('<details id="d1"><summary>Our film</summary>' +
+                        VIDEO.replace(' aria-label="Clip one"', "") + "</details>")
+        (v2,) = share.videos(src2)
+        self.assertEqual(v2["title"], "Our film")
+        self.assertEqual(v2["anchor"], "d1")
+
+    def test_caption_after_wins_over_before(self):
+        src = self.src('<p class="figcap">Before.</p>' + VIDEO +
+                       '<p class="figcap">After.</p><h3>Next</h3>')
+        (v,) = share.videos(src)
+        self.assertEqual(v["caption"], "After.")
+        src2 = self.src('<p class="figcap">Before.</p>' + VIDEO + "<h3>Next</h3>")
+        (v2,) = share.videos(src2)
+        self.assertEqual(v2["caption"], "Before.")
+
+    def test_duplicate_titles_get_caption_suffix(self):
+        v2 = VIDEO.replace("a.mp4", "b.mp4").replace("a.png", "b.png")
+        src = self.src('<figure>' + VIDEO + '<p class="figcap">One.</p></figure>' +
+                       '<figure>' + v2 + '<p class="figcap">Two.</p></figure>')
+        vs = share.videos(src)
+        self.assertEqual(len(vs), 2)
+        self.assertEqual(vs[0]["title"], "Clip one: One.")
+        self.assertEqual(vs[1]["title"], "Clip one: Two.")
+
+    def test_autoplay_video_is_skipped(self):
+        loop = VIDEO.replace("<video ", '<video autoplay ')
+        src = self.src(VIDEO + loop)
+        (v,) = share.videos(src)
+        self.assertEqual(v["mp4"], "films/a.mp4")
+
+    def test_missing_mp4_or_poster_exits(self):
+        with self.assertRaises(SystemExit):
+            share.videos(self.src(VIDEO.replace('poster="posters/a.png"', "")))
+        with self.assertRaises(SystemExit):
+            share.videos(self.src(VIDEO.replace('<source src="films/a.mp4" type="video/mp4">', "")))
+
+    def test_untitled_video_exits(self):
+        src = self.src(VIDEO.replace(' aria-label="Clip one"', ""))
+        src = src.replace('<h2 id="film">A film</h2>', "")  # no heading or summary to title it
+        with self.assertRaises(SystemExit):
+            share.videos(src)
+
+
+class Rewrite(unittest.TestCase):
+    def test_put_block_strips_old_meta_and_share_block_once(self):
+        src = ('<html><head><title>T</title>\n<!-- share:meta -->\nold\n<!-- /share:meta -->\n'
+               '<meta property="og:title" content="stale">\n'
+               '<meta name="twitter:card" content="summary">\n</head><body></body></html>')
+        once = share.put_block(src, "<!-- share:meta -->\n<meta property=\"og:title\" content=\"New\">\n<!-- /share:meta -->\n")
+        twice = share.put_block(once, "<!-- share:meta -->\n<meta property=\"og:title\" content=\"New\">\n<!-- /share:meta -->\n")
+        self.assertEqual(once, twice)
+        self.assertEqual(once.count("og:title"), 1)
+        self.assertNotIn("stale", once)
+        self.assertNotIn('content="summary"', once)
+
+    def test_put_bars_inserts_before_main_and_is_idempotent(self):
+        src = "<html><body><main>x</main><footer>f</footer></body></html>"
+        bar = share.bar("https://x/", "T", "Share this page")
+        once = share.put_bars(src, bar, [])
+        self.assertIn("<!-- share:bar -->", once)
+        self.assertLess(once.index("share:bar"), once.index("</main>"))
+        twice = share.put_bars(once, bar, [])
+        self.assertEqual(once.count("<!-- share:bar -->"), 1)
+        self.assertEqual(twice, once)
+
+    def test_put_bars_video_bars_land_at_video_end(self):
+        src = "<html><body><main><p>top</p><video></video><p>bottom</p></main></body></html>"
+        end = src.index("</video>") + len("</video>")
+        vbar = share.bar("https://x/v", "V", "Share V", "v.html")
+        out = share.put_bars(src, share.bar("https://x/", "T", "l"), [(end, vbar)])
+        self.assertLess(out.index("</video>"), out.index("share:bar video"))
+        self.assertLess(out.index("share:bar video"), out.index("<p>bottom"))
+
+    def test_bundled_template_gets_no_bar(self):
+        src = '<html><body><script type="__bundler/template">x</script></body></html>'
+        self.assertEqual(share.put_bars(src, "B", []), src)
+
+    def test_no_anchor_exits(self):
+        with self.assertRaises(SystemExit):
+            share.put_bars("bare text, no body tags", "B", [])
+
+
+class Paths(unittest.TestCase):
+    def test_url_card_watch_stem_prefix_tweet_shorten(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            p = write(root, "research/foo/index.html", "x")
+            self.assertEqual(share.url_of(root, p), "https://chimericlabs.xyz/research/foo/")
+            self.assertEqual(share.card_rel(root, p), "assets/cards/research-foo.jpg")
+            w = write(root, "watch/research-foo/a-film/index.html", "x")
+            self.assertEqual(share.card_rel(root, w), "watch/research-foo/a-film/card.jpg")
+            v = {"mp4": "films/a%20b.mp4", "end": 0}
+            self.assertEqual(share.stem(v), "a%20b")
+            self.assertEqual(share.watch_dir(root, p, v),
+                             root / "watch" / "research-foo" / "a%20b")
+            self.assertEqual(share.rel_prefix(root, p), "../../")
+            self.assertEqual(share.rel_prefix(root, write(root, "index.html", "x")), "")
+        self.assertIn("url=https%3A%2F%2F", share.tweet_url("https://chimericlabs.xyz/?a=b", "T"))
+        self.assertEqual(share.shorten("short", 70), "short")
+        long = "word " * 40
+        self.assertLessEqual(len(share.shorten(long.strip(), 70)), 70)
+        self.assertTrue(share.shorten(long.strip(), 70).endswith("…"))
+
+
+class EndToEnd(unittest.TestCase):
+    def test_apply_then_check_on_tmp_site(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            write(root, "index.html", PAGE.format(title="Home", desc="Home page.",
+                  body="<p>intro</p>" + VIDEO + '<p class="figcap">A clip.</p>'))
+            card(root)
+            # apply needs the watch page's card before it writes tags
+            info = share.page_info(root, root / "index.html")
+            (v,) = share.videos(info["src"])
+            d = share.watch_dir(root, root / "index.html", v)
+            card(root, str(d.relative_to(root)) + "/card.jpg")
+
+            share.apply(root)
+            watch = d / "index.html"
+            self.assertTrue(watch.exists())
+            page = (root / "index.html").read_text()
+            self.assertIn("<!-- share:bar video -->", page)
+            self.assertIn('property="og:title" content="Home"', page)
+            doc = watch.read_text()
+            self.assertIn("<title>Clip one — Home</title>", doc)
+            self.assertIn('src="../../../films/a.mp4"', doc)
+            self.assertNotIn(" default", doc.split("<track", 1)[1].split(">", 1)[0])
+
+            share.apply(root)  # second run must not duplicate bars or meta
+            self.assertEqual(page, (root / "index.html").read_text())
+            self.assertEqual(doc, watch.read_text())
+
+            self.assertEqual(share.check(root), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
