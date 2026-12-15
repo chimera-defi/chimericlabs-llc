@@ -44,13 +44,17 @@ def matched(pattern, text, name, label):
     return m
 
 def main(mode):
-    if mode not in ("--check", "--write"):
+    if mode not in ("--write", "--check"):
         sys.exit("usage: portfolio_inventory.py [--check|--write]")
     p, h = "portfolio.html", "index.html"
     try:
         ptxt, htxt = open(p).read(), open(h).read()
     except OSError as error:
         sys.exit(f"portfolio_inventory: {error}")
+    if not SNAP.search(ptxt) or not LIST.search(ptxt):
+        sys.exit("portfolio.html: repo-snapshot or inventory-list markers are missing")
+    if not HOME.search(htxt):
+        sys.exit("index.html: homepage repo count marker is missing")
     if mode == "--write":
         repos = fetch()
         snap = {"as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"), "repos": repos}
