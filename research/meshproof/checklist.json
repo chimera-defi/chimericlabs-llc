@@ -797,19 +797,14 @@
     "checks",
     "forks",
     "gas",
+    "copy",
     "token",
+    "compare",
     "next",
     "sources"
    ],
-   "figures": 2,
-   "images": 0,
-   "forbidden": [
-    "compare-table",
-    "providers",
-    "copy",
-    "features",
-    "compare"
-   ]
+   "figures": 3,
+   "images": 3
   },
   "research/routers/index.html": {
    "sections": [
@@ -817,9 +812,7 @@
     "paths",
     "compare-table",
     "providers",
-    "features",
     "kinds",
-    "compare",
     "matched",
     "paid",
     "subscription",

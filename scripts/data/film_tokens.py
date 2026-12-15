@@ -11,9 +11,6 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import is_inside, write_text  # noqa: E402
-
 ROOT = Path.home() / '.claude' / 'projects'
 FIELDS = ('fresh_input', 'output', 'cache_write', 'cache_read', 'weighted')
 
@@ -39,7 +36,7 @@ def read_lines(path):
 
 def weight(model):
     model = (model or '').lower()
-    if re.search(r'(?:opus|sonnet)-5[-.]5(?!\d)', model):
+    if re.search(r'opus-5[-.]5|sonnet-5(?:[-.]5)?(?![\d.])', model):
         return 0.05
     if 'fable' in model:
         return 0.025
@@ -54,7 +51,7 @@ def add(total, record):
 
 def main():
     best = {}
-    names = sorted(p.name for p in ROOT.iterdir() if p.is_dir() and is_inside(ROOT, p) and re.search(r'film|ghibli|astra', p.name.lower()))
+    names = sorted(p.name for p in ROOT.iterdir() if p.is_dir() and re.search(r'film|ghibli|astra', p.name.lower()))
     for name in dict.fromkeys(names):
         if Path(name).name != name or name in ('.', '..'):
             raise ValueError('Each entry must be a directory name')
@@ -64,7 +61,7 @@ def main():
         label = 'film' if 'film' in name.lower() else 'ghibli' if any(
             word in name.lower() for word in ('ghibli', 'astra')) else 'video bench'
         for path in sorted(root.rglob('*')):
-            if not is_inside(root, path) or not path.is_file() or not (path.name.endswith('.jsonl') or path.name.endswith('.jsonl.zst')):
+            if not path.is_file() or not (path.name.endswith('.jsonl') or path.name.endswith('.jsonl.zst')):
                 continue
             for line in read_lines(path):
                 try:
@@ -109,14 +106,9 @@ def main():
     result = {'days': dict(sorted(days.items())), 'groups': groups, 'overall': overall,
               'records': overall['records'], 'first_day': min(days, default=None),
               'last_day': max(days, default=None)}
-    write_text(Path(sys.argv[1]), json.dumps(result, indent=2) + '\n')
+    Path(sys.argv[1]).write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(overall, indent=2))
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        sys.exit("usage: film_tokens.py OUT_JSON")
-    try:
-        main()
-    except (OSError, ValueError) as error:
-        sys.exit(f"film_tokens: {error}")
+    main()

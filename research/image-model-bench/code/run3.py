@@ -15,7 +15,7 @@ URI = "data:image/jpeg;base64,"+base64.b64encode(b.getvalue()).decode()
 M = ["gpt-image-2.6-flare","gpt-image-2.6-sunburst","gpt-image-2","flux-3-image","seedream-5-0-pro","gemini-3-pro-image-preview"]
 EX = {"gpt-image-2.6-flare":{"quality":"high"},"gpt-image-2.6-sunburst":{"quality":"high"}}
 CAP = float(sys.argv[1]); spent=[0.0]; lock=threading.Lock()
-jobs = [(m,p) for m in M for p in ["fear","wolf","props","valley","cine"]] + [(m,"pair") for m in M]
+jobs = [(m,p) for m in M for p in ["fear","wolf","props","valley","cine"] if not (p=="cine" and False)] + [(m,"pair") for m in M]
 def job(a):
     m,p = a
     if spent[0] > CAP: return {"model":m,"prompt":p,"skipped":"cap"}

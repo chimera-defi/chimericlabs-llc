@@ -3,25 +3,13 @@
 Only files that already exist in handoff/ are replaced (same name), so the folder's set of inputs never grows by accident.
 Hand-written files (SOURCES.md, notes, mac_codexbar*, the cost file, headline_counts.json) are never touched.
 usage: sync_handoff.py ACQ_DIR HANDOFF_DIR"""
-import csv, io, sys
+import csv, io, shutil, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import check_input, write_bytes  # noqa: E402
-
 ACQ, H = Path(sys.argv[1]), Path(sys.argv[2])
-ACQ_ROOT = ACQ.resolve()
 SUBDIRS = ['.', 'data_refresh', 'ledger', 'commits', 'loc', 'models', 'eth2']
-def safe_source(path):
-    return path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(ACQ_ROOT)
-def safe_target(path):
-    try:
-        check_input(path)
-        return True
-    except ValueError:
-        return False
 NEVER = {'headline_counts.json', 'costs'+'_ledger.csv', 'LIFETIME_TOKENS_DAILY_20261029.csv', 'commits.csv', 'commits_daily.csv',
-         'commits_actor_daily.csv', 'last7_daily.csv', 'claude_daily_best.csv', 'mac_codexbar.csv'}
+         'commits_actor_daily.csv', 'last7_daily.csv', 'claude_daily_best.csv'}
 RENAME = {'codex_files.csv': 'codex_session_files.csv'}  # acquisition name -> handoff name
 changed = []
 
@@ -40,17 +28,17 @@ def merge_dim(old, new):
     return buf.getvalue().encode()
 for sub in SUBDIRS:
     for src in sorted((ACQ/sub).glob('*')):
-        if not safe_source(src) or src.suffix not in ('.csv', '.txt') or src.name in NEVER or src.name.startswith('mac_codexbar'): continue
+        if not src.is_file() or src.suffix not in ('.csv', '.txt') or src.name in NEVER: continue
         dst = H/RENAME.get(src.name, src.name)
-        if not safe_target(dst) or not dst.exists(): continue
+        if not dst.exists(): continue
         data = src.read_bytes()
         if dst.name == 'claude_daily_dim.csv': data = merge_dim(dst.read_bytes(), data)
         if dst.read_bytes() != data:
-            write_bytes(dst, data); changed.append(dst.name)
+            dst.write_bytes(data); changed.append(dst.name)
 extra = [(ACQ/'analysis'/'codex_daily_split.csv', H/'codex_daily_split.csv'),
           (ACQ/'analysis'/'codex_files.csv', H/'codex_session_files.csv')]
 extra += [(src, H/'other_sources'/src.name) for src in sorted((ACQ/'other_sources').glob('*.csv'))]
 for src, dst in extra:
-    if safe_source(src) and safe_target(dst) and dst.exists() and dst.read_bytes() != src.read_bytes():
-        write_bytes(dst, src.read_bytes()); changed.append(str(dst.relative_to(H)))
+    if src.exists() and dst.exists() and dst.read_bytes() != src.read_bytes():
+        shutil.copy2(src, dst); changed.append(str(dst.relative_to(H)))
 print('synced', len(changed), 'files:', ', '.join(changed))

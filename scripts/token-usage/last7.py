@@ -2,23 +2,15 @@
 """Rebuild handoff/last7.json and last7_daily.csv: the last 7 complete UTC days before data_through.
 Claude comes from claude_daily_dim.csv, Codex totals from codex_daily_corrected.csv, fresh/output split from codex_daily_split.csv. Aggregates only.
 usage: last7.py HANDOFF_DIR [OUT_DIR]   (OUT_DIR defaults to HANDOFF_DIR)"""
-import csv
-import io
-import json
-import re
-import sys
-from collections import defaultdict
-from datetime import UTC, datetime, timedelta
+import csv, json, sys
 from decimal import Decimal
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import check_input, write_text  # noqa: E402
-
 H = Path(sys.argv[1]); OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else H
-through = check_input(H/'data_through.txt').read_text().strip()
-t = datetime.fromisoformat(through)
-t = t.replace(tzinfo=UTC) if t.tzinfo is None else t.astimezone(UTC)
+through = (H/'data_through.txt').read_text().strip()
+t = datetime.fromisoformat(through.replace('Z', '+00:00')).astimezone(timezone.utc)
 today = t.date()
 days = [(today - timedelta(days=n)).isoformat() for n in range(7, 0, -1)]
 partial = today.isoformat()
@@ -27,23 +19,23 @@ partial = today.isoformat()
 def cache_read_weight(model):
     m = (model or '').lower()
     if 'fable' in m: return Decimal('.025')
-    if re.search(r'(?:opus|sonnet)-5[-.]5(?!\d)', m): return Decimal('.05')
+    if m in ('claude-opus-5-5', 'claude-sonnet-5-5'): return Decimal('.05')
     return Decimal('.1')
 
 
-claude = defaultdict(lambda: {'fresh_input': 0, 'output': 0, 'cache_write': 0, 'cache_read': 0, 'weighted': Decimal(0)})
-for r in csv.DictReader(check_input(H/'claude_daily_dim.csv').open()):
+claude = defaultdict(lambda: dict(fresh_input=0, output=0, cache_write=0, cache_read=0, weighted=Decimal(0)))
+for r in csv.DictReader((H/'claude_daily_dim.csv').open()):
     if r['model'] == '<synthetic>': continue
     c = claude[r['date']]
     c['fresh_input'] += int(r['input']); c['output'] += int(r['output'])
     c['cache_write'] += int(r['cache_creation']); c['cache_read'] += int(r['cache_read'])
     c['weighted'] += int(r['input']) + int(r['cache_creation']) + int(r['output']) + cache_read_weight(r['model'])*int(r['cache_read'])
-codex = defaultdict(lambda: {'fresh_input': 0, 'cached_input': 0, 'output': 0})
-for r in csv.DictReader(check_input(H/'codex_daily_split.csv').open()):
+codex = defaultdict(lambda: dict(fresh_input=0, cached_input=0, output=0))
+for r in csv.DictReader((H/'codex_daily_split.csv').open()):
     c = codex[r['date']]
     c['fresh_input'] += int(r['fresh_input']); c['cached_input'] += int(r['cached_input']); c['output'] += int(r['output'])
 # Own-token totals come from the corrected series the daily table and the main chart use; the event-date split only supplies fresh and output.
-corrected = {r['date']: int(r['own_tokens_corrected']) for r in csv.DictReader(check_input(H/'codex_daily_corrected.csv').open())}
+corrected = {r['date']: int(r['own_tokens_corrected']) for r in csv.DictReader((H/'codex_daily_corrected.csv').open())}
 for d, x in codex.items():
     if d not in corrected: raise SystemExit(f'codex_daily_corrected.csv has no row for {d}')
     if d in corrected: x['cached_input'] = max(0, corrected[d] - x['fresh_input'] - x['output'])
@@ -54,17 +46,16 @@ for d in days:
     if d not in claude or (d not in codex and d not in KNOWN_CODEX_ZERO and corrected.get(d) != 0 and (corrected.get(d, 0) or not any(x > d for x in codex))):
         sys.exit(f'last7: no Claude or Codex data for complete day {d}; refresh the inputs first')
 
-head = ['date', 'complete_day', 'claude_fresh_input', 'claude_output', 'claude_cache_write', 'claude_cache_read', 'claude_weighted', 'codex_fresh_input', 'codex_output', 'codex_cached_input', 'codex_total_own']
+head = 'date,complete_day,claude_fresh_input,claude_output,claude_cache_write,claude_cache_read,claude_weighted,codex_fresh_input,codex_output,codex_cached_input,codex_total_own'.split(',')
 rows = []
 for d in days + [partial]:
-    c, x = claude.get(d), codex.get(d, {'fresh_input': 0, 'cached_input': 0, 'output': 0} if d in days else None)
+    c, x = claude.get(d), codex.get(d, dict(fresh_input=0, cached_input=0, output=0) if d in days else None)
     if c is None or x is None: continue
     flag = 'yes' if d in days else f'partial (data through {t:%H:%M}Z)'
     rows.append([d, flag, c['fresh_input'], c['output'], c['cache_write'], c['cache_read'], round(c['weighted']),
                  x['fresh_input'], x['output'], x['cached_input'], x['fresh_input'] + x['cached_input'] + x['output']])
-buf = io.StringIO()
-w = csv.writer(buf); w.writerow(head); w.writerows(rows)
-write_text(OUT/'last7_daily.csv', buf.getvalue())
+with (OUT/'last7_daily.csv').open('w', newline='') as f:
+    w = csv.writer(f); w.writerow(head); w.writerows(rows)
 
 body = [r for r in rows if r[1] == 'yes']
 s = lambda i: sum(r[i] for r in body)
@@ -80,5 +71,5 @@ doc = {
               'weighted': 'NOT_ESTABLISHED (no published Codex cache weights)',
               'source': 'codex_daily_corrected.csv totals (as the daily table); fresh and output from codex_daily_split.csv, cache is the remainder'},
 }
-write_text(OUT/'last7.json', json.dumps(doc, indent=1))
+(OUT/'last7.json').write_text(json.dumps(doc, indent=1))
 print('last7', doc['window'], 'claude weighted', doc['claude']['weighted'], 'codex own', doc['codex']['total_own'])

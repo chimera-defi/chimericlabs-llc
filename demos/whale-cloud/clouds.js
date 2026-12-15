@@ -351,3 +351,4 @@ export function createClouds(renderer) {
     },
   };
 }
+export const MAX_BLOBS = MAXB;

@@ -35,14 +35,12 @@ def host_jobs():
     for line in cron.splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        if re.match(r"^\s*[A-Za-z_][A-Za-z0-9_]*\s*=", line):
-            continue
-        if "crypto" in line.lower():
+        if "crypto" in line:
             jobs.add("crypto-cron")
             continue
         scripts = re.findall(r"([\w.-]+)\.(?:sh|py)\b", line)
         if not scripts:
-            sys.exit("cron line with no .sh/.py script name, add it to CRON_NAMES")
+            sys.exit(f"cron line with no script name, add it to CRON_NAMES: {line[:80]}")
         jobs.add(CRON_NAMES.get(scripts[0], scripts[0]))
     return jobs
 
@@ -52,17 +50,14 @@ def page_jobs(path):
     names = re.findall(r"<code>([\w.-]+)</code>", html)
     groups = re.findall(r"<h2[^>]*>([^<(]+)\((\d+)\)</h2>(.*?)(?=<h2|</article>)", html, re.S)
     bad = [f"{g.strip()}: heading says {n}, lists {len(re.findall('<code>', body))}" for g, n, body in groups if "Crypto" not in g and int(n) != len(re.findall("<code>", body))]
-    crypto_n = next((int(n) for g, n, _ in groups if "Crypto" in g), 0)
+    crypto_n = next((int(n) for g, n, _ in groups if "Crypto" in g), None)
     return set(names), bad, crypto_n
 
 
 def main():
-    try:
-        host = host_jobs()
-        page, bad_groups, crypto_n = page_jobs(PAGE)
-    except (OSError, subprocess.SubprocessError, UnicodeDecodeError) as error:
-        sys.exit(f"check_wren_jobs: {error}")
-    crypto = {j for j in host if "crypto" in j.lower()}
+    host = host_jobs()
+    crypto = {j for j in host if "crypto" in j}
+    page, bad_groups, crypto_n = page_jobs(PAGE)
     if crypto_n != len(crypto):
         bad_groups.append(f"Crypto: heading says {crypto_n}, host has {len(crypto)}")
     missing = sorted(host - crypto - page)

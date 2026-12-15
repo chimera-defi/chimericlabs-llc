@@ -1,10 +1,11 @@
 """Mine Claude Code JSONL transcripts for repeated tool-error families. Usage: error_families.py OUT.csv"""
-import collections, csv, io, json, os, re, sys
+import collections, csv, json, os, re, sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from transcript_lines import map_files  # noqa: E402
-from safe_write import is_inside, write_text  # noqa: E402
+sys.path.append(os.path.expanduser(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')))
+try:
+    from token_cache import map_files
+except ImportError:
+    map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
 
 TAG_RE = re.compile(r'</?tool_use_error>')
 PATH_RE = re.compile(r'(?<![:\w/])/(?:[\w.@~+-]+/?)+')
@@ -59,18 +60,17 @@ def parse(path):
 def main():
     out = sys.argv[1]
     root = os.path.expanduser(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects'))
-    paths = sorted(p for p in (os.path.join(d, fn) for d, _, fns in os.walk(root) for fn in fns if fn.endswith('.jsonl')) if is_inside(root, p))
+    paths = sorted(os.path.join(d, fn) for d, _, fns in os.walk(root) for fn in fns if fn.endswith('.jsonl'))
     total = collections.Counter()
     for c in map_files('error_families', paths, parse):
         if c:
             total.update(c)
     rows = sorted(total.items(), key=lambda kv: (kv[0][0], -kv[1], kv[0][1], kv[0][2]))
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(['date', 'tool', 'family', 'count'])
-    for (day, tool, fam), cnt in rows:
-        w.writerow([day, tool, fam, cnt])
-    write_text(out, buf.getvalue())
+    with open(out, 'w', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow(['date', 'tool', 'family', 'count'])
+        for (day, tool, fam), cnt in rows:
+            w.writerow([day, tool, fam, cnt])
     print(f'{len(rows)} rows, {sum(total.values())} errors, {len(paths)} files -> {out}')
 
 

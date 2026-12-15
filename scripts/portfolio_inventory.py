@@ -3,23 +3,12 @@
   python3 scripts/portfolio_inventory.py --write   fetch GitHub, rewrite snapshot, noscript list and homepage count
   python3 scripts/portfolio_inventory.py --check   snapshot, noscript list and homepage count agree (CI)
 Same rule as the page: owner repos, not forks, size > 0, minus the excluded ids."""
-import datetime as dt
-import html
-import json
-import re
-import subprocess
-import sys
-from pathlib import Path
-from urllib.parse import urlsplit
-
-from check_orphans import inside_root
-from share import write_inside
-
+import html, json, re, subprocess, sys, datetime as dt
 OWNER = "chimera-defi"
 EXCLUDED = {989444924}
 FIELDS = ("id", "name", "description", "language", "archived", "stargazers_count", "updated_at", "html_url")
-SNAP = re.compile(r'(<script type="application/json" id="repo-snapshot">)(.*?)(</script>)', re.DOTALL)
-LIST = re.compile(r'(<!--inventory-list-->)(.*?)(<!--/inventory-list-->)', re.DOTALL)
+SNAP = re.compile(r'(<script type="application/json" id="repo-snapshot">)(.*?)(</script>)', re.S)
+LIST = re.compile(r'(<!--inventory-list-->)(.*?)(<!--/inventory-list-->)', re.S)
 HOME = re.compile(r'(<div class="band-ro">)(\d+)(</div>\s*<div class="fl-label band-cap">Original public repos on GitHub)')
 
 def fetch():
@@ -27,89 +16,32 @@ def fetch():
     while True:
         chunk = json.loads(subprocess.check_output(
             ["gh", "api", f"users/{OWNER}/repos?type=owner&sort=updated&per_page=100&page={page}"]))
-        if not isinstance(chunk, list) or not all(isinstance(r, dict) and all(k in r for k in FIELDS + ("fork", "size")) for r in chunk):
-            raise ValueError(f"GitHub returned an unexpected payload on page {page}")
         rows += chunk
         if len(chunk) < 100: break
         page += 1
     return [{k: r[k] for k in FIELDS} for r in rows if not r["fork"] and r["size"] > 0 and r["id"] not in EXCLUDED]
 
-def safe_href(value):
-    try:
-        return value if isinstance(value, str) and urlsplit(value).scheme.lower() == "https" else ""
-    except ValueError:
-        return ""
-
-
 def noscript(repos):
-    items = []
-    for r in repos:
-        if r["archived"]:
-            continue
-        name = html.escape(r["name"])
-        href = safe_href(r["html_url"])
-        items.append(f'<li><a href="{html.escape(href)}">{name}</a></li>' if href else f"<li>{name}</li>")
-    return f'<noscript><ul>{"".join(items)}</ul></noscript>'
+    items = "".join(f'<li><a href="{html.escape(r["html_url"])}">{html.escape(r["name"])}</a></li>' for r in repos if not r["archived"])
+    return f'<noscript><ul>{items}</ul></noscript>'
 
 def load(text):
-    m = SNAP.search(text)
-    if not m:
-        sys.exit("portfolio.html: repo-snapshot block is missing")
-    try:
-        snap = json.loads(m.group(2))
-    except ValueError as error:
-        sys.exit(f"portfolio.html: repo-snapshot is not valid JSON: {error}")
-    if not isinstance(snap, dict) or not isinstance(snap.get("repos"), list):
-        sys.exit("portfolio.html: repo-snapshot has no repos list")
-    for i, repo in enumerate(snap["repos"]):
-        if (not isinstance(repo, dict) or not isinstance(repo.get("name"), str)
-                or not isinstance(repo.get("html_url"), str) or not isinstance(repo.get("archived"), bool)):
-            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url and archived")
-    return snap
-
-def matched(pattern, text, name, label):
-    m = pattern.search(text)
-    if not m:
-        sys.exit(f"{name}: {label} markers are missing")
-    return m
+    return json.loads(SNAP.search(text).group(2))
 
 def main(mode):
-    if mode not in ("--write", "--check"):
-        sys.exit("usage: portfolio_inventory.py [--check|--write]")
     p, h = "portfolio.html", "index.html"
-    root = Path.cwd().resolve()
-    pp, hp = Path(p), Path(h)
-    if not inside_root(root, pp) or not inside_root(root, hp):
-        sys.exit("portfolio_inventory: refusing to use files outside the site root")
-    try:
-        ptxt = pp.read_text(encoding="utf-8")
-        htxt = hp.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as error:
-        sys.exit(f"portfolio_inventory: {error}")
-    if not SNAP.search(ptxt) or not LIST.search(ptxt):
-        sys.exit("portfolio.html: repo-snapshot or inventory-list markers are missing")
-    if not HOME.search(htxt):
-        sys.exit("index.html: homepage repo count marker is missing")
+    ptxt, htxt = open(p).read(), open(h).read()
     if mode == "--write":
-        try:
-            repos = fetch()
-        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
-            sys.exit(f"portfolio_inventory: could not fetch repos: {error}")
-        snap = {"as_of": dt.datetime.now(dt.UTC).strftime("%Y-%m-%d"), "repos": repos}
-        matched(SNAP, ptxt, p, "repo-snapshot"); matched(LIST, ptxt, p, "inventory-list"); matched(HOME, htxt, h, "homepage count")
-        ptxt = SNAP.sub(lambda m: m.group(1) + json.dumps(snap, separators=(",", ":")).replace("<", "\\u003c") + m.group(3), ptxt)
+        repos = fetch()
+        snap = {"as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"), "repos": repos}
+        ptxt = SNAP.sub(lambda m: m.group(1) + json.dumps(snap, separators=(",", ":")).replace("</", "<\\/") + m.group(3), ptxt)
         ptxt = LIST.sub(lambda m: m.group(1) + noscript(repos) + m.group(3), ptxt)
         htxt = HOME.sub(lambda m: m.group(1) + str(len(repos)) + m.group(3), htxt)
-        if not write_inside(root, pp, ptxt) or not write_inside(root, hp, htxt):
-            sys.exit("portfolio_inventory: refusing to write outside the site root")
+        open(p, "w").write(ptxt); open(h, "w").write(htxt)
         print(f"snapshot {snap['as_of']}: {len(repos)} repos"); return 0
     snap = load(ptxt); repos = snap["repos"]; bad = []
-    if matched(LIST, ptxt, p, "inventory-list").group(2) != noscript(repos): bad.append("noscript list differs from snapshot")
-    home = matched(HOME, htxt, h, "homepage count")
-    try:
-        n = int(home.group(2))
-    except ValueError:
-        sys.exit(f"{h}: homepage count is not a number")
+    if LIST.search(ptxt).group(2) != noscript(repos): bad.append("noscript list differs from snapshot")
+    n = int(HOME.search(htxt).group(2))
     if n != len(repos): bad.append(f"homepage says {n}, snapshot has {len(repos)}")
     print("\n".join(bad) or f"ok: {len(repos)} repos as of {snap['as_of']}"); return 1 if bad else 0
 

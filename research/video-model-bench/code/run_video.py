@@ -1,6 +1,6 @@
 """Video bench: one image-to-video clip, timed and costed.
 Run: python3 run_video.py MODEL boy|wolf TAG OPTIONS_JSON  (@IMG in OPTIONS_JSON is replaced by the start-frame URL from in/urls.json)."""
-import sys,json,time,pathlib
+import sys,json,time,base64,pathlib
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/'image-model-bench'/'code'))
 from bench import B, H, requests  # key: APIMART_API_KEY, see bench.py
 H2={**H,"Content-Type":"application/json"}

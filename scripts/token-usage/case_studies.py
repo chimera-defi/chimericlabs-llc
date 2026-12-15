@@ -10,17 +10,17 @@ H = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit('usage: case_studies.p
 SRC = Path(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')).expanduser()
 BENCH = Path(os.environ.get('DISPATCHBENCH', '~/workspace/dispatchbench/results')).expanduser()
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from transcript_lines import map_files, text_lines
-from safe_write import check_input, is_inside, write_text  # noqa: E402
+from transcript_lines import text_lines
+
+sys.path.append(str(SRC))  # python -I drops the script dir and PYTHONPATH
+try: from token_cache import map_files  # per-file cache: a transcript is read again only when its size or mtime changes
+except ImportError: map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
 PROJECTS = Path(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects')).expanduser()
 OUT = Path(__file__).resolve().parents[2]/'research/token-usage'
 
 
 def rows(name):
-    path = BENCH/name
-    if not is_inside(BENCH, path): raise ValueError(f'benchmark file outside {BENCH}: {name}')
-    with path.open() as f: return [json.loads(line) for line in f if line.strip()]
+    with (BENCH/name).open() as f: return [json.loads(line) for line in f if line.strip()]
 
 
 def select(data, config, **filters):
@@ -51,16 +51,16 @@ def compactions(name):
 
 
 def main():
-    through = check_input(H/'data_through.txt').read_text().strip(); day = date.fromisoformat(through[:10]); cutoff = datetime.fromisoformat(through[:19].replace(' ', 'T')).replace(tzinfo=timezone.utc)
-    copies = [p for p in SRC.glob('dashboard-v5-*/case09_copy.md') if is_inside(SRC, p)]
+    through = (H/'data_through.txt').read_text().strip(); day = date.fromisoformat(through[:10]); cutoff = datetime.fromisoformat(through[:19].replace(' ', 'T')).replace(tzinfo=timezone.utc)
+    copies = list(SRC.glob('dashboard-v5-*/case09_copy.md'))
     if not copies: raise FileNotFoundError('no dashboard-v5-*/case09_copy.md in TOKEN_USAGE_SRC')
     paras = max(copies, key=lambda p: p.stat().st_mtime).read_text().strip().split('\n\n')
     check('case09 paragraphs', len(paras), 6)
     studies = [study('change', 'A change to session instructions', paras[0], '', paras[1]+'\n\n'+paras[2], paras[3], '', ['Codex rollout counters and Claude session transcripts for the change'], paras[4]+'\n\n'+paras[5], {})]
     if not PROJECTS.is_dir(): raise FileNotFoundError('CLAUDE_PROJECTS directory is missing')
     boundaries = defaultdict(list); seen = set()
-    files = sorted({Path(str(g)[:-4]) if str(g).endswith('.zst') else g for g in [*PROJECTS.glob('*/*.jsonl'), *PROJECTS.glob('*/*.jsonl.zst')] if is_inside(PROJECTS, g)})   # old transcripts are .zst
-    files = [p for p in files if is_inside(PROJECTS, p if p.exists() else Path(str(p) + '.zst')) and (p.exists() or Path(str(p) + '.zst').exists())]   # a transcript can be compressed or removed between glob and read
+    files = sorted({Path(str(g)[:-4]) if str(g).endswith('.zst') else g for g in [*PROJECTS.glob('*/*.jsonl'), *PROJECTS.glob('*/*.jsonl.zst')]})   # old transcripts are .zst
+    files = [p for p in files if p.exists() or Path(str(p) + '.zst').exists()]   # a transcript can be compressed or removed between glob and read
     if not files: raise ValueError('no Claude project transcripts found')
     for path, found in zip(files, map_files('case_compactions', [str(p) if p.exists() else str(p) + '.zst' for p in files], compactions)):
         for uuid, stamp, meta in found:
@@ -110,18 +110,18 @@ def main():
     x = stats(devin); y = stats(select(ladder,'haiku-low',phase='main')); check('devin counts',(x['n'],x['passed']),(12,6)); check('devin configuration',{r['config'] for r in devin},{'devin16slow-default'}); check('haiku low counts',(y['n'],y['passed']),(60,57))
     studies.append(study('devin','A delegate that missed half',f"Devin's delegate tool passed {x['passed']} of {x['n']} benchmark problems; Claude Haiku (low effort) passed {y['passed']} of {y['n']}.", 'Devin is one of the tools the host can hand coding tasks to. We ran it once through the 12-problem ladder with its default setup.', f"Devin took a median {x['median_wall_s']:.2f} seconds and Haiku {y['median_wall_s']:.2f}.", f"{100*x['passed']/x['n']:.0f}% passed against {100*y['passed']/y['n']:.0f}%.", 'The time was the same; the passes were not. Check a lane before routing work to it.', ['Benchmark results/2026-10-28-devin-function.jsonl','Benchmark results/2026-10-22b-function.jsonl'], 'Only 12 Devin runs, one per problem, exploratory and not pre-registered.', dict(devin=x,haiku=y)))
     weeks = defaultdict(Counter)
-    with check_input(H/'claude_model_weekly.csv').open() as f:
+    with (H/'claude_model_weekly.csv').open() as f:
         for r in csv.DictReader(f):
             if date.fromisoformat(r['week_start']) + timedelta(days=7) <= day: weeks[r['week_start']][r['family'].lower()] += int(r['raw_tokens'])
     keys = sorted(weeks)[-4:]; check('complete weeks available',len(keys),4)
     shares = [dict(week_start=k,haiku_pct=round(100*weeks[k]['haiku']/sum(weeks[k].values()),2)) for k in keys]
     old,new = weeks[keys[-2]]['opus'],weeks[keys[-1]]['opus']; delta = new-old
     facts = [dict(id='haiku_share',text="Haiku's share of Claude raw tokens by week: "+', '.join(f"{v['haiku_pct']:.1f}% ({v['week_start']})" for v in shares)+f'. Opus raw tokens fell {abs(delta)/old*100:.0f}% between the last two complete weeks ({old:,} to {new:,}). Which model a session used is not logged, so the cause is not established.',numbers=dict(weeks=shares,opus_previous=old,opus_latest=new,opus_change=delta),sources=['Handoff claude_model_weekly.csv'])]
-    last = json.loads(check_input(H/'last7.json').read_text()); cr = round(last['claude']['cache_read']/last['claude']['output'],1); xr = round(last['codex']['cached_input']/last['codex']['output'],1)
+    last = json.loads((H/'last7.json').read_text()); cr = round(last['claude']['cache_read']/last['claude']['output'],1); xr = round(last['codex']['cached_input']/last['codex']['output'],1)
     facts.append(dict(id='ratio',text=f"In {last['window']}, Claude read {cr:.0f} cached tokens for each token it wrote; Codex read {xr:.0f}.",numbers=dict(claude_ratio=cr,codex_ratio=xr,window=last['window']),sources=['Handoff last7.json']))
     sources = list(dict.fromkeys(s for item in studies+facts for s in item['sources']))
     doc = dict(schema='token-usage-case-studies-v1',data_through=through,studies=studies,facts=facts,sources=sources)
-    write_text(OUT/'case_studies.json', json.dumps(doc,indent=2)+'\n')
+    OUT.mkdir(parents=True,exist_ok=True); (OUT/'case_studies.json').write_text(json.dumps(doc,indent=2)+'\n')
     doc = json.loads((OUT/'case_studies.json').read_text()); esc = html.escape
     parts = ['<section class="chart-card" id="case-study">','<h2>Case studies</h2>']
     for s in doc['studies']:
@@ -131,7 +131,7 @@ def main():
         parts += [f'<p>{esc(s[k])}</p>' for k in ('setup','happened','number','lesson') if s[k]]
         parts += [f"<p>{esc(s['caveat'])}</p>",'<ul>'] + [f'<li>{esc(source)}</li>' for source in s['sources']] + ['</ul></details>','</article>']
     parts += ['<details><summary>Quick facts</summary><ul>'] + [f"<li>{esc(f['text'])}</li>" for f in doc['facts']] + ['</ul></details>','</section>']
-    write_text(OUT/'case_studies.html', '\n'.join(parts)+'\n')
+    (OUT/'case_studies.html').write_text('\n'.join(parts)+'\n')
     for s in doc['studies']: print(s['id']+': '+s['story'])
     for f in doc['facts']: print(f['id']+': '+f['text'])
 

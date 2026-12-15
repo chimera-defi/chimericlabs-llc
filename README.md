@@ -1,6 +1,6 @@
 # ChimericLabs LLC
 
-Portfolio, research, film and design-system site for ChimericLabs LLC, published with GitHub Pages.
+Minimal static site for ChimericLabs LLC, published with GitHub Pages.
 
 ## Live Site
 
@@ -9,28 +9,13 @@ Portfolio, research, film and design-system site for ChimericLabs LLC, published
 ## Portfolio References
 
 - https://www.sharedstake.org/
-- https://sharedtools.org/
+- https://www.sharedtools.org/
 - https://github.com/chimera-defi/token-reduce-skill
 - https://github.com/chimera-defi/specforge
 
 ## Local preview
 
-From the checkout root, first download the DispatchBench report and mirror the eth2-quickstart articles. Both are generated on deploy and are not in git, so local links to `/dispatchbench/` and `/research/eth2/` need them:
-
-```sh
-mkdir -p dispatchbench
-curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbench/main/results/report/page.html -o dispatchbench/index.html
-curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbench/main/results/report/ergo.html -o dispatchbench/ergo.html
-python3 scripts/mirror_eth2_articles.py --out research/eth2
-```
-
-Then serve the directory from the checkout root (the page scripts are ES modules, so opening the file directly will not load them) and open `http://localhost:8000/`:
-
-```sh
-python3 -m http.server 8000
-```
-
-The scripts need Python 3.11 or newer (they use `datetime.UTC`); the Pages workflow uses the runner's `python3`.
+Open `index.html` directly in a browser, or serve the directory with any static file server.
 
 Run `python3 scripts/share.py check .` from the checkout root to check share tags
 and cards. The Pages workflow stages `_site` without `page.src.html` templates
@@ -47,14 +32,26 @@ and daily. To refresh now, run:
 gh workflow run pages.yml -R chimera-defi/chimericlabs-llc
 ```
 
-The workflow downloads both pages under `/dispatchbench/` (`index.html` and `ergo.html`); the local preview commands above fetch the same two files.
+For the local preview, download both pages that the workflow stages under
+`/dispatchbench/`.
+
+```sh
+mkdir -p dispatchbench
+curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbench/main/results/report/page.html -o dispatchbench/index.html
+curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbench/main/results/report/ergo.html -o dispatchbench/ergo.html
+```
 
 Four eth2-quickstart articles are mirrored into `/research/eth2/` on every deploy
-and daily, with their styles and fonts served from `/research/eth2/assets/`, links between the
-articles, and links back to the originals. Refresh them with
+and daily, with inlined styles and fonts, links between the articles, and links
+back to the originals. Refresh them with
 `gh workflow run pages.yml -R chimera-defi/chimericlabs-llc`. For a local preview,
-the mirror command above writes them under `research/eth2/`; serve the site and open
-`http://localhost:8000/research/eth2/ethereum-client-bakeoff/`.
+download the articles and serve the site, then open
+`http://localhost:8000/research/eth2/ethereum-client-bakeoff/`:
+
+```sh
+python3 scripts/mirror_eth2_articles.py --out research/eth2
+python3 -m http.server 8000
+```
 
 ## Deploy
 

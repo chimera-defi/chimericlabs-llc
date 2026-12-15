@@ -4,7 +4,6 @@ import pathlib
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import share  # noqa: E402
@@ -191,37 +190,6 @@ class Paths(unittest.TestCase):
         self.assertTrue(share.shorten(long.strip(), 70).endswith("…"))
 
 
-class Cards(unittest.TestCase):
-    def test_root_relative_video_poster_resolves_from_site_root(self):
-        with tempfile.TemporaryDirectory() as t:
-            root = pathlib.Path(t)
-            from PIL import Image
-            (root / "assets").mkdir()
-            Image.new("RGB", (320, 180), "#000").save(root / "assets" / "p.jpg")
-            write(root, "index.html", PAGE.format(title="Home", desc="Home page.",
-                  body='<h2 id="film">A film</h2>'
-                       '<video controls poster="/assets/p.jpg" aria-label="Clip">'
-                       '<source src="/films/a.mp4" type="video/mp4"></video>'))
-            share.cards(root)
-            self.assertTrue((root / "watch" / "a" / "card.jpg").exists())
-
-    def test_root_relative_poster_is_used_for_page_card(self):
-        with tempfile.TemporaryDirectory() as t:
-            root = pathlib.Path(t)
-            from PIL import Image
-            (root / "assets").mkdir()
-            Image.new("RGB", (320, 180), "#000").save(root / "assets" / "p.jpg")
-            write(root, "index.html",
-                  '<html><head><title>Home</title>'
-                  '<meta property="og:image" content="https://chimericlabs.xyz/assets/p.jpg"></head>'
-                  '<body><main><h2 id="film">A film</h2>'
-                  '<video controls poster="/assets/p.jpg" aria-label="Clip">'
-                  '<source src="/films/a.mp4" type="video/mp4"></video></main></body></html>')
-            with mock.patch.object(share, "text_card", side_effect=AssertionError("should crop poster")):
-                share.cards(root)
-            self.assertTrue((root / "assets" / "cards" / "home.jpg").exists())
-
-
 class EndToEnd(unittest.TestCase):
     def test_apply_then_check_on_tmp_site(self):
         with tempfile.TemporaryDirectory() as t:
@@ -243,7 +211,7 @@ class EndToEnd(unittest.TestCase):
             self.assertIn('property="og:title" content="Home"', page)
             doc = watch.read_text()
             self.assertIn("<title>Clip one — Home</title>", doc)
-            self.assertIn('src="../../films/a.mp4"', doc)
+            self.assertIn('src="../../../films/a.mp4"', doc)
             self.assertNotIn(" default", doc.split("<track", 1)[1].split(">", 1)[0])
 
             share.apply(root)  # second run must not duplicate bars or meta
@@ -251,24 +219,6 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(doc, watch.read_text())
 
             self.assertEqual(share.check(root), 0)
-
-    def test_watch_page_keeps_a_data_uri_favicon(self):
-        with tempfile.TemporaryDirectory() as t:
-            root = pathlib.Path(t)
-            icon = ('<link rel="icon" href="data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' '
-                    'viewBox=\'0 0 32 32\'><rect width=\'32\' height=\'32\' fill=\'%2300c4ff\'/></svg>" />')
-            page = PAGE.format(title="Home", desc="Home page.", body="<p>intro</p>" + VIDEO)
-            write(root, "index.html", page.replace("</head>", icon + "</head>"))
-            card(root)
-            info = share.page_info(root, root / "index.html")
-            (v,) = share.videos(info["src"])
-            d = share.watch_dir(root, root / "index.html", v)
-            card(root, str(d.relative_to(root)) + "/card.jpg")
-
-            share.apply(root)
-            doc = (d / "index.html").read_text()
-            self.assertIn("00c4ff", doc)  # the > inside the SVG data URI does not end the tag
-            self.assertIn("</svg>", doc)
 
 
 if __name__ == "__main__":

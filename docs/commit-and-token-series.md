@@ -43,7 +43,7 @@ Where tokens and commits still do not line up, by cause:
 
 ## Consolidated daily table
 
-`research/token-usage/daily.csv`: one row per UTC day from 2025-10-01 (the start of the commit history the page quotes) to the data_through day. `monthly.csv` has one row per month, each the exact sum of its daily rows (`days` shows partial months). `data.json` must carry the same rows under `"daily"`, and the page's commit, line and token series must read from it.
+`research/token-usage/daily.csv`: one row per UTC day from 2025-10-01 (the start of the commit history the page quotes) to the data_through day, 399 rows. `monthly.csv` has one row per month, each the exact sum of its daily rows (`days` shows partial months). `data.json` must carry the same rows under `"daily"`, and the page's commit, line and token series must read from it.
 
 | Column | Meaning |
 |---|---|
@@ -55,13 +55,12 @@ Where tokens and commits still do not line up, by cause:
 | `commits_merge` | merge commits (inside `commits_all_refs`) |
 | `code_added`, `code_removed`, `code_touched` | landed commits, `src` + `test` files only, bulk commits (over 100 files) left out. touched = added + removed; this is churn, not size |
 | `all_added_raw`, `all_removed_raw` | every category, every commit on any branch (not collapsed). Merge commits carry 0 lines. Reference only |
-| `tokens_claude`, `tokens_codex`, `tokens_deepseek`, `tokens_devin`, `tokens_gemini`, `tokens_grok`, `tokens_subq`, `tokens_free`, `tokens_other`, `tokens_total` | raw tokens incl. cache, one column per provider/delegate lane; `tokens_free` sums the free-model lanes (DeepSeek free, HY4 free, MiMo free), `tokens_other` is the remainder, and `tokens_total` is their sum. Codex uses the corrected total. When `data.json` has no provider rows for the opencode or Devin lanes, `build_daily.py` takes them per day from the same `opencode_tokens` and `devin_tokens` sources `delegate_yield.py` reads |
-| `commits_landed_<lane>`, `code_added_<lane>` | the landed commits and their `src`+`test` added lines by delegate lane (DeepSeek, the free lanes, Codex, Gemini, Grok, Devin, SubQ, the four Claude families), from the Co-Authored-By trailer, else the author name, else `unattributed`; each set adds to `commits_landed` and `code_added`. The Codex lane column is `codex_lane` because `commits_landed_codex` above is the actor. Filled in the same pass as the commit rows, not a second sweep |
+| `tokens_claude`, `tokens_codex`, `tokens_other`, `tokens_total` | raw tokens incl. cache. Codex uses the corrected total |
 | `claude_token_status`, `codex_token_status` | `measured`, `recovered` (Claude: pruned days, audit totals only), `unmeasured` (no row; token columns are 0, not "zero use"), `before_start` (before 2026-05-24, when token records begin; 0 means no data) |
 
 Line categories (`commit_sweep.py`): noise = `node_modules vendor third_party dist build out .next coverage __snapshots__ .terraform broadcast artifacts cache deployments generated .venv site-packages` directories, `*.lock *.min.js *.min.css *.map *.snap *.tfstate *.pb.go *_pb2.py *.csv *.tsv *.jsonl *.ndjson *.parquet *.svg *.ipynb *.log *.sqlite *.db *.wasm *.abi`, the usual lockfiles, and any `.json` that is not a tool config. Then test, doc, src (code extensions), cfg, other. Binary files are 0 lines. Renames are not followed.
 
-`scripts/token-usage/validate_daily.py` fails when: dates are not contiguous from 2025-10-01 to the data_through day, a definition does not add up, `data.json["daily"]` is missing or differs from the table, the page's commit series covers different days, or a token row disagrees with the table, or `monthly.csv` is not the sum of the daily rows, or `delegate_yield.csv` beside it lacks the swarm attribution columns or its unattributed share is over 5% and up more than 5 points from the week before. Token rows covering fewer days than the table is a warning (gaps are real and flagged `unmeasured`). `--legacy` demotes the "not built from the table" failure while the page is being switched.
+`scripts/token-usage/validate_daily.py` fails when: dates are not contiguous from 2025-10-01 to the data_through day, a definition does not add up, `data.json["daily"]` is missing or differs from the table, the page's commit series covers different days, or a token row disagrees with the table, or `monthly.csv` is not the sum of the daily rows. Token rows covering fewer days than the table is a warning (gaps are real and flagged `unmeasured`). `--legacy` demotes the "not built from the table" failure while the page is being switched.
 
 ## Why the page showed three totals, and May 715 against 568
 

@@ -1,14 +1,12 @@
 """Builds the six bench charts (inline SVG with hover tooltips) and models.json/csv.
 Run: python3 build_charts.py  -> writes charts.fragment.txt here (image charts), ../../video-model-bench/code/charts.fragment.txt (video charts),
 and models.json, models.csv here (image and video rows in one file, the format film-kit reads)."""
-import json, csv, html, io, os, sys
+import json, csv, html, os
 here = os.path.dirname(os.path.abspath(__file__))
 vhere = os.path.join(here, '..', '..', 'video-model-bench', 'code')
-sys.path.insert(0, os.path.abspath(os.path.join(here, '..', '..', '..', 'scripts')))
-from safe_write import check_input, write_text  # noqa: E402
-S = json.load(check_input(os.path.join(here, 'scores.json')).open())
-R = json.load(check_input(os.path.join(here, 'results2.json')).open())
-R3 = [r for fn in ('results3.json', 'results4.json', 'results5.json') for r in json.load(check_input(os.path.join(here, fn)).open())]
+S = json.load(open(os.path.join(here, 'scores.json')))
+R = json.load(open(os.path.join(here, 'results2.json')))
+R3 = [r for fn in ('results3.json', 'results4.json', 'results5.json') for r in json.load(open(os.path.join(here, fn)))]
 import collections
 cost = collections.defaultdict(list)
 for r in R + R3:
@@ -16,10 +14,10 @@ for r in R + R3:
 import statistics
 secs = collections.defaultdict(list)
 for fn in ('results.json', 'results2.json', 'results3.json', 'results4.json', 'results5.json'):
-    for r in json.load(check_input(os.path.join(here, fn)).open()):
+    for r in json.load(open(os.path.join(here, fn))):
         if r.get('status') == 'completed' and r.get('seconds'): secs[r['model']].append(r['seconds'])
 VR = collections.defaultdict(list)
-for r in json.load(check_input(os.path.join(vhere, 'video_results.json')).open()):
+for r in json.load(open(os.path.join(vhere, 'video_results.json'))):
     if r.get('status') == 'completed': VR[r['model']].append(r['latency_s'])
 cols = S['pass2_score_columns']
 img = []
@@ -32,18 +30,17 @@ for m, sc in S['pass2_scores'].items():
 # ChatGPT Instant: plan-priced browser lane, speed measured (13 keyframes, median 70 s), cost = $20/(n*30) at n=50/day, never scored
 instant = dict(kind='image', model='ChatGPT Instant', secs=70.0, secs_n=13, cost=round(20 / (50 * 30), 4), unit='per image (model: $20 / (50 per day x 30))', quality=None, detail={}, unscored=True)
 # video: scores 0-5 in half steps by one reviewer from the 4-frame strips and the clips; see the video bench verdict
-V = json.load(check_input(os.path.join(vhere, 'video_scores.json')).open())['models']
+V = json.load(open(os.path.join(vhere, 'video_scores.json')))['models']
 vid = []
 for v in V:
     t = VR[v.get('results_name', v['model'])]
     vid.append(dict(kind='video', model=v['model'], secs=round(statistics.median(t), 1), secs_n=len(t), cost=round(v['usd_per_clip'] / v['clip_seconds'], 4), unit='per second',
                     cost_per_clip=v['usd_per_clip'], seconds=v['clip_seconds'], quality=round((v['identity'] + v['motion'] + v['clean']) / 3, 2),
                     detail=dict(identity=v['identity'], motion=v['motion'], clean=v['clean']), note=v['note']))
-write_text(os.path.join(here, 'models.json'), json.dumps(dict(image=img + [instant], video=vid), indent=1))
-buf = io.StringIO()
-w = csv.writer(buf); w.writerow(['kind', 'model', 'usd_per_unit', 'unit', 'quality_0_5', 'median_seconds', 'runs_timed', 'detail'])
-for d in img + [instant] + vid: w.writerow([d['kind'], d['model'], d['cost'], d['unit'], '' if d['quality'] is None else d['quality'], d['secs'], d['secs_n'], json.dumps(d['detail'])])
-write_text(os.path.join(here, 'models.csv'), buf.getvalue())
+json.dump(dict(image=img + [instant], video=vid), open(os.path.join(here, 'models.json'), 'w'), indent=1)
+with open(os.path.join(here, 'models.csv'), 'w', newline='') as f:
+    w = csv.writer(f); w.writerow(['kind', 'model', 'usd_per_unit', 'unit', 'quality_0_5', 'median_seconds', 'runs_timed', 'detail'])
+    for d in img + [instant] + vid: w.writerow([d['kind'], d['model'], d['cost'], d['unit'], '' if d['quality'] is None else d['quality'], d['secs'], d['secs_n'], json.dumps(d['detail'])])
 
 import math
 # maker, for the explorer's "Colour by" select
@@ -118,6 +115,6 @@ vsq, n3 = chart(vid, 'cvs', 'Median seconds to finish (log scale)', 'Quality (me
                 'Quality against seconds per clip', 'Video models: median generation time against quality.', xk='secs', xf=sec_t)
 vsc, n4 = chart(vid, 'cvc', 'Median seconds to finish (log scale)', 'Cost per second of video', [50, 70, 100, 150, 200], .015, .2,
                 'Cost against seconds per clip', 'Video models: cost per second of video against generation time. Lower left is better.', xk='secs', yk='cost', xf=lambda t: f'{t:g}', ylog=True, yt=[.02, .05, .1, .2])
-write_text(os.path.join(here, 'charts.fragment.txt'), f'<!--image {nf}-->\n{ic}\n<!--image speed-->\n{isq}\n<!--image cost speed-->\n{isc}\n')
-write_text(os.path.join(vhere, 'charts.fragment.txt'), f'<!--video {nv}-->\n{vc}\n<!--video speed-->\n{vsq}\n<!--video cost speed-->\n{vsc}\n')
+open(os.path.join(here, 'charts.fragment.txt'), 'w').write(f'<!--image {nf}-->\n{ic}\n<!--image speed-->\n{isq}\n<!--image cost speed-->\n{isc}\n')
+open(os.path.join(vhere, 'charts.fragment.txt'), 'w').write(f'<!--video {nv}-->\n{vc}\n<!--video speed-->\n{vsq}\n<!--video cost speed-->\n{vsc}\n')
 print('image frontier', nf, 'video frontier', nv)

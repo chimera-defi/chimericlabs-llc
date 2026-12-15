@@ -7,9 +7,7 @@ SITE_DIR is the built site (CI's _site). A page is any .html file that is a full
 the pages that link to it.
 """
 import argparse
-import os
 import pathlib
-import re
 import sys
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlsplit
@@ -32,73 +30,31 @@ class Links(HTMLParser):
             self.found.append(a["src"])
 
 
-REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh)""", re.I)
-
-
-class MetaRefresh(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.refresh = False
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "meta":
-            self.refresh |= any(
-                name.lower() == "http-equiv" and (value or "").strip().lower() == "refresh"
-                for name, value in attrs
-            )
-
-
-def has_meta_refresh(text):
-    parser = MetaRefresh()
-    parser.feed(text)
-    parser.close()
-    return parser.refresh
-
-
-def is_page_text(text):
-    head = text[:4000]
-    if has_meta_refresh(head):
-        return False  # redirect stubs need no inbound link
-    head = head.lower()
-    return "<html" in head or "<title" in head
-
-
-def inside_root(root, path):
-    try:
-        pathlib.Path(path).resolve().relative_to(pathlib.Path(root).resolve())
-        return True
-    except (ValueError, OSError, RuntimeError):
-        return False
-
-
 def is_page(path):
-    with open(path, errors="ignore") as f:
-        return is_page_text(f.read(4000))
+    head = path.read_text(errors="ignore")[:4000].lower()
+    if 'http-equiv="refresh"' in head:
+        return False  # redirect stubs need no inbound link
+    return "<html" in head or "<title" in head
 
 
 def resolve(root, page, href):
     """Map an href on `page` to a site path like 'research/sha256/index.html', or None if off-site."""
-    base = "https://chimericlabs.xyz/" + page
-    try:
-        url = urlsplit(urljoin(base, href.strip()))
-    except ValueError:
-        return None
-    netloc = url.netloc.lower()
-    host_path = netloc + url.path
-    if netloc in SITE_HOSTS:
+    base = "https://chimericlabs.xyz/" + page.relative_to(root).as_posix()
+    url = urlsplit(urljoin(base, href.strip()))
+    host_path = url.netloc + url.path
+    if url.netloc in SITE_HOSTS:
         path = url.path
-    elif netloc == "chimera-defi.github.io" and host_path.lower().startswith(GH_PAGES_PREFIX):
-        path = url.path[len(GH_PAGES_PREFIX) - len(netloc):]
+    elif host_path.startswith(GH_PAGES_PREFIX):
+        path = host_path[len(GH_PAGES_PREFIX):]
     else:
         return None
     path = unquote(path).lstrip("/")
     if path == "" or path.endswith("/"):
         path += "index.html"
-    target = os.path.join(root, path)
-    if os.path.isdir(target) and os.path.exists(os.path.join(target, "index.html")):
-        path += "/index.html"
-        target = os.path.join(root, path)
-    return path if inside_root(root, target) and os.path.exists(target) else None
+    target = root / path
+    if not target.exists() and (root / path / "index.html").exists():
+        target = root / path / "index.html"
+    return target.relative_to(root).as_posix() if target.exists() else None
 
 
 def main():
@@ -107,32 +63,15 @@ def main():
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
     root = pathlib.Path(args.site).resolve()
-    index = root / "index.html"
-    if not inside_root(root, index) or not index.is_file():
-        print(f"check_orphans: {root}/index.html is missing; cannot walk links from the home page", file=sys.stderr)
-        sys.exit(1)
-    root_str = os.fspath(root)
-    texts, pages = {}, set()
-    for p in root.rglob("*.html"):
-        if not inside_root(root, p):
-            continue
-        rel = p.relative_to(root).as_posix()
-        try:
-            text = p.read_text(errors="ignore")
-        except OSError as error:
-            print(f"check_orphans: cannot read {rel}: {error}", file=sys.stderr)
-            sys.exit(1)
-        if is_page_text(text):
-            texts[rel] = text
-            pages.add(rel)
+    pages = {p.relative_to(root).as_posix() for p in root.rglob("*.html") if is_page(p)}
     linked_from = {p: set() for p in pages}
     seen, queue = {"index.html"}, ["index.html"]
     while queue:
         page = queue.pop()
         parser = Links()
-        parser.feed(texts.get(page, ""))
+        parser.feed((root / page).read_text(errors="ignore"))
         for href in parser.found:
-            target = resolve(root_str, page, href)
+            target = resolve(root, root / page, href)
             if target in pages:
                 linked_from[target].add(page)
                 if target not in seen:

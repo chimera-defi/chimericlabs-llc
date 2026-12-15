@@ -767,24 +767,6 @@
           "sharedtools-index": { name: "Sharedtools Index" },
         };
 
-        const escapeHtml = (value) =>
-          String(value ?? "").replace(/[&<>"']/g, (char) => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;",
-          })[char]);
-
-        const safeHref = (value) => {
-          try {
-            const url = new URL(String(value));
-            return url.protocol === "https:" && url.hostname === "github.com" ? url.href : "";
-          } catch {
-            return "";
-          }
-        };
-
         const formatDate = (dateString) =>
           new Date(dateString).toLocaleDateString("en-US", {
             year: "numeric",
@@ -815,27 +797,25 @@
           const tagMarkup = tags
             .map(
               (tag) =>
-                `<span class="font-mono text-xs text-slate-300 border border-line bg-slate-800 px-2 py-0.5">${escapeHtml(tag)}</span>`
+                `<span class="font-mono text-xs text-slate-300 border border-line bg-slate-800 px-2 py-0.5">${tag}</span>`
             )
             .join("");
 
           const description =
             repo.description ||
             "No description yet. Consider adding one so this project is easier to evaluate.";
-          const name = escapeHtml(repo.name);
-          const href = escapeHtml(safeHref(repo.html_url));
 
           return `
             <article class="flex flex-col gap-3 fl-card fl-card--link p-5">
               <div class="min-h-[3.25rem]">
-                <h3 class="text-sm font-semibold text-slate-100 leading-snug">${escapeHtml(niceName(repo))}</h3>
-                <p class="mt-1 break-words font-mono text-xs text-ink-2">${name}</p>
+                <h3 class="text-sm font-semibold text-slate-100 leading-snug">${niceName(repo)}</h3>
+                <p class="mt-1 break-words font-mono text-xs text-ink-2">${repo.name}</p>
               </div>
-              <p class="text-xs text-slate-400 leading-relaxed flex-1">${escapeHtml(description)}</p>
+              <p class="text-xs text-slate-400 leading-relaxed flex-1">${description}</p>
               <div class="flex flex-wrap gap-2">${tagMarkup}</div>
               <div class="flex items-center justify-between gap-3 border-t border-line pt-3 text-xs text-slate-500">
-                <span class="leading-snug">★ ${escapeHtml(repo.stargazers_count)} · Updated ${escapeHtml(formatDate(repo.updated_at))}</span>
-                <a href="${href}" target="_blank" rel="noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-end text-ink underline underline-offset-4 decoration-1 hover:decoration-2">GitHub →</a>
+                <span class="leading-snug">★ ${repo.stargazers_count} · Updated ${formatDate(repo.updated_at)}</span>
+                <a href="${repo.html_url}" target="_blank" rel="noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-end text-ink underline underline-offset-4 decoration-1 hover:decoration-2">GitHub →</a>
               </div>
             </article>
           `;

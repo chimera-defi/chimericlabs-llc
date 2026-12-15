@@ -1,8 +1,14 @@
-import json, os, sys, threading, requests
+import json, sys, threading, requests
 from concurrent.futures import ThreadPoolExecutor
 from bench import run, OUT
-from run2_prompts import P
 O2 = OUT.parent/"out2"; O2.mkdir(exist_ok=True)
+S="Ghibli-inspired hand-painted gouache style, soft film-still look, no text. "
+P = {
+ "fear": S+"Two frightened children clutching an empty birdcage on a dusk train platform, wide eyes, pale faces, huddled close, lamplight and violet dusk.",
+ "wolf": S+"A giant white wolf looming over a stone viaduct, a tiny train crossing below, misty mountains, epic scale.",
+ "props": S+"Prop sheet on a fully transparent background, six separate objects well spaced with hard clean edges and no shadows: a cat, a bell, a birdcage, a ticket, a lantern, a bird.",
+ "valley": S+"Wide misty valley background plate, layered hills, soft fog, 16:9, no people.",
+}
 M = sys.argv[1].split(",")
 EX = {"gpt-image-2.6-flare":{"quality":"high"},"gpt-image-2.5-flare":{"quality":"high"},"gpt-image-2.6-sunburst":{"quality":"high"}}
 CAP=float(sys.argv[2]); spent=[0.0]; lock=threading.Lock()
@@ -23,5 +29,5 @@ def job(a):
     except Exception as e: out["dl"]=repr(e)[:100]
     print(out,flush=True); return out
 with ThreadPoolExecutor(6) as ex_: res=list(ex_.map(job,[(m,p) for m in M for p in P]))
-old=json.load(open("results2.json")) if os.path.exists("results2.json") else []
+old=json.load(open("results2.json")) if __import__("os").path.exists("results2.json") else []
 json.dump(old+res,open("results2.json","w"),indent=1); print("spent",round(spent[0],3))

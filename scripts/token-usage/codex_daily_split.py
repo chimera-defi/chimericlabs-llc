@@ -2,16 +2,16 @@
 import collections
 import csv
 import glob
-import io
 import json
 import os
 import subprocess
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from transcript_lines import map_files  # noqa: E402
-from safe_write import check_input, is_inside, write_text  # noqa: E402
+sys.path.append(os.path.expanduser(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')))
+try:
+    from token_cache import map_files
+except ImportError:
+    map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
 
 
 def parse(path):
@@ -56,7 +56,7 @@ def main():
     h = os.path.expanduser('~/.codex')
     since = sys.argv[1] if len(sys.argv) > 1 else '2026-10-18'
     keep = {}
-    with check_input('analysis/codex_files.csv').open() as fh:
+    with open('analysis/codex_files.csv') as fh:
         for r in csv.DictReader(fh):
             if r['last_ts'][:10] >= since:
                 keep.setdefault(r['file'], r)
@@ -67,7 +67,7 @@ def main():
         + glob.glob(h + '/sessions/**/*.zst', recursive=True)
     ):
         b = os.path.basename(f)
-        if b in keep and is_inside(h, f):
+        if b in keep:
             paths[b] = f
     # Keep dict insertion order so first wins on event-count ties.
     paths_list = list(paths.values())
@@ -97,12 +97,11 @@ def main():
             x[3] += d[3]
             x[4] += d[4]
             x[5].add(sid)
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow('date,model,sessions,fresh_input,cached_input,output,reasoning_output_(included_in_output?),total_tokens'.split(','))
-    for (day, m), x in sorted(totals.items()):
-        w.writerow([day, m, len(x[5]), x[0], x[1], x[2], x[3], x[4]])
-    write_text('analysis/codex_daily_split.csv', buf.getvalue())
+    with open('analysis/codex_daily_split.csv', 'w', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow('date,model,sessions,fresh_input,cached_input,output,reasoning_output_(included_in_output?),total_tokens'.split(','))
+        for (day, m), x in sorted(totals.items()):
+            w.writerow([day, m, len(x[5]), x[0], x[1], x[2], x[3], x[4]])
     print(len(sess), 'sessions')
 
 

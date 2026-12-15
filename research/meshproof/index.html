@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MeshProof: pay-per-job AI inference</title>
-<meta name="description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and what we build next.">
+<meta name="description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and how it compares with 71 inference routers and 54 inference providers.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/meshproof/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../../assets/site.css">
 <link rel="stylesheet" href="../../assets/article.css">
 <style>
+.strip-row{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}.strip-row img{width:100%;height:auto;display:block}
 .art th, .art td { text-align: left; vertical-align: top; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--space-3); margin: var(--space-5) 0 var(--space-4); }
@@ -30,11 +31,11 @@
 .scroll table.bars, .scroll table.stage { min-width: 0; }
 </style>
 
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/meshproof/", "description": "MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and what we build next.", "inLanguage": "en", "headline": "MeshProof: pay-per-job AI inference", "image": "https://chimericlabs.xyz/assets/cards/research-meshproof.jpg?v=df2044fd", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/meshproof/", "description": "MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and how it compares with 71 inference routers and 54 inference providers.", "inLanguage": "en", "headline": "MeshProof: pay-per-job AI inference", "image": "https://chimericlabs.xyz/assets/cards/research-meshproof.jpg?v=df2044fd", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="MeshProof: pay-per-job AI inference">
-<meta property="og:description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and what we build next.">
+<meta property="og:description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and how it compares with 71 inference routers and 54 inference providers.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/meshproof/">
 <meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof.jpg?v=df2044fd">
@@ -43,7 +44,7 @@
 <meta property="og:image:alt" content="MeshProof: pay-per-job AI inference">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MeshProof: pay-per-job AI inference">
-<meta name="twitter:description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and what we build next.">
+<meta name="twitter:description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and how it compares with 71 inference…">
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof.jpg?v=df2044fd">
 <meta name="twitter:image:alt" content="MeshProof: pay-per-job AI inference">
 <link rel="stylesheet" href="../../assets/share.css">
@@ -86,7 +87,9 @@
 <li><a href="#checks">What MeshProof checks</a></li>
 <li><a href="#forks">Tested on four chains</a></li>
 <li><a href="#gas">Batching cuts settlement gas</a></li>
+<li><a href="#copy">What we copy</a></li>
 <li><a href="#token">Token options</a></li>
+<li><a href="#compare">How it compares</a></li>
 <li><a href="#next">What we build next</a></li>
 <li><a href="#sources">Sources and credits</a></li>
 </ol>
@@ -190,6 +193,56 @@
 </section>
 <!-- /generated:gas -->
 
+<!-- generated:copy -->
+<section id="copy">
+<h2>What we copy</h2>
+<p>Features live routers offer and where MeshProof stands on each. Who has what, from each router's docs, read 2 Dec 2026.</p>
+<div class="scroll"><table class="stage"><caption class="sr">Router features, who has them and where MeshProof stands</caption>
+<thead><tr><th scope="col">Feature</th><th scope="col">Who has it</th><th scope="col">MeshProof</th></tr></thead>
+<tbody>
+<tr><th scope="row">OpenAI-compatible endpoint</th><td>AntSeed, OpenRouter, ClawRouter (local proxy on port 8402), Venice</td><td><span class="chip-s ok">Built</span> /v1/chat/completions works with the stock openai npm client, plus /v1/messages, /v1/responses and /openapi.json.</td></tr>
+<tr><th scope="row">Key budgets</th><td>AntSeed, OpenRouter (not seen on ClawRouter or Venice)</td><td><span class="chip-s ok">Built</span> A key over its budget gets HTTP 402.</td></tr>
+<tr><th scope="row">Routing modes</th><td>AntSeed (price, speed, trust), OpenRouter (:floor, :nitro, :exacto), ClawRouter (auto, eco, premium, free)</td><td><span class="chip-s ok">Built</span> Cheapest by default, :fast for lowest latency, and provider@model to pick a provider by name.</td></tr>
+<tr><th scope="row">Per-provider latency</th><td>OpenRouter (latency and throughput), AntSeed (trust score), ClawRouter (reliability in ranking)</td><td><span class="chip-s ok">Built</span> p50 and last latency, plus success and failure counts.</td></tr>
+<tr><th scope="row">Serving disclosure headers</th><td>ClawRouter (x-clawrouter-* debug headers); AntSeed (console logs); OpenRouter (per-provider activity)</td><td><span class="chip-s ok">Built</span> x-meshproof-* response headers plus the response body.</td></tr>
+<tr><th scope="row">Per-request receipts</th><td>ClawRouter (clawrouter reconcile against BlockRun&#x27;s ledger); AntSeed (settles on-chain)</td><td><span class="chip-s">Partly built</span> The demo returns a jobRef and an outputHash with a five-check Verify view. Provider-signed receipts come next.</td></tr>
+</tbody></table></div>
+<h3>Design ideas from other projects</h3>
+<div class="scroll"><table class="stage"><caption class="sr">Design ideas for MeshProof and the project each comes from</caption>
+<thead><tr><th scope="col">From</th><th scope="col">Idea for MeshProof</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bittensor Chutes (SN64)</th><td>Put GPU requirements, a TEE requirement and a price ceiling in the signed job voucher.</td></tr>
+<tr><th scope="row">Bittensor Constantinople (SN97)</th><td>Commit to the job transcript before revealing random layer and token positions for a bonded challenge.</td></tr>
+<tr><th scope="row">Akash Network</th><td>Let a buyer name acceptable auditor keys in the voucher before providers bid.</td></tr>
+<tr><th scope="row">io.net</th><td>Expire a worker&#x27;s eligibility when its last successful compute challenge goes stale.</td></tr>
+<tr><th scope="row">Nous Research Portal</th><td>Show inference and tool debits separately under one agent job budget.</td></tr>
+<tr><th scope="row">Portkey</th><td>Keep settlement receipts separate from the quota on detailed diagnostic logs.</td></tr>
+<tr><th scope="row">LiteLLM</th><td>Pin related calls to an attested deployment and recheck eligibility before switching hosts.</td></tr>
+<tr><th scope="row">Helicone</th><td>Mark cache hits on the receipt and bind them to the original response digest.</td></tr>
+<tr><th scope="row">Requesty</th><td>Hash the resolved policy into each voucher so later configuration changes cannot alter a pending job.</td></tr>
+<tr><th scope="row">Unify</th><td>Require a buyer-defined evaluation margin before a new model digest joins a standing job policy.</td></tr>
+<tr><th scope="row">Martian</th><td>Benchmark the router against a simple mix of fixed models at the same spend.</td></tr>
+<tr><th scope="row">NotDiamond</th><td>Separate model selection from execution so the buyer can approve the model and price before signing.</td></tr>
+<tr><th scope="row">Together AI</th><td>Put the region and separate cached, uncached and output prices in the signed quote.</td></tr>
+<tr><th scope="row">Fireworks AI</th><td>Offer discounted vouchers with an explicit completion deadline for batch work.</td></tr>
+<tr><th scope="row">Hyperbolic</th><td>Sign raw token counts apart from the rate so both parties can recompute the USDC amount.</td></tr>
+<tr><th scope="row">Gensyn</th><td>Store intermediate hashes so a challenger can narrow a disputed job to a single computation.</td></tr>
+<tr><th scope="row">Morpheus (MOR)</th><td>Bind each voucher to a provider bid and session ID so both parties can audit the agreed terms.</td></tr>
+<tr><th scope="row">Ritual</th><td>Sign the required verifier and redundancy count alongside the model digest.</td></tr>
+<tr><th scope="row">OpenPipe</th><td>Attach a task tag and a model version to each receipt to compare future fine-tunes on the same workload.</td></tr>
+<tr><th scope="row">Vercel AI Gateway</th><td>Attach the ordered attempt history to the final receipt so buyers can reconcile retries.</td></tr>
+<tr><th scope="row">Cloudflare AI Gateway</th><td>Return a machine-readable routing reason and the buyer&#x27;s allowed model set with each receipt.</td></tr>
+<tr><th scope="row">NEAR AI</th><td>Give each voucher a dispute window with explicit outcomes: release, refund, split payment or redelivery.</td></tr>
+<tr><th scope="row">RouteLLM</th><td>Calibrate the routing threshold against a buyer&#x27;s own prompts and desired share of premium calls.</td></tr>
+<tr><th scope="row">Parasail</th><td>Quote a priority surcharge apart from token fees and sign the requested service tier.</td></tr>
+<tr><th scope="row">Bittensor Targon (SN4)</th><td>Combine synthetic validator challenges, deterministic output checks and CVM attestation (Intel TDX and NVIDIA CC) to catch model substitution.</td></tr>
+<tr><th scope="row">Phala Network</th><td>Sign a receipt for every response and ship an open-source client verifier (Phala-Network/private-ai-verifier).</td></tr>
+<tr><th scope="row">Atoma Network</th><td>Combine sampling with hardware isolation for private inference.</td></tr>
+<tr><th scope="row">Prime Intellect</th><td>Report the exact USD cost in every response&#x27;s usage payload.</td></tr>
+</tbody></table></div>
+</section>
+<!-- /generated:copy -->
+
 <section id="token">
 <h2>Token options</h2>
 <p>MESH is designed, not yet issued. The design notes of 6 Dec 2026 weigh four ways to issue it and recommend D, in two stages.</p>
@@ -210,7 +263,36 @@
 </ul>
 </section>
 
+<section id="compare">
+<h2>How it compares</h2>
+<p>MeshProof is built and tested; the other four are live services. They differ on who runs the models and who holds the money.</p>
+<div class="scroll"><table class="stage">
+<caption class="sr">MeshProof next to four live services: who serves and how buyers pay</caption>
+<thead><tr><th scope="col">Service</th><th scope="col">Who serves</th><th scope="col">How buyers pay</th></tr></thead>
+<tbody>
+<tr><th scope="row">MeshProof</th><td>Independent providers, with USDC stake at risk</td><td>USDC per job, redeemed in batches; 3% fee on redeem</td></tr>
+<tr><th scope="row">OpenRouter</th><td>Model companies and hosts, behind one hosted catalog</td><td>Prepaid credits; 5.5% on card top-ups, 5% on crypto</td></tr>
+<tr><th scope="row">Venice</th><td>Venice, hosted</td><td>Credits, or staked DIEM for $1 of API credit a day; DIEM is minted by locking staked VVV</td></tr>
+<tr><th scope="row">AntSeed</th><td>Independent sellers, as in MeshProof</td><td>USD per million tokens, settled on Base; 4% settlement fee; sellers stake at least 10 USDC</td></tr>
+<tr><th scope="row">ClawRouter</th><td>A local proxy that forwards to BlockRun</td><td>x402 USDC per call on Base or Solana</td></tr>
+</tbody></table></div>
+<ul>
+<li>OpenRouter runs a live catalog with provider latency and throughput rankings.</li>
+<li>AntSeed records live USDC settlements on Base.</li>
+<li>Venice offers encrypted inference on selected models.</li>
+</ul>
+<p>Our <a href="../routers/">router comparison</a> covers 71 inference routers and 54 inference providers, with fees, prices for one model, and who got paid on AntSeed.</p>
+</section>
 </div>
+
+<figure class="pic strip">
+<div class="strip-row">
+<img src="img/antseed-photoreal.webp" width="420" height="420" loading="lazy" alt="Antseed ant mascot in the photoreal look">
+<img src="img/antseed-claymation.webp" width="420" height="420" loading="lazy" alt="Antseed ant mascot in the claymation look">
+<img src="img/antseed-noir.webp" width="420" height="420" loading="lazy" alt="Antseed ant mascot in the noir look">
+</div>
+<figcaption>The Antseed ant. Images: GPT Image 2 edits of one base ant. Made by Claude Sonnet 5.5 as Iris, FilmKit. On behalf of ChimericLabs.</figcaption>
+</figure>
 
 <div class="art-col">
 <section id="next">
@@ -240,6 +322,7 @@
 <li>MeshProof: README, architecture, design, slashing and token notes, and test runs in the private mesh-proof repository, commit ab2f236, re-run 14 Dec 2026. Token options: the paper design of 6 Dec 2026.</li>
 <li>Fork tests: our test report of 5 Dec 2026 and its logs, using Foundry's anvil for the forks. Tests run by Claude (Anthropic) and reviewed by Codex (gpt-6.1-sol).</li>
 <li>Gas: local test-chain receipts, 3 Dec 2026.</li>
+<li>Router features: AntSeed, OpenRouter, ClawRouter and Venice documentation, read 2 Dec 2026; the <a href="https://github.com/BlockRunAI/ClawRouter">ClawRouter README</a> for its debug headers and reconcile command, read 14 Dec 2026. Design ideas: each project's public documentation, read 12 Dec 2026.</li>
 <li>OpenRouter fees: <a href="https://openrouter.ai/docs/faq" rel="noopener">openrouter.ai/docs/faq</a>, read 8 Dec 2026.</li>
 <li>Venice DIEM: <a href="https://docs.venice.ai/overview/vvv-diem" rel="noopener">docs.venice.ai/overview/vvv-diem</a>, read 8 Dec 2026.</li>
 <li>AntSeed: its public documentation and repository, commit 1ba0667 of 5 Dec 2026.</li>
@@ -258,8 +341,8 @@
 <!-- /share:bar -->
 </main>
 <script type="module">
-// The router comparison, features and price chart live on /research/routers/; forward their old anchors.
-const moved = new Map([['prices', 'prices'], ['compare-table', 'compare-table'], ['providers', 'providers'], ['table', 'compare-table'], ['copy', 'features'], ['compare', 'compare']]);
+// The router tables and price chart moved to /research/routers/; forward their old anchors.
+const moved = new Map([['prices', 'prices'], ['compare-table', 'compare-table'], ['providers', 'providers'], ['table', 'compare-table']]);
 const forward = () => {
   const to = moved.get(location.hash.slice(1));
   if (to) location.replace(`../routers/#${to}`);

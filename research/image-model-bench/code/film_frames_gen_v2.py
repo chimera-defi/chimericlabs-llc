@@ -31,7 +31,7 @@ def job(a):
         u = d["result"]["images"][0]["url"]; u = u[0] if isinstance(u, list) else u
         b = requests.get(u, timeout=120).content
         pathlib.Path(f"{key}.png").write_bytes(b)
-    except Exception:
+    except Exception as e:
         print(key, "FAIL", str(rec.get("error") or rec.get("task") or rec.get("submit"))[:300]); return
     with lock:
         L[key] = {"model": m, "prompt": p, "cost": d.get("cost") or 0, "sec": rec.get("seconds")}; led.write_text(json.dumps(L, indent=1))
