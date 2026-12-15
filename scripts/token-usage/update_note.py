@@ -6,13 +6,27 @@ Commit and token totals are summed from daily.csv rows (landed = non-merge, on m
 come from the old data.json 'daily' rows, so both sides use one definition. Pace comes from the weekly sample's sampled_at.
 Dated events a person decided (cuts applied, test results, restated days) live in research/data/changelog.csv (date,section,text) and are
 shown for 10 days; no figure is typed into this script."""
-import csv, datetime as dt, json, sys
+import csv
+import datetime as dt
+import json
+import sys
+
 args = sys.argv[1:]
-old, new = (json.load(open(p)) for p in args[:2])
-rows = list(csv.DictReader(open(args[2])))
-wk = list(csv.DictReader(open(args[3])))[-1]
-log = list(csv.DictReader(open(args[5])))
-adv = [r for r in csv.DictReader(open(args[6])) if r['entrypoint'] == 'advisor'] if len(args) > 6 else []
+def load_json(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+def dict_rows(path):
+    with open(path) as f:
+        return list(csv.DictReader(f))
+
+
+old, new = (load_json(p) for p in args[:2])
+rows = dict_rows(args[2])
+wk = dict_rows(args[3])[-1]
+log = dict_rows(args[5])
+adv = [r for r in dict_rows(args[6]) if r['entrypoint'] == 'advisor'] if len(args) > 6 else []
 o, n = old['daily'], new['daily']
 d0, d1 = old['data_through'][:10], new['data_through'][:10]
 # daily.csv runs to today's UTC date (DAILY_THROUGH) while this runs before the build, so data.json can lag by the days since the last build:
@@ -29,7 +43,7 @@ notes['gaps'] += [
   f"Tokens, Claude + Codex, with recovered days: {b(t0)} then, {b(t1)} now.",
   f"That total includes {b(sum(int(r['tokens_claude']) for r in rows if r['claude_token_status'] == 'recovered'))} Claude tokens from days when all Claude records were recovered.",
 ]
-read = dt.datetime.fromisoformat(wk['sampled_at']).astimezone(dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC') if wk.get('sampled_at') else wk['date']   # the reading time, so the number is not mistaken for end of day
+read = dt.datetime.fromisoformat(wk['sampled_at']).astimezone(dt.UTC).strftime('%Y-%m-%d %H:%M:%S UTC') if wk.get('sampled_at') else wk['date']   # the reading time, so the number is not mistaken for end of day
 notes['changes'].append(f"Weekly limit: {wk['percent_used']}% used, read {read}.")
 if wk.get('sampled_at'):
     now, reset = dt.datetime.fromisoformat(wk['sampled_at']), dt.datetime.fromisoformat(wk['week_reset'])
@@ -43,5 +57,6 @@ if adv:
 cut = (dt.date.fromisoformat(d1) - dt.timedelta(days=10)).isoformat()
 for r in log:
     if r['date'] >= cut: notes[r['section']].append(r['text'])   # KeyError on a missing or unknown section: fix the csv
-json.dump({'data_through': d1, 'sections': notes, 'weekly': {k: wk[k] for k in ('date', 'week_reset', 'percent_used')}}, open(args[4], 'w'), indent=1)
+with open(args[4], 'w') as f:
+    json.dump({'data_through': d1, 'sections': notes, 'weekly': {k: wk[k] for k in ('date', 'week_reset', 'percent_used')}}, f, indent=1)
 for k, v in notes.items(): print(k + ':', *v, sep='\n  ')

@@ -3,12 +3,18 @@
   python3 scripts/portfolio_inventory.py --write   fetch GitHub, rewrite snapshot, noscript list and homepage count
   python3 scripts/portfolio_inventory.py --check   snapshot, noscript list and homepage count agree (CI)
 Same rule as the page: owner repos, not forks, size > 0, minus the excluded ids."""
-import html, json, re, subprocess, sys, datetime as dt
+import datetime as dt
+import html
+import json
+import re
+import subprocess
+import sys
+
 OWNER = "chimera-defi"
 EXCLUDED = {989444924}
 FIELDS = ("id", "name", "description", "language", "archived", "stargazers_count", "updated_at", "html_url")
-SNAP = re.compile(r'(<script type="application/json" id="repo-snapshot">)(.*?)(</script>)', re.S)
-LIST = re.compile(r'(<!--inventory-list-->)(.*?)(<!--/inventory-list-->)', re.S)
+SNAP = re.compile(r'(<script type="application/json" id="repo-snapshot">)(.*?)(</script>)', re.DOTALL)
+LIST = re.compile(r'(<!--inventory-list-->)(.*?)(<!--/inventory-list-->)', re.DOTALL)
 HOME = re.compile(r'(<div class="band-ro">)(\d+)(</div>\s*<div class="fl-label band-cap">Original public repos on GitHub)')
 
 def fetch():
@@ -48,7 +54,10 @@ def main(mode):
         sys.exit("usage: portfolio_inventory.py [--check|--write]")
     p, h = "portfolio.html", "index.html"
     try:
-        ptxt, htxt = open(p).read(), open(h).read()
+        with open(p) as f:
+            ptxt = f.read()
+        with open(h) as f:
+            htxt = f.read()
     except OSError as error:
         sys.exit(f"portfolio_inventory: {error}")
     if not SNAP.search(ptxt) or not LIST.search(ptxt):
@@ -57,12 +66,15 @@ def main(mode):
         sys.exit("index.html: homepage repo count marker is missing")
     if mode == "--write":
         repos = fetch()
-        snap = {"as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"), "repos": repos}
+        snap = {"as_of": dt.datetime.now(dt.UTC).strftime("%Y-%m-%d"), "repos": repos}
         matched(SNAP, ptxt, p, "repo-snapshot"); matched(LIST, ptxt, p, "inventory-list"); matched(HOME, htxt, h, "homepage count")
         ptxt = SNAP.sub(lambda m: m.group(1) + json.dumps(snap, separators=(",", ":")).replace("</", "<\\/") + m.group(3), ptxt)
         ptxt = LIST.sub(lambda m: m.group(1) + noscript(repos) + m.group(3), ptxt)
         htxt = HOME.sub(lambda m: m.group(1) + str(len(repos)) + m.group(3), htxt)
-        open(p, "w").write(ptxt); open(h, "w").write(htxt)
+        with open(p, "w") as f:
+            f.write(ptxt)
+        with open(h, "w") as f:
+            f.write(htxt)
         print(f"snapshot {snap['as_of']}: {len(repos)} repos"); return 0
     snap = load(ptxt); repos = snap["repos"]; bad = []
     if matched(LIST, ptxt, p, "inventory-list").group(2) != noscript(repos): bad.append("noscript list differs from snapshot")

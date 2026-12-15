@@ -7,15 +7,21 @@ tokens_daily.csv: date,source,model,input,cache_write,cache_read,output,total; s
  advisor = Fable advisor calls (usage.iterations in transcripts), added to claude_daily_dim.csv by the acquisition refresh; every page total includes them.
  Codex per-model rows start 18 Oct 2026 and use event dates; the daily table uses session dates. A `codex,gap` row (total only) holds days before the split and, from 18 Oct, a signed date-shift so each day ties.
  `unattributed` rows hold days the per-model files lack (recovered or ledger-only days): total only, so every day sums to the daily table."""
-import csv, datetime as dt, json, sys
+import csv
+import datetime as dt
+import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 D, TU = REPO / 'research/data', REPO / 'research/token-usage'
 H = Path(sys.argv[1])
-rd = lambda p: list(csv.DictReader(open(p)))
-now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+def rd(p):
+    with open(p) as f:
+        return list(csv.DictReader(f))
+
+now = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
 
 rows = defaultdict(lambda: [0, 0, 0, 0])   # (date, source, model) -> input, cache_write, cache_read, output
 for r in rd(H / 'claude_daily_dim.csv'):
@@ -34,7 +40,7 @@ for r in rd(TU / 'daily.csv'):   # days or amounts the model files lack: keep th
 out.sort()
 D.mkdir(exist_ok=True)
 with open(D / 'tokens_daily.csv', 'w', newline='') as f:
-    w = csv.writer(f); w.writerow('date,source,model,input,cache_write,cache_read,output,total'.split(',')); w.writerows(out)
+    w = csv.writer(f); w.writerow(['date', 'source', 'model', 'input', 'cache_write', 'cache_read', 'output', 'total']); w.writerows(out)
 wk = rd(TU / 'weekly_limit.csv'); cols = list(wk[0])
 with open(D / 'weekly_limit.csv', 'w', newline='') as f:
     w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(wk)
@@ -44,19 +50,23 @@ for d, s, m, i, cw, cr, o, t in out:
     if s in ('main', 'subagent', 'advisor'): burn[d][s] += i + cw + o + cr // 20
 adv = [r for r in out if r[1] == 'advisor']
 with open(D / 'burn_daily.csv', 'w', newline='') as f:
-    w = csv.writer(f); w.writerow('date,main_weighted,subagent_weighted,advisor_weighted,advisor_share'.split(','))
+    w = csv.writer(f); w.writerow(['date', 'main_weighted', 'subagent_weighted', 'advisor_weighted', 'advisor_share'])
     for d in sorted(burn):
         b = burn[d]; tot = b['main'] + b['subagent'] + b['advisor']
         w.writerow([d, b['main'], b['subagent'], b['advisor'], round(b['advisor'] / tot, 4) if tot else 0])
 
 meta_p = D / 'meta.json'
-meta = json.load(open(meta_p)) if meta_p.exists() else {}
+if meta_p.exists():
+    with open(meta_p) as f:
+        meta = json.load(f)
+else:
+    meta = {}
 meta['generated_at'] = now
-meta['tokens'] = dict(generated_at=now, rows=len(out), first=out[0][0], last=out[-1][0], source='usage-audit per-model csvs (Claude), Codex session logs, daily table',
-    method='Claude weighted = input + cache write + output + cache read x 0.05. Subagent = sidechain transcripts. unattributed = Claude tokens in the daily table that the per-model files lack: recovered days (totals only) and a few measured days where the per-model files are short (23 to 30 Sep 2026). Codex own tokens, parent history not counted. Advisor (source=advisor) is included in every Claude total.')
-meta['advisor'] = dict(generated_at=now, rows=len(adv), first=adv[0][0] if adv else '', last=adv[-1][0] if adv else '', source='advisor_message rows in usage.iterations of Claude transcripts still on disk',
-    method='A floor: transcripts the host has deleted are missing; compressed .zst transcripts are read. One row per unique message id and request id. Weighted at full input price, cache read at 0.05.')
-meta['weekly_limit'] = dict(generated_at=now, rows=len(wk), first=wk[0]['date'], last=wk[-1]['date'], source='claude -p /usage, one sample a day (sampled_at is blank before 24 Nov 2026)',
-    method='Integer percent used of the weekly limit, all models and Fable. Pace = percent used / share of the week elapsed at sampled_at.')
+meta['tokens'] = {'generated_at': now, 'rows': len(out), 'first': out[0][0], 'last': out[-1][0], 'source': 'usage-audit per-model csvs (Claude), Codex session logs, daily table',
+    'method': 'Claude weighted = input + cache write + output + cache read x 0.05. Subagent = sidechain transcripts. unattributed = Claude tokens in the daily table that the per-model files lack: recovered days (totals only) and a few measured days where the per-model files are short (23 to 30 Sep 2026). Codex own tokens, parent history not counted. Advisor (source=advisor) is included in every Claude total.'}
+meta['advisor'] = {'generated_at': now, 'rows': len(adv), 'first': adv[0][0] if adv else '', 'last': adv[-1][0] if adv else '', 'source': 'advisor_message rows in usage.iterations of Claude transcripts still on disk',
+    'method': 'A floor: transcripts the host has deleted are missing; compressed .zst transcripts are read. One row per unique message id and request id. Weighted at full input price, cache read at 0.05.'}
+meta['weekly_limit'] = {'generated_at': now, 'rows': len(wk), 'first': wk[0]['date'], 'last': wk[-1]['date'], 'source': 'claude -p /usage, one sample a day (sampled_at is blank before 24 Nov 2026)',
+    'method': 'Integer percent used of the weekly limit, all models and Fable. Pace = percent used / share of the week elapsed at sampled_at.'}
 meta_p.write_text(json.dumps(meta, indent=1, sort_keys=True) + '\n')
 print(f'tokens_daily {len(out)} rows, advisor {len(adv)}, weekly {len(wk)}')

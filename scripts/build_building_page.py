@@ -21,12 +21,12 @@ Python 3 standard library only. No JavaScript, no external resources.
 """
 import argparse
 import csv
+import datetime
 import html
 import json
 import os
 import re
 import sys
-import datetime
 from pathlib import Path
 
 import share
@@ -233,7 +233,7 @@ def donut_html(slices, total, data_through, *, compact=False):
 
 def monthly_html(months, before_ai):
     """Bar chart of commits per month with a dashed before-AI reference line."""
-    names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     month_name = lambda m: f"{names[int(m[5:]) - 1]} {m[:4]}"
     if len(months) < 2:
         sys.exit("monthly chart needs at least two full months of commits")
@@ -266,8 +266,8 @@ def monthly_html(months, before_ai):
         f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{aria}" xmlns="http://www.w3.org/2000/svg">',
         *parts,
         '</svg>',
-        '<p class="article-legend"><span><i class="swatch-bars" aria-hidden="true"></i>Commits that month</span>'
-        f'<span><i class="swatch-base" aria-hidden="true"></i>About {base:.0f} commits a month before AI agents ({before_ai["from"]}–{before_ai["to"]}, this GitHub account)</span></p>',
+        ('<p class="article-legend"><span><i class="swatch-bars" aria-hidden="true"></i>Commits that month</span>'
+         f'<span><i class="swatch-base" aria-hidden="true"></i>About {base:.0f} commits a month before AI agents ({before_ai["from"]}–{before_ai["to"]}, this GitHub account)</span></p>'),
         *([f'<figcaption>{last[1]:,} commits in {last[2]} of {last[3]} days in {month_name(last[0])} (lighter bar). The last day is partial.</figcaption>'] if last[2] < last[3] else []),
         '</figure>',
     ])
@@ -380,19 +380,19 @@ def main():
         '</div>',
         f'<p>Claude and Codex cover {SAME_WINDOW_START} to {tok["updated"]}. The last day is partial.</p>',
         f'<p>Claude used {d30_claude:.1f} billion tokens and Codex {d30_codex:.1f} billion in the last 30 days.</p>',
-        f'<p>Claude used {d7_claude:.1f} billion and Codex {d7_codex:.1f} billion in the last 7 days. '
-        f'Film and video took {film_7:.2f} billion of Claude’s tokens.</p>',
-        '<details><summary>What the token totals include</summary><p>All figures are raw tokens, including cache reads. '
-        f'The Claude total leaves out {ranges["since"][3] / 1e9:.1f} billion tokens from recovered logs.</p></details>',
+        (f'<p>Claude used {d7_claude:.1f} billion and Codex {d7_codex:.1f} billion in the last 7 days. '
+         f'Film and video took {film_7:.2f} billion of Claude’s tokens.</p>'),
+        ('<details><summary>What the token totals include</summary><p>All figures are raw tokens, including cache reads. '
+         f'The Claude total leaves out {ranges["since"][3] / 1e9:.1f} billion tokens from recovered logs.</p></details>'),
     ])
     method = "\n".join([
         f"<li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to {data_through}. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>",
         '<li>Private repos are unnamed, under “Trading tools” or “Other private work”.</li>',
-        '<li>\n'
-        f'<p>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is {at_nov3:,}.</p>\n'
-        '<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p>\n'
-        '<p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266. The +65 for this site was not traced further. SpecForge went from 345 to 347. Other private work gained 13 commits and Claudefolio gained 2.</p>\n'
-        '</li>',
+        (f'<li>\n'
+         f'<p>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is {at_nov3:,}.</p>\n'
+         '<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p>\n'
+         '<p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266. The +65 for this site was not traced further. SpecForge went from 345 to 347. Other private work gained 13 commits and Claudefolio gained 2.</p>\n'
+         '</li>'),
         "<li>Claude tokens come from local session logs in the token usage study. I count each message once and use the higher daily total from the 2026-10-29 audit or the daily ledger.</li>",
         "<li>I count film and video tokens the same way, using local Claude logs from the film and Ghibli folders.</li>",
         "<li>For Codex I count each local session’s own use. I leave out history inherited from its parent session.</li>",
@@ -430,7 +430,11 @@ def main():
     charts_text = json.dumps(charts, indent=1, sort_keys=True) + "\n"
 
     if args.check:
-        old_c = open(CHARTS_DATA, encoding="utf-8").read() if os.path.exists(CHARTS_DATA) else ""
+        if os.path.exists(CHARTS_DATA):
+            with open(CHARTS_DATA, encoding="utf-8") as f:
+                old_c = f.read()
+        else:
+            old_c = ""
         if old != text or old_c != charts_text:
             sys.exit("building page or charts-data.json does not match research/data: run scripts/build_building_page.py")
         print("ok: building page matches research/data")
