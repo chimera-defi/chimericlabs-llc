@@ -294,10 +294,10 @@ PAGE_BLOCKS = {
 
 def build(text, blocks):
     for name, fn in blocks.items():
-        pat = re.compile(rf'(<!-- generated:{name} -->\n).*?(<!-- /generated:{name} -->)', re.S)
+        pat = re.compile(rf'(<!-- generated:{name} -->\n).*?(<!-- /generated:{name} -->)', re.DOTALL)
         if not pat.search(text):
             raise SystemExit(f'missing marker {name}')
-        text = pat.sub(lambda mo: mo.group(1) + '\n'.join(fn()) + '\n' + mo.group(2), text)
+        text = pat.sub(lambda mo, fn=fn: mo.group(1) + '\n'.join(fn()) + '\n' + mo.group(2), text)
     return text
 
 
@@ -367,12 +367,12 @@ def check_checklist():
         gone.append('checklist.json needs pages with the MeshProof page')
     for rel, want in pages.items():
         path = repo / rel
-        text = re.sub(r'<!--.*?-->', '', path.read_text(), flags=re.S)
+        text = re.sub(r'<!--.*?-->', '', path.read_text(), flags=re.DOTALL)
         for s in want['sections']:
-            section = re.search(rf'<section id="{re.escape(s)}"[^>]*>(.*?)</section>', text, re.S)
+            section = re.search(rf'<section id="{re.escape(s)}"[^>]*>(.*?)</section>', text, re.DOTALL)
             if not section or len(' '.join(re.sub(r'<[^>]*>', '', section[1]).split())) < 40:
                 gone.append(f'{rel} section #{s} missing or under 40 characters')
-        srcs = re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", text, re.I)
+        srcs = re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", text, re.IGNORECASE)
         if len(srcs) < text.count('<img '):
             gone.append(f'{rel} has an <img> without a src')
         for src in (''.join(m) for m in srcs):

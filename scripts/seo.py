@@ -13,8 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://chimericlabs.xyz/"
 ORG = {"@type": "Organization", "name": "ChimericLabs", "url": BASE}
-HEAD_END = re.compile(r"</head\s*>", re.I)
-LD = re.compile(r"""<script\b(?=[^>]*\sid\s*=\s*(?:"seo-ld"|'seo-ld'|seo-ld(?=[\s>])))([^>]*)>(.*?)</script\s*>""", re.I | re.S)
+HEAD_END = re.compile(r"</head\s*>", re.IGNORECASE)
+LD = re.compile(r"""<script\b(?=[^>]*\sid\s*=\s*(?:"seo-ld"|'seo-ld'|seo-ld(?=[\s>])))([^>]*)>(.*?)</script\s*>""", re.IGNORECASE | re.DOTALL)
 ROBOTS = "# llms: https://chimericlabs.xyz/llms.txt"
 
 
@@ -108,7 +108,7 @@ def run(apply):
             payload = json.dumps(expected, ensure_ascii=False).replace("<", r"\u003c")
             block = f'<script type="application/ld+json" id="seo-ld">{payload}</script>'
             close = HEAD_END.search(source).group()
-            updated = LD.sub(lambda _: block, head, count=1) if LD.search(head) else head + block + "\n"
+            updated = LD.sub(lambda _, block=block: block, head, count=1) if LD.search(head) else head + block + "\n"
             write(path, updated + close + tail)
         else:
             matches = LD.findall(head)
