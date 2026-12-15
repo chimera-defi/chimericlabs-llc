@@ -11,8 +11,8 @@ git -C "$MAIN" worktree add -q -B "$BR" "$WT" refs/remotes/origin/main
 cd "$WT"
 # The service peak includes cached files. Sample both components independently.
 sample_memory() {
-  local stat="/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/memory.stat"
-  local key bytes anon=0 file=0 peak_anon=0 peak_file=0 sleeper=
+  local stat key bytes anon=0 file=0 peak_anon=0 peak_file=0 sleeper=
+  stat="/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/memory.stat"
   trap 'if [[ -n $sleeper ]]; then kill "$sleeper" 2>/dev/null || :; wait "$sleeper" || :; fi
         echo "mem peak anon=${peak_anon}MB file=${peak_file}MB"; exit 0' TERM
   while :; do
