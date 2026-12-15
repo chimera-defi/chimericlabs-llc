@@ -36,7 +36,7 @@ def read_lines(path):
 
 def weight(model):
     model = (model or '').lower()
-    if re.search(r'opus-5[-.]5|sonnet-5(?:[-.]5)?(?![\d.])', model):
+    if re.search(r'(?:opus|sonnet)-5[-.]5(?!\d)', model):
         return 0.05
     if 'fable' in model:
         return 0.025

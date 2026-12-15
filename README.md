@@ -15,7 +15,13 @@ Minimal static site for ChimericLabs LLC, published with GitHub Pages.
 
 ## Local preview
 
-Open `index.html` directly in a browser, or serve the directory with any static file server.
+Serve the directory from the checkout root (the page scripts are ES modules, so opening the file directly will not load them), then open the site in a browser:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/`.
 
 Run `python3 scripts/share.py check .` from the checkout root to check share tags
 and cards. The Pages workflow stages `_site` without `page.src.html` templates
@@ -42,8 +48,8 @@ curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbenc
 ```
 
 Four eth2-quickstart articles are mirrored into `/research/eth2/` on every deploy
-and daily, with inlined styles and fonts, links between the articles, and links
-back to the originals. Refresh them with
+and daily, with their styles and fonts served from `/research/eth2/assets/`, links between the
+articles, and links back to the originals. Refresh them with
 `gh workflow run pages.yml -R chimera-defi/chimericlabs-llc`. For a local preview,
 download the articles and serve the site, then open
 `http://localhost:8000/research/eth2/ethereum-client-bakeoff/`:

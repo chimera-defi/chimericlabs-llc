@@ -8,16 +8,25 @@ site=${1:?site dir}; base=${2:?base url}; base=${base%/}
 bust=${GITHUB_RUN_ID:-$(date +%s)}-${GITHUB_RUN_ATTEMPT:-1}
 
 # curl prints "000 0" itself when the request fails.
-tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
-fetch() { curl -sS -o "$tmp" -m 30 -w '%{http_code} %{size_download}' "$base/${1// /%20}?v=$bust" 2>/dev/null; }
+export site base bust
+fetch() { curl -sS -o "$2" -m 30 -w '%{http_code} %{size_download}' "$base/${1// /%20}?v=$bust" 2>/dev/null; }
+check_one() {  # prints a failure as "code size<TAB>path" or "STALE<TAB>path" (paths may hold spaces)
+  local page=$1 tmp code size
+  tmp=$(mktemp) || { printf '000 0\t%s\n' "$page"; return; }
+  read -r code size < <(fetch "$page" "$tmp")
+  if [ "$code" != 200 ] || [ "${size:-0}" -eq 0 ]; then printf '%s %s\t%s\n' "$code" "$size" "$page"
+  elif [ "$(sha256sum <"$tmp")" != "$(sha256sum <"$site/$page")" ]; then printf 'STALE\t%s\n' "$page"; fi
+  rm -f "$tmp"
+}
+export -f fetch check_one
 
-check() {  # prints failures as "code size<TAB>path" or "STALE<TAB>path" (paths may hold spaces)
-  local page code size
-  for page in "$@"; do
-    read -r code size < <(fetch "$page")
-    if [ "$code" != 200 ] || [ "${size:-0}" -eq 0 ]; then printf '%s %s\t%s\n' "$code" "$size" "$page"
-    elif [ "$(sha256sum <"$tmp")" != "$(sha256sum <"$site/$page")" ]; then printf 'STALE\t%s\n' "$page"; fi
-  done
+check() {  # prints failures in page order, ${CHECK_JOBS:-8} requests at a time
+  local pages=("$@") idx
+  for idx in "${!pages[@]}"; do printf '%s\0%s\0' "$idx" "${pages[$idx]}"; done |
+    xargs -0 -r -P "${CHECK_JOBS:-8}" -n 2 bash -c '
+      result=$(check_one "$2")
+      if [ -n "$result" ]; then printf "%s\t%s\n" "$1" "$result"; fi
+    ' _ | sort -n | cut -f2-
 }
 
 mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
