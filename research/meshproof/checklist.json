@@ -801,8 +801,8 @@
     "next",
     "sources"
    ],
-   "figures": 3,
-   "images": 3,
+   "figures": 2,
+   "images": 0,
    "forbidden": [
     "compare-table",
     "providers",
