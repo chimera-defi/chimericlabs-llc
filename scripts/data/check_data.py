@@ -3,17 +3,26 @@
   check_data.py          CI mode: files only (repo checkout). Series reconcile with the pages' daily table, no day vanishes, pages agree with the data.
   check_data.py --fresh  host mode: also fails when the data is older than 2 days or ends before yesterday, or the weekly-limit reading is over 36 hours old or has no time (needs the host's clock, so not for CI).
 A series that drops a day or shrinks by more than 1% needs an entry in research/data/changelog.csv dated that day with the word 'restated'."""
-import csv, datetime as dt, json, re, subprocess, sys
+import csv
+import datetime as dt
+import json
+import re
+import subprocess
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 D, TU = REPO / 'research/data', REPO / 'research/token-usage'
-rd = lambda p: list(csv.DictReader(open(p)))
+def rd(p):
+    with open(p) as f:
+        return list(csv.DictReader(f))
+
 bad = []
 def fail(msg): bad.append(msg)
 
-meta = json.load(open(D / 'meta.json'))
+with open(D / 'meta.json') as f:
+    meta = json.load(f)
 for name in ('tokens', 'advisor', 'weekly_limit'):  # commits section is checked by its own export
     s = meta.get(name) or {}
     for k in ('generated_at', 'source', 'rows', 'method'):
@@ -44,14 +53,14 @@ LAST = max(daily)   # a restatement excuses an older day only when it is entered
 def stated(day): return any(r['date'] >= LAST and r['date'] >= day and 'restated' in r['text'].lower() for r in log)
 def base_ref():   # the commit before this one (CI checks out the pushed commit, so origin/main would be this very data); the host checkout has no parent to compare, so it uses origin/main
     for ref in ('HEAD^1', 'refs/remotes/origin/main'):
-        if subprocess.run(['git', 'rev-parse', '--verify', '-q', ref + '^{commit}'], cwd=REPO, capture_output=True).returncode == 0 \
-           and subprocess.run(['git', 'rev-parse', ref], cwd=REPO, capture_output=True, text=True).stdout != subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=REPO, capture_output=True, text=True).stdout:
+        if subprocess.run(['git', 'rev-parse', '--verify', '-q', ref + '^{commit}'], cwd=REPO, capture_output=True, check=False).returncode == 0 \
+           and subprocess.run(['git', 'rev-parse', ref], cwd=REPO, capture_output=True, text=True, check=False).stdout != subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=REPO, capture_output=True, text=True, check=False).stdout:
             return ref
 BASE = base_ref()
 if not BASE: print('note: no earlier commit to compare with (shallow checkout); drop check skipped') if '--fresh' not in sys.argv else fail('no base commit for the drop check')
 def old(path):
     if not BASE: return []
-    p = subprocess.run(['git', 'show', BASE + ':' + path], cwd=REPO, capture_output=True, text=True)
+    p = subprocess.run(['git', 'show', BASE + ':' + path], cwd=REPO, capture_output=True, text=True, check=False)
     return list(csv.DictReader(p.stdout.splitlines())) if p.returncode == 0 and p.stdout else []
 for fname, key, col in (('tokens_daily.csv', 'date', 'total'), ('commits_daily.csv', 'date', 'commits_landed')):
     if not (D / fname).exists(): continue
@@ -60,7 +69,7 @@ for fname, key, col in (('tokens_daily.csv', 'date', 'total'), ('commits_daily.c
     for r in rd(D / fname): after[r[key]] += int(r[col])
     for d, v in before.items():
         if d not in after: fail(f'{fname}: day {d} vanished'); continue
-        if after[d] < v * 0.99 and not stated(d) and not (d == max(before)): fail(f'{fname}: {d} fell {v} -> {after[d]} with no "restated" changelog entry')
+        if after[d] < v * 0.99 and not stated(d) and d != max(before): fail(f'{fname}: {d} fell {v} -> {after[d]} with no "restated" changelog entry')
 
 # 3. pages agree with the data: every data-exact count on the token page's last-7-days block must come from the series
 page = (TU / 'index.html').read_text()
@@ -72,7 +81,7 @@ else:
     if abs(int(m.group(1)) - want) > want * 0.01: fail(f'token page 7-day Claude {m.group(1)} != data {want} (input+output, {lo}..{hi})')
 
 wkl = rd(D / 'weekly_limit.csv')[-1]
-read = dt.datetime.fromisoformat(wkl['sampled_at']).astimezone(dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC') if wkl.get('sampled_at') else wkl['date']
+read = dt.datetime.fromisoformat(wkl['sampled_at']).astimezone(dt.UTC).strftime('%Y-%m-%d %H:%M:%S UTC') if wkl.get('sampled_at') else wkl['date']
 if f'{wkl["percent_used"]}% used, read {read}' not in page: fail(f'token page weekly limit does not show the last sample with its reading time ({wkl["percent_used"]}%, read {read})')
 
 # 3b. events: one file, every row sourced, every plan row cited by URL, every chart-range model or policy event named on the page (tooling rows show on the private build only), partial day marked
@@ -86,14 +95,14 @@ if 'so far' not in page: fail('token page does not mark the partial day "so far"
 
 # 4. host mode: freshness
 if '--fresh' in sys.argv:
-    today = dt.datetime.now(dt.timezone.utc).date()
+    today = dt.datetime.now(dt.UTC).date()
     if max(daily) < str(today - dt.timedelta(days=1)): fail(f'daily table ends {max(daily)}, today is {today}')
     gen = dt.datetime.fromisoformat(meta['generated_at'])
-    if dt.datetime.now(dt.timezone.utc) - gen > dt.timedelta(days=2): fail(f'meta.generated_at {gen:%F} is over 2 days old')
+    if dt.datetime.now(dt.UTC) - gen > dt.timedelta(days=2): fail(f'meta.generated_at {gen:%F} is over 2 days old')
     wk = rd(D / 'weekly_limit.csv')[-1]
     if wk['date'] < str(today - dt.timedelta(days=1)): fail(f'weekly limit last sample {wk["date"]}, today is {today}')
     if not wk.get('sampled_at'): fail(f'weekly limit sample {wk["date"]} has no sampled_at: the page cannot stamp its reading time')
-    elif dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(wk['sampled_at']) > dt.timedelta(hours=36): fail(f'weekly limit reading {wk["sampled_at"]} is over 36 hours old (is the snapshot timer running?)')
+    elif dt.datetime.now(dt.UTC) - dt.datetime.fromisoformat(wk['sampled_at']) > dt.timedelta(hours=36): fail(f'weekly limit reading {wk["sampled_at"]} is over 36 hours old (is the snapshot timer running?)')
     if rd(D / 'events.csv') and max(r['date'] for r in rd(D / 'events.csv')) > str(today): fail('events.csv has a row dated in the future')
 if bad: print('\n'.join('FAIL ' + b for b in bad)); sys.exit(1)
 print('data checks ok')

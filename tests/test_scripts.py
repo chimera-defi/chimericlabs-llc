@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Regression tests for uncovered site-check and data helpers. Run: python3 -m unittest tests/test_scripts.py"""
-import os
 import sys
 import tempfile
 import unittest
@@ -36,7 +35,6 @@ class OrphanResolve(unittest.TestCase):
             (root / "index.html").write_text("<html><a href='foo'>foo</a></html>")
             (root / "foo").mkdir()
             (root / "foo" / "index.html").write_text("<html>foo</html>")
-            page = root / "index.html"
             self.assertEqual(co.resolve(str(root), "index.html", "foo"), "foo/index.html")
             self.assertEqual(co.resolve(str(root), "index.html", "foo?x=1#top"), "foo/index.html")
             self.assertEqual(co.resolve(str(root), "index.html", "foo/"), "foo/index.html")

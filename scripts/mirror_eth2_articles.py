@@ -2,16 +2,15 @@
 """Mirror the four server-rendered eth2-quickstart articles for GitHub Pages."""
 
 import argparse
-from functools import lru_cache
+import re
+import time
+from functools import cache
 from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
-import re
-import time
 from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
-
 
 ARTICLES = {
     "ethereum-client-bakeoff": ("Ethereum client bake-off",),
@@ -20,11 +19,11 @@ ARTICLES = {
     "how-we-tested-with-claude": ("How", "Bake-off With Claude"),
     "bakeoff-harness": ("The bake-off harness",),
 }
-URL_ATTRIBUTE = re.compile(r'''(\b(?:href|src)\s*=\s*)(["'])(.*?)\2''', re.I)
-CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.I)
+URL_ATTRIBUTE = re.compile(r'''(\b(?:href|src)\s*=\s*)(["'])(.*?)\2''', re.IGNORECASE)
+CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.IGNORECASE)
 
 
-@lru_cache(maxsize=None)
+@cache
 def fetch(url, attempts=3):
     # Retry like the DispatchBench step's curl --retry 3, so a CDN blip
     # doesn't fail the whole Pages deploy.
@@ -173,17 +172,17 @@ def mirror(source, origin, out):
     for slug, expected in ARTICLES.items():
         page = fetch(source_url(source, f"/blog/{slug}")).decode("utf-8")
         # Next.js hydration is unnecessary because the article is server-rendered.
-        page = re.sub(r"<script\b[^>]*>.*?</script\s*>", "", page, flags=re.I | re.S)
-        title = re.search(r"<title\b[^>]*>(.*?)</title\s*>", page, re.I | re.S)
+        page = re.sub(r"<script\b[^>]*>.*?</script\s*>", "", page, flags=re.IGNORECASE | re.DOTALL)
+        title = re.search(r"<title\b[^>]*>(.*?)</title\s*>", page, re.IGNORECASE | re.DOTALL)
         if not title or not all(text.casefold() in unescape(title[1]).casefold() for text in expected):
             raise ValueError(f"{slug}: <title> must contain {expected!r}")
         # Upstream uses both header and nav wrappers for its site menu.
         page = re.sub(
             r"<(header|nav)\b[^>]*>.*?</\1\s*>",
             lambda match: "" if "Open menu" in match[0] and not re.search(
-                r'''\bid\s*=\s*["']article-top["']''', match[0], re.I
+                r'''\bid\s*=\s*["']article-top["']''', match[0], re.IGNORECASE
             ) else match[0],
-            page, flags=re.I | re.S,
+            page, flags=re.IGNORECASE | re.DOTALL,
         )
         parser = ArticleMirror(source, origin, slug, out / "assets")
         parser.feed(page)
