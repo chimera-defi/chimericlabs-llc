@@ -153,7 +153,7 @@ def table_block(kind, sid, title, intro, cols, num):
 
 
 def table_cols():
-    return ['Project', 'Type', 'Crypto', 'Token · chain', f'Price: {price_model()} (USD/1M in / out)', 'Price as of', 'Fee model and subscription', 'Features, routing and risk', 'Sources']
+    return ['Project', 'Type', 'Crypto', 'Token · chain', f'Price: {esc(price_model())} (USD/1M in / out)', 'Price as of', 'Fee model and subscription', 'Features, routing and risk', 'Sources']
 
 
 def block_table():
@@ -368,7 +368,8 @@ def check_checklist():
             continue
         ok = (isinstance(pr, dict)
               and all(type(pr.get(k)) in (int, float) and pr[k] >= 0 for k in ('in', 'out'))
-              and isinstance(pr.get('date'), str) and isinstance(pr.get('time'), str)
+              and isinstance(pr.get('date'), str)
+              and isinstance(pr.get('time'), str) and bool(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', pr['time']))
               and isinstance(pr.get('src'), str) and pr['src'].startswith('https://')
               and pr.get('currency') == 'USD')
         if ok:

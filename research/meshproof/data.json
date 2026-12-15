@@ -164,8 +164,8 @@
    "price": {
     "out": 0.63,
     "date": "2026-12-15",
-    "time": "20:14",
-    "src": "https://www.surplusintelligence.ai/markets",
+    "time": "20:20",
+    "src": "https://www.surplusintelligence.ai/markets/kimi-k3.1-pro",
     "in": 0.13,
     "currency": "USD"
    },
@@ -1902,10 +1902,10 @@
    ],
    "checked": "2026-12-15",
    "price": {
-    "in": 1.63,
-    "out": 2.47,
+    "in": 0.6,
+    "out": 3.0,
     "date": "2026-12-15",
-    "time": "20:14",
+    "time": "20:20",
     "src": "https://opencheap.si/llms.txt",
     "currency": "USD"
    },
