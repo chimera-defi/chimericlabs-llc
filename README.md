@@ -30,6 +30,8 @@ Then serve the directory from the checkout root (the page scripts are ES modules
 python3 -m http.server 8000
 ```
 
+The scripts need Python 3.11 or newer (they use `datetime.UTC`); the Pages workflow uses the runner's `python3`.
+
 Run `python3 scripts/share.py check .` from the checkout root to check share tags
 and cards. The Pages workflow stages `_site` without `page.src.html` templates
 before checking links. Running the orphan check on the source tree includes
