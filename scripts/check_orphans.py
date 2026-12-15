@@ -7,6 +7,7 @@ SITE_DIR is the built site (CI's _site). A page is any .html file that is a full
 the pages that link to it.
 """
 import argparse
+import os
 import pathlib
 import sys
 from html.parser import HTMLParser
@@ -30,8 +31,8 @@ class Links(HTMLParser):
             self.found.append(a["src"])
 
 
-def is_page(path):
-    head = path.read_text(errors="ignore")[:4000].lower()
+def is_page_text(text):
+    head = text[:4000].lower()
     if 'http-equiv="refresh"' in head:
         return False  # redirect stubs need no inbound link
     return "<html" in head or "<title" in head
@@ -45,9 +46,14 @@ def inside_root(root, path):
         return False
 
 
+def is_page(path):
+    with open(path, errors="ignore") as f:
+        return is_page_text(f.read(4000))
+
+
 def resolve(root, page, href):
     """Map an href on `page` to a site path like 'research/sha256/index.html', or None if off-site."""
-    base = "https://chimericlabs.xyz/" + page.relative_to(root).as_posix()
+    base = "https://chimericlabs.xyz/" + page
     url = urlsplit(urljoin(base, href.strip()))
     host_path = url.netloc + url.path
     if url.netloc in SITE_HOSTS:
@@ -59,10 +65,11 @@ def resolve(root, page, href):
     path = unquote(path).lstrip("/")
     if path == "" or path.endswith("/"):
         path += "index.html"
-    target = root / path
-    if not target.exists() and (root / path / "index.html").exists():
-        target = root / path / "index.html"
-    return target.relative_to(root).as_posix() if target.exists() else None
+    target = os.path.join(root, path)
+    if os.path.isdir(target) and os.path.exists(os.path.join(target, "index.html")):
+        path += "/index.html"
+        target = os.path.join(root, path)
+    return path if os.path.exists(target) else None
 
 
 def main():
@@ -74,16 +81,24 @@ def main():
     if not (root / "index.html").is_file():
         print(f"check_orphans: {root}/index.html is missing; cannot walk links from the home page", file=sys.stderr)
         sys.exit(1)
-    pages = {p.relative_to(root).as_posix() for p in root.rglob("*.html")
-             if inside_root(root, p) and is_page(p)}
+    root_str = os.fspath(root)
+    texts, pages = {}, set()
+    for p in root.rglob("*.html"):
+        if not inside_root(root, p):
+            continue
+        rel = p.relative_to(root).as_posix()
+        text = p.read_text(errors="ignore")
+        if is_page_text(text):
+            texts[rel] = text
+            pages.add(rel)
     linked_from = {p: set() for p in pages}
     seen, queue = {"index.html"}, ["index.html"]
     while queue:
         page = queue.pop()
         parser = Links()
-        parser.feed((root / page).read_text(errors="ignore"))
+        parser.feed(texts.get(page, ""))
         for href in parser.found:
-            target = resolve(root, root / page, href)
+            target = resolve(root_str, page, href)
             if target in pages:
                 linked_from[target].add(page)
                 if target not in seen:

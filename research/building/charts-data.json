@@ -9,27 +9,27 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-12-14",
+ "data_through": "2026-12-15",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 9371
+   "n": 9523
   },
   {
    "colour": "var(--data-2)",
-   "label": "Staking tools",
-   "n": 1298
+   "label": "Trading tools",
+   "n": 1681
   },
   {
    "colour": "var(--data-3)",
    "label": "This site",
-   "n": 1254
+   "n": 1383
   },
   {
    "colour": "var(--data-4)",
-   "label": "Trading tools",
-   "n": 1246
+   "label": "Staking tools",
+   "n": 1309
   },
   {
    "colour": "var(--data-5)",
@@ -39,27 +39,27 @@
   {
    "colour": "var(--data-6)",
    "label": "crss",
-   "n": 921
+   "n": 1006
   },
   {
    "colour": "var(--data-7)",
    "label": "Agent skills",
-   "n": 827
+   "n": 836
   },
   {
    "colour": "var(--data-8)",
    "label": "DispatchBench",
-   "n": 723
+   "n": 726
   },
   {
    "colour": "var(--data-9)",
    "label": "Wallet Radar",
-   "n": 653
+   "n": 684
   },
   {
    "colour": "var(--data-10)",
    "label": "SharedStake",
-   "n": 514
+   "n": 557
   },
   {
    "colour": "var(--data-11)",
@@ -67,19 +67,14 @@
    "n": 501
   },
   {
-   "colour": "var(--data-12)",
-   "label": "SpecForge",
-   "n": 347
-  },
-  {
    "colour": "var(--data-effort-medium)",
    "label": "Other public",
-   "n": 157
+   "n": 504
   },
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 3708
+   "n": 4835
   }
  ],
  "months": [
@@ -165,14 +160,14 @@
    "days": 30,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4770
+   "n": 4831
   },
   {
-   "days": 14,
+   "days": 15,
    "days_in_month": 31,
    "month": "2026-12",
-   "n": 4190
+   "n": 6154
   }
  ],
- "total": 22565
+ "total": 24590
 }
