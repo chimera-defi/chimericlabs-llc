@@ -76,6 +76,14 @@ def write(path, content):
 
 
 def run(apply):
+    try:
+        return check_or_apply(apply)
+    except (OSError, ValueError, KeyError, ET.ParseError) as error:
+        print(f"seo: {error}", file=sys.stderr)
+        return 1
+
+
+def check_or_apply(apply):
     paths = sorted(ROOT.glob("research/*/index.html")) + [ROOT / "research/wren/jobs/index.html"]
     llms = ROOT / "llms.txt"
     sitemap = ROOT / "sitemap.xml"
