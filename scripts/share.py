@@ -40,7 +40,7 @@ def text(s):
 
 
 ATTRS = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
-META = re.compile(r"<meta\b[^>]*>", re.I | re.S)
+META = re.compile(r"""<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.I | re.S)
 
 
 def attrs(tag):
