@@ -39,14 +39,24 @@ def text(s):
     return re.sub(r"\s+", " ", unesc(re.sub(r"<[^>]+>", " ", s))).strip()
 
 
+ATTRS = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+META = re.compile(r"""<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.I | re.S)
+
+
+def attrs(tag):
+    return {m.group(1).lower(): unesc(m.group(2) if m.group(2) is not None else m.group(3)) for m in ATTRS.finditer(tag)}
+
+
 def attr(tag, name):
-    m = re.search(rf'\b{name}="([^"]*)"', tag)
-    return unesc(m.group(1)) if m else None
+    return attrs(tag).get(name.lower())
 
 
 def meta(src, key):
-    m = re.search(rf'<meta\s+(?:property|name)="{re.escape(key)}"\s+content="([^"]*)"', src)
-    return unesc(m.group(1)) if m else None
+    for tag in META.findall(src):
+        a = attrs(tag)
+        if a.get("property") == key or a.get("name") == key:
+            return a.get("content")
+    return None
 
 
 def pages(root):

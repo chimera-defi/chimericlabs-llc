@@ -58,7 +58,7 @@ def resolve(root, page, href):
     if path == "" or path.endswith("/"):
         path += "index.html"
     target = os.path.join(root, path)
-    if not os.path.exists(target) and os.path.exists(os.path.join(root, path, "index.html")):
+    if os.path.isdir(target) and os.path.exists(os.path.join(target, "index.html")):
         path += "/index.html"
         target = os.path.join(root, path)
     return path if os.path.exists(target) else None

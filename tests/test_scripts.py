@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Regression tests for uncovered site-check and data helpers. Run: python3 -m unittest tests/test_scripts.py"""
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "data"))
+
+import build_building_page as bp  # noqa: E402
+import check_orphans as co  # noqa: E402
+import film_tokens as ft  # noqa: E402
+import share  # noqa: E402
+
+
+class FilmTokenWeight(unittest.TestCase):
+    def test_only_opus_and_sonnet_5_5_get_half_weight(self):
+        self.assertEqual(ft.weight("claude-opus-5-5"), 0.05)
+        self.assertEqual(ft.weight("claude-sonnet-5-5"), 0.05)
+        self.assertEqual(ft.weight("sonnet-5-5"), 0.05)
+        self.assertEqual(ft.weight("claude-sonnet-5"), 0.1)
+        self.assertEqual(ft.weight("sonnet-5"), 0.1)
+        self.assertEqual(ft.weight("claude-sonnet-5-2025"), 0.1)
+        self.assertEqual(ft.weight("claude-fable-5-1"), 0.025)
+        self.assertEqual(ft.weight("claude-haiku-4-5"), 0.1)
+        self.assertEqual(ft.weight(None), 0.1)
+
+
+class OrphanResolve(unittest.TestCase):
+    def test_directory_link_without_trailing_slash_resolves_to_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text("<html><a href='foo'>foo</a></html>")
+            (root / "foo").mkdir()
+            (root / "foo" / "index.html").write_text("<html>foo</html>")
+            page = root / "index.html"
+            self.assertEqual(co.resolve(str(root), "index.html", "foo"), "foo/index.html")
+            self.assertEqual(co.resolve(str(root), "index.html", "foo?x=1#top"), "foo/index.html")
+            self.assertEqual(co.resolve(str(root), "index.html", "foo/"), "foo/index.html")
+            self.assertIsNone(co.resolve(str(root), "index.html", "https://example.com/foo"))
+            self.assertEqual(co.resolve(str(root), "index.html", "https://chimericlabs.xyz/foo"), "foo/index.html")
+            self.assertEqual(co.resolve(str(root), "index.html", "https://chimera-defi.github.io/chimericlabs-llc/foo"), "foo/index.html")
+
+
+class DonutHtml(unittest.TestCase):
+    def test_fewer_than_three_slices_do_not_crash(self):
+        for n in (1, 2):
+            slices = [{"key": f"k{i}", "label": f"L{i}", "n": 10 * (i + 1), "colour": "c"} for i in range(n)]
+            total = sum(s["n"] for s in slices)
+            figure, _ = bp.donut_html(slices, total, "2026-12-14")
+            self.assertIn("Largest: ", figure)
+            self.assertIn(f"{slices[-1]['label']} ", figure)
+
+    def test_three_slices_keep_all_labeled_largest(self):
+        slices = [{"key": "a", "label": "A", "n": 50, "colour": "c"},
+                  {"key": "b", "label": "B", "n": 30, "colour": "c"},
+                  {"key": "c", "label": "C", "n": 20, "colour": "c"}]
+        figure, _ = bp.donut_html(slices, 100, "2026-12-14")
+        self.assertIn("Largest: A 50.0%, B 30.0%, C 20.0%.", figure)
+
+
+class BuildGroupsCarried(unittest.TestCase):
+    def test_carried_list_of_dicts_suppresses_missing_group_error(self):
+        carried = [{"label": label} for _, label, _ in bp.GROUPS]
+        project = {"label": "Experiments monorepo", "commits_all_refs": 3,
+                   "first": "2026-01-01", "last": "2026-01-02", "repos": {}}
+        groups = bp.build_groups([project], carried)
+        self.assertEqual(groups["experiments"]["n"], 3)
+        self.assertEqual(groups["eth2"]["n"], 0)
+
+    def test_carried_mapping_and_plain_labels_are_accepted(self):
+        labels = [label for _, label, _ in bp.GROUPS[1:]]
+        project = {"label": "Experiments monorepo", "commits_all_refs": 1,
+                   "first": "2026-01-01", "last": "2026-01-02", "repos": {}}
+        self.assertEqual(bp.build_groups([project], {label: {} for label in labels})["experiments"]["n"], 1)
+        self.assertEqual(bp.build_groups([project], labels)["experiments"]["n"], 1)
+
+
+class ShareAttributes(unittest.TestCase):
+    def test_meta_and_attr_accept_attribute_order_quotes_and_entities(self):
+        src = ('<meta content="A &amp; B" property="og:title">'
+               "<meta name='description' content='desc'>")
+        self.assertEqual(share.meta(src, "og:title"), "A & B")
+        self.assertEqual(share.meta(src, "description"), "desc")
+        self.assertEqual(share.meta(src, "missing"), None)
+        tag = "<video poster='p.jpg' aria-label=\"Film\" data-id='x' id='v1'>"
+        self.assertEqual(share.attr(tag, "poster"), "p.jpg")
+        self.assertEqual(share.attr(tag, "aria-label"), "Film")
+        self.assertEqual(share.attr(tag, "id"), "v1")
+
+
+if __name__ == "__main__":
+    unittest.main()
