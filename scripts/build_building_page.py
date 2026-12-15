@@ -148,6 +148,8 @@ def skill_counts(group):
 
 def donut_slices(groups, total):
     """Named and aliased groups above the fold, then Other public, then Other private work."""
+    if not total:
+        return []
     named = [g for g in groups.values() if g["key"] in {k for k, _, _ in GROUPS}]
     aliased = [g for g in groups.values() if g["aliased"]]
     kept, folded = [], 0
@@ -175,6 +177,8 @@ def donut_slices(groups, total):
 
 def tenths(slices, total):
     """Percentages to one decimal that add up to exactly 100.0 (largest remainder)."""
+    if not total:
+        return [0.0] * len(slices)
     raw = [1000.0 * s["n"] / total for s in slices]
     out = [int(r) for r in raw]
     order = sorted(range(len(raw)), key=lambda i: (out[i] - raw[i], i))
@@ -188,9 +192,9 @@ def donut_html(slices, total, data_through, *, compact=False):
     cum = 0
     pcts = tenths(slices, total)
     for i, s in enumerate(slices, start=1):
-        start = round(1000 * cum / total)
+        start = round(1000 * cum / total) if total else 0
         cum += s["n"]
-        end = round(1000 * cum / total)
+        end = round(1000 * cum / total) if total else 0
         length = max(end - start - GAP_UNITS, 1)
         circles.append(
             f'<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-{i}" '
@@ -205,7 +209,7 @@ def donut_html(slices, total, data_through, *, compact=False):
     ranked = sorted(range(len(slices)), key=lambda i: (-slices[i]["n"], i))[:3]
     top = [f'{html.escape(slices[i]["label"])} {pcts[i]:.1f}%' for i in ranked]
     aria = (f"Commits by project since October 2025, {total:,} in all, merged or not. Largest: "
-            f"{', '.join(top)}.")
+            f"{', '.join(top) or 'none'}.")
     figure = "\n".join([
         '<figure class="article-chart article-donut">',
         '<h3>Commits by project, merged or not</h3>' if compact else '<h3>Commits by project since October 2025, merged or not</h3>',
@@ -235,7 +239,7 @@ def monthly_html(months, before_ai):
         sys.exit("monthly chart needs at least two full months of commits")
     base = before_ai["commits"] / before_ai["months"]
     left, right, top, bottom, w, h = 52, 56, 12, 28, 420, 220
-    top_n = -(-max(n for _, n, _, _ in months) // 1000) * 1000
+    top_n = max(1000, -(-max(n for _, n, _, _ in months) // 1000) * 1000)
     slot = (w - left - right) / len(months)
     y = lambda v: top + (h - top - bottom) * (1 - v / top_n)
     parts = []

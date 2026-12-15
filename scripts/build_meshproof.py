@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1] / "research/meshproof"
+repo = ROOT.parents[1]
 page = ROOT / "index.html"
 routers_page = ROOT.parent / "routers/index.html"
 data = json.loads((ROOT / "data.json").read_text())
@@ -373,7 +374,7 @@ def check_checklist():
             if not section or len(' '.join(re.sub(r'<[^>]*>', '', section[1]).split())) < 40:
                 gone.append(f'{rel} section #{s} missing or under 40 characters')
         srcs = re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", text, re.IGNORECASE)
-        if len(srcs) < text.count('<img '):
+        if len(srcs) < len(re.findall(r'<img\b', text, re.IGNORECASE)):
             gone.append(f'{rel} has an <img> without a src')
         for src in (''.join(m) for m in srcs):
             url = urlparse(src)
@@ -388,23 +389,27 @@ def check_checklist():
     return list(dict.fromkeys(gone))  # one line per problem, even when a row fails several fields
 
 
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--check', action='store_true')
-args = parser.parse_args()
-repo = ROOT.parents[1]
-if args.check:
-    missing = check_checklist()
-    if missing:
-        raise SystemExit('MeshProof checklist: ' + '; '.join(missing))
-targets = {**{path: (lambda t, b=blocks: synced(build(t, b))) for path, blocks in PAGE_BLOCKS.items()},
-           repo / 'research.html': synced, repo / 'llms.txt': synced}
-stale = []
-for path, fn in targets.items():
-    before = path.read_text()
-    after = fn(before)
-    if before != after:
-        stale.append(path.name)
-        if not args.check:
-            path.write_text(after)
-if args.check and stale:
-    raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    if args.check:
+        missing = check_checklist()
+        if missing:
+            raise SystemExit('MeshProof checklist: ' + '; '.join(missing))
+    targets = {**{path: (lambda t, b=blocks: synced(build(t, b))) for path, blocks in PAGE_BLOCKS.items()},
+               repo / 'research.html': synced, repo / 'llms.txt': synced}
+    stale = []
+    for path, fn in targets.items():
+        before = path.read_text()
+        after = fn(before)
+        if before != after:
+            stale.append(path.name)
+            if not args.check:
+                path.write_text(after)
+    if args.check and stale:
+        raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
+
+
+if __name__ == '__main__':
+    main()

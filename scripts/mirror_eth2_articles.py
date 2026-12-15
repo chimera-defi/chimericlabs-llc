@@ -2,6 +2,7 @@
 """Mirror the four server-rendered eth2-quickstart articles for GitHub Pages."""
 
 import argparse
+import http.client
 import re
 import time
 from functools import cache
@@ -11,6 +12,9 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
+
+from share import clean_tag
+
 
 ARTICLES = {
     "ethereum-client-bakeoff": ("Ethereum client bake-off",),
@@ -31,7 +35,7 @@ def fetch(url, attempts=3):
         try:
             with urlopen(url, timeout=60) as response:
                 return response.read()
-        except (OSError, URLError, ValueError) as error:
+        except (OSError, URLError, ValueError, http.client.HTTPException) as error:
             if attempt == attempts:
                 raise ValueError(f"Could not fetch {url}: {error}") from error
             time.sleep(2 * attempt)
@@ -123,8 +127,8 @@ class ArticleMirror(HTMLParser):
                 if href:
                     self.output.append(shared_css(href, self.source, self.origin, self.assets))
                 return
-        # Preserve raw SVG attribute casing and all article markup.
-        self.output.append(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
+        # Preserve raw SVG attribute casing and all article markup, minus active attributes.
+        self.output.append(clean_tag(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text())))
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
             self.output.append(

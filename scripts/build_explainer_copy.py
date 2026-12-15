@@ -29,17 +29,23 @@ pictures = lambda html: re.findall(r'<figure class="pic">.*?</figure>', html, re
 
 
 def build(html, canonical):
+    if "<main" not in html:
+        raise ValueError("source page has no <main>")
     html = re.sub(r'<link rel="(?:preconnect|stylesheet)"[^>]*fonts\.g[^>]*>\n?', '', html)
     html = re.sub(r'<link href="https://fonts\.googleapis[^>]*>\n?', '', html)
     html = re.sub(r'<link rel="stylesheet" href="\.\./\.\./([^"]+)">',
                   lambda m: "<style>\n" + (ROOT / m.group(1)).read_text().strip() + "\n</style>", html)
+    html = re.sub(r'<script type="module" src="\.\./\.\./([^"]+)"></script>',
+                  lambda m: '<script type="module">\n' + (ROOT / m.group(1)).read_text().strip() + '\n</script>', html)
     html = re.sub(r'<link rel="icon"[^\n]*>', lambda m: FAVICON, html)
     if canonical:
         html = re.sub(r'<link rel="canonical"[^\n]*>', lambda m: f'<link rel="canonical" href="{canonical}">', html)
     html = re.sub(r'<meta property="og:url"[^\n]*\n', '', html)
     head, rest = html.split('<main', 1)
-    crumb = re.search(r'<nav class="art-crumb".*?</nav>', rest, re.DOTALL).group(0)
-    rest = rest.replace(crumb, '<nav class="art-crumb" aria-label="Breadcrumb"><a href="index.html">← Back to the miner docs</a></nav>')
+    crumb = re.search(r'<nav class="art-crumb".*?</nav>', rest, re.DOTALL)
+    if not crumb:
+        raise ValueError("source page has no article breadcrumb")
+    rest = rest.replace(crumb.group(0), '<nav class="art-crumb" aria-label="Breadcrumb"><a href="index.html">← Back to the miner docs</a></nav>')
     html = head + '<main' + rest
     for rel, local in LOCAL.items():
         html = html.replace(f'href="{rel}', f'href="{local}')
@@ -62,8 +68,11 @@ if __name__ == "__main__":
     ok = True
     sources = {}
     for page, (name, canonical) in PAGES.items():
-        source = sources[page] = (ROOT / page).read_text()
-        built = build(source, canonical)
+        try:
+            source = sources[page] = (ROOT / page).read_text()
+            built = build(source, canonical)
+        except (OSError, ValueError) as error:
+            sys.exit(f"build_explainer_copy: {page}: {error}")
         (out / name).write_text(built)
         if "--check" in sys.argv:
             # the copy differs only outside <article> (breadcrumb row, links), so the article must match once links are made relative

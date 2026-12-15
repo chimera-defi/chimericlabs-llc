@@ -15,7 +15,7 @@ Rules (the doc is docs/commit-and-token-series.md):
   so a moved file is an add plus a delete. Merge commits carry 0 lines (git log --numstat prints no diff for them);
   the lines of a merged branch are counted on its own commits.
 - If a commit is in several clones of one project, it is landed when it is on main in any of them.
-Incremental: a commit's row never changes (only on_main can), so rows are cached by SHA in ~/.cache/token-usage/commit_rows.pkl and
+Incremental: a commit's row never changes (only on_main can), so rows are cached by SHA in ~/.cache/token-usage/commit_rows.json and
 `git log --numstat` runs only for SHAs not seen before; the ref set and on_main are recomputed every run. --full ignores the cache.
 usage: commit_sweep.py OUT_CSV [--roots DIR ...] [--full]   Python 3 standard library only, no network.
 """
@@ -23,11 +23,12 @@ import argparse
 import csv
 import datetime
 import hashlib
+import json
 import os
-import pickle
 import re
 import subprocess
 import sys
+import tempfile
 
 # restored/ holds repos archived on 2026-11-08 (extracted from the archive tgz) so their commits stay in the series
 ROOTS = [os.path.expanduser(p) for p in ("~/workspace", "~/.sessions", "~/worktrees", "~/claude-usage-audit/restored")]
@@ -191,12 +192,12 @@ def main():
     stores = find_checkouts(args.roots)
     print(f"object stores: {len(stores)}", file=sys.stderr)
     seen, rows, skipped = {}, [], []
-    store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.pkl")
+    store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.json")
     with open(__file__, "rb") as fh:
         ver = hashlib.sha1(fh.read()).hexdigest()[:12]  # an edit to the category or scope rules invalidates every cached row
     try:
-        with open(store_file, "rb") as fh:
-            cached = pickle.load(fh)
+        with open(store_file, encoding="utf-8") as fh:
+            cached = json.load(fh)
         cached = cached["rows"] if cached.get("ver") == ver and not args.full else {}
     except Exception:
         cached = {}
@@ -217,10 +218,17 @@ def main():
     if args.roots == ROOTS:  # a --roots run sees only some stores: keep the others' rows
         cached = {k: v for k, v in cached.items() if k in stores}
     os.makedirs(os.path.dirname(store_file), exist_ok=True)
-    tmp = f"{store_file}.{os.getpid()}.tmp"
-    with open(tmp, "wb") as fh:
-        pickle.dump({"ver": ver, "rows": cached}, fh, 4)
-    os.replace(tmp, store_file)
+    fd, tmp = tempfile.mkstemp(prefix=".commit_rows-", suffix=".tmp", dir=os.path.dirname(store_file))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump({"ver": ver, "rows": cached}, fh)
+        os.replace(tmp, store_file)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
     rows.sort(key=lambda r: (r[2], r[0]))
     header = ["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject"] \
         + ["added_" + c for c in CATS] + ["removed_" + c for c in CATS]

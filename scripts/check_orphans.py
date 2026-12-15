@@ -40,7 +40,7 @@ def is_page_text(text):
 
 def inside_root(root, path):
     try:
-        path.resolve().relative_to(root.resolve())
+        pathlib.Path(path).resolve().relative_to(pathlib.Path(root).resolve())
         return True
     except (ValueError, OSError, RuntimeError):
         return False
@@ -54,12 +54,16 @@ def is_page(path):
 def resolve(root, page, href):
     """Map an href on `page` to a site path like 'research/sha256/index.html', or None if off-site."""
     base = "https://chimericlabs.xyz/" + page
-    url = urlsplit(urljoin(base, href.strip()))
-    host_path = url.netloc + url.path
-    if url.netloc in SITE_HOSTS:
+    try:
+        url = urlsplit(urljoin(base, href.strip()))
+    except ValueError:
+        return None
+    netloc = url.netloc.lower()
+    host_path = netloc + url.path
+    if netloc in SITE_HOSTS:
         path = url.path
-    elif host_path.startswith(GH_PAGES_PREFIX):
-        path = host_path[len(GH_PAGES_PREFIX):]
+    elif netloc == "chimera-defi.github.io" and host_path.lower().startswith(GH_PAGES_PREFIX):
+        path = url.path[len(GH_PAGES_PREFIX) - len(netloc):]
     else:
         return None
     path = unquote(path).lstrip("/")
@@ -69,7 +73,7 @@ def resolve(root, page, href):
     if os.path.isdir(target) and os.path.exists(os.path.join(target, "index.html")):
         path += "/index.html"
         target = os.path.join(root, path)
-    return path if os.path.exists(target) else None
+    return path if inside_root(root, target) and os.path.exists(target) else None
 
 
 def main():
@@ -78,7 +82,8 @@ def main():
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
     root = pathlib.Path(args.site).resolve()
-    if not (root / "index.html").is_file():
+    index = root / "index.html"
+    if not inside_root(root, index) or not index.is_file():
         print(f"check_orphans: {root}/index.html is missing; cannot walk links from the home page", file=sys.stderr)
         sys.exit(1)
     root_str = os.fspath(root)
