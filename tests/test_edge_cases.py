@@ -167,5 +167,55 @@ class MoreEdgeCases(unittest.TestCase):
                 self.assertEqual(seo.run(False), 1)
 
 
+class BuildAndParseEdgeCases(unittest.TestCase):
+    def test_check_orphans_site_host_is_case_insensitive(self):
+        import check_orphans as co
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "page.html").write_text("<html>page</html>")
+            self.assertEqual(co.resolve(d, "index.html", "https://CHIMERICLABS.XYZ/page.html"), "page.html")
+            self.assertEqual(
+                co.resolve(d, "index.html", "https://CHIMERA-DEFI.GITHUB.IO/chimericlabs-llc/page.html"), "page.html")
+
+    def test_monthly_chart_with_zero_commits_does_not_divide_by_zero(self):
+        import build_building_page as bp
+        figure = bp.monthly_html([("2026-01", 0, 31, 31), ("2026-02", 0, 28, 28)],
+                                 {"commits": 144, "months": 48, "from": "2021", "to": "2024"})
+        self.assertIn("Monthly commits", figure)
+
+    def test_explainer_copy_malformed_source_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "scripts").mkdir()
+            (root / "scripts" / "build_explainer_copy.py").write_text(
+                (SCRIPTS / "build_explainer_copy.py").read_text())
+            (root / "research" / "sha256").mkdir(parents=True)
+            (root / "research" / "sha256" / "index.html").write_text("<html><body>no main</body></html>")
+            p = subprocess.run([sys.executable, str(root / "scripts" / "build_explainer_copy.py"),
+                                str(root / "out")], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("no <main>", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_explainer_copy_missing_breadcrumb_exits_cleanly(self):
+        import build_explainer_copy as be
+        with self.assertRaises(ValueError) as cm:
+            be.build("<html><main><p>no crumb</p></main></html>", None)
+        self.assertIn("breadcrumb", str(cm.exception))
+
+    def test_filmkit_malformed_films_json_exits_cleanly(self):
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "films.json").write_text('{"description": "d", "films": [{"id": "x"}]}')
+            (root / "index.html").write_text("<html></html>")
+            with mock.patch.object(bf, "DIR", root), mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                with self.assertRaises(SystemExit) as cm:
+                    bf.main()
+                self.assertIn("missing", str(cm.exception))
+                self.assertIn("title", str(cm.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
