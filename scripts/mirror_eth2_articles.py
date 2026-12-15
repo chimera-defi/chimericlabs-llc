@@ -12,6 +12,8 @@ from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
 
+from share import clean_tag
+
 
 ARTICLES = {
     "ethereum-client-bakeoff": ("Ethereum client bake-off",),
@@ -22,20 +24,6 @@ ARTICLES = {
 }
 URL_ATTRIBUTE = re.compile(r'''(\b(?:href|src)\s*=\s*)(["'])(.*?)\2''', re.I)
 CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.I)
-EVENT_ATTRIBUTE = re.compile(r'''\s+on[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)''', re.I)
-URL_ATTRS = re.compile(
-    r'''(\b[\w:-]*(?:href|src|action|formaction|poster)\s*=\s*)(["'])(.*?)\2''', re.I | re.S
-)
-
-
-def clean_tag(tag):
-    tag = EVENT_ATTRIBUTE.sub("", tag)
-    def safe(match):
-        value = unescape(match[3]).strip().lower()
-        if value.startswith(("javascript:", "vbscript:", "data:text/html", "data:image/svg+xml")):
-            return match[1] + match[2] + "#" + match[2]
-        return match[0]
-    return URL_ATTRS.sub(safe, tag)
 
 
 @lru_cache(maxsize=None)

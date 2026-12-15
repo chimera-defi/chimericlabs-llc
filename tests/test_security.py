@@ -157,6 +157,23 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertIn('href="https://example.test/ok"', out)
 
 
+class CleanTag(unittest.TestCase):
+    def test_neutralizes_unquoted_and_entity_split_schemes(self):
+        for tag, want in [
+            ("<a href=javascript:alert(1)>", '<a href="#">'),
+            ('<a href="java&#9;script:x">', '<a href="#">'),
+            ('<a href="java&#x0A;script:x" class=k>', '<a href="#" class=k>'),
+            ("<img src=x onerror=alert(1)/>", "<img src=x />"),
+        ]:
+            self.assertEqual(share.clean_tag(tag), want)
+
+    def test_leaves_benign_attribute_values_alone(self):
+        for tag in ['<p title="go onward = now">', '<a title="a onerror=b">', '<a href="/x" class="one">',
+                    '<a data-on="yes" title="on the way">', '<img src="data:image/png;base64,AA">',
+                    '<link rel="icon" href="data:image/svg+xml,%3Csvg%3E">']:
+            self.assertEqual(share.clean_tag(tag), tag)
+
+
 class LocalFileBoundaries(unittest.TestCase):
     def test_commit_sweep_does_not_unpickle_cache(self):
         with tempfile.TemporaryDirectory() as d:

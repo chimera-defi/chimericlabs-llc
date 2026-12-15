@@ -68,16 +68,29 @@ def inside_root(root, p):
         return False
 
 
-EVENT_ATTR = re.compile(r"""\s+on[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", re.I)
-DANGEROUS_URL = re.compile(
-    r"""([\w:-]*(?:href|src|action|formaction|poster)\s*=\s*)(["'])\s*(?:javascript:|vbscript:|data:text/html)[^"']*\2""",
-    re.I,
-)
+TAG = re.compile(r"(<[^\s/>]+)(.*?)(/?>)$", re.S)
+TAG_ATTR = re.compile(r"""([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'=<>`]+))?""")
+URL_ATTR_NAME = re.compile(r"(?:href|src|action|formaction|poster)$", re.I)
+CONTROL = re.compile(r"[\x00-\x20\x7f]")
 
 
 def clean_tag(tag):
-    tag = EVENT_ATTR.sub("", tag)
-    return DANGEROUS_URL.sub(lambda m: m.group(1) + m.group(2) + "#" + m.group(2), tag)
+    """Drop on* handlers and neutralize javascript:/vbscript:/data:text/html URLs in one start tag."""
+    m = TAG.match(tag)
+    if not m:
+        return tag
+
+    def fix(a):
+        name, eq, val = a[1], a[2], a[3]
+        if name.lower().startswith("on"):
+            return ""
+        if val and URL_ATTR_NAME.search(name):
+            url = CONTROL.sub("", html.unescape(val.strip("\"'"))).lower()
+            if url.startswith(("javascript:", "vbscript:", "data:text/html")):
+                return f'{name}{eq}"#"'
+        return a[0]
+
+    return m[1] + TAG_ATTR.sub(fix, m[2]) + m[3]
 
 
 def write_inside(root, path, text):
