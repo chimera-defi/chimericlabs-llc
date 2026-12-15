@@ -14,4 +14,10 @@ case_ match 0 "3 of 3 pages served with matching content"
 echo '<p>old</p>' >"$d/live/a.html"; case_ stale 1 "STALE a.html"
 cp "$d/built/a.html" "$d/live/a.html"; echo '<p>old</p>' >"$d/live/my page.html"; case_ "stale, space in name" 1 "STALE my page.html"
 cp "$d/built/my page.html" "$d/live/"; : >"$d/live/a.html"; case_ empty 1 "EMPTY OR MISSING: 200 0 a.html"
+cp "$d/built/a.html" "$d/live/a.html"; cp "$d/built/my page.html" "$d/live/"
+case_() {  # same, with CHECK_JOBS=abc: must fail loudly, never pass
+  local out rc; out=$(CHECK_JOBS=abc RETRY_WAIT=0 bash scripts/check_live_pages.sh "$d/built" http://127.0.0.1:18931 2>&1); rc=$?
+  { [ "$rc" = 2 ] && [[ $out == *"CHECK_JOBS must be"* ]]; } || { echo "FAIL bad jobs: rc=$rc out=$out"; fail=1; }
+}
+case_
 [ $fail = 0 ] && echo "ok check_live_pages"; exit $fail
