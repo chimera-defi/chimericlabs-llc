@@ -54,7 +54,10 @@ def is_page(path):
 def resolve(root, page, href):
     """Map an href on `page` to a site path like 'research/sha256/index.html', or None if off-site."""
     base = "https://chimericlabs.xyz/" + page
-    url = urlsplit(urljoin(base, href.strip()))
+    try:
+        url = urlsplit(urljoin(base, href.strip()))
+    except ValueError:
+        return None
     host_path = url.netloc + url.path
     if url.netloc in SITE_HOSTS:
         path = url.path

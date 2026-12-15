@@ -1,4 +1,5 @@
 """Edge-case tests for the site scripts. Run: python3 -m unittest tests/test_edge_cases.py"""
+import base64
 import pathlib
 import subprocess
 import sys
@@ -45,6 +46,125 @@ class EmptyAndMalformedInput(unittest.TestCase):
         self.assertEqual(p.returncode, 1)
         self.assertIn("OUT_DIR", p.stderr)
         self.assertNotIn("Traceback", p.stderr)
+
+
+class MoreEdgeCases(unittest.TestCase):
+    def test_check_orphans_ignores_malformed_href_url(self):
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "index.html").write_text('<html><body><a href="http://[::1">x</a></body></html>')
+            p = run("check_orphans.py", d)
+            self.assertEqual(p.returncode, 0)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_share_check_reports_unreadable_card(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "assets" / "cards").mkdir(parents=True)
+            (root / "assets" / "cards" / "home.jpg").write_bytes(b"not an image")
+            (root / "index.html").write_text(
+                "<html><head><title>Home</title></head><body><main><p>hi</p></main></body></html>")
+            applied = run("share.py", "apply", d)
+            self.assertEqual(applied.returncode, 0, applied.stderr)
+            p = run("share.py", "check", d)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("not a readable image", p.stdout)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_share_apply_page_without_head_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "assets" / "cards").mkdir(parents=True)
+            (root / "assets" / "cards" / "home.jpg").write_bytes(
+                base64.b64decode("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="))
+            page = root / "index.html"
+            page.write_text("<html><title>Home</title><body><main><p>hi</p></main></body></html>")
+            before = page.read_text()
+            p = run("share.py", "apply", d)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("no </head>", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual(page.read_text(), before)
+
+    def test_share_apply_video_page_without_head_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "index.html").write_text(
+                "<html><title>Home</title><body><main><video poster='p.jpg' aria-label='Film'>"
+                "<source src='f.mp4' type='video/mp4'></video></main></body></html>".replace("'", '"'))
+            p = run("share.py", "apply", d)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("no <head>", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_commits_by_project_accepts_header_only_previous_csv(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            cols = ["project", "github_repo", "visibility", "commits_since_2025-10_claude",
+                    "commits_since_2025-10_codex", "commits_since_2025-10_other",
+                    "commits_since_2025-10_human", "commits_since_2025-10_total",
+                    "first_commit_all_history", "last_commit", "commits_all_history_total"]
+            (root / "prev.csv").write_text(",".join(cols) + "\n")
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nproj,mine,2026-01-02,claude\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("proj", (root / "out.csv").read_text())
+
+    def test_commits_by_project_empty_previous_csv_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "prev.csv").write_text("")
+            (root / "scoped.csv").write_text("project,scope,date_utc,tools_scoped\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("missing header row", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_check_wren_jobs_missing_page_exits_cleanly(self):
+        import check_wren_jobs
+        from unittest import mock
+        with mock.patch.object(check_wren_jobs, "PAGE", "/nonexistent/page.html"), \
+                mock.patch.object(check_wren_jobs, "host_jobs", lambda: set()):
+            with self.assertRaises(SystemExit) as cm:
+                check_wren_jobs.main()
+            self.assertIn("check_wren_jobs", str(cm.exception))
+
+    def test_portfolio_inventory_malformed_and_missing_inputs(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "portfolio.html").write_text("<html></html>")
+            (root / "index.html").write_text("<html></html>")
+            p = subprocess.run([sys.executable, str(SCRIPTS / "portfolio_inventory.py"), "--check"],
+                               cwd=d, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("repo-snapshot", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            p = subprocess.run([sys.executable, str(SCRIPTS / "portfolio_inventory.py"), "--bogus"],
+                               cwd=d, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("usage:", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_seo_reports_malformed_page_without_traceback(self):
+        import seo
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "research" / "x").mkdir(parents=True)
+            (root / "research" / "wren" / "jobs").mkdir(parents=True)
+            head = '<html><head><title>t</title><meta name="description" content="d">%s</head></html>'
+            (root / "index.html").write_text(head % "")
+            (root / "research.html").write_text(head % "")
+            (root / "portfolio.html").write_text(head % "")
+            (root / "research" / "x" / "index.html").write_text(head % '<meta property="og:image" content="i">')
+            (root / "research" / "wren" / "jobs" / "index.html").write_text(head % '<meta property="og:image" content="i">')
+            (root / "llms.txt").write_text("")
+            (root / "robots.txt").write_text("")
+            (root / "sitemap.xml").write_text("<urlset></urlset>")
+            with mock.patch.object(seo, "ROOT", root):
+                self.assertEqual(seo.run(False), 1)
+                (root / "research" / "x" / "index.html").write_text('<html><body>no head</body></html>')
+                self.assertEqual(seo.run(False), 1)
 
 
 if __name__ == "__main__":

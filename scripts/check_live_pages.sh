@@ -20,7 +20,9 @@ check() {  # prints failures as "code size<TAB>path" or "STALE<TAB>path" (paths 
   done
 }
 
+if [ ! -d "$site" ]; then echo "check_live_pages: site dir $site does not exist" >&2; exit 1; fi
 mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
+if [ ${#pages[@]} -eq 0 ]; then echo "check_live_pages: no .html pages in $site" >&2; exit 1; fi
 mapfile -t bad < <(check "${pages[@]}")
 # Two batch retries 20 s apart, in case the CDN is still catching up.
 for _ in 1 2; do

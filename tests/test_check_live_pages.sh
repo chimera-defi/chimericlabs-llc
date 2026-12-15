@@ -14,4 +14,10 @@ case_ match 0 "3 of 3 pages served with matching content"
 echo '<p>old</p>' >"$d/live/a.html"; case_ stale 1 "STALE a.html"
 cp "$d/built/a.html" "$d/live/a.html"; echo '<p>old</p>' >"$d/live/my page.html"; case_ "stale, space in name" 1 "STALE my page.html"
 cp "$d/built/my page.html" "$d/live/"; : >"$d/live/a.html"; case_ empty 1 "EMPTY OR MISSING: 200 0 a.html"
+# Missing and empty site dirs must fail, not report "0 of 0 pages" success.
+out=$(RETRY_WAIT=0 bash scripts/check_live_pages.sh "$d/no-such" http://127.0.0.1:18931 2>&1); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"does not exist"* ]]; } || { echo "FAIL missing site: rc=$rc out=$out"; fail=1; }
+mkdir "$d/empty"
+out=$(RETRY_WAIT=0 bash scripts/check_live_pages.sh "$d/empty" http://127.0.0.1:18931 2>&1); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"no .html pages"* ]]; } || { echo "FAIL empty site: rc=$rc out=$out"; fail=1; }
 [ $fail = 0 ] && echo "ok check_live_pages"; exit $fail

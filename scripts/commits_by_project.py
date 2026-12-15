@@ -34,8 +34,11 @@ def main():
     args = ap.parse_args()
 
     with open(args.previous, encoding="utf-8", newline="") as fh:
-        prev = {r["project"]: r for r in csv.DictReader(fh)}
-        cols = list(next(iter(prev.values())).keys())
+        reader = csv.DictReader(fh)
+        cols = list(reader.fieldnames or [])
+        if not cols:
+            sys.exit(f"{args.previous}: missing header row")
+        prev = {r["project"]: r for r in reader}
     count_cols = [c for c in cols if c.startswith("commits_since_2025-10_") and c != "commits_since_2025-10_total"]
 
     stats = {}
