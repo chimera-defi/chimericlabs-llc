@@ -15,7 +15,13 @@ Minimal static site for ChimericLabs LLC, published with GitHub Pages.
 
 ## Local preview
 
-Open `index.html` directly in a browser, or serve the directory with any static file server.
+Serve the directory from the checkout root (the page scripts are ES modules, so opening the file directly will not load them), then open the site in a browser:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/`.
 
 Run `python3 scripts/share.py check .` from the checkout root to check share tags
 and cards. The Pages workflow stages `_site` without `page.src.html` templates
