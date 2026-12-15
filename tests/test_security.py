@@ -55,6 +55,34 @@ class SymlinkBoundary(unittest.TestCase):
 
 
 
+class CheckOrphansBoundary(unittest.TestCase):
+    def test_resolve_rejects_traversal_outside_site(self):
+        d, root, outside = SymlinkBoundary().make()
+        try:
+            self.assertIsNone(check_orphans.resolve(str(root), "index.html", "../outside.html"))
+        finally:
+            outside.unlink()
+            d.cleanup()
+
+    def test_symlinked_index_outside_site_fails_instead_of_passing_empty(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        root.mkdir()
+        outside = pathlib.Path(d.name) / "outside.html"
+        outside.write_text(PAGE)
+        (root / "index.html").symlink_to(outside)
+        try:
+            p = subprocess.run([sys.executable, str(SCRIPTS / "check_orphans.py"), str(root)],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("index.html is missing", p.stderr)
+            self.assertNotIn("0 of 0", p.stdout)
+        finally:
+            d.cleanup()
+
+
+
+
 class ShareOutput(unittest.TestCase):
     def test_watch_page_escapes_untrusted_video_fields(self):
         d = tempfile.TemporaryDirectory()
