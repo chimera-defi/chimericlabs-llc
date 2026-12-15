@@ -52,12 +52,18 @@ def attr(tag, name):
     return attrs(tag).get(name.lower())
 
 
-def meta(src, key):
+def meta_map(src):
+    found = {}
     for tag in META.findall(src):
         a = attrs(tag)
-        if a.get("property") == key or a.get("name") == key:
-            return a.get("content")
-    return None
+        for key in (a.get("property"), a.get("name")):
+            if key and key not in found:
+                found[key] = a.get("content")
+    return found
+
+
+def meta(src, key):
+    return meta_map(src).get(key)
 
 
 def inside_root(root, p):
@@ -153,23 +159,24 @@ def shorten(s, n):
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0].rstrip(",;:. ") + "…"
 
 
-def page_info(root, p):
-    raw = p.read_text()
+def page_info(root, p, src=None):
+    raw = p.read_text() if src is None else src
     src = BAR.sub("", raw)  # offsets of videos must not count bars written by an earlier run
-    title = meta(src, "og:title")
+    metas = meta_map(src)
+    title = metas.get("og:title")
     if not title:
         title_tag = re.search(r"<title>(.*?)</title>", src, re.S)
         if not title_tag:
             sys.exit(f"{p.relative_to(root)}: no og:title or <title> to use as its title")
         title = text(title_tag.group(1))
-    desc = meta(src, "og:description") or meta(src, "description")
+    desc = metas.get("og:description") or metas.get("description")
     if not desc:  # a page with no description: its first paragraph, already on the page
         body = re.search(r"<(?:article|main)\b.*", src, re.S)
         para = re.search(r"<p\b[^>]*>(.*?)</p>", body.group(0) if body else src, re.S)
         desc = text(para.group(1)) if para else ""
     desc = desc or title
-    return {"src": src, "title": title, "desc": desc, "og_image": meta(src, "og:image"),
-            "type": meta(src, "og:type") or ("website" if p.parent == root else "article")}
+    return {"src": src, "title": title, "desc": desc, "og_image": metas.get("og:image"),
+            "type": metas.get("og:type") or ("website" if p.parent == root else "article")}
 
 
 CAP = re.compile(r'<p\b[^>]*class="(?:meta|figcap)[^"]*"[^>]*>(.*?)</p>', re.S)
@@ -386,35 +393,41 @@ def apply(root):
 
 
 def check(root):
-    bad = []
+    bad, count = [], 0
     for p in pages(root):
+        count += 1
         rel, src = p.relative_to(root), p.read_text()
-        info = page_info(root, p)
+        info = page_info(root, p, src)
+        metas = meta_map(src)
         want = {"og:title": info["title"], "og:url": url_of(root, p), "twitter:card": "summary_large_image"}
         for k, v in want.items():
-            if (meta(src, k) or "").strip() != v:
-                bad.append(f"{rel}: {k} is {meta(src, k)!r}, want {v!r}")
+            got = metas.get(k)
+            if (got or "").strip() != v:
+                bad.append(f"{rel}: {k} is {got!r}, want {v!r}")
         for k in ("og:description", "twitter:title", "twitter:description", "twitter:image", "og:image", "twitter:image:alt"):
-            if not meta(src, k):
+            if not metas.get(k):
                 bad.append(f"{rel}: missing {k}")
-        img = (meta(src, "twitter:image") or "").split("?")[0]
-        if img != f"{SITE}/{card_rel(root, p)}":
-            bad.append(f"{rel}: twitter:image {img} is not this page's card {card_rel(root, p)}")
-        elif not (root / card_rel(root, p)).exists():
-            bad.append(f"{rel}: card image {card_rel(root, p)} is missing")
-        elif (dims := size(root / card_rel(root, p))) and not (dims[0] >= 300 and abs(dims[0] / dims[1] - 2) < 0.02):
+        img = (metas.get("twitter:image") or "").split("?")[0]
+        card = card_rel(root, p)
+        if img != f"{SITE}/{card}":
+            bad.append(f"{rel}: twitter:image {img} is not this page's card {card}")
+        elif not (root / card).exists():
+            bad.append(f"{rel}: card image {card} is missing")
+        elif (dims := size(root / card)) and not (dims[0] >= 300 and abs(dims[0] / dims[1] - 2) < 0.02):
             bad.append(f"{rel}: card is {dims}, want 2:1 and at least 300 wide")
-        if meta(src, "twitter:title") != shorten(meta(src, "og:title") or "", 70) or meta(src, "twitter:image") != meta(src, "og:image"):
+        if metas.get("twitter:title") != shorten(metas.get("og:title") or "", 70) or metas.get("twitter:image") != metas.get("og:image"):
             bad.append(f"{rel}: twitter:title or twitter:image does not match the og tags")
         if BUNDLED not in src and "<!-- share:bar -->" not in src:
             bad.append(f"{rel}: no share bar")
-        if "watch" not in rel.parts[:1] and src.count("<!-- share:bar video -->") != len(videos(src)):
+        is_watch = "watch" in rel.parts[:1]
+        vs = [] if is_watch else videos(src)
+        if not is_watch and src.count("<!-- share:bar video -->") != len(vs):
             bad.append(f"{rel}: a video has no share bar")
-        for v in videos(src) if "watch" not in rel.parts[:1] else []:
+        for v in vs:
             w = watch_dir(root, p, v) / "index.html"
             if not w.exists():
                 bad.append(f"{rel}: video {v['mp4']} has no page {w.relative_to(root)}")
-    print("\n".join(bad) or f"share tags ok on {sum(1 for _ in pages(root))} pages")
+    print("\n".join(bad) or f"share tags ok on {count} pages")
     return 1 if bad else 0
 
 
