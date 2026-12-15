@@ -217,5 +217,81 @@ class BuildAndParseEdgeCases(unittest.TestCase):
                 self.assertIn("title", str(cm.exception))
 
 
+class RetryEdgeCases(unittest.TestCase):
+    def test_mirror_retries_after_truncated_response(self):
+        import http.client
+        import mirror_eth2_articles as m
+        from unittest import mock
+
+        class Response:
+            def __init__(self, body):
+                self.body = body
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return self.body
+
+        calls = []
+
+        def fake_urlopen(url, timeout=0):
+            calls.append(url)
+            if len(calls) < 3:
+                raise http.client.IncompleteRead(b"partial")
+            return Response(b"ok")
+
+        m.fetch.cache_clear()
+        try:
+            with mock.patch.object(m, "urlopen", fake_urlopen), mock.patch.object(m.time, "sleep", lambda _: None):
+                self.assertEqual(m.fetch("https://example.test/truncated"), b"ok")
+            self.assertEqual(len(calls), 3)
+        finally:
+            m.fetch.cache_clear()
+
+    def test_mirror_failed_fetch_exits_cleanly(self):
+        import mirror_eth2_articles as m
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(m, "mirror", side_effect=ValueError("Could not fetch x")):
+            with self.assertRaises(SystemExit) as cm, \
+                    mock.patch.object(sys, "argv", ["mirror_eth2_articles.py", "--out", d]):
+                m.main()
+            self.assertEqual(cm.exception.code, 1)
+
+
+class ConcurrentEdgeCases(unittest.TestCase):
+    def test_concurrent_share_apply_never_reads_partial_pages(self):
+        import concurrent.futures
+        gif = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==")
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "assets" / "cards").mkdir(parents=True)
+            for i in range(30):
+                rel = "index.html" if i == 0 else f"p{i}/index.html"
+                page = root / rel
+                page.parent.mkdir(parents=True, exist_ok=True)
+                page.write_text(f"<html><head><title>Page {i}</title></head>"
+                                f"<body><main><p>hello {i}</p></main></body></html>")
+                card = "home.jpg" if i == 0 else f"p{i}.jpg"
+                (root / "assets" / "cards" / card).write_bytes(gif)
+            first = run("share.py", "apply", d)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            expected = {str(p.relative_to(root)): p.read_text() for p in root.rglob("*.html")}
+
+            def apply(_):
+                return subprocess.run([sys.executable, str(SCRIPTS / "share.py"), "apply", d],
+                                      capture_output=True, text=True)
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(apply, range(8)))
+            for result in results:
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+            after = {str(p.relative_to(root)): p.read_text() for p in root.rglob("*.html")}
+            self.assertEqual(after, expected)
+            self.assertEqual(list(root.rglob(".*.tmp")), [])
+
+
 if __name__ == "__main__":
     unittest.main()

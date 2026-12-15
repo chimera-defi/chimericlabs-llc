@@ -11,6 +11,7 @@ ignores #fragments and runs no JavaScript, so a video is shared through its own 
 """
 import hashlib
 import html
+import os
 import pathlib
 import posixpath
 import re
@@ -90,6 +91,26 @@ def card_rel(root, p):
         return pathlib.PurePosixPath(rel).parent.as_posix() + "/card.jpg"
     slug = re.sub(r"(^|/)index\.html$|\.html$", "", rel).replace("/", "-") or "home"
     return f"assets/cards/{slug or 'home'}.jpg"
+
+
+def write_atomic(path, content):
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(content)
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def save_image(image, dst):
+    tmp = dst.with_name(f".{dst.name}.{os.getpid()}.tmp")
+    try:
+        image.save(tmp, format="JPEG", quality=88, optimize=True)
+        os.replace(tmp, dst)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
 
 def shorten(s, n):
@@ -289,11 +310,11 @@ def apply(root):
                 sys.exit(f"two videos named {stem(v)} on {p}: one page would overwrite the other")
             seen.add(d)
             d.mkdir(parents=True, exist_ok=True)
-            (d / "index.html").write_text(doc)
-            made.append((d / "index.html", vi, vtags))
-    for f, vi, vtags in made:
-        f.write_text(put_block(f.read_text(), tags(root, f, vi, vtags)))
-        f.write_text(put_bars(f.read_text(), bar(url_of(root, f), vi["title"], "Share this video"), []))
+            made.append((d / "index.html", vi, vtags, doc))
+    for f, vi, vtags, doc in made:
+        src = put_block(doc, tags(root, f, vi, vtags))
+        src = put_bars(src, bar(url_of(root, f), vi["title"], "Share this video"), [])
+        write_atomic(f, src)
     for p in pages(root):
         if "watch" in p.relative_to(root).parts[:1]:
             continue
@@ -302,7 +323,7 @@ def apply(root):
                                 rel_prefix(root, p) + watch_dir(root, p, v).relative_to(root).as_posix() + "/"))
                  for v in videos(info["src"])]
         src = put_bars(info["src"], bar(url_of(root, p), info["title"], "Share this page"), vbars)
-        p.write_text(put_block(src, tags(root, p, info, collapsible="<details" in src)))
+        write_atomic(p, put_block(src, tags(root, p, info, collapsible="<details" in src)))
     print(f"{len(made)} video pages, {sum(1 for _ in pages(root))} pages")
 
 
@@ -370,7 +391,7 @@ def crop2(src, dst, play=False):
         d.polygon([(cx - r // 3, cy - r // 2), (cx - r // 3, cy + r // 2), (cx + r // 2, cy)], fill=(255, 255, 255, 235))
         card = Image.alpha_composite(card.convert("RGBA"), ov).convert("RGB")
     dst.parent.mkdir(parents=True, exist_ok=True)
-    card.save(dst, quality=88, optimize=True)
+    save_image(card, dst)
 
 
 def text_card(title, dst):
@@ -387,7 +408,7 @@ def text_card(title, dst):
                        check=True, capture_output=True, timeout=60)
         from PIL import Image
         dst.parent.mkdir(parents=True, exist_ok=True)
-        Image.open(png).convert("RGB").save(dst, quality=88, optimize=True)
+        save_image(Image.open(png).convert("RGB"), dst)
 
 
 def cards(root):
