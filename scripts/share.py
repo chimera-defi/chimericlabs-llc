@@ -28,10 +28,10 @@ SKIP_FILES = {  # iframe fragments (*.card.html) are skipped too
     "page.src.html", "section10-snippet.html", "chart_hover.html"}
 CARD_W, CARD_H = 1200, 600  # 2:1, the ratio X documents for summary_large_image
 BUNDLED = 'type="__bundler/template"'
-BLOCK = re.compile(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", re.S)
-BAR = re.compile(r"\n<!-- share:bar video -->.*?<!-- /share:bar -->\n|<!-- share:bar -->.*?<!-- /share:bar -->\n", re.S)
+BLOCK = re.compile(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", re.DOTALL)
+BAR = re.compile(r"\n<!-- share:bar video -->.*?<!-- /share:bar -->\n|<!-- share:bar -->.*?<!-- /share:bar -->\n", re.DOTALL)
 OLD_META = re.compile(r'[ \t]*<meta\s+(?:property="og:[^"]*"|name="twitter:[^"]*")\s+content="[^"]*"\s*/?>[ \t]*\n?')
-VIDEO = re.compile(r"<video\b([^>]*)>(.*?)</video>", re.S)
+VIDEO = re.compile(r"<video\b([^>]*)>(.*?)</video>", re.DOTALL)
 unesc, esc = html.unescape, lambda s: html.escape(s, quote=True)
 
 
@@ -40,7 +40,7 @@ def text(s):
 
 
 ATTRS = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
-META = re.compile(r"""<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.I | re.S)
+META = re.compile(r"""<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.IGNORECASE | re.DOTALL)
 
 
 def attrs(tag):
@@ -79,7 +79,7 @@ def pages(root):
 
 def url_of(root, p):
     rel = p.relative_to(root).as_posix()
-    rel = rel[: -len("index.html")] if rel.endswith("index.html") else rel
+    rel = rel.removesuffix("index.html")
     return f"{SITE}/{rel}"
 
 
@@ -101,21 +101,21 @@ def page_info(root, p):
     src = BAR.sub("", raw)  # offsets of videos must not count bars written by an earlier run
     title = meta(src, "og:title")
     if not title:
-        title_tag = re.search(r"<title>(.*?)</title>", src, re.S)
+        title_tag = re.search(r"<title>(.*?)</title>", src, re.DOTALL)
         if not title_tag:
             sys.exit(f"{p.relative_to(root)}: no og:title or <title> to use as its title")
         title = text(title_tag.group(1))
     desc = meta(src, "og:description") or meta(src, "description")
     if not desc:  # a page with no description: its first paragraph, already on the page
-        body = re.search(r"<(?:article|main)\b.*", src, re.S)
-        para = re.search(r"<p\b[^>]*>(.*?)</p>", body.group(0) if body else src, re.S)
+        body = re.search(r"<(?:article|main)\b.*", src, re.DOTALL)
+        para = re.search(r"<p\b[^>]*>(.*?)</p>", body.group(0) if body else src, re.DOTALL)
         desc = text(para.group(1)) if para else ""
     desc = desc or title
     return {"src": src, "title": title, "desc": desc, "og_image": meta(src, "og:image"),
             "type": meta(src, "og:type") or ("website" if p.parent == root else "article")}
 
 
-CAP = re.compile(r'<p\b[^>]*class="(?:meta|figcap)[^"]*"[^>]*>(.*?)</p>', re.S)
+CAP = re.compile(r'<p\b[^>]*class="(?:meta|figcap)[^"]*"[^>]*>(.*?)</p>', re.DOTALL)
 EDGE = re.compile(r'<h[1-4]\b|<summary\b|<video\b|class="vcell"|</?details\b')
 
 
@@ -132,8 +132,8 @@ def caption(src, prev_end, start, end):
 
 def videos(src):
     """Each shareable video in a page: its mp4, poster, title and caption, all from the page's own text."""
-    marks = [(m.start(), "h", text(m.group(3)), attr(m.group(2), "id")) for m in re.finditer(r"<(h[1-4])\b([^>]*)>(.*?)</\1>", src, re.S)]
-    for m in re.finditer(r"<summary\b[^>]*>(.*?)</summary>", src, re.S):
+    marks = [(m.start(), "h", text(m.group(3)), attr(m.group(2), "id")) for m in re.finditer(r"<(h[1-4])\b([^>]*)>(.*?)</\1>", src, re.DOTALL)]
+    for m in re.finditer(r"<summary\b[^>]*>(.*?)</summary>", src, re.DOTALL):
         marks.append((m.start(), "s", text(m.group(1)), attr(src[src.rfind("<details", 0, m.start()):m.start()], "id")))
     marks.sort()
     out, prev_end = [], 0
@@ -233,7 +233,6 @@ def watch_dir(root, p, v):
 def watch_page(root, p, info, v):
     tall = ' .film { max-width: 26rem; margin-inline: auto; }' if int(v['h']) > int(v['w']) else ''  # portrait video: keep it on screen
     d = watch_dir(root, p, v)
-    parent = url_of(root, p)
     t = v["title"] if v["title"].lower() in info["title"].lower() or info["title"].lower() in v["title"].lower() \
         else f'{v["title"]} — {info["title"]}'
     vi = {"title": t, "desc": v["caption"] or info["desc"], "type": "video.other"}
@@ -245,7 +244,7 @@ def watch_page(root, p, info, v):
     vtags = (f'<meta property="og:video" content="{mp4}">\n<meta property="og:video:secure_url" content="{mp4}">\n'
              f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{v["w"]}">\n'
              f'<meta property="og:video:height" content="{v["h"]}">\n')
-    head = re.search(r"<head>(.*?)</head>", info["src"], re.S).group(1)
+    head = re.search(r"<head>(.*?)</head>", info["src"], re.DOTALL).group(1)
     icon = re.search(r'<link rel="icon"[^\n]*', head)
     fonts = "".join(re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>\n', head))
     links = "".join(f'<a href="{pre}{h}" class="site-nav-link">{n}</a>\n' for h, n in
