@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Regression tests for uncovered site-check and data helpers. Run: python3 -m unittest tests/test_scripts.py"""
-import os
 import sys
 import tempfile
 import unittest
@@ -36,7 +35,6 @@ class OrphanResolve(unittest.TestCase):
             (root / "index.html").write_text("<html><a href='foo'>foo</a></html>")
             (root / "foo").mkdir()
             (root / "foo" / "index.html").write_text("<html>foo</html>")
-            page = root / "index.html"
             self.assertEqual(co.resolve(str(root), "index.html", "foo"), "foo/index.html")
             self.assertEqual(co.resolve(str(root), "index.html", "foo?x=1#top"), "foo/index.html")
             self.assertEqual(co.resolve(str(root), "index.html", "foo/"), "foo/index.html")
@@ -90,6 +88,46 @@ class ShareAttributes(unittest.TestCase):
         self.assertEqual(share.attr(tag, "poster"), "p.jpg")
         self.assertEqual(share.attr(tag, "aria-label"), "Film")
         self.assertEqual(share.attr(tag, "id"), "v1")
+
+
+class ShareWatchPaths(unittest.TestCase):
+    def test_root_index_video_page_links_two_levels_up(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "assets" / "cards").mkdir(parents=True)
+            (root / "assets" / "cards" / "home.jpg").write_bytes(b"card")
+            (root / "watch" / "film").mkdir(parents=True)
+            (root / "watch" / "film" / "card.jpg").write_bytes(b"card")
+            (root / "index.html").write_text(
+                '<html><head><title>Home</title></head><body><main><h2 id="film">Film</h2>'
+                '<video poster="poster.png" aria-label="Film" width="1280" height="720">'
+                '<source src="film.mp4" type="video/mp4"></video></main></body></html>')
+            share.apply(root)
+            doc = (root / "watch" / "film" / "index.html").read_text()
+            self.assertIn('href="../../assets/', doc)
+            self.assertIn('poster="../../poster.png"', doc)
+            self.assertIn('src="../../film.mp4"', doc)
+            self.assertIn('href="../../#film"', doc)
+            self.assertNotIn('../../../', doc)
+
+    def test_nested_page_root_relative_video_paths_resolve_from_site_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "assets" / "cards").mkdir(parents=True)
+            (root / "assets" / "cards" / "research-foo.jpg").write_bytes(b"card")
+            (root / "watch" / "research-foo" / "film").mkdir(parents=True)
+            (root / "watch" / "research-foo" / "film" / "card.jpg").write_bytes(b"card")
+            (root / "research" / "foo").mkdir(parents=True)
+            (root / "research" / "foo" / "index.html").write_text(
+                '<html><head><title>Foo</title></head><body><main><h2 id="film">Film</h2>'
+                '<video poster="/poster.png" aria-label="Film" width="720" height="1280">'
+                '<source src="/films/film.mp4" type="video/mp4">'
+                '<track kind="captions" src="/captions/en.vtt"></video></main></body></html>')
+            share.apply(root)
+            doc = (root / "watch" / "research-foo" / "film" / "index.html").read_text()
+            self.assertIn('poster="../../../poster.png"', doc)
+            self.assertIn('src="../../../films/film.mp4"', doc)
+            self.assertIn('src="../../../captions/en.vtt"', doc)
 
 
 if __name__ == "__main__":

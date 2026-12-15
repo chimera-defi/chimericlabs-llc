@@ -9,6 +9,7 @@ the pages that link to it.
 import argparse
 import os
 import pathlib
+import re
 import sys
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlsplit
@@ -31,16 +32,40 @@ class Links(HTMLParser):
             self.found.append(a["src"])
 
 
+REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh)""", re.I)
+
+
+class MetaRefresh(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.refresh = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "meta":
+            self.refresh |= any(
+                name.lower() == "http-equiv" and (value or "").strip().lower() == "refresh"
+                for name, value in attrs
+            )
+
+
+def has_meta_refresh(text):
+    parser = MetaRefresh()
+    parser.feed(text)
+    parser.close()
+    return parser.refresh
+
+
 def is_page_text(text):
-    head = text[:4000].lower()
-    if 'http-equiv="refresh"' in head:
+    head = text[:4000]
+    if has_meta_refresh(head):
         return False  # redirect stubs need no inbound link
+    head = head.lower()
     return "<html" in head or "<title" in head
 
 
 def inside_root(root, path):
     try:
-        path.resolve().relative_to(root.resolve())
+        pathlib.Path(path).resolve().relative_to(pathlib.Path(root).resolve())
         return True
     except (ValueError, OSError, RuntimeError):
         return False
@@ -54,12 +79,16 @@ def is_page(path):
 def resolve(root, page, href):
     """Map an href on `page` to a site path like 'research/sha256/index.html', or None if off-site."""
     base = "https://chimericlabs.xyz/" + page
-    url = urlsplit(urljoin(base, href.strip()))
-    host_path = url.netloc + url.path
-    if url.netloc in SITE_HOSTS:
+    try:
+        url = urlsplit(urljoin(base, href.strip()))
+    except ValueError:
+        return None
+    netloc = url.netloc.lower()
+    host_path = netloc + url.path
+    if netloc in SITE_HOSTS:
         path = url.path
-    elif host_path.startswith(GH_PAGES_PREFIX):
-        path = host_path[len(GH_PAGES_PREFIX):]
+    elif netloc == "chimera-defi.github.io" and host_path.lower().startswith(GH_PAGES_PREFIX):
+        path = url.path[len(GH_PAGES_PREFIX) - len(netloc):]
     else:
         return None
     path = unquote(path).lstrip("/")
@@ -69,7 +98,7 @@ def resolve(root, page, href):
     if os.path.isdir(target) and os.path.exists(os.path.join(target, "index.html")):
         path += "/index.html"
         target = os.path.join(root, path)
-    return path if os.path.exists(target) else None
+    return path if inside_root(root, target) and os.path.exists(target) else None
 
 
 def main():
@@ -78,7 +107,8 @@ def main():
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
     root = pathlib.Path(args.site).resolve()
-    if not (root / "index.html").is_file():
+    index = root / "index.html"
+    if not inside_root(root, index) or not index.is_file():
         print(f"check_orphans: {root}/index.html is missing; cannot walk links from the home page", file=sys.stderr)
         sys.exit(1)
     root_str = os.fspath(root)
@@ -87,7 +117,11 @@ def main():
         if not inside_root(root, p):
             continue
         rel = p.relative_to(root).as_posix()
-        text = p.read_text(errors="ignore")
+        try:
+            text = p.read_text(errors="ignore")
+        except OSError as error:
+            print(f"check_orphans: cannot read {rel}: {error}", file=sys.stderr)
+            sys.exit(1)
         if is_page_text(text):
             texts[rel] = text
             pages.add(rel)

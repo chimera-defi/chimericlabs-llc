@@ -2,15 +2,21 @@
 """Mirror the four server-rendered eth2-quickstart articles for GitHub Pages."""
 
 import argparse
-from functools import lru_cache
+import http.client
+import os
+import re
+import tempfile
+import time
+from functools import cache
 from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
-import re
-import time
 from urllib.error import URLError
-from urllib.parse import urljoin, urlsplit
-from urllib.request import urlopen
+from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.request import HTTPRedirectHandler, build_opener
+
+from share import clean_tag
+from safe_write import refuse_symlinked_parent
 
 
 ARTICLES = {
@@ -20,29 +26,80 @@ ARTICLES = {
     "how-we-tested-with-claude": ("How", "Bake-off With Claude"),
     "bakeoff-harness": ("The bake-off harness",),
 }
-URL_ATTRIBUTE = re.compile(r'''(\b(?:href|src)\s*=\s*)(["'])(.*?)\2''', re.I)
-CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.I)
+URL_ATTRIBUTE = re.compile(r'''(?<![\w:-])((?:xlink:)?(?:href|src)\s*=\s*)(["'])(.*?)\2''', re.IGNORECASE)
+CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.IGNORECASE)
 
 
-@lru_cache(maxsize=None)
+def write_asset(path, data):
+    """Write fetched bytes atomically, replacing a symlink instead of following it."""
+    if path.name in ("", ".", ".."):
+        raise ValueError(f"invalid asset name: {path.name!r}")
+    refuse_symlinked_parent(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    refuse_symlinked_parent(path)
+    fd, tmp = tempfile.mkstemp(prefix=".mirror-", dir=os.fspath(path.parent))
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def same_origin(url, base):
+    a, b = urlsplit(url), urlsplit(base)
+    return a.scheme.lower() == b.scheme.lower() and a.netloc.lower() == b.netloc.lower()
+
+
+class OriginError(ValueError):
+    pass
+
+
+class _SameOriginRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not same_origin(newurl, req.full_url):
+            raise OriginError(f"Refusing redirect outside the source origin: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = build_opener(_SameOriginRedirect())
+
+
+def urlopen(url, timeout=60):
+    return _OPENER.open(url, timeout=timeout)
+
+
+@cache
 def fetch(url, attempts=3):
+    if urlsplit(url).scheme.lower() not in ("http", "https"):
+        raise ValueError(f"Refusing to fetch non-http URL: {url}")
     # Retry like the DispatchBench step's curl --retry 3, so a CDN blip
     # doesn't fail the whole Pages deploy.
     for attempt in range(1, attempts + 1):
         try:
             with urlopen(url, timeout=60) as response:
+                final = getattr(response, "geturl", lambda: url)()
+                if not same_origin(final, url):
+                    raise OriginError(f"Refusing redirect outside the source origin: {final}")
                 return response.read()
-        except (OSError, URLError, ValueError) as error:
+        except OriginError:
+            raise
+        except (OSError, URLError, ValueError, http.client.HTTPException) as error:
             if attempt == attempts:
                 raise ValueError(f"Could not fetch {url}: {error}") from error
             time.sleep(2 * attempt)
 
 
 def source_url(source, path):
-    parts = urlsplit(path)
-    return urljoin(source.rstrip("/") + "/", parts.path.lstrip("/")) + (
-        "?" + parts.query if parts.query else ""
-    )
+    parts = urlsplit(urljoin(source.rstrip("/") + "/", path))
+    if not same_origin(urlunsplit(parts), source):
+        raise ValueError(f"Refusing to fetch outside the source origin: {urlunsplit(parts)}")
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ""))
 
 
 def shared_css(href, source, origin, assets):
@@ -52,8 +109,15 @@ def shared_css(href, source, origin, assets):
     blocks hotlinking them) instead of being embedded, so the four pages share
     one cached copy rather than each carrying ~1.2 MB of base64.
     """
+    if assets.is_symlink():
+        raise ValueError(f"refusing to write through symlinked assets dir: {assets}")
     name = Path(urlsplit(href).path).name
-    css = fetch(source_url(source, href)).decode("utf-8")
+    if name in ("", ".", ".."):
+        raise ValueError(f"stylesheet has no usable file name: {href}")
+    css_url = source_url(source, href)
+    if [p.lower() for p in urlsplit(css_url)[:2]] != [p.lower() for p in urlsplit(source)[:2]]:
+        raise ValueError(f"refusing to fetch stylesheet from another host: {href}")
+    css = fetch(css_url).decode("utf-8")
 
     def replace_url(match):
         path = match[2]
@@ -61,14 +125,14 @@ def shared_css(href, source, origin, assets):
             return match[0]
         filename = Path(urlsplit(path).path).name
         if filename.lower().endswith(".woff2"):
+            if filename in ("", ".", ".."):
+                raise ValueError(f"font has no usable file name: {path}")
             font = assets / "fonts" / filename
-            font.parent.mkdir(parents=True, exist_ok=True)
-            font.write_bytes(fetch(source_url(source, path)))
+            write_asset(font, fetch(source_url(source, path)))
             return f"url(fonts/{filename})"
         return f"url({match[1]}{origin}{path}{match[1]})"
 
-    assets.mkdir(parents=True, exist_ok=True)
-    (assets / name).write_text(CSS_URL.sub(replace_url, css), encoding="utf-8")
+    write_asset(assets / name, CSS_URL.sub(replace_url, css).encode("utf-8"))
     return f'<link rel="stylesheet" href="../assets/{escape(name, quote=True)}">'
 
 
@@ -104,7 +168,12 @@ class ArticleMirror(HTMLParser):
             if tag == self.skipping:
                 self.skip_depth += 1
             return
-        attributes = dict(attrs)
+        if tag in ("script", "noscript"):
+            # With scripting on, a browser reads noscript as raw text, so its markup must not be re-emitted.
+            self.skipping = tag
+            self.skip_depth = 1
+            return
+        attributes = dict(reversed(attrs))  # a browser keeps the first of duplicate attributes
         if (tag == "footer" and not self.in_main) or (
             tag == "button" and "Copy link to this section" in (
                 attributes.get("aria-label"), attributes.get("title")
@@ -124,8 +193,10 @@ class ArticleMirror(HTMLParser):
                 if href:
                     self.output.append(shared_css(href, self.source, self.origin, self.assets))
                 return
-        # Preserve raw SVG attribute casing and all article markup.
-        self.output.append(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
+        # Preserve raw SVG attribute casing and all article markup, minus active attributes.
+        cleaned = clean_tag(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
+        # A browser can read the following markup as raw text (<style/>), so no attribute may hold a closing tag.
+        self.output.append(cleaned[:1] + cleaned[1:].replace("<", "&lt;"))
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
             self.output.append(
@@ -139,6 +210,8 @@ class ArticleMirror(HTMLParser):
             )
 
     def handle_startendtag(self, tag, attrs):
+        if tag in ("script", "noscript"):
+            return
         self.handle_starttag(tag, attrs)
 
     def handle_endtag(self, tag):
@@ -150,11 +223,18 @@ class ArticleMirror(HTMLParser):
             return
         if tag == "main":
             self.in_main = False
-        self.output.append(f"</{tag}>")
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9:-]*", tag):
+            self.output.append(f"</{tag}>")
 
     def handle_data(self, data):
-        if not self.skipping:
-            self.output.append(data)
+        if self.skipping:
+            return
+        # Dropped comments and tags must not let a stray "<" join the next text into a tag.
+        if self.cdata_elem == "style":
+            data = re.sub(r"<(?=[A-Za-z!/?])", "< ", data)  # svg <style> is markup to a browser
+        else:
+            data = data.replace("<", "&lt;")
+        self.output.append(data)
 
     def handle_entityref(self, name):
         self.handle_data(f"&{name};")
@@ -163,27 +243,30 @@ class ArticleMirror(HTMLParser):
         self.handle_data(f"&#{name};")
 
     def handle_comment(self, data):
-        self.handle_data(f"<!--{data}-->")
+        pass  # a browser closes <!--> and <!---> early, so re-emitting a comment can turn its text into markup
 
     def handle_decl(self, decl):
-        self.handle_data(f"<!{decl}>")
+        if not self.skipping and re.fullmatch(r"DOCTYPE\s+html", decl.strip(), re.I):
+            self.output.append(f"<!{decl}>")
 
 
 def mirror(source, origin, out):
+    if os.path.realpath(out) != os.path.abspath(out):
+        raise ValueError(f"refusing symlinked output path: {out}")
     for slug, expected in ARTICLES.items():
         page = fetch(source_url(source, f"/blog/{slug}")).decode("utf-8")
         # Next.js hydration is unnecessary because the article is server-rendered.
-        page = re.sub(r"<script\b[^>]*>.*?</script\s*>", "", page, flags=re.I | re.S)
-        title = re.search(r"<title\b[^>]*>(.*?)</title\s*>", page, re.I | re.S)
+        page = re.sub(r"<script\b[^>]*>.*?</script\s*>", "", page, flags=re.IGNORECASE | re.DOTALL)
+        title = re.search(r"<title\b[^>]*>(.*?)</title\s*>", page, re.IGNORECASE | re.DOTALL)
         if not title or not all(text.casefold() in unescape(title[1]).casefold() for text in expected):
             raise ValueError(f"{slug}: <title> must contain {expected!r}")
         # Upstream uses both header and nav wrappers for its site menu.
         page = re.sub(
             r"<(header|nav)\b[^>]*>.*?</\1\s*>",
             lambda match: "" if "Open menu" in match[0] and not re.search(
-                r'''\bid\s*=\s*["']article-top["']''', match[0], re.I
+                r'''\bid\s*=\s*["']article-top["']''', match[0], re.IGNORECASE
             ) else match[0],
-            page, flags=re.I | re.S,
+            page, flags=re.IGNORECASE | re.DOTALL,
         )
         parser = ArticleMirror(source, origin, slug, out / "assets")
         parser.feed(page)
@@ -191,8 +274,7 @@ def mirror(source, origin, out):
         if not parser.has_main:
             raise ValueError(f"{slug}: page has no <main>")
         destination = out / slug / "index.html"
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text("".join(parser.output), encoding="utf-8")
+        write_asset(destination, "".join(parser.output).encode("utf-8"))
         print(f"Mirrored {slug} -> {destination}")
 
 

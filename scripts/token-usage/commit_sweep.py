@@ -15,19 +15,25 @@ Rules (the doc is docs/commit-and-token-series.md):
   so a moved file is an add plus a delete. Merge commits carry 0 lines (git log --numstat prints no diff for them);
   the lines of a merged branch are counted on its own commits.
 - If a commit is in several clones of one project, it is landed when it is on main in any of them.
-Incremental: a commit's row never changes (only on_main can), so rows are cached by SHA in ~/.cache/token-usage/commit_rows.pkl and
-`git log --numstat` runs only for SHAs not seen before; the ref set and on_main are recomputed every run. --full ignores the cache.
+Incremental: a commit's row never changes (only on_main can), so rows are cached by SHA in ~/.cache/token-usage/commit_rows.json and
+`git log --numstat` runs only for SHAs not seen before; the ref set and on_main are recomputed every run. The cache version hashes only
+the row rules and parser (everything before main), so edits to the CLI or reporting do not force a full resweep. --full ignores the cache.
 usage: commit_sweep.py OUT_CSV [--roots DIR ...] [--full]   Python 3 standard library only, no network.
 """
 import argparse
 import csv
 import datetime
 import hashlib
+import io
+import json
 import os
-import pickle
 import re
 import subprocess
 import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from safe_write import refuse_symlinked_parent, write_text  # noqa: E402
 
 # restored/ holds repos archived on 2026-11-08 (extracted from the archive tgz) so their commits stay in the series
 ROOTS = [os.path.expanduser(p) for p in ("~/workspace", "~/.sessions", "~/worktrees", "~/claude-usage-audit/restored")]
@@ -42,17 +48,17 @@ NOISE = re.compile(
     r"|(\.lock|\.min\.js|\.min\.css|\.map|\.snap|\.tfstate|\.pb\.go|_pb2\.py|\.csv|\.tsv|\.jsonl|\.ndjson|\.parquet|\.svg|"
     r"\.ipynb|\.log|\.sqlite|\.db|\.wasm|\.abi)$"
     r"|(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|Cargo\.lock|poetry\.lock|go\.sum|uv\.lock|Gemfile\.lock|"
-    r"composer\.lock|bun\.lockb)$", re.I)
-JSON_DATA = re.compile(r"\.json$", re.I)
-JSON_CFG = re.compile(r"(^|/)(package|tsconfig[^/]*|composer|\.eslintrc|\.prettierrc|vercel|turbo|biome|deno|jsconfig)\.json$", re.I)
-DOC = re.compile(r"\.(md|mdx|txt|rst|adoc)$", re.I)
-CFG = re.compile(r"\.(ya?ml|toml|ini|cfg|conf|env\.example|gitignore|dockerignore)$|(^|/)(Dockerfile|Makefile|\.github/)", re.I)
-TEST = re.compile(r"(^|/)(tests?|__tests__|spec|specs|e2e|mocks?|__mocks__|fixtures)/|(\.|_)(test|spec)\.[a-z]+$|(^|/)test_[^/]+$", re.I)
-CODE = re.compile(r"\.(py|js|jsx|ts|tsx|go|rs|sol|sh|bash|rb|java|kt|c|h|cc|cpp|hpp|cs|swift|php|lua|sql|html|css|scss|vue|svelte|nix|tf|proto|vy|move|zig)$", re.I)
+    r"composer\.lock|bun\.lockb)$", re.IGNORECASE)
+JSON_DATA = re.compile(r"\.json$", re.IGNORECASE)
+JSON_CFG = re.compile(r"(^|/)(package|tsconfig[^/]*|composer|\.eslintrc|\.prettierrc|vercel|turbo|biome|deno|jsconfig)\.json$", re.IGNORECASE)
+DOC = re.compile(r"\.(md|mdx|txt|rst|adoc)$", re.IGNORECASE)
+CFG = re.compile(r"\.(ya?ml|toml|ini|cfg|conf|env\.example|gitignore|dockerignore)$|(^|/)(Dockerfile|Makefile|\.github/)", re.IGNORECASE)
+TEST = re.compile(r"(^|/)(tests?|__tests__|spec|specs|e2e|mocks?|__mocks__|fixtures)/|(\.|_)(test|spec)\.[a-z]+$|(^|/)test_[^/]+$", re.IGNORECASE)
+CODE = re.compile(r"\.(py|js|jsx|ts|tsx|go|rs|sol|sh|bash|rb|java|kt|c|h|cc|cpp|hpp|cs|swift|php|lua|sql|html|css|scss|vue|svelte|nix|tf|proto|vy|move|zig)$", re.IGNORECASE)
 
 # Scope: who wrote it. third_party = upstream authors in forks and vendored clones; dropped from every series.
-OPERATOR = re.compile(r"^(chimera|root$)", re.I)
-AGENT_AUTHOR = re.compile(r"^(Claude$|Claude (Sonnet|Opus|Haiku|Fable)|GPT|Codex|Cursor Agent|Devin|OpenClaw|Agent Host|Worktree Recovery|Fable|Opus|Sonnet|Haiku)", re.I)
+OPERATOR = re.compile(r"^(chimera|root$)", re.IGNORECASE)
+AGENT_AUTHOR = re.compile(r"^(Claude$|Claude (Sonnet|Opus|Haiku|Fable)|GPT|Codex|Cursor Agent|Devin|OpenClaw|Agent Host|Worktree Recovery|Fable|Opus|Sonnet|Haiku)", re.IGNORECASE)
 
 
 def category(path):
@@ -69,35 +75,40 @@ def category(path):
     return "other"
 
 
+def coauthors(text):
+    names = re.findall(r"(?im)^\s*co-authored-by:\s*([^<\n]+)", text)
+    return "|".join(dict.fromkeys(n.strip()[:60] for n in names if n.strip()))
+
+
 def tools_from_message(text, author, email):
     t = set()
-    if re.search(r"Co-Authored-By:\s*Claude", text, re.I) or re.search(r"Generated with \[?Claude Code", text):
+    if re.search(r"Co-Authored-By:\s*Claude", text, re.IGNORECASE) or re.search(r"Generated with \[?Claude Code", text):
         t.add("claude")
-    if re.search(r"Co-authored-by:\s*[^<\n]*(?:Codex|GPT|OpenAI)", text, re.I) or re.search(r"\[Agent:\s*[^\]]*(GPT|Codex)", text):
+    if re.search(r"Co-authored-by:\s*[^<\n]*(?:Codex|GPT|OpenAI)", text, re.IGNORECASE) or re.search(r"\[Agent:\s*[^\]]*(GPT|Codex)", text):
         t.add("codex")
-    if re.search(r"cursoragent|Cursor Agent|cursor\.com|Co-authored-by:\s*Cursor", text, re.I):
+    if re.search(r"cursoragent|Cursor Agent|cursor\.com|Co-authored-by:\s*Cursor", text, re.IGNORECASE):
         t.add("cursor")
-    if re.search(r"copilot", text + author + email, re.I):
+    if re.search(r"copilot", text + author + email, re.IGNORECASE):
         t.add("other_agent")
-    if re.search(r"aider|Co-authored-by:\s*(Gemini|Devin|Grok)|devin-ai|gemini", text, re.I):
+    if re.search(r"aider|Co-authored-by:\s*(Gemini|Devin|Grok)|devin-ai|gemini", text, re.IGNORECASE):
         t.add("other_agent")
     return t
 
 
 def tools_from_author(author):
     t = set()
-    if re.search(r"^(Claude|Fable|Opus|Sonnet|Haiku)", author, re.I):
+    if re.search(r"^(Claude|Fable|Opus|Sonnet|Haiku)", author, re.IGNORECASE):
         t.add("claude")
-    if re.search(r"^(GPT|Codex)", author, re.I):
+    if re.search(r"^(GPT|Codex)", author, re.IGNORECASE):
         t.add("codex")
     for name, pat in (("cursor", r"^Cursor"), ("devin", r"^Devin"), ("openclaw", r"^OpenClaw")):
-        if re.search(pat, author, re.I):
+        if re.search(pat, author, re.IGNORECASE):
             t.add(name)
     return t
 
 
 def git(d, *args):
-    return subprocess.run(["git", "-C", d, *args], capture_output=True, text=True, errors="replace", timeout=1500)
+    return subprocess.run(["git", "-C", d, *args], capture_output=True, text=True, errors="replace", timeout=1500, check=False)
 
 
 def git_ok(d, *args):
@@ -145,7 +156,7 @@ def sweep_store(common, d, cache):
     out = ""
     if new:
         p = subprocess.run(["git", "-C", d, "log", "--no-walk", "--stdin", "--no-renames", "--numstat", "--format=" + fmt], input="\n".join(new) + "\n",
-                           capture_output=True, text=True, errors="replace", timeout=1500)
+                           capture_output=True, text=True, errors="replace", timeout=1500, check=False)
         if p.returncode != 0:
             raise RuntimeError(f"git log failed in {d}: {p.stderr.strip()[:200]}")
         out = p.stdout
@@ -173,12 +184,19 @@ def sweep_store(common, d, cache):
         tools = tools_from_message(body + " " + subject, author, email)
         if scope == "agent_author":
             tools |= tools_from_author(author)
-        date_utc = datetime.datetime.fromisoformat(adate).astimezone(datetime.timezone.utc).strftime("%Y-%m-%d")
+        date_utc = datetime.datetime.fromisoformat(adate).astimezone(datetime.UTC).strftime("%Y-%m-%d")
         cache[sha] = [sha[:12], project, date_utc, author, scope, "|".join(sorted(tools)), len(parents) > 1, files, binary,
-                      0, subject[:100]] + [add[c] for c in CATS] + [rem[c] for c in CATS]
+                      0, subject[:100]] + [add[c] for c in CATS] + [rem[c] for c in CATS] + [coauthors(body)]
     for sha in shas:
         if sha in cache:
             yield cache[sha][:9] + [1 if sha in main else 0] + cache[sha][10:], sha
+
+
+def rules_version():
+    """Hash only the code that determines a cached row, not the CLI around it."""
+    with open(__file__, "rb") as fh:
+        src = fh.read()
+    return hashlib.sha1(src.split(b"\ndef main(", 1)[0]).hexdigest()[:12]
 
 
 def main():
@@ -191,11 +209,17 @@ def main():
     stores = find_checkouts(args.roots)
     print(f"object stores: {len(stores)}", file=sys.stderr)
     seen, rows, skipped = {}, [], []
-    store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.pkl")
-    ver = hashlib.sha1(open(__file__, "rb").read()).hexdigest()[:12]  # an edit to the category or scope rules invalidates every cached row
+    store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.json")
+    ver = rules_version()
     try:
-        with open(store_file, "rb") as fh:
-            cached = pickle.load(fh)
+        refuse_symlinked_parent(store_file)
+    except ValueError as error:
+        sys.exit(f"commit_sweep: {error}")
+    try:
+        if os.path.islink(store_file):
+            raise FileNotFoundError
+        with open(store_file, encoding="utf-8") as fh:
+            cached = json.load(fh)
         cached = cached["rows"] if cached.get("ver") == ver and not args.full else {}
     except Exception:
         cached = {}
@@ -215,18 +239,31 @@ def main():
         print(f"{os.path.basename(os.path.dirname(common)) or common}: {len(rows)}", file=sys.stderr, flush=True)
     if args.roots == ROOTS:  # a --roots run sees only some stores: keep the others' rows
         cached = {k: v for k, v in cached.items() if k in stores}
-    os.makedirs(os.path.dirname(store_file), exist_ok=True)
-    tmp = f"{store_file}.{os.getpid()}.tmp"
-    with open(tmp, "wb") as fh:
-        pickle.dump({"ver": ver, "rows": cached}, fh, 4)
-    os.replace(tmp, store_file)
+    try:
+        refuse_symlinked_parent(store_file)
+        os.makedirs(os.path.dirname(store_file), exist_ok=True)
+        refuse_symlinked_parent(store_file)
+        fd, tmp = tempfile.mkstemp(prefix=".commit_rows-", suffix=".tmp", dir=os.path.dirname(store_file))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump({"ver": ver, "rows": cached}, fh)
+            os.replace(tmp, store_file)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+    except (OSError, ValueError) as error:
+        sys.exit(f"commit_sweep: {error}")
     rows.sort(key=lambda r: (r[2], r[0]))
     header = ["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject"] \
-        + ["added_" + c for c in CATS] + ["removed_" + c for c in CATS]
-    with open(args.out, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(header)
-        w.writerows(rows)
+        + ["added_" + c for c in CATS] + ["removed_" + c for c in CATS] + ["coauthors"]
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(header)
+    w.writerows(rows)
+    write_text(args.out, buf.getvalue())
     print(f"wrote {len(rows)} commits to {args.out}; skipped {len(skipped)} unreadable repos")
     if skipped and args.strict:
         sys.exit(1)

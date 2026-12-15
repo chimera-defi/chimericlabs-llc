@@ -8,7 +8,18 @@ The article body is copied as is. Only host chrome changes: the shared styleshee
 dropped (so the page makes no requests), site links become absolute, links between the two articles point at their
 miner-site copies, the breadcrumb points back to the miner docs, and the canonical URL and favicon are set.
 """
-import pathlib, re, sys
+import argparse
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+try:
+    from safe_write import check_input, refuse_symlinked_parent, write_text
+except ModuleNotFoundError:
+    write_text = lambda path, content: (pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True), pathlib.Path(path).write_text(content))
+    refuse_symlinked_parent = lambda path: None
+    check_input = lambda path: pathlib.Path(path)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://chimericlabs.xyz/"
@@ -22,22 +33,43 @@ PAGES = {
 LOCAL = {"../sha256-search-cost/": "search-complexity.html", "../sha256/": "how-it-works-v3.html"}
 FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23b3263d%27/%3E'
            '%3Cpath d=%27M13 7 11 25M21 7 19 25M7.5 12.5h17M7 19.5h17%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">')
-article = lambda html: re.search(r'<article.*?</article>', html, re.S).group(0)
-pictures = lambda html: re.findall(r'<figure class="pic">.*?</figure>', html, re.S)
+def article(html):
+    m = re.search(r'<article.*?</article>', html, re.DOTALL)
+    if not m:
+        raise ValueError("source page has no <article>")
+    return m.group(0)
+
+
+pictures = lambda html: re.findall(r'<figure class="pic">.*?</figure>', html, re.DOTALL)
+
+
+def inline_asset(path):
+    """Read a stylesheet or module named by a source page, but never outside the site."""
+    root = ROOT.resolve()
+    target = (root / path).resolve()
+    if not target.is_relative_to(root):
+        raise ValueError(f"refusing to inline {path} outside the site")
+    return target.read_text().strip()
 
 
 def build(html, canonical):
+    if "<main" not in html:
+        raise ValueError("source page has no <main>")
     html = re.sub(r'<link rel="(?:preconnect|stylesheet)"[^>]*fonts\.g[^>]*>\n?', '', html)
     html = re.sub(r'<link href="https://fonts\.googleapis[^>]*>\n?', '', html)
     html = re.sub(r'<link rel="stylesheet" href="\.\./\.\./([^"]+)">',
-                  lambda m: "<style>\n" + (ROOT / m.group(1)).read_text().strip() + "\n</style>", html)
+                  lambda m: "<style>\n" + inline_asset(m.group(1)) + "\n</style>", html)
+    html = re.sub(r'<script type="module" src="\.\./\.\./([^"]+)"></script>',
+                  lambda m: '<script type="module">\n' + inline_asset(m.group(1)) + '\n</script>', html)
     html = re.sub(r'<link rel="icon"[^\n]*>', lambda m: FAVICON, html)
     if canonical:
         html = re.sub(r'<link rel="canonical"[^\n]*>', lambda m: f'<link rel="canonical" href="{canonical}">', html)
     html = re.sub(r'<meta property="og:url"[^\n]*\n', '', html)
     head, rest = html.split('<main', 1)
-    crumb = re.search(r'<nav class="art-crumb".*?</nav>', rest, re.S).group(0)
-    rest = rest.replace(crumb, '<nav class="art-crumb" aria-label="Breadcrumb"><a href="index.html">← Back to the miner docs</a></nav>')
+    crumb = re.search(r'<nav class="art-crumb".*?</nav>', rest, re.DOTALL)
+    if not crumb:
+        raise ValueError("source page has no article breadcrumb")
+    rest = rest.replace(crumb.group(0), '<nav class="art-crumb" aria-label="Breadcrumb"><a href="index.html">← Back to the miner docs</a></nav>')
     html = head + '<main' + rest
     for rel, local in LOCAL.items():
         html = html.replace(f'href="{rel}', f'href="{local}')
@@ -52,25 +84,50 @@ def relative(html):
     return html.replace(f'href="{SITE}research/', 'href="../').replace(f'href="{SITE}', 'href="../../')
 
 
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit(__doc__.strip())
-    out = pathlib.Path(sys.argv[1])
-    out.mkdir(parents=True, exist_ok=True)
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(1, f"{self.prog}: error: {message}\n")
+
+
+def main():
+    ap = Parser(description=__doc__.split("\n")[0])
+    ap.add_argument("out", metavar="OUT_DIR", type=pathlib.Path, help="directory to write the two copies into")
+    ap.add_argument("--check", action="store_true", help="prove each <article> and the shared pictures match the source")
+    args = ap.parse_args()
+    try:
+        refuse_symlinked_parent(args.out / "out")
+        args.out.mkdir(parents=True, exist_ok=True)
+        refuse_symlinked_parent(args.out / "out")
+    except (OSError, ValueError) as error:
+        sys.exit(f"build_explainer_copy: {args.out}: {error}")
     ok = True
     sources = {}
     for page, (name, canonical) in PAGES.items():
-        source = sources[page] = (ROOT / page).read_text()
-        built = build(source, canonical)
-        (out / name).write_text(built)
-        if "--check" in sys.argv:
+        try:
+            source_path = ROOT / page
+            if not source_path.resolve().is_relative_to(ROOT.resolve()):
+                raise ValueError(f"refusing to read {page} outside the site")
+            source = sources[page] = check_input(source_path).read_text()
+            built = build(source, canonical)
+            write_text(args.out / name, built)
+        except (OSError, ValueError) as error:
+            sys.exit(f"build_explainer_copy: {page}: {error}")
+        if args.check:
             # the copy differs only outside <article> (breadcrumb row, links), so the article must match once links are made relative
-            same = relative(article(built)) == article(source)
+            try:
+                same = relative(article(built)) == article(source)
+            except ValueError as error:
+                sys.exit(f"build_explainer_copy: {page}: {error}")
             print(f"{name}: article identical" if same else f"{name}: ARTICLE DIFFERS")
             ok &= same
-    if "--check" in sys.argv:
+    if args.check:
         a, b = (pictures(s) for s in sources.values())
         shared = len(a) == 3 and len(b) == 3 and set(a) == set(b)
         print("pictures shared by both articles: identical" if shared else "PICTURES DIFFER between the two articles")
         ok &= shared
         sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

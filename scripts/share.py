@@ -11,27 +11,29 @@ ignores #fragments and runs no JavaScript, so a video is shared through its own 
 """
 import hashlib
 import html
+import os
 import pathlib
 import posixpath
 import re
 import subprocess
 import sys
 import tempfile
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from check_orphans import is_page  # noqa: E402
+from check_orphans import inside_root, is_page  # noqa: E402
+from safe_write import refuse_symlinked_parent  # noqa: E402
 
 SITE = "https://chimericlabs.xyz"
 SKIP = {".git", ".github", ".claude", "scripts", "skills", "docs", "copy", "node_modules", "_site"}
 SKIP_FILES = {  # iframe fragments (*.card.html) are skipped too
-    "page.src.html", "section10-snippet.html", "chart_hover.html"}
+    "page.src.html", "section10-snippet.html"}
 CARD_W, CARD_H = 1200, 600  # 2:1, the ratio X documents for summary_large_image
 BUNDLED = 'type="__bundler/template"'
-BLOCK = re.compile(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", re.S)
-BAR = re.compile(r"\n<!-- share:bar video -->.*?<!-- /share:bar -->\n|<!-- share:bar -->.*?<!-- /share:bar -->\n", re.S)
+BLOCK = re.compile(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", re.DOTALL)
+BAR = re.compile(r"\n<!-- share:bar video -->.*?<!-- /share:bar -->\n|<!-- share:bar -->.*?<!-- /share:bar -->\n", re.DOTALL)
 OLD_META = re.compile(r'[ \t]*<meta\s+(?:property="og:[^"]*"|name="twitter:[^"]*")\s+content="[^"]*"\s*/?>[ \t]*\n?')
-VIDEO = re.compile(r"<video\b([^>]*)>(.*?)</video>", re.S)
+VIDEO = re.compile(r"<video\b([^>]*)>(.*?)</video>", re.DOTALL)
 unesc, esc = html.unescape, lambda s: html.escape(s, quote=True)
 
 
@@ -39,12 +41,13 @@ def text(s):
     return re.sub(r"\s+", " ", unesc(re.sub(r"<[^>]+>", " ", s))).strip()
 
 
-ATTRS = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
-META = re.compile(r"""<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.I | re.S)
+ATTRS = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
+META = re.compile(r"""<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.IGNORECASE | re.DOTALL)
 
 
 def attrs(tag):
-    return {m.group(1).lower(): unesc(m.group(2) if m.group(2) is not None else m.group(3)) for m in ATTRS.finditer(tag)}
+    return {m.group(1).lower(): unesc(next(g for g in m.groups()[1:] if g is not None))
+            for m in ATTRS.finditer(tag)}
 
 
 def attr(tag, name):
@@ -65,12 +68,85 @@ def meta(src, key):
     return meta_map(src).get(key)
 
 
-def inside_root(root, p):
+TAG = re.compile(r"(<[^\s/>]+)(.*?)(/?>)$", re.S)
+TAG_ATTR = re.compile(r"""([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'=<>`]+))?""")
+URL_ATTR_NAME = re.compile(r"(?:href|src|action|formaction|poster)$", re.I)
+DANGEROUS_SCHEMES = ("javascript:", "vbscript:", "data:text/html", "data:application/xhtml+xml", "data:text/javascript")
+CONTROL = re.compile(r"[\x00-\x20\x7f]")
+
+
+def clean_tag(tag):
+    """Drop active attributes and neutralize dangerous URLs in one start tag."""
+    m = TAG.match(tag)
+    if not m:
+        return tag
+    tag_name = m[1][1:].lower()
+    if tag_name in ("base", "script"):
+        return ""
+    # A browser keeps the first of duplicate attributes, so any refresh value drops the tag.
+    if tag_name == "meta" and any(
+        name.lower() == "http-equiv" and html.unescape(val.strip("\"'")).strip().lower() == "refresh"
+        for name, _, val in TAG_ATTR.findall(m[2])
+    ):
+        return ""
+    # SVG animation can retarget an element at a javascript: or data: URL after cleaning.
+    if tag_name in ("animate", "set", "animatemotion", "animatetransform"):
+        for name, _, val in TAG_ATTR.findall(m[2]):
+            if name.lower() != "attributename":
+                continue
+            target = unesc(val.strip("\"'")).strip().lower()
+            if target.startswith("on") or target in ("data", "srcdoc") or URL_ATTR_NAME.search(target):
+                return ""
+
+    def fix(a):
+        name, eq, val = a[1], a[2], a[3]
+        low = name.lower()
+        if low.startswith("on") or low == "srcdoc":
+            return ""
+        if val and (low == "data" or URL_ATTR_NAME.search(name)):
+            url = CONTROL.sub("", html.unescape(val.strip("\"'"))).lower()
+            dangerous_data = url.startswith("data:") and not (
+                tag_name in ("img", "link") and url.startswith("data:image/")
+            )
+            if url.startswith(DANGEROUS_SCHEMES) or dangerous_data:
+                return f'{name}{eq}"#"'
+        return a[0]
+
+    return m[1] + TAG_ATTR.sub(fix, m[2]) + m[3]
+
+
+def _file_mode(path):
     try:
-        p.resolve().relative_to(root.resolve())
-        return True
-    except (ValueError, OSError, RuntimeError):
+        return os.stat(path).st_mode & 0o777
+    except OSError:
+        return 0o644
+
+
+def _atomic_write(dst, suffix, save):
+    refuse_symlinked_parent(dst)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    refuse_symlinked_parent(dst)
+    fd, tmp = tempfile.mkstemp(prefix=".share-", suffix=suffix, dir=os.fspath(dst.parent))
+    os.close(fd)
+    tmp = pathlib.Path(tmp)
+    try:
+        save(tmp)
+        os.chmod(tmp, _file_mode(dst))
+        os.replace(tmp, dst)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
+def write_inside(root, path, text):
+    if not inside_root(root, path):
         return False
+    _atomic_write(path, ".tmp", lambda tmp: tmp.write_text(text, encoding="utf-8"))
+    return True
+
+
+def atomic_save(dst, save):
+    _atomic_write(dst, dst.suffix, save)
 
 
 def pages(root):
@@ -85,7 +161,7 @@ def pages(root):
 
 def url_of(root, p):
     rel = p.relative_to(root).as_posix()
-    rel = rel[: -len("index.html")] if rel.endswith("index.html") else rel
+    rel = rel.removesuffix("index.html")
     return f"{SITE}/{rel}"
 
 
@@ -98,32 +174,54 @@ def card_rel(root, p):
     return f"assets/cards/{slug or 'home'}.jpg"
 
 
+def local_asset(root, p, url):
+    """Path on disk for an og:image URL or relative reference, or None when it is off-site."""
+    if not url:
+        return None
+    path = url.split("?", 1)[0].split("#", 1)[0]
+    if path.startswith(SITE + "/"):
+        target = root / path[len(SITE) + 1:]
+    elif "://" in path or path.startswith("//"):
+        return None
+    elif path.startswith("/"):
+        target = root / path.lstrip("/")
+    else:
+        target = p.parent / path
+    return target if inside_root(root, target) else None
+
+
 def shorten(s, n):
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0].rstrip(",;:. ") + "…"
 
 
-def page_info(root, p, src=None, metas=None):
-    raw = p.read_text() if src is None else src
+def read_page(root, p):
+    try:
+        return p.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        sys.exit(f"{p.relative_to(root)}: not valid UTF-8 ({error}); convert it before sharing it")
+
+
+def page_info(root, p, src=None):
+    raw = read_page(root, p) if src is None else src
     src = BAR.sub("", raw)  # offsets of videos must not count bars written by an earlier run
-    if metas is None:
-        metas = meta_map(raw)
+    metas = meta_map(src)
     title = metas.get("og:title")
     if not title:
-        title_tag = re.search(r"<title>(.*?)</title>", src, re.S)
+        title_tag = re.search(r"<title>(.*?)</title>", src, re.DOTALL)
         if not title_tag:
             sys.exit(f"{p.relative_to(root)}: no og:title or <title> to use as its title")
         title = text(title_tag.group(1))
     desc = metas.get("og:description") or metas.get("description")
     if not desc:  # a page with no description: its first paragraph, already on the page
-        body = re.search(r"<(?:article|main)\b.*", src, re.S)
-        para = re.search(r"<p\b[^>]*>(.*?)</p>", body.group(0) if body else src, re.S)
+        body = re.search(r"<(?:article|main)\b.*", src, re.DOTALL)
+        para = re.search(r"<p\b[^>]*>(.*?)</p>", body.group(0) if body else src, re.DOTALL)
         desc = text(para.group(1)) if para else ""
     desc = desc or title
     return {"src": src, "title": title, "desc": desc, "og_image": metas.get("og:image"),
             "type": metas.get("og:type") or ("website" if p.parent == root else "article")}
 
 
-CAP = re.compile(r'<p\b[^>]*class="(?:meta|figcap)[^"]*"[^>]*>(.*?)</p>', re.S)
+CAP = re.compile(r'<p\b[^>]*class="(?:meta|figcap)[^"]*"[^>]*>(.*?)</p>', re.DOTALL)
 EDGE = re.compile(r'<h[1-4]\b|<summary\b|<video\b|class="vcell"|</?details\b')
 
 
@@ -140,8 +238,8 @@ def caption(src, prev_end, start, end):
 
 def videos(src):
     """Each shareable video in a page: its mp4, poster, title and caption, all from the page's own text."""
-    marks = [(m.start(), "h", text(m.group(3)), attr(m.group(2), "id")) for m in re.finditer(r"<(h[1-4])\b([^>]*)>(.*?)</\1>", src, re.S)]
-    for m in re.finditer(r"<summary\b[^>]*>(.*?)</summary>", src, re.S):
+    marks = [(m.start(), "h", text(m.group(3)), attr(m.group(2), "id")) for m in re.finditer(r"<(h[1-4])\b([^>]*)>(.*?)</\1>", src, re.DOTALL)]
+    for m in re.finditer(r"<summary\b[^>]*>(.*?)</summary>", src, re.DOTALL):
         marks.append((m.start(), "s", text(m.group(1)), attr(src[src.rfind("<details", 0, m.start()):m.start()], "id")))
     marks.sort()
     out, prev_end = [], 0
@@ -175,7 +273,8 @@ def videos(src):
 
 
 def stem(v):
-    return pathlib.PurePosixPath(v["mp4"]).stem
+    name = pathlib.PurePosixPath(v["mp4"]).stem
+    return name if name not in ("", ".", "..") else "video"
 
 
 def rel_prefix(root, p):
@@ -196,6 +295,8 @@ def bar(url, title, label, video_page=None):
 
 def image_url(root, p):
     f = root / card_rel(root, p)
+    if not inside_root(root, f):
+        sys.exit(f"card image {card_rel(root, p)} is outside the site")
     if not f.exists():
         sys.exit(f"no card image {f.relative_to(root)}: run `share.py cards` first")
     return f"{SITE}/{card_rel(root, p)}?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}"
@@ -203,7 +304,10 @@ def image_url(root, p):
 
 def tags(root, p, info, extra="", collapsible=False):
     t, d, u, img = info["title"], info["desc"], url_of(root, p), image_url(root, p)
-    dims = size(root / card_rel(root, p)) or (CARD_W, CARD_H)
+    try:
+        dims = size(root / card_rel(root, p)) or (CARD_W, CARD_H)
+    except OSError:
+        dims = (CARD_W, CARD_H)
     pairs = [("property", "og:site_name", "ChimericLabs"), ("property", "og:title", t), ("property", "og:description", d),
              ("property", "og:type", info["type"]), ("property", "og:url", u), ("property", "og:image", img),
              ("property", "og:image:width", str(dims[0])), ("property", "og:image:height", str(dims[1])),
@@ -219,6 +323,8 @@ def tags(root, p, info, extra="", collapsible=False):
 
 def put_block(src, block):
     src = BLOCK.sub("", OLD_META.sub("", src))
+    if "</head>" not in src:
+        sys.exit("no </head> to put the share tags before")
     return src.replace("</head>", block + "</head>", 1)
 
 
@@ -238,41 +344,114 @@ def watch_dir(root, p, v):
     return root / "watch" / re.sub(r"(^|/)index\.html$|\.html$", "", p.relative_to(root).as_posix()).replace("/", "-") / stem(v)
 
 
+def dim(value, default):
+    try:
+        n = int(value)
+    except (TypeError, ValueError):
+        return default
+    return n if n > 0 else default
+
+
+def safe_tracks(tracks, pre, at):
+    out = []
+    for tag in tracks:
+        a = attrs(tag)
+        bits = []
+        for key in ("kind", "srclang", "label"):
+            if a.get(key):
+                bits.append(f'{key}="{esc(a[key])}"')
+        if a.get("src"):
+            bits.append(f'src="{esc(pre + at(a["src"]))}"')
+        out.append("<track " + " ".join(bits) + ">\n")
+    return "".join(out)
+
+
+FONT_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com"}
+C0_SPACE = re.compile(r"^[\x00-\x20]+|[\x00-\x20]+$")
+ATTR_TOKEN = re.compile(r"""([^\s/>=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]*))?""")
+
+
+def safe_href(href):
+    """Whether a head link href stays on this site, a data image or Google Fonts, read the way a browser reads it."""
+    h = C0_SPACE.sub("", href)
+    h = re.sub(r"[\t\n\r]", "", h)
+    probe = h.replace("\\", "/")  # a browser reads a backslash as a slash in an http(s) URL
+    if probe.startswith("//"):  # any run of leading slashes points at another origin
+        try:
+            host = urlsplit("https://" + probe.lstrip("/")).hostname
+        except ValueError:
+            return False
+        return (host or "").lower() in FONT_HOSTS
+    try:
+        u = urlsplit(probe)
+    except ValueError:
+        return False
+    if not u.scheme and not u.netloc:
+        return True  # relative or root-relative: the site's own file
+    if u.scheme == "data":
+        return probe.lower().startswith("data:image/")
+    return u.scheme in ("", "https") and (u.hostname or "").lower() in FONT_HOSTS
+
+
+def head_link(tag):
+    """A head link safe to carry to a watch page: a local or data icon, or a Google Fonts request. Never another origin."""
+    t = clean_tag(tag)
+    if not t:
+        return ""
+    m = TAG.match(t)
+    if not m:
+        return ""
+    for a in ATTR_TOKEN.finditer(m[2]):  # every value, as a browser reads them (unquoted values keep '=')
+        name, raw = a[1].lower(), a[2]
+        if name == "imagesrcset":  # a second URL a preload could fetch
+            return ""
+        if name == "href":
+            href = "" if raw is None else unesc(raw[1:-1] if raw[:1] in "\"'" else raw)
+            if not safe_href(href):
+                return ""
+    return t
+
+
 def watch_page(root, p, info, v):
-    tall = ' .film { max-width: 26rem; margin-inline: auto; }' if int(v['h']) > int(v['w']) else ''  # portrait video: keep it on screen
+    w, h = dim(v["w"], 1280), dim(v["h"], 720)
+    tall = ' .film { max-width: 26rem; margin-inline: auto; }' if h > w else ''  # portrait video: keep it on screen
     d = watch_dir(root, p, v)
-    parent = url_of(root, p)
     t = v["title"] if v["title"].lower() in info["title"].lower() or info["title"].lower() in v["title"].lower() \
         else f'{v["title"]} — {info["title"]}'
     vi = {"title": t, "desc": v["caption"] or info["desc"], "type": "video.other"}
     base = p.parent.relative_to(root).as_posix()
-    at = lambda f: posixpath.normpath(f"{base}/{f}")  # a video reused from another page keeps a clean URL
-    mp4 = f"{SITE}/{at(v['mp4'])}"
-    pre = "../../../"
-    rel_mp4, rel_poster = f"{pre}{at(v['mp4'])}", f"{pre}{at(v['poster'])}"
+    at = lambda f: posixpath.normpath(f.lstrip("/") if f.startswith("/") else f"{base}/{f}")  # a video reused from another page keeps a clean URL
+    mp4 = esc(f"{SITE}/{at(v['mp4'])}")
+    pre = "../" * len(d.relative_to(root).parts)
+    rel_mp4, rel_poster = esc(f"{pre}{at(v['mp4'])}"), esc(f"{pre}{at(v['poster'])}")
     vtags = (f'<meta property="og:video" content="{mp4}">\n<meta property="og:video:secure_url" content="{mp4}">\n'
-             f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{v["w"]}">\n'
-             f'<meta property="og:video:height" content="{v["h"]}">\n')
-    head = re.search(r"<head>(.*?)</head>", info["src"], re.S).group(1)
-    icon = re.search(r'<link rel="icon"[^\n]*', head)
-    fonts = "".join(re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>\n', head))
+             f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{w}">\n'
+             f'<meta property="og:video:height" content="{h}">\n')
+    head_match = re.search(r"<head>(.*?)</head>", info["src"], re.DOTALL)
+    if not head_match:
+        sys.exit(f"{p.relative_to(root)}: no <head> to build the watch page for {stem(v)}")
+    head = head_match.group(1)
+    icon = re.search(r'<link rel="icon"(?:[^>"\']|"[^"]*"|\'[^\']*\')*>', head)
+    icon_text = head_link(icon.group(0)) if icon else ""
+    fonts = "".join(head_link(tag) + "\n" for tag in re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>', head))
     links = "".join(f'<a href="{pre}{h}" class="site-nav-link">{n}</a>\n' for h, n in
                     (("portfolio.html", "Portfolio"), ("research.html", "Research"), ("index.html#services", "Services")))
     nav = (f'<header class="site-header">\n<div class="site-header-inner">\n<a href="{pre}index.html" class="site-brand inline-flex">ChimericLabs</a>\n'
            f'<nav class="site-nav" aria-label="Primary">\n{links}</nav>\n</div>\n</header>')
-    lang = f' lang="{v["lang"]}"' if v["lang"] else ""
-    # captions stay opt-in on the shared page: drop "default"
-    tracks = "".join(re.sub(r'src="([^"]+)"', lambda m: f'src="{pre}{at(m.group(1))}"', re.sub(r"\sdefault(?=[\s>/])", "", t)) + "\n" for t in v["tracks"])
+    vlang = esc(v["lang"]) if v["lang"] else ""
+    lang = f' lang="{vlang}"' if vlang else ""
+    tracks = safe_tracks(v["tracks"], pre, at)
     back = f'{pre}{base + "/" if base != "." else ""}{"" if p.name == "index.html" else p.name}'
-    doc = (f'<!doctype html>\n<html lang="{v["lang"] or "en"}">\n<head>\n<meta charset="utf-8">\n'
+    back_href = esc(back + ("#" + v["anchor"] if v["anchor"] else ""))
+    doc = (f'<!doctype html>\n<html lang="{vlang or "en"}">\n<head>\n<meta charset="utf-8">\n'
            f'<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>{esc(t)}</title>\n'
-           f'<meta name="description" content="{esc(vi["desc"])}">\n<link rel="canonical" href="{url_of(root, d / "index.html")}">\n'
-           f'{icon.group(0) if icon else ""}\n{fonts}<link rel="stylesheet" href="{pre}assets/field-lab/tokens.css">\n'
+           f'<meta name="description" content="{esc(vi["desc"])}">\n<link rel="canonical" href="{esc(url_of(root, d / "index.html"))}">\n'
+           f'{icon_text}\n{fonts}<link rel="stylesheet" href="{pre}assets/field-lab/tokens.css">\n'
            f'<link rel="stylesheet" href="{pre}assets/field-lab/field-lab.css">\n<link rel="stylesheet" href="{pre}assets/site.css">\n'
            f'<link rel="stylesheet" href="{pre}assets/article.css">\n<style>.art h1 + .film {{ margin-top: var(--space-4, 1.5rem); }} .film {{ display: block; width: 100%; height: auto; border: 1px solid var(--line); }}{tall}</style>\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
-           f'{nav}\n<main class="art-wrap">\n<nav class="art-crumb" aria-label="Breadcrumb"><a href="{back}{"#" + v["anchor"] if v["anchor"] else ""}">'
+           f'{nav}\n<main class="art-wrap">\n<nav class="art-crumb" aria-label="Breadcrumb"><a href="{back_href}">'
            f'&larr; {esc(info["title"])}</a></nav>\n<article class="art" id="article">\n<h1{lang}>{esc(v["title"])}</h1>\n'
-           f'<video class="film" controls preload="none" poster="{rel_poster}" width="{v["w"]}" height="{v["h"]}"{lang}>\n'
+           f'<video class="film" controls preload="none" poster="{rel_poster}" width="{w}" height="{h}"{lang}>\n'
            f'<source src="{rel_mp4}" type="video/mp4">\n{tracks}</video>\n</article>\n</main>\n</body>\n</html>\n')
     return d, doc, vi, vtags
 
@@ -287,13 +466,15 @@ def apply(root):
             d, doc, vi, vtags = watch_page(root, p, info, v)
             if d in seen:
                 sys.exit(f"two videos named {stem(v)} on {p}: one page would overwrite the other")
+            target = d / "index.html"
+            if not inside_root(root, target):
+                continue
             seen.add(d)
-            d.mkdir(parents=True, exist_ok=True)
-            (d / "index.html").write_text(doc)
-            made.append((d / "index.html", vi, vtags))
-    for f, vi, vtags in made:
-        f.write_text(put_block(f.read_text(), tags(root, f, vi, vtags)))
-        f.write_text(put_bars(f.read_text(), bar(url_of(root, f), vi["title"], "Share this video"), []))
+            made.append((target, vi, vtags, doc))
+    for f, vi, vtags, doc in made:
+        src = put_block(doc, tags(root, f, vi, vtags))
+        src = put_bars(src, bar(url_of(root, f), vi["title"], "Share this video"), [])
+        write_inside(root, f, src)
     for p in pages(root):
         if "watch" in p.relative_to(root).parts[:1]:
             continue
@@ -302,7 +483,7 @@ def apply(root):
                                 rel_prefix(root, p) + watch_dir(root, p, v).relative_to(root).as_posix() + "/"))
                  for v in videos(info["src"])]
         src = put_bars(info["src"], bar(url_of(root, p), info["title"], "Share this page"), vbars)
-        p.write_text(put_block(src, tags(root, p, info, collapsible="<details" in src)))
+        write_inside(root, p, put_block(src, tags(root, p, info, collapsible="<details" in src)))
     print(f"{len(made)} video pages, {sum(1 for _ in pages(root))} pages")
 
 
@@ -310,9 +491,9 @@ def check(root):
     bad, count = [], 0
     for p in pages(root):
         count += 1
-        rel, src = p.relative_to(root), p.read_text()
+        rel, src = p.relative_to(root), read_page(root, p)
+        info = page_info(root, p, src)
         metas = meta_map(src)
-        info = page_info(root, p, src, metas)
         want = {"og:title": info["title"], "og:url": url_of(root, p), "twitter:card": "summary_large_image"}
         for k, v in want.items():
             got = metas.get(k)
@@ -322,13 +503,22 @@ def check(root):
             if not metas.get(k):
                 bad.append(f"{rel}: missing {k}")
         img = (metas.get("twitter:image") or "").split("?")[0]
-        card = card_rel(root, p)
-        if img != f"{SITE}/{card}":
-            bad.append(f"{rel}: twitter:image {img} is not this page's card {card}")
-        elif not (root / card).exists():
-            bad.append(f"{rel}: card image {card} is missing")
-        elif (dims := size(root / card)) and not (dims[0] >= 300 and abs(dims[0] / dims[1] - 2) < 0.02):
-            bad.append(f"{rel}: card is {dims}, want 2:1 and at least 300 wide")
+        card_path = card_rel(root, p)
+        card = root / card_path
+        if img != f"{SITE}/{card_path}":
+            bad.append(f"{rel}: twitter:image {img} is not this page's card {card_path}")
+        elif not inside_root(root, card):
+            bad.append(f"{rel}: card image {card_path} points outside the site")
+        elif not card.exists():
+            bad.append(f"{rel}: card image {card_path} is missing")
+        else:
+            try:
+                dims = size(card)
+            except OSError:
+                bad.append(f"{rel}: card image {card_path} is not a readable image")
+            else:
+                if dims and not (dims[0] >= 300 and abs(dims[0] / dims[1] - 2) < 0.02):
+                    bad.append(f"{rel}: card is {dims}, want 2:1 and at least 300 wide")
         if metas.get("twitter:title") != shorten(metas.get("og:title") or "", 70) or metas.get("twitter:image") != metas.get("og:image"):
             bad.append(f"{rel}: twitter:title or twitter:image does not match the og tags")
         if BUNDLED not in src and "<!-- share:bar -->" not in src:
@@ -341,6 +531,9 @@ def check(root):
             w = watch_dir(root, p, v) / "index.html"
             if not w.exists():
                 bad.append(f"{rel}: video {v['mp4']} has no page {w.relative_to(root)}")
+    if count == 0:
+        print(f"share.py: no pages found in {root}", file=sys.stderr)
+        return 1
     print("\n".join(bad) or f"share tags ok on {count} pages")
     return 1 if bad else 0
 
@@ -369,8 +562,7 @@ def crop2(src, dst, play=False):
         d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(0, 0, 0, 150))
         d.polygon([(cx - r // 3, cy - r // 2), (cx - r // 3, cy + r // 2), (cx + r // 2, cy)], fill=(255, 255, 255, 235))
         card = Image.alpha_composite(card.convert("RGBA"), ov).convert("RGB")
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    card.save(dst, quality=88, optimize=True)
+    atomic_save(dst, lambda out: card.save(out, quality=88, optimize=True))
 
 
 def text_card(title, dst):
@@ -386,8 +578,7 @@ def text_card(title, dst):
                         f"--window-size={CARD_W},{CARD_H}", f"--screenshot={png}", f.as_uri()],
                        check=True, capture_output=True, timeout=60)
         from PIL import Image
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        Image.open(png).convert("RGB").save(dst, quality=88, optimize=True)
+        atomic_save(dst, lambda out: Image.open(png).convert("RGB").save(out, quality=88, optimize=True))
 
 
 def cards(root):
@@ -396,18 +587,27 @@ def cards(root):
         if "watch" in p.relative_to(root).parts[:1]:
             continue
         info = page_info(root, p)
-        for v in videos(info["src"]):
+        vs = videos(info["src"])
+        poster_paths = {path.resolve() for v in vs if (path := local_asset(root, p, v["poster"]))}
+        for v in vs:
             d = watch_dir(root, p, v)
-            if not (d / "card.jpg").exists():
-                crop2(p.parent / v["poster"], d / "card.jpg", play=True)
+            target = d / "card.jpg"
+            if inside_root(root, target) and not target.exists():
+                poster = local_asset(root, p, v["poster"])
+                if not poster or not poster.exists():
+                    sys.exit(f"{p.relative_to(root)}: no poster image {v['poster']} for {stem(v)}")
+                crop2(poster, target, play=True)
                 n += 1
         dst = root / card_rel(root, p)
-        if not dst.exists():
-            own = info["og_image"] and p.parent / info["og_image"].replace(SITE + "/" + p.parent.relative_to(root).as_posix() + "/", "")
-            if own and own.exists() and any(v['poster'] == own.name for v in videos(info['src'])):  # a video's poster, else the title
+        if inside_root(root, dst) and not dst.exists():
+            own = local_asset(root, p, info["og_image"])
+            if own and own.exists() and own.resolve() in poster_paths:  # a video's poster, else the title
                 crop2(own, dst)
             else:
-                text_card(re.sub(r"\s+", " ", info["title"]), dst)
+                try:
+                    text_card(re.sub(r"\s+", " ", info["title"]), dst)
+                except (OSError, subprocess.SubprocessError) as error:
+                    sys.exit(f"{p.relative_to(root)}: could not draw title card {dst.relative_to(root)}: {error}")
             n += 1
     print(f"{n} cards written")
 
@@ -416,4 +616,9 @@ if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in ("cards", "apply", "check"):
         sys.exit(__doc__)
     r = pathlib.Path(sys.argv[2]).resolve()
-    sys.exit({"cards": cards, "apply": apply, "check": check}[sys.argv[1]](r) or 0)
+    if not r.is_dir():
+        sys.exit(f"share.py: site dir {r} does not exist or is not a directory")
+    try:
+        sys.exit({"cards": cards, "apply": apply, "check": check}[sys.argv[1]](r) or 0)
+    except OSError as error:
+        sys.exit(f"share.py: {error}")

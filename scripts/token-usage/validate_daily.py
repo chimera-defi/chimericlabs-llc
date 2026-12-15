@@ -4,7 +4,8 @@
 usage: validate_daily.py DAILY_CSV DATA_JSON [--legacy] [--monthly MONTHLY_CSV]
 Checks (each failure is printed, exit 1 if any):
   1. Dates: one row per UTC day, contiguous, starting at HISTORY_START and ending at the data_through day.
-  2. Definitions: landed commits = sum of the actor columns; touched = added + removed; token total = sum of providers;
+  2. Definitions: landed commits = sum of the actor columns and of the lane columns; code_added = sum of the
+     lane code columns; touched = added + removed; token total = sum of providers;
      landed <= all_refs; merge <= all_refs; the partial day is the last row and only the last.
   3. data.json["daily"] (the table the page is built from) equals DAILY_CSV, row for row.
   4. Every per-day series (strict mode also compares commit totals and code lines per day; token statuses are always compared with the rows) in data.json (token rows, commits, loc.daily) lies inside the table's date range, and the
@@ -19,13 +20,47 @@ import json
 import os
 import sys
 
-sys.path.insert(0, __import__("os").path.dirname(__file__))
-from build_daily import ACTORS, COLUMNS, HISTORY_START, MONTHLY_COLUMNS, monthly, token_total  # noqa: E402
+sys.path.insert(0, os.path.dirname(__file__))
+from build_daily import ACTORS, CODE_LANE_COLUMNS, COLUMNS, HISTORY_START, LANE_COLUMNS, MONTHLY_COLUMNS, TOKEN_PROVIDER_COLUMNS, monthly, provider_column, token_total  # noqa: E402
 
 INT_COLS = [c for c in COLUMNS if c not in ("date", "day_status", "claude_token_status", "codex_token_status")]
 
 
-def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
+def check_unattributed_weekly(week_rows, now=None):
+    now = now or datetime.datetime.now(datetime.timezone.utc).date()
+    if isinstance(now, datetime.datetime): now = now.date()
+    current = (now - datetime.timedelta(days=now.weekday())).isoformat()
+    by_week = {}
+    for r in week_rows:
+        w = (r.get("week") or "").strip()
+        if not w or w == "total": continue
+        try:
+            n = int(float(r.get("swarm_commits") or 0))
+            u = int(float(r.get("unattributed_swarm_commits") or 0))
+        except (TypeError, ValueError):
+            continue
+        if r.get("swarm_commits") not in (None, ""): by_week[w] = (n, u)
+    complete = sorted(w for w in by_week if w < current)
+    if not complete: return []
+    latest = complete[-1]
+    prior_week = (datetime.date.fromisoformat(latest) - datetime.timedelta(days=7)).isoformat()
+    n, u = by_week[latest]; share = 100 * u / n if n else 0.0
+    pn, pu = by_week.get(prior_week, (0, 0)); prior = 100 * pu / pn if pn else 0.0
+    if share > 5.0 and share - prior > 5.0:
+        return [f"unattributed swarm commits week {latest}: {u}/{n} ({share:.1f}%), over 5% and up {share - prior:.1f} points from {prior_week} ({prior:.1f}%)"]
+    return []
+
+
+def check_unattributed_file(path, now=None):
+    if not path or not os.path.isfile(path): return []
+    with open(path, encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        missing = [c for c in ("week", "swarm_commits", "unattributed_swarm_commits") if c not in (reader.fieldnames or [])]
+        if missing: return [f"delegate_yield.csv lacks {', '.join(missing)}"]
+        return check_unattributed_weekly(list(reader), now=now)
+
+
+def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
     errors, warnings = [], []
     with open(daily_csv, encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
@@ -59,9 +94,13 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
         v = {c: int(r[c]) for c in INT_COLS}
         if v["commits_landed"] != sum(v["commits_landed_" + a] for a in ACTORS):
             errors.append(f"{r['date']}: commits_landed != sum of actors")
+        if v["commits_landed"] != sum(v[c] for c in LANE_COLUMNS):
+            errors.append(f"{r['date']}: commits_landed != sum of lane columns")
+        if v["code_added"] != sum(v[c] for c in CODE_LANE_COLUMNS):
+            errors.append(f"{r['date']}: code_added != sum of lane columns")
         if v["code_touched"] != v["code_added"] + v["code_removed"]:
             errors.append(f"{r['date']}: code_touched != added + removed")
-        if v["tokens_total"] != v["tokens_claude"] + v["tokens_codex"] + v["tokens_other"]:
+        if v["tokens_total"] != sum(v[c] for c in TOKEN_PROVIDER_COLUMNS):
             errors.append(f"{r['date']}: tokens_total != sum of providers")
         if v["commits_landed"] > v["commits_all_refs"] or v["commits_merge"] > v["commits_all_refs"]:
             errors.append(f"{r['date']}: landed or merge commits exceed all-refs commits")
@@ -80,11 +119,11 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
         (warnings if legacy else errors).append(msg)
 
     # 4. other series in data.json
-    tok = {}
+    tok, data_cols = {}, set()
     for row in data["rows"]:
-        tok.setdefault(row[0], [0, 0, 0])
-        i = 0 if row[1].startswith("claude") else 1 if row[1].startswith("codex") else 2
-        tok[row[0]][i] += token_total(row)
+        col = provider_column(row[1])
+        data_cols.add(col)
+        tok.setdefault(row[0], dict.fromkeys(TOKEN_PROVIDER_COLUMNS, 0))[col] += token_total(row)
     series = {
         "token rows": sorted(tok),
         "commits": [x["date"] for x in data.get("commits", [])],
@@ -135,11 +174,15 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
             errors.append(f"{d}: claude_token_status {r['claude_token_status']} but token rows say {want_claude}")
         if r["codex_token_status"] != ("measured" if d in codex_rows else "unmeasured"):
             errors.append(f"{d}: codex_token_status {r['codex_token_status']} disagrees with token rows")
+    # delegate lanes absent from data.json are filled from local sources by build_daily, so only compare
+    # columns that data.json carries (plus claude, codex and other, which are always data.json-only)
+    checked = ["tokens_claude", "tokens_codex", "tokens_other"] + [c for c in TOKEN_PROVIDER_COLUMNS if c in data_cols]
     for r in rows:
-        want = tok.get(r["date"], [0, 0, 0])
-        got = [int(r["tokens_claude"]), int(r["tokens_codex"]), int(r["tokens_other"])]
+        d = r["date"]
+        want = [tok.get(d, {}).get(c, 0) for c in checked]
+        got = [int(r[c]) for c in checked]
         if want != got:
-            errors.append(f"{r['date']}: table tokens {got} != data.json token rows {want}")
+            errors.append(f"{d}: table tokens {got} != data.json token rows {want} for {checked}")
 
     # 5. monthly rollup
     if monthly_csv and os.path.exists(monthly_csv):
@@ -155,6 +198,7 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
                         errors.append(f"monthly {m}: {got.get(m)} != sum of daily rows {want.get(m)}")
     elif monthly_csv:
         errors.append(f"{monthly_csv} not found")
+    errors.extend(check_unattributed_file(os.path.join(os.path.dirname(os.path.abspath(daily_csv)), "delegate_yield.csv"), now=now))
     return errors, warnings
 
 
@@ -163,14 +207,19 @@ def main():
     monthly_csv = None
     if "--monthly" in argv:
         i = argv.index("--monthly")
-        monthly_csv = argv[i + 1] if i + 1 < len(argv) else None
+        if i + 1 >= len(argv):
+            sys.exit("validate_daily: --monthly needs a CSV path")
+        monthly_csv = argv[i + 1]
         del argv[i:i + 2]
     args = [a for a in argv if a != "--legacy"]
     if len(args) != 2:
         sys.exit(__doc__)
     if monthly_csv is None:
         monthly_csv = os.path.join(os.path.dirname(os.path.abspath(args[0])), "monthly.csv")
-    errors, warnings = validate(args[0], args[1], "--legacy" in sys.argv, monthly_csv)
+    try:
+        errors, warnings = validate(args[0], args[1], "--legacy" in sys.argv, monthly_csv)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit(f"validate_daily: {error}")
     for w in warnings:
         print("WARN", w)
     for e in errors:

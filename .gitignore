@@ -2,6 +2,7 @@
 .gstack/
 .worktrees/
 research/eth2/
+dispatchbench/
 
 # Local agent telemetry and delegation artifacts
 .claude/token-reduce-state/

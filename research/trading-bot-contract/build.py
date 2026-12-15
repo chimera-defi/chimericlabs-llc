@@ -5,12 +5,17 @@ Tokens in page.src.html:
   {{path|fmt}}   a value in data.json. fmt: k signed dollars (+$28k), ku unsigned ($28k), m dollars in millions ($24.1M), n integer with commas, s as is
   {{chart:daily}} {{table:daily}} {{chart:curve}} {{table:curve}}   figures drawn from data.json
 A missing path, an unknown token or a leftover {{ fails the build, so a number cannot be typed by hand and go stale."""
-import json, re, sys
+import ast, io, json, re, sys, tokenize
 from html import escape
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-D = json.load(open(HERE / 'data.json'))
+sys.path.insert(0, str(HERE.parents[1] / 'scripts'))
+from safe_write import check_input, write_text  # noqa: E402
+try:
+    D = json.load(check_input(HERE / 'data.json').open())
+except (OSError, ValueError) as error:
+    sys.exit(f'build: {error}')
 MINUS = '−'
 
 
@@ -55,7 +60,6 @@ def daily():
     vals = [r['all'] for r in rows]
     lo, hi = min(vals + [hs['all']['ci95'][0]]), max(vals + [hs['all']['ci95'][1]])
     ticks = nice_ticks(lo, hi)
-    span = max(ticks[-1], hi) - min(ticks[0], lo)
     top, bot = max(ticks[-1], hi) + 75_000, min(ticks[0], lo) - 75_000
     y = lambda v: TOP + (top - v) / (top - bot) * (BOT - TOP)
     pitch = (X1 - X0) / n
@@ -137,10 +141,89 @@ def curve_table():
 
 BLOCKS = {'chart:daily': daily, 'table:daily': daily_table, 'chart:curve': curve, 'table:curve': curve_table}
 
-src = (HERE / 'page.src.html').read_text()
+def need(expr):
+    """Evaluate a substituted need expression: literals, boolean and comparison operators only."""
+    def ev(n):
+        if isinstance(n, ast.BoolOp):
+            if isinstance(n.op, ast.And):
+                return all(ev(v) for v in n.values)
+            return any(ev(v) for v in n.values)
+        if isinstance(n, ast.UnaryOp):
+            v = ev(n.operand)
+            if isinstance(n.op, ast.Not): return not v
+            if isinstance(n.op, ast.USub): return -v
+            if isinstance(n.op, ast.UAdd): return +v
+        elif isinstance(n, ast.Compare):
+            left = ev(n.left)
+            for op, node in zip(n.ops, n.comparators):
+                right = ev(node)
+                if isinstance(op, ast.Eq): ok = left == right
+                elif isinstance(op, ast.NotEq): ok = left != right
+                elif isinstance(op, ast.Lt): ok = left < right
+                elif isinstance(op, ast.LtE): ok = left <= right
+                elif isinstance(op, ast.Gt): ok = left > right
+                elif isinstance(op, ast.GtE): ok = left >= right
+                elif isinstance(op, ast.In): ok = left in right
+                elif isinstance(op, ast.NotIn): ok = left not in right
+                elif isinstance(op, ast.Is): ok = left is right
+                elif isinstance(op, ast.IsNot): ok = left is not right
+                else: raise ValueError(f'unsupported comparison {ast.unparse(n)}')
+                if not ok: return False
+                left = right
+            return True
+        elif isinstance(n, ast.BinOp):
+            a, b = ev(n.left), ev(n.right)
+            if isinstance(n.op, ast.Add): return a + b
+            if isinstance(n.op, ast.Sub): return a - b
+            if isinstance(n.op, ast.Mult): return a * b
+            if isinstance(n.op, ast.Div): return a / b
+            if isinstance(n.op, ast.FloorDiv): return a // b
+            if isinstance(n.op, ast.Mod): return a % b
+            if isinstance(n.op, ast.Pow): return a ** b
+        elif isinstance(n, ast.Constant):
+            return n.value
+        elif isinstance(n, (ast.List, ast.Tuple, ast.Set)):
+            values = [ev(v) for v in n.elts]
+            return values if isinstance(n, ast.List) else tuple(values) if isinstance(n, ast.Tuple) else set(values)
+        elif isinstance(n, ast.Dict):
+            return {ev(k): ev(v) for k, v in zip(n.keys, n.values)}
+        raise ValueError(f'unsupported in a need expression: {ast.unparse(n)}')
+    return ev(ast.parse(expr, mode='eval').body)
+
+
+KEYWORDS = {'and', 'or', 'not', 'in', 'is', 'True', 'False', 'None'}
+
+def substitute(expr):
+    """Fill in data paths, leaving keywords and quoted text as written."""
+    out, path = [], []
+    def flush():
+        if path:
+            out.append(repr(get(''.join(path))))
+            path.clear()
+    for tok in tokenize.generate_tokens(io.StringIO(expr).readline):
+        if tok.type == tokenize.NAME and tok.string not in KEYWORDS:
+            path.append(tok.string)
+        elif path and tok.type == tokenize.OP and tok.string == '.':
+            path.append('.')
+        elif path and tok.type == tokenize.NUMBER and (tok.string.startswith('.') or path[-1] == '.'):
+            path.append(tok.string)  # .0 is one NUMBER token, so a list index stays in the path
+        else:
+            flush()
+            out.append(tok.string)
+    flush()
+    return ' '.join(out)
+
+
+try:
+    src = check_input(HERE / 'page.src.html').read_text()
+except (OSError, ValueError) as error:
+    sys.exit(f'build: {error}')
 # <!--need: expr--> pins a claim in the words to the data: when new data break it, the build fails and the sentence must change
 for expr in re.findall(r'<!--need: (.+?)-->', src):
-    ok = eval(re.sub(r'[a-z_][\w.]*', lambda m: repr(get(m.group(0))) if m.group(0) not in ('and', 'or', 'not') else m.group(0), expr))
+    try:
+        ok = need(substitute(expr))
+    except (SyntaxError, ValueError, tokenize.TokenError) as error:
+        sys.exit(f'build: bad need expression {expr!r}: {error}')
     if not ok:
         sys.exit(f'build: the words no longer hold: {expr}')
 src_out = re.sub(r'<!--need: .+?-->\n?', '', src)
@@ -148,7 +231,7 @@ out = re.sub(r'\{\{(chart:\w+|table:\w+)\}\}', lambda m: BLOCKS[m.group(1)](), s
 out = re.sub(r'\{\{([\w.]+(?:\|\w+)?)\}\}', sub, out)
 if '{{' in out:
     sys.exit('build: unresolved token near ' + out[out.index('{{'):][:80])
-(HERE / 'index.html').write_text(out)
+write_text(HERE / 'index.html', out)
 
 # coverage: numbers typed in the source outside tags, scripts, styles and tokens
 txt = re.sub(r'<(script|style|svg)\b.*?</\1>', '', src, flags=re.S)

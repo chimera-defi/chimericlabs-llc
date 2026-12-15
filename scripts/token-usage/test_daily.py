@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
 """Tests for commit_sweep.py, build_daily.py and validate_daily.py. Run: python3 -I scripts/token-usage/test_daily.py"""
 import csv
+import datetime
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from collections import defaultdict
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_daily  # noqa: E402
 import commit_sweep  # noqa: E402
+import delegate_yield  # noqa: E402
+import lane_bench  # noqa: E402
 import validate_daily  # noqa: E402
 
 
@@ -61,6 +67,20 @@ class Sweep(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, {}))
 
+    def test_cache_version_stays_when_cli_changes(self):
+        import importlib.util, pathlib
+        with tempfile.TemporaryDirectory() as t:
+            copy = os.path.join(t, "commit_sweep.py")
+            src = pathlib.Path(commit_sweep.__file__).read_text()
+            open(copy, "w").write(src)
+            spec = importlib.util.spec_from_file_location("sweep_before", copy)
+            mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+            before = mod.rules_version()
+            open(copy, "w").write(src.replace("    args = ap.parse_args()", "    # unrelated CLI comment\n    args = ap.parse_args()"))
+            spec = importlib.util.spec_from_file_location("sweep_after", copy)
+            mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+            self.assertEqual(mod.rules_version(), before)
+
     def test_categories(self):
         c = commit_sweep.category
         self.assertEqual(c("package-lock.json"), "noise")
@@ -73,7 +93,7 @@ class Sweep(unittest.TestCase):
 
 
 def commit_row(sha, d, added, removed, files=1, tools="", on_main=1, merge=False, scope="operator", project="p"):
-    r = dict.fromkeys(["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject"], "")
+    r = dict.fromkeys(["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject", "coauthors"], "")
     r.update(sha=sha, project=project, date_utc=d, author="chimera", scope=scope, tools_scoped=tools, is_merge=str(merge), files=str(files), binary_files="0", on_main=str(on_main), subject="s")
     for c in commit_sweep.CATS:
         r["added_" + c] = r["removed_" + c] = "0"
@@ -95,21 +115,40 @@ def data_json(path, days, rows, last):
 class Daily(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.mkdtemp()
+        env = mock.patch.dict(os.environ, {
+            "TOKEN_USAGE_OPENCODE_DB": os.path.join(self.t, "missing-opencode.db"),
+            "TOKEN_USAGE_DEVIN_DB": os.path.join(self.t, "missing-devin.db"),
+        })
+        env.start()
+        self.addCleanup(env.stop)
         self.c, self.j, self.o = (os.path.join(self.t, n) for n in ("c.csv", "d.json", "o.csv"))
         self.days = ["2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"]
         rows = [
-            commit_row("a", "2026-10-01", 10, 2, tools="claude|codex"),
+            dict(commit_row("a", "2026-10-01", 10, 2, tools="claude|codex"), coauthors="DeepSeek V4.1 Flash"),
             commit_row("b", "2026-10-01", 10, 2, tools="claude|codex"),  # same change after a rebase: counted once
             dict(commit_row("b2", "2026-10-01", 10, 2), subject="other change, same size"),  # different message: kept
             commit_row("c", "2026-10-01", 5, 0, on_main=0),            # branch copy of a squash: all_refs only
-            commit_row("d", "2026-10-02", 100000, 0, files=500),        # bulk import: no code lines
+            dict(commit_row("d", "2026-10-02", 100000, 0, files=500), coauthors="Devin SWE 2.1"),  # bulk import: no code lines
             commit_row("e", "2026-10-02", 1, 1, merge=True),
             commit_row("f", "2026-10-02", 3, 0, scope="third_party"),
-            commit_row("g", "2026-10-03", 4, 4, tools="codex"),
+            dict(commit_row("g", "2026-10-03", 4, 4, tools="codex"), coauthors="GPT-6.3 Astra"),
             commit_row("h", "2026-09-30", 6, 0),                       # before the tokens begin: still a commit
         ]
         write_commits(self.c, rows)
-        tok = [["2026-10-01", "claude_transcripts:cli", 1, 2, 3, 4, 1], ["2026-10-02", "codex_corrected", None, None, None, None, None, 50], ["2026-10-03", "codex_corrected", None, None, None, None, None, 7]]
+        tok = [
+            ["2026-10-01", "claude_transcripts:cli", 1, 2, 3, 4, 1],
+            ["2026-10-02", "codex_corrected", None, None, None, None, None, 50],
+            ["2026-10-02", "devin", None, None, None, None, None, 30],
+            ["2026-10-02", "deepseek-go", None, None, None, None, None, 40],
+            ["2026-10-02", "gemini_antigravity", None, None, None, None, None, 50],
+            ["2026-10-02", "grok_log", None, None, None, None, None, 60],
+            ["2026-10-02", "subq_savant", None, None, None, None, None, 70],
+            ["2026-10-02", "deepseek-v4.1-flash-free", None, None, None, None, None, 80],
+            ["2026-10-02", "hy4-flash-free", None, None, None, None, None, 90],
+            ["2026-10-02", "mimo-v2.6-flash-free", None, None, None, None, None, 100],
+            ["2026-10-02", "some_other_client", None, None, None, None, None, 11],
+            ["2026-10-03", "codex_corrected", None, None, None, None, None, 7],
+        ]
         data_json(self.j, self.days, tok, "2026-10-03")
         self.old_start = build_daily.HISTORY_START
         build_daily.HISTORY_START = validate_daily.HISTORY_START = "2026-09-30"  # one day before the tokens begin
@@ -126,6 +165,69 @@ class Daily(unittest.TestCase):
         self.assertEqual(r["2026-10-03"]["day_status"], "partial")
         self.assertEqual((r["2026-09-30"]["commits_landed"], r["2026-09-30"]["claude_token_status"], r["2026-09-30"]["tokens_total"]), ("1", "before_start", "0"))
         self.assertEqual((r["2026-10-01"]["tokens_claude"], r["2026-10-02"]["tokens_codex"], r["2026-10-02"]["claude_token_status"]), ("10", "50", "unmeasured"))
+        self.assertEqual([r["2026-10-02"][c] for c in build_daily.TOKEN_PROVIDER_COLUMNS],
+                         ["0", "50", "40", "30", "50", "60", "70", "270", "11"])
+        self.assertEqual(r["2026-10-02"]["tokens_total"], "581")
+        for row in r.values():
+            self.assertEqual(int(row["tokens_total"]), sum(int(row[c]) for c in build_daily.TOKEN_PROVIDER_COLUMNS))
+            self.assertEqual(int(row["commits_landed"]), sum(int(row[c]) for c in build_daily.LANE_COLUMNS))
+            self.assertEqual(int(row["code_added"]), sum(int(row[c]) for c in build_daily.CODE_LANE_COLUMNS))
+
+    def test_lane_columns_follow_trailers_and_author(self):
+        r = self.rows
+        self.assertEqual((r["2026-10-01"]["commits_landed_deepseek"], r["2026-10-01"]["commits_landed_unattributed"],
+                          r["2026-10-01"]["code_added_deepseek"], r["2026-10-01"]["code_added_unattributed"]),
+                         ("1", "1", "10", "10"))
+        self.assertEqual((r["2026-10-02"]["commits_landed_devin"], r["2026-10-02"]["code_added_devin"]), ("1", "0"))
+        self.assertEqual((r["2026-10-03"]["commits_landed_codex_lane"], r["2026-10-03"]["code_added_codex_lane"]), ("1", "4"))
+        self.assertEqual((r["2026-09-30"]["commits_landed_unattributed"], r["2026-09-30"]["code_added_unattributed"]), ("1", "6"))
+
+
+    def test_local_delegate_sources_fill_missing_providers(self):
+        oc, dv = os.path.join(self.t, "opencode.db"), os.path.join(self.t, "devin.db")
+        con = sqlite3.connect(oc)
+        con.execute("create table session(model text, time_created integer, tokens_input integer, tokens_output integer, tokens_reasoning integer, tokens_cache_read integer, tokens_cache_write integer, cost real)")
+        ts = int(datetime.datetime(2026, 10, 2, 12, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+        for model, tokens in [
+            ({"providerID": "opencode-go", "id": "deepseek-v4.1-flash"}, 100),
+            ({"providerID": "opencode", "id": "deepseek-v4.1-flash-free"}, 20),
+            ({"providerID": "opencode", "id": "hy4-flash-free"}, 30),
+            ({"providerID": "opencode", "id": "mimo-v2.6-flash-free"}, 40),
+            ({"providerID": "opencode", "id": "subq-savant-1.4-free"}, 50),
+        ]:
+            con.execute("insert into session values(?,?,?,?,?,?,?,?)", (json.dumps(model), ts, tokens, 0, 0, 0, 0, 0))
+        con.commit(); con.close()
+        con = sqlite3.connect(dv)
+        con.execute("create table sessions(id text, created_at integer, metadata text)")
+        con.execute("create table message_nodes(session_id text, chat_message text)")
+        con.execute("insert into sessions values('s1', ?, '{}')", (int(datetime.datetime(2026, 10, 3, 12, tzinfo=datetime.timezone.utc).timestamp()),))
+        msg = {"message_id": "m1", "metadata": {"metrics": {"input_tokens": 7, "output_tokens": 3, "cache_read_tokens": 5, "cache_creation_tokens": 1}}}
+        con.execute("insert into message_nodes values('s1', ?)", (json.dumps(msg),))
+        con.execute("insert into message_nodes values('s1', ?)", (json.dumps(msg),))
+        con.execute("insert into message_nodes values('s1', ?)", ('{not json input_tokens',))  # malformed row skipped, not the whole session
+        con.execute("insert into message_nodes values('s1', ?)", (json.dumps({"message_id": "m2", "content": "input_tokens"}),))
+        con.commit(); con.close()
+        data = {"coverage": {"token_start": "2026-10-01"}, "rows": []}
+        out = {d: dict.fromkeys(build_daily.COLUMNS[2:], 0) for d in ("2026-10-02", "2026-10-03")}
+        with mock.patch.dict(os.environ, {"TOKEN_USAGE_OPENCODE_DB": oc, "TOKEN_USAGE_DEVIN_DB": dv}):
+            build_daily.load_tokens(data, out)
+            self.assertEqual([out["2026-10-02"][c] for c in build_daily.TOKEN_PROVIDER_COLUMNS],
+                             [0, 0, 100, 0, 0, 0, 50, 90, 0])
+            self.assertEqual(out["2026-10-03"]["tokens_devin"], 16)
+            data["rows"] = [["2026-10-03", "devin_daily", None, None, None, None, None, 999]]
+            out = {d: dict.fromkeys(build_daily.COLUMNS[2:], 0) for d in ("2026-10-03",)}
+            build_daily.load_tokens(data, out)
+            self.assertEqual(out["2026-10-03"]["tokens_devin"], 999)
+
+    def test_validate_catches_broken_mapping(self):
+        rows = list(csv.reader(open(self.o)))
+        header = rows[0]
+        i = header.index("tokens_deepseek")
+        d = next(j for j, r in enumerate(rows) if r[0] == "2026-10-02")
+        rows[d][i] = "41"
+        rows[d][header.index("tokens_total")] = str(int(rows[d][header.index("tokens_total")]) + 1)
+        csv.writer(open(self.o, "w", newline="")).writerows(rows)
+        self.assertTrue(any("table tokens" in e and "2026-10-02" in e for e in validate_daily.validate(self.o, self.j, legacy=True)[0]))
 
     def test_validate(self):
         self.assertEqual(validate_daily.validate(self.o, self.j, legacy=True)[0], [])
@@ -160,6 +262,457 @@ class Daily(unittest.TestCase):
         del rows[2]
         csv.writer(open(self.o, "w", newline="")).writerows(rows)
         self.assertTrue(any("contiguous" in e for e in validate_daily.validate(self.o, self.j, legacy=True)[0]))
+
+
+class DelegateYield(unittest.TestCase):
+    def test_author_email_never_reaches_a_model_name(self):
+        for who in ("Claude Sonnet 4.6 someone@example.com", "GPT-5 Codex codex@openai.com", "ChatGPT noreply@openai.com"):
+            lane, model = delegate_yield.attribution_of_text(who)
+            self.assertTrue(lane, who)
+            self.assertNotIn("@", model)
+        self.assertEqual(delegate_yield.attribution_of_text("Claude Sonnet 4.6 someone@example.com")[1], "Claude Sonnet 4.6")
+
+    def test_lane_from_coauthors_and_author(self):
+        self.assertEqual(delegate_yield.lane_of_coauthors("DeepSeek V4.1 Flash"), "DeepSeek")
+        self.assertEqual(delegate_yield.lane_of_coauthors("Claude Sonnet 5.5|Gemini 4 Neon"), "Claude Sonnet")
+        self.assertEqual(delegate_yield.lane_of_coauthors("Chimera|GPT-5 Codex"), "Codex")
+        self.assertIsNone(delegate_yield.lane_of_coauthors("Chimera|Claude"))
+        self.assertEqual(delegate_yield.lane_of_text("Devin SWE 1.6"), "Devin")
+    def test_rv_verdict_with_pipe_reason_counts_but_template_does_not(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(delegate_yield, "SWARM", t):
+            os.makedirs(os.path.join(t, "out"))
+            logs = {"a.log": "End with: VERDICT: land | drop, one reason.\nVERDICT: land | pure refactor, tests pass\n",
+                    "b.log": "End with: VERDICT: land | drop, one reason.\n", "c.log": "VERDICT: drop - breaks the build\n"}
+            for name, body in logs.items():
+                with open(os.path.join(t, "out", name), "w") as fh: fh.write(body)
+            status = [["ts", "deepseek", "rv-" + n[0], "ok", "commits=0 sha=", "", n] for n in logs]
+            rv = delegate_yield.rv_stats(status)
+        self.assertEqual((rv["land"], rv["drop"], rv["other"]), (1, 1, 1))
+
+    def test_canonical_trailers_keep_lane_and_model_version(self):
+        cases = [
+            ("DeepSeek V4.1 Flash <noreply@deepseek.com>", "DeepSeek", "DeepSeek V4.1 Flash"),
+            ("DeepSeek V4.1 Flash Free <noreply@deepseek.com>", "DeepSeek free", "DeepSeek V4.1 Flash Free"),
+            ("Hy4 Flash Free <noreply@opencode.ai>", "HY4 free", "Hy4 Flash Free"),
+            ("MiMo V2.6 Flash Free <noreply@xiaomi.com>", "MiMo free", "MiMo V2.6 Flash Free"),
+            ("SubQ Savant 1.4 <noreply@subq.ai>", "SubQ", "SubQ Savant 1.4"),
+            ("SubQ <noreply@subq.ai>", "SubQ", "SubQ"),
+            ("Grok <noreply@x.ai>", "Grok", "Grok"),
+            ("Devin SWE 2.1 <noreply@cognition.ai>", "Devin", "Devin SWE 2.1"),
+            ("Devin SWE 2.1 Low <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 Low"),
+            ("Devin SWE 2.1 Medium <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 Medium"),
+            ("Devin SWE 2.1 High <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 High"),
+            ("Devin SWE 2.1 XHigh <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 XHigh"),
+            ("Devin SWE 2.1 Max <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 Max"),
+            ("Gemini 4 Neon (Medium) <noreply@google.com>", "Gemini", "Gemini 4 Neon (Medium)"),
+            ("Claude Sonnet 5.5 <noreply@anthropic.com>", "Claude Sonnet", "Claude Sonnet 5.5"),
+            ("Claude Opus 5.5 <noreply@anthropic.com>", "Claude Opus", "Claude Opus 5.5"),
+            ("Claude Fable 5.2 <noreply@anthropic.com>", "Claude Fable", "Claude Fable 5.2"),
+            ("GPT-6.3 Astra <noreply@openai.com>", "Codex", "GPT-6.3 Astra"),
+        ]
+        for trailer, lane, model in cases:
+            with self.subTest(trailer=trailer):
+                self.assertEqual(delegate_yield.attribution_of_coauthors(trailer), (lane, model))
+                self.assertEqual(delegate_yield.lane_of_coauthors(trailer), lane)
+                self.assertEqual(delegate_yield.model_of_coauthors(trailer), model)
+        # old real spellings still parse, and same-version aliases collapse onto the canonical version
+        self.assertEqual(delegate_yield.attribution_of_coauthors("deepseek-v4.1-flash <noreply@opencode.ai>"),
+                         ("DeepSeek", "DeepSeek V4.1 Flash"))
+        self.assertEqual(delegate_yield.attribution_of_coauthors("Codex gpt-6.3-astra <noreply@openai.com>"),
+                         ("Codex", "GPT-6.3 Astra"))
+        self.assertEqual(delegate_yield.model_of_coauthors("SubQ Savant 1.4 Free"), "SubQ Savant 1.4")
+        self.assertEqual(delegate_yield.model_of_coauthors("Devin <devin@cli.devin.ai>"), "Devin")
+        self.assertEqual(delegate_yield.receipt_model(["", "devin", "t", "ok", "commits=1 sha=abc dirty=0 model=swe-2-1-max", "1s", "x.log"]),
+                         "Devin SWE 2.1 Max")
+        self.assertEqual(delegate_yield.receipt_model(["", "deepseek", "t", "ok", "commits=1 sha=abc dirty=0 model=opencode-go/deepseek-v4.1-flash", "1s", "x.log"]),
+                         "DeepSeek V4.1 Flash")
+        self.assertEqual(delegate_yield.model_of_id("claude-sonnet-4-20250514"), "Claude Sonnet 4")
+        self.assertEqual(delegate_yield.model_of_id("anthropic/claude-opus-4-20250514"), "Claude Opus 4")
+        self.assertEqual(delegate_yield.model_of_id("claude-opus-4-1-20250805"), "Claude Opus 4.1")
+        self.assertEqual(delegate_yield.model_of_id("claude-haiku-4-5"), "Claude Haiku 4.5")
+        self.assertEqual(delegate_yield.model_of_id("claude-haiku-4-10"), "Claude Haiku 4.10")
+
+    def test_deepseek_spelling_variants_parse_lane_and_model_version(self):
+        cases = [
+            ("deepseek-v4.1-flash <noreply@opencode.ai>", ("DeepSeek", "DeepSeek V4.1 Flash")),
+            ("DeepSeek V4.1 Flash <noreply@deepseek.com>", ("DeepSeek", "DeepSeek V4.1 Flash")),
+            ("DeepSeek v4.1 Flash <noreply@deepseek.com>", ("DeepSeek", "DeepSeek V4.1 Flash")),
+            ("opencode-go/deepseek-v4.1-flash <noreply@opencode.ai>", ("DeepSeek", "DeepSeek V4.1 Flash")),
+            ("DeepSeek <noreply@deepseek.com>", ("DeepSeek", "DeepSeek")),
+        ]
+        for trailer, expected in cases:
+            with self.subTest(trailer=trailer):
+                self.assertEqual(delegate_yield.attribution_of_coauthors(trailer), expected)
+        self.assertEqual(delegate_yield.attribution_of_text("deepseek-v4.1-flash"), ("DeepSeek", "DeepSeek V4.1 Flash"))
+        self.assertEqual(delegate_yield.model_of_id("deepseek-v4.2-flash"), "DeepSeek V4.2 Flash")
+
+    def test_provider_prefixed_subq_ids_stay_subq(self):
+        for mid, model in (("opencode/subq-savant-1.4-free", "SubQ Savant 1.4"),
+                           ("opencode-go/subq-savant-1.5-free", "SubQ Savant 1.5")):
+            with self.subTest(mid=mid):
+                self.assertEqual(delegate_yield.attribution_of_text(mid), ("SubQ", model))
+                self.assertEqual(delegate_yield.attribution_of_coauthors(mid + " <noreply@subq.ai>"), ("SubQ", model))
+
+    def test_routing_trailer_by_model_supplies_canonical_spellings(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "routing.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"lanes": {"devin": {"model": "swe-9-1-max", "trailer_by_model": {
+                    "swe-9-1": "Devin SWE 9.1 <noreply@cognition.ai>",
+                    "swe-9-1-max": "Devin SWE 9.1 Max <noreply@cognition.ai>"}}}}, fh)
+            with mock.patch.dict(os.environ, {"SWARM_ROUTING": path}):
+                self.assertEqual(delegate_yield.routing_aliases()["swe-9-1-max"], "Devin SWE 9.1 Max")
+                self.assertEqual(delegate_yield.model_of_id("swe-9-1-max"), "Devin SWE 9.1 Max")
+                self.assertEqual(delegate_yield.attribution_of_coauthors("Devin SWE 9.1 Max <noreply@cognition.ai>"),
+                                 ("Devin", "Devin SWE 9.1 Max"))
+
+                self.assertEqual(delegate_yield.attribution_of_coauthors("swe-9-1-max <noreply@cognition.ai>"),
+                                 ("Devin", "Devin SWE 9.1 Max"))
+                self.assertEqual(delegate_yield.attribution_of_text("swe-9-1-max"), ("Devin", "Devin SWE 9.1 Max"))
+                self.assertEqual(delegate_yield.attribution_of_text("deepseek-v4.1-flash-free")[0], "DeepSeek free")
+
+    def test_unattributed_table_shows_weekly_share(self):
+        out = delegate_yield.unattributed_table([
+            {"week": "2026-12-14", "swarm_commits": 100, "unattributed_swarm_commits": 4, "unattributed_share": 4.0}])
+        self.assertIn("2026-12-14", out)
+        self.assertIn("Unattributed share", out)
+        self.assertIn("4.0%", out)
+
+    def test_table_escapes_model_and_lane_html(self):
+        lane, model = delegate_yield.attribution_of_coauthors("DeepSeek <img src=x onerror=alert(1)//")
+        self.assertEqual(lane, "DeepSeek")
+        out = delegate_yield.table(["Lane", "Model"], [[lane, model]])
+        self.assertNotIn("<img", out)
+        self.assertIn("&lt;img src=x onerror=alert(1)//", out)
+
+    def test_weekly_rows_break_on_model_version(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            r1, r2 = commit_row("a1", "2026-12-14", 1, 0), commit_row("a2", "2026-12-15", 1, 0)
+            r1["coauthors"], r2["coauthors"] = "DeepSeek V4.1 Flash", "DeepSeek V4.2 Next"
+            r3 = commit_row("a3", "2026-12-21", 1, 0, files=500)  # bulk commit: landed, no code lines
+            r3["coauthors"] = "DeepSeek V4.1 Flash"
+            write_commits(path, [r1, r2, r3])
+            acc = defaultdict(delegate_yield.blank)
+            self.assertEqual(delegate_yield.commits_into(acc, path, {}, {}), 0)
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]["produced"], 1)
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.2 Next", "2026-12-14")]["produced"], 1)
+            self.assertEqual((acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]["code_added"],
+                              acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-21")]["code_added"]), (1, 0))
+            row = delegate_yield.finish_row("DeepSeek", "2026-12-14", acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")], "DeepSeek V4.1 Flash")
+            self.assertEqual((row["lane"], row["model"], row["code_added"]), ("DeepSeek", "DeepSeek V4.1 Flash", 1))
+            self.assertIn("model", delegate_yield.COLS)
+            self.assertIn("code_added", delegate_yield.COLS)
+
+    def test_zero_commit_run_does_not_claim_base_sha(self):
+        with tempfile.TemporaryDirectory() as t:
+            with open(os.path.join(t, "STATUS.tsv"), "w"):
+                pass
+            acc, id_lane, branch_lane, sha_lane = defaultdict(delegate_yield.blank), {}, {}, {}
+            zero = [["03:38Z", "savant", "hunt-x", "fail rc=124", "commits=0 sha=12f4477 dirty=2", "1802s", "hunt-x.savant.log"]]
+            made = [["03:20Z", "deepseek", "fix-x", "ok", "commits=1 sha=deadbeef dirty=0", "5s", "fix-x.deepseek.log"]]
+            with mock.patch.object(delegate_yield, "SWARM", t):
+                delegate_yield.swarm_ledger(acc, zero, id_lane, branch_lane, sha_lane)
+                self.assertNotIn("12f4477", sha_lane)
+                delegate_yield.swarm_ledger(acc, made, id_lane, branch_lane, sha_lane)
+                self.assertEqual(sha_lane["deadbeef"], "DeepSeek")
+
+    def test_swarm_commits_applies_parallel_results_in_status_order(self):
+        with tempfile.TemporaryDirectory() as t:
+            for name in ("a", "b"):
+                os.makedirs(os.path.join(t, "work", name))
+            status = [["20:00Z", "deepseek", "a", "ok", "commits=1 sha=1111111", "1s", "a.log"],
+                      ["20:01Z", "devin", "b", "ok", "commits=1 sha=2222222", "1s", "b.log"]]
+            full = "abcd1234abcd1234abcd1234abcd1234abcd1234"
+            calls = []
+            def fake_run(*args, **kwargs):
+                calls.append(args)
+                return subprocess.CompletedProcess(args[0], 0, stdout=full + "\n", stderr="")
+            sha_lane, sha_model = {}, {}
+            with mock.patch.object(delegate_yield, "SWARM", t), mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+                delegate_yield.swarm_commits(status, sha_lane, sha_model)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(sha_lane[full[:12]], "Devin")  # the later STATUS row wins, exactly as the serial walk did
+
+    def test_short_receipt_sha_matches_only_a_unique_commit_prefix(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            rows = [commit_row("abc1234aaaaa", "2026-12-15", 1, 0),
+                    commit_row("abc1234bbbbb", "2026-12-15", 1, 0),
+                    commit_row("def4567ccccc", "2026-12-15", 1, 0)]
+            write_commits(path, rows)
+            acc = defaultdict(delegate_yield.blank)
+            total = delegate_yield.commits_into(acc, path,
+                                                {"abc1234": "Grok", "def4567": "Devin"},
+                                                {"abc1234": "Grok", "def4567": "Devin SWE 2.1 Max"})
+            self.assertEqual(total, 2)  # abc1234 names two commits, so it is not evidence for either one
+            self.assertEqual(acc[("Devin", "Devin SWE 2.1 Max", "2026-12-14")]["produced"], 1)
+            self.assertEqual(acc[("Grok", "Grok", "2026-12-14")]["produced"], 0)
+
+    def test_swarm_unattributed_weekly_ledger_first_and_trailer_fallback(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            rows = []
+            for sha, day, co, author in [
+                ("111111111111", "2026-12-08", "DeepSeek V4.1 Flash", "chimera"),
+                ("222222222222", "2026-12-08", "Chimera|Claude", "chimera"),
+                ("333333333333", "2026-12-09", "", "chimera"),
+                ("444444444444", "2026-12-09", "", "chimera"),
+                ("555555555555", "2026-12-09", "", "Devin"),
+            ]:
+                r = commit_row(sha, day, 1, 0)
+                r["coauthors"] = co; r["author"] = author
+                rows.append(r)
+            write_commits(path, rows)
+            acc = defaultdict(delegate_yield.blank)
+            sha_lane = {"111111111111": "Grok", "222222222222": "Devin"}
+            sha_model = {"111111111111": "Grok", "222222222222": "Devin SWE 2.1 Max"}
+            weekly = {}
+            total = delegate_yield.commits_into(acc, path, sha_lane, sha_model,
+                                                swarm_shas={"111111111111", "222222222222", "333333333333", "555555555555"}, unattributed_weeks=weekly)
+            self.assertEqual(total, 2)  # 3333 on a swarm branch and 4444 off one, neither attributed (5555 is read from its author)
+            self.assertEqual(acc[("Grok", "Grok", "2026-12-07")]["produced"], 1)  # the swarm ledger sha beats a copied trailer
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-07")]["produced"], 0)
+            self.assertEqual(acc[("Devin", "Devin SWE 2.1 Max", "2026-12-07")]["produced"], 1)  # a messy trailer never overrides the ledger sha
+            self.assertEqual(weekly, {"2026-12-07": {"swarm_commits": 4, "unattributed_commits": 2}})  # an author name alone is not a signature
+
+    def test_pr_list_cache_requeries_overlap_and_survives_failure(self):
+        old = {"number": 1, "mergedAt": "2026-12-01T00:00:00Z", "headRefName": "lane/old-swarm"}
+        new = {"number": 2, "mergedAt": "2026-12-10T00:00:00Z", "headRefName": "lane/new-swarm"}
+        entry = {"fetched_at": "2026-12-10T12:00:00Z", "prs": {"1": old}}
+        calls = []
+        def fake_run(*args, **kwargs):
+            calls.append(args[0])
+            return subprocess.CompletedProcess(args[0], 0, stdout=json.dumps([new]), stderr="")
+        with mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+            visible, merged = delegate_yield._search_merged_prs("octo/repo", entry)
+        self.assertIn("merged:>=2026-12-03", calls[0])  # seven days overlap, not the whole history again
+        self.assertEqual({p["number"] for p in visible}, {1, 2})
+        self.assertEqual(merged["1"], old)
+        self.assertEqual(merged["2"], new)
+        warm = {"fetched_at": "2026-12-10T12:00:00Z", "prs": merged}
+        def failed_run(*args, **kwargs):
+            return subprocess.CompletedProcess(args[0], 1, stdout="", stderr="rate limited")
+        with mock.patch.object(delegate_yield.subprocess, "run", side_effect=failed_run):
+            visible, merged_after_failure = delegate_yield._search_merged_prs("octo/repo", warm)
+        self.assertEqual({p["number"] for p in visible}, {1, 2})
+        self.assertIsNone(merged_after_failure)
+
+    def test_merged_pr_commits_count_as_landed_when_lane_is_known(self):
+        with tempfile.TemporaryDirectory() as t:
+            commits, handoff, home = (os.path.join(t, n) for n in ("commits.csv", "handoff", "home"))
+            os.mkdir(handoff); os.makedirs(os.path.join(home, ".cache"))
+            full = "abcdef1234567890abcdef1234567890abcdef12"
+            row = commit_row(full, "2026-12-15", 7, 0, on_main=0)
+            row["coauthors"] = "DeepSeek V4.1 Flash"
+            write_commits(commits, [row])
+            with open(os.path.join(handoff, "commits_by_project.csv"), "w", newline="") as fh:
+                csv.writer(fh).writerows([["project", "github_repo"], ["p", "octo/repo"]])
+            pr = {"number": 1, "mergedAt": "2026-12-15T00:00:00Z", "headRefName": "lane/task-swarm", "headRefOid": full}
+            api = [{"sha": full, "commit": {"message": "work", "author": {"name": "chimera", "email": "c@x"}}}]
+            def fake_run(cmd, *args, **kwargs):
+                payload = [pr] if cmd[:3] == ["gh", "pr", "list"] else api
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(payload), stderr="")
+            acc, sha_lane, sha_model = defaultdict(delegate_yield.blank), {}, {}
+            with mock.patch.object(delegate_yield, "HOME", home), mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+                delegate_yield.prs_into(acc, commits, handoff, {"task": "DeepSeek"}, {}, sha_lane, sha_model)
+                delegate_yield.commits_into(acc, commits, sha_lane, sha_model, swarm_shas=set())
+            got = acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]
+            self.assertEqual((got["produced"], got["landed"], got["quality"]), (1, 1, 1))
+            self.assertEqual(acc[("DeepSeek", "", "2026-12-14")]["prs"], 1)
+            self.assertIn(full[:12], sha_lane["_pr_landed"])
+
+    def test_swarm_branch_shas_from_lane_swarm_refs(self):
+        with tempfile.TemporaryDirectory() as t:
+            repo = os.path.join(t, "repo")
+            os.mkdir(repo)
+            git(repo, "init", "-q", "-b", "main")
+            open(os.path.join(repo, "a.txt"), "w").write("a\n")
+            git(repo, "add", "."); git(repo, "commit", "-q", "-m", "base")
+            base_sha = git(repo, "rev-parse", "HEAD")[:12]
+            git(repo, "checkout", "-q", "-b", "lane/demo-swarm")
+            open(os.path.join(repo, "b.txt"), "w").write("b\n")
+            git(repo, "add", "."); git(repo, "commit", "-q", "-m", "branch work")
+            branch_sha = git(repo, "rev-parse", "HEAD")[:12]
+            git(repo, "checkout", "-q", "main")
+            git(repo, "merge", "-q", "--no-ff", "-m", "merge demo", "lane/demo-swarm")
+            git(repo, "checkout", "-q", "-b", "lane/other-swarm")
+            open(os.path.join(repo, "c.txt"), "w").write("c\n")
+            git(repo, "add", "."); git(repo, "commit", "-q", "-m", "other work")
+            other_sha = git(repo, "rev-parse", "HEAD")[:12]
+            got = delegate_yield.swarm_branch_shas(os.path.join(t, "no-swarm"), repo=repo)
+            self.assertIn(branch_sha, got)  # merged lane work is found through the merge's second parent
+            self.assertIn(other_sha, got)   # unmerged lanes with the same exclusion are one rev-list job
+            self.assertNotIn(base_sha, got)
+
+    def test_unattributed_share_check_pass_and_fail(self):
+        cols = ["lane", "model", "week", "swarm_commits", "unattributed_swarm_commits", "unattributed_share"]
+        def fixture(path, prior_u, latest_u):
+            rows = [
+                {"lane": "Unattributed", "model": "", "week": "2026-12-07", "swarm_commits": "100",
+                 "unattributed_swarm_commits": str(prior_u), "unattributed_share": str(prior_u)},
+                {"lane": "Unattributed", "model": "", "week": "2026-12-14", "swarm_commits": "100",
+                 "unattributed_swarm_commits": str(latest_u), "unattributed_share": str(latest_u)},
+            ]
+            with open(path, "w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=cols); w.writeheader(); w.writerows(rows)
+        now = datetime.datetime(2026, 12, 21, tzinfo=datetime.timezone.utc)  # 12-14 is the latest complete week
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "delegate_yield.csv")
+            fixture(path, 0, 4)  # below 5%
+            self.assertEqual(validate_daily.check_unattributed_file(path, now=now), [])
+            fixture(path, 4, 8)  # over 5%, but rose only 4 points
+            self.assertEqual(validate_daily.check_unattributed_file(path, now=now), [])
+            fixture(path, 2, 9)  # over 5% and rose 7 points
+            errs = validate_daily.check_unattributed_file(path, now=now)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("2026-12-14", errs[0])
+            with open(path, "w", newline="") as fh:  # the old schema must fail, not pass silently
+                fh.write("lane,model,week,calls\nDeepSeek,,2026-12-14,3\n")
+            self.assertIn("lacks", validate_daily.check_unattributed_file(path, now=now)[0])
+
+    def test_test_and_format_only_split(self):
+        r = commit_row("a", "2026-10-01", 0, 0)
+        r["added_test"] = r["removed_test"] = "4"
+        self.assertEqual(delegate_yield.classify_commit(r), "test")
+        r = commit_row("b", "2026-10-01", 0, 0); r["added_src"] = "7"; r["subject"] = "style(core): reformat imports"
+        self.assertEqual(delegate_yield.classify_commit(r), "format")
+        r = commit_row("c", "2026-10-01", 3, 1); r["subject"] = "fix: handle whitespace in input"
+        self.assertEqual(delegate_yield.classify_commit(r), "")
+
+    def test_ratios_rank_and_flag(self):
+        a = delegate_yield.blank()
+        a.update(tokens=1000, tokens_known=True, quality=4, landed=5, not_quality=1, prs=2, runs=4, runs_with_commit=3, branches=3, branches_landed=2)
+        r = delegate_yield.finish_row("DeepSeek", "total", a)
+        self.assertEqual((r["tokens_per_landed_commit"], r["tokens_per_merged_pr"]), (250, 500))
+        self.assertEqual((r["share_runs_with_commit"], r["share_branches_landed"]), (75.0, 66.7))
+        z = delegate_yield.blank(); z.update(tokens=2_000_000, tokens_known=True, runs=2)
+        f = delegate_yield.finish_row("Gemini", "2026-12-14", z)
+        self.assertEqual(f["flag"], "HIGH TOKENS, NO LANDED WORK")
+        self.assertEqual((f["share_runs_with_commit"], f["share_branches_landed"]), (0.0, 0.0))
+
+    def test_calls_total_is_the_sum_of_row_calls(self):
+        with_calls, with_runs = delegate_yield.blank(), delegate_yield.blank()
+        with_calls.update(calls=5); with_runs.update(runs=2)  # no token data: the row shows its runs as calls
+        total = delegate_yield.blank()
+        for part in (with_calls, with_runs): delegate_yield.merge_into(total, part)
+        row_calls = [delegate_yield.finish_row(lane, "total", a)["calls"] for lane, a in (("A", with_calls), ("B", with_runs))]
+        self.assertEqual(delegate_yield.finish_row("All lanes", "total", total)["calls"], sum(row_calls))
+
+    def test_direct_subq_runs_count_for_subq(self):
+        with tempfile.TemporaryDirectory() as t:
+            open(os.path.join(t, "STATUS.tsv"), "w").write("h\n")
+            status = [["20:00Z", "subq", "rv-task", "ok", "commits=1 sha=abcdef0", "1s", "rv-task.subq.log"]]
+            acc, id_lane, branch_lane, sha_lane = defaultdict(delegate_yield.blank), {}, {}, {}
+            with mock.patch.object(delegate_yield, "SWARM", t):
+                delegate_yield.swarm_ledger(acc, status, id_lane, branch_lane, sha_lane)
+                delegate_yield.swarm_commits(status, sha_lane)
+            day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+            a = acc[("SubQ", "", delegate_yield.week_of(day))]
+            self.assertEqual((a["runs"], a["branches"]), (1, 1))
+            self.assertEqual(sha_lane.get("abcdef0"), "SubQ")
+
+
+class LaneBench(unittest.TestCase):
+    TSV = """kind\tlane\tstarts\tok\ttimeouts\tfails\tquota\tdone_pct\tcommit_pct\tlanded\tmedian_s\tp90_s
+rv\tdeepseek\t99\t1\t1\t1\t0\t33\t-\t-\t1\t1
+work\tdeepseek\t10\t8\t1\t1\t0\t80\t80\t4\t600\t900
+work\tdevin\t10\t2\t0\t8\t0\t20\t50\t1\t120\t200
+work\tsavant\t10\t6\t1\t1\t0\t75\t50\t2\t300\t400
+work\tsavantgo\t10\t4\t2\t1\t0\t57\t50\t1\t600\t700
+work\tsubq\t10\t5\t3\t1\t0\t56\t50\t1\t900\t1000
+work\tgrok\t10\t0\t0\t0\t10\t-\t-\t0\t-\t-
+work\tfree\t10\t0\t5\t0\t0\t0\t-\t0\t-\t-
+work\thy4free\t5\t0\t2\t0\t0\t0\t-\t0\t-\t-
+work\tmimofree\t5\t0\t1\t0\t0\t0\t-\t0\t-\t-
+"""
+    FIELDS = ["lane", "model", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced",
+              "commits_landed", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs",
+              "share_runs_with_commit", "share_branches_landed", "tokens_per_landed_commit",
+              "tokens_per_merged_pr", "flag", "rank"]
+
+    def row(self, lane, week, calls=0, runs=0, tokens="", landed=0, prs=0, model="m1"):
+        r = dict.fromkeys(self.FIELDS, "")
+        r.update(lane=lane, model=model, week=week, calls=str(calls), runs=str(runs),
+                 commits_produced=str(landed), commits_landed=str(landed), quality_landed=str(landed), prs_merged=str(prs))
+        if tokens != "":
+            r["tokens"] = str(tokens)
+        return r
+
+    def render(self, with_model):
+        t = tempfile.mkdtemp()
+        tsv, md, dy, daily = (os.path.join(t, n) for n in ("LANE_BENCH.tsv", "LANE_BENCH.md", "delegate_yield.csv", "daily.csv"))
+        out_html, out_json = (os.path.join(t, n) for n in ("lane_bench.html", "lane_bench.json"))
+        open(tsv, "w", encoding="utf-8").write(self.TSV)
+        open(md, "w", encoding="utf-8").write("# Lane benchmark\n\nas of 2026-12-17 02:40Z; source test.\n")
+        rows = [
+            self.row("DeepSeek", "total", calls=8, runs=4, tokens=400, landed=1, prs=2, model="a"),
+            self.row("DeepSeek", "total", calls=12, runs=6, tokens=600, landed=3, prs=3, model="b"),
+            self.row("DeepSeek", "2026-12-07"), self.row("DeepSeek", "2026-12-14", calls=20, runs=10, tokens=1000, landed=4),
+            self.row("SubQ", "total", calls=5, runs=4, tokens=800, landed=2, prs=1),
+            self.row("SubQ", "2026-12-14", calls=5, runs=4, tokens=800, landed=2),
+            self.row("Devin", "total", calls=3, runs=2, tokens=600, landed=1, prs=1),
+            self.row("Devin", "2026-05-18", calls=3, runs=0),
+            self.row("Claude Haiku", "total", calls=1, runs=2, tokens=100, landed=1),
+            self.row("Claude Sonnet", "total", calls=2, runs=3, tokens=200, landed=1),
+            self.row("Claude Opus", "total", calls=3, runs=0, tokens=300, landed=0),
+            self.row("Claude Fable", "total", calls=4, runs=1, tokens=400, landed=2),
+            self.row("Claude Sonnet", "2026-07-06", calls=1), self.row("Claude Opus", "2026-08-24", calls=1),
+            self.row("Claude Fable", "2026-09-21", calls=1), self.row("Claude Haiku", "2026-09-28", calls=1),
+            self.row("Codex", "total", calls=100, tokens=99999, landed=50, prs=9),
+            self.row("Codex", "2026-12-07", calls=40, prs=2), self.row("Codex", "2026-12-14", calls=60, prs=1),
+            self.row("Gemini", "total", calls=40, landed=10, prs=2),
+            self.row("Gemini", "2026-11-23", calls=10, landed=1),
+            self.row("Gemini", "2026-12-07", calls=15, landed=2, prs=1),
+            self.row("Gemini", "2026-12-14", calls=25, landed=3, prs=1),
+            self.row("DeepSeek free", "total", calls=5, runs=2, tokens=50, landed=0),
+            self.row("HY4 free", "total", calls=4, runs=1, tokens=40, landed=0),
+            self.row("MiMo free", "total", calls=3, runs=1, tokens=30, landed=0),
+            self.row("DeepSeek free", "2026-12-14", calls=5, runs=2, tokens=50),
+            self.row("HY4 free", "2026-12-14", calls=4, runs=1, tokens=40),
+            self.row("MiMo free", "2026-12-14", calls=3, runs=1, tokens=30),
+        ]
+        fields = [f for f in self.FIELDS if with_model or f != "model"]
+        with open(dy, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n"); w.writeheader()
+            for r in rows:
+                w.writerow({k: r[k] for k in fields})
+        open(daily, "w", encoding="utf-8").write(
+            "date,commits_landed_codex,tokens_codex\n"
+            "2026-12-11,10,9999\n2026-12-12,1,100\n2026-12-13,0,0\n2026-12-14,2,200\n2026-12-15,5,5000\n")
+        with mock.patch.object(lane_bench.sys, "argv", ["lane_bench.py", tsv, dy, daily, out_html, out_json]):
+            lane_bench.main()
+        return open(out_html, encoding="utf-8").read(), json.load(open(out_json, encoding="utf-8"))
+
+    def test_provider_rows_savant_merge_na_and_zero_output(self):
+        pages = []
+        for with_model in (True, False):
+            page, data = self.render(with_model)
+            pages.append((page, data))
+            self.assertEqual(page.count("<table"), 1)
+            for expected in (
+                "<td>Codex</td><td>2026-12-12 to 2026-12-14</td><td>100</td><td>n/a</td><td>300</td><td>3</td><td>100</td><td>n/a</td>",
+                "<td>Gemini</td><td>2026-12-12 to 2026-12-14</td><td>40</td><td>n/a</td><td>n/a</td><td>5</td><td>n/a</td><td>n/a</td>",
+                "<td>DeepSeek</td><td>2026-12-14</td><td>10</td><td>80.0</td><td>1,000</td><td>4</td><td>250</td><td>10.0</td>",
+                "<td>Savant</td><td>2026-12-14</td><td>4</td><td>62.5</td><td>800</td><td>2</td><td>400</td><td>10.0</td>",
+                "<td>Devin</td><td>2026-05-18</td><td>2</td><td>20.0</td><td>600</td><td>1</td><td>600</td><td>2.0</td>",
+                "<td>Claude</td><td>2026-07-06</td><td>6</td><td>n/a</td><td>1,000</td><td>4</td><td>250</td><td>n/a</td>",
+            ):
+                self.assertIn(expected, page)
+            self.assertNotIn("<td>OpenCode free</td>", page)
+            self.assertNotIn("Grok", page)
+            self.assertIn("As of 2026-12-17 02:40Z. Ok rate = ok / (ok + timeouts + fails). Rows run from each provider's own first use to now.", page)
+            self.assertIn("median of the three lane medians", page)
+            self.assertIn("whole-lane", page)
+            self.assertIn("Sat-Sun 12-12/12-13", page)
+            by_name = {r["provider"]: r for r in data["rows"]}
+            self.assertEqual(list(by_name), ["Codex", "Gemini", "DeepSeek", "Savant", "Devin", "Claude"])
+            self.assertEqual(by_name["Savant"]["ok_rate_pct"], 62.5)
+            self.assertIsNone(by_name["Gemini"]["tokens"])
+            self.assertIsNone(by_name["Codex"]["median_run_min"])
+            self.assertEqual(by_name["Codex"]["window"], "2026-12-12 to 2026-12-14")
+        self.assertEqual(pages[0][0], pages[1][0])
+        self.assertEqual(pages[0][1], pages[1][1])
 
 
 if __name__ == "__main__":

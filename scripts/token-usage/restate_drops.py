@@ -3,20 +3,35 @@
 (commits_daily.csv: DAY fell OLD -> NEW with no "restated" entry), add one 'Restated' changelog row per drop,
 dated on the data-through day, with the old and new counts. Any other failure is left for the real check to report.
 Sentences stay within the page's prose rule (15 words, 2 numbers)."""
-import csv, re, subprocess, sys
+import csv
+import io
+import re
+import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_text  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
-out = subprocess.run([sys.executable, '-I', str(REPO / 'scripts/data/check_data.py'), '--fresh'], capture_output=True, text=True, cwd=REPO)
+out = subprocess.run([sys.executable, '-I', str(REPO / 'scripts/data/check_data.py'), '--fresh'], capture_output=True, text=True, cwd=REPO, check=False)
 fails = [l for l in (out.stdout + out.stderr).splitlines() if l.startswith('FAIL')]
 drop = re.compile(r'FAIL commits_daily\.csv: (\d{4}-\d{2}-\d{2}) fell (\d+) -> (\d+) with no "restated" changelog entry$')
 drops = [drop.match(l) for l in fails]
 if not fails or not all(drops):
     print('restate_drops: nothing to add' if not fails else 'restate_drops: other failures present, not touching the changelog'); sys.exit(0)
-if any(int(m[3]) * 2 < int(m[2]) for m in drops):   # a drop of more than half is a broken series, not a restatement
+if any(int(m[3]) * 2 < int(m[2]) for m in drops if m):   # a drop of more than half is a broken series, not a restatement
     print('restate_drops: a drop of more than half, not touching the changelog'); sys.exit(0)
-last = max(r['date'] for r in csv.DictReader(open(REPO / 'research/token-usage/daily.csv')))
-with open(REPO / 'research/data/changelog.csv', 'a', newline='') as f:
-    w = csv.writer(f)
-    for m in drops:
-        w.writerow([last, 'gaps', f'Restated: commits on {m[1]} fell. Old count {m[2]}, new count {m[3]}.'])
+with open(REPO / 'research/token-usage/daily.csv') as f:
+    last = max(r['date'] for r in csv.DictReader(f))
+changelog = REPO / 'research/data/changelog.csv'
+if changelog.is_symlink():
+    sys.exit('restate_drops: refusing to use a symlinked changelog')
+existing = changelog.read_text() if changelog.exists() else ''
+buf = io.StringIO()
+w = csv.writer(buf)
+for m in drops:
+    if not m: continue
+    w.writerow([last, 'gaps', f'Restated: commits on {m[1]} fell. Old count {m[2]}, new count {m[3]}.'])
+write_text(changelog, existing + buf.getvalue())
 print(f'restate_drops: added {len(drops)} restated row(s) dated {last}')

@@ -6,6 +6,8 @@ set -uo pipefail
 site=${1:?site dir}; base=${2:?base url}; base=${base%/}
 # Unique per run and attempt, so a re-dispatch of the same commit skips the cached copy too.
 bust=${GITHUB_RUN_ID:-$(date +%s)}-${GITHUB_RUN_ATTEMPT:-1}
+jobs=${CHECK_JOBS:-8}
+[[ $jobs =~ ^[1-9][0-9]*$ ]] || { echo "CHECK_JOBS must be a positive integer, got '$jobs'" >&2; exit 2; }
 
 # curl prints "000 0" itself when the request fails.
 export site base bust
@@ -20,16 +22,21 @@ check_one() {  # prints a failure as "code size<TAB>path" or "STALE<TAB>path" (p
 }
 export -f fetch check_one
 
-check() {  # prints failures in page order, ${CHECK_JOBS:-8} requests at a time
-  local pages=("$@") idx
-  for idx in "${!pages[@]}"; do printf '%s\0%s\0' "$idx" "${pages[$idx]}"; done |
-    xargs -0 -r -P "${CHECK_JOBS:-8}" -n 2 bash -c '
+check() {  # prints failures in page order, $jobs requests at a time; a fan-out error fails every page
+  local pages=("$@") idx out rc page
+  out=$(for idx in "${!pages[@]}"; do printf '%s\0%s\0' "$idx" "${pages[$idx]}"; done |
+    xargs -0 -r -P "$jobs" -n 2 bash -c '
       result=$(check_one "$2")
       if [ -n "$result" ]; then printf "%s\t%s\n" "$1" "$result"; fi
-    ' _ | sort -n | cut -f2-
+    ' _; exit "${PIPESTATUS[1]}"); rc=$?
+  if [ $rc -ne 0 ]; then for page in "${pages[@]}"; do printf '000 0\t%s\n' "$page"; done; return; fi
+  [ -n "$out" ] && printf '%s\n' "$out" | sort -n | cut -f2-
+  return 0
 }
 
+if [ ! -d "$site" ]; then echo "check_live_pages: site dir $site does not exist" >&2; exit 1; fi
 mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
+if [ ${#pages[@]} -eq 0 ]; then echo "check_live_pages: no .html pages in $site" >&2; exit 1; fi
 mapfile -t bad < <(check "${pages[@]}")
 # Two batch retries 20 s apart, in case the CDN is still catching up.
 for _ in 1 2; do

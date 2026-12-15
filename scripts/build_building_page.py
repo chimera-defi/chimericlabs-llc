@@ -21,15 +21,16 @@ Python 3 standard library only. No JavaScript, no external resources.
 """
 import argparse
 import csv
+import datetime
 import html
 import json
 import os
 import re
 import sys
-import datetime
 from pathlib import Path
 
 import share
+from safe_write import check_input
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PAGE = os.path.join(REPO_ROOT, "research", "building", "index.html")
@@ -93,7 +94,7 @@ TOKENS = os.path.join(REPO_ROOT, "research", "token-usage", "data.json")
 CHARTS_DATA = os.path.join(REPO_ROOT, "research", "building", "charts-data.json")
 
 
-def assign_group(row, aliases=None):
+def assign_group(row):
     """(key, label, aliased) for a projects.json row or a CSV row from the exporter."""
     label = row["label"]
     for key, glabel, _ in GROUPS:
@@ -121,25 +122,25 @@ def build_groups(projects, carried=()):
         g["repos"].update(p["repos"])
     carried_labels = set(carried) if isinstance(carried, dict) else {
         c.get("label") if isinstance(c, dict) else c for c in carried}
-    for key, label, _ in GROUPS:
+    for key, _, _ in GROUPS:
         if groups[key]["n"] == 0 and groups[key]["label"] not in carried_labels:
             sys.exit(f"no commits matched named group {key}")
     return groups
 
 
+def days_in_month(m):
+    y, mo = int(m[:4]), int(m[5:])
+    return (datetime.date(y + mo // 12, mo % 12 + 1, 1) - datetime.timedelta(days=1)).day
+
+
 def monthly_series(path):
     """[(month, commits, days_counted, days_in_month)] from commits_monthly.csv, all projects summed."""
     tot, days = {}, {}
-    with open(path, encoding="utf-8", newline="") as fh:
+    with check_input(path).open(encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
             tot[r["month"]] = tot.get(r["month"], 0) + int(r["commits_all_refs"])
             days[r["month"]] = int(r["days"])
-    out = []
-    for m in sorted(tot):
-        y, mo = int(m[:4]), int(m[5:])
-        full = (datetime.date(y + mo // 12, mo % 12 + 1, 1) - datetime.timedelta(days=1)).day
-        out.append((m, tot[m], days[m], full))
-    return out
+    return [(m, tot[m], days[m], days_in_month(m)) for m in sorted(tot)]
 
 
 def skill_counts(group):
@@ -148,6 +149,8 @@ def skill_counts(group):
 
 def donut_slices(groups, total):
     """Named and aliased groups above the fold, then Other public, then Other private work."""
+    if not total:
+        return []
     named = [g for g in groups.values() if g["key"] in {k for k, _, _ in GROUPS}]
     aliased = [g for g in groups.values() if g["aliased"]]
     kept, folded = [], 0
@@ -175,6 +178,8 @@ def donut_slices(groups, total):
 
 def tenths(slices, total):
     """Percentages to one decimal that add up to exactly 100.0 (largest remainder)."""
+    if not total:
+        return [0.0] * len(slices)
     raw = [1000.0 * s["n"] / total for s in slices]
     out = [int(r) for r in raw]
     order = sorted(range(len(raw)), key=lambda i: (out[i] - raw[i], i))
@@ -188,9 +193,9 @@ def donut_html(slices, total, data_through, *, compact=False):
     cum = 0
     pcts = tenths(slices, total)
     for i, s in enumerate(slices, start=1):
-        start = round(1000 * cum / total)
+        start = round(1000 * cum / total) if total else 0
         cum += s["n"]
-        end = round(1000 * cum / total)
+        end = round(1000 * cum / total) if total else 0
         length = max(end - start - GAP_UNITS, 1)
         circles.append(
             f'<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-{i}" '
@@ -205,7 +210,7 @@ def donut_html(slices, total, data_through, *, compact=False):
     ranked = sorted(range(len(slices)), key=lambda i: (-slices[i]["n"], i))[:3]
     top = [f'{html.escape(slices[i]["label"])} {pcts[i]:.1f}%' for i in ranked]
     aria = (f"Commits by project since October 2025, {total:,} in all, merged or not. Largest: "
-            f"{', '.join(top)}.")
+            f"{', '.join(top) or 'none'}.")
     figure = "\n".join([
         '<figure class="article-chart article-donut">',
         '<h3>Commits by project, merged or not</h3>' if compact else '<h3>Commits by project since October 2025, merged or not</h3>',
@@ -221,7 +226,7 @@ def donut_html(slices, total, data_through, *, compact=False):
         *legend,
         '</ol>',
         '</div>',
-        *([] if compact else [f'<figcaption>Data through {data_through}. Private repos are not named; they sit in “Trading tools” or “Other private work”.</figcaption>']),
+        *([] if compact else [f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named; they sit in “Trading tools” or “Other private work”.</figcaption>']),
         '</figure>',
     ])
     return figure, "\n".join(css)
@@ -229,13 +234,13 @@ def donut_html(slices, total, data_through, *, compact=False):
 
 def monthly_html(months, before_ai):
     """Bar chart of commits per month with a dashed before-AI reference line."""
-    names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     month_name = lambda m: f"{names[int(m[5:]) - 1]} {m[:4]}"
     if len(months) < 2:
         sys.exit("monthly chart needs at least two full months of commits")
     base = before_ai["commits"] / before_ai["months"]
     left, right, top, bottom, w, h = 52, 56, 12, 28, 420, 220
-    top_n = -(-max(n for _, n, _, _ in months) // 1000) * 1000
+    top_n = max(1000, -(-max(n for _, n, _, _ in months) // 1000) * 1000)
     slot = (w - left - right) / len(months)
     y = lambda v: top + (h - top - bottom) * (1 - v / top_n)
     parts = []
@@ -245,26 +250,27 @@ def monthly_html(months, before_ai):
     for i, (m, n, got, full) in enumerate(months):
         x = left + i * slot + slot * 0.15
         part = got < full
-        label = f"{names[int(m[5:]) - 1]} {m[:4]}: {n:,} commits" + (f" (partial: {got} of {full} days)" if part else "")
+        label = f"{names[int(m[5:]) - 1]} {html.escape(m[:4])}: {n:,} commits" + (f" (partial: {got} of {full} days)" if part else "")
         parts.append(f'<rect class="bars-bar{" bars-partial" if part else ""}" x="{x:.1f}" y="{y(n):.1f}" width="{slot * 0.7:.1f}" height="{y(0) - y(n):.1f}"><title>{label}</title></rect>')
         if i % 3 == 0:
-            parts.append(f'<text x="{x + slot * 0.35:.1f}" y="{h - 8}" text-anchor="middle" class="chart-small">{names[int(m[5:]) - 1]} ’{m[2:4]}</text>')
+            parts.append(f'<text x="{x + slot * 0.35:.1f}" y="{h - 8}" text-anchor="middle" class="chart-small">{names[int(m[5:]) - 1]} ’{html.escape(m[2:4])}</text>')
     parts.append(f'<line class="bars-base" x1="{left}" x2="{w - right}" y1="{y(base):.1f}" y2="{y(base):.1f}"></line>')
     parts.append(f'<text x="{w - right + 4}" y="{y(base) - 4:.1f}" class="chart-small">≈{base:.0f}/mo</text>')
     first, last = months[0], months[-1]
     last_note = f" The last month is partial ({last[2]} of {last[3]} days)." if last[2] < last[3] else ""
+    ai_from, ai_to = html.escape(str(before_ai["from"])), html.escape(str(before_ai["to"]))
     aria = (f"Commits per month, {names[int(first[0][5:]) - 1]} {first[0][:4]} to {names[int(last[0][5:]) - 1]} {last[0][:4]}, "
             f"from {first[1]:,} to {last[1]:,}. A dashed line at about {base:.0f} a month marks the "
             f"{before_ai['from']}–{before_ai['to']} average before AI agents.{last_note}")
     return "\n".join([
         '<figure class="article-chart article-bars">',
         '<h3>Monthly commits</h3>',
-        f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{aria}" xmlns="http://www.w3.org/2000/svg">',
+        f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(aria)}" xmlns="http://www.w3.org/2000/svg">',
         *parts,
         '</svg>',
-        '<p class="article-legend"><span><i class="swatch-bars" aria-hidden="true"></i>Commits that month</span>'
-        f'<span><i class="swatch-base" aria-hidden="true"></i>About {base:.0f} commits a month before AI agents ({before_ai["from"]}–{before_ai["to"]}, this GitHub account)</span></p>',
-        *([f'<figcaption>{last[1]:,} commits in {last[2]} of {last[3]} days in {month_name(last[0])} (lighter bar). The last day is partial.</figcaption>'] if last[2] < last[3] else []),
+        ('<p class="article-legend"><span><i class="swatch-bars" aria-hidden="true"></i>Commits that month</span>'
+         f'<span><i class="swatch-base" aria-hidden="true"></i>About {base:.0f} commits a month before AI agents ({ai_from}–{ai_to}, this GitHub account)</span></p>'),
+        *([f'<figcaption>{last[1]:,} commits in {last[2]} of {last[3]} days in {html.escape(month_name(last[0]))} (lighter bar). The last day is partial.</figcaption>'] if last[2] < last[3] else []),
         '</figure>',
     ])
 
@@ -290,19 +296,26 @@ def fill(text, name, body):
 
 
 def main():
+    try:
+        _main()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, csv.Error) as error:
+        sys.exit(f"build_building_page: {error}")
+
+
+def _main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--page", default=DEFAULT_PAGE, help="output HTML (default: research/building/index.html)")
     ap.add_argument("--data", default=DATA, help="research/data directory")
     ap.add_argument("--check", action="store_true", help="fail if the page or charts-data.json differ from what the data gives")
     args = ap.parse_args()
 
-    with open(os.path.join(args.data, "projects.json"), encoding="utf-8") as fh:
+    with check_input(os.path.join(args.data, "projects.json")).open(encoding="utf-8") as fh:
         pj = json.load(fh)
-    with open(os.path.join(args.data, "before_ai.json"), encoding="utf-8") as fh:
+    with check_input(os.path.join(args.data, "before_ai.json")).open(encoding="utf-8") as fh:
         before_ai = json.load(fh)
-    with open(TOKENS, encoding="utf-8") as fh:
+    with check_input(TOKENS).open(encoding="utf-8") as fh:
         tok = json.load(fh)
-    with open(os.path.join(args.data, "commits_daily.csv"), encoding="utf-8", newline="") as fh:
+    with check_input(os.path.join(args.data, "commits_daily.csv")).open(encoding="utf-8", newline="") as fh:
         at_nov3 = sum(int(r["commits_all_refs"]) for r in csv.DictReader(fh) if r["date"] <= "2026-11-03")
     ranges = tok["range_summaries"]
     data_through = pj["data_through"]
@@ -327,9 +340,10 @@ def main():
     def meta(g):
         c = carried.get(g["label"])
         if c:
-            return (f'<p class="ds-meta">{c["first"]} → {c["last"]} · {c["commits_all_refs"]:,} commits since Oct 2025 '
-                    f'(last counted {c["as_of"]}: {c["reason"]}; not in the total)</p>')
-        dates = f'{g["first"]} → {g["last"]}'
+            e = lambda v: html.escape(str(v))
+            return (f'<p class="ds-meta">{e(c["first"])} → {e(c["last"])} · {c["commits_all_refs"]:,} commits since Oct 2025 '
+                    f'(last counted {e(c["as_of"])}: {e(c["reason"])}; not in the total)</p>')
+        dates = f'{html.escape(str(g["first"]))} → {html.escape(str(g["last"]))}'
         if (g["key"], g["label"], g["n"]) in chart_counts:
             return f'<p class="ds-meta">{dates}</p>'
         return f'<p class="ds-meta">{g["n"]:,} commits since Oct 2025 · {dates}</p>'
@@ -350,7 +364,7 @@ def main():
         return (r[0] + r[1]) / 1e9, r[2] / 1e9
 
     # film and video work: Claude session logs of the film and Ghibli folders (scripts/data/film_tokens.py), numbers only
-    with open(os.path.join(args.data, "film_tokens.json"), encoding="utf-8") as fh:
+    with check_input(os.path.join(args.data, "film_tokens.json")).open(encoding="utf-8") as fh:
         film = json.load(fh)
     raw = lambda t: t["fresh_input"] + t["output"] + t["cache_write"] + t["cache_read"]
     film_all, film_kit, film_ghibli = (raw(film["overall"]) / 1e9, raw(film["groups"]["film"]) / 1e9,
@@ -371,24 +385,24 @@ def main():
         token_card("Claude", since_claude, 1),
         token_card("Codex", since_codex, 1),
         token_card("Film and video", film_all, 2,
-                   f'<p>Part of Claude’s total, from {film["first_day"]} to {film["last_day"]}.</p>'
+                   f'<p>Part of Claude’s total, from {html.escape(str(film["first_day"]))} to {html.escape(str(film["last_day"]))}.</p>'
                    f'<p>{film_kit:.2f} billion on FilmKit and the map films, {film_ghibli:.2f} billion on the Ghibli and Astra films.</p>'),
         '</div>',
-        f'<p>Claude and Codex cover {SAME_WINDOW_START} to {tok["updated"]}. The last day is partial.</p>',
+        f'<p>Claude and Codex cover {SAME_WINDOW_START} to {html.escape(str(tok["updated"]))}. The last day is partial.</p>',
         f'<p>Claude used {d30_claude:.1f} billion tokens and Codex {d30_codex:.1f} billion in the last 30 days.</p>',
-        f'<p>Claude used {d7_claude:.1f} billion and Codex {d7_codex:.1f} billion in the last 7 days. '
-        f'Film and video took {film_7:.2f} billion of Claude’s tokens.</p>',
-        '<details><summary>What the token totals include</summary><p>All figures are raw tokens, including cache reads. '
-        f'The Claude total leaves out {ranges["since"][3] / 1e9:.1f} billion tokens from recovered logs.</p></details>',
+        (f'<p>Claude used {d7_claude:.1f} billion and Codex {d7_codex:.1f} billion in the last 7 days. '
+         f'Film and video took {film_7:.2f} billion of Claude’s tokens.</p>'),
+        ('<details><summary>What the token totals include</summary><p>All figures are raw tokens, including cache reads. '
+         f'The Claude total leaves out {ranges["since"][3] / 1e9:.1f} billion tokens from recovered logs.</p></details>'),
     ])
     method = "\n".join([
-        f"<li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to {data_through}. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>",
+        f"<li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to {html.escape(str(data_through))}. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>",
         '<li>Private repos are unnamed, under “Trading tools” or “Other private work”.</li>',
-        '<li>\n'
-        f'<p>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is {at_nov3:,}.</p>\n'
-        '<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p>\n'
-        '<p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266. The +65 for this site was not traced further. SpecForge went from 345 to 347. Other private work gained 13 commits and Claudefolio gained 2.</p>\n'
-        '</li>',
+        (f'<li>\n'
+         f'<p>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is {at_nov3:,}.</p>\n'
+         '<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p>\n'
+         '<p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266. The +65 for this site was not traced further. SpecForge went from 345 to 347. Other private work gained 13 commits and Claudefolio gained 2.</p>\n'
+         '</li>'),
         "<li>Claude tokens come from local session logs in the token usage study. I count each message once and use the higher daily total from the 2026-10-29 audit or the daily ledger.</li>",
         "<li>I count film and video tokens the same way, using local Claude logs from the film and Ghibli folders.</li>",
         "<li>For Codex I count each local session’s own use. I leave out history inherited from its parent session.</li>",
@@ -396,8 +410,9 @@ def main():
         "<li>This page shows tokens because there is no invoice-backed dollar total yet.</li>",
     ])
 
-    text = SOURCE_PAGE.read_text(encoding="utf-8")
-    text = fill(text, "kicker", f"Lab notes · Data through {data_through}")
+    root, page = Path(REPO_ROOT), Path(DEFAULT_PAGE)
+    text = check_input(SOURCE_PAGE).read_text(encoding="utf-8")
+    text = fill(text, "kicker", f"Lab notes · Data through {html.escape(str(data_through))}")
     text = fill(text, "hero-bullets", "\n" + hero + "\n")
     text = fill(text, "donut", donut_figure)
     text = fill(text, "donut-css", "\n" + donut_css + "\n")
@@ -405,8 +420,12 @@ def main():
     for key, line in card_meta.items():
         text = fill(text, f"card-meta-{key}", line)
     if args.check:
+        page_path = Path(args.page)
+        page_root = root if page_path.absolute().is_relative_to(root.absolute()) else page_path.parent
+        if not share.inside_root(page_root, page_path):
+            raise ValueError(f"refusing to read outside the output directory: {page_path}")
         # Token cards follow the token study's separate refresh cadence.
-        old = Path(args.page).read_text(encoding="utf-8")
+        old = check_input(page_path).read_text(encoding="utf-8")
         start, end = "<!-- gen:tokens -->", "<!-- /gen:tokens -->"
         if old.count(start) != 1 or old.count(end) != 1 or old.index(start) > old.index(end):
             sys.exit("missing or invalid generated token region: run scripts/build_building_page.py")
@@ -414,7 +433,6 @@ def main():
     text = fill(text, "tokens", tokens)
     text = fill(text, "method", "\n" + method + "\n")
 
-    root, page = Path(REPO_ROOT), Path(DEFAULT_PAGE)
     title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
     info = {"title": title, "desc": share.meta(text, "description") or title, "type": "article"}
     text = share.put_bars(text, share.bar(share.url_of(root, page), title, "Share this page"), [])
@@ -426,15 +444,20 @@ def main():
     charts_text = json.dumps(charts, indent=1, sort_keys=True) + "\n"
 
     if args.check:
-        old_c = open(CHARTS_DATA, encoding="utf-8").read() if os.path.exists(CHARTS_DATA) else ""
+        if os.path.exists(CHARTS_DATA):
+            with check_input(CHARTS_DATA).open(encoding="utf-8") as f:
+                old_c = f.read()
+        else:
+            old_c = ""
         if old != text or old_c != charts_text:
             sys.exit("building page or charts-data.json does not match research/data: run scripts/build_building_page.py")
         print("ok: building page matches research/data")
         return
-    with open(args.page, "w", encoding="utf-8", newline="") as fh:
-        fh.write(text)
-    with open(CHARTS_DATA, "w", encoding="utf-8") as fh:
-        fh.write(charts_text)
+    repo_root = Path(REPO_ROOT)
+    for target, content in ((Path(args.page), text), (Path(CHARTS_DATA), charts_text)):
+        root = repo_root if target.absolute().is_relative_to(repo_root.absolute()) else target.parent
+        if not share.write_inside(root, target, content):
+            raise ValueError(f"refusing to write outside the output directory: {target}")
     print(f"ok: {len(groups)} groups, {len(slices)} donut slices, total {total:,}")
 
 

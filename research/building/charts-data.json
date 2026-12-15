@@ -9,72 +9,72 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-12-15",
+ "data_through": "2026-12-18",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 9523
+   "n": 10041
   },
   {
    "colour": "var(--data-2)",
-   "label": "Trading tools",
-   "n": 1681
+   "label": "Wallet Radar",
+   "n": 2793
   },
   {
    "colour": "var(--data-3)",
-   "label": "This site",
-   "n": 1383
+   "label": "Trading tools",
+   "n": 1969
   },
   {
    "colour": "var(--data-4)",
-   "label": "Staking tools",
-   "n": 1309
+   "label": "This site",
+   "n": 1679
   },
   {
    "colour": "var(--data-5)",
-   "label": "Experiments monorepo",
-   "n": 1045
+   "label": "Staking tools",
+   "n": 1433
   },
   {
    "colour": "var(--data-6)",
-   "label": "crss",
-   "n": 1006
+   "label": "Agent skills",
+   "n": 1318
   },
   {
    "colour": "var(--data-7)",
-   "label": "Agent skills",
-   "n": 836
+   "label": "crss",
+   "n": 1314
   },
   {
    "colour": "var(--data-8)",
    "label": "DispatchBench",
-   "n": 726
+   "n": 1126
   },
   {
    "colour": "var(--data-9)",
-   "label": "Wallet Radar",
-   "n": 684
+   "label": "Experiments monorepo",
+   "n": 1045
   },
   {
    "colour": "var(--data-10)",
    "label": "SharedStake",
-   "n": 557
+   "n": 560
   },
   {
    "colour": "var(--data-11)",
    "label": "Intelex",
-   "n": 501
+   "n": 511
   },
   {
    "colour": "var(--data-effort-medium)",
    "label": "Other public",
-   "n": 504
+   "n": 511
   },
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 4835
+   "n": 8249
   }
  ],
  "months": [
@@ -154,20 +154,20 @@
    "days": 31,
    "days_in_month": 31,
    "month": "2026-10",
-   "n": 3136
+   "n": 3133
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4831
+   "n": 4836
   },
   {
-   "days": 15,
+   "days": 18,
    "days_in_month": 31,
    "month": "2026-12",
-   "n": 6154
+   "n": 14111
   }
  ],
- "total": 24590
+ "total": 32549
 }

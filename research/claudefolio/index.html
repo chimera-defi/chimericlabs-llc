@@ -766,9 +766,9 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">160</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">34</p></div>
-<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-14">2026-12-14</time></p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">171</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">37</p></div>
+<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-17">2026-12-17</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
 <details>
@@ -786,6 +786,105 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-17">2026-12-17</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude review lane (re-entry plan)</td>
+<td data-label="What">Re-entry plan for 12-17: 10-session contribution by name, strength over 10, 20 and 60 sessions against the index fund, and 10-session index fund against bills</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Daily closes from 2026-07-31 to the newest close (2026-12-17), including the sealed period, were read from the 12-17 review price files as ordinary data under the 2026-12-13 recent-window order; the index fund against bills test used 2015-01-02..2024-12-31 only. Research only; no holdout score, rule, order or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-17">2026-12-17</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Haiku 5.5 (exit audit)</td>
+<td data-label="What">Rule-1 exit audit of the 12-16 sale: 2015-latest daily closes of the index and its levered fund for event study and variant walk-forward</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">Daily index and levered-fund closes 2015-01-02 to 2026-12-14, including 2025-01-01 to 2026-11-05, read as ordinary data under the December 13 recent-window order. Research replay only; no holdout score, rule, order or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-17">2026-12-17</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Haiku 5.5 (rules replay)</td>
+<td data-label="What">Rules replay and paper counterfactuals on four liquid names, 2015 to latest close</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Daily closes through 2026-12-17, including the 2025-01-01..2026-11-05 window, were read as ordinary data under the 2026-12-13 recent-window order. Research replay only; no holdout score, rule, order or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-17">2026-12-17</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Haiku and Claude Opus 5.5 review lanes</td>
+<td data-label="What">Where in its recent range each fill happened, and the exit and re-entry ledger of sold names</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Daily closes from late July through the newest close, including the sealed period, gave each fill its prior range and return context under the December 13 recent-window order. Fills scored are all after the seal ended. Live review only. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-17">2026-12-17</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Haiku and Claude Opus 5.5 review lanes</td>
+<td data-label="What">Post-mortem of the agent book: net broker fills by symbol and day and replay four proposed rules on the same fills</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Broker fill and position snapshots and daily closes from early August through the newest close (2026-12-16), including the sealed period, were read as ordinary data under the December 13 recent-window order, for live accounting and rule review only. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-16">2026-12-16</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (recovery odds)</td>
+<td data-label="What">Recovery-plan return odds for long and defined-risk index setups on recent daily history</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Daily adjusted index fund bars and the bill rate through the newest close (2026-12-14), including the sealed period, were read as ordinary data under the December 13 recent-window order. Research replay only; no holdout score, rule, order or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-15">2026-12-15</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (shortpump names)</td>
+<td data-label="What">Short-after-pump study on 10 single names with newest closes and options marks</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Daily closes through the newest close (2026-12-14), including the sealed period, were read as ordinary data under the December 13 recent-window order. Research replay only; no holdout score, rule, order or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-15">2026-12-15</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (research lane)</td>
+<td data-label="What">A recent-window replay of dip-timed fund purchases versus a fixed schedule, with newest closes</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Daily fund and index closes through the newest close (2026-12-11), including the sealed period, were read as ordinary data under the December 13 recent-window order. Used for a research replay only; no holdout score, rule, order or live call. The holdout was not spent</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-15">2026-12-15</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (bug hunt)</td>
+<td data-label="What">Check broker snapshot position and order fields while reviewing option handling</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. A bug-hunt glob read raw broker snapshot files dated in the sealed window and printed only security type counts and whether orders carried that field; no prices or returns were read or scored.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-14">2026-12-14</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude Fable 5.2 independent advisor</td>
+<td data-label="What">12-14 audit of the Dec 672-677 spread loss and the whole book: marks against executable quotes, standing exit-rule recommendations</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Daily index and option closes through 2026-12-14, including the sealed window, were read as ordinary data under the operator&#x27;s 12-13 order (newest data, never a dev cut), for live accounting only; no strategy fitted</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-14">2026-12-14</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Codex</td>
+<td data-label="What">Recent recovery comparison including call spreads and scaled index exposure</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">12-14 task explicitly uses recent window under the December 13 order, ordinary history</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-14">2026-12-14</time></th>
 <td data-label="Kind">looked</td>
