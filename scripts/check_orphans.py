@@ -63,6 +63,9 @@ def main():
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
     root = pathlib.Path(args.site).resolve()
+    if not (root / "index.html").is_file():
+        print(f"check_orphans: {root}/index.html is missing; cannot walk links from the home page", file=sys.stderr)
+        sys.exit(1)
     pages = {p.relative_to(root).as_posix() for p in root.rglob("*.html") if is_page(p)}
     linked_from = {p: set() for p in pages}
     seen, queue = {"index.html"}, ["index.html"]

@@ -79,7 +79,12 @@ def shorten(s, n):
 def page_info(root, p):
     raw = p.read_text()
     src = BAR.sub("", raw)  # offsets of videos must not count bars written by an earlier run
-    title = meta(src, "og:title") or text(re.search(r"<title>(.*?)</title>", src, re.S).group(1))
+    title = meta(src, "og:title")
+    if not title:
+        title_tag = re.search(r"<title>(.*?)</title>", src, re.S)
+        if not title_tag:
+            sys.exit(f"{p.relative_to(root)}: no og:title or <title> to use as its title")
+        title = text(title_tag.group(1))
     desc = meta(src, "og:description") or meta(src, "description")
     if not desc:  # a page with no description: its first paragraph, already on the page
         body = re.search(r"<(?:article|main)\b.*", src, re.S)
