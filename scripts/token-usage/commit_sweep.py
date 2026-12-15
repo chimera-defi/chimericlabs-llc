@@ -42,17 +42,17 @@ NOISE = re.compile(
     r"|(\.lock|\.min\.js|\.min\.css|\.map|\.snap|\.tfstate|\.pb\.go|_pb2\.py|\.csv|\.tsv|\.jsonl|\.ndjson|\.parquet|\.svg|"
     r"\.ipynb|\.log|\.sqlite|\.db|\.wasm|\.abi)$"
     r"|(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|Cargo\.lock|poetry\.lock|go\.sum|uv\.lock|Gemfile\.lock|"
-    r"composer\.lock|bun\.lockb)$", re.I)
-JSON_DATA = re.compile(r"\.json$", re.I)
-JSON_CFG = re.compile(r"(^|/)(package|tsconfig[^/]*|composer|\.eslintrc|\.prettierrc|vercel|turbo|biome|deno|jsconfig)\.json$", re.I)
-DOC = re.compile(r"\.(md|mdx|txt|rst|adoc)$", re.I)
-CFG = re.compile(r"\.(ya?ml|toml|ini|cfg|conf|env\.example|gitignore|dockerignore)$|(^|/)(Dockerfile|Makefile|\.github/)", re.I)
-TEST = re.compile(r"(^|/)(tests?|__tests__|spec|specs|e2e|mocks?|__mocks__|fixtures)/|(\.|_)(test|spec)\.[a-z]+$|(^|/)test_[^/]+$", re.I)
-CODE = re.compile(r"\.(py|js|jsx|ts|tsx|go|rs|sol|sh|bash|rb|java|kt|c|h|cc|cpp|hpp|cs|swift|php|lua|sql|html|css|scss|vue|svelte|nix|tf|proto|vy|move|zig)$", re.I)
+    r"composer\.lock|bun\.lockb)$", re.IGNORECASE)
+JSON_DATA = re.compile(r"\.json$", re.IGNORECASE)
+JSON_CFG = re.compile(r"(^|/)(package|tsconfig[^/]*|composer|\.eslintrc|\.prettierrc|vercel|turbo|biome|deno|jsconfig)\.json$", re.IGNORECASE)
+DOC = re.compile(r"\.(md|mdx|txt|rst|adoc)$", re.IGNORECASE)
+CFG = re.compile(r"\.(ya?ml|toml|ini|cfg|conf|env\.example|gitignore|dockerignore)$|(^|/)(Dockerfile|Makefile|\.github/)", re.IGNORECASE)
+TEST = re.compile(r"(^|/)(tests?|__tests__|spec|specs|e2e|mocks?|__mocks__|fixtures)/|(\.|_)(test|spec)\.[a-z]+$|(^|/)test_[^/]+$", re.IGNORECASE)
+CODE = re.compile(r"\.(py|js|jsx|ts|tsx|go|rs|sol|sh|bash|rb|java|kt|c|h|cc|cpp|hpp|cs|swift|php|lua|sql|html|css|scss|vue|svelte|nix|tf|proto|vy|move|zig)$", re.IGNORECASE)
 
 # Scope: who wrote it. third_party = upstream authors in forks and vendored clones; dropped from every series.
-OPERATOR = re.compile(r"^(chimera|root$)", re.I)
-AGENT_AUTHOR = re.compile(r"^(Claude$|Claude (Sonnet|Opus|Haiku|Fable)|GPT|Codex|Cursor Agent|Devin|OpenClaw|Agent Host|Worktree Recovery|Fable|Opus|Sonnet|Haiku)", re.I)
+OPERATOR = re.compile(r"^(chimera|root$)", re.IGNORECASE)
+AGENT_AUTHOR = re.compile(r"^(Claude$|Claude (Sonnet|Opus|Haiku|Fable)|GPT|Codex|Cursor Agent|Devin|OpenClaw|Agent Host|Worktree Recovery|Fable|Opus|Sonnet|Haiku)", re.IGNORECASE)
 
 
 def category(path):
@@ -71,33 +71,33 @@ def category(path):
 
 def tools_from_message(text, author, email):
     t = set()
-    if re.search(r"Co-Authored-By:\s*Claude", text, re.I) or re.search(r"Generated with \[?Claude Code", text):
+    if re.search(r"Co-Authored-By:\s*Claude", text, re.IGNORECASE) or re.search(r"Generated with \[?Claude Code", text):
         t.add("claude")
-    if re.search(r"Co-authored-by:\s*[^<\n]*(?:Codex|GPT|OpenAI)", text, re.I) or re.search(r"\[Agent:\s*[^\]]*(GPT|Codex)", text):
+    if re.search(r"Co-authored-by:\s*[^<\n]*(?:Codex|GPT|OpenAI)", text, re.IGNORECASE) or re.search(r"\[Agent:\s*[^\]]*(GPT|Codex)", text):
         t.add("codex")
-    if re.search(r"cursoragent|Cursor Agent|cursor\.com|Co-authored-by:\s*Cursor", text, re.I):
+    if re.search(r"cursoragent|Cursor Agent|cursor\.com|Co-authored-by:\s*Cursor", text, re.IGNORECASE):
         t.add("cursor")
-    if re.search(r"copilot", text + author + email, re.I):
+    if re.search(r"copilot", text + author + email, re.IGNORECASE):
         t.add("other_agent")
-    if re.search(r"aider|Co-authored-by:\s*(Gemini|Devin|Grok)|devin-ai|gemini", text, re.I):
+    if re.search(r"aider|Co-authored-by:\s*(Gemini|Devin|Grok)|devin-ai|gemini", text, re.IGNORECASE):
         t.add("other_agent")
     return t
 
 
 def tools_from_author(author):
     t = set()
-    if re.search(r"^(Claude|Fable|Opus|Sonnet|Haiku)", author, re.I):
+    if re.search(r"^(Claude|Fable|Opus|Sonnet|Haiku)", author, re.IGNORECASE):
         t.add("claude")
-    if re.search(r"^(GPT|Codex)", author, re.I):
+    if re.search(r"^(GPT|Codex)", author, re.IGNORECASE):
         t.add("codex")
     for name, pat in (("cursor", r"^Cursor"), ("devin", r"^Devin"), ("openclaw", r"^OpenClaw")):
-        if re.search(pat, author, re.I):
+        if re.search(pat, author, re.IGNORECASE):
             t.add(name)
     return t
 
 
 def git(d, *args):
-    return subprocess.run(["git", "-C", d, *args], capture_output=True, text=True, errors="replace", timeout=1500)
+    return subprocess.run(["git", "-C", d, *args], capture_output=True, text=True, errors="replace", timeout=1500, check=False)
 
 
 def git_ok(d, *args):
@@ -145,7 +145,7 @@ def sweep_store(common, d, cache):
     out = ""
     if new:
         p = subprocess.run(["git", "-C", d, "log", "--no-walk", "--stdin", "--no-renames", "--numstat", "--format=" + fmt], input="\n".join(new) + "\n",
-                           capture_output=True, text=True, errors="replace", timeout=1500)
+                           capture_output=True, text=True, errors="replace", timeout=1500, check=False)
         if p.returncode != 0:
             raise RuntimeError(f"git log failed in {d}: {p.stderr.strip()[:200]}")
         out = p.stdout
@@ -173,7 +173,7 @@ def sweep_store(common, d, cache):
         tools = tools_from_message(body + " " + subject, author, email)
         if scope == "agent_author":
             tools |= tools_from_author(author)
-        date_utc = datetime.datetime.fromisoformat(adate).astimezone(datetime.timezone.utc).strftime("%Y-%m-%d")
+        date_utc = datetime.datetime.fromisoformat(adate).astimezone(datetime.UTC).strftime("%Y-%m-%d")
         cache[sha] = [sha[:12], project, date_utc, author, scope, "|".join(sorted(tools)), len(parents) > 1, files, binary,
                       0, subject[:100]] + [add[c] for c in CATS] + [rem[c] for c in CATS]
     for sha in shas:
@@ -192,7 +192,8 @@ def main():
     print(f"object stores: {len(stores)}", file=sys.stderr)
     seen, rows, skipped = {}, [], []
     store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.pkl")
-    ver = hashlib.sha1(open(__file__, "rb").read()).hexdigest()[:12]  # an edit to the category or scope rules invalidates every cached row
+    with open(__file__, "rb") as fh:
+        ver = hashlib.sha1(fh.read()).hexdigest()[:12]  # an edit to the category or scope rules invalidates every cached row
     try:
         with open(store_file, "rb") as fh:
             cached = pickle.load(fh)
