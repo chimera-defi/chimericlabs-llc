@@ -8,7 +8,7 @@ usage: snapshot_weekly.py [--csv PATH] [--sync-from PATH]
 Product split (Claude Code / Chats / Cowork / Other) is only on the web Settings > Usage page; the CLI does
 not print it, so those columns stay empty until something supplies them.
 """
-import argparse, csv, datetime as dt, re, subprocess, sys
+import argparse, csv, datetime as dt, os, re, subprocess, sys, tempfile
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -54,12 +54,19 @@ def main():
     if today not in rows:
         rows[today] = {"date": today, **read_usage(now)}
     a.csv.parent.mkdir(parents=True, exist_ok=True)
-    tmp = a.csv.with_suffix(".tmp")
-    with open(tmp, "w", newline="") as f:
-        w = csv.DictWriter(f, COLS, restval="")
-        w.writeheader()
-        w.writerows(rows[d] for d in sorted(rows))
-    tmp.replace(a.csv)
+    fd, tmp = tempfile.mkstemp(prefix=".weekly_limit-", suffix=".tmp", dir=os.fspath(a.csv.parent))
+    try:
+        with os.fdopen(fd, "w", newline="") as f:
+            w = csv.DictWriter(f, COLS, restval="")
+            w.writeheader()
+            w.writerows(rows[d] for d in sorted(rows))
+        os.replace(tmp, a.csv)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
     print(f"{a.csv}: {len(rows)} rows, today {rows[today]}")
 
 

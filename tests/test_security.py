@@ -53,8 +53,6 @@ class SymlinkBoundary(unittest.TestCase):
             d.cleanup()
 
 
-
-
 class CheckOrphansBoundary(unittest.TestCase):
     def test_resolve_rejects_traversal_outside_site(self):
         d, root, outside = SymlinkBoundary().make()
@@ -79,8 +77,6 @@ class CheckOrphansBoundary(unittest.TestCase):
             self.assertNotIn("0 of 0", p.stdout)
         finally:
             d.cleanup()
-
-
 
 
 class ShareOutput(unittest.TestCase):
@@ -144,8 +140,6 @@ class ShareOutput(unittest.TestCase):
             d.cleanup()
 
 
-
-
 class MirrorSanitizer(unittest.TestCase):
     def test_drops_event_handlers_and_javascript_urls(self):
         from mirror_eth2_articles import ArticleMirror
@@ -162,6 +156,43 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertNotIn("java&#115;cript:", out)
             self.assertIn('href="https://example.test/ok"', out)
 
+
+class LocalFileBoundaries(unittest.TestCase):
+    def test_commit_sweep_does_not_unpickle_cache(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = pathlib.Path(d) / "home"
+            cache = home / ".cache" / "token-usage" / "commit_rows.pkl"
+            cache.parent.mkdir(parents=True)
+            marker = pathlib.Path(d) / "pwned"
+
+            class Evil:
+                def __reduce__(self):
+                    return (open, (str(marker), "w"))
+
+            cache.write_bytes(pickle.dumps({"ver": "x", "rows": Evil()}))
+            env = dict(os.environ, HOME=str(home))
+            p = subprocess.run([sys.executable, str(REPO / "scripts/token-usage/commit_sweep.py"),
+                                str(pathlib.Path(d) / "out.csv"), "--roots", str(home)],
+                               capture_output=True, text=True, env=env)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertFalse(marker.exists())
+
+    def test_snapshot_weekly_does_not_overwrite_through_tmp_symlink(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            victim = root / "victim.txt"
+            victim.write_text("ORIGINAL")
+            today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+            target = root / "weekly_limit.csv"
+            cols = ("date,week_reset,percent_used,fable_percent,split_claude_code,split_chats,"
+                    "split_cowork,split_other,sampled_at")
+            target.write_text(cols + "\n" + f"{today},2026-12-20T00:00:00+00:00,50,,,,,,\n")
+            (root / "weekly_limit.tmp").symlink_to(victim)
+            p = subprocess.run([sys.executable, "-I", str(REPO / "scripts/token-usage/snapshot_weekly.py"),
+                                "--csv", str(target)], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(victim.read_text(), "ORIGINAL")
+            self.assertIn(today, target.read_text())
 
 
 if __name__ == "__main__":
