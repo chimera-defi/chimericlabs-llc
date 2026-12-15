@@ -49,10 +49,20 @@ def meta(src, key):
     return unesc(m.group(1)) if m else None
 
 
+def inside_root(root, p):
+    try:
+        p.resolve().relative_to(root.resolve())
+        return True
+    except (ValueError, OSError, RuntimeError):
+        return False
+
+
 def pages(root):
     for p in sorted(root.rglob("*.html")):
         rel = p.relative_to(root)
-        if SKIP & set(rel.parts[:-1]) or rel.name in SKIP_FILES or rel.name.endswith(".card.html") or not is_page(p):
+        if SKIP & set(rel.parts[:-1]) or rel.name in SKIP_FILES or rel.name.endswith(".card.html"):
+            continue
+        if not inside_root(root, p) or not is_page(p):
             continue
         yield p
 

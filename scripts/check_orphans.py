@@ -37,6 +37,14 @@ def is_page(path):
     return "<html" in head or "<title" in head
 
 
+def inside_root(root, path):
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except (ValueError, OSError, RuntimeError):
+        return False
+
+
 def resolve(root, page, href):
     """Map an href on `page` to a site path like 'research/sha256/index.html', or None if off-site."""
     base = "https://chimericlabs.xyz/" + page.relative_to(root).as_posix()
@@ -66,7 +74,8 @@ def main():
     if not (root / "index.html").is_file():
         print(f"check_orphans: {root}/index.html is missing; cannot walk links from the home page", file=sys.stderr)
         sys.exit(1)
-    pages = {p.relative_to(root).as_posix() for p in root.rglob("*.html") if is_page(p)}
+    pages = {p.relative_to(root).as_posix() for p in root.rglob("*.html")
+             if inside_root(root, p) and is_page(p)}
     linked_from = {p: set() for p in pages}
     seen, queue = {"index.html"}, ["index.html"]
     while queue:
