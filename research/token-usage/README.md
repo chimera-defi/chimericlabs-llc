@@ -16,13 +16,15 @@ Stages (labels as the script prints them; stage 2, the commit and lines-of-code 
 
 - **1/6** Tokens: usage audit, Claude session csvs, Codex sessions, ledger, MCP log, storage.
 - **3/6** Models by week and the node-operations campaign (full run only).
-- **4/6** Codex daily split. Fresh csv and txt files are copied into the generator's `handoff/` folder. The last-7-days files are rebuilt.
+- **4/6** Codex daily split. Fresh csv and txt files are copied into the generator's `handoff/` folder. The last-7-days files are rebuilt, then `case_studies.py` recomputes the section 9 case studies from DispatchBench rows, local Claude transcripts and the handoff files. It writes `case_studies.json` (numbers and text) and `case_studies.html` (the snippet, rendered from the json), and stops if a recomputed number differs from the benchmark report. DispatchBench lives at `DISPATCHBENCH` (default `~/workspace/dispatchbench/results`).
 - **4b** Consolidated daily table: `commit_sweep.py` (one pass over every repo; reused by `--quick` when the table exists), then `build_daily.py` writes `daily.csv` and `monthly.csv` into `handoff/`. Tokens come from the previous `data.json`, so the table is rebuilt from the fresh one before the second build. The last step runs `validate_daily.py`, which fails if the page and the table disagree. Both csv files are published here.
+- **4d** Events: `events.py` derives the model markers from the raw files into one `events.csv` the chart reads.
 - **5/6** `build_v5.py` (private and `--public`), then `fable_callers.py`, then both builds again. The first build writes the MCP totals the traffic step reads; the second embeds its output. Then `check_v5.py` and `public_leak_scan.py`.
 - **6/6** Copy the public page and data here.
 - **6b** Traffic into `data.json`: `fable_callers.py` reads the bus database and Claude/Codex logs read-only and adds `traffic` (bus senders and recipients, who started each Fable run and by what path, Opus 5.5 comparison, coverage dates). Aggregates only; no session names or prompts. About 40 s. One paused consumer is renamed "Another consumer" and its own block is dropped, so its name never ships.
-
-Stage 4/6 also runs `case_studies.py`. It recomputes the section 9 case studies from DispatchBench rows, local Claude transcripts and the handoff files, and writes `case_studies.json` (numbers and text) and `case_studies.html` (the snippet, rendered from the json). It stops if a recomputed number differs from the benchmark report. DispatchBench lives at `DISPATCHBENCH` (default `~/workspace/dispatchbench/results`).
+- **6c/6** Copy `daily.csv` and `monthly.csv` here, then run `validate_daily.py` to check them against `data.json`.
+- **7** Export the token series into `research/data/` with `export.py`, restate commit-count drops, and run `check_data.py --fresh`.
+- **8** Tool-error families for the weekly self-improve pass, written outside the repo and never published; a failure does not stop the refresh.
 
 Section 9 (case studies) and the traffic donuts in section 10 are read from `handoff/case_studies.html` and `handoff/section10-snippet.html` at build time.
 
