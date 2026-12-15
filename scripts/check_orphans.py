@@ -52,7 +52,9 @@ def resolve(root, page, href):
     if path == "" or path.endswith("/"):
         path += "index.html"
     target = root / path
-    if not target.exists() and (root / path / "index.html").exists():
+    if target.is_dir() and (target / "index.html").exists():
+        target = target / "index.html"
+    elif not target.exists() and (root / path / "index.html").exists():
         target = root / path / "index.html"
     return target.relative_to(root).as_posix() if target.exists() else None
 

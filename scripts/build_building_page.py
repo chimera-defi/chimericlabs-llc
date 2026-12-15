@@ -119,8 +119,10 @@ def build_groups(projects, carried=()):
         g["first"] = p["first"] if g["first"] is None else min(g["first"], p["first"])
         g["last"] = p["last"] if g["last"] is None else max(g["last"], p["last"])
         g["repos"].update(p["repos"])
+    carried_labels = set(carried) if isinstance(carried, dict) else {
+        c.get("label") if isinstance(c, dict) else c for c in carried}
     for key, label, _ in GROUPS:
-        if groups[key]["n"] == 0 and groups[key]["label"] not in carried:
+        if groups[key]["n"] == 0 and groups[key]["label"] not in carried_labels:
             sys.exit(f"no commits matched named group {key}")
     return groups
 
@@ -203,7 +205,7 @@ def donut_html(slices, total, data_through, *, compact=False):
     ranked = sorted(range(len(slices)), key=lambda i: (-slices[i]["n"], i))[:3]
     top = [f'{html.escape(slices[i]["label"])} {pcts[i]:.1f}%' for i in ranked]
     aria = (f"Commits by project since October 2025, {total:,} in all, merged or not. Largest: "
-            f"{top[0]}, {top[1]}, {top[2]}.")
+            f"{', '.join(top)}.")
     figure = "\n".join([
         '<figure class="article-chart article-donut">',
         '<h3>Commits by project, merged or not</h3>' if compact else '<h3>Commits by project since October 2025, merged or not</h3>',
