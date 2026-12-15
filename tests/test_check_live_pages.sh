@@ -20,4 +20,10 @@ out=$(RETRY_WAIT=0 bash scripts/check_live_pages.sh "$d/no-such" http://127.0.0.
 mkdir "$d/empty"
 out=$(RETRY_WAIT=0 bash scripts/check_live_pages.sh "$d/empty" http://127.0.0.1:18931 2>&1); rc=$?
 { [ "$rc" = 1 ] && [[ $out == *"no .html pages"* ]]; } || { echo "FAIL empty site: rc=$rc out=$out"; fail=1; }
+cp "$d/built/a.html" "$d/live/a.html"; cp "$d/built/my page.html" "$d/live/"
+case_() {  # same, with CHECK_JOBS=abc: must fail loudly, never pass
+  local out rc; out=$(CHECK_JOBS=abc RETRY_WAIT=0 bash scripts/check_live_pages.sh "$d/built" http://127.0.0.1:18931 2>&1); rc=$?
+  { [ "$rc" = 2 ] && [[ $out == *"CHECK_JOBS must be"* ]]; } || { echo "FAIL bad jobs: rc=$rc out=$out"; fail=1; }
+}
+case_
 [ $fail = 0 ] && echo "ok check_live_pages"; exit $fail
