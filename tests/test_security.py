@@ -1,6 +1,9 @@
 """Security regression tests for site scripts. Run: python3 -m unittest tests/test_security.py"""
 import base64
+import datetime as dt
+import os
 import pathlib
+import pickle
 import subprocess
 import sys
 import tempfile
@@ -9,6 +12,7 @@ import unittest
 REPO = pathlib.Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+import check_orphans  # noqa: E402
 import share  # noqa: E402
 
 GIF = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==")
@@ -47,6 +51,89 @@ class SymlinkBoundary(unittest.TestCase):
             self.assertNotIn("evil.html", p.stdout)
         finally:
             d.cleanup()
+
+
+
+
+class ShareOutput(unittest.TestCase):
+    def test_watch_page_escapes_untrusted_video_fields(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        (root / "assets" / "cards" / "home.jpg").write_bytes(GIF)
+        (root / "watch" / "a").mkdir(parents=True)
+        (root / "watch" / "a" / "card.jpg").write_bytes(GIF)
+        (root / "index.html").write_text(
+            '<html><head><title>Home</title><link rel="icon" href="/favicon.ico" onload="alert(9)"></head>'
+            '<body><main><h2 id=\'x" onmouseover="alert(4)\'>Clip</h2>'
+            '<video controls poster=\'posters/a.png" onerror="alert(1)\' aria-label="Clip" width="1280" height="720" lang=\'en" onload="alert(2)\'>'
+            '<source src="films/a.mp4" type="video/mp4">'
+            '<track kind="captions" src="captions/en.vtt" onerror="alert(3)">'
+            '</video></main></body></html>')
+        try:
+            share.apply(root)
+            doc = (root / "watch" / "a" / "index.html").read_text()
+            for payload in ('onerror="alert(1)"', 'onload="alert(2)"', 'onerror="alert(3)"',
+                            'onmouseover="alert(4)"', 'onload="alert(9)"'):
+                self.assertNotIn(payload, doc)
+            self.assertIn('&quot; onerror=&quot;', doc)
+            self.assertIn('src="../../../captions/en.vtt"', doc)
+            self.assertNotIn(' default', doc.split("<track", 1)[1].split(">", 1)[0])
+        finally:
+            d.cleanup()
+
+    def test_apply_does_not_write_watch_page_through_symlink_outside(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        (root / "assets" / "cards" / "home.jpg").write_bytes(GIF)
+        (root / "watch" / "a").mkdir(parents=True)
+        outside = pathlib.Path(d.name) / "outside.html"
+        outside.write_text(PAGE)
+        (root / "watch" / "a" / "index.html").symlink_to(outside)
+        (root / "index.html").write_text(
+            '<html><head><title>Home</title></head><body><main><h2>Clip</h2>'
+            '<video poster="posters/a.png" aria-label="Clip"><source src="films/a.mp4" type="video/mp4"></video>'
+            '</main></body></html>')
+        try:
+            share.apply(root)
+            self.assertEqual(outside.read_text(), PAGE)
+        finally:
+            d.cleanup()
+
+    def test_cards_does_not_follow_dangling_card_symlink_outside(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        outside = pathlib.Path(d.name) / "outside" / "home.jpg"
+        (root / "assets" / "cards" / "home.jpg").symlink_to(outside)
+        (root / "index.html").write_text(
+            '<html><head><title>Home</title></head><body><main><p>hi</p></main></body></html>')
+        try:
+            share.cards(root)
+            self.assertFalse(outside.exists())
+        finally:
+            d.cleanup()
+
+
+
+
+class MirrorSanitizer(unittest.TestCase):
+    def test_drops_event_handlers_and_javascript_urls(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            parser.feed('<main><img src="/a.png" onerror="alert(1)">'
+                        '<a href="javascript:alert(2)">x</a>'
+                        '<a href="java&#115;cript:alert(3)">y</a>'
+                        '<a href="/ok">ok</a></main>')
+            parser.close()
+            out = "".join(parser.output)
+            self.assertNotIn("onerror", out)
+            self.assertNotIn("javascript:", out.lower())
+            self.assertNotIn("java&#115;cript:", out)
+            self.assertIn('href="https://example.test/ok"', out)
+
 
 
 if __name__ == "__main__":

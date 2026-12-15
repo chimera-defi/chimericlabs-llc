@@ -22,6 +22,20 @@ ARTICLES = {
 }
 URL_ATTRIBUTE = re.compile(r'''(\b(?:href|src)\s*=\s*)(["'])(.*?)\2''', re.I)
 CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.I)
+EVENT_ATTRIBUTE = re.compile(r'''\s+on[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)''', re.I)
+URL_ATTRS = re.compile(
+    r'''(\b[\w:-]*(?:href|src|action|formaction|poster)\s*=\s*)(["'])(.*?)\2''', re.I | re.S
+)
+
+
+def clean_tag(tag):
+    tag = EVENT_ATTRIBUTE.sub("", tag)
+    def safe(match):
+        value = unescape(match[3]).strip().lower()
+        if value.startswith(("javascript:", "vbscript:", "data:text/html", "data:image/svg+xml")):
+            return match[1] + match[2] + "#" + match[2]
+        return match[0]
+    return URL_ATTRS.sub(safe, tag)
 
 
 @lru_cache(maxsize=None)
@@ -124,8 +138,8 @@ class ArticleMirror(HTMLParser):
                 if href:
                     self.output.append(shared_css(href, self.source, self.origin, self.assets))
                 return
-        # Preserve raw SVG attribute casing and all article markup.
-        self.output.append(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
+        # Preserve raw SVG attribute casing and all article markup, minus active attributes.
+        self.output.append(clean_tag(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text())))
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
             self.output.append(
