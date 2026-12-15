@@ -31,6 +31,8 @@ def build(html, canonical):
     html = re.sub(r'<link href="https://fonts\.googleapis[^>]*>\n?', '', html)
     html = re.sub(r'<link rel="stylesheet" href="\.\./\.\./([^"]+)">',
                   lambda m: "<style>\n" + (ROOT / m.group(1)).read_text().strip() + "\n</style>", html)
+    html = re.sub(r'<script type="module" src="\.\./\.\./([^"]+)"></script>',
+                  lambda m: '<script type="module">\n' + (ROOT / m.group(1)).read_text().strip() + '\n</script>', html)
     html = re.sub(r'<link rel="icon"[^\n]*>', lambda m: FAVICON, html)
     if canonical:
         html = re.sub(r'<link rel="canonical"[^\n]*>', lambda m: f'<link rel="canonical" href="{canonical}">', html)

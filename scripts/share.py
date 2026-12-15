@@ -92,6 +92,18 @@ def card_rel(root, p):
     return f"assets/cards/{slug or 'home'}.jpg"
 
 
+def local_asset(root, p, url):
+    """Path on disk for an og:image URL or relative reference, or None when it is off-site."""
+    if not url:
+        return None
+    path = url.split("?", 1)[0].split("#", 1)[0]
+    if path.startswith(SITE + "/"):
+        return root / path[len(SITE) + 1:]
+    if "://" in path or path.startswith("//"):
+        return None
+    return p.parent / path.lstrip("/")
+
+
 def shorten(s, n):
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0].rstrip(",;:. ") + "…"
 
@@ -389,7 +401,7 @@ def cards(root):
                 n += 1
         dst = root / card_rel(root, p)
         if not dst.exists():
-            own = info["og_image"] and p.parent / info["og_image"].replace(SITE + "/" + p.parent.relative_to(root).as_posix() + "/", "")
+            own = local_asset(root, p, info["og_image"])
             if own and own.exists() and any(v['poster'] == own.name for v in videos(info['src'])):  # a video's poster, else the title
                 crop2(own, dst)
             else:
