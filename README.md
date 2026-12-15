@@ -42,7 +42,7 @@ curl -fsSL --retry 3 https://raw.githubusercontent.com/chimera-defi/dispatchbenc
 ```
 
 Four eth2-quickstart articles are mirrored into `/research/eth2/` on every deploy
-and daily, with their styles and fonts served from `assets/`, links between the
+and daily, with their styles and fonts served from `/research/eth2/assets/`, links between the
 articles, and links back to the originals. Refresh them with
 `gh workflow run pages.yml -R chimera-defi/chimericlabs-llc`. For a local preview,
 download the articles and serve the site, then open
