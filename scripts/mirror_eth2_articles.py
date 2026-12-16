@@ -10,7 +10,7 @@ from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import URLError
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import urlopen
 
 from share import clean_tag
@@ -23,7 +23,7 @@ ARTICLES = {
     "how-we-tested-with-claude": ("How", "Bake-off With Claude"),
     "bakeoff-harness": ("The bake-off harness",),
 }
-URL_ATTRIBUTE = re.compile(r'''(\b(?:href|src)\s*=\s*)(["'])(.*?)\2''', re.IGNORECASE)
+URL_ATTRIBUTE = re.compile(r'''(?<![\w:-])((?:xlink:)?(?:href|src)\s*=\s*)(["'])(.*?)\2''', re.IGNORECASE)
 CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.IGNORECASE)
 
 
@@ -42,10 +42,8 @@ def fetch(url, attempts=3):
 
 
 def source_url(source, path):
-    parts = urlsplit(path)
-    return urljoin(source.rstrip("/") + "/", parts.path.lstrip("/")) + (
-        "?" + parts.query if parts.query else ""
-    )
+    parts = urlsplit(urljoin(source.rstrip("/") + "/", path))
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ""))
 
 
 def shared_css(href, source, origin, assets):
