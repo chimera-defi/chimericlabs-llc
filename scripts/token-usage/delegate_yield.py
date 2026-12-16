@@ -155,9 +155,18 @@ def commits_into(acc, commits_csv, sha_lane):
     unattributed = 0
     if not os.path.isfile(commits_csv): return unattributed
     landed_pr = sha_lane.get("_pr_landed", set())
+    short_sha = {}
+    for k, v in sha_lane.items():
+        if isinstance(k, str) and 0 < len(k) < 12 and re.fullmatch(r"[0-9a-f]+", k):
+            short_sha.setdefault(len(k), {}).setdefault(k, v)
     for r in csv.DictReader(open(commits_csv, encoding="utf-8", newline="")):
         if r.get("scope") == "third_party" or r.get("is_merge") == "True" or r.get("date_utc", "") < START: continue
-        lane = sha_lane.get(r["sha"]) or sha_lane.get(r["sha"][:12]) or lane_of_coauthors(r.get("coauthors", "")) or lane_of_text(r.get("author", ""))
+        sha = r["sha"]; lane = sha_lane.get(sha) or sha_lane.get(sha[:12])
+        if not lane:
+            for n, m in sorted(short_sha.items(), reverse=True):
+                lane = m.get(sha[:n])
+                if lane: break
+        lane = lane or lane_of_coauthors(r.get("coauthors", "")) or lane_of_text(r.get("author", ""))
         if not lane: unattributed += 1; continue
         a = acc[(lane, week_of(r["date_utc"]))]; add(a, "produced", 1)
         if r.get("on_main") == "1" or r["sha"] in landed_pr:
