@@ -9,6 +9,7 @@ the pages that link to it.
 import argparse
 import os
 import pathlib
+import re
 import sys
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlsplit
@@ -31,10 +32,14 @@ class Links(HTMLParser):
             self.found.append(a["src"])
 
 
+REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"refresh"|'refresh'|refresh)""", re.I)
+
+
 def is_page_text(text):
-    head = text[:4000].lower()
-    if 'http-equiv="refresh"' in head:
+    head = text[:4000]
+    if REDIRECT.search(head):
         return False  # redirect stubs need no inbound link
+    head = head.lower()
     return "<html" in head or "<title" in head
 
 

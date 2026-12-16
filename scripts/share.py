@@ -161,12 +161,14 @@ def local_asset(root, p, url):
         return None
     path = url.split("?", 1)[0].split("#", 1)[0]
     if path.startswith(SITE + "/"):
-        return root / path[len(SITE) + 1:]
-    if "://" in path or path.startswith("//"):
+        target = root / path[len(SITE) + 1:]
+    elif "://" in path or path.startswith("//"):
         return None
-    if path.startswith("/"):
-        return root / path.lstrip("/")
-    return p.parent / path
+    elif path.startswith("/"):
+        target = root / path.lstrip("/")
+    else:
+        target = p.parent / path
+    return target if inside_root(root, target) else None
 
 
 def shorten(s, n):
