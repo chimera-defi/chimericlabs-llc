@@ -9,7 +9,7 @@ from pathlib import Path
 ACQ, H = Path(sys.argv[1]), Path(sys.argv[2])
 SUBDIRS = ['.', 'data_refresh', 'ledger', 'commits', 'loc', 'models', 'eth2']
 NEVER = {'headline_counts.json', 'costs'+'_ledger.csv', 'LIFETIME_TOKENS_DAILY_20261029.csv', 'commits.csv', 'commits_daily.csv',
-         'commits_actor_daily.csv', 'last7_daily.csv', 'claude_daily_best.csv'}
+         'commits_actor_daily.csv', 'last7_daily.csv', 'claude_daily_best.csv', 'mac_codexbar.csv'}
 RENAME = {'codex_files.csv': 'codex_session_files.csv'}  # acquisition name -> handoff name
 changed = []
 
@@ -28,7 +28,7 @@ def merge_dim(old, new):
     return buf.getvalue().encode()
 for sub in SUBDIRS:
     for src in sorted((ACQ/sub).glob('*')):
-        if not src.is_file() or src.suffix not in ('.csv', '.txt') or src.name in NEVER: continue
+        if not src.is_file() or src.suffix not in ('.csv', '.txt') or src.name in NEVER or src.name.startswith('mac_codexbar'): continue
         dst = H/RENAME.get(src.name, src.name)
         if not dst.exists(): continue
         data = src.read_bytes()

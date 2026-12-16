@@ -4,6 +4,7 @@ Claude comes from claude_daily_dim.csv, Codex totals from codex_daily_corrected.
 usage: last7.py HANDOFF_DIR [OUT_DIR]   (OUT_DIR defaults to HANDOFF_DIR)"""
 import csv
 import json
+import re
 import sys
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta, timezone
@@ -12,7 +13,8 @@ from pathlib import Path
 
 H = Path(sys.argv[1]); OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else H
 through = (H/'data_through.txt').read_text().strip()
-t = datetime.fromisoformat(through).astimezone(UTC)
+t = datetime.fromisoformat(through)
+t = t.replace(tzinfo=UTC) if t.tzinfo is None else t.astimezone(UTC)
 today = t.date()
 days = [(today - timedelta(days=n)).isoformat() for n in range(7, 0, -1)]
 partial = today.isoformat()
@@ -21,7 +23,7 @@ partial = today.isoformat()
 def cache_read_weight(model):
     m = (model or '').lower()
     if 'fable' in m: return Decimal('.025')
-    if m in ('claude-opus-5-5', 'claude-sonnet-5-5'): return Decimal('.05')
+    if re.search(r'(?:opus|sonnet)-5[-.]5(?!\d)', m): return Decimal('.05')
     return Decimal('.1')
 
 
