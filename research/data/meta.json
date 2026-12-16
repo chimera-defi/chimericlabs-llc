@@ -8,9 +8,9 @@
   "source": "advisor_message rows in usage.iterations of Claude transcripts still on disk"
  },
  "commits": {
-  "generated_at": "2026-12-15T00:32:49Z",
+  "generated_at": "2026-12-16T15:51:19Z",
   "method": "UTC author date; outside authors out; commits_landed = non-merge on main/master, copies of one change collapsed; commits_all_refs = every commit on a branch, remote or tag, merges included; private repos fold into Other private work",
-  "rows": 1339,
+  "rows": 1356,
   "source": "scripts/token-usage/commit_sweep.py"
  },
  "generated_at": "2026-12-15T00:34:44+00:00",

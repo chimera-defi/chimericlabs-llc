@@ -297,7 +297,7 @@ def main():
             '<p>Commits map to lanes from swarm branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers.</p>',
             f'<p>{unattributed} commits could not be attributed to a lane.</p>',
             '<p>Landed means on a default branch or in a merged PR. Test-only and formatting-only commits are split out by diff paths.</p>',
-            f'<p>rv reviews returned {rv["land"]} land and {rv["drop"]} drop verdicts ({rv["other"]} other); rv runs changed the branch in {rv["changed"]} of {rv["runs"]} runs ({round(100 * rv["changed"] / rv["runs"], 1) if rv["runs"] else 0}%).</p>']
+            f'<p>RV reviews returned {rv["land"]} land and {rv["drop"]} drop verdicts. Another {rv["other"]} were other. RV runs changed the branch in {rv["changed"]} of {rv["runs"]} runs. That is {round(100 * rv["changed"] / rv["runs"], 1) if rv["runs"] else 0}% of runs.</p>']
     os.makedirs(os.path.dirname(out_html) or ".", exist_ok=True)
     open(out_html, "w", encoding="utf-8").write("\n".join(html) + "\n")
     print(f"wrote {out_csv} ({len(ranked)} lanes, {len(weekly)} lane-weeks)")
