@@ -70,6 +70,11 @@ def category(path):
     return "other"
 
 
+def coauthors(text):
+    names = re.findall(r"(?im)^\s*co-authored-by:\s*([^<\n]+)", text)
+    return "|".join(dict.fromkeys(n.strip()[:60] for n in names if n.strip()))
+
+
 def tools_from_message(text, author, email):
     t = set()
     if re.search(r"Co-Authored-By:\s*Claude", text, re.IGNORECASE) or re.search(r"Generated with \[?Claude Code", text):
@@ -176,7 +181,7 @@ def sweep_store(common, d, cache):
             tools |= tools_from_author(author)
         date_utc = datetime.datetime.fromisoformat(adate).astimezone(datetime.UTC).strftime("%Y-%m-%d")
         cache[sha] = [sha[:12], project, date_utc, author, scope, "|".join(sorted(tools)), len(parents) > 1, files, binary,
-                      0, subject[:100]] + [add[c] for c in CATS] + [rem[c] for c in CATS]
+                      0, subject[:100]] + [add[c] for c in CATS] + [rem[c] for c in CATS] + [coauthors(body)]
     for sha in shas:
         if sha in cache:
             yield cache[sha][:9] + [1 if sha in main else 0] + cache[sha][10:], sha
@@ -231,7 +236,7 @@ def main():
         raise
     rows.sort(key=lambda r: (r[2], r[0]))
     header = ["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject"] \
-        + ["added_" + c for c in CATS] + ["removed_" + c for c in CATS]
+        + ["added_" + c for c in CATS] + ["removed_" + c for c in CATS] + ["coauthors"]
     with open(args.out, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(header)

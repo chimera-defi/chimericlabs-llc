@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_daily  # noqa: E402
 import commit_sweep  # noqa: E402
+import delegate_yield  # noqa: E402
 import validate_daily  # noqa: E402
 
 
@@ -160,6 +161,35 @@ class Daily(unittest.TestCase):
         del rows[2]
         csv.writer(open(self.o, "w", newline="")).writerows(rows)
         self.assertTrue(any("contiguous" in e for e in validate_daily.validate(self.o, self.j, legacy=True)[0]))
+
+
+class DelegateYield(unittest.TestCase):
+    def test_lane_from_coauthors_and_author(self):
+        self.assertEqual(delegate_yield.lane_of_coauthors("DeepSeek V4.1 Flash"), "DeepSeek")
+        self.assertEqual(delegate_yield.lane_of_coauthors("Claude Sonnet 5.5|Gemini 4 Neon"), "Claude Sonnet")
+        self.assertEqual(delegate_yield.lane_of_coauthors("Chimera|GPT-5 Codex"), "Codex")
+        self.assertIsNone(delegate_yield.lane_of_coauthors("Chimera|Claude"))
+        self.assertEqual(delegate_yield.lane_of_text("Devin SWE 1.6"), "Devin")
+
+    def test_test_and_format_only_split(self):
+        r = commit_row("a", "2026-10-01", 0, 0)
+        r["added_test"] = r["removed_test"] = "4"
+        self.assertEqual(delegate_yield.classify_commit(r), "test")
+        r = commit_row("b", "2026-10-01", 0, 0); r["added_src"] = "7"; r["subject"] = "style(core): reformat imports"
+        self.assertEqual(delegate_yield.classify_commit(r), "format")
+        r = commit_row("c", "2026-10-01", 3, 1); r["subject"] = "fix: handle whitespace in input"
+        self.assertEqual(delegate_yield.classify_commit(r), "")
+
+    def test_ratios_rank_and_flag(self):
+        a = delegate_yield.blank()
+        a.update(tokens=1000, tokens_known=True, quality=4, landed=5, not_quality=1, prs=2, runs=4, runs_with_commit=3, branches=3, branches_landed=2)
+        r = delegate_yield.finish_row("DeepSeek", "total", a)
+        self.assertEqual((r["tokens_per_landed_commit"], r["tokens_per_merged_pr"]), (250, 500))
+        self.assertEqual((r["share_runs_with_commit"], r["share_branches_landed"]), (75.0, 66.7))
+        z = delegate_yield.blank(); z.update(tokens=2_000_000, tokens_known=True, runs=2)
+        f = delegate_yield.finish_row("Gemini", "2026-12-14", z)
+        self.assertEqual(f["flag"], "HIGH TOKENS, NO LANDED WORK")
+        self.assertEqual((f["share_runs_with_commit"], f["share_branches_landed"]), (0.0, 0.0))
 
 
 if __name__ == "__main__":
