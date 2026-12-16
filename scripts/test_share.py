@@ -211,7 +211,7 @@ class EndToEnd(unittest.TestCase):
             self.assertIn('property="og:title" content="Home"', page)
             doc = watch.read_text()
             self.assertIn("<title>Clip one — Home</title>", doc)
-            self.assertIn('src="../../../films/a.mp4"', doc)
+            self.assertIn('src="../../films/a.mp4"', doc)
             self.assertNotIn(" default", doc.split("<track", 1)[1].split(">", 1)[0])
 
             share.apply(root)  # second run must not duplicate bars or meta

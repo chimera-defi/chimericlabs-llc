@@ -141,6 +141,7 @@ class ShareCards(unittest.TestCase):
         self.assertEqual(share.local_asset(root, p, "https://chimericlabs.xyz/assets/cards/a.jpg?v=1"),
                          root / "assets/cards/a.jpg")
         self.assertEqual(share.local_asset(root, p, "poster.png?v=2#x"), p.parent / "poster.png")
+        self.assertEqual(share.local_asset(root, p, "/assets/cards/a.jpg?v=1"), root / "assets/cards/a.jpg")
         self.assertIsNone(share.local_asset(root, p, "https://example.com/a.jpg"))
         self.assertIsNone(share.local_asset(root, p, None))
 
