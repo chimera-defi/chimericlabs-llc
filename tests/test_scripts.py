@@ -90,5 +90,26 @@ class ShareAttributes(unittest.TestCase):
         self.assertEqual(share.attr(tag, "id"), "v1")
 
 
+class ShareWatchPaths(unittest.TestCase):
+    def test_root_index_video_page_links_two_levels_up(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "assets" / "cards").mkdir(parents=True)
+            (root / "assets" / "cards" / "home.jpg").write_bytes(b"card")
+            (root / "watch" / "film").mkdir(parents=True)
+            (root / "watch" / "film" / "card.jpg").write_bytes(b"card")
+            (root / "index.html").write_text(
+                '<html><head><title>Home</title></head><body><main><h2 id="film">Film</h2>'
+                '<video poster="poster.png" aria-label="Film" width="1280" height="720">'
+                '<source src="film.mp4" type="video/mp4"></video></main></body></html>')
+            share.apply(root)
+            doc = (root / "watch" / "film" / "index.html").read_text()
+            self.assertIn('href="../../assets/', doc)
+            self.assertIn('poster="../../poster.png"', doc)
+            self.assertIn('src="../../film.mp4"', doc)
+            self.assertIn('href="../../#film"', doc)
+            self.assertNotIn('../../../', doc)
+
+
 if __name__ == "__main__":
     unittest.main()

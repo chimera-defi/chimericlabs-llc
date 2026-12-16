@@ -344,7 +344,7 @@ def watch_page(root, p, info, v):
     base = p.parent.relative_to(root).as_posix()
     at = lambda f: posixpath.normpath(f"{base}/{f}")  # a video reused from another page keeps a clean URL
     mp4 = esc(f"{SITE}/{at(v['mp4'])}")
-    pre = "../../../"
+    pre = "../" * len(d.relative_to(root).parts)
     rel_mp4, rel_poster = esc(f"{pre}{at(v['mp4'])}"), esc(f"{pre}{at(v['poster'])}")
     vtags = (f'<meta property="og:video" content="{mp4}">\n<meta property="og:video:secure_url" content="{mp4}">\n'
              f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{w}">\n'
