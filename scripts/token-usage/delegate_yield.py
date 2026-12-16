@@ -191,21 +191,30 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane):
         lane = id_lane.get(tid) if tid else branch_lane.get(head)
         if lane: add(acc[(lane, week_of(dt))], "prs", 1)
         else: todo.append((repo, pr.get("number"), dt))
+    cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_commits.json")
+    try: cache = json.load(open(cache_path, encoding="utf-8"))
+    except Exception: cache = {}
     def commits_lane(repo, num):
-        try:
-            p = subprocess.run(["gh", "api", f"repos/{repo}/pulls/{num}/commits?per_page=100"], capture_output=True, text=True, timeout=45)
-            items = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else []
-            lane, shas = None, []
-            for c in items:
-                co = c.get("commit") or {}
-                shas.append((co.get("sha") or c.get("sha") or "sha")[:12])
-                msg = co.get("message") or ""
-                a = co.get("author") or {}
-                lane = lane or lane_of_coauthors("|".join(re.findall(r"(?im)^\s*co-authored-by:\s*([^<\n]+)", msg))) or lane_of_text(a.get("name", "") + " " + a.get("email", ""))
-            return lane, shas
-        except Exception: return None, []
+        key = f"{repo}#{num}"
+        if key in cache: items = cache[key]
+        else:
+            try:
+                p = subprocess.run(["gh", "api", f"repos/{repo}/pulls/{num}/commits?per_page=100"], capture_output=True, text=True, timeout=45)
+                raw = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else None
+            except Exception: raw = None
+            if raw is None: return None, []
+            items = cache[key] = [[(c.get("sha") or "")[:12], (c.get("commit") or {}).get("message") or "",
+                                   " ".join((((c.get("commit") or {}).get("author") or {}).get(k) or "") for k in ("name", "email"))] for c in raw]
+        lane = None
+        for sha, msg, who in items:
+            lane = lane or lane_of_coauthors("|".join(re.findall(r"(?im)^\s*co-authored-by:\s*([^<\n]+)", msg))) or lane_of_text(who)
+        return lane, [i[0] for i in items]
     with ThreadPoolExecutor(max_workers=8) as pool:
         got = list(pool.map(lambda x: commits_lane(x[0], x[1]), todo))
+    try:
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+        json.dump(cache, open(cache_path, "w", encoding="utf-8"))
+    except Exception: pass
     for (repo, num, dt), (lane, shas) in zip(todo, got):
         if not lane: continue
         add(acc[(lane, week_of(dt))], "prs", 1)
