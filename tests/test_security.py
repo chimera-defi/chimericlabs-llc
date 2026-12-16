@@ -101,7 +101,7 @@ class ShareOutput(unittest.TestCase):
                             'onmouseover="alert(4)"', 'onload="alert(9)"'):
                 self.assertNotIn(payload, doc)
             self.assertIn('&quot; onerror=&quot;', doc)
-            self.assertIn('src="../../../captions/en.vtt"', doc)
+            self.assertIn('src="../../captions/en.vtt"', doc)
             self.assertNotIn(' default', doc.split("<track", 1)[1].split(">", 1)[0])
         finally:
             d.cleanup()

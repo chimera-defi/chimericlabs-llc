@@ -110,6 +110,25 @@ class ShareWatchPaths(unittest.TestCase):
             self.assertIn('href="../../#film"', doc)
             self.assertNotIn('../../../', doc)
 
+    def test_nested_page_root_relative_video_paths_resolve_from_site_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "assets" / "cards").mkdir(parents=True)
+            (root / "assets" / "cards" / "research-foo.jpg").write_bytes(b"card")
+            (root / "watch" / "research-foo" / "film").mkdir(parents=True)
+            (root / "watch" / "research-foo" / "film" / "card.jpg").write_bytes(b"card")
+            (root / "research" / "foo").mkdir(parents=True)
+            (root / "research" / "foo" / "index.html").write_text(
+                '<html><head><title>Foo</title></head><body><main><h2 id="film">Film</h2>'
+                '<video poster="/poster.png" aria-label="Film" width="720" height="1280">'
+                '<source src="/films/film.mp4" type="video/mp4">'
+                '<track kind="captions" src="/captions/en.vtt"></video></main></body></html>')
+            share.apply(root)
+            doc = (root / "watch" / "research-foo" / "film" / "index.html").read_text()
+            self.assertIn('poster="../../../poster.png"', doc)
+            self.assertIn('src="../../../films/film.mp4"', doc)
+            self.assertIn('src="../../../captions/en.vtt"', doc)
+
 
 if __name__ == "__main__":
     unittest.main()
