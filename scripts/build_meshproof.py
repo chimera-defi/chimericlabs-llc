@@ -136,7 +136,12 @@ def project_rows(kind):
 
 
 def table_block(kind, sid, title, intro, cols, num):
-    heads = ''.join(f'<th scope="col"{" data-num" if i in num else ""}{' aria-sort="ascending"' if i == 0 else ""}>{h}</th>' for i, h in enumerate(cols))
+    def head(i, h):
+        attrs = ' data-num' if i in num else ''
+        if i == 0:
+            attrs += ' aria-sort="ascending"'
+        return f'<th scope="col"{attrs}>{h}</th>'
+    heads = ''.join(head(i, h) for i, h in enumerate(cols))
     yield f"""<section id="{sid}" class="wide tbl">
 <h2>{title}</h2>
 <p>{intro}</p>
