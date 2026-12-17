@@ -269,6 +269,18 @@ class CleanTag(unittest.TestCase):
         self.assertEqual(share.clean_tag('<object data="javascript:alert(1)"></object>'),
                          '<object data="#"></object>')
 
+    def test_blocks_svg_data_documents_outside_images_and_drops_base_and_refresh(self):
+        for tag in ('<iframe src="data:image/svg+xml,<svg onload=alert(1)>"></iframe>',
+                    '<embed src="data:image/svg+xml,<svg onload=alert(1)>">',
+                    '<a href="data:image/svg+xml,<svg onload=alert(1)>">x</a>'):
+            self.assertNotIn("data:image/svg+xml", share.clean_tag(tag))
+        self.assertEqual(share.clean_tag('<img src="data:image/svg+xml,<svg/>">'),
+                         '<img src="data:image/svg+xml,<svg/>">')
+        self.assertEqual(share.clean_tag('<base href="https://evil.test/">'), "")
+        self.assertEqual(share.clean_tag('<meta http-equiv="refresh" content="0;url=https://evil.test/">'), "")
+        self.assertEqual(share.clean_tag('<meta name="description" content="ok">'),
+                         '<meta name="description" content="ok">')
+
 
 class LocalFileBoundaries(unittest.TestCase):
     def test_commit_sweep_does_not_unpickle_cache(self):

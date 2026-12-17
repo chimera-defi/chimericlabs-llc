@@ -78,6 +78,11 @@ def clean_tag(tag):
     m = TAG.match(tag)
     if not m:
         return tag
+    tag_name = m[1][1:].lower()
+    if tag_name == "base":
+        return ""
+    if tag_name == "meta" and (attrs(tag).get("http-equiv") or "").strip().lower() == "refresh":
+        return ""
 
     def fix(a):
         name, eq, val = a[1], a[2], a[3]
@@ -86,7 +91,8 @@ def clean_tag(tag):
             return ""
         if val and (low == "data" or URL_ATTR_NAME.search(name)):
             url = CONTROL.sub("", html.unescape(val.strip("\"'"))).lower()
-            if url.startswith(DANGEROUS_SCHEMES):
+            dangerous_data = url.startswith("data:image/svg+xml") and tag_name not in ("img", "link")
+            if url.startswith(DANGEROUS_SCHEMES) or dangerous_data:
                 return f'{name}{eq}"#"'
         return a[0]
 
