@@ -93,7 +93,7 @@ class Sweep(unittest.TestCase):
 
 
 def commit_row(sha, d, added, removed, files=1, tools="", on_main=1, merge=False, scope="operator", project="p"):
-    r = dict.fromkeys(["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject"], "")
+    r = dict.fromkeys(["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject", "coauthors"], "")
     r.update(sha=sha, project=project, date_utc=d, author="chimera", scope=scope, tools_scoped=tools, is_merge=str(merge), files=str(files), binary_files="0", on_main=str(on_main), subject="s")
     for c in commit_sweep.CATS:
         r["added_" + c] = r["removed_" + c] = "0"
@@ -124,14 +124,14 @@ class Daily(unittest.TestCase):
         self.c, self.j, self.o = (os.path.join(self.t, n) for n in ("c.csv", "d.json", "o.csv"))
         self.days = ["2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"]
         rows = [
-            commit_row("a", "2026-10-01", 10, 2, tools="claude|codex"),
+            dict(commit_row("a", "2026-10-01", 10, 2, tools="claude|codex"), coauthors="DeepSeek V4.1 Flash"),
             commit_row("b", "2026-10-01", 10, 2, tools="claude|codex"),  # same change after a rebase: counted once
             dict(commit_row("b2", "2026-10-01", 10, 2), subject="other change, same size"),  # different message: kept
             commit_row("c", "2026-10-01", 5, 0, on_main=0),            # branch copy of a squash: all_refs only
-            commit_row("d", "2026-10-02", 100000, 0, files=500),        # bulk import: no code lines
+            dict(commit_row("d", "2026-10-02", 100000, 0, files=500), coauthors="Devin SWE 2.1"),  # bulk import: no code lines
             commit_row("e", "2026-10-02", 1, 1, merge=True),
             commit_row("f", "2026-10-02", 3, 0, scope="third_party"),
-            commit_row("g", "2026-10-03", 4, 4, tools="codex"),
+            dict(commit_row("g", "2026-10-03", 4, 4, tools="codex"), coauthors="GPT-6.3 Astra"),
             commit_row("h", "2026-09-30", 6, 0),                       # before the tokens begin: still a commit
         ]
         write_commits(self.c, rows)
@@ -170,6 +170,17 @@ class Daily(unittest.TestCase):
         self.assertEqual(r["2026-10-02"]["tokens_total"], "581")
         for row in r.values():
             self.assertEqual(int(row["tokens_total"]), sum(int(row[c]) for c in build_daily.TOKEN_PROVIDER_COLUMNS))
+            self.assertEqual(int(row["commits_landed"]), sum(int(row[c]) for c in build_daily.LANE_COLUMNS))
+            self.assertEqual(int(row["code_added"]), sum(int(row[c]) for c in build_daily.CODE_LANE_COLUMNS))
+
+    def test_lane_columns_follow_trailers_and_author(self):
+        r = self.rows
+        self.assertEqual((r["2026-10-01"]["commits_landed_deepseek"], r["2026-10-01"]["commits_landed_unattributed"],
+                          r["2026-10-01"]["code_added_deepseek"], r["2026-10-01"]["code_added_unattributed"]),
+                         ("1", "1", "10", "10"))
+        self.assertEqual((r["2026-10-02"]["commits_landed_devin"], r["2026-10-02"]["code_added_devin"]), ("1", "0"))
+        self.assertEqual((r["2026-10-03"]["commits_landed_codex_lane"], r["2026-10-03"]["code_added_codex_lane"]), ("1", "4"))
+        self.assertEqual((r["2026-09-30"]["commits_landed_unattributed"], r["2026-09-30"]["code_added_unattributed"]), ("1", "6"))
 
 
     def test_local_delegate_sources_fill_missing_providers(self):
@@ -311,14 +322,19 @@ class DelegateYield(unittest.TestCase):
             path = os.path.join(t, "commits.csv")
             r1, r2 = commit_row("a1", "2026-12-14", 1, 0), commit_row("a2", "2026-12-15", 1, 0)
             r1["coauthors"], r2["coauthors"] = "DeepSeek V4.1 Flash", "DeepSeek V4.2 Next"
-            write_commits(path, [r1, r2])
+            r3 = commit_row("a3", "2026-12-21", 1, 0, files=500)  # bulk commit: landed, no code lines
+            r3["coauthors"] = "DeepSeek V4.1 Flash"
+            write_commits(path, [r1, r2, r3])
             acc = defaultdict(delegate_yield.blank)
             self.assertEqual(delegate_yield.commits_into(acc, path, {}, {}), 0)
             self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]["produced"], 1)
             self.assertEqual(acc[("DeepSeek", "DeepSeek V4.2 Next", "2026-12-14")]["produced"], 1)
+            self.assertEqual((acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]["code_added"],
+                              acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-21")]["code_added"]), (1, 0))
             row = delegate_yield.finish_row("DeepSeek", "2026-12-14", acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")], "DeepSeek V4.1 Flash")
-            self.assertEqual((row["lane"], row["model"]), ("DeepSeek", "DeepSeek V4.1 Flash"))
+            self.assertEqual((row["lane"], row["model"], row["code_added"]), ("DeepSeek", "DeepSeek V4.1 Flash", 1))
             self.assertIn("model", delegate_yield.COLS)
+            self.assertIn("code_added", delegate_yield.COLS)
 
     def test_zero_commit_run_does_not_claim_base_sha(self):
         with tempfile.TemporaryDirectory() as t:

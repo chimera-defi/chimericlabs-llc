@@ -4,7 +4,8 @@
 usage: validate_daily.py DAILY_CSV DATA_JSON [--legacy] [--monthly MONTHLY_CSV]
 Checks (each failure is printed, exit 1 if any):
   1. Dates: one row per UTC day, contiguous, starting at HISTORY_START and ending at the data_through day.
-  2. Definitions: landed commits = sum of the actor columns; touched = added + removed; token total = sum of providers;
+  2. Definitions: landed commits = sum of the actor columns and of the lane columns; code_added = sum of the
+     lane code columns; touched = added + removed; token total = sum of providers;
      landed <= all_refs; merge <= all_refs; the partial day is the last row and only the last.
   3. data.json["daily"] (the table the page is built from) equals DAILY_CSV, row for row.
   4. Every per-day series (strict mode also compares commit totals and code lines per day; token statuses are always compared with the rows) in data.json (token rows, commits, loc.daily) lies inside the table's date range, and the
@@ -20,7 +21,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from build_daily import ACTORS, COLUMNS, HISTORY_START, MONTHLY_COLUMNS, TOKEN_PROVIDER_COLUMNS, monthly, provider_column, token_total  # noqa: E402
+from build_daily import ACTORS, CODE_LANE_COLUMNS, COLUMNS, HISTORY_START, LANE_COLUMNS, MONTHLY_COLUMNS, TOKEN_PROVIDER_COLUMNS, monthly, provider_column, token_total  # noqa: E402
 
 INT_COLS = [c for c in COLUMNS if c not in ("date", "day_status", "claude_token_status", "codex_token_status")]
 
@@ -93,6 +94,10 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
         v = {c: int(r[c]) for c in INT_COLS}
         if v["commits_landed"] != sum(v["commits_landed_" + a] for a in ACTORS):
             errors.append(f"{r['date']}: commits_landed != sum of actors")
+        if v["commits_landed"] != sum(v[c] for c in LANE_COLUMNS):
+            errors.append(f"{r['date']}: commits_landed != sum of lane columns")
+        if v["code_added"] != sum(v[c] for c in CODE_LANE_COLUMNS):
+            errors.append(f"{r['date']}: code_added != sum of lane columns")
         if v["code_touched"] != v["code_added"] + v["code_removed"]:
             errors.append(f"{r['date']}: code_touched != added + removed")
         if v["tokens_total"] != sum(v[c] for c in TOKEN_PROVIDER_COLUMNS):
