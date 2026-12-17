@@ -416,6 +416,41 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
             if classify_commit(r): add(a, "not_quality", 1)
             else: add(a, "quality", 1)
     return unattributed
+PR_LIST_CACHE_VERSION = 1
+PR_LIST_OVERLAP_DAYS = 7
+
+
+def _cached_pr_list(entry):
+    prs = entry.get("prs") if isinstance(entry, dict) else None
+    return {str(k): v for k, v in prs.items() if isinstance(v, dict)} if isinstance(prs, dict) else {}
+
+
+def _pr_list_since(entry):
+    try:
+        fetched = datetime.datetime.fromisoformat(str(entry.get("fetched_at", "")).replace("Z", "+00:00"))
+        return max(START, (fetched - datetime.timedelta(days=PR_LIST_OVERLAP_DAYS)).date().isoformat())
+    except (AttributeError, TypeError, ValueError):
+        return START
+
+
+def _search_merged_prs(repo, entry):
+    cached = _cached_pr_list(entry)
+    since = _pr_list_since(entry)
+    try:
+        p = subprocess.run(["gh", "pr", "list", "-R", repo, "--state", "merged", "--search", "merged:>=" + since,
+                            "--limit", "500", "--json", "number,mergedAt,headRefName"], capture_output=True, text=True, timeout=45)
+        fresh = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else None
+    except Exception:
+        fresh = None
+    if not isinstance(fresh, list):
+        return list(cached.values()), None  # a network or gh failure must not erase the last good list
+    merged = dict(cached)
+    for pr in fresh:
+        if isinstance(pr, dict) and pr.get("number") is not None:
+            merged[str(pr["number"])] = pr
+    return list(merged.values()), merged
+
+
 def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_model=None, id_model=None, branch_model=None):
     sha_model = {} if sha_model is None else sha_model
     id_model = {} if id_model is None else id_model
@@ -428,14 +463,30 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
     projects = {r["project"] for r in csv.DictReader(open(commits_csv, encoding="utf-8", newline=""))
                 if r.get("scope") != "third_party" and r.get("date_utc", "") >= START} if os.path.isfile(commits_csv) else set()
     repos = sorted({mapping[p] for p in projects if p in mapping})
+    list_cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_list.json")
+    try: list_cache = json.load(open(list_cache_path, encoding="utf-8"))
+    except Exception: list_cache = {}
+    if list_cache.get("ver") != PR_LIST_CACHE_VERSION or list_cache.get("start") != START or not isinstance(list_cache.get("repos"), dict):
+        list_cache = {"ver": PR_LIST_CACHE_VERSION, "start": START, "repos": {}}
+    repo_cache = list_cache["repos"]
     def one(repo):
-        try:
-            p = subprocess.run(["gh", "pr", "list", "-R", repo, "--state", "merged", "--search", "merged:>=" + START,
-                                "--limit", "500", "--json", "number,mergedAt,headRefName"], capture_output=True, text=True, timeout=45)
-            return [(repo, pr) for pr in (json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else [])]
-        except Exception: return []
+        visible, merged = _search_merged_prs(repo, repo_cache.get(repo) or {})
+        return repo, visible, merged
     with ThreadPoolExecutor(max_workers=4) as pool:
-        prs = [x for xs in pool.map(one, repos) for x in xs]
+        responses = list(pool.map(one, repos))
+    prs = []
+    for repo, visible, _merged in responses:
+        prs.extend((repo, pr) for pr in visible)
+    fetched_at = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+    changed = False
+    for repo, _visible, merged in responses:
+        if merged is not None:
+            repo_cache[repo] = {"fetched_at": fetched_at, "prs": merged}
+            changed = True
+    if changed:
+        try:
+            write_text(list_cache_path, json.dumps({"ver": PR_LIST_CACHE_VERSION, "start": START, "repos": repo_cache}))
+        except Exception: pass
     landed_shas, todo = set(), []
     for repo, pr in prs:
         dt = (pr.get("mergedAt") or "")[:10]

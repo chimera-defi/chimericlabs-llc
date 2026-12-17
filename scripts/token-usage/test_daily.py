@@ -392,6 +392,28 @@ class DelegateYield(unittest.TestCase):
             self.assertEqual(acc[("Devin", "Devin SWE 2.1 Max", "2026-12-07")]["produced"], 1)  # a messy trailer never overrides the ledger sha
             self.assertEqual(weekly, {"2026-12-07": {"swarm_commits": 4, "unattributed_commits": 2}})  # an author name alone is not a signature
 
+    def test_pr_list_cache_requeries_overlap_and_survives_failure(self):
+        old = {"number": 1, "mergedAt": "2026-12-01T00:00:00Z", "headRefName": "lane/old-swarm"}
+        new = {"number": 2, "mergedAt": "2026-12-10T00:00:00Z", "headRefName": "lane/new-swarm"}
+        entry = {"fetched_at": "2026-12-10T12:00:00Z", "prs": {"1": old}}
+        calls = []
+        def fake_run(*args, **kwargs):
+            calls.append(args[0])
+            return subprocess.CompletedProcess(args[0], 0, stdout=json.dumps([new]), stderr="")
+        with mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+            visible, merged = delegate_yield._search_merged_prs("octo/repo", entry)
+        self.assertIn("merged:>=2026-12-03", calls[0])  # seven days overlap, not the whole history again
+        self.assertEqual({p["number"] for p in visible}, {1, 2})
+        self.assertEqual(merged["1"], old)
+        self.assertEqual(merged["2"], new)
+        warm = {"fetched_at": "2026-12-10T12:00:00Z", "prs": merged}
+        def failed_run(*args, **kwargs):
+            return subprocess.CompletedProcess(args[0], 1, stdout="", stderr="rate limited")
+        with mock.patch.object(delegate_yield.subprocess, "run", side_effect=failed_run):
+            visible, merged_after_failure = delegate_yield._search_merged_prs("octo/repo", warm)
+        self.assertEqual({p["number"] for p in visible}, {1, 2})
+        self.assertIsNone(merged_after_failure)
+
     def test_swarm_branch_shas_from_lane_swarm_refs(self):
         with tempfile.TemporaryDirectory() as t:
             repo = os.path.join(t, "repo")
