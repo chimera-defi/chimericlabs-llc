@@ -294,38 +294,51 @@ def _common_git_dirs(swarm_dir, repo=None):
         for name in names: add_gitfile(os.path.join(work, name, ".git"))
     return sorted(dirs)
 
+def _rev_list_group(job):
+    common, positives, negative = job
+    return _git_out(common, ["rev-list", *positives, *["^" + h for h in negative]]).split()
+
+
 def _repo_swarm_branch_shas(common):
+    main_refs = ("refs/remotes/origin/main", "refs/remotes/origin/master", "refs/heads/main", "refs/heads/master")
     refs = _git_out(common, ["for-each-ref", "--format=%(refname)%09%(objectname)",
-                             "refs/heads/lane/*-swarm", "refs/remotes/origin/lane/*-swarm"])
-    tips = set()
+                             "refs/heads/lane/*-swarm", "refs/remotes/origin/lane/*-swarm", *main_refs])
+    tips, main_objects = set(), {}
     for line in refs.splitlines():
         if "\t" not in line: continue
         ref, sha = line.split("\t", 1)
-        if not ref.endswith("/HEAD"): tips.add(sha.strip())
+        if ref in main_refs: main_objects[ref] = sha.strip()
+        elif not ref.endswith("/HEAD"): tips.add(sha.strip())
     if not tips: return set()
     tops = []
-    for ref in ("refs/remotes/origin/main", "refs/remotes/origin/master", "refs/heads/main", "refs/heads/master"):
-        h = _git_out(common, ["rev-parse", "--verify", "-q", ref]).strip()
+    for ref in main_refs:
+        h = main_objects.get(ref, "")
         if h and h not in tops: tops.append(h)
-    main_set = set(_git_out(common, ["rev-list", *tops]).split()) if tops else set()
-    merged_base = {}
+    main_set, merged_base = set(), {}
     if tops:
-        merges = _git_out(common, ["rev-list", "--merges", *tops]).split()
-        if merges:
-            out = _git_out(common, ["log", "--no-walk", "--stdin", "--format=%H %P"], "\n".join(merges) + "\n")
-            for line in out.splitlines():
-                bits = line.split()
-                if len(bits) == 3: merged_base.setdefault(bits[2], bits[1])
-    commits = set()
+        # One log pass is both the main reachability set and the merge parent table.
+        for line in _git_out(common, ["log", "--format=%H %P", *tops]).splitlines():
+            bits = line.split()
+            if not bits: continue
+            main_set.add(bits[0])
+            if len(bits) == 3: merged_base.setdefault(bits[2], bits[1])
+    groups = {}
     for tip in tips:
         if tip in main_set:
             base = merged_base.get(tip)
             if not base: continue
-            commits.update(_git_out(common, ["rev-list", tip, "^" + base]).split())
+            negative = (base,)
         elif tops:
-            commits.update(_git_out(common, ["rev-list", tip, *["^" + t for t in tops]]).split())
+            negative = tuple(tops)
         else:
-            commits.update(_git_out(common, ["rev-list", tip]).split())
+            negative = ()
+        groups.setdefault(negative, set()).add(tip)
+    jobs = [(common, sorted(positive), negative) for negative, positive in groups.items()]
+    commits = set()
+    if jobs:
+        # Lane rev-list jobs are read-only and independent; their union is the result either way.
+        with ThreadPoolExecutor(max_workers=min(8, len(jobs))) as pool:
+            for got in pool.map(_rev_list_group, jobs): commits.update(got)
     return {h[:12] for h in commits}
 
 def swarm_branch_shas(swarm_dir=None, repo=None):

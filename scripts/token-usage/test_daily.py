@@ -387,8 +387,15 @@ class DelegateYield(unittest.TestCase):
             open(os.path.join(repo, "b.txt"), "w").write("b\n")
             git(repo, "add", "."); git(repo, "commit", "-q", "-m", "branch work")
             branch_sha = git(repo, "rev-parse", "HEAD")[:12]
+            git(repo, "checkout", "-q", "main")
+            git(repo, "merge", "-q", "--no-ff", "-m", "merge demo", "lane/demo-swarm")
+            git(repo, "checkout", "-q", "-b", "lane/other-swarm")
+            open(os.path.join(repo, "c.txt"), "w").write("c\n")
+            git(repo, "add", "."); git(repo, "commit", "-q", "-m", "other work")
+            other_sha = git(repo, "rev-parse", "HEAD")[:12]
             got = delegate_yield.swarm_branch_shas(os.path.join(t, "no-swarm"), repo=repo)
-            self.assertIn(branch_sha, got)
+            self.assertIn(branch_sha, got)  # merged lane work is found through the merge's second parent
+            self.assertIn(other_sha, got)   # unmerged lanes with the same exclusion are one rev-list job
             self.assertNotIn(base_sha, got)
 
     def test_unattributed_share_check_pass_and_fail(self):
