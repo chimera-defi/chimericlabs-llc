@@ -457,6 +457,9 @@ def check(root):
             w = watch_dir(root, p, v) / "index.html"
             if not w.exists():
                 bad.append(f"{rel}: video {v['mp4']} has no page {w.relative_to(root)}")
+    if count == 0:
+        print(f"share.py: no pages found in {root}", file=sys.stderr)
+        return 1
     print("\n".join(bad) or f"share tags ok on {count} pages")
     return 1 if bad else 0
 
@@ -525,7 +528,10 @@ def cards(root):
             if own and own.exists() and any(v['poster'] == own.name for v in videos(info['src'])):  # a video's poster, else the title
                 crop2(own, dst)
             else:
-                text_card(re.sub(r"\s+", " ", info["title"]), dst)
+                try:
+                    text_card(re.sub(r"\s+", " ", info["title"]), dst)
+                except (OSError, subprocess.SubprocessError) as error:
+                    sys.exit(f"{p.relative_to(root)}: could not draw title card {dst.relative_to(root)}: {error}")
             n += 1
     print(f"{n} cards written")
 
@@ -534,4 +540,9 @@ if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in ("cards", "apply", "check"):
         sys.exit(__doc__)
     r = pathlib.Path(sys.argv[2]).resolve()
-    sys.exit({"cards": cards, "apply": apply, "check": check}[sys.argv[1]](r) or 0)
+    if not r.is_dir():
+        sys.exit(f"share.py: site dir {r} does not exist or is not a directory")
+    try:
+        sys.exit({"cards": cards, "apply": apply, "check": check}[sys.argv[1]](r) or 0)
+    except OSError as error:
+        sys.exit(f"share.py: {error}")

@@ -111,4 +111,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) != 2:
+        sys.exit("usage: film_tokens.py OUT_JSON")
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        sys.exit(f"film_tokens: {error}")

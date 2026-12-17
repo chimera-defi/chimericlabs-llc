@@ -69,10 +69,26 @@ def main():
         missing = [key for key in required if key not in f]
         if missing:
             sys.exit(f'films.json: film {f.get("id", "?")} is missing {", ".join(missing)}')
+        fid = f.get("id", "?")
+        for key in ("id", "title", "aspect", "poster", "mp4", "line", "credits"):
+            if not isinstance(f[key], str) or not f[key].strip():
+                sys.exit(f"films.json: film {fid} field {key} must be a non-empty string")
+        for key in ("seconds", "w", "h"):
+            if isinstance(f[key], bool) or not isinstance(f[key], (int, float)) or f[key] <= 0:
+                sys.exit(f"films.json: film {fid} field {key} must be a positive number")
+        for key in ("kicker", "note"):
+            if key in f and not isinstance(f[key], str):
+                sys.exit(f"films.json: film {fid} field {key} must be a string")
+        if "link" in f and not (isinstance(f["link"], (list, tuple)) and len(f["link"]) == 2
+                                and all(isinstance(part, str) for part in f["link"])):
+            sys.exit(f"films.json: film {fid} field link must be [href, label]")
         for key in ("mp4", "poster"):
             if not (DIR / f[key]).resolve().is_file():
-                sys.exit(f'{f["id"]}: {key} {f[key]} is missing')
-    old = page.read_text(encoding="utf-8")
+                sys.exit(f'{fid}: {key} {f[key]} is missing')
+    try:
+        old = page.read_text(encoding="utf-8")
+    except OSError as error:
+        sys.exit(f"research/filmkit/index.html: {error}")
     new = build(old, data)
     if args.check:
         if share.BAR.sub("", old) != share.BAR.sub("", new):

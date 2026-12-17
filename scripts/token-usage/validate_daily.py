@@ -167,14 +167,19 @@ def main():
     monthly_csv = None
     if "--monthly" in argv:
         i = argv.index("--monthly")
-        monthly_csv = argv[i + 1] if i + 1 < len(argv) else None
+        if i + 1 >= len(argv):
+            sys.exit("validate_daily: --monthly needs a CSV path")
+        monthly_csv = argv[i + 1]
         del argv[i:i + 2]
     args = [a for a in argv if a != "--legacy"]
     if len(args) != 2:
         sys.exit(__doc__)
     if monthly_csv is None:
         monthly_csv = os.path.join(os.path.dirname(os.path.abspath(args[0])), "monthly.csv")
-    errors, warnings = validate(args[0], args[1], "--legacy" in sys.argv, monthly_csv)
+    try:
+        errors, warnings = validate(args[0], args[1], "--legacy" in sys.argv, monthly_csv)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit(f"validate_daily: {error}")
     for w in warnings:
         print("WARN", w)
     for e in errors:

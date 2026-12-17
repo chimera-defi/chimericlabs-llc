@@ -114,4 +114,8 @@ if __name__ == "__main__":
     ap.add_argument("unified"); ap.add_argument("out_dir")
     ap.add_argument("--map", default=MAP); ap.add_argument("--aliases", default=ALIASES); ap.add_argument("--through")
     a = ap.parse_args()
-    print("through %s: landed %d, all refs %d" % export(a.unified, a.out_dir, a.map, a.aliases, a.through))
+    try:
+        result = export(a.unified, a.out_dir, a.map, a.aliases, a.through)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit(f"commits: {error}")
+    print("through %s: landed %d, all refs %d" % result)

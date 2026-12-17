@@ -294,6 +294,13 @@ def fill(text, name, body):
 
 
 def main():
+    try:
+        _main()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+        sys.exit(f"build_building_page: {error}")
+
+
+def _main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--page", default=DEFAULT_PAGE, help="output HTML (default: research/building/index.html)")
     ap.add_argument("--data", default=DATA, help="research/data directory")

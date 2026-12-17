@@ -227,26 +227,29 @@ def main():
         sys.exit(__doc__)
     commits_csv, data_json, out_csv = sys.argv[1:4]
     monthly_csv = sys.argv[4] if len(sys.argv) == 5 else os.path.join(os.path.dirname(os.path.abspath(out_csv)), "monthly.csv")
-    with open(data_json, encoding="utf-8") as fh:
-        data = json.load(fh)
-    start = HISTORY_START
-    # the data_through day is still filling; after a UTC midnight the new build runs one day past the last published data.json, so the table must too (refresh.sh passes today's UTC date in DAILY_THROUGH)
-    last = max(data["partial_today"], os.environ.get("DAILY_THROUGH", ""))
-    table = load_commits(commits_csv, start, last)
-    load_tokens(data, table)
-    with open(out_csv, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(COLUMNS)
-        for d, o in table.items():
-            w.writerow([d, "partial" if d == last else "complete"] + [o[c] for c in COLUMNS[2:]])
-    with open(out_csv, encoding="utf-8", newline="") as fh:
-        months = monthly(list(csv.DictReader(fh)))
-    with open(monthly_csv, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(MONTHLY_COLUMNS)
-        for k, m in months.items():
-            w.writerow([k] + [m[c] for c in MONTHLY_COLUMNS[1:]])
-    print(f"wrote {len(table)} days {start}..{last} to {out_csv} and {len(months)} months to {monthly_csv}")
+    try:
+        with open(data_json, encoding="utf-8") as fh:
+            data = json.load(fh)
+        start = HISTORY_START
+        # the data_through day is still filling; after a UTC midnight the new build runs one day past the last published data.json, so the table must too (refresh.sh passes today's UTC date in DAILY_THROUGH)
+        last = max(data["partial_today"], os.environ.get("DAILY_THROUGH", ""))
+        table = load_commits(commits_csv, start, last)
+        load_tokens(data, table)
+        with open(out_csv, "w", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(COLUMNS)
+            for d, o in table.items():
+                w.writerow([d, "partial" if d == last else "complete"] + [o[c] for c in COLUMNS[2:]])
+        with open(out_csv, encoding="utf-8", newline="") as fh:
+            months = monthly(list(csv.DictReader(fh)))
+        with open(monthly_csv, "w", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(MONTHLY_COLUMNS)
+            for k, m in months.items():
+                w.writerow([k] + [m[c] for c in MONTHLY_COLUMNS[1:]])
+        print(f"wrote {len(table)} days {start}..{last} to {out_csv} and {len(months)} months to {monthly_csv}")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit(f"build_daily: {error}")
 
 
 if __name__ == "__main__":

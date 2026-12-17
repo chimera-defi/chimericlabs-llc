@@ -97,7 +97,11 @@ def main():
         if not inside_root(root, p):
             continue
         rel = p.relative_to(root).as_posix()
-        text = p.read_text(errors="ignore")
+        try:
+            text = p.read_text(errors="ignore")
+        except OSError as error:
+            print(f"check_orphans: cannot read {rel}: {error}", file=sys.stderr)
+            sys.exit(1)
         if is_page_text(text):
             texts[rel] = text
             pages.add(rel)
