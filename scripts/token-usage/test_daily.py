@@ -258,6 +258,19 @@ class DelegateYield(unittest.TestCase):
         self.assertIsNone(delegate_yield.lane_of_coauthors("Chimera|Claude"))
         self.assertEqual(delegate_yield.lane_of_text("Devin SWE 1.6"), "Devin")
 
+    def test_zero_commit_run_does_not_claim_base_sha(self):
+        with tempfile.TemporaryDirectory() as t:
+            with open(os.path.join(t, "STATUS.tsv"), "w"):
+                pass
+            acc, id_lane, branch_lane, sha_lane = defaultdict(delegate_yield.blank), {}, {}, {}
+            zero = [["03:38Z", "savant", "hunt-x", "fail rc=124", "commits=0 sha=12f4477 dirty=2", "1802s", "hunt-x.savant.log"]]
+            made = [["03:20Z", "deepseek", "fix-x", "ok", "commits=1 sha=deadbeef dirty=0", "5s", "fix-x.deepseek.log"]]
+            with mock.patch.object(delegate_yield, "SWARM", t):
+                delegate_yield.swarm_ledger(acc, zero, id_lane, branch_lane, sha_lane)
+                self.assertNotIn("12f4477", sha_lane)
+                delegate_yield.swarm_ledger(acc, made, id_lane, branch_lane, sha_lane)
+                self.assertEqual(sha_lane["deadbeef"], "DeepSeek")
+
     def test_test_and_format_only_split(self):
         r = commit_row("a", "2026-10-01", 0, 0)
         r["added_test"] = r["removed_test"] = "4"
