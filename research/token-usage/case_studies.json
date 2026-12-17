@@ -1,6 +1,6 @@
 {
   "schema": "token-usage-case-studies-v1",
-  "data_through": "2026-12-16T16:08:06Z",
+  "data_through": "2026-12-17T00:36:34Z",
   "studies": [
     {
       "id": "change",
@@ -21,7 +21,7 @@
       "title": "Compaction cuts context to a tenth",
       "story": "Compaction cut a long session's carried text to a median 10% of its size, and one session did it 232 times in 858 hours.",
       "setup": "When a session's text gets too long, Claude Code summarizes it into a shorter one (compaction) so the work can go on.",
-      "happened": "Across 3,435 compactions still on disk, 646,285,633 tokens became 68,186,266, freeing 578,099,367. The busiest session compacted 232 times, about once every 223 minutes.",
+      "happened": "Across 3,459 compactions still on disk, 650,703,288 tokens became 68,782,927, freeing 581,920,361. The busiest session compacted 232 times, about once every 223 minutes.",
       "number": "Median size after compaction: 9.9% of before.",
       "lesson": "Compaction frees space but does not stop the text growing back.",
       "sources": [
@@ -29,15 +29,15 @@
       ],
       "caveat": "Claude deletes transcripts after about 30 days, so this counts only transcripts still on disk and shrinks with each refresh unless retention is raised. Duplicate records from resumed sessions are removed.",
       "numbers": {
-        "boundaries": 3435,
+        "boundaries": 3459,
         "triggers": {
-          "auto": 2818,
-          "manual": 617
+          "auto": 2835,
+          "manual": 624
         },
-        "pre_tokens": 646285633,
-        "post_tokens": 68186266,
-        "freed_tokens": 578099367,
-        "median_post_pre_pct": 9.86,
+        "pre_tokens": 650703288,
+        "post_tokens": 68782927,
+        "freed_tokens": 581920361,
+        "median_post_pre_pct": 9.9,
         "busiest_count": 232,
         "first_timestamp": "2026-11-07T16:59:23.468Z",
         "last_timestamp": "2026-12-13T11:13:14.696Z",
@@ -273,11 +273,11 @@
     },
     {
       "id": "ratio",
-      "text": "In 2026-12-09..2026-12-15 (last 7 complete UTC days), Claude read 123 cached tokens for each token it wrote; Codex read 243.",
+      "text": "In 2026-12-10..2026-12-16 (last 7 complete UTC days), Claude read 128 cached tokens for each token it wrote; Codex read 248.",
       "numbers": {
-        "claude_ratio": 123.1,
-        "codex_ratio": 242.8,
-        "window": "2026-12-09..2026-12-15 (last 7 complete UTC days)"
+        "claude_ratio": 127.6,
+        "codex_ratio": 247.5,
+        "window": "2026-12-10..2026-12-16 (last 7 complete UTC days)"
       },
       "sources": [
         "Handoff last7.json"
