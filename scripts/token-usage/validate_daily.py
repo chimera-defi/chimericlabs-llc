@@ -25,7 +25,41 @@ from build_daily import ACTORS, COLUMNS, HISTORY_START, MONTHLY_COLUMNS, TOKEN_P
 INT_COLS = [c for c in COLUMNS if c not in ("date", "day_status", "claude_token_status", "codex_token_status")]
 
 
-def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
+def check_unattributed_weekly(week_rows, now=None):
+    now = now or datetime.datetime.now(datetime.timezone.utc).date()
+    if isinstance(now, datetime.datetime): now = now.date()
+    current = (now - datetime.timedelta(days=now.weekday())).isoformat()
+    by_week = {}
+    for r in week_rows:
+        w = (r.get("week") or "").strip()
+        if not w or w == "total": continue
+        try:
+            n = int(float(r.get("swarm_commits") or 0))
+            u = int(float(r.get("unattributed_swarm_commits") or 0))
+        except (TypeError, ValueError):
+            continue
+        if r.get("swarm_commits") not in (None, ""): by_week[w] = (n, u)
+    complete = sorted(w for w in by_week if w < current)
+    if not complete: return []
+    latest = complete[-1]
+    prior_week = (datetime.date.fromisoformat(latest) - datetime.timedelta(days=7)).isoformat()
+    n, u = by_week[latest]; share = 100 * u / n if n else 0.0
+    pn, pu = by_week.get(prior_week, (0, 0)); prior = 100 * pu / pn if pn else 0.0
+    if share > 5.0 and share - prior > 5.0:
+        return [f"unattributed swarm commits week {latest}: {u}/{n} ({share:.1f}%), over 5% and up {share - prior:.1f} points from {prior_week} ({prior:.1f}%)"]
+    return []
+
+
+def check_unattributed_file(path, now=None):
+    if not path or not os.path.isfile(path): return []
+    with open(path, encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        missing = [c for c in ("week", "swarm_commits", "unattributed_swarm_commits") if c not in (reader.fieldnames or [])]
+        if missing: return [f"delegate_yield.csv lacks {', '.join(missing)}"]
+        return check_unattributed_weekly(list(reader), now=now)
+
+
+def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
     errors, warnings = [], []
     with open(daily_csv, encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
@@ -159,6 +193,7 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
                         errors.append(f"monthly {m}: {got.get(m)} != sum of daily rows {want.get(m)}")
     elif monthly_csv:
         errors.append(f"{monthly_csv} not found")
+    errors.extend(check_unattributed_file(os.path.join(os.path.dirname(os.path.abspath(daily_csv)), "delegate_yield.csv"), now=now))
     return errors, warnings
 
 
