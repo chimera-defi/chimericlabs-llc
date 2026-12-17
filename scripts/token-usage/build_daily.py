@@ -16,16 +16,25 @@ import datetime
 import json
 import os
 import sys
+from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import delegate_yield  # noqa: E402
 
 BULK_FILES = 100
 HISTORY_START = "2025-10-01"  # first day of the commit series; the page quotes commits since this date
 ACTORS = ("claude", "codex", "claude_codex", "other", "human")
+DELEGATE_COLUMNS = (
+    "tokens_deepseek", "tokens_devin", "tokens_gemini",
+    "tokens_grok", "tokens_subq", "tokens_free",
+)
+TOKEN_PROVIDER_COLUMNS = ("tokens_claude", "tokens_codex") + DELEGATE_COLUMNS + ("tokens_other",)
 COLUMNS = (
     ["date", "day_status"]
     + ["commits_landed"] + ["commits_landed_" + a for a in ACTORS]
     + ["commits_all_refs", "commits_merge"]
     + ["code_added", "code_removed", "code_touched", "all_added_raw", "all_removed_raw"]
-    + ["tokens_claude", "tokens_codex", "tokens_other", "tokens_total", "claude_token_status", "codex_token_status"]
+    + list(TOKEN_PROVIDER_COLUMNS) + ["tokens_total", "claude_token_status", "codex_token_status"]
 )
 
 
@@ -99,29 +108,92 @@ def load_commits(path, start, end):
     return out
 
 
+def provider_column(prov):
+    """Map a token-row provider name to its daily.csv token column."""
+    p = prov.lower()
+    if p.startswith("claude"):
+        return "tokens_claude"
+    if p.startswith("codex"):
+        return "tokens_codex"
+    if "devin" in p:
+        return "tokens_devin"
+    if "gemini" in p or "antigravity" in p:
+        return "tokens_gemini"
+    if "grok" in p:
+        return "tokens_grok"
+    if "subq" in p or "savant" in p:
+        return "tokens_subq"
+    if "free" in p or "hy4" in p or "mimo" in p:
+        return "tokens_free"
+    if "deepseek" in p or "opencode" in p:
+        return "tokens_deepseek"
+    return "tokens_other"
+
+
+LANE_COLUMN = {
+    "DeepSeek": "tokens_deepseek",
+    "Devin": "tokens_devin",
+    "Gemini": "tokens_gemini",
+    "Grok": "tokens_grok",
+    "SubQ": "tokens_subq",
+    "DeepSeek free": "tokens_free",
+    "HY4 free": "tokens_free",
+    "MiMo free": "tokens_free",
+}
+
+
+def opencode_db_path():
+    return os.environ.get("TOKEN_USAGE_OPENCODE_DB", os.path.expanduser("~/.local/share/opencode/opencode.db"))
+
+
+def devin_db_path():
+    return os.environ.get("TOKEN_USAGE_DEVIN_DB", os.path.expanduser("~/.local/share/devin/cli/sessions.db"))
+
+
+def local_delegate_tokens():
+    """Per-day tokens from the opencode and Devin databases, by token column."""
+    acc = defaultdict(delegate_yield.blank)
+    delegate_yield.opencode_tokens(acc, opencode_db_path(), bucket=lambda d: d)
+    delegate_yield.devin_tokens(acc, devin_db_path(), bucket=lambda d: d)
+    out = defaultdict(int)
+    for (lane, day), a in acc.items():
+        col = LANE_COLUMN.get(lane)
+        if col:
+            out[(col, day)] += a["tokens"]
+    return out
+
+
 def load_tokens(data, out):
     claude_days, codex_days, recovered_only = set(), set(), {}
+    delegate_from_data = set()
     for row in data["rows"]:
         d, prov = row[0], row[1]
         if d not in out:
             continue
         t = token_total(row)
-        if prov.startswith("claude"):
-            out[d]["tokens_claude"] += t
+        col = provider_column(prov)
+        out[d][col] += t
+        if col == "tokens_claude":
             claude_days.add(d)
             recovered_only[d] = recovered_only.get(d, True) and prov == "claude_recovered_quarantine"
-        elif prov.startswith("codex"):
-            out[d]["tokens_codex"] += t
+        elif col == "tokens_codex":
             codex_days.add(d)
-        else:
-            out[d]["tokens_other"] += t
+        elif col in DELEGATE_COLUMNS:
+            delegate_from_data.add(col)
     start = data["coverage"]["token_start"]
+    if set(DELEGATE_COLUMNS) - delegate_from_data:
+        for (col, d), t in local_delegate_tokens().items():
+            if col in delegate_from_data or d not in out or d < start:
+                continue
+            out[d][col] += t
     for d, o in out.items():
         if d < start:
+            for col in TOKEN_PROVIDER_COLUMNS:
+                o[col] = 0
             o["claude_token_status"] = o["codex_token_status"] = "before_start"
             o["tokens_total"] = 0
             continue
-        o["tokens_total"] = o["tokens_claude"] + o["tokens_codex"] + o["tokens_other"]
+        o["tokens_total"] = sum(o[col] for col in TOKEN_PROVIDER_COLUMNS)
         o["claude_token_status"] = "unmeasured" if d not in claude_days else "recovered" if recovered_only[d] else "measured"
         o["codex_token_status"] = "measured" if d in codex_days else "unmeasured"
 
