@@ -167,20 +167,33 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
             a["runs_with_commit"] += 1; a["branches"] += 1
             if f"lane/{p[2]}-swarm" in landed: a["branches_landed"] += 1
         else: a["no_commit"] += 1
+def _worktree_log(job):
+    wt, n = job
+    if not os.path.isdir(wt): return []
+    try:
+        g = subprocess.run(["git", "-C", wt, "log", "-n", str(n), "--format=%H", "HEAD"], capture_output=True, text=True, timeout=20)
+        return g.stdout.split() if g.returncode == 0 else []
+    except subprocess.TimeoutExpired:
+        return []
+
+
 def swarm_commits(status, sha_lane, sha_model=None):
-    seen = set()
+    seen, rows, jobs = set(), [], []
     sha_model = {} if sha_model is None else sha_model
     for p in status:
         if p[2] == "-" or p[1] not in RUN_LANE or not done_state(p): continue
         n, sha = receipt_commits(p)
         if not n or p[2] in seen: continue
-        seen.add(p[2]); lane = RUN_LANE[p[1]]; model = receipt_model(p); wt = os.path.join(SWARM, "work", p[2]); got = []
-        if os.path.isdir(wt):
-            try:
-                g = subprocess.run(["git", "-C", wt, "log", "-n", str(n), "--format=%H", "HEAD"], capture_output=True, text=True, timeout=20)
-                got = g.stdout.split() if g.returncode == 0 else []
-            except subprocess.TimeoutExpired: got = []
-        for h in got or [sha]:
+        seen.add(p[2])
+        rows.append((sha, RUN_LANE[p[1]], receipt_model(p), len(jobs)))
+        jobs.append((os.path.join(SWARM, "work", p[2]), n))
+    logs = []
+    if jobs:
+        # The git reads are independent; apply their results in STATUS order so duplicate shas resolve as before.
+        with ThreadPoolExecutor(max_workers=min(8, len(jobs))) as pool:
+            logs = list(pool.map(_worktree_log, jobs))
+    for sha, lane, model, i in rows:
+        for h in logs[i] or [sha]:
             sha_lane[h[:12]] = lane; sha_model[h[:12]] = model
 def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
     if not os.path.isfile(db_path): return

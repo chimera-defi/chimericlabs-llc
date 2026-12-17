@@ -333,6 +333,23 @@ class DelegateYield(unittest.TestCase):
                 delegate_yield.swarm_ledger(acc, made, id_lane, branch_lane, sha_lane)
                 self.assertEqual(sha_lane["deadbeef"], "DeepSeek")
 
+    def test_swarm_commits_applies_parallel_results_in_status_order(self):
+        with tempfile.TemporaryDirectory() as t:
+            for name in ("a", "b"):
+                os.makedirs(os.path.join(t, "work", name))
+            status = [["20:00Z", "deepseek", "a", "ok", "commits=1 sha=1111111", "1s", "a.log"],
+                      ["20:01Z", "devin", "b", "ok", "commits=1 sha=2222222", "1s", "b.log"]]
+            full = "abcd1234abcd1234abcd1234abcd1234abcd1234"
+            calls = []
+            def fake_run(*args, **kwargs):
+                calls.append(args)
+                return subprocess.CompletedProcess(args[0], 0, stdout=full + "\n", stderr="")
+            sha_lane, sha_model = {}, {}
+            with mock.patch.object(delegate_yield, "SWARM", t), mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+                delegate_yield.swarm_commits(status, sha_lane, sha_model)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(sha_lane[full[:12]], "Devin")  # the later STATUS row wins, exactly as the serial walk did
+
     def test_short_receipt_sha_matches_only_a_unique_commit_prefix(self):
         with tempfile.TemporaryDirectory() as t:
             path = os.path.join(t, "commits.csv")
