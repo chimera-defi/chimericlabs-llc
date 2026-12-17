@@ -57,8 +57,8 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane):
         log = os.path.join(SWARM, "out", p[6]) if len(p) > 6 else ""
         day = datetime.datetime.fromtimestamp(os.path.getmtime(log) if log and os.path.isfile(log) else mtime, datetime.timezone.utc).date().isoformat()
         a = acc[(lane, week_of(day))]; a["runs"] += 1
-        if sha: sha_lane[sha] = lane
         if n > 0:
+            if sha: sha_lane[sha] = lane
             a["runs_with_commit"] += 1; a["branches"] += 1
             if f"lane/{p[2]}-swarm" in landed: a["branches_landed"] += 1
         else: a["no_commit"] += 1
