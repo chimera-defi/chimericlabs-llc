@@ -8,6 +8,8 @@ from html import escape as esc
 from pathlib import Path
 from urllib.parse import urlparse
 
+from share import write_inside
+
 ROOT = Path(__file__).resolve().parents[1] / "research/meshproof"
 repo = ROOT.parents[1]
 page = ROOT / "index.html"
@@ -80,14 +82,14 @@ def price_cell(p):
     if not pr:
         return UNSOURCED, ''
     cur = pr.get('currency', 'USD')
-    return f'{esc(price_model())}: ${price_value(pr["in"])} in / ${price_value(pr["out"])} out ({cur} per 1M)', f'{basket(p):.6f}'
+    return f'{esc(price_model())}: ${price_value(pr["in"])} in / ${price_value(pr["out"])} out ({esc(cur)} per 1M)', f'{basket(p):.6f}'
 
 
 def price_date(p):
     pr = p.get('price')
     if not pr:
         return 'Not listed', ''
-    return f'{day(pr["date"])}, {pr["time"]}', f'{pr["date"]}T{pr["time"]}'
+    return f'{day(pr["date"])}, {esc(pr["time"])}', f'{pr["date"]}T{pr["time"]}'
 
 
 def details(p):
@@ -477,8 +479,8 @@ def main():
             after = fn(before)
             if before != after:
                 stale.append(path.name)
-                if not args.check:
-                    path.write_text(after)
+                if not args.check and not write_inside(repo, path, after):
+                    raise ValueError(f"refusing to write outside the repo: {path}")
         if args.check and stale:
             raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
     except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:

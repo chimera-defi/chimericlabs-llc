@@ -8,8 +8,13 @@ Dated events a person decided (cuts applied, test results, restated days) live i
 shown for 10 days; no figure is typed into this script."""
 import csv
 import datetime as dt
+import io
 import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_text  # noqa: E402
 
 args = sys.argv[1:]
 def load_json(path):
@@ -58,8 +63,9 @@ def _run():
     cut = (dt.date.fromisoformat(d1) - dt.timedelta(days=10)).isoformat()
     for r in log:
         if r['date'] >= cut: notes[r['section']].append(r['text'])   # KeyError on a missing or unknown section: fix the csv
-    with open(args[4], 'w') as f:
-        json.dump({'data_through': d1, 'sections': notes, 'weekly': {k: wk[k] for k in ('date', 'week_reset', 'percent_used')}}, f, indent=1)
+    buf = io.StringIO()
+    json.dump({'data_through': d1, 'sections': notes, 'weekly': {k: wk[k] for k in ('date', 'week_reset', 'percent_used')}}, buf, indent=1)
+    write_text(args[4], buf.getvalue())
     for k, v in notes.items(): print(k + ':', *v, sep='\n  ')
 
 

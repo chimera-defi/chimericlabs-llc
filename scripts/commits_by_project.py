@@ -12,7 +12,12 @@ Python 3 standard library only.
 """
 import argparse
 import csv
+import io
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from safe_write import write_text  # noqa: E402
 
 SINCE = "2025-10-01"
 ACTORS = ("claude", "codex", "other")
@@ -83,10 +88,11 @@ def main():
         if project not in prev:
             print(f"new project, treated as private: {project} ({s['since']} commits)", file=sys.stderr)
     rows.sort(key=lambda r: (-r["commits_since_2025-10_total"], r["project"]))
-    with open(args.out, "w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    write_text(args.out, buf.getvalue())
     print(f"wrote {len(rows)} projects, {sum(r['commits_since_2025-10_total'] for r in rows)} commits since {SINCE}")
 
 

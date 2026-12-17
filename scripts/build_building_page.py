@@ -446,10 +446,11 @@ def _main():
             sys.exit("building page or charts-data.json does not match research/data: run scripts/build_building_page.py")
         print("ok: building page matches research/data")
         return
-    with open(args.page, "w", encoding="utf-8", newline="") as fh:
-        fh.write(text)
-    with open(CHARTS_DATA, "w", encoding="utf-8") as fh:
-        fh.write(charts_text)
+    repo_root = Path(REPO_ROOT)
+    for target, content in ((Path(args.page), text), (Path(CHARTS_DATA), charts_text)):
+        root = repo_root if target.absolute().is_relative_to(repo_root.absolute()) else target.parent
+        if not share.write_inside(root, target, content):
+            raise ValueError(f"refusing to write outside the output directory: {target}")
     print(f"ok: {len(groups)} groups, {len(slices)} donut slices, total {total:,}")
 
 

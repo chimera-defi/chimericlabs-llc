@@ -24,12 +24,16 @@ import argparse
 import csv
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from safe_write import write_text  # noqa: E402
 
 # restored/ holds repos archived on 2026-11-08 (extracted from the archive tgz) so their commits stay in the series
 ROOTS = [os.path.expanduser(p) for p in ("~/workspace", "~/.sessions", "~/worktrees", "~/claude-usage-audit/restored")]
@@ -244,10 +248,11 @@ def main():
     rows.sort(key=lambda r: (r[2], r[0]))
     header = ["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject"] \
         + ["added_" + c for c in CATS] + ["removed_" + c for c in CATS] + ["coauthors"]
-    with open(args.out, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(header)
-        w.writerows(rows)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(header)
+    w.writerows(rows)
+    write_text(args.out, buf.getvalue())
     print(f"wrote {len(rows)} commits to {args.out}; skipped {len(skipped)} unreadable repos")
     if skipped and args.strict:
         sys.exit(1)

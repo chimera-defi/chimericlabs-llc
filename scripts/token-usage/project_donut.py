@@ -6,6 +6,7 @@ colours cannot differ. The exact names are allowlisted in public_leak_scan.py; b
 import json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import build_building_page as bp
+from safe_write import write_text
 
 pj = json.load(open(os.path.join(bp.DATA, 'projects.json')))
 groups = bp.build_groups(pj['projects'], pj.get('carried', []))
@@ -32,4 +33,4 @@ def shorten(m):
 svg_end = figure.index('</svg>')
 figure = (re.sub(r'\d{1,3}(?:,\d{3})+', shorten, figure[:svg_end]) +  # a span is not valid inside svg text
           re.sub(r'>([^<]*)<', lambda m: '>' + re.sub(r'\d{1,3}(?:,\d{3})+', compact, m[1]) + '<', figure[svg_end:]))
-open(sys.argv[1], 'w').write(f'<style>{rule}{css}</style>{figure}\n')
+write_text(sys.argv[1], f'<style>{rule}{css}</style>{figure}\n')

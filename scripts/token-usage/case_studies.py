@@ -10,7 +10,9 @@ H = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit('usage: case_studies.p
 SRC = Path(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')).expanduser()
 BENCH = Path(os.environ.get('DISPATCHBENCH', '~/workspace/dispatchbench/results')).expanduser()
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from transcript_lines import map_files, text_lines
+from safe_write import write_text  # noqa: E402
 PROJECTS = Path(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects')).expanduser()
 OUT = Path(__file__).resolve().parents[2]/'research/token-usage'
 
@@ -117,7 +119,7 @@ def main():
     facts.append(dict(id='ratio',text=f"In {last['window']}, Claude read {cr:.0f} cached tokens for each token it wrote; Codex read {xr:.0f}.",numbers=dict(claude_ratio=cr,codex_ratio=xr,window=last['window']),sources=['Handoff last7.json']))
     sources = list(dict.fromkeys(s for item in studies+facts for s in item['sources']))
     doc = dict(schema='token-usage-case-studies-v1',data_through=through,studies=studies,facts=facts,sources=sources)
-    OUT.mkdir(parents=True,exist_ok=True); (OUT/'case_studies.json').write_text(json.dumps(doc,indent=2)+'\n')
+    write_text(OUT/'case_studies.json', json.dumps(doc,indent=2)+'\n')
     doc = json.loads((OUT/'case_studies.json').read_text()); esc = html.escape
     parts = ['<section class="chart-card" id="case-study">','<h2>Case studies</h2>']
     for s in doc['studies']:
@@ -127,7 +129,7 @@ def main():
         parts += [f'<p>{esc(s[k])}</p>' for k in ('setup','happened','number','lesson') if s[k]]
         parts += [f"<p>{esc(s['caveat'])}</p>",'<ul>'] + [f'<li>{esc(source)}</li>' for source in s['sources']] + ['</ul></details>','</article>']
     parts += ['<details><summary>Quick facts</summary><ul>'] + [f"<li>{esc(f['text'])}</li>" for f in doc['facts']] + ['</ul></details>','</section>']
-    (OUT/'case_studies.html').write_text('\n'.join(parts)+'\n')
+    write_text(OUT/'case_studies.html', '\n'.join(parts)+'\n')
     for s in doc['studies']: print(s['id']+': '+s['story'])
     for f in doc['facts']: print(f['id']+': '+f['text'])
 

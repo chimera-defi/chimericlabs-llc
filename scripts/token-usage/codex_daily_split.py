@@ -2,13 +2,16 @@
 import collections
 import csv
 import glob
+import io
 import json
 import os
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transcript_lines import map_files  # noqa: E402
+from safe_write import write_text  # noqa: E402
 
 
 def parse(path):
@@ -94,11 +97,12 @@ def main():
             x[3] += d[3]
             x[4] += d[4]
             x[5].add(sid)
-    with open('analysis/codex_daily_split.csv', 'w', newline='') as fh:
-        w = csv.writer(fh)
-        w.writerow('date,model,sessions,fresh_input,cached_input,output,reasoning_output_(included_in_output?),total_tokens'.split(','))
-        for (day, m), x in sorted(totals.items()):
-            w.writerow([day, m, len(x[5]), x[0], x[1], x[2], x[3], x[4]])
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow('date,model,sessions,fresh_input,cached_input,output,reasoning_output_(included_in_output?),total_tokens'.split(','))
+    for (day, m), x in sorted(totals.items()):
+        w.writerow([day, m, len(x[5]), x[0], x[1], x[2], x[3], x[4]])
+    write_text('analysis/codex_daily_split.csv', buf.getvalue())
     print(len(sess), 'sessions')
 
 

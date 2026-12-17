@@ -1,6 +1,7 @@
 """Security regression tests for site scripts. Run: python3 -m unittest tests/test_security.py"""
 import base64
 import datetime as dt
+import json
 import os
 import pathlib
 import pickle
@@ -159,6 +160,25 @@ class ShareOutput(unittest.TestCase):
         finally:
             d.cleanup()
 
+    def test_card_symlink_outside_is_not_hashed_or_accepted_by_check(self):
+        from PIL import Image
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        outside = pathlib.Path(d.name) / "outside.jpg"
+        Image.new("RGB", (600, 300)).save(outside)
+        (root / "assets" / "cards" / "home.jpg").symlink_to(outside)
+        page = root / "index.html"
+        page.write_text("<html><head><title>Home</title></head><body><main><p>hi</p></main></body></html>")
+        before = page.read_text()
+        try:
+            with self.assertRaises(SystemExit):
+                share.apply(root)
+            self.assertEqual(page.read_text(), before)
+            self.assertEqual(share.check(root), 1)
+        finally:
+            d.cleanup()
+
     def test_cards_does_not_follow_dangling_card_symlink_outside(self):
         d = tempfile.TemporaryDirectory()
         root = pathlib.Path(d.name) / "site"
@@ -230,6 +250,17 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertFalse((out / "a" / "index.html").is_symlink())
             self.assertIn("<main><p>hi</p></main>", (out / "a" / "index.html").read_text())
 
+    def test_mirror_refuses_symlinked_output_root(self):
+        import mirror_eth2_articles as m
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            out = root / "out"
+            out.symlink_to(root / "outside", target_is_directory=True)
+            (root / "outside").mkdir()
+            with self.assertRaises(ValueError):
+                m.mirror("https://example.test", "https://example.test", out)
+            self.assertEqual(list((root / "outside").iterdir()), [])
+
     def test_drops_event_handlers_and_javascript_urls(self):
         from mirror_eth2_articles import ArticleMirror
         with tempfile.TemporaryDirectory() as d:
@@ -244,6 +275,13 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertNotIn("javascript:", out.lower())
             self.assertNotIn("java&#115;cript:", out)
             self.assertIn('href="https://example.test/ok"', out)
+
+
+class MeshproofEscaping(unittest.TestCase):
+    def test_price_cell_and_date_escape_data(self):
+        import build_meshproof as bm
+        self.assertNotIn("<img", bm.price_cell({"price": {"in": 1, "out": 2, "currency": "<img src=x onerror=alert(1)>"}})[0])
+        self.assertNotIn("<img", bm.price_date({"price": {"date": "2026-12-15", "time": "<img src=x onerror=alert(1)>"}})[0])
 
 
 class CleanTag(unittest.TestCase):
@@ -269,8 +307,118 @@ class CleanTag(unittest.TestCase):
         self.assertEqual(share.clean_tag('<object data="javascript:alert(1)"></object>'),
                          '<object data="#"></object>')
 
+    def test_blocks_svg_data_documents_outside_images_and_drops_base_and_refresh(self):
+        for tag in ('<iframe src="data:image/svg+xml,<svg onload=alert(1)>"></iframe>',
+                    '<embed src="data:image/svg+xml,<svg onload=alert(1)>">',
+                    '<a href="data:image/svg+xml,<svg onload=alert(1)>">x</a>'):
+            self.assertNotIn("data:image/svg+xml", share.clean_tag(tag))
+        self.assertEqual(share.clean_tag('<img src="data:image/svg+xml,<svg/>">'),
+                         '<img src="data:image/svg+xml,<svg/>">')
+        self.assertEqual(share.clean_tag('<base href="https://evil.test/">'), "")
+        self.assertEqual(share.clean_tag('<meta http-equiv="refresh" content="0;url=https://evil.test/">'), "")
+        self.assertEqual(share.clean_tag('<meta name="description" content="ok">'),
+                         '<meta name="description" content="ok">')
+
 
 class LocalFileBoundaries(unittest.TestCase):
+    def test_seo_does_not_read_or_rewrite_symlinked_page_outside_root(self):
+        import seo
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = pathlib.Path(d).parent / (pathlib.Path(d).name + "-outside.html")
+            try:
+                outside.write_text('<html><head><title>Secret</title><meta name="description" content="SECRET">'
+                                    '<link rel="canonical" href="https://x/"><meta property="og:image" content="i"></head></html>')
+                head = '<html><head><title>%s</title><meta name="description" content="%s">%s</head></html>'
+                for rel in ("index.html", "research.html", "portfolio.html"):
+                    (root / rel).write_text(head % (rel, rel, '<link rel="canonical" href="https://chimericlabs.xyz/">'))
+                (root / "research" / "wren" / "jobs").mkdir(parents=True)
+                (root / "research" / "wren" / "jobs" / "index.html").write_text(
+                    head % ("J", "J", '<link rel="canonical" href="https://chimericlabs.xyz/research/wren/jobs/"><meta property="og:image" content="i">'))
+                (root / "research" / "x").mkdir(parents=True)
+                (root / "research" / "x" / "index.html").symlink_to(outside)
+                for name in ("llms.txt", "robots.txt"):
+                    (root / name).write_text("")
+                (root / "sitemap.xml").write_text("<urlset></urlset>")
+                before = outside.read_text()
+                with mock.patch.object(seo, "ROOT", root):
+                    self.assertEqual(seo.run(True), 0)
+                self.assertEqual(outside.read_text(), before)
+                self.assertNotIn("SECRET", (root / "llms.txt").read_text())
+            finally:
+                outside.unlink(missing_ok=True)
+
+    def test_portfolio_inventory_drops_non_https_links_and_symlinked_output(self):
+        import portfolio_inventory as pi
+        from unittest import mock
+        out = pi.noscript([{"html_url": "javascript:alert(1)", "name": "x", "archived": False},
+                           {"html_url": "https://github.com/chimera-defi/x", "name": "x", "archived": False}])
+        self.assertNotIn("javascript:", out)
+        self.assertIn('href="https://github.com/chimera-defi/x"', out)
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = pathlib.Path(d).parent / (pathlib.Path(d).name + "-portfolio.html")
+            try:
+                outside.write_text("ORIGINAL")
+                (root / "portfolio.html").symlink_to(outside)
+                (root / "index.html").write_text(
+                    '<div class="band-ro">0</div>\n<div class="fl-label band-cap">Original public repos on GitHub</div>')
+                cwd = os.getcwd()
+                try:
+                    os.chdir(root)
+                    with self.assertRaises(SystemExit) as cm, mock.patch.object(pi, "fetch", return_value=[]):
+                        pi.main("--write")
+                    self.assertIn("outside", str(cm.exception))
+                finally:
+                    os.chdir(cwd)
+                self.assertEqual(outside.read_text(), "ORIGINAL")
+            finally:
+                outside.unlink(missing_ok=True)
+
+    def test_filmkit_builder_does_not_write_through_symlink_outside_repo(self):
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            film = {"id": "f1", "title": "Film", "mp4": "f1.mp4", "poster": "f1.jpg", "w": 10, "h": 20,
+                    "seconds": 4.0, "aspect": "1:2", "line": "A line.", "credits": "Someone."}
+            page = '<head><meta name="description" content="old"></head><body>' \
+                   '<!-- gen:toc -->x<!-- /gen:toc --><!-- gen:count -->x<!-- /gen:count -->' \
+                   '<!-- gen:films -->x<!-- /gen:films --></body>'
+            filmdir = root / "research" / "filmkit"
+            filmdir.mkdir(parents=True)
+            (filmdir / "films.json").write_text(json.dumps({"description": "d", "films": [film]}))
+            (filmdir / "f1.mp4").write_text("x")
+            (filmdir / "f1.jpg").write_text("x")
+            outside = pathlib.Path(d).parent / (pathlib.Path(d).name + "-film.html")
+            try:
+                outside.write_text(page)
+                (filmdir / "index.html").symlink_to(outside)
+                before = outside.read_text()
+                with mock.patch.object(bf, "ROOT", root), mock.patch.object(bf, "DIR", filmdir), \
+                        mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                    with self.assertRaises(SystemExit):
+                        bf.main()
+                self.assertEqual(outside.read_text(), before)
+            finally:
+                outside.unlink(missing_ok=True)
+
+    def test_safe_write_replaces_symlink_instead_of_following_it(self):
+        from safe_write import write_text
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            victim = root / "victim.txt"
+            victim.write_text("ORIGINAL")
+            target = root / "out.txt"
+            target.symlink_to(victim)
+            target.chmod(0o644)
+            write_text(target, "NEW")
+            self.assertEqual(victim.read_text(), "ORIGINAL")
+            self.assertFalse(target.is_symlink())
+            self.assertEqual(target.read_text(), "NEW")
+            self.assertEqual(target.stat().st_mode & 0o777, 0o644)
+
     def test_commit_sweep_does_not_unpickle_cache(self):
         with tempfile.TemporaryDirectory() as d:
             home = pathlib.Path(d) / "home"

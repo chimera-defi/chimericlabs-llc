@@ -3,12 +3,14 @@
 a message's usage.iterations holds `advisor_message` rows (a second model reading the whole chat) that the top-level usage omits.
 usage: advisor_scan.py OUT_CSV [SINCE_YYYY-MM-DD]   columns: date,model,calls,input,cache_write,cache_read,output
 One row per unique message id + requestId (forks and resumes copy lines; the first file wins). Aggregates only: no names, paths or ids leave this script."""
-import csv, glob, json, os, sys
+import csv, glob, io, json, os, sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'token-usage'))
 from transcript_lines import lines, map_files
+from safe_write import write_text  # noqa: E402
 
 
 ROOT = os.path.expanduser('~/.claude/projects')
@@ -38,7 +40,8 @@ if __name__ == '__main__':
             if day < SINCE or key in seen: continue
             seen.add(key); a = agg[(day, model)]
             a[0] += 1; a[1] += i; a[2] += cw; a[3] += cr; a[4] += o
-    with open(sys.argv[1], 'w', newline='') as f:
-        w = csv.writer(f); w.writerow('date,model,calls,input,cache_write,cache_read,output'.split(','))
-        for (day, model), a in sorted(agg.items()): w.writerow([day, model, *a])
+    buf = io.StringIO()
+    w = csv.writer(buf); w.writerow('date,model,calls,input,cache_write,cache_read,output'.split(','))
+    for (day, model), a in sorted(agg.items()): w.writerow([day, model, *a])
+    write_text(sys.argv[1], buf.getvalue())
     print(f'{len(files)} transcripts, {len(seen)} advisor calls, {min((k[0] for k in agg), default="-")}..{max((k[0] for k in agg), default="-")}')
