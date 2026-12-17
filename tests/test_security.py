@@ -283,6 +283,34 @@ class CleanTag(unittest.TestCase):
 
 
 class LocalFileBoundaries(unittest.TestCase):
+    def test_seo_does_not_read_or_rewrite_symlinked_page_outside_root(self):
+        import seo
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = pathlib.Path(d).parent / (pathlib.Path(d).name + "-outside.html")
+            try:
+                outside.write_text('<html><head><title>Secret</title><meta name="description" content="SECRET">'
+                                    '<link rel="canonical" href="https://x/"><meta property="og:image" content="i"></head></html>')
+                head = '<html><head><title>%s</title><meta name="description" content="%s">%s</head></html>'
+                for rel in ("index.html", "research.html", "portfolio.html"):
+                    (root / rel).write_text(head % (rel, rel, '<link rel="canonical" href="https://chimericlabs.xyz/">'))
+                (root / "research" / "wren" / "jobs").mkdir(parents=True)
+                (root / "research" / "wren" / "jobs" / "index.html").write_text(
+                    head % ("J", "J", '<link rel="canonical" href="https://chimericlabs.xyz/research/wren/jobs/"><meta property="og:image" content="i">'))
+                (root / "research" / "x").mkdir(parents=True)
+                (root / "research" / "x" / "index.html").symlink_to(outside)
+                for name in ("llms.txt", "robots.txt"):
+                    (root / name).write_text("")
+                (root / "sitemap.xml").write_text("<urlset></urlset>")
+                before = outside.read_text()
+                with mock.patch.object(seo, "ROOT", root):
+                    self.assertEqual(seo.run(True), 0)
+                self.assertEqual(outside.read_text(), before)
+                self.assertNotIn("SECRET", (root / "llms.txt").read_text())
+            finally:
+                outside.unlink(missing_ok=True)
+
     def test_commit_sweep_does_not_unpickle_cache(self):
         with tempfile.TemporaryDirectory() as d:
             home = pathlib.Path(d) / "home"

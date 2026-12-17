@@ -10,6 +10,9 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 
+from check_orphans import inside_root
+from share import write_inside
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://chimericlabs.xyz/"
 ORG = {"@type": "Organization", "name": "ChimericLabs", "url": BASE}
@@ -68,12 +71,16 @@ class Metadata(HTMLParser):
 
 
 def read(path):
+    if not inside_root(ROOT, path):
+        raise ValueError(f"refusing to read outside the site root: {path}")
     return path.read_bytes().decode("utf-8")
 
 
 def write(path, content):
-    if not path.exists() or read(path) != content:
-        path.write_bytes(content.encode("utf-8"))
+    if path.exists() and read(path) == content:
+        return
+    if not write_inside(ROOT, path, content):
+        raise ValueError(f"refusing to write outside the site root: {path}")
 
 
 def run(apply):
@@ -85,7 +92,8 @@ def run(apply):
 
 
 def check_or_apply(apply):
-    paths = sorted(ROOT.glob("research/*/index.html")) + [ROOT / "research/wren/jobs/index.html"]
+    paths = [p for p in sorted(ROOT.glob("research/*/index.html")) + [ROOT / "research/wren/jobs/index.html"]
+             if inside_root(ROOT, p)]
     llms = ROOT / "llms.txt"
     sitemap = ROOT / "sitemap.xml"
     robots = ROOT / "robots.txt"
