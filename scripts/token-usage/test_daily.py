@@ -354,7 +354,7 @@ class DelegateYield(unittest.TestCase):
                 delegate_yield.swarm_ledger(acc, status, id_lane, branch_lane, sha_lane)
                 delegate_yield.swarm_commits(status, sha_lane)
             day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-            a = acc[("SubQ", delegate_yield.week_of(day))]
+            a = acc[("SubQ", "", delegate_yield.week_of(day))]
             self.assertEqual((a["runs"], a["branches"]), (1, 1))
             self.assertEqual(sha_lane.get("abcdef0"), "SubQ")
 
