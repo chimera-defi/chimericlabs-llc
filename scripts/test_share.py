@@ -190,6 +190,21 @@ class Paths(unittest.TestCase):
         self.assertTrue(share.shorten(long.strip(), 70).endswith("…"))
 
 
+class Cards(unittest.TestCase):
+    def test_root_relative_video_poster_resolves_from_site_root(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            from PIL import Image
+            (root / "assets").mkdir()
+            Image.new("RGB", (320, 180), "#000").save(root / "assets" / "p.jpg")
+            write(root, "index.html", PAGE.format(title="Home", desc="Home page.",
+                  body='<h2 id="film">A film</h2>'
+                       '<video controls poster="/assets/p.jpg" aria-label="Clip">'
+                       '<source src="/films/a.mp4" type="video/mp4"></video>'))
+            share.cards(root)
+            self.assertTrue((root / "watch" / "a" / "card.jpg").exists())
+
+
 class EndToEnd(unittest.TestCase):
     def test_apply_then_check_on_tmp_site(self):
         with tempfile.TemporaryDirectory() as t:
