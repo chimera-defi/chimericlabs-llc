@@ -60,7 +60,7 @@ def main():
     try:
         host = host_jobs()
         page, bad_groups, crypto_n = page_jobs(PAGE)
-    except (OSError, subprocess.SubprocessError) as error:
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError) as error:
         sys.exit(f"check_wren_jobs: {error}")
     crypto = {j for j in host if "crypto" in j.lower()}
     if crypto_n != len(crypto):
