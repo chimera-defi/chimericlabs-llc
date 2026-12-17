@@ -50,21 +50,15 @@ def swarm_group(work, lanes):
     agg["median_s"] = statistics.median(agg["medians"]) if agg["medians"] else None
     return agg
 
+def _sum(rows, keep, col):
+    vals = [v for r in rows if keep(r) and (v := num(r.get(col))) is not None]
+    return sum(vals) if vals else None
+
 def total_sum(rows, lanes, col):
-    total, known = 0.0, False
-    for r in rows:
-        if (r.get("week") or "").strip() != "total" or (r.get("lane") or "").strip() not in lanes: continue
-        v = num(r.get(col))
-        if v is not None: total, known = total + v, True
-    return total if known else None
+    return _sum(rows, lambda r: (r.get("week") or "").strip() == "total" and (r.get("lane") or "").strip() in lanes, col)
 
 def weekly_sum(rows, lane, weeks, col):
-    total, known = 0.0, False
-    for r in rows:
-        if (r.get("lane") or "").strip() != lane or (r.get("week") or "").strip() not in weeks: continue
-        v = num(r.get(col))
-        if v is not None: total, known = total + v, True
-    return total if known else None
+    return _sum(rows, lambda r: (r.get("lane") or "").strip() == lane and (r.get("week") or "").strip() in weeks, col)
 
 def first_use(rows, lanes):
     weeks = []
@@ -75,20 +69,13 @@ def first_use(rows, lanes):
     return min(weeks) if weeks else None
 
 def window_sum(daily, col):
-    total, known = 0.0, False
-    for r in daily:
-        d = (r.get("date") or "").strip()
-        if CODEX_WINDOW[0] <= d <= CODEX_WINDOW[1]:
-            v = num(r.get(col))
-            if v is not None: total, known = total + v, True
-    return total if known else None
+    return _sum(daily, lambda r: CODEX_WINDOW[0] <= (r.get("date") or "").strip() <= CODEX_WINDOW[1], col)
 
 def ratio(tokens, landed):
     return None if tokens is None or not landed else round(tokens / landed)
 
 def fmt_int(v): return "n/a" if v is None else f"{round(v):,}"
 def fmt_pct(v): return "n/a" if v is None else f"{v:.1f}"
-def fmt_min(s): return "n/a" if s is None else f"{s / 60:.1f}"
 
 def main():
     if len(sys.argv) not in (5, 6): sys.exit(__doc__)

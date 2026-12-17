@@ -127,6 +127,11 @@ def build_groups(projects, carried=()):
     return groups
 
 
+def days_in_month(m):
+    y, mo = int(m[:4]), int(m[5:])
+    return (datetime.date(y + mo // 12, mo % 12 + 1, 1) - datetime.timedelta(days=1)).day
+
+
 def monthly_series(path):
     """[(month, commits, days_counted, days_in_month)] from commits_monthly.csv, all projects summed."""
     tot, days = {}, {}
@@ -134,12 +139,7 @@ def monthly_series(path):
         for r in csv.DictReader(fh):
             tot[r["month"]] = tot.get(r["month"], 0) + int(r["commits_all_refs"])
             days[r["month"]] = int(r["days"])
-    out = []
-    for m in sorted(tot):
-        y, mo = int(m[:4]), int(m[5:])
-        full = (datetime.date(y + mo // 12, mo % 12 + 1, 1) - datetime.timedelta(days=1)).day
-        out.append((m, tot[m], days[m], full))
-    return out
+    return [(m, tot[m], days[m], days_in_month(m)) for m in sorted(tot)]
 
 
 def skill_counts(group):
