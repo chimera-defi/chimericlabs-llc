@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 import build_daily  # noqa: E402
 import commit_sweep  # noqa: E402
 import delegate_yield  # noqa: E402
+import lane_bench  # noqa: E402
 import validate_daily  # noqa: E402
 
 
@@ -305,6 +306,36 @@ class DelegateYield(unittest.TestCase):
             a = acc[("SubQ", delegate_yield.week_of(day))]
             self.assertEqual((a["runs"], a["branches"]), (1, 1))
             self.assertEqual(sha_lane.get("abcdef0"), "SubQ")
+
+
+class LaneBench(unittest.TestCase):
+    def test_fixture_table_renders_names_dashes_and_caption(self):
+        fixture = """as of 2026-12-17 02:40Z, real backlog (STATUS.tsv, landed.txt); done% = ok / (ok + timeouts + fails)
+
+| lane | work done% | work median min | work landed | review done% |
+|---|---|---|---|---|
+| deepseek | 81 | 10 | 488 | 92 |
+| savantgo | 53 | - | 7 | 69 |
+| exotic | - | - | 0 | - |
+"""
+        with tempfile.TemporaryDirectory() as t:
+            src, out_html, out_json = (os.path.join(t, n) for n in ("LANE_TABLE.md", "lane_bench.html", "lane_bench.json"))
+            open(src, "w", encoding="utf-8").write(fixture)
+            with mock.patch.object(lane_bench.sys, "argv", ["lane_bench.py", src, out_html, out_json]):
+                lane_bench.main()
+            page = open(out_html, encoding="utf-8").read()
+            self.assertEqual(page.count("<table"), 1)
+            self.assertIn("DeepSeek V4.1 Flash", page)
+            self.assertIn("Savant Go (SubQ Savant 1.4 via the OpenCode Go plan)", page)
+            self.assertIn("exotic", page)
+            self.assertIn("<td>\u2013</td>", page)
+            self.assertIn("As of 2026-12-17 02:40Z", page)
+            self.assertIn("Done % = ok / (ok + timeouts + fails)", page)
+            for h in ("Lane", "Work done %", "Work median (min)", "Work landed", "Review done %"):
+                self.assertIn(f"<th>{h}</th>", page)
+            data = json.load(open(out_json, encoding="utf-8"))
+            self.assertEqual(len(data["rows"]), 3)
+            self.assertIsNone(data["rows"][2]["work_median_min"])
 
 
 if __name__ == "__main__":
