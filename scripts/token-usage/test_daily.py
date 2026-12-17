@@ -430,33 +430,105 @@ class DelegateYield(unittest.TestCase):
 
 
 class LaneBench(unittest.TestCase):
-    def test_fixture_table_renders_names_dashes_and_caption(self):
-        fixture = """as of 2026-12-17 02:40Z, real backlog (STATUS.tsv, landed.txt); done% = ok / (ok + timeouts + fails)
-
-| lane | work done% | work median min | work landed | review done% |
-|---|---|---|---|---|
-| deepseek | 81 | 10 | 488 | 92 |
-| savantgo | 53 | - | 7 | 69 |
-| exotic | - | - | 0 | - |
+    TSV = """kind\tlane\tstarts\tok\ttimeouts\tfails\tquota\tdone_pct\tcommit_pct\tlanded\tmedian_s\tp90_s
+rv\tdeepseek\t99\t1\t1\t1\t0\t33\t-\t-\t1\t1
+work\tdeepseek\t10\t8\t1\t1\t0\t80\t80\t4\t600\t900
+work\tdevin\t10\t2\t0\t8\t0\t20\t50\t1\t120\t200
+work\tsavant\t10\t6\t1\t1\t0\t75\t50\t2\t300\t400
+work\tsavantgo\t10\t4\t2\t1\t0\t57\t50\t1\t600\t700
+work\tsubq\t10\t5\t3\t1\t0\t56\t50\t1\t900\t1000
+work\tgrok\t10\t0\t0\t0\t10\t-\t-\t0\t-\t-
+work\tfree\t10\t0\t5\t0\t0\t0\t-\t0\t-\t-
+work\thy4free\t5\t0\t2\t0\t0\t0\t-\t0\t-\t-
+work\tmimofree\t5\t0\t1\t0\t0\t0\t-\t0\t-\t-
 """
-        with tempfile.TemporaryDirectory() as t:
-            src, out_html, out_json = (os.path.join(t, n) for n in ("LANE_TABLE.md", "lane_bench.html", "lane_bench.json"))
-            open(src, "w", encoding="utf-8").write(fixture)
-            with mock.patch.object(lane_bench.sys, "argv", ["lane_bench.py", src, out_html, out_json]):
-                lane_bench.main()
-            page = open(out_html, encoding="utf-8").read()
+    FIELDS = ["lane", "model", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced",
+              "commits_landed", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs",
+              "share_runs_with_commit", "share_branches_landed", "tokens_per_landed_commit",
+              "tokens_per_merged_pr", "flag", "rank"]
+
+    def row(self, lane, week, calls=0, runs=0, tokens="", landed=0, prs=0, model="m1"):
+        r = dict.fromkeys(self.FIELDS, "")
+        r.update(lane=lane, model=model, week=week, calls=str(calls), runs=str(runs),
+                 commits_produced=str(landed), commits_landed=str(landed), quality_landed=str(landed), prs_merged=str(prs))
+        if tokens != "":
+            r["tokens"] = str(tokens)
+        return r
+
+    def render(self, with_model):
+        t = tempfile.mkdtemp()
+        tsv, md, dy, daily = (os.path.join(t, n) for n in ("LANE_BENCH.tsv", "LANE_BENCH.md", "delegate_yield.csv", "daily.csv"))
+        out_html, out_json = (os.path.join(t, n) for n in ("lane_bench.html", "lane_bench.json"))
+        open(tsv, "w", encoding="utf-8").write(self.TSV)
+        open(md, "w", encoding="utf-8").write("# Lane benchmark\n\nas of 2026-12-17 02:40Z; source test.\n")
+        rows = [
+            self.row("DeepSeek", "total", calls=8, runs=4, tokens=400, landed=1, prs=2, model="a"),
+            self.row("DeepSeek", "total", calls=12, runs=6, tokens=600, landed=3, prs=3, model="b"),
+            self.row("DeepSeek", "2026-12-07"), self.row("DeepSeek", "2026-12-14", calls=20, runs=10, tokens=1000, landed=4),
+            self.row("SubQ", "total", calls=5, runs=4, tokens=800, landed=2, prs=1),
+            self.row("SubQ", "2026-12-14", calls=5, runs=4, tokens=800, landed=2),
+            self.row("Devin", "total", calls=3, runs=2, tokens=600, landed=1, prs=1),
+            self.row("Devin", "2026-05-18", calls=3, runs=0),
+            self.row("Claude Haiku", "total", calls=1, runs=2, tokens=100, landed=1),
+            self.row("Claude Sonnet", "total", calls=2, runs=3, tokens=200, landed=1),
+            self.row("Claude Opus", "total", calls=3, runs=0, tokens=300, landed=0),
+            self.row("Claude Fable", "total", calls=4, runs=1, tokens=400, landed=2),
+            self.row("Claude Sonnet", "2026-07-06", calls=1), self.row("Claude Opus", "2026-08-24", calls=1),
+            self.row("Claude Fable", "2026-09-21", calls=1), self.row("Claude Haiku", "2026-09-28", calls=1),
+            self.row("Codex", "total", calls=100, tokens=99999, landed=50, prs=9),
+            self.row("Codex", "2026-12-07", calls=40, prs=2), self.row("Codex", "2026-12-14", calls=60, prs=1),
+            self.row("Gemini", "total", calls=40, landed=10, prs=2),
+            self.row("Gemini", "2026-11-23", calls=10, landed=1),
+            self.row("Gemini", "2026-12-07", calls=15, landed=2, prs=1),
+            self.row("Gemini", "2026-12-14", calls=25, landed=3, prs=1),
+            self.row("DeepSeek free", "total", calls=5, runs=2, tokens=50, landed=0),
+            self.row("HY4 free", "total", calls=4, runs=1, tokens=40, landed=0),
+            self.row("MiMo free", "total", calls=3, runs=1, tokens=30, landed=0),
+            self.row("DeepSeek free", "2026-12-14", calls=5, runs=2, tokens=50),
+            self.row("HY4 free", "2026-12-14", calls=4, runs=1, tokens=40),
+            self.row("MiMo free", "2026-12-14", calls=3, runs=1, tokens=30),
+        ]
+        fields = [f for f in self.FIELDS if with_model or f != "model"]
+        with open(dy, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n"); w.writeheader()
+            for r in rows:
+                w.writerow({k: r[k] for k in fields})
+        open(daily, "w", encoding="utf-8").write(
+            "date,commits_landed_codex,tokens_codex\n"
+            "2026-12-11,10,9999\n2026-12-12,1,100\n2026-12-13,0,0\n2026-12-14,2,200\n2026-12-15,5,5000\n")
+        with mock.patch.object(lane_bench.sys, "argv", ["lane_bench.py", tsv, dy, daily, out_html, out_json]):
+            lane_bench.main()
+        return open(out_html, encoding="utf-8").read(), json.load(open(out_json, encoding="utf-8"))
+
+    def test_provider_rows_savant_merge_na_and_zero_output(self):
+        pages = []
+        for with_model in (True, False):
+            page, data = self.render(with_model)
+            pages.append((page, data))
             self.assertEqual(page.count("<table"), 1)
-            self.assertIn("DeepSeek V4.1 Flash", page)
-            self.assertIn("Savant Go (SubQ Savant 1.4 via the OpenCode Go plan)", page)
-            self.assertIn("exotic", page)
-            self.assertIn("<td>\u2013</td>", page)
-            self.assertIn("As of 2026-12-17 02:40Z", page)
-            self.assertIn("Done % = ok / (ok + timeouts + fails)", page)
-            for h in ("Lane", "Work done %", "Work median (min)", "Work landed", "Review done %"):
-                self.assertIn(f"<th>{h}</th>", page)
-            data = json.load(open(out_json, encoding="utf-8"))
-            self.assertEqual(len(data["rows"]), 3)
-            self.assertIsNone(data["rows"][2]["work_median_min"])
+            for expected in (
+                "<td>Codex</td><td>2026-12-12 to 2026-12-14</td><td>100</td><td>n/a</td><td>300</td><td>3</td><td>100</td><td>n/a</td>",
+                "<td>Gemini</td><td>2026-12-12 to 2026-12-14</td><td>40</td><td>n/a</td><td>n/a</td><td>5</td><td>n/a</td><td>n/a</td>",
+                "<td>DeepSeek</td><td>2026-12-14</td><td>10</td><td>80.0</td><td>1,000</td><td>4</td><td>250</td><td>10.0</td>",
+                "<td>Savant</td><td>2026-12-14</td><td>4</td><td>62.5</td><td>800</td><td>2</td><td>400</td><td>10.0</td>",
+                "<td>Devin</td><td>2026-05-18</td><td>2</td><td>20.0</td><td>600</td><td>1</td><td>600</td><td>2.0</td>",
+                "<td>Claude</td><td>2026-07-06</td><td>6</td><td>n/a</td><td>1,000</td><td>4</td><td>250</td><td>n/a</td>",
+            ):
+                self.assertIn(expected, page)
+            self.assertNotIn("<td>OpenCode free</td>", page)
+            self.assertNotIn("Grok", page)
+            self.assertIn("As of 2026-12-17 02:40Z. Ok rate = ok / (ok + timeouts + fails). Rows run from each provider's own first use to now.", page)
+            self.assertIn("median of the three lane medians", page)
+            self.assertIn("whole-lane", page)
+            self.assertIn("Sat-Sun 12-12/12-13", page)
+            by_name = {r["provider"]: r for r in data["rows"]}
+            self.assertEqual(list(by_name), ["Codex", "Gemini", "DeepSeek", "Savant", "Devin", "Claude"])
+            self.assertEqual(by_name["Savant"]["ok_rate_pct"], 62.5)
+            self.assertIsNone(by_name["Gemini"]["tokens"])
+            self.assertIsNone(by_name["Codex"]["median_run_min"])
+            self.assertEqual(by_name["Codex"]["window"], "2026-12-12 to 2026-12-14")
+        self.assertEqual(pages[0][0], pages[1][0])
+        self.assertEqual(pages[0][1], pages[1][1])
 
 
 if __name__ == "__main__":
