@@ -33,17 +33,32 @@ def main():
     ap.add_argument("--through", default="9999-12-31", help="ignore commits after this UTC date")
     args = ap.parse_args()
 
+    required_prev = ("project", "github_repo", "visibility", "commits_since_2025-10_total",
+                     "first_commit_all_history", "last_commit", "commits_all_history_total")
     with open(args.previous, encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
         cols = list(reader.fieldnames or [])
         if not cols:
             sys.exit(f"{args.previous}: missing header row")
+        missing = [c for c in required_prev if c not in cols]
+        if missing:
+            sys.exit(f"{args.previous}: missing columns {', '.join(missing)}")
         prev = {r["project"]: r for r in reader}
     count_cols = [c for c in cols if c.startswith("commits_since_2025-10_") and c != "commits_since_2025-10_total"]
 
     stats = {}
+    required_scoped = ("project", "scope", "date_utc", "tools_scoped")
     with open(args.scoped, encoding="utf-8", newline="") as fh:
-        for r in csv.DictReader(fh):
+        reader = csv.DictReader(fh)
+        fields = list(reader.fieldnames or [])
+        if not fields:
+            sys.exit(f"{args.scoped}: missing header row")
+        missing = [c for c in required_scoped if c not in fields]
+        if missing:
+            sys.exit(f"{args.scoped}: missing columns {', '.join(missing)}")
+        for r in reader:
+            if any(r.get(c) is None for c in required_scoped):
+                sys.exit(f"{args.scoped}: row {reader.line_num} is missing values")
             if r["scope"] == "third_party" or r["date_utc"] > args.through:
                 continue
             s = stats.setdefault(r["project"], {"by": {}, "since": 0, "all": 0, "first": r["date_utc"], "last": r["date_utc"]})
