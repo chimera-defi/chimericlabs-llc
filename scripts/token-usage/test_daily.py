@@ -333,6 +333,38 @@ class DelegateYield(unittest.TestCase):
                 delegate_yield.swarm_ledger(acc, made, id_lane, branch_lane, sha_lane)
                 self.assertEqual(sha_lane["deadbeef"], "DeepSeek")
 
+    def test_swarm_commits_applies_parallel_results_in_status_order(self):
+        with tempfile.TemporaryDirectory() as t:
+            for name in ("a", "b"):
+                os.makedirs(os.path.join(t, "work", name))
+            status = [["20:00Z", "deepseek", "a", "ok", "commits=1 sha=1111111", "1s", "a.log"],
+                      ["20:01Z", "devin", "b", "ok", "commits=1 sha=2222222", "1s", "b.log"]]
+            full = "abcd1234abcd1234abcd1234abcd1234abcd1234"
+            calls = []
+            def fake_run(*args, **kwargs):
+                calls.append(args)
+                return subprocess.CompletedProcess(args[0], 0, stdout=full + "\n", stderr="")
+            sha_lane, sha_model = {}, {}
+            with mock.patch.object(delegate_yield, "SWARM", t), mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+                delegate_yield.swarm_commits(status, sha_lane, sha_model)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(sha_lane[full[:12]], "Devin")  # the later STATUS row wins, exactly as the serial walk did
+
+    def test_short_receipt_sha_matches_only_a_unique_commit_prefix(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            rows = [commit_row("abc1234aaaaa", "2026-12-15", 1, 0),
+                    commit_row("abc1234bbbbb", "2026-12-15", 1, 0),
+                    commit_row("def4567ccccc", "2026-12-15", 1, 0)]
+            write_commits(path, rows)
+            acc = defaultdict(delegate_yield.blank)
+            total = delegate_yield.commits_into(acc, path,
+                                                {"abc1234": "Grok", "def4567": "Devin"},
+                                                {"abc1234": "Grok", "def4567": "Devin SWE 2.1 Max"})
+            self.assertEqual(total, 2)  # abc1234 names two commits, so it is not evidence for either one
+            self.assertEqual(acc[("Devin", "Devin SWE 2.1 Max", "2026-12-14")]["produced"], 1)
+            self.assertEqual(acc[("Grok", "Grok", "2026-12-14")]["produced"], 0)
+
     def test_swarm_unattributed_weekly_ledger_first_and_trailer_fallback(self):
         with tempfile.TemporaryDirectory() as t:
             path = os.path.join(t, "commits.csv")
@@ -360,6 +392,28 @@ class DelegateYield(unittest.TestCase):
             self.assertEqual(acc[("Devin", "Devin SWE 2.1 Max", "2026-12-07")]["produced"], 1)  # a messy trailer never overrides the ledger sha
             self.assertEqual(weekly, {"2026-12-07": {"swarm_commits": 4, "unattributed_commits": 2}})  # an author name alone is not a signature
 
+    def test_pr_list_cache_requeries_overlap_and_survives_failure(self):
+        old = {"number": 1, "mergedAt": "2026-12-01T00:00:00Z", "headRefName": "lane/old-swarm"}
+        new = {"number": 2, "mergedAt": "2026-12-10T00:00:00Z", "headRefName": "lane/new-swarm"}
+        entry = {"fetched_at": "2026-12-10T12:00:00Z", "prs": {"1": old}}
+        calls = []
+        def fake_run(*args, **kwargs):
+            calls.append(args[0])
+            return subprocess.CompletedProcess(args[0], 0, stdout=json.dumps([new]), stderr="")
+        with mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+            visible, merged = delegate_yield._search_merged_prs("octo/repo", entry)
+        self.assertIn("merged:>=2026-12-03", calls[0])  # seven days overlap, not the whole history again
+        self.assertEqual({p["number"] for p in visible}, {1, 2})
+        self.assertEqual(merged["1"], old)
+        self.assertEqual(merged["2"], new)
+        warm = {"fetched_at": "2026-12-10T12:00:00Z", "prs": merged}
+        def failed_run(*args, **kwargs):
+            return subprocess.CompletedProcess(args[0], 1, stdout="", stderr="rate limited")
+        with mock.patch.object(delegate_yield.subprocess, "run", side_effect=failed_run):
+            visible, merged_after_failure = delegate_yield._search_merged_prs("octo/repo", warm)
+        self.assertEqual({p["number"] for p in visible}, {1, 2})
+        self.assertIsNone(merged_after_failure)
+
     def test_swarm_branch_shas_from_lane_swarm_refs(self):
         with tempfile.TemporaryDirectory() as t:
             repo = os.path.join(t, "repo")
@@ -372,8 +426,15 @@ class DelegateYield(unittest.TestCase):
             open(os.path.join(repo, "b.txt"), "w").write("b\n")
             git(repo, "add", "."); git(repo, "commit", "-q", "-m", "branch work")
             branch_sha = git(repo, "rev-parse", "HEAD")[:12]
+            git(repo, "checkout", "-q", "main")
+            git(repo, "merge", "-q", "--no-ff", "-m", "merge demo", "lane/demo-swarm")
+            git(repo, "checkout", "-q", "-b", "lane/other-swarm")
+            open(os.path.join(repo, "c.txt"), "w").write("c\n")
+            git(repo, "add", "."); git(repo, "commit", "-q", "-m", "other work")
+            other_sha = git(repo, "rev-parse", "HEAD")[:12]
             got = delegate_yield.swarm_branch_shas(os.path.join(t, "no-swarm"), repo=repo)
-            self.assertIn(branch_sha, got)
+            self.assertIn(branch_sha, got)  # merged lane work is found through the merge's second parent
+            self.assertIn(other_sha, got)   # unmerged lanes with the same exclusion are one rev-list job
             self.assertNotIn(base_sha, got)
 
     def test_unattributed_share_check_pass_and_fail(self):

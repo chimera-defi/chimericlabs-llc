@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Delegate yield per lane and week: tokens against landed quality work (OUT_HTML OUT_JSON OUT_CSV COMMITS_CSV HANDOFF_DIR REPO)."""
 import csv, datetime, html, io, json, os, re, sqlite3, subprocess, sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from safe_write import write_text
@@ -167,20 +167,33 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
             a["runs_with_commit"] += 1; a["branches"] += 1
             if f"lane/{p[2]}-swarm" in landed: a["branches_landed"] += 1
         else: a["no_commit"] += 1
+def _worktree_log(job):
+    wt, n = job
+    if not os.path.isdir(wt): return []
+    try:
+        g = subprocess.run(["git", "-C", wt, "log", "-n", str(n), "--format=%H", "HEAD"], capture_output=True, text=True, timeout=20)
+        return g.stdout.split() if g.returncode == 0 else []
+    except subprocess.TimeoutExpired:
+        return []
+
+
 def swarm_commits(status, sha_lane, sha_model=None):
-    seen = set()
+    seen, rows, jobs = set(), [], []
     sha_model = {} if sha_model is None else sha_model
     for p in status:
         if p[2] == "-" or p[1] not in RUN_LANE or not done_state(p): continue
         n, sha = receipt_commits(p)
         if not n or p[2] in seen: continue
-        seen.add(p[2]); lane = RUN_LANE[p[1]]; model = receipt_model(p); wt = os.path.join(SWARM, "work", p[2]); got = []
-        if os.path.isdir(wt):
-            try:
-                g = subprocess.run(["git", "-C", wt, "log", "-n", str(n), "--format=%H", "HEAD"], capture_output=True, text=True, timeout=20)
-                got = g.stdout.split() if g.returncode == 0 else []
-            except subprocess.TimeoutExpired: got = []
-        for h in got or [sha]:
+        seen.add(p[2])
+        rows.append((sha, RUN_LANE[p[1]], receipt_model(p), len(jobs)))
+        jobs.append((os.path.join(SWARM, "work", p[2]), n))
+    logs = []
+    if jobs:
+        # The git reads are independent; apply their results in STATUS order so duplicate shas resolve as before.
+        with ThreadPoolExecutor(max_workers=min(8, len(jobs))) as pool:
+            logs = list(pool.map(_worktree_log, jobs))
+    for sha, lane, model, i in rows:
+        for h in logs[i] or [sha]:
             sha_lane[h[:12]] = lane; sha_model[h[:12]] = model
 def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
     if not os.path.isfile(db_path): return
@@ -294,38 +307,51 @@ def _common_git_dirs(swarm_dir, repo=None):
         for name in names: add_gitfile(os.path.join(work, name, ".git"))
     return sorted(dirs)
 
+def _rev_list_group(job):
+    common, positives, negative = job
+    return _git_out(common, ["rev-list", *positives, *["^" + h for h in negative]]).split()
+
+
 def _repo_swarm_branch_shas(common):
+    main_refs = ("refs/remotes/origin/main", "refs/remotes/origin/master", "refs/heads/main", "refs/heads/master")
     refs = _git_out(common, ["for-each-ref", "--format=%(refname)%09%(objectname)",
-                             "refs/heads/lane/*-swarm", "refs/remotes/origin/lane/*-swarm"])
-    tips = set()
+                             "refs/heads/lane/*-swarm", "refs/remotes/origin/lane/*-swarm", *main_refs])
+    tips, main_objects = set(), {}
     for line in refs.splitlines():
         if "\t" not in line: continue
         ref, sha = line.split("\t", 1)
-        if not ref.endswith("/HEAD"): tips.add(sha.strip())
+        if ref in main_refs: main_objects[ref] = sha.strip()
+        elif not ref.endswith("/HEAD"): tips.add(sha.strip())
     if not tips: return set()
     tops = []
-    for ref in ("refs/remotes/origin/main", "refs/remotes/origin/master", "refs/heads/main", "refs/heads/master"):
-        h = _git_out(common, ["rev-parse", "--verify", "-q", ref]).strip()
+    for ref in main_refs:
+        h = main_objects.get(ref, "")
         if h and h not in tops: tops.append(h)
-    main_set = set(_git_out(common, ["rev-list", *tops]).split()) if tops else set()
-    merged_base = {}
+    main_set, merged_base = set(), {}
     if tops:
-        merges = _git_out(common, ["rev-list", "--merges", *tops]).split()
-        if merges:
-            out = _git_out(common, ["log", "--no-walk", "--stdin", "--format=%H %P"], "\n".join(merges) + "\n")
-            for line in out.splitlines():
-                bits = line.split()
-                if len(bits) == 3: merged_base.setdefault(bits[2], bits[1])
-    commits = set()
+        # One log pass is both the main reachability set and the merge parent table.
+        for line in _git_out(common, ["log", "--format=%H %P", *tops]).splitlines():
+            bits = line.split()
+            if not bits: continue
+            main_set.add(bits[0])
+            if len(bits) == 3: merged_base.setdefault(bits[2], bits[1])
+    groups = {}
     for tip in tips:
         if tip in main_set:
             base = merged_base.get(tip)
             if not base: continue
-            commits.update(_git_out(common, ["rev-list", tip, "^" + base]).split())
+            negative = (base,)
         elif tops:
-            commits.update(_git_out(common, ["rev-list", tip, *["^" + t for t in tops]]).split())
+            negative = tuple(tops)
         else:
-            commits.update(_git_out(common, ["rev-list", tip]).split())
+            negative = ()
+        groups.setdefault(negative, set()).add(tip)
+    jobs = [(common, sorted(positive), negative) for negative, positive in groups.items()]
+    commits = set()
+    if jobs:
+        # Lane rev-list jobs are read-only and independent; their union is the result either way.
+        with ThreadPoolExecutor(max_workers=min(8, len(jobs))) as pool:
+            for got in pool.map(_rev_list_group, jobs): commits.update(got)
     return {h[:12] for h in commits}
 
 def swarm_branch_shas(swarm_dir=None, repo=None):
@@ -342,9 +368,13 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
     commit_rows = list(csv.DictReader(open(commits_csv, encoding="utf-8", newline="")))
     all_shas = [r.get("sha", "") for r in commit_rows]
     short_sha = {}
-    for k, v in sha_lane.items():
+    short_keys = [(k, v) for k, v in sha_lane.items()
+                  if isinstance(k, str) and 7 <= len(k) < 12 and re.fullmatch(r"[0-9a-f]+", k)]
+    # Prefix counts turn one uniqueness scan per receipt sha into one pass per prefix length.
+    prefix_count = {n: Counter(x[:n] for x in all_shas) for n in {len(k) for k, _ in short_keys}}
+    for k, v in short_keys:
         # 7+ hex chars, and only when exactly one commit starts with it, so a short receipt sha never guesses
-        if isinstance(k, str) and 7 <= len(k) < 12 and re.fullmatch(r"[0-9a-f]+", k) and sum(x.startswith(k) for x in all_shas) == 1:
+        if prefix_count[len(k)][k] == 1:
             short_sha.setdefault(len(k), {}).setdefault(k, (v, sha_model.get(k, "")))
     for r in commit_rows:
         if r.get("scope") == "third_party" or r.get("is_merge") == "True" or r.get("date_utc", "") < START: continue
@@ -386,6 +416,41 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
             if classify_commit(r): add(a, "not_quality", 1)
             else: add(a, "quality", 1)
     return unattributed
+PR_LIST_CACHE_VERSION = 1
+PR_LIST_OVERLAP_DAYS = 7
+
+
+def _cached_pr_list(entry):
+    prs = entry.get("prs") if isinstance(entry, dict) else None
+    return {str(k): v for k, v in prs.items() if isinstance(v, dict)} if isinstance(prs, dict) else {}
+
+
+def _pr_list_since(entry):
+    try:
+        fetched = datetime.datetime.fromisoformat(str(entry.get("fetched_at", "")).replace("Z", "+00:00"))
+        return max(START, (fetched - datetime.timedelta(days=PR_LIST_OVERLAP_DAYS)).date().isoformat())
+    except (AttributeError, TypeError, ValueError):
+        return START
+
+
+def _search_merged_prs(repo, entry):
+    cached = _cached_pr_list(entry)
+    since = _pr_list_since(entry)
+    try:
+        p = subprocess.run(["gh", "pr", "list", "-R", repo, "--state", "merged", "--search", "merged:>=" + since,
+                            "--limit", "500", "--json", "number,mergedAt,headRefName"], capture_output=True, text=True, timeout=45)
+        fresh = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else None
+    except Exception:
+        fresh = None
+    if not isinstance(fresh, list):
+        return list(cached.values()), None  # a network or gh failure must not erase the last good list
+    merged = dict(cached)
+    for pr in fresh:
+        if isinstance(pr, dict) and pr.get("number") is not None:
+            merged[str(pr["number"])] = pr
+    return list(merged.values()), merged
+
+
 def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_model=None, id_model=None, branch_model=None):
     sha_model = {} if sha_model is None else sha_model
     id_model = {} if id_model is None else id_model
@@ -398,14 +463,30 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
     projects = {r["project"] for r in csv.DictReader(open(commits_csv, encoding="utf-8", newline=""))
                 if r.get("scope") != "third_party" and r.get("date_utc", "") >= START} if os.path.isfile(commits_csv) else set()
     repos = sorted({mapping[p] for p in projects if p in mapping})
+    list_cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_list.json")
+    try: list_cache = json.load(open(list_cache_path, encoding="utf-8"))
+    except Exception: list_cache = {}
+    if list_cache.get("ver") != PR_LIST_CACHE_VERSION or list_cache.get("start") != START or not isinstance(list_cache.get("repos"), dict):
+        list_cache = {"ver": PR_LIST_CACHE_VERSION, "start": START, "repos": {}}
+    repo_cache = list_cache["repos"]
     def one(repo):
-        try:
-            p = subprocess.run(["gh", "pr", "list", "-R", repo, "--state", "merged", "--search", "merged:>=" + START,
-                                "--limit", "500", "--json", "number,mergedAt,headRefName"], capture_output=True, text=True, timeout=45)
-            return [(repo, pr) for pr in (json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else [])]
-        except Exception: return []
+        visible, merged = _search_merged_prs(repo, repo_cache.get(repo) or {})
+        return repo, visible, merged
     with ThreadPoolExecutor(max_workers=4) as pool:
-        prs = [x for xs in pool.map(one, repos) for x in xs]
+        responses = list(pool.map(one, repos))
+    prs = []
+    for repo, visible, _merged in responses:
+        prs.extend((repo, pr) for pr in visible)
+    fetched_at = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+    changed = False
+    for repo, _visible, merged in responses:
+        if merged is not None:
+            repo_cache[repo] = {"fetched_at": fetched_at, "prs": merged}
+            changed = True
+    if changed:
+        try:
+            write_text(list_cache_path, json.dumps({"ver": PR_LIST_CACHE_VERSION, "start": START, "repos": repo_cache}))
+        except Exception: pass
     landed_shas, todo = set(), []
     for repo, pr in prs:
         dt = (pr.get("mergedAt") or "")[:10]
