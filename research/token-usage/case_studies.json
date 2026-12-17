@@ -1,6 +1,6 @@
 {
   "schema": "token-usage-case-studies-v1",
-  "data_through": "2026-12-17T00:36:34Z",
+  "data_through": "2026-12-17T01:47:43Z",
   "studies": [
     {
       "id": "change",
@@ -21,7 +21,7 @@
       "title": "Compaction cuts context to a tenth",
       "story": "Compaction cut a long session's carried text to a median 10% of its size, and one session did it 232 times in 858 hours.",
       "setup": "When a session's text gets too long, Claude Code summarizes it into a shorter one (compaction) so the work can go on.",
-      "happened": "Across 3,459 compactions still on disk, 650,703,288 tokens became 68,782,927, freeing 581,920,361. The busiest session compacted 232 times, about once every 223 minutes.",
+      "happened": "Across 3,460 compactions still on disk, 650,899,252 tokens became 68,813,791, freeing 582,085,461. The busiest session compacted 232 times, about once every 223 minutes.",
       "number": "Median size after compaction: 9.9% of before.",
       "lesson": "Compaction frees space but does not stop the text growing back.",
       "sources": [
@@ -29,14 +29,14 @@
       ],
       "caveat": "Claude deletes transcripts after about 30 days, so this counts only transcripts still on disk and shrinks with each refresh unless retention is raised. Duplicate records from resumed sessions are removed.",
       "numbers": {
-        "boundaries": 3459,
+        "boundaries": 3460,
         "triggers": {
-          "auto": 2835,
+          "auto": 2836,
           "manual": 624
         },
-        "pre_tokens": 650703288,
-        "post_tokens": 68782927,
-        "freed_tokens": 581920361,
+        "pre_tokens": 650899252,
+        "post_tokens": 68813791,
+        "freed_tokens": 582085461,
         "median_post_pre_pct": 9.9,
         "busiest_count": 232,
         "first_timestamp": "2026-11-07T16:59:23.468Z",
