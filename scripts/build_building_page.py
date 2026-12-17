@@ -93,7 +93,7 @@ TOKENS = os.path.join(REPO_ROOT, "research", "token-usage", "data.json")
 CHARTS_DATA = os.path.join(REPO_ROOT, "research", "building", "charts-data.json")
 
 
-def assign_group(row, aliases=None):
+def assign_group(row):
     """(key, label, aliased) for a projects.json row or a CSV row from the exporter."""
     label = row["label"]
     for key, glabel, _ in GROUPS:
@@ -121,7 +121,7 @@ def build_groups(projects, carried=()):
         g["repos"].update(p["repos"])
     carried_labels = set(carried) if isinstance(carried, dict) else {
         c.get("label") if isinstance(c, dict) else c for c in carried}
-    for key, label, _ in GROUPS:
+    for key, _, _ in GROUPS:
         if groups[key]["n"] == 0 and groups[key]["label"] not in carried_labels:
             sys.exit(f"no commits matched named group {key}")
     return groups
