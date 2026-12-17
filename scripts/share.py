@@ -368,7 +368,7 @@ def watch_page(root, p, info, v):
     if not head_match:
         sys.exit(f"{p.relative_to(root)}: no <head> to build the watch page for {stem(v)}")
     head = head_match.group(1)
-    icon = re.search(r'<link rel="icon"[^>]*>', head)
+    icon = re.search(r'<link rel="icon"(?:[^>"\']|"[^"]*"|\'[^\']*\')*>', head)
     icon_text = clean_tag(icon.group(0)) if icon else ""
     fonts = "".join(clean_tag(tag) + "\n" for tag in re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>', head))
     links = "".join(f'<a href="{pre}{h}" class="site-nav-link">{n}</a>\n' for h, n in

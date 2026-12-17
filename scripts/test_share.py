@@ -252,6 +252,24 @@ class EndToEnd(unittest.TestCase):
 
             self.assertEqual(share.check(root), 0)
 
+    def test_watch_page_keeps_a_data_uri_favicon(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            icon = ('<link rel="icon" href="data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' '
+                    'viewBox=\'0 0 32 32\'><rect width=\'32\' height=\'32\' fill=\'%2300c4ff\'/></svg>" />')
+            page = PAGE.format(title="Home", desc="Home page.", body="<p>intro</p>" + VIDEO)
+            write(root, "index.html", page.replace("</head>", icon + "</head>"))
+            card(root)
+            info = share.page_info(root, root / "index.html")
+            (v,) = share.videos(info["src"])
+            d = share.watch_dir(root, root / "index.html", v)
+            card(root, str(d.relative_to(root)) + "/card.jpg")
+
+            share.apply(root)
+            doc = (d / "index.html").read_text()
+            self.assertIn("00c4ff", doc)  # the > inside the SVG data URI does not end the tag
+            self.assertIn("</svg>", doc)
+
 
 if __name__ == "__main__":
     unittest.main()
