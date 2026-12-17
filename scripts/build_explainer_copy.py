@@ -8,6 +8,7 @@ The article body is copied as is. Only host chrome changes: the shared styleshee
 dropped (so the page makes no requests), site links become absolute, links between the two articles point at their
 miner-site copies, the breadcrumb points back to the miner docs, and the canonical URL and favicon are set.
 """
+import argparse
 import pathlib
 import re
 import sys
@@ -24,7 +25,13 @@ PAGES = {
 LOCAL = {"../sha256-search-cost/": "search-complexity.html", "../sha256/": "how-it-works-v3.html"}
 FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23b3263d%27/%3E'
            '%3Cpath d=%27M13 7 11 25M21 7 19 25M7.5 12.5h17M7 19.5h17%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">')
-article = lambda html: re.search(r'<article.*?</article>', html, re.DOTALL).group(0)
+def article(html):
+    m = re.search(r'<article.*?</article>', html, re.DOTALL)
+    if not m:
+        raise ValueError("source page has no <article>")
+    return m.group(0)
+
+
 pictures = lambda html: re.findall(r'<figure class="pic">.*?</figure>', html, re.DOTALL)
 
 
@@ -60,28 +67,45 @@ def relative(html):
     return html.replace(f'href="{SITE}research/', 'href="../').replace(f'href="{SITE}', 'href="../../')
 
 
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit(__doc__.strip())
-    out = pathlib.Path(sys.argv[1])
-    out.mkdir(parents=True, exist_ok=True)
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(1, f"{self.prog}: error: {message}\n")
+
+
+def main():
+    ap = Parser(description=__doc__.split("\n")[0])
+    ap.add_argument("out", metavar="OUT_DIR", type=pathlib.Path, help="directory to write the two copies into")
+    ap.add_argument("--check", action="store_true", help="prove each <article> and the shared pictures match the source")
+    args = ap.parse_args()
+    try:
+        args.out.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        sys.exit(f"build_explainer_copy: {args.out}: {error}")
     ok = True
     sources = {}
     for page, (name, canonical) in PAGES.items():
         try:
             source = sources[page] = (ROOT / page).read_text()
             built = build(source, canonical)
+            (args.out / name).write_text(built)
         except (OSError, ValueError) as error:
             sys.exit(f"build_explainer_copy: {page}: {error}")
-        (out / name).write_text(built)
-        if "--check" in sys.argv:
+        if args.check:
             # the copy differs only outside <article> (breadcrumb row, links), so the article must match once links are made relative
-            same = relative(article(built)) == article(source)
+            try:
+                same = relative(article(built)) == article(source)
+            except ValueError as error:
+                sys.exit(f"build_explainer_copy: {page}: {error}")
             print(f"{name}: article identical" if same else f"{name}: ARTICLE DIFFERS")
             ok &= same
-    if "--check" in sys.argv:
+    if args.check:
         a, b = (pictures(s) for s in sources.values())
         shared = len(a) == 3 and len(b) == 3 and set(a) == set(b)
         print("pictures shared by both articles: identical" if shared else "PICTURES DIFFER between the two articles")
         ok &= shared
         sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()
