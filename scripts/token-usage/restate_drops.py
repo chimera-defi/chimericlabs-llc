@@ -25,6 +25,8 @@ if any(int(m[3]) * 2 < int(m[2]) for m in drops if m):   # a drop of more than h
 with open(REPO / 'research/token-usage/daily.csv') as f:
     last = max(r['date'] for r in csv.DictReader(f))
 changelog = REPO / 'research/data/changelog.csv'
+if changelog.is_symlink():
+    sys.exit('restate_drops: refusing to use a symlinked changelog')
 existing = changelog.read_text() if changelog.exists() else ''
 buf = io.StringIO()
 w = csv.writer(buf)

@@ -33,7 +33,7 @@ for sub in SUBDIRS:
     for src in sorted((ACQ/sub).glob('*')):
         if not src.is_file() or src.suffix not in ('.csv', '.txt') or src.name in NEVER or src.name.startswith('mac_codexbar'): continue
         dst = H/RENAME.get(src.name, src.name)
-        if not dst.exists(): continue
+        if not dst.exists() or dst.is_symlink(): continue
         data = src.read_bytes()
         if dst.name == 'claude_daily_dim.csv': data = merge_dim(dst.read_bytes(), data)
         if dst.read_bytes() != data:
@@ -42,6 +42,6 @@ extra = [(ACQ/'analysis'/'codex_daily_split.csv', H/'codex_daily_split.csv'),
           (ACQ/'analysis'/'codex_files.csv', H/'codex_session_files.csv')]
 extra += [(src, H/'other_sources'/src.name) for src in sorted((ACQ/'other_sources').glob('*.csv'))]
 for src, dst in extra:
-    if src.exists() and dst.exists() and dst.read_bytes() != src.read_bytes():
+    if src.exists() and dst.exists() and not dst.is_symlink() and dst.read_bytes() != src.read_bytes():
         write_bytes(dst, src.read_bytes()); changed.append(str(dst.relative_to(H)))
 print('synced', len(changed), 'files:', ', '.join(changed))
