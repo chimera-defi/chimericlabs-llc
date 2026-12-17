@@ -28,10 +28,10 @@ echo "== $(date +%T) 4/6 Codex daily split, then copy datasets into handoff/ and
 python3 -I "$REPO/scripts/token-usage/sync_handoff.py" "$ACQ" "$PAGE/handoff"
 ( cd "$ACQ" && python3 -I headline_refresh.py "$PAGE/handoff" )
 python3 -I "$REPO/scripts/token-usage/snapshot_weekly.py" --csv "$REPO/research/token-usage/weekly_limit.csv" --sync-from "${WEEKLY_LIMIT_STATE:-$HOME/.local/state/chimericlabs-llc/weekly_limit.csv}"
-cp "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/weekly_limit.csv"   # the page draws it
+cp --remove-destination "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/weekly_limit.csv"   # the page draws it
 python3 -I "$REPO/scripts/token-usage/last7.py" "$PAGE/handoff"
 python3 -I "$REPO/scripts/token-usage/case_studies.py" "$PAGE/handoff"   # section 9 snippet + data, from the same cutoff
-cp "$REPO/research/token-usage/case_studies.html" "$PAGE/handoff/case_studies.html"   # the script writes into the repo; the build reads handoff/
+cp --remove-destination "$REPO/research/token-usage/case_studies.html" "$PAGE/handoff/case_studies.html"   # the script writes into the repo; the build reads handoff/
 echo "== $(date +%T) 4b consolidated daily table: one commit sweep, then rows for every UTC day (tokens from the last published data.json until the first build below refreshes them)"
 if [ "$QUICK" = 0 ] || [ ! -f "$ACQ/commits/commits_unified.csv" ]; then
   python3 -I "$REPO/scripts/token-usage/commit_sweep.py" "$ACQ/commits/commits_unified.csv"
@@ -46,7 +46,7 @@ python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.j
 rm -f "$PAGE/handoff/.old_data.json"
 echo "== $(date +%T) 4d events: derived model markers from the raw files, one events file the chart reads"
 python3 -I "$REPO/scripts/data/events.py" "$PAGE/handoff"
-cp "$REPO/research/data/events.csv" "$PAGE/handoff/events.csv"
+cp --remove-destination "$REPO/research/data/events.csv" "$PAGE/handoff/events.csv"
 echo "== $(date +%T) 5/6 build twice (traffic needs the first build's MCP totals), verify, leak scan"
 ( cd "$PAGE" && python3 -I build_v5.py && python3 -I build_v5.py --public )
 # tokens in the daily table must come from this build's data.json, so build the table again and rebuild
@@ -64,20 +64,23 @@ else
 fi
 ( cd "$PAGE" && python3 -I build_v5.py && python3 -I build_v5.py --public && python3 -I check_v5.py && python3 -I public_leak_scan.py )
 echo "== $(date +%T) 6/6 copy into repo and run the repo's own check"
-cp "$PAGE/public/index.html" "$REPO/research/token-usage/index.html"
+cp --remove-destination "$PAGE/public/index.html" "$REPO/research/token-usage/index.html"
 python3 -I "$REPO/scripts/share.py" apply "$REPO" >/dev/null   # the generator page has no share tags or bar; Deploy Pages fails without them
-cp "$PAGE/public/data.json" "$REPO/research/token-usage/data.json"
+cp --remove-destination "$PAGE/public/data.json" "$REPO/research/token-usage/data.json"
 echo "== $(date +%T) 6b traffic block into data.json (paused consumer masked: its name never ships), snippet copy"
 python3 -I "$REPO/scripts/token-usage/fable_callers.py" "$PAGE/handoff/fable_callers.json" --reuse --merge "$REPO/research/token-usage/data.json" --snippet "$REPO/research/token-usage/section10-snippet.html"
 python3 -I - "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/section10-snippet.html" <<'PY'
 import json, sys
-data_path, snippet_path = sys.argv[1:3]
+from pathlib import Path
+data_path, snippet_path = (Path(p) for p in sys.argv[1:3])
+sys.path.insert(0, str(data_path.resolve().parents[2] / "scripts"))
+from safe_write import write_text
 data = json.load(open(data_path))
 data.get("traffic", {}).pop("kepler", None)
 text = json.dumps(data, indent=2, ensure_ascii=False).replace("Kepler", "Another consumer")
-open(data_path, "w").write(text + "\n")
+write_text(data_path, text + "\n")
 snippet = open(snippet_path).read().replace(", Codex or Kepler", " or Codex").replace("Kepler", "Another consumer")
-open(snippet_path, "w").write(snippet)
+write_text(snippet_path, snippet)
 PY
 # the leak scan ran on the built pages before this merge, so check the repo files it wrote
 if grep -qiE 'kepler|crypto' "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/section10-snippet.html"; then echo "LEAK: paused-consumer or crypto name in traffic output"; exit 1; fi
@@ -85,7 +88,7 @@ if grep -qiE 'kepler|crypto' "$REPO/research/token-usage/data.json" "$REPO/resea
 python3 -I "$REPO/scripts/token-usage/nonadditive_daily.py" "$PAGE/handoff" "$REPO/research/token-usage/nonadditive_daily.json" "$REPO/research/token-usage/data.json"
 ( cd "$REPO" && node scripts/check-tokens.mjs )
 echo "== $(date +%T) 6c/6 daily table into the repo, then validate it against data.json (one commit definition)"
-cp "$PAGE/handoff/daily.csv" "$PAGE/handoff/monthly.csv" "$REPO/research/token-usage/"
+cp --remove-destination "$PAGE/handoff/daily.csv" "$PAGE/handoff/monthly.csv" "$REPO/research/token-usage/"
 python3 -I "$REPO/scripts/token-usage/validate_daily.py" "$REPO/research/token-usage/daily.csv" "$REPO/research/token-usage/data.json"
 echo "== $(date +%T) 7 research/data/: export token series and check shared data"
 python3 -I "$REPO/scripts/data/export.py" "$PAGE/handoff"

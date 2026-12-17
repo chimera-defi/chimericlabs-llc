@@ -5,9 +5,12 @@ Rows with source 'raw: ...' are DERIVED every run: first day each Claude model h
 and first/last day each Codex model appears in codex_session_files.csv (>= 200 session files). 'last' is dropped if the model is still in use.
 Every other row (kind tooling | policy | plan) is kept as is: the source column holds a URL, or 'unsourced: ...' when none is on record.
 A plan-price row needs a URL; the check fails the run otherwise."""
-import csv, datetime as dt, re, sys
+import csv, datetime as dt, io, re, sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_text  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / 'research/data/events.csv'
 def _run():
@@ -40,8 +43,9 @@ def _run():
         assert kind in ('tooling', 'policy', 'plan'), (label, kind)
         assert kind != 'plan' or src.startswith('https://'), f'plan-price row needs a source URL: {label}'
     rows = sorted(set(rows + keep))
-    with open(OUT, 'w', newline='') as f:
-        w = csv.writer(f); w.writerow(['date', 'label', 'kind', 'source']); w.writerows(rows)
+    buf = io.StringIO()
+    w = csv.writer(buf); w.writerow(['date', 'label', 'kind', 'source']); w.writerows(rows)
+    write_text(OUT, buf.getvalue())
     print(f'events.csv: {len(rows)} rows ({len(keep)} kept by hand, rest derived from raw data)')
 
 

@@ -9,6 +9,9 @@ import csv, json, sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_text  # noqa: E402
+
 def _run():
     H, OUT = Path(sys.argv[1]), Path(sys.argv[2])
     DATA = Path(sys.argv[3]) if len(sys.argv) > 3 else None
@@ -45,7 +48,7 @@ def _run():
             got = sum(r[2] + r[4] for r in s['rows'])
             if raw.get(s['name']) != got: bad.append(f"{s['name']}: daily {got} != data.json {raw.get(s['name'])}")
     if bad: sys.exit('MISMATCH ' + '; '.join(bad))
-    OUT.write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    write_text(OUT, json.dumps(out, separators=(',', ':')) + '\n')
     for s in series: print(f"{s['name']}: {len(s['rows'])} days {s['rows'][0][0]}..{s['rows'][-1][0]}")
 
 

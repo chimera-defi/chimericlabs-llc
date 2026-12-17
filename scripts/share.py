@@ -78,6 +78,11 @@ def clean_tag(tag):
     m = TAG.match(tag)
     if not m:
         return tag
+    tag_name = m[1][1:].lower()
+    if tag_name == "base":
+        return ""
+    if tag_name == "meta" and (attrs(tag).get("http-equiv") or "").strip().lower() == "refresh":
+        return ""
 
     def fix(a):
         name, eq, val = a[1], a[2], a[3]
@@ -86,7 +91,8 @@ def clean_tag(tag):
             return ""
         if val and (low == "data" or URL_ATTR_NAME.search(name)):
             url = CONTROL.sub("", html.unescape(val.strip("\"'"))).lower()
-            if url.startswith(DANGEROUS_SCHEMES):
+            dangerous_data = url.startswith("data:image/svg+xml") and tag_name not in ("img", "link")
+            if url.startswith(DANGEROUS_SCHEMES) or dangerous_data:
                 return f'{name}{eq}"#"'
         return a[0]
 
@@ -272,6 +278,8 @@ def bar(url, title, label, video_page=None):
 
 def image_url(root, p):
     f = root / card_rel(root, p)
+    if not inside_root(root, f):
+        sys.exit(f"card image {card_rel(root, p)} is outside the site")
     if not f.exists():
         sys.exit(f"no card image {f.relative_to(root)}: run `share.py cards` first")
     return f"{SITE}/{card_rel(root, p)}?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}"
@@ -433,9 +441,12 @@ def check(root):
                 bad.append(f"{rel}: missing {k}")
         img = (metas.get("twitter:image") or "").split("?")[0]
         card_path = card_rel(root, p)
+        card = root / card_path
         if img != f"{SITE}/{card_path}":
             bad.append(f"{rel}: twitter:image {img} is not this page's card {card_path}")
-        elif not (card := root / card_path).exists():
+        elif not inside_root(root, card):
+            bad.append(f"{rel}: card image {card_path} points outside the site")
+        elif not card.exists():
             bad.append(f"{rel}: card image {card_path} is missing")
         else:
             try:

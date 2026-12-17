@@ -299,6 +299,13 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual(delegate_yield.receipt_model(["", "deepseek", "t", "ok", "commits=1 sha=abc dirty=0 model=opencode-go/deepseek-v4.1-flash", "1s", "x.log"]),
                          "DeepSeek V4.1 Flash")
 
+    def test_table_escapes_model_and_lane_html(self):
+        lane, model = delegate_yield.attribution_of_coauthors("DeepSeek <img src=x onerror=alert(1)//")
+        self.assertEqual(lane, "DeepSeek")
+        out = delegate_yield.table(["Lane", "Model"], [[lane, model]])
+        self.assertNotIn("<img", out)
+        self.assertIn("&lt;img src=x onerror=alert(1)//", out)
+
     def test_weekly_rows_break_on_model_version(self):
         with tempfile.TemporaryDirectory() as t:
             path = os.path.join(t, "commits.csv")

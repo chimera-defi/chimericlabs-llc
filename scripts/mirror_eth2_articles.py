@@ -206,6 +206,8 @@ class ArticleMirror(HTMLParser):
 
 
 def mirror(source, origin, out):
+    if os.path.realpath(out) != os.path.abspath(out):
+        raise ValueError(f"refusing symlinked output path: {out}")
     for slug, expected in ARTICLES.items():
         page = fetch(source_url(source, f"/blog/{slug}")).decode("utf-8")
         # Next.js hydration is unnecessary because the article is server-rendered.

@@ -85,6 +85,9 @@ def main():
         for key in ("mp4", "poster"):
             if not (DIR / f[key]).resolve().is_file():
                 sys.exit(f'{fid}: {key} {f[key]} is missing')
+    root = ROOT if DIR.absolute().is_relative_to(Path(ROOT).absolute()) else DIR
+    if not share.inside_root(root, page):
+        sys.exit("research/filmkit/index.html: refusing to read or write outside the repo")
     try:
         old = page.read_text(encoding="utf-8")
     except OSError as error:
@@ -95,7 +98,8 @@ def main():
             sys.exit("research/filmkit/index.html does not match films.json: run scripts/build_filmkit_page.py")
         print(f"ok: filmkit page matches films.json ({len(data['films'])} films)")
         return
-    page.write_text(new, encoding="utf-8")
+    if not share.write_inside(root, page, new):
+        sys.exit("research/filmkit/index.html: refusing to write outside the repo")
     print(f"ok: {len(data['films'])} films; now run share.py cards, share.py apply and seo.py apply")
 
 

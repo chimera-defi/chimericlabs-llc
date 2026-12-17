@@ -2,7 +2,9 @@
 """Provider lane table fragment (LANE_BENCH.tsv DELEGATE_YIELD.csv DAILY_CSV OUT.html [OUT.json])."""
 import csv, html, json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import delegate_yield
+from safe_write import write_text
 HEADS = ["Provider", "First use", "Runs", "Ok rate %", "Tokens", "Landed commits", "Tokens per landed commit", "Median run (min)"]
 KEYS = ["first_use", "runs", "ok_rate_pct", "tokens", "landed_commits", "tokens_per_landed_commit", "median_run_min"]
 CODEX_WINDOW = ("2026-12-12", "2026-12-14")
@@ -142,12 +144,9 @@ def main():
     fragment = "\n".join([delegate_yield.table(HEADS, body, "lane-bench"),
                           f"<p>{html.escape(caption, quote=False)}</p>"] +
                          [f"<p>{html.escape(n, quote=False)}</p>" for n in notes]) + "\n"
-    os.makedirs(os.path.dirname(out_html) or ".", exist_ok=True)
-    with open(out_html, "w", encoding="utf-8") as fh: fh.write(fragment)
+    write_text(out_html, fragment)
     if out_json:
-        os.makedirs(os.path.dirname(out_json) or ".", exist_ok=True)
-        with open(out_json, "w", encoding="utf-8") as fh:
-            json.dump({"as_of": as_of, "rows": out_rows}, fh, indent=1); fh.write("\n")
+        write_text(out_json, json.dumps({"as_of": as_of, "rows": out_rows}, indent=1) + "\n")
     print(f"wrote {out_html} ({len(rows)} providers)")
 
 if __name__ == "__main__":

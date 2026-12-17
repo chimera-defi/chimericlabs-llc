@@ -1,8 +1,10 @@
 """Mine Claude Code JSONL transcripts for repeated tool-error families. Usage: error_families.py OUT.csv"""
-import collections, csv, json, os, re, sys
+import collections, csv, io, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transcript_lines import map_files  # noqa: E402
+from safe_write import write_text  # noqa: E402
 
 TAG_RE = re.compile(r'</?tool_use_error>')
 PATH_RE = re.compile(r'(?<![:\w/])/(?:[\w.@~+-]+/?)+')
@@ -63,11 +65,12 @@ def main():
         if c:
             total.update(c)
     rows = sorted(total.items(), key=lambda kv: (kv[0][0], -kv[1], kv[0][1], kv[0][2]))
-    with open(out, 'w', newline='') as fh:
-        w = csv.writer(fh)
-        w.writerow(['date', 'tool', 'family', 'count'])
-        for (day, tool, fam), cnt in rows:
-            w.writerow([day, tool, fam, cnt])
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(['date', 'tool', 'family', 'count'])
+    for (day, tool, fam), cnt in rows:
+        w.writerow([day, tool, fam, cnt])
+    write_text(out, buf.getvalue())
     print(f'{len(rows)} rows, {sum(total.values())} errors, {len(paths)} files -> {out}')
 
 
