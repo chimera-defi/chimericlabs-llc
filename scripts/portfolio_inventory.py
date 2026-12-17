@@ -22,6 +22,8 @@ def fetch():
     while True:
         chunk = json.loads(subprocess.check_output(
             ["gh", "api", f"users/{OWNER}/repos?type=owner&sort=updated&per_page=100&page={page}"]))
+        if not isinstance(chunk, list) or not all(isinstance(r, dict) and all(k in r for k in FIELDS + ("fork", "size")) for r in chunk):
+            raise ValueError(f"GitHub returned an unexpected payload on page {page}")
         rows += chunk
         if len(chunk) < 100: break
         page += 1
@@ -41,6 +43,10 @@ def load(text):
         sys.exit(f"portfolio.html: repo-snapshot is not valid JSON: {error}")
     if not isinstance(snap, dict) or not isinstance(snap.get("repos"), list):
         sys.exit("portfolio.html: repo-snapshot has no repos list")
+    for i, repo in enumerate(snap["repos"]):
+        if (not isinstance(repo, dict) or not isinstance(repo.get("name"), str)
+                or not isinstance(repo.get("html_url"), str) or not isinstance(repo.get("archived"), bool)):
+            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url and archived")
     return snap
 
 def matched(pattern, text, name, label):
@@ -65,7 +71,10 @@ def main(mode):
     if not HOME.search(htxt):
         sys.exit("index.html: homepage repo count marker is missing")
     if mode == "--write":
-        repos = fetch()
+        try:
+            repos = fetch()
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+            sys.exit(f"portfolio_inventory: could not fetch repos: {error}")
         snap = {"as_of": dt.datetime.now(dt.UTC).strftime("%Y-%m-%d"), "repos": repos}
         matched(SNAP, ptxt, p, "repo-snapshot"); matched(LIST, ptxt, p, "inventory-list"); matched(HOME, htxt, h, "homepage count")
         ptxt = SNAP.sub(lambda m: m.group(1) + json.dumps(snap, separators=(",", ":")).replace("</", "<\\/") + m.group(3), ptxt)
