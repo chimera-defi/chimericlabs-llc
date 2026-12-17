@@ -20,7 +20,7 @@ import os
 import sys
 
 sys.path.insert(0, __import__("os").path.dirname(__file__))
-from build_daily import ACTORS, COLUMNS, HISTORY_START, MONTHLY_COLUMNS, monthly, token_total  # noqa: E402
+from build_daily import ACTORS, COLUMNS, HISTORY_START, MONTHLY_COLUMNS, TOKEN_PROVIDER_COLUMNS, monthly, provider_column, token_total  # noqa: E402
 
 INT_COLS = [c for c in COLUMNS if c not in ("date", "day_status", "claude_token_status", "codex_token_status")]
 
@@ -61,7 +61,7 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
             errors.append(f"{r['date']}: commits_landed != sum of actors")
         if v["code_touched"] != v["code_added"] + v["code_removed"]:
             errors.append(f"{r['date']}: code_touched != added + removed")
-        if v["tokens_total"] != v["tokens_claude"] + v["tokens_codex"] + v["tokens_other"]:
+        if v["tokens_total"] != sum(v[c] for c in TOKEN_PROVIDER_COLUMNS):
             errors.append(f"{r['date']}: tokens_total != sum of providers")
         if v["commits_landed"] > v["commits_all_refs"] or v["commits_merge"] > v["commits_all_refs"]:
             errors.append(f"{r['date']}: landed or merge commits exceed all-refs commits")
@@ -80,11 +80,11 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
         (warnings if legacy else errors).append(msg)
 
     # 4. other series in data.json
-    tok = {}
+    tok, data_cols = {}, set()
     for row in data["rows"]:
-        tok.setdefault(row[0], [0, 0, 0])
-        i = 0 if row[1].startswith("claude") else 1 if row[1].startswith("codex") else 2
-        tok[row[0]][i] += token_total(row)
+        col = provider_column(row[1])
+        data_cols.add(col)
+        tok.setdefault(row[0], dict.fromkeys(TOKEN_PROVIDER_COLUMNS, 0))[col] += token_total(row)
     series = {
         "token rows": sorted(tok),
         "commits": [x["date"] for x in data.get("commits", [])],
@@ -135,11 +135,15 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None):
             errors.append(f"{d}: claude_token_status {r['claude_token_status']} but token rows say {want_claude}")
         if r["codex_token_status"] != ("measured" if d in codex_rows else "unmeasured"):
             errors.append(f"{d}: codex_token_status {r['codex_token_status']} disagrees with token rows")
+    # delegate lanes absent from data.json are filled from local sources by build_daily, so only compare
+    # columns that data.json carries (plus claude, codex and other, which are always data.json-only)
+    checked = ["tokens_claude", "tokens_codex", "tokens_other"] + [c for c in TOKEN_PROVIDER_COLUMNS if c in data_cols]
     for r in rows:
-        want = tok.get(r["date"], [0, 0, 0])
-        got = [int(r["tokens_claude"]), int(r["tokens_codex"]), int(r["tokens_other"])]
+        d = r["date"]
+        want = [tok.get(d, {}).get(c, 0) for c in checked]
+        got = [int(r[c]) for c in checked]
         if want != got:
-            errors.append(f"{r['date']}: table tokens {got} != data.json token rows {want}")
+            errors.append(f"{d}: table tokens {got} != data.json token rows {want} for {checked}")
 
     # 5. monthly rollup
     if monthly_csv and os.path.exists(monthly_csv):

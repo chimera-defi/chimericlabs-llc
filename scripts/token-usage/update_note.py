@@ -40,7 +40,7 @@ notes = {'commits': [], 'changes': [], 'gaps': []}   # each line goes to the pag
 notes['commits'].append(f"Landed commits, on the main branch only: {c(tot(o,'commits_landed'))} then, {c(tot(rows,'commits_landed'))} now.")
 if d1 != d0: notes['changes'].append(f"Data now runs to {d1}, from {d0}.")   # same day: nothing to say; the page already shows the data date
 notes['gaps'] += [
-  f"Tokens, Claude + Codex, with recovered days: {b(t0)} then, {b(t1)} now.",
+  f"Tokens, all providers, with recovered days: {b(t0)} then, {b(t1)} now.",
   f"That total includes {b(sum(int(r['tokens_claude']) for r in rows if r['claude_token_status'] == 'recovered'))} Claude tokens from days when all Claude records were recovered.",
 ]
 read = dt.datetime.fromisoformat(wk['sampled_at']).astimezone(dt.UTC).strftime('%Y-%m-%d %H:%M:%S UTC') if wk.get('sampled_at') else wk['date']   # the reading time, so the number is not mistaken for end of day

@@ -75,7 +75,7 @@ def swarm_commits(status, sha_lane):
                 got = g.stdout.split() if g.returncode == 0 else []
             except subprocess.TimeoutExpired: got = []
         for h in got or [sha]: sha_lane[h[:12]] = lane
-def opencode_tokens(acc, db_path):
+def opencode_tokens(acc, db_path, bucket=week_of):
     if not os.path.isfile(db_path): return
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
@@ -92,10 +92,10 @@ def opencode_tokens(acc, db_path):
             if not lane: continue
             d = datetime.datetime.fromtimestamp((t0 or 0) / 1000, datetime.timezone.utc).date().isoformat()
             if d < START: continue
-            a = acc[(lane, week_of(d))]; add(a, "tokens", (ti or 0) + (to or 0) + (tr or 0) + (cr or 0) + (cw or 0)); add(a, "calls", 1); a["tokens_known"] = True
+            a = acc[(lane, bucket(d))]; add(a, "tokens", (ti or 0) + (to or 0) + (tr or 0) + (cr or 0) + (cw or 0)); add(a, "calls", 1); a["tokens_known"] = True
             if cost is not None: add(a, "cost", cost)
     finally: con.close()
-def devin_tokens(acc, db_path):
+def devin_tokens(acc, db_path, bucket=week_of):
     if not os.path.isfile(db_path): return
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try: sessions = con.execute("select id, created_at, metadata from sessions").fetchall()
@@ -103,7 +103,7 @@ def devin_tokens(acc, db_path):
     for sid, t0, meta in sessions:
         d = datetime.datetime.fromtimestamp(t0 or 0, datetime.timezone.utc).date().isoformat()
         if d < START: continue
-        a = acc[("Devin", week_of(d))]; add(a, "calls", 1)
+        a = acc[("Devin", bucket(d))]; add(a, "calls", 1)
         try: msgs = con.execute("select chat_message from message_nodes where session_id=? and chat_message like '%input_tokens%'", (sid,)).fetchall()
         except sqlite3.DatabaseError: msgs = []
         tok, seen = 0, set()

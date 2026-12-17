@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Tests for commit_sweep.py, build_daily.py and validate_daily.py. Run: python3 -I scripts/token-usage/test_daily.py"""
 import csv
+import datetime
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from collections import defaultdict
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -96,6 +100,12 @@ def data_json(path, days, rows, last):
 class Daily(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.mkdtemp()
+        env = mock.patch.dict(os.environ, {
+            "TOKEN_USAGE_OPENCODE_DB": os.path.join(self.t, "missing-opencode.db"),
+            "TOKEN_USAGE_DEVIN_DB": os.path.join(self.t, "missing-devin.db"),
+        })
+        env.start()
+        self.addCleanup(env.stop)
         self.c, self.j, self.o = (os.path.join(self.t, n) for n in ("c.csv", "d.json", "o.csv"))
         self.days = ["2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"]
         rows = [
@@ -110,7 +120,20 @@ class Daily(unittest.TestCase):
             commit_row("h", "2026-09-30", 6, 0),                       # before the tokens begin: still a commit
         ]
         write_commits(self.c, rows)
-        tok = [["2026-10-01", "claude_transcripts:cli", 1, 2, 3, 4, 1], ["2026-10-02", "codex_corrected", None, None, None, None, None, 50], ["2026-10-03", "codex_corrected", None, None, None, None, None, 7]]
+        tok = [
+            ["2026-10-01", "claude_transcripts:cli", 1, 2, 3, 4, 1],
+            ["2026-10-02", "codex_corrected", None, None, None, None, None, 50],
+            ["2026-10-02", "devin", None, None, None, None, None, 30],
+            ["2026-10-02", "deepseek-go", None, None, None, None, None, 40],
+            ["2026-10-02", "gemini_antigravity", None, None, None, None, None, 50],
+            ["2026-10-02", "grok_log", None, None, None, None, None, 60],
+            ["2026-10-02", "subq_savant", None, None, None, None, None, 70],
+            ["2026-10-02", "deepseek-v4.1-flash-free", None, None, None, None, None, 80],
+            ["2026-10-02", "hy4-flash-free", None, None, None, None, None, 90],
+            ["2026-10-02", "mimo-v2.6-flash-free", None, None, None, None, None, 100],
+            ["2026-10-02", "some_other_client", None, None, None, None, None, 11],
+            ["2026-10-03", "codex_corrected", None, None, None, None, None, 7],
+        ]
         data_json(self.j, self.days, tok, "2026-10-03")
         self.old_start = build_daily.HISTORY_START
         build_daily.HISTORY_START = validate_daily.HISTORY_START = "2026-09-30"  # one day before the tokens begin
@@ -127,6 +150,56 @@ class Daily(unittest.TestCase):
         self.assertEqual(r["2026-10-03"]["day_status"], "partial")
         self.assertEqual((r["2026-09-30"]["commits_landed"], r["2026-09-30"]["claude_token_status"], r["2026-09-30"]["tokens_total"]), ("1", "before_start", "0"))
         self.assertEqual((r["2026-10-01"]["tokens_claude"], r["2026-10-02"]["tokens_codex"], r["2026-10-02"]["claude_token_status"]), ("10", "50", "unmeasured"))
+        self.assertEqual([r["2026-10-02"][c] for c in build_daily.TOKEN_PROVIDER_COLUMNS],
+                         ["0", "50", "40", "30", "50", "60", "70", "270", "11"])
+        self.assertEqual(r["2026-10-02"]["tokens_total"], "581")
+        for row in r.values():
+            self.assertEqual(int(row["tokens_total"]), sum(int(row[c]) for c in build_daily.TOKEN_PROVIDER_COLUMNS))
+
+
+    def test_local_delegate_sources_fill_missing_providers(self):
+        oc, dv = os.path.join(self.t, "opencode.db"), os.path.join(self.t, "devin.db")
+        con = sqlite3.connect(oc)
+        con.execute("create table session(model text, time_created integer, tokens_input integer, tokens_output integer, tokens_reasoning integer, tokens_cache_read integer, tokens_cache_write integer, cost real)")
+        ts = int(datetime.datetime(2026, 10, 2, 12, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+        for model, tokens in [
+            ({"providerID": "opencode-go", "id": "deepseek-v4.1-flash"}, 100),
+            ({"providerID": "opencode", "id": "deepseek-v4.1-flash-free"}, 20),
+            ({"providerID": "opencode", "id": "hy4-flash-free"}, 30),
+            ({"providerID": "opencode", "id": "mimo-v2.6-flash-free"}, 40),
+            ({"providerID": "opencode", "id": "subq-savant-1.4-free"}, 50),
+        ]:
+            con.execute("insert into session values(?,?,?,?,?,?,?,?)", (json.dumps(model), ts, tokens, 0, 0, 0, 0, 0))
+        con.commit(); con.close()
+        con = sqlite3.connect(dv)
+        con.execute("create table sessions(id text, created_at integer, metadata text)")
+        con.execute("create table message_nodes(session_id text, chat_message text)")
+        con.execute("insert into sessions values('s1', ?, '{}')", (int(datetime.datetime(2026, 10, 3, 12, tzinfo=datetime.timezone.utc).timestamp()),))
+        msg = {"message_id": "m1", "metadata": {"metrics": {"input_tokens": 7, "output_tokens": 3, "cache_read_tokens": 5, "cache_creation_tokens": 1}}}
+        con.execute("insert into message_nodes values('s1', ?)", (json.dumps(msg),))
+        con.execute("insert into message_nodes values('s1', ?)", (json.dumps(msg),))
+        con.commit(); con.close()
+        data = {"coverage": {"token_start": "2026-10-01"}, "rows": []}
+        out = {d: dict.fromkeys(build_daily.COLUMNS[2:], 0) for d in ("2026-10-02", "2026-10-03")}
+        with mock.patch.dict(os.environ, {"TOKEN_USAGE_OPENCODE_DB": oc, "TOKEN_USAGE_DEVIN_DB": dv}):
+            build_daily.load_tokens(data, out)
+            self.assertEqual([out["2026-10-02"][c] for c in build_daily.TOKEN_PROVIDER_COLUMNS],
+                             [0, 0, 100, 0, 0, 0, 50, 90, 0])
+            self.assertEqual(out["2026-10-03"]["tokens_devin"], 16)
+            data["rows"] = [["2026-10-03", "devin_daily", None, None, None, None, None, 999]]
+            out = {d: dict.fromkeys(build_daily.COLUMNS[2:], 0) for d in ("2026-10-03",)}
+            build_daily.load_tokens(data, out)
+            self.assertEqual(out["2026-10-03"]["tokens_devin"], 999)
+
+    def test_validate_catches_broken_mapping(self):
+        rows = list(csv.reader(open(self.o)))
+        header = rows[0]
+        i = header.index("tokens_deepseek")
+        d = next(j for j, r in enumerate(rows) if r[0] == "2026-10-02")
+        rows[d][i] = "41"
+        rows[d][header.index("tokens_total")] = str(int(rows[d][header.index("tokens_total")]) + 1)
+        csv.writer(open(self.o, "w", newline="")).writerows(rows)
+        self.assertTrue(any("table tokens" in e and "2026-10-02" in e for e in validate_daily.validate(self.o, self.j, legacy=True)[0]))
 
     def test_validate(self):
         self.assertEqual(validate_daily.validate(self.o, self.j, legacy=True)[0], [])
