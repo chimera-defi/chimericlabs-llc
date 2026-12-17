@@ -980,4 +980,4 @@ date,source,model,input,cache_write,cache_read,output,total
 2026-12-16,subagent,claude-haiku-5-5,506,1420239,18022697,543887,19987329
 2026-12-16,subagent,claude-sonnet-5-5,216,422899,6381222,48121,6852458
 2026-12-17,main,<synthetic>,0,0,0,0,0
-2026-12-17,main,claude-sonnet-5-5,132,407726,5882532,15577,6305967
+2026-12-17,main,claude-sonnet-5-5,1010,909594,56775525,183417,57869546
