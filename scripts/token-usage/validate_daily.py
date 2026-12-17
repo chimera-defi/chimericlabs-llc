@@ -19,7 +19,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, __import__("os").path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(__file__))
 from build_daily import ACTORS, COLUMNS, HISTORY_START, MONTHLY_COLUMNS, TOKEN_PROVIDER_COLUMNS, monthly, provider_column, token_total  # noqa: E402
 
 INT_COLS = [c for c in COLUMNS if c not in ("date", "day_status", "claude_token_status", "codex_token_status")]

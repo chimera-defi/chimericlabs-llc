@@ -1,6 +1,21 @@
 """Stream complete transcript scans, including compressed archives."""
 import os
 import subprocess
+import sys
+
+
+def map_files(name, paths, parse, jobs=8):
+    """Use the private per-file cache when TOKEN_USAGE_SRC provides it; else parse lazily."""
+    src = os.path.expanduser(os.environ.get("TOKEN_USAGE_SRC", "~/claude-usage-audit"))
+    if src not in sys.path:
+        sys.path.append(src)
+    try:
+        from token_cache import map_files as cached
+    except ModuleNotFoundError as exc:
+        if exc.name != "token_cache":
+            raise
+        return (parse(path) for path in paths)
+    return cached(name, paths, parse, jobs)
 
 
 def lines(path):

@@ -15,17 +15,11 @@ import sys
 from pathlib import Path
 
 import share
+from build_building_page import fill
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "research" / "filmkit"
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
-
-
-def fill(text, name, body):
-    a, b = f"<!-- gen:{name} -->", f"<!-- /gen:{name} -->"
-    if text.count(a) != 1 or text.count(b) != 1 or text.index(a) > text.index(b):
-        sys.exit(f"marker gen:{name}: expected one pair in order")
-    return text[:text.index(a) + len(a)] + body + text[text.index(b):]
 
 
 def seconds(s):

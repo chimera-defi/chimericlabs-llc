@@ -25,11 +25,7 @@ import sqlite3
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from transcript_lines import text_lines
-
-sys.path.append(os.path.expanduser(os.environ.get("TOKEN_USAGE_SRC", "~/claude-usage-audit")))  # python -I drops the script dir and PYTHONPATH
-try: from token_cache import map_files  # per-file cache: a transcript is parsed again only when its size or mtime changes
-except ImportError: map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
+from transcript_lines import map_files, text_lines
 
 TR = os.environ.get("CLAUDE_TRANSCRIPTS", os.path.expanduser("~/agent-memory/agents/claude/private/live/claude-projects"))
 DB = os.environ.get("BUS_DB", os.path.expanduser("~/agent-host-chat-control/state/state.sqlite"))

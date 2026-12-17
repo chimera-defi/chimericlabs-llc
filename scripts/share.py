@@ -21,12 +21,12 @@ import tempfile
 from urllib.parse import quote
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from check_orphans import is_page  # noqa: E402
+from check_orphans import inside_root, is_page  # noqa: E402
 
 SITE = "https://chimericlabs.xyz"
 SKIP = {".git", ".github", ".claude", "scripts", "skills", "docs", "copy", "node_modules", "_site"}
 SKIP_FILES = {  # iframe fragments (*.card.html) are skipped too
-    "page.src.html", "section10-snippet.html", "chart_hover.html"}
+    "page.src.html", "section10-snippet.html"}
 CARD_W, CARD_H = 1200, 600  # 2:1, the ratio X documents for summary_large_image
 BUNDLED = 'type="__bundler/template"'
 BLOCK = re.compile(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", re.DOTALL)
@@ -64,14 +64,6 @@ def meta_map(src):
 
 def meta(src, key):
     return meta_map(src).get(key)
-
-
-def inside_root(root, p):
-    try:
-        p.resolve().relative_to(root.resolve())
-        return True
-    except (ValueError, OSError, RuntimeError):
-        return False
 
 
 TAG = re.compile(r"(<[^\s/>]+)(.*?)(/?>)$", re.S)

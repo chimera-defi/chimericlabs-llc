@@ -1,5 +1,5 @@
 """Contact sheets for round 3: run 2 vs run 3 per prompt (and the new prompts)."""
-import glob, sys
+import glob
 from PIL import Image, ImageDraw
 W,H=480,270
 def cell(path,label,alpha=False):

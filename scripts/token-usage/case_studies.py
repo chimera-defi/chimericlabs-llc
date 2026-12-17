@@ -10,11 +10,7 @@ H = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit('usage: case_studies.p
 SRC = Path(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')).expanduser()
 BENCH = Path(os.environ.get('DISPATCHBENCH', '~/workspace/dispatchbench/results')).expanduser()
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from transcript_lines import text_lines
-
-sys.path.append(str(SRC))  # python -I drops the script dir and PYTHONPATH
-try: from token_cache import map_files  # per-file cache: a transcript is read again only when its size or mtime changes
-except ImportError: map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
+from transcript_lines import map_files, text_lines
 PROJECTS = Path(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects')).expanduser()
 OUT = Path(__file__).resolve().parents[2]/'research/token-usage'
 
