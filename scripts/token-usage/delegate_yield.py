@@ -357,10 +357,12 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
                 hit = m.get(sha[:n])
                 if hit: ledger_lane, ledger_model = hit; break
         trailer_lane, trailer_model = attribution_of_coauthors(r.get("coauthors", ""))
-        if trailer_lane:
-            lane, model = trailer_lane, trailer_model
-        elif ledger_lane:
+        # the swarm ledger sha is ground truth for the lane: workers often copy a repo's Claude co-author line onto their own commits
+        if ledger_lane:
             lane, model = ledger_lane, ledger_model
+            if not model and trailer_lane == ledger_lane: model = trailer_model or ""
+        elif trailer_lane:
+            lane, model = trailer_lane, trailer_model
         else:
             lane, model = attribution_of_text(r.get("author", ""))
         if lane and not model and ledger_lane == lane:

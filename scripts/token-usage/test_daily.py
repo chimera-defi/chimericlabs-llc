@@ -326,7 +326,7 @@ class DelegateYield(unittest.TestCase):
                 delegate_yield.swarm_ledger(acc, made, id_lane, branch_lane, sha_lane)
                 self.assertEqual(sha_lane["deadbeef"], "DeepSeek")
 
-    def test_swarm_unattributed_weekly_trailer_first_and_ledger_fallback(self):
+    def test_swarm_unattributed_weekly_ledger_first_and_trailer_fallback(self):
         with tempfile.TemporaryDirectory() as t:
             path = os.path.join(t, "commits.csv")
             rows = []
@@ -347,8 +347,9 @@ class DelegateYield(unittest.TestCase):
             total = delegate_yield.commits_into(acc, path, sha_lane, sha_model,
                                                 swarm_shas={"111111111111", "222222222222", "333333333333"}, unattributed_weeks=weekly)
             self.assertEqual(total, 2)  # 3333 on a swarm branch and 4444 off one, neither attributed
-            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-07")]["produced"], 1)  # trailer beats ledger
-            self.assertEqual(acc[("Devin", "Devin SWE 2.1 Max", "2026-12-07")]["produced"], 1)  # messy trailer falls back to ledger sha
+            self.assertEqual(acc[("Grok", "Grok", "2026-12-07")]["produced"], 1)  # the swarm ledger sha beats a copied trailer
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-07")]["produced"], 0)
+            self.assertEqual(acc[("Devin", "Devin SWE 2.1 Max", "2026-12-07")]["produced"], 1)  # a messy trailer never overrides the ledger sha
             self.assertEqual(weekly, {"2026-12-07": {"swarm_commits": 3, "unattributed_commits": 1}})
 
     def test_swarm_branch_shas_from_lane_swarm_refs(self):
