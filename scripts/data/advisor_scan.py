@@ -8,16 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'token-usage'))
-from transcript_lines import lines
-
-sys.path.append(os.path.expanduser(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')))
-try:
-    from token_cache import map_files
-except ModuleNotFoundError as exc:
-    if exc.name != 'token_cache':
-        raise
-    def map_files(name, paths, parse):
-        return map(parse, paths)
+from transcript_lines import lines, map_files
 
 
 ROOT = os.path.expanduser('~/.claude/projects')

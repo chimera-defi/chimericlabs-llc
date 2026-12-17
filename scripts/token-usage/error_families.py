@@ -1,11 +1,8 @@
 """Mine Claude Code JSONL transcripts for repeated tool-error families. Usage: error_families.py OUT.csv"""
 import collections, csv, json, os, re, sys
 
-sys.path.append(os.path.expanduser(os.environ.get('TOKEN_USAGE_SRC', '~/claude-usage-audit')))
-try:
-    from token_cache import map_files
-except ImportError:
-    map_files = lambda name, paths, parse, jobs=8: [parse(p) for p in paths]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from transcript_lines import map_files  # noqa: E402
 
 TAG_RE = re.compile(r'</?tool_use_error>')
 PATH_RE = re.compile(r'(?<![:\w/])/(?:[\w.@~+-]+/?)+')
