@@ -9,7 +9,7 @@ LANES = ["DeepSeek", "DeepSeek free", "HY4 free", "MiMo free", "Codex", "Gemini"
 RUN_LANE = {"deepseek": "DeepSeek", "free": "DeepSeek free", "hy4free": "HY4 free", "mimofree": "MiMo free", "savant": "SubQ", "savantgo": "SubQ", "subq": "SubQ", "devin": "Devin", "grok": "Grok"}
 START = "2026-05-24"
 FIELDS = ["calls", "runs", "tokens", "cost", "produced", "landed", "not_quality", "quality", "prs", "no_commit", "runs_with_commit", "branches", "branches_landed"]
-COLS = ["lane", "model", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced", "commits_landed", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs", "share_runs_with_commit", "share_branches_landed", "tokens_per_landed_commit", "tokens_per_merged_pr", "flag", "rank"]
+COLS = ["lane", "model", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced", "commits_landed", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs", "share_runs_with_commit", "share_branches_landed", "tokens_per_landed_commit", "tokens_per_merged_pr", "flag", "rank", "swarm_commits", "unattributed_swarm_commits", "unattributed_share"]
 MODEL_ALIASES = {
     "deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
     "deepseek v4.1 flash": "DeepSeek V4.1 Flash",
@@ -267,7 +267,74 @@ def daily_token_files(acc, handoff, by_model=False):
                 if d >= START: add(acc[key("Gemini", "Gemini", d)], "calls", 1)
             con.close()
         except sqlite3.DatabaseError: pass
-def commits_into(acc, commits_csv, sha_lane, sha_model=None):
+def _git_out(common, args, input_text=None):
+    try:
+        p = subprocess.run(["git", "--git-dir", common, *args], input=input_text, capture_output=True, text=True, timeout=60)
+        return p.stdout if p.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+def _common_git_dirs(swarm_dir, repo=None):
+    dirs = set()
+    def add_gitfile(path):
+        if os.path.isdir(path): dirs.add(os.path.abspath(path)); return
+        if not os.path.isfile(path): return
+        try: text = open(path, encoding="utf-8").read().strip()
+        except OSError: return
+        m = re.match(r"gitdir:\s*(.+)$", text)
+        if not m: return
+        p = os.path.abspath(os.path.join(os.path.dirname(path), m.group(1)))
+        mm = re.match(r"(.+?)/worktrees/[^/]+$", p)
+        dirs.add(mm.group(1) if mm else p)
+    if repo: add_gitfile(os.path.join(repo, ".git"))
+    work = os.path.join(swarm_dir, "work")
+    if os.path.isdir(work):
+        try: names = os.listdir(work)
+        except OSError: names = []
+        for name in names: add_gitfile(os.path.join(work, name, ".git"))
+    return sorted(dirs)
+
+def _repo_swarm_branch_shas(common):
+    refs = _git_out(common, ["for-each-ref", "--format=%(refname)%09%(objectname)",
+                             "refs/heads/lane/*-swarm", "refs/remotes/origin/lane/*-swarm"])
+    tips = set()
+    for line in refs.splitlines():
+        if "\t" not in line: continue
+        ref, sha = line.split("\t", 1)
+        if not ref.endswith("/HEAD"): tips.add(sha.strip())
+    if not tips: return set()
+    tops = []
+    for ref in ("refs/remotes/origin/main", "refs/remotes/origin/master", "refs/heads/main", "refs/heads/master"):
+        h = _git_out(common, ["rev-parse", "--verify", "-q", ref]).strip()
+        if h and h not in tops: tops.append(h)
+    main_set = set(_git_out(common, ["rev-list", *tops]).split()) if tops else set()
+    merged_base = {}
+    if tops:
+        merges = _git_out(common, ["rev-list", "--merges", *tops]).split()
+        if merges:
+            out = _git_out(common, ["log", "--no-walk", "--stdin", "--format=%H %P"], "\n".join(merges) + "\n")
+            for line in out.splitlines():
+                bits = line.split()
+                if len(bits) == 3: merged_base.setdefault(bits[2], bits[1])
+    commits = set()
+    for tip in tips:
+        if tip in main_set:
+            base = merged_base.get(tip)
+            if not base: continue
+            commits.update(_git_out(common, ["rev-list", tip, "^" + base]).split())
+        elif tops:
+            commits.update(_git_out(common, ["rev-list", tip, *["^" + t for t in tops]]).split())
+        else:
+            commits.update(_git_out(common, ["rev-list", tip]).split())
+    return {h[:12] for h in commits}
+
+def swarm_branch_shas(swarm_dir=None, repo=None):
+    swarm_dir = SWARM if swarm_dir is None else swarm_dir
+    out = set()
+    for common in _common_git_dirs(swarm_dir, repo): out |= _repo_swarm_branch_shas(common)
+    return out
+
+def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, unattributed_weeks=None):
     unattributed = 0
     if not os.path.isfile(commits_csv): return unattributed
     sha_model = {} if sha_model is None else sha_model
@@ -281,23 +348,36 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None):
             short_sha.setdefault(len(k), {}).setdefault(k, (v, sha_model.get(k, "")))
     for r in commit_rows:
         if r.get("scope") == "third_party" or r.get("is_merge") == "True" or r.get("date_utc", "") < START: continue
-        sha = r.get("sha", ""); lane = sha_lane.get(sha) or sha_lane.get(sha[:12]); model = ""
-        if lane:
-            model = sha_model.get(sha) or sha_model.get(sha[:12]) or ""
-        if not lane:
+        sha = r.get("sha", "")
+        ledger_lane = sha_lane.get(sha) or sha_lane.get(sha[:12]); ledger_model = ""
+        if ledger_lane:
+            ledger_model = sha_model.get(sha) or sha_model.get(sha[:12]) or ""
+        else:
             for n, m in sorted(short_sha.items(), reverse=True):
                 hit = m.get(sha[:n])
-                if hit: lane, model = hit; break
-        attr_lane, attr_model = attribution_of_coauthors(r.get("coauthors", ""))
-        if not lane:
-            lane, model = (attr_lane, attr_model) if attr_lane else attribution_of_text(r.get("author", ""))
-        elif not model and attr_lane == lane:
-            model = attr_model or ""
+                if hit: ledger_lane, ledger_model = hit; break
+        trailer_lane, trailer_model = attribution_of_coauthors(r.get("coauthors", ""))
+        if trailer_lane:
+            lane, model = trailer_lane, trailer_model
+        elif ledger_lane:
+            lane, model = ledger_lane, ledger_model
+        else:
+            lane, model = attribution_of_text(r.get("author", ""))
+        if lane and not model and ledger_lane == lane:
+            model = ledger_model or ""
         if lane and not model:
             al, am = attribution_of_text(r.get("author", ""))
             if al == lane: model = am or ""
-        if not lane: unattributed += 1; continue
-        a = acc[(lane, model, week_of(r["date_utc"]))]; add(a, "produced", 1)
+        week = week_of(r["date_utc"])
+        is_swarm = swarm_shas is not None and (sha[:12] in swarm_shas or sha in swarm_shas)
+        if is_swarm and unattributed_weeks is not None:
+            w = unattributed_weeks.setdefault(week, {"swarm_commits": 0, "unattributed_commits": 0})
+            w["swarm_commits"] += 1
+        if not lane:
+            unattributed += 1
+            if is_swarm and unattributed_weeks is not None: w["unattributed_commits"] += 1
+            continue
+        a = acc[(lane, model, week)]; add(a, "produced", 1)
         if r.get("on_main") == "1" or r.get("sha", "") in landed_pr:
             add(a, "landed", 1)
             if classify_commit(r): add(a, "not_quality", 1)
@@ -390,7 +470,8 @@ def finish_row(lane, week, a, model=""):
             "share_branches_landed": round(100 * a["branches_landed"] / a["branches"], 1) if a["branches"] else (0.0 if a["runs"] else None),
             "tokens_per_landed_commit": round(tok / q) if tok is not None and q else None,
             "tokens_per_merged_pr": round(tok / a["prs"]) if tok is not None and a["prs"] else None,
-            "flag": "HIGH TOKENS, NO LANDED WORK" if tok is not None and tok >= 1_000_000 and q == 0 else "", "rank": None}
+            "flag": "HIGH TOKENS, NO LANDED WORK" if tok is not None and tok >= 1_000_000 and q == 0 else "", "rank": None,
+            "swarm_commits": None, "unattributed_swarm_commits": None, "unattributed_share": None}
 def fmt(v, kind="num"):
     if v is None: return "not recorded" if kind in ("tokens", "usd") else "n/a"
     return f"{v:,}" if kind in ("tokens", "num") else f"{v:.1f}%" if kind == "pct" else f"${v:,.2f}" if kind == "usd" else str(v)
@@ -415,7 +496,13 @@ def main():
     devin_tokens(acc, os.path.join(HOME, ".local/share/devin/cli/sessions.db"), by_model=True)
     daily_token_files(acc, handoff, by_model=True)
     prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_model, id_model, branch_model)
-    unattributed = commits_into(acc, commits_csv, sha_lane, sha_model); rv = rv_stats(status)
+    unattributed_weeks = {}
+    unattributed = commits_into(acc, commits_csv, sha_lane, sha_model, swarm_branch_shas(SWARM, repo), unattributed_weeks); rv = rv_stats(status)
+    unattributed_weekly = []
+    for week in sorted(unattributed_weeks):
+        n = unattributed_weeks[week]["swarm_commits"]; u = unattributed_weeks[week]["unattributed_commits"]
+        unattributed_weekly.append({"week": week, "swarm_commits": n, "unattributed_swarm_commits": u,
+                                    "unattributed_share": round(100 * u / n, 1) if n else 0.0})
     models_by_lane = defaultdict(set)
     for lane, model, _week in acc: models_by_lane[lane].add(model)
     lanes_out, all_a = [], blank()
@@ -431,11 +518,18 @@ def main():
     for i, r in enumerate(ranked, 1): r["rank"] = i if r["tokens_per_landed_commit"] is not None else None
     weekly = [finish_row(lane, w, a, model) for (lane, model, w), a in sorted(acc.items(), key=lambda x: (LANES.index(x[0][0]) if x[0][0] in LANES else 99, x[0][1], x[0][2]))
               if any(a[k] for k in ("calls", "runs", "produced", "landed", "prs")) or a["tokens_known"]]
+    unattributed_rows = []
+    for r in unattributed_weekly:
+        row = dict.fromkeys(COLS)
+        row.update(lane="Unattributed", model="", week=r["week"], swarm_commits=r["swarm_commits"],
+                   unattributed_swarm_commits=r["unattributed_swarm_commits"], unattributed_share=r["unattributed_share"])
+        unattributed_rows.append(row)
     with open(out_csv, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=COLS, lineterminator="\n"); w.writeheader()
-        for r in ranked + weekly + [total_row]: w.writerow({k: ("" if r[k] is None else r[k]) for k in COLS})
+        for r in ranked + weekly + unattributed_rows + [total_row]: w.writerow({k: ("" if r[k] is None else r[k]) for k in COLS})
     with open(out_json, "w", encoding="utf-8") as fh:
-        json.dump({"lanes": ranked, "weekly": weekly, "total": total_row, "rv": rv, "unattributed": unattributed}, fh, indent=1); fh.write("\n")
+        json.dump({"lanes": ranked, "weekly": weekly, "total": total_row, "rv": rv, "unattributed": unattributed,
+                   "unattributed_weekly": unattributed_weekly}, fh, indent=1); fh.write("\n")
     heads = ["Rank", "Lane", "Model", "Calls", "Runs", "Tokens", "Cost", "Commits produced", "Landed", "Test/format only", "Quality landed", "PRs merged", "No-commit runs", "Share runs with commit", "Share branches landed", "Tokens per landed commit", "Tokens per merged PR", "Flag"]
     def cells(r, week=False):
         base = [r["lane"], r["model"] or "n/a", r["week"]] if week else [r["rank"] if r["rank"] is not None else "n/a", r["lane"], r["model"] or "n/a"]
