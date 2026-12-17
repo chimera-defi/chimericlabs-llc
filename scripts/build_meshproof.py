@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parents[1] / "research/meshproof"
 repo = ROOT.parents[1]
 page = ROOT / "index.html"
 routers_page = ROOT.parent / "routers/index.html"
-data = json.loads((ROOT / "data.json").read_text())
+try:
+    data = json.loads((ROOT / "data.json").read_text())
+except (OSError, ValueError) as error:
+    raise SystemExit(f"meshproof: data.json: {error}") from None
 
 
 def day(iso):
@@ -461,22 +464,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    if args.check:
-        missing = check_checklist()
-        if missing:
-            raise SystemExit('MeshProof checklist: ' + '; '.join(missing))
-    targets = {**{path: (lambda t, b=blocks: synced(build(t, b))) for path, blocks in PAGE_BLOCKS.items()},
-               repo / 'research.html': synced, repo / 'llms.txt': synced}
-    stale = []
-    for path, fn in targets.items():
-        before = path.read_text()
-        after = fn(before)
-        if before != after:
-            stale.append(path.name)
-            if not args.check:
-                path.write_text(after)
-    if args.check and stale:
-        raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
+    try:
+        if args.check:
+            missing = check_checklist()
+            if missing:
+                raise SystemExit('MeshProof checklist: ' + '; '.join(missing))
+        targets = {**{path: (lambda t, b=blocks: synced(build(t, b))) for path, blocks in PAGE_BLOCKS.items()},
+                   repo / 'research.html': synced, repo / 'llms.txt': synced}
+        stale = []
+        for path, fn in targets.items():
+            before = path.read_text()
+            after = fn(before)
+            if before != after:
+                stale.append(path.name)
+                if not args.check:
+                    path.write_text(after)
+        if args.check and stale:
+            raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
+    except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:
+        raise SystemExit(f"meshproof: {error}") from None
 
 
 if __name__ == '__main__':
