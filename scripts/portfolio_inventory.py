@@ -9,6 +9,11 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from check_orphans import inside_root
+from share import write_inside
 
 OWNER = "chimera-defi"
 EXCLUDED = {989444924}
@@ -29,9 +34,22 @@ def fetch():
         page += 1
     return [{k: r[k] for k in FIELDS} for r in rows if not r["fork"] and r["size"] > 0 and r["id"] not in EXCLUDED]
 
+def safe_href(value):
+    try:
+        return value if isinstance(value, str) and urlsplit(value).scheme.lower() == "https" else ""
+    except ValueError:
+        return ""
+
+
 def noscript(repos):
-    items = "".join(f'<li><a href="{html.escape(r["html_url"])}">{html.escape(r["name"])}</a></li>' for r in repos if not r["archived"])
-    return f'<noscript><ul>{items}</ul></noscript>'
+    items = []
+    for r in repos:
+        if r["archived"]:
+            continue
+        name = html.escape(r["name"])
+        href = safe_href(r["html_url"])
+        items.append(f'<li><a href="{html.escape(href)}">{name}</a></li>' if href else f"<li>{name}</li>")
+    return f'<noscript><ul>{"".join(items)}</ul></noscript>'
 
 def load(text):
     m = SNAP.search(text)
@@ -59,6 +77,10 @@ def main(mode):
     if mode not in ("--write", "--check"):
         sys.exit("usage: portfolio_inventory.py [--check|--write]")
     p, h = "portfolio.html", "index.html"
+    root = Path.cwd().resolve()
+    pp, hp = Path(p), Path(h)
+    if not inside_root(root, pp) or not inside_root(root, hp):
+        sys.exit("portfolio_inventory: refusing to use files outside the site root")
     try:
         with open(p) as f:
             ptxt = f.read()
@@ -80,10 +102,8 @@ def main(mode):
         ptxt = SNAP.sub(lambda m: m.group(1) + json.dumps(snap, separators=(",", ":")).replace("</", "<\\/") + m.group(3), ptxt)
         ptxt = LIST.sub(lambda m: m.group(1) + noscript(repos) + m.group(3), ptxt)
         htxt = HOME.sub(lambda m: m.group(1) + str(len(repos)) + m.group(3), htxt)
-        with open(p, "w") as f:
-            f.write(ptxt)
-        with open(h, "w") as f:
-            f.write(htxt)
+        if not write_inside(root, pp, ptxt) or not write_inside(root, hp, htxt):
+            sys.exit("portfolio_inventory: refusing to write outside the site root")
         print(f"snapshot {snap['as_of']}: {len(repos)} repos"); return 0
     snap = load(ptxt); repos = snap["repos"]; bad = []
     if matched(LIST, ptxt, p, "inventory-list").group(2) != noscript(repos): bad.append("noscript list differs from snapshot")

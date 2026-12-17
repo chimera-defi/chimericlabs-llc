@@ -311,6 +311,33 @@ class LocalFileBoundaries(unittest.TestCase):
             finally:
                 outside.unlink(missing_ok=True)
 
+    def test_portfolio_inventory_drops_non_https_links_and_symlinked_output(self):
+        import portfolio_inventory as pi
+        from unittest import mock
+        out = pi.noscript([{"html_url": "javascript:alert(1)", "name": "x", "archived": False},
+                           {"html_url": "https://github.com/chimera-defi/x", "name": "x", "archived": False}])
+        self.assertNotIn("javascript:", out)
+        self.assertIn('href="https://github.com/chimera-defi/x"', out)
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = pathlib.Path(d).parent / (pathlib.Path(d).name + "-portfolio.html")
+            try:
+                outside.write_text("ORIGINAL")
+                (root / "portfolio.html").symlink_to(outside)
+                (root / "index.html").write_text(
+                    '<div class="band-ro">0</div>\n<div class="fl-label band-cap">Original public repos on GitHub</div>')
+                cwd = os.getcwd()
+                try:
+                    os.chdir(root)
+                    with self.assertRaises(SystemExit) as cm, mock.patch.object(pi, "fetch", return_value=[]):
+                        pi.main("--write")
+                    self.assertIn("outside", str(cm.exception))
+                finally:
+                    os.chdir(cwd)
+                self.assertEqual(outside.read_text(), "ORIGINAL")
+            finally:
+                outside.unlink(missing_ok=True)
+
     def test_commit_sweep_does_not_unpickle_cache(self):
         with tempfile.TemporaryDirectory() as d:
             home = pathlib.Path(d) / "home"
