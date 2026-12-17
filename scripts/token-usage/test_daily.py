@@ -66,6 +66,20 @@ class Sweep(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, {}))
 
+    def test_cache_version_stays_when_cli_changes(self):
+        import importlib.util, pathlib
+        with tempfile.TemporaryDirectory() as t:
+            copy = os.path.join(t, "commit_sweep.py")
+            src = pathlib.Path(commit_sweep.__file__).read_text()
+            open(copy, "w").write(src)
+            spec = importlib.util.spec_from_file_location("sweep_before", copy)
+            mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+            before = mod.rules_version()
+            open(copy, "w").write(src.replace("    args = ap.parse_args()", "    # unrelated CLI comment\n    args = ap.parse_args()"))
+            spec = importlib.util.spec_from_file_location("sweep_after", copy)
+            mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+            self.assertEqual(mod.rules_version(), before)
+
     def test_categories(self):
         c = commit_sweep.category
         self.assertEqual(c("package-lock.json"), "noise")

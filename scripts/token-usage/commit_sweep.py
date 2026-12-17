@@ -16,7 +16,8 @@ Rules (the doc is docs/commit-and-token-series.md):
   the lines of a merged branch are counted on its own commits.
 - If a commit is in several clones of one project, it is landed when it is on main in any of them.
 Incremental: a commit's row never changes (only on_main can), so rows are cached by SHA in ~/.cache/token-usage/commit_rows.json and
-`git log --numstat` runs only for SHAs not seen before; the ref set and on_main are recomputed every run. --full ignores the cache.
+`git log --numstat` runs only for SHAs not seen before; the ref set and on_main are recomputed every run. The cache version hashes only
+the row rules and parser (everything before main), so edits to the CLI or reporting do not force a full resweep. --full ignores the cache.
 usage: commit_sweep.py OUT_CSV [--roots DIR ...] [--full]   Python 3 standard library only, no network.
 """
 import argparse
@@ -187,6 +188,13 @@ def sweep_store(common, d, cache):
             yield cache[sha][:9] + [1 if sha in main else 0] + cache[sha][10:], sha
 
 
+def rules_version():
+    """Hash only the code that determines a cached row, not the CLI around it."""
+    with open(__file__, "rb") as fh:
+        src = fh.read()
+    return hashlib.sha1(src.split(b"\ndef main(", 1)[0]).hexdigest()[:12]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("out")
@@ -198,8 +206,7 @@ def main():
     print(f"object stores: {len(stores)}", file=sys.stderr)
     seen, rows, skipped = {}, [], []
     store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.json")
-    with open(__file__, "rb") as fh:
-        ver = hashlib.sha1(fh.read()).hexdigest()[:12]  # an edit to the category or scope rules invalidates every cached row
+    ver = rules_version()
     try:
         with open(store_file, encoding="utf-8") as fh:
             cached = json.load(fh)
