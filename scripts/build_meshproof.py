@@ -8,6 +8,8 @@ from html import escape as esc
 from pathlib import Path
 from urllib.parse import urlparse
 
+from share import write_inside
+
 ROOT = Path(__file__).resolve().parents[1] / "research/meshproof"
 repo = ROOT.parents[1]
 page = ROOT / "index.html"
@@ -477,8 +479,8 @@ def main():
             after = fn(before)
             if before != after:
                 stale.append(path.name)
-                if not args.check:
-                    path.write_text(after)
+                if not args.check and not write_inside(repo, path, after):
+                    raise ValueError(f"refusing to write outside the repo: {path}")
         if args.check and stale:
             raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
     except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:

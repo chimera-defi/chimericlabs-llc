@@ -1,6 +1,7 @@
 """Security regression tests for site scripts. Run: python3 -m unittest tests/test_security.py"""
 import base64
 import datetime as dt
+import json
 import os
 import pathlib
 import pickle
@@ -335,6 +336,34 @@ class LocalFileBoundaries(unittest.TestCase):
                 finally:
                     os.chdir(cwd)
                 self.assertEqual(outside.read_text(), "ORIGINAL")
+            finally:
+                outside.unlink(missing_ok=True)
+
+    def test_filmkit_builder_does_not_write_through_symlink_outside_repo(self):
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            film = {"id": "f1", "title": "Film", "mp4": "f1.mp4", "poster": "f1.jpg", "w": 10, "h": 20,
+                    "seconds": 4.0, "aspect": "1:2", "line": "A line.", "credits": "Someone."}
+            page = '<head><meta name="description" content="old"></head><body>' \
+                   '<!-- gen:toc -->x<!-- /gen:toc --><!-- gen:count -->x<!-- /gen:count -->' \
+                   '<!-- gen:films -->x<!-- /gen:films --></body>'
+            filmdir = root / "research" / "filmkit"
+            filmdir.mkdir(parents=True)
+            (filmdir / "films.json").write_text(json.dumps({"description": "d", "films": [film]}))
+            (filmdir / "f1.mp4").write_text("x")
+            (filmdir / "f1.jpg").write_text("x")
+            outside = pathlib.Path(d).parent / (pathlib.Path(d).name + "-film.html")
+            try:
+                outside.write_text(page)
+                (filmdir / "index.html").symlink_to(outside)
+                before = outside.read_text()
+                with mock.patch.object(bf, "ROOT", root), mock.patch.object(bf, "DIR", filmdir), \
+                        mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                    with self.assertRaises(SystemExit):
+                        bf.main()
+                self.assertEqual(outside.read_text(), before)
             finally:
                 outside.unlink(missing_ok=True)
 
