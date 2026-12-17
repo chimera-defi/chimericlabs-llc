@@ -277,6 +277,13 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertIn('href="https://example.test/ok"', out)
 
 
+class MeshproofEscaping(unittest.TestCase):
+    def test_price_cell_and_date_escape_data(self):
+        import build_meshproof as bm
+        self.assertNotIn("<img", bm.price_cell({"price": {"in": 1, "out": 2, "currency": "<img src=x onerror=alert(1)>"}})[0])
+        self.assertNotIn("<img", bm.price_date({"price": {"date": "2026-12-15", "time": "<img src=x onerror=alert(1)>"}})[0])
+
+
 class CleanTag(unittest.TestCase):
     def test_neutralizes_unquoted_and_entity_split_schemes(self):
         for tag, want in [

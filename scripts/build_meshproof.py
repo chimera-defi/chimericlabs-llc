@@ -82,14 +82,14 @@ def price_cell(p):
     if not pr:
         return UNSOURCED, ''
     cur = pr.get('currency', 'USD')
-    return f'{esc(price_model())}: ${price_value(pr["in"])} in / ${price_value(pr["out"])} out ({cur} per 1M)', f'{basket(p):.6f}'
+    return f'{esc(price_model())}: ${price_value(pr["in"])} in / ${price_value(pr["out"])} out ({esc(cur)} per 1M)', f'{basket(p):.6f}'
 
 
 def price_date(p):
     pr = p.get('price')
     if not pr:
         return 'Not listed', ''
-    return f'{day(pr["date"])}, {pr["time"]}', f'{pr["date"]}T{pr["time"]}'
+    return f'{day(pr["date"])}, {esc(pr["time"])}', f'{pr["date"]}T{pr["time"]}'
 
 
 def details(p):
