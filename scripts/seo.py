@@ -92,6 +92,13 @@ def check_or_apply(apply):
     urls = {BASE + path.parent.relative_to(ROOT).as_posix() + "/" for path in paths
             if not REDIRECT.search(read(path))}  # redirect stubs stay out of the sitemap
     urls.update({BASE, BASE + "research.html", BASE + "portfolio.html"})
+    xml = read(sitemap)
+    missing = urls - {node.text for node in ET.fromstring(xml).findall("./{*}url/{*}loc")}
+    rules = read(robots)
+    entries = "".join(f"  <url>\n    <loc>{escape(url)}</loc>\n    <changefreq>monthly</changefreq>\n"
+                      "    <priority>0.6</priority>\n  </url>\n" for url in sorted(missing))
+    if apply and entries and "</urlset>" not in xml:
+        raise ValueError("sitemap.xml has no </urlset> to append entries before")
     articles, errors, studio = [], [], {}
     for path in [ROOT / "index.html", ROOT / "research.html", ROOT / "portfolio.html", *paths]:
         # Token usage is generated elsewhere. Only check its URL in the sitemap.
@@ -132,13 +139,8 @@ def check_or_apply(apply):
     listing = "\n".join(["# ChimericLabs", "", f"> {studio['index.html'].meta['description']}",
                          "", "## Research", "", *articles, "", "## Studio", "",
                          studio["index.html"].link(), studio["portfolio.html"].link(), ""])
-    xml = read(sitemap)
-    missing = urls - {node.text for node in ET.fromstring(xml).findall("./{*}url/{*}loc")}
-    rules = read(robots)
     if apply:
         write(llms, listing)
-        entries = "".join(f"  <url>\n    <loc>{escape(url)}</loc>\n    <changefreq>monthly</changefreq>\n"
-                          "    <priority>0.6</priority>\n  </url>\n" for url in sorted(missing))
         write(sitemap, xml.replace("</urlset>", entries + "</urlset>", 1))
         if ROBOTS not in rules.splitlines():
             write(robots, rules + ("" if rules.endswith("\n") else "\n") + ROBOTS + "\n")
