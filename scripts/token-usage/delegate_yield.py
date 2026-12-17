@@ -375,9 +375,10 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
         if is_swarm and unattributed_weeks is not None:
             w = unattributed_weeks.setdefault(week, {"swarm_commits": 0, "unattributed_commits": 0})
             w["swarm_commits"] += 1
+            # a swarm commit counts as unattributed without a ledger sha or trailer, even when the author text names a lane
+            if not (ledger_lane or trailer_lane): w["unattributed_commits"] += 1
         if not lane:
             unattributed += 1
-            if is_swarm and unattributed_weeks is not None: w["unattributed_commits"] += 1
             continue
         a = acc[(lane, model, week)]; add(a, "produced", 1)
         if r.get("on_main") == "1" or r.get("sha", "") in landed_pr:

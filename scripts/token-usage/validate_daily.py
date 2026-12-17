@@ -53,7 +53,10 @@ def check_unattributed_weekly(week_rows, now=None):
 def check_unattributed_file(path, now=None):
     if not path or not os.path.isfile(path): return []
     with open(path, encoding="utf-8", newline="") as fh:
-        return check_unattributed_weekly(list(csv.DictReader(fh)), now=now)
+        reader = csv.DictReader(fh)
+        missing = [c for c in ("week", "swarm_commits", "unattributed_swarm_commits") if c not in (reader.fieldnames or [])]
+        if missing: return [f"delegate_yield.csv lacks {', '.join(missing)}"]
+        return check_unattributed_weekly(list(reader), now=now)
 
 
 def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):

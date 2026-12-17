@@ -335,6 +335,7 @@ class DelegateYield(unittest.TestCase):
                 ("222222222222", "2026-12-08", "Chimera|Claude", "chimera"),
                 ("333333333333", "2026-12-09", "", "chimera"),
                 ("444444444444", "2026-12-09", "", "chimera"),
+                ("555555555555", "2026-12-09", "", "Devin"),
             ]:
                 r = commit_row(sha, day, 1, 0)
                 r["coauthors"] = co; r["author"] = author
@@ -345,12 +346,12 @@ class DelegateYield(unittest.TestCase):
             sha_model = {"111111111111": "Grok", "222222222222": "Devin SWE 2.1 Max"}
             weekly = {}
             total = delegate_yield.commits_into(acc, path, sha_lane, sha_model,
-                                                swarm_shas={"111111111111", "222222222222", "333333333333"}, unattributed_weeks=weekly)
-            self.assertEqual(total, 2)  # 3333 on a swarm branch and 4444 off one, neither attributed
+                                                swarm_shas={"111111111111", "222222222222", "333333333333", "555555555555"}, unattributed_weeks=weekly)
+            self.assertEqual(total, 2)  # 3333 on a swarm branch and 4444 off one, neither attributed (5555 is read from its author)
             self.assertEqual(acc[("Grok", "Grok", "2026-12-07")]["produced"], 1)  # the swarm ledger sha beats a copied trailer
             self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-07")]["produced"], 0)
             self.assertEqual(acc[("Devin", "Devin SWE 2.1 Max", "2026-12-07")]["produced"], 1)  # a messy trailer never overrides the ledger sha
-            self.assertEqual(weekly, {"2026-12-07": {"swarm_commits": 3, "unattributed_commits": 1}})
+            self.assertEqual(weekly, {"2026-12-07": {"swarm_commits": 4, "unattributed_commits": 2}})  # an author name alone is not a signature
 
     def test_swarm_branch_shas_from_lane_swarm_refs(self):
         with tempfile.TemporaryDirectory() as t:
@@ -390,6 +391,9 @@ class DelegateYield(unittest.TestCase):
             errs = validate_daily.check_unattributed_file(path, now=now)
             self.assertEqual(len(errs), 1)
             self.assertIn("2026-12-14", errs[0])
+            with open(path, "w", newline="") as fh:  # the old schema must fail, not pass silently
+                fh.write("lane,model,week,calls\nDeepSeek,,2026-12-14,3\n")
+            self.assertIn("lacks", validate_daily.check_unattributed_file(path, now=now)[0])
 
     def test_test_and_format_only_split(self):
         r = commit_row("a", "2026-10-01", 0, 0)
