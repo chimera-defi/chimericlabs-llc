@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 HOME = os.path.expanduser("~")
 SWARM = os.environ.get("SWARM_DIR", "/home/agents/.sessions/launcher-ledger/swarm")
 LANES = ["DeepSeek", "DeepSeek free", "HY4 free", "MiMo free", "Codex", "Gemini", "Grok", "Devin", "SubQ", "Claude Haiku", "Claude Sonnet", "Claude Opus", "Claude Fable"]
-RUN_LANE = {"deepseek": "DeepSeek", "free": "DeepSeek free", "hy4free": "HY4 free", "mimofree": "MiMo free", "savant": "SubQ", "savantgo": "SubQ", "devin": "Devin", "grok": "Grok"}
+RUN_LANE = {"deepseek": "DeepSeek", "free": "DeepSeek free", "hy4free": "HY4 free", "mimofree": "MiMo free", "savant": "SubQ", "savantgo": "SubQ", "subq": "SubQ", "devin": "Devin", "grok": "Grok"}
 START = "2026-05-24"
 FIELDS = ["calls", "runs", "tokens", "cost", "produced", "landed", "not_quality", "quality", "prs", "no_commit", "runs_with_commit", "branches", "branches_landed"]
 COLS = ["lane", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced", "commits_landed", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs", "share_runs_with_commit", "share_branches_landed", "tokens_per_landed_commit", "tokens_per_merged_pr", "flag", "rank"]

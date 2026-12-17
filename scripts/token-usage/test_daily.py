@@ -291,6 +291,19 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual(f["flag"], "HIGH TOKENS, NO LANDED WORK")
         self.assertEqual((f["share_runs_with_commit"], f["share_branches_landed"]), (0.0, 0.0))
 
+    def test_direct_subq_runs_count_for_subq(self):
+        with tempfile.TemporaryDirectory() as t:
+            open(os.path.join(t, "STATUS.tsv"), "w").write("h\n")
+            status = [["20:00Z", "subq", "rv-task", "ok", "commits=1 sha=abcdef0", "1s", "rv-task.subq.log"]]
+            acc, id_lane, branch_lane, sha_lane = defaultdict(delegate_yield.blank), {}, {}, {}
+            with mock.patch.object(delegate_yield, "SWARM", t):
+                delegate_yield.swarm_ledger(acc, status, id_lane, branch_lane, sha_lane)
+                delegate_yield.swarm_commits(status, sha_lane)
+            day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+            a = acc[("SubQ", delegate_yield.week_of(day))]
+            self.assertEqual((a["runs"], a["branches"]), (1, 1))
+            self.assertEqual(sha_lane.get("abcdef0"), "SubQ")
+
 
 if __name__ == "__main__":
     unittest.main()
