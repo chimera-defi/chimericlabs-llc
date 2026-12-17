@@ -115,7 +115,7 @@ def main():
         add(provider, first_use(dy, dy_lanes), total_sum(dy, dy_lanes, "runs"), w["ok_rate"], t, land,
             ratio(t, land), w["median_s"], total_sum(dy, dy_lanes, "prs_merged"))
     t, land = total_sum(dy, CLAUDE, "tokens"), total_sum(dy, CLAUDE, "commits_landed")
-    add("Claude", first_use(dy, CLAUDE), total_sum(dy, CLAUDE, "runs"), None, t, land, ratio(t, land), None,
+    add("Claude", first_use(dy, CLAUDE), (total_sum(dy, CLAUDE, "runs") or None), None, t, land, ratio(t, land), None,
         total_sum(dy, CLAUDE, "prs_merged"))
     free_land = total_sum(dy, FREE, "commits_landed")
     if free_land and free_land > 0:
