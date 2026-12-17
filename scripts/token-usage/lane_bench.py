@@ -65,7 +65,7 @@ def main():
     for cells in rows:
         raw = cells[0]
         name = LANE_NAMES.get(raw, raw)
-        body.append([html.escape(name, quote=False)] + [html.escape(shown(c), quote=False) for c in cells[1:5]])
+        body.append([name] + [shown(c) for c in cells[1:5]])
         out_rows.append({"lane": raw, "name": name, **{k: json_value(c) for k, c in zip(KEYS, cells[1:5])}})
     caption = html.escape(f"As of {as_of}. Done % = {definition}.", quote=False)
     fragment = "\n".join([delegate_yield.table(HEADS, body, "lane-bench"), f"<p>{caption}</p>"]) + "\n"

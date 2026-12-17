@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Delegate yield per lane and week: tokens against landed quality work (OUT_HTML OUT_JSON OUT_CSV COMMITS_CSV HANDOFF_DIR REPO)."""
-import csv, datetime, json, os, re, sqlite3, subprocess, sys
+import csv, datetime, html, json, os, re, sqlite3, subprocess, sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 HOME = os.path.expanduser("~")
@@ -395,9 +395,9 @@ def fmt(v, kind="num"):
     if v is None: return "not recorded" if kind in ("tokens", "usd") else "n/a"
     return f"{v:,}" if kind in ("tokens", "num") else f"{v:.1f}%" if kind == "pct" else f"${v:,.2f}" if kind == "usd" else str(v)
 def table(headings, body, ident=""):
-    h = "".join("<th>" + x + "</th>" for x in headings)
-    rh = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in body)
-    return f'<div class="table-wrap"><table id="{ident}"><thead><tr>{h}</tr></thead><tbody>{rh}</tbody></table></div>'
+    h = "".join("<th>" + html.escape(str(x), quote=False) + "</th>" for x in headings)
+    rh = "".join("<tr>" + "".join(f"<td>{html.escape(str(c), quote=False)}</td>" for c in row) + "</tr>" for row in body)
+    return f'<div class="table-wrap"><table id="{html.escape(str(ident), quote=True)}"><thead><tr>{h}</tr></thead><tbody>{rh}</tbody></table></div>'
 def merge_into(dst, a):
     for k in FIELDS:
         if k == "cost":
@@ -448,7 +448,7 @@ def main():
     svg = ['<svg id="delegate-yield-chart" viewBox="0 0 760 %d" role="img" aria-label="Tokens per landed commit by lane"><title>Tokens per landed commit by lane</title>' % (len(chart) * 28 + 8)]
     def label(r): return r["lane"] + (f" \u00b7 {r['model']}" if r["model"] else "")
     for i, r in enumerate(chart):
-        y, w = 4 + i * 28, max(1, int(560 * r["tokens_per_landed_commit"] / mx)); lab = label(r)
+        y, w = 4 + i * 28, max(1, int(560 * r["tokens_per_landed_commit"] / mx)); lab = html.escape(label(r), quote=True)
         svg.append('<text x="0" y="%d" font-size="12" fill="currentColor">%s</text><rect x="170" y="%d" width="%d" height="16" fill="var(--data-claude)"><title>%s: %s tokens per landed commit</title></rect><text x="%d" y="%d" font-size="12" fill="currentColor">%s</text>' % (y + 12, lab, y, w, lab, f"{r['tokens_per_landed_commit']:,}", 176 + w, y + 12, f"{r['tokens_per_landed_commit']:,}"))
     svg.append("</svg>")
     html = ['<h3 id="delegate-yield-title">Delegate yield by lane</h3>', table(heads, ranked_rows, "delegate-yield"), "".join(svg),
