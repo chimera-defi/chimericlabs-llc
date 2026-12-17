@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Delegate yield per lane and week: tokens against landed quality work (OUT_HTML OUT_JSON OUT_CSV COMMITS_CSV HANDOFF_DIR REPO)."""
 import csv, datetime, html, io, json, os, re, sqlite3, subprocess, sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from safe_write import write_text
@@ -342,9 +342,13 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
     commit_rows = list(csv.DictReader(open(commits_csv, encoding="utf-8", newline="")))
     all_shas = [r.get("sha", "") for r in commit_rows]
     short_sha = {}
-    for k, v in sha_lane.items():
+    short_keys = [(k, v) for k, v in sha_lane.items()
+                  if isinstance(k, str) and 7 <= len(k) < 12 and re.fullmatch(r"[0-9a-f]+", k)]
+    # Prefix counts turn one uniqueness scan per receipt sha into one pass per prefix length.
+    prefix_count = {n: Counter(x[:n] for x in all_shas) for n in {len(k) for k, _ in short_keys}}
+    for k, v in short_keys:
         # 7+ hex chars, and only when exactly one commit starts with it, so a short receipt sha never guesses
-        if isinstance(k, str) and 7 <= len(k) < 12 and re.fullmatch(r"[0-9a-f]+", k) and sum(x.startswith(k) for x in all_shas) == 1:
+        if prefix_count[len(k)][k] == 1:
             short_sha.setdefault(len(k), {}).setdefault(k, (v, sha_model.get(k, "")))
     for r in commit_rows:
         if r.get("scope") == "third_party" or r.get("is_merge") == "True" or r.get("date_utc", "") < START: continue

@@ -333,6 +333,21 @@ class DelegateYield(unittest.TestCase):
                 delegate_yield.swarm_ledger(acc, made, id_lane, branch_lane, sha_lane)
                 self.assertEqual(sha_lane["deadbeef"], "DeepSeek")
 
+    def test_short_receipt_sha_matches_only_a_unique_commit_prefix(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            rows = [commit_row("abc1234aaaaa", "2026-12-15", 1, 0),
+                    commit_row("abc1234bbbbb", "2026-12-15", 1, 0),
+                    commit_row("def4567ccccc", "2026-12-15", 1, 0)]
+            write_commits(path, rows)
+            acc = defaultdict(delegate_yield.blank)
+            total = delegate_yield.commits_into(acc, path,
+                                                {"abc1234": "Grok", "def4567": "Devin"},
+                                                {"abc1234": "Grok", "def4567": "Devin SWE 2.1 Max"})
+            self.assertEqual(total, 2)  # abc1234 names two commits, so it is not evidence for either one
+            self.assertEqual(acc[("Devin", "Devin SWE 2.1 Max", "2026-12-14")]["produced"], 1)
+            self.assertEqual(acc[("Grok", "Grok", "2026-12-14")]["produced"], 0)
+
     def test_swarm_unattributed_weekly_ledger_first_and_trailer_fallback(self):
         with tempfile.TemporaryDirectory() as t:
             path = os.path.join(t, "commits.csv")
