@@ -160,6 +160,25 @@ class ShareOutput(unittest.TestCase):
         finally:
             d.cleanup()
 
+    def test_card_symlink_outside_is_not_hashed_or_accepted_by_check(self):
+        from PIL import Image
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        outside = pathlib.Path(d.name) / "outside.jpg"
+        Image.new("RGB", (600, 300)).save(outside)
+        (root / "assets" / "cards" / "home.jpg").symlink_to(outside)
+        page = root / "index.html"
+        page.write_text("<html><head><title>Home</title></head><body><main><p>hi</p></main></body></html>")
+        before = page.read_text()
+        try:
+            with self.assertRaises(SystemExit):
+                share.apply(root)
+            self.assertEqual(page.read_text(), before)
+            self.assertEqual(share.check(root), 1)
+        finally:
+            d.cleanup()
+
     def test_cards_does_not_follow_dangling_card_symlink_outside(self):
         d = tempfile.TemporaryDirectory()
         root = pathlib.Path(d.name) / "site"
