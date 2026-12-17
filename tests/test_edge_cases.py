@@ -293,5 +293,80 @@ class ConcurrentEdgeCases(unittest.TestCase):
             self.assertEqual(list(root.rglob(".*.tmp")), [])
 
 
+class MalformedEncodingAndHugeInput(unittest.TestCase):
+    def test_share_reports_non_utf8_page_without_writing_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = pathlib.Path(d) / "index.html"
+            page.write_bytes(b"<html><head><title>Bad \xff</title></head><body><main><p>hi</p></main></body></html>")
+            before = page.read_bytes()
+            for command in ("check", "apply", "cards"):
+                p = run("share.py", command, d)
+                self.assertEqual(p.returncode, 1, command)
+                self.assertIn("not valid UTF-8", p.stderr)
+                self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual(page.read_bytes(), before)
+
+    def test_portfolio_inventory_reports_non_utf8_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "portfolio.html").write_bytes(
+                b'<script type="application/json" id="repo-snapshot">{"repos":[]}</script>'
+                b"<!--inventory-list--><!--/inventory-list-->\xff")
+            (root / "index.html").write_text(
+                '<div class="band-ro">0</div><div class="fl-label band-cap">Original public repos on GitHub</div>')
+            p = subprocess.run([sys.executable, str(SCRIPTS / "portfolio_inventory.py"), "--check"],
+                               cwd=d, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("utf-8", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_check_wren_jobs_reports_non_utf8_page(self):
+        import check_wren_jobs
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            page = pathlib.Path(d) / "page.html"
+            page.write_bytes(b"<h2>Jobs (1)</h2>\xff")
+            with mock.patch.object(check_wren_jobs, "PAGE", str(page)), \
+                    mock.patch.object(check_wren_jobs, "host_jobs", lambda: set()):
+                with self.assertRaises(SystemExit) as cm:
+                    check_wren_jobs.main()
+                self.assertIn("check_wren_jobs", str(cm.exception))
+
+    def test_commits_by_project_reports_oversized_csv_field(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nproj,mine,2026-01-02," + "x" * 200_000 + "\n")
+            (root / "prev.csv").write_text(
+                "project,github_repo,visibility,commits_since_2025-10_total,first_commit_all_history,"
+                "last_commit,commits_all_history_total\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("field larger than field limit", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_building_page_reports_oversized_csv_field(self):
+        import os
+        import build_building_page as bp
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "research" / "token-usage").mkdir(parents=True)
+            (root / "projects.json").write_text('{"data_through":"2026-12-01","projects":[],"carried":[]}')
+            (root / "before_ai.json").write_text("{}")
+            (root / "research" / "token-usage" / "data.json").write_text('{"range_summaries":{}}')
+            (root / "commits_daily.csv").write_text("date,commits_all_refs\n2026-01-01," + "9" * 200_000 + "\n")
+            old = os.getcwd()
+            os.chdir(root)
+            try:
+                with mock.patch.object(bp, "TOKENS", str(root / "research" / "token-usage" / "data.json")), \
+                        mock.patch.object(sys, "argv", ["build_building_page.py", "--data", ".", "--page", "page.html"]):
+                    with self.assertRaises(SystemExit) as cm:
+                        bp.main()
+            finally:
+                os.chdir(old)
+            self.assertIn("field larger than field limit", str(cm.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

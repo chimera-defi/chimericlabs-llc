@@ -82,11 +82,9 @@ def main(mode):
     if not inside_root(root, pp) or not inside_root(root, hp):
         sys.exit("portfolio_inventory: refusing to use files outside the site root")
     try:
-        with open(p) as f:
-            ptxt = f.read()
-        with open(h) as f:
-            htxt = f.read()
-    except OSError as error:
+        ptxt = pp.read_text(encoding="utf-8")
+        htxt = hp.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
         sys.exit(f"portfolio_inventory: {error}")
     if not SNAP.search(ptxt) or not LIST.search(ptxt):
         sys.exit("portfolio.html: repo-snapshot or inventory-list markers are missing")

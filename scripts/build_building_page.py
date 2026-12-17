@@ -296,7 +296,7 @@ def fill(text, name, body):
 def main():
     try:
         _main()
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, csv.Error) as error:
         sys.exit(f"build_building_page: {error}")
 
 

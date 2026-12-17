@@ -176,8 +176,15 @@ def shorten(s, n):
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0].rstrip(",;:. ") + "…"
 
 
+def read_page(root, p):
+    try:
+        return p.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        sys.exit(f"{p.relative_to(root)}: not valid UTF-8 ({error}); convert it before sharing it")
+
+
 def page_info(root, p, src=None):
-    raw = p.read_text() if src is None else src
+    raw = read_page(root, p) if src is None else src
     src = BAR.sub("", raw)  # offsets of videos must not count bars written by an earlier run
     metas = meta_map(src)
     title = metas.get("og:title")
@@ -420,7 +427,7 @@ def check(root):
     bad, count = [], 0
     for p in pages(root):
         count += 1
-        rel, src = p.relative_to(root), p.read_text()
+        rel, src = p.relative_to(root), read_page(root, p)
         info = page_info(root, p, src)
         metas = meta_map(src)
         want = {"og:title": info["title"], "og:url": url_of(root, p), "twitter:card": "summary_large_image"}
