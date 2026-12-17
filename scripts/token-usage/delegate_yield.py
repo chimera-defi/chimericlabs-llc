@@ -10,8 +10,9 @@ SWARM = os.environ.get("SWARM_DIR", "/home/agents/.sessions/launcher-ledger/swar
 LANES = ["DeepSeek", "DeepSeek free", "HY4 free", "MiMo free", "Codex", "Gemini", "Grok", "Devin", "SubQ", "Claude Haiku", "Claude Sonnet", "Claude Opus", "Claude Fable"]
 RUN_LANE = {"deepseek": "DeepSeek", "free": "DeepSeek free", "hy4free": "HY4 free", "mimofree": "MiMo free", "savant": "SubQ", "savantgo": "SubQ", "subq": "SubQ", "devin": "Devin", "grok": "Grok"}
 START = "2026-05-24"
-FIELDS = ["calls", "runs", "tokens", "cost", "produced", "landed", "not_quality", "quality", "prs", "no_commit", "runs_with_commit", "branches", "branches_landed"]
-COLS = ["lane", "model", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced", "commits_landed", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs", "share_runs_with_commit", "share_branches_landed", "tokens_per_landed_commit", "tokens_per_merged_pr", "flag", "rank", "swarm_commits", "unattributed_swarm_commits", "unattributed_share"]
+BULK_FILES = 100
+FIELDS = ["calls", "runs", "tokens", "cost", "produced", "landed", "code_added", "not_quality", "quality", "prs", "no_commit", "runs_with_commit", "branches", "branches_landed"]
+COLS = ["lane", "model", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced", "commits_landed", "code_added", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs", "share_runs_with_commit", "share_branches_landed", "tokens_per_landed_commit", "tokens_per_merged_pr", "flag", "rank", "swarm_commits", "unattributed_swarm_commits", "unattributed_share"]
 MODEL_ALIASES = {
     "deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
     "deepseek v4.1 flash": "DeepSeek V4.1 Flash",
@@ -134,6 +135,10 @@ def classify_commit(r):
     if parts["test"] and not any(parts[c] for c in ("src", "doc", "cfg", "other", "noise")): return "test"
     if not parts["test"] and FORMAT_RX.search(r.get("subject") or ""): return "format"
     return ""
+def code_lines(r):
+    """Added src+test lines of a commit row, 0 for bulk commits (the same code basis build_daily.py counts)."""
+    if int(r.get("files") or 0) > BULK_FILES: return 0
+    return int(r.get("added_src") or 0) + int(r.get("added_test") or 0)
 def status_rows():
     return [line.rstrip("\n").split("\t") for line in open(os.path.join(SWARM, "STATUS.tsv"), encoding="utf-8") if len(line.split("\t")) >= 4]
 def done_state(p): return p[3] == "ok" or p[3].startswith(("fail", "quota", "rejected"))
@@ -412,7 +417,7 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
             continue
         a = acc[(lane, model, week)]; add(a, "produced", 1)
         if r.get("on_main") == "1" or r.get("sha", "") in landed_pr:
-            add(a, "landed", 1)
+            add(a, "landed", 1); add(a, "code_added", code_lines(r))
             if classify_commit(r): add(a, "not_quality", 1)
             else: add(a, "quality", 1)
     return unattributed
@@ -547,7 +552,7 @@ def finish_row(lane, week, a, model=""):
     tok = a["tokens"] if a["tokens_known"] else None; q = a["quality"]
     return {"lane": lane, "model": model, "week": week, "calls": a["calls"] or a["runs"], "runs": a["runs"], "tokens": tok,
             "cost_usd": round(a["cost"], 4) if a["cost_known"] else None, "commits_produced": a["produced"],
-            "commits_landed": a["landed"], "test_or_format_only": a["not_quality"], "quality_landed": q,
+            "commits_landed": a["landed"], "code_added": a["code_added"], "test_or_format_only": a["not_quality"], "quality_landed": q,
             "prs_merged": a["prs"], "no_commit_runs": a["no_commit"],
             "share_runs_with_commit": round(100 * a["runs_with_commit"] / a["runs"], 1) if a["runs"] else None,
             "share_branches_landed": round(100 * a["branches_landed"] / a["branches"], 1) if a["branches"] else (0.0 if a["runs"] else None),
@@ -615,11 +620,11 @@ def main():
     json.dump({"lanes": ranked, "weekly": weekly, "total": total_row, "rv": rv, "unattributed": unattributed,
                "unattributed_weekly": unattributed_weekly}, jbuf, indent=1); jbuf.write("\n")
     write_text(out_json, jbuf.getvalue())
-    heads = ["Rank", "Lane", "Model", "Calls", "Runs", "Tokens", "Cost", "Commits produced", "Landed", "Test/format only", "Quality landed", "PRs merged", "No-commit runs", "Share runs with commit", "Share branches landed", "Tokens per landed commit", "Tokens per merged PR", "Flag"]
+    heads = ["Rank", "Lane", "Model", "Calls", "Runs", "Tokens", "Cost", "Commits produced", "Landed", "Lines added", "Test/format only", "Quality landed", "PRs merged", "No-commit runs", "Share runs with commit", "Share branches landed", "Tokens per landed commit", "Tokens per merged PR", "Flag"]
     def cells(r, week=False):
         base = [r["lane"], r["model"] or "n/a", r["week"]] if week else [r["rank"] if r["rank"] is not None else "n/a", r["lane"], r["model"] or "n/a"]
         return base + [fmt(r["calls"]), fmt(r["runs"]), fmt(r["tokens"], "tokens"), fmt(r["cost_usd"], "usd"), fmt(r["commits_produced"]),
-                       fmt(r["commits_landed"]), fmt(r["test_or_format_only"]), fmt(r["quality_landed"]), fmt(r["prs_merged"]),
+                       fmt(r["commits_landed"]), fmt(r["code_added"]), fmt(r["test_or_format_only"]), fmt(r["quality_landed"]), fmt(r["prs_merged"]),
                        fmt(r["no_commit_runs"]), fmt(r["share_runs_with_commit"], "pct"), fmt(r["share_branches_landed"], "pct"),
                        fmt(r["tokens_per_landed_commit"]), fmt(r["tokens_per_merged_pr"]), r["flag"] or "n/a"]
     ranked_rows = [cells(r) for r in ranked] + [cells(total_row)]; wheads = ["Lane", "Model", "Week"] + heads[3:]; wrows = [cells(r, True) for r in weekly]

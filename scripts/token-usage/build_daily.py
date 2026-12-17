@@ -16,6 +16,7 @@ import datetime
 import io
 import json
 import os
+import re
 import sys
 from collections import defaultdict
 
@@ -24,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import delegate_yield  # noqa: E402
 from safe_write import write_text  # noqa: E402
 
-BULK_FILES = 100
+BULK_FILES = delegate_yield.BULK_FILES
 HISTORY_START = "2025-10-01"  # first day of the commit series; the page quotes commits since this date
 ACTORS = ("claude", "codex", "claude_codex", "other", "human")
 DELEGATE_COLUMNS = (
@@ -32,12 +33,21 @@ DELEGATE_COLUMNS = (
     "tokens_grok", "tokens_subq", "tokens_free",
 )
 TOKEN_PROVIDER_COLUMNS = ("tokens_claude", "tokens_codex") + DELEGATE_COLUMNS + ("tokens_other",)
+# One column per delegate_yield lane (plus the commits no trailer or author names), next to the token lanes.
+# The Codex lane gets a suffix because commits_landed_codex already means the Codex actor above.
+LANE_SLUGS = {lane: ("codex_lane" if lane == "Codex" else re.sub(r"[^a-z0-9]+", "_", lane.lower()).strip("_"))
+              for lane in delegate_yield.LANES}
+LANE_SLUGS["Unattributed"] = "unattributed"
+LANE_COLUMNS = tuple("commits_landed_" + s for s in LANE_SLUGS.values())
+CODE_LANE_COLUMNS = tuple("code_added_" + s for s in LANE_SLUGS.values())
 COLUMNS = (
     ["date", "day_status"]
     + ["commits_landed"] + ["commits_landed_" + a for a in ACTORS]
     + ["commits_all_refs", "commits_merge"]
     + ["code_added", "code_removed", "code_touched", "all_added_raw", "all_removed_raw"]
-    + list(TOKEN_PROVIDER_COLUMNS) + ["tokens_total", "claude_token_status", "codex_token_status"]
+    + list(TOKEN_PROVIDER_COLUMNS) + ["tokens_total"]
+    + list(LANE_COLUMNS) + list(CODE_LANE_COLUMNS)
+    + ["claude_token_status", "codex_token_status"]
 )
 
 
@@ -75,6 +85,9 @@ def load_commits(path, start, end):
     Copies share project, author, UTC date, subject, files changed and lines added/removed; only the first is kept.
     This is a fingerprint, not a patch comparison: two different changes with the same message, size and day would
     merge into one (rare; the sweep keeps no patch ids because hashing every diff costs minutes).
+
+    The same pass fills the lane columns: each landed commit goes to the lane its Co-Authored-By trailer (or
+    author name) names, or to unattributed, and its code lines follow the commit. No second sweep.
     """
     out = {d: dict.fromkeys(COLUMNS[2:], 0) for d in days(start, end)}
     seen = set()
@@ -84,6 +97,7 @@ def load_commits(path, start, end):
         i_date, i_scope = ix["date_utc"], ix["scope"]
         i_merge, i_onmain, i_files = ix["is_merge"], ix["on_main"], ix["files"]
         i_proj, i_author, i_subj, i_tools = ix["project"], ix["author"], ix["subject"], ix["tools_scoped"]
+        i_co = ix["coauthors"]
         i_src, i_test = ix["added_src"], ix["added_test"]
         i_rsrc, i_rtest = ix["removed_src"], ix["removed_test"]
         cats = ("src", "test", "doc", "cfg", "other", "noise")
@@ -112,10 +126,16 @@ def load_commits(path, start, end):
                 seen.add(fp)
             o["commits_landed"] += 1
             o["commits_landed_" + actor(row[i_tools])] += 1
+            lane, _ = delegate_yield.attribution_of_coauthors(row[i_co])
+            if not lane:
+                lane, _ = delegate_yield.attribution_of_text(row[i_author])
+            slug = LANE_SLUGS.get(lane or "Unattributed", "unattributed")
+            o["commits_landed_" + slug] += 1
             if int(row[i_files]) <= BULK_FILES:
                 a = int(row[i_src]) + int(row[i_test])
                 rm = int(row[i_rsrc]) + int(row[i_rtest])
                 o["code_added"] += a
+                o["code_added_" + slug] += a
                 o["code_removed"] += rm
                 o["code_touched"] += a + rm
     return out
