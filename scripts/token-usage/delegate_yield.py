@@ -104,17 +104,17 @@ def devin_tokens(acc, db_path, bucket=week_of):
         d = datetime.datetime.fromtimestamp(t0 or 0, datetime.timezone.utc).date().isoformat()
         if d < START: continue
         a = acc[("Devin", bucket(d))]; add(a, "calls", 1)
-        try: msgs = con.execute("select chat_message from message_nodes where session_id=? and chat_message like '%input_tokens%'", (sid,)).fetchall()
+        try: msgs = con.execute(
+                "select json_extract(chat_message,'$.message_id'), json_extract(chat_message,'$.metadata.metrics.input_tokens'), "
+                "json_extract(chat_message,'$.metadata.metrics.output_tokens'), json_extract(chat_message,'$.metadata.metrics.cache_read_tokens'), "
+                "json_extract(chat_message,'$.metadata.metrics.cache_creation_tokens') "
+                "from message_nodes where session_id=? and chat_message like '%input_tokens%' and json_valid(chat_message)", (sid,)).fetchall()
         except sqlite3.DatabaseError: msgs = []
         tok, seen = 0, set()
-        for (chat,) in msgs:
-            try: obj = json.loads(chat)
-            except Exception: continue
-            mid = obj.get("message_id")
+        for mid, ti, to, tr, tc in msgs:
             if mid in seen: continue
-            seen.add(mid); m = (obj.get("metadata") or {}).get("metrics") or {}
-            if m.get("input_tokens") is not None:
-                tok += sum(int(m.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_read_tokens", "cache_creation_tokens"))
+            seen.add(mid)
+            if ti is not None: tok += sum(int(x or 0) for x in (ti, to, tr, tc))
         if tok: add(a, "tokens", tok); a["tokens_known"] = True
         try:
             md = json.loads(meta or "{}"); c = float(md.get("total_credit_cost") or 0) + float(md.get("total_acu_cost") or 0)

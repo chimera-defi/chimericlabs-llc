@@ -76,32 +76,42 @@ def load_commits(path, start, end):
     out = {d: dict.fromkeys(COLUMNS[2:], 0) for d in days(start, end)}
     seen = set()
     with open(path, encoding="utf-8", newline="") as fh:
-        for r in csv.DictReader(fh):
-            d = r["date_utc"]
-            if r["scope"] == "third_party" or d not in out:
+        r = csv.reader(fh)
+        ix = {name: i for i, name in enumerate(next(r))}
+        i_date, i_scope = ix["date_utc"], ix["scope"]
+        i_merge, i_onmain, i_files = ix["is_merge"], ix["on_main"], ix["files"]
+        i_proj, i_author, i_subj, i_tools = ix["project"], ix["author"], ix["subject"], ix["tools_scoped"]
+        i_src, i_test = ix["added_src"], ix["added_test"]
+        i_rsrc, i_rtest = ix["removed_src"], ix["removed_test"]
+        cats = ("src", "test", "doc", "cfg", "other", "noise")
+        i_added = [ix["added_" + c] for c in cats]
+        i_removed = [ix["removed_" + c] for c in cats]
+        for row in r:
+            d = row[i_date]
+            if row[i_scope] == "third_party" or d not in out:
                 continue
             o = out[d]
-            added = sum(int(r["added_" + c]) for c in ("src", "test", "doc", "cfg", "other", "noise"))
-            removed = sum(int(r["removed_" + c]) for c in ("src", "test", "doc", "cfg", "other", "noise"))
+            added = int(row[i_added[0]]) + int(row[i_added[1]]) + int(row[i_added[2]]) + int(row[i_added[3]]) + int(row[i_added[4]]) + int(row[i_added[5]])
+            removed = int(row[i_removed[0]]) + int(row[i_removed[1]]) + int(row[i_removed[2]]) + int(row[i_removed[3]]) + int(row[i_removed[4]]) + int(row[i_removed[5]])
             o["all_added_raw"] += added
             o["all_removed_raw"] += removed
-            if r["is_merge"] == "True":
+            if row[i_merge] == "True":
                 o["commits_merge"] += 1
                 o["commits_all_refs"] += 1
                 continue
             o["commits_all_refs"] += 1
-            if r["on_main"] != "1":
+            if row[i_onmain] != "1":
                 continue
             if added + removed:
-                fp = (r["project"], r["author"], d, r["subject"], r["files"], added, removed)
+                fp = (row[i_proj], row[i_author], d, row[i_subj], row[i_files], added, removed)
                 if fp in seen:
                     continue
                 seen.add(fp)
             o["commits_landed"] += 1
-            o["commits_landed_" + actor(r["tools_scoped"])] += 1
-            if int(r["files"]) <= BULK_FILES:
-                a = int(r["added_src"]) + int(r["added_test"])
-                rm = int(r["removed_src"]) + int(r["removed_test"])
+            o["commits_landed_" + actor(row[i_tools])] += 1
+            if int(row[i_files]) <= BULK_FILES:
+                a = int(row[i_src]) + int(row[i_test])
+                rm = int(row[i_rsrc]) + int(row[i_rtest])
                 o["code_added"] += a
                 o["code_removed"] += rm
                 o["code_touched"] += a + rm

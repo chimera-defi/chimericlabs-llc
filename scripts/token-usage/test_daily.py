@@ -192,6 +192,8 @@ class Daily(unittest.TestCase):
         msg = {"message_id": "m1", "metadata": {"metrics": {"input_tokens": 7, "output_tokens": 3, "cache_read_tokens": 5, "cache_creation_tokens": 1}}}
         con.execute("insert into message_nodes values('s1', ?)", (json.dumps(msg),))
         con.execute("insert into message_nodes values('s1', ?)", (json.dumps(msg),))
+        con.execute("insert into message_nodes values('s1', ?)", ('{not json input_tokens',))  # malformed row skipped, not the whole session
+        con.execute("insert into message_nodes values('s1', ?)", (json.dumps({"message_id": "m2", "content": "input_tokens"}),))
         con.commit(); con.close()
         data = {"coverage": {"token_start": "2026-10-01"}, "rows": []}
         out = {d: dict.fromkeys(build_daily.COLUMNS[2:], 0) for d in ("2026-10-02", "2026-10-03")}
