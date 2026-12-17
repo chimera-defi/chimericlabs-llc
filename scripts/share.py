@@ -511,7 +511,10 @@ def cards(root):
             d = watch_dir(root, p, v)
             target = d / "card.jpg"
             if inside_root(root, target) and not target.exists():
-                crop2(p.parent / v["poster"], target, play=True)
+                poster = local_asset(root, p, v["poster"])
+                if not poster or not poster.exists():
+                    sys.exit(f"{p.relative_to(root)}: no poster image {v['poster']} for {stem(v)}")
+                crop2(poster, target, play=True)
                 n += 1
         dst = root / card_rel(root, p)
         if inside_root(root, dst) and not dst.exists():
