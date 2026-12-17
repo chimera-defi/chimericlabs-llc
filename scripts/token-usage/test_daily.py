@@ -291,7 +291,7 @@ class DelegateYield(unittest.TestCase):
                          ("DeepSeek", "DeepSeek V4.1 Flash"))
         self.assertEqual(delegate_yield.attribution_of_coauthors("Codex gpt-6.3-astra <noreply@openai.com>"),
                          ("Codex", "GPT-6.3 Astra"))
-        self.assertEqual(delegate_yield.model_of_coauthors("SubQ Savant 1.4 Free"), "SubQ Savant 1.4 Free")
+        self.assertEqual(delegate_yield.model_of_coauthors("SubQ Savant 1.4 Free"), "SubQ Savant 1.4")
         self.assertEqual(delegate_yield.model_of_coauthors("Devin <devin@cli.devin.ai>"), "Devin")
         self.assertEqual(delegate_yield.receipt_model(["", "devin", "t", "ok", "commits=1 sha=abc dirty=0 model=swe-2-1-max", "1s", "x.log"]),
                          "Devin SWE 2.1 Max")

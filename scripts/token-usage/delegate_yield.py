@@ -20,7 +20,7 @@ MODEL_ALIASES = {
     "mimo-v2.6-flash-free": "MiMo V2.6 Flash Free",
     "mimo v2.6 flash free": "MiMo V2.6 Flash Free",
     "subq-savant-1.4-free": "SubQ Savant 1.4",
-    "subq savant 1.4 free": "SubQ Savant 1.4 Free",
+    "subq savant 1.4 free": "SubQ Savant 1.4",
     "gpt-6.3-astra": "GPT-6.3 Astra",
     "codex gpt-6.3-astra": "GPT-6.3 Astra",
     "codex gpt-6.3 astra": "GPT-6.3 Astra",
