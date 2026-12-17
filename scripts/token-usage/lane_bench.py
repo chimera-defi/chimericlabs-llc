@@ -86,7 +86,6 @@ def ratio(tokens, landed):
 
 def fmt_int(v): return "n/a" if v is None else f"{round(v):,}"
 def fmt_pct(v): return "n/a" if v is None else f"{v:.1f}"
-def fmt_min(s): return "n/a" if s is None else f"{s / 60:.1f}"
 
 def main():
     if len(sys.argv) not in (5, 6): sys.exit(__doc__)
