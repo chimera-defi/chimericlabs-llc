@@ -34,6 +34,8 @@ def write_asset(path, data):
     if path.name in ("", ".", ".."):
         raise ValueError(f"invalid asset name: {path.name!r}")
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.parent.is_symlink():
+        raise ValueError(f"refusing to write through symlinked directory: {path.parent}")
     fd, tmp = tempfile.mkstemp(prefix=".mirror-", dir=os.fspath(path.parent))
     try:
         with os.fdopen(fd, "wb") as fh:
@@ -225,8 +227,7 @@ def mirror(source, origin, out):
         if not parser.has_main:
             raise ValueError(f"{slug}: page has no <main>")
         destination = out / slug / "index.html"
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text("".join(parser.output), encoding="utf-8")
+        write_asset(destination, "".join(parser.output).encode("utf-8"))
         print(f"Mirrored {slug} -> {destination}")
 
 

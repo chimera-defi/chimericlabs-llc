@@ -212,6 +212,24 @@ class MirrorSanitizer(unittest.TestCase):
             finally:
                 m.fetch.cache_clear()
 
+    def test_mirror_replaces_symlinked_output_instead_of_following_it(self):
+        import mirror_eth2_articles as m
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            out = root / "out"
+            victim = root / "victim.html"
+            victim.write_text("ORIGINAL")
+            (out / "a").mkdir(parents=True)
+            (out / "a" / "index.html").symlink_to(victim)
+            page = b"<html><head><title>Title</title></head><body><main><p>hi</p></main></body></html>"
+            with mock.patch.object(m, "ARTICLES", {"a": ("Title",)}), \
+                    mock.patch.object(m, "fetch", return_value=page):
+                m.mirror("https://example.test", "https://example.test", out)
+            self.assertEqual(victim.read_text(), "ORIGINAL")
+            self.assertFalse((out / "a" / "index.html").is_symlink())
+            self.assertIn("<main><p>hi</p></main>", (out / "a" / "index.html").read_text())
+
     def test_drops_event_handlers_and_javascript_urls(self):
         from mirror_eth2_articles import ArticleMirror
         with tempfile.TemporaryDirectory() as d:
