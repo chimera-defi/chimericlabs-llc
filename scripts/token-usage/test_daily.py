@@ -261,6 +261,58 @@ class DelegateYield(unittest.TestCase):
         self.assertIsNone(delegate_yield.lane_of_coauthors("Chimera|Claude"))
         self.assertEqual(delegate_yield.lane_of_text("Devin SWE 1.6"), "Devin")
 
+    def test_canonical_trailers_keep_lane_and_model_version(self):
+        cases = [
+            ("DeepSeek V4.1 Flash <noreply@deepseek.com>", "DeepSeek", "DeepSeek V4.1 Flash"),
+            ("DeepSeek V4.1 Flash Free <noreply@deepseek.com>", "DeepSeek free", "DeepSeek V4.1 Flash Free"),
+            ("Hy4 Flash Free <noreply@opencode.ai>", "HY4 free", "Hy4 Flash Free"),
+            ("MiMo V2.6 Flash Free <noreply@xiaomi.com>", "MiMo free", "MiMo V2.6 Flash Free"),
+            ("SubQ Savant 1.4 <noreply@subq.ai>", "SubQ", "SubQ Savant 1.4"),
+            ("SubQ <noreply@subq.ai>", "SubQ", "SubQ"),
+            ("Grok <noreply@x.ai>", "Grok", "Grok"),
+            ("Devin SWE 2.1 <noreply@cognition.ai>", "Devin", "Devin SWE 2.1"),
+            ("Devin SWE 2.1 Low <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 Low"),
+            ("Devin SWE 2.1 Medium <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 Medium"),
+            ("Devin SWE 2.1 High <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 High"),
+            ("Devin SWE 2.1 XHigh <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 XHigh"),
+            ("Devin SWE 2.1 Max <noreply@cognition.ai>", "Devin", "Devin SWE 2.1 Max"),
+            ("Gemini 4 Neon (Medium) <noreply@google.com>", "Gemini", "Gemini 4 Neon (Medium)"),
+            ("Claude Sonnet 5.5 <noreply@anthropic.com>", "Claude Sonnet", "Claude Sonnet 5.5"),
+            ("Claude Opus 5.5 <noreply@anthropic.com>", "Claude Opus", "Claude Opus 5.5"),
+            ("Claude Fable 5.2 <noreply@anthropic.com>", "Claude Fable", "Claude Fable 5.2"),
+            ("GPT-6.3 Astra <noreply@openai.com>", "Codex", "GPT-6.3 Astra"),
+        ]
+        for trailer, lane, model in cases:
+            with self.subTest(trailer=trailer):
+                self.assertEqual(delegate_yield.attribution_of_coauthors(trailer), (lane, model))
+                self.assertEqual(delegate_yield.lane_of_coauthors(trailer), lane)
+                self.assertEqual(delegate_yield.model_of_coauthors(trailer), model)
+        # old real spellings still parse, and same-version aliases collapse onto the canonical version
+        self.assertEqual(delegate_yield.attribution_of_coauthors("deepseek-v4.1-flash <noreply@opencode.ai>"),
+                         ("DeepSeek", "DeepSeek V4.1 Flash"))
+        self.assertEqual(delegate_yield.attribution_of_coauthors("Codex gpt-6.3-astra <noreply@openai.com>"),
+                         ("Codex", "GPT-6.3 Astra"))
+        self.assertEqual(delegate_yield.model_of_coauthors("SubQ Savant 1.4 Free"), "SubQ Savant 1.4")
+        self.assertEqual(delegate_yield.model_of_coauthors("Devin <devin@cli.devin.ai>"), "Devin")
+        self.assertEqual(delegate_yield.receipt_model(["", "devin", "t", "ok", "commits=1 sha=abc dirty=0 model=swe-2-1-max", "1s", "x.log"]),
+                         "Devin SWE 2.1 Max")
+        self.assertEqual(delegate_yield.receipt_model(["", "deepseek", "t", "ok", "commits=1 sha=abc dirty=0 model=opencode-go/deepseek-v4.1-flash", "1s", "x.log"]),
+                         "DeepSeek V4.1 Flash")
+
+    def test_weekly_rows_break_on_model_version(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            r1, r2 = commit_row("a1", "2026-12-14", 1, 0), commit_row("a2", "2026-12-15", 1, 0)
+            r1["coauthors"], r2["coauthors"] = "DeepSeek V4.1 Flash", "DeepSeek V4.2 Next"
+            write_commits(path, [r1, r2])
+            acc = defaultdict(delegate_yield.blank)
+            self.assertEqual(delegate_yield.commits_into(acc, path, {}, {}), 0)
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]["produced"], 1)
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.2 Next", "2026-12-14")]["produced"], 1)
+            row = delegate_yield.finish_row("DeepSeek", "2026-12-14", acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")], "DeepSeek V4.1 Flash")
+            self.assertEqual((row["lane"], row["model"]), ("DeepSeek", "DeepSeek V4.1 Flash"))
+            self.assertIn("model", delegate_yield.COLS)
+
     def test_zero_commit_run_does_not_claim_base_sha(self):
         with tempfile.TemporaryDirectory() as t:
             with open(os.path.join(t, "STATUS.tsv"), "w"):
@@ -303,7 +355,7 @@ class DelegateYield(unittest.TestCase):
                 delegate_yield.swarm_ledger(acc, status, id_lane, branch_lane, sha_lane)
                 delegate_yield.swarm_commits(status, sha_lane)
             day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-            a = acc[("SubQ", delegate_yield.week_of(day))]
+            a = acc[("SubQ", "", delegate_yield.week_of(day))]
             self.assertEqual((a["runs"], a["branches"]), (1, 1))
             self.assertEqual(sha_lane.get("abcdef0"), "SubQ")
 
