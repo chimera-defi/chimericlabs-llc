@@ -539,4 +539,7 @@ if __name__ == "__main__":
     r = pathlib.Path(sys.argv[2]).resolve()
     if not r.is_dir():
         sys.exit(f"share.py: site dir {r} does not exist or is not a directory")
-    sys.exit({"cards": cards, "apply": apply, "check": check}[sys.argv[1]](r) or 0)
+    try:
+        sys.exit({"cards": cards, "apply": apply, "check": check}[sys.argv[1]](r) or 0)
+    except OSError as error:
+        sys.exit(f"share.py: {error}")
