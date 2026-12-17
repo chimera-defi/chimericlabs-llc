@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 HOME = os.path.expanduser("~")
 SWARM = os.environ.get("SWARM_DIR", "/home/agents/.sessions/launcher-ledger/swarm")
 LANES = ["DeepSeek", "DeepSeek free", "HY4 free", "MiMo free", "Codex", "Gemini", "Grok", "Devin", "SubQ", "Claude Haiku", "Claude Sonnet", "Claude Opus", "Claude Fable"]
-RUN_LANE = {"deepseek": "DeepSeek", "free": "DeepSeek free", "hy4free": "HY4 free", "mimofree": "MiMo free", "savant": "SubQ", "savantgo": "SubQ", "devin": "Devin", "grok": "Grok"}
+RUN_LANE = {"deepseek": "DeepSeek", "free": "DeepSeek free", "hy4free": "HY4 free", "mimofree": "MiMo free", "savant": "SubQ", "savantgo": "SubQ", "subq": "SubQ", "devin": "Devin", "grok": "Grok"}
 START = "2026-05-24"
 FIELDS = ["calls", "runs", "tokens", "cost", "produced", "landed", "not_quality", "quality", "prs", "no_commit", "runs_with_commit", "branches", "branches_landed"]
 COLS = ["lane", "model", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced", "commits_landed", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs", "share_runs_with_commit", "share_branches_landed", "tokens_per_landed_commit", "tokens_per_merged_pr", "flag", "rank"]
@@ -161,9 +161,9 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
         log = os.path.join(SWARM, "out", p[6]) if len(p) > 6 else ""
         day = datetime.datetime.fromtimestamp(os.path.getmtime(log) if log and os.path.isfile(log) else mtime, datetime.timezone.utc).date().isoformat()
         a = acc[(lane, model, week_of(day))]; a["runs"] += 1
-        if sha:
-            sha_lane[sha] = lane; sha_model[sha] = model
         if n > 0:
+            if sha:
+                sha_lane[sha] = lane; sha_model[sha] = model
             a["runs_with_commit"] += 1; a["branches"] += 1
             if f"lane/{p[2]}-swarm" in landed: a["branches_landed"] += 1
         else: a["no_commit"] += 1
@@ -217,17 +217,17 @@ def devin_tokens(acc, db_path, bucket=week_of, by_model=False):
         if d < START: continue
         key = ("Devin", model_of_id(model), bucket(d)) if by_model else ("Devin", bucket(d))
         a = acc[key]; add(a, "calls", 1)
-        try: msgs = con.execute("select chat_message from message_nodes where session_id=? and chat_message like '%input_tokens%'", (sid,)).fetchall()
+        try: msgs = con.execute(
+                "select json_extract(chat_message,'$.message_id'), json_extract(chat_message,'$.metadata.metrics.input_tokens'), "
+                "json_extract(chat_message,'$.metadata.metrics.output_tokens'), json_extract(chat_message,'$.metadata.metrics.cache_read_tokens'), "
+                "json_extract(chat_message,'$.metadata.metrics.cache_creation_tokens') "
+                "from message_nodes where session_id=? and chat_message like '%input_tokens%' and json_valid(chat_message)", (sid,)).fetchall()
         except sqlite3.DatabaseError: msgs = []
         tok, seen = 0, set()
-        for (chat,) in msgs:
-            try: obj = json.loads(chat)
-            except Exception: continue
-            mid = obj.get("message_id")
+        for mid, ti, to, tr, tc in msgs:
             if mid in seen: continue
-            seen.add(mid); m = (obj.get("metadata") or {}).get("metrics") or {}
-            if m.get("input_tokens") is not None:
-                tok += sum(int(m.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_read_tokens", "cache_creation_tokens"))
+            seen.add(mid)
+            if ti is not None: tok += sum(int(x or 0) for x in (ti, to, tr, tc))
         if tok: add(a, "tokens", tok); a["tokens_known"] = True
         try:
             md = json.loads(meta or "{}"); c = float(md.get("total_credit_cost") or 0) + float(md.get("total_acu_cost") or 0)

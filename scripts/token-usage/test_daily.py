@@ -192,6 +192,8 @@ class Daily(unittest.TestCase):
         msg = {"message_id": "m1", "metadata": {"metrics": {"input_tokens": 7, "output_tokens": 3, "cache_read_tokens": 5, "cache_creation_tokens": 1}}}
         con.execute("insert into message_nodes values('s1', ?)", (json.dumps(msg),))
         con.execute("insert into message_nodes values('s1', ?)", (json.dumps(msg),))
+        con.execute("insert into message_nodes values('s1', ?)", ('{not json input_tokens',))  # malformed row skipped, not the whole session
+        con.execute("insert into message_nodes values('s1', ?)", (json.dumps({"message_id": "m2", "content": "input_tokens"}),))
         con.commit(); con.close()
         data = {"coverage": {"token_start": "2026-10-01"}, "rows": []}
         out = {d: dict.fromkeys(build_daily.COLUMNS[2:], 0) for d in ("2026-10-02", "2026-10-03")}
@@ -310,6 +312,19 @@ class DelegateYield(unittest.TestCase):
             self.assertEqual((row["lane"], row["model"]), ("DeepSeek", "DeepSeek V4.1 Flash"))
             self.assertIn("model", delegate_yield.COLS)
 
+    def test_zero_commit_run_does_not_claim_base_sha(self):
+        with tempfile.TemporaryDirectory() as t:
+            with open(os.path.join(t, "STATUS.tsv"), "w"):
+                pass
+            acc, id_lane, branch_lane, sha_lane = defaultdict(delegate_yield.blank), {}, {}, {}
+            zero = [["03:38Z", "savant", "hunt-x", "fail rc=124", "commits=0 sha=12f4477 dirty=2", "1802s", "hunt-x.savant.log"]]
+            made = [["03:20Z", "deepseek", "fix-x", "ok", "commits=1 sha=deadbeef dirty=0", "5s", "fix-x.deepseek.log"]]
+            with mock.patch.object(delegate_yield, "SWARM", t):
+                delegate_yield.swarm_ledger(acc, zero, id_lane, branch_lane, sha_lane)
+                self.assertNotIn("12f4477", sha_lane)
+                delegate_yield.swarm_ledger(acc, made, id_lane, branch_lane, sha_lane)
+                self.assertEqual(sha_lane["deadbeef"], "DeepSeek")
+
     def test_test_and_format_only_split(self):
         r = commit_row("a", "2026-10-01", 0, 0)
         r["added_test"] = r["removed_test"] = "4"
@@ -329,6 +344,19 @@ class DelegateYield(unittest.TestCase):
         f = delegate_yield.finish_row("Gemini", "2026-12-14", z)
         self.assertEqual(f["flag"], "HIGH TOKENS, NO LANDED WORK")
         self.assertEqual((f["share_runs_with_commit"], f["share_branches_landed"]), (0.0, 0.0))
+
+    def test_direct_subq_runs_count_for_subq(self):
+        with tempfile.TemporaryDirectory() as t:
+            open(os.path.join(t, "STATUS.tsv"), "w").write("h\n")
+            status = [["20:00Z", "subq", "rv-task", "ok", "commits=1 sha=abcdef0", "1s", "rv-task.subq.log"]]
+            acc, id_lane, branch_lane, sha_lane = defaultdict(delegate_yield.blank), {}, {}, {}
+            with mock.patch.object(delegate_yield, "SWARM", t):
+                delegate_yield.swarm_ledger(acc, status, id_lane, branch_lane, sha_lane)
+                delegate_yield.swarm_commits(status, sha_lane)
+            day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+            a = acc[("SubQ", delegate_yield.week_of(day))]
+            self.assertEqual((a["runs"], a["branches"]), (1, 1))
+            self.assertEqual(sha_lane.get("abcdef0"), "SubQ")
 
 
 if __name__ == "__main__":
