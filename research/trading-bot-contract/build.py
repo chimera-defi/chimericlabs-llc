@@ -55,7 +55,6 @@ def daily():
     vals = [r['all'] for r in rows]
     lo, hi = min(vals + [hs['all']['ci95'][0]]), max(vals + [hs['all']['ci95'][1]])
     ticks = nice_ticks(lo, hi)
-    span = max(ticks[-1], hi) - min(ticks[0], lo)
     top, bot = max(ticks[-1], hi) + 75_000, min(ticks[0], lo) - 75_000
     y = lambda v: TOP + (top - v) / (top - bot) * (BOT - TOP)
     pitch = (X1 - X0) / n
