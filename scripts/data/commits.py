@@ -11,7 +11,7 @@ not know is private. Only display labels are written: private repos fold into "O
 before_ai.json and the "commits" section of meta.json. Python 3 standard library only."""
 import argparse, csv, datetime, json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from build_building_page import GROUPS, BEFORE_AI, FIRST_COMMIT_FIXES, OTHER_PUBLIC, OTHER_PRIVATE
+from build_building_page import GROUPS, BEFORE_AI, FIRST_COMMIT_FIXES, OTHER_PUBLIC, OTHER_PRIVATE, days_in_month
 
 SINCE = "2025-10-01"
 HOME = os.path.expanduser("~")
@@ -81,8 +81,7 @@ def export(unified, out_dir, map_csv=MAP, aliases_path=ALIASES, through=None):
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(["month", "project", "commits_landed", "commits_all_refs", "days"])
         for (m, lab), (a, b) in sorted(months.items()):
-            y, mo = int(m[:4]), int(m[5:])
-            full = (datetime.date(y + mo // 12, mo % 12 + 1, 1) - datetime.timedelta(days=1)).day
+            full = days_in_month(m)
             days = min(full, int(end[8:])) if m == end[:7] else full
             w.writerow([m, lab, a, b, days])
     tot = {}
