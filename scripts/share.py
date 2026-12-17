@@ -77,26 +77,35 @@ def inside_root(root, p):
 TAG = re.compile(r"(<[^\s/>]+)(.*?)(/?>)$", re.S)
 TAG_ATTR = re.compile(r"""([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'=<>`]+))?""")
 URL_ATTR_NAME = re.compile(r"(?:href|src|action|formaction|poster)$", re.I)
+DANGEROUS_SCHEMES = ("javascript:", "vbscript:", "data:text/html", "data:application/xhtml+xml", "data:text/javascript")
 CONTROL = re.compile(r"[\x00-\x20\x7f]")
 
 
 def clean_tag(tag):
-    """Drop on* handlers and neutralize javascript:/vbscript:/data:text/html URLs in one start tag."""
+    """Drop active attributes and neutralize dangerous URLs in one start tag."""
     m = TAG.match(tag)
     if not m:
         return tag
 
     def fix(a):
         name, eq, val = a[1], a[2], a[3]
-        if name.lower().startswith("on"):
+        low = name.lower()
+        if low.startswith("on") or low == "srcdoc":
             return ""
-        if val and URL_ATTR_NAME.search(name):
+        if val and (low == "data" or URL_ATTR_NAME.search(name)):
             url = CONTROL.sub("", html.unescape(val.strip("\"'"))).lower()
-            if url.startswith(("javascript:", "vbscript:", "data:text/html")):
+            if url.startswith(DANGEROUS_SCHEMES):
                 return f'{name}{eq}"#"'
         return a[0]
 
     return m[1] + TAG_ATTR.sub(fix, m[2]) + m[3]
+
+
+def _file_mode(path):
+    try:
+        return os.stat(path).st_mode & 0o777
+    except OSError:
+        return 0o644
 
 
 def write_inside(root, path, text):
@@ -107,6 +116,7 @@ def write_inside(root, path, text):
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(text)
+        os.chmod(tmp, _file_mode(path))
         os.replace(tmp, path)
     except BaseException:
         try:
@@ -124,6 +134,7 @@ def atomic_save(dst, save):
     tmp = pathlib.Path(tmp)
     try:
         save(tmp)
+        os.chmod(tmp, _file_mode(dst))
         os.replace(tmp, dst)
     except BaseException:
         tmp.unlink(missing_ok=True)
@@ -357,7 +368,7 @@ def watch_page(root, p, info, v):
     if not head_match:
         sys.exit(f"{p.relative_to(root)}: no <head> to build the watch page for {stem(v)}")
     head = head_match.group(1)
-    icon = re.search(r'<link rel="icon"[^\n]*', head)
+    icon = re.search(r'<link rel="icon"[^>]*>', head)
     icon_text = clean_tag(icon.group(0)) if icon else ""
     fonts = "".join(clean_tag(tag) + "\n" for tag in re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>', head))
     links = "".join(f'<a href="{pre}{h}" class="site-nav-link">{n}</a>\n' for h, n in

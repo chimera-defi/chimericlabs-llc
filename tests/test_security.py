@@ -106,6 +106,40 @@ class ShareOutput(unittest.TestCase):
         finally:
             d.cleanup()
 
+    def test_watch_page_copies_only_the_icon_tag_from_head(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        (root / "assets" / "cards" / "home.jpg").write_bytes(GIF)
+        (root / "watch" / "a").mkdir(parents=True)
+        (root / "watch" / "a" / "card.jpg").write_bytes(GIF)
+        (root / "index.html").write_text(
+            '<html><head><title>Home</title><link rel="icon" href="/favicon.ico" onload="alert(9)">'
+            '<script>alert(7)</script></head><body><main><h2>Clip</h2>'
+            '<video poster="posters/a.png" aria-label="Clip"><source src="films/a.mp4" type="video/mp4"></video>'
+            '</main></body></html>')
+        try:
+            share.apply(root)
+            doc = (root / "watch" / "a" / "index.html").read_text()
+            self.assertNotIn("alert(7)", doc)
+            self.assertNotIn("onload", doc)
+        finally:
+            d.cleanup()
+
+    def test_apply_preserves_file_mode(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        (root / "assets" / "cards" / "home.jpg").write_bytes(GIF)
+        page = root / "index.html"
+        page.write_text("<html><head><title>Home</title></head><body><main><p>hi</p></main></body></html>")
+        page.chmod(0o644)
+        try:
+            share.apply(root)
+            self.assertEqual(page.stat().st_mode & 0o777, 0o644)
+        finally:
+            d.cleanup()
+
     def test_apply_does_not_write_watch_page_through_symlink_outside(self):
         d = tempfile.TemporaryDirectory()
         root = pathlib.Path(d.name) / "site"
@@ -141,6 +175,61 @@ class ShareOutput(unittest.TestCase):
 
 
 class MirrorSanitizer(unittest.TestCase):
+    def test_drops_script_and_srcdoc(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            parser.feed('<main><iframe srcdoc="<script>alert(1)</script>"></iframe>'
+                        '<script src="https://evil.test/x.js"></script>'
+                        '<script>alert(2)</script><p>ok</p></main>')
+            parser.close()
+            out = "".join(parser.output)
+            self.assertNotIn("srcdoc", out)
+            self.assertNotIn("<script", out.lower())
+            self.assertNotIn("alert(2)", out)
+            self.assertIn("<p>ok</p>", out)
+
+    def test_fetch_refuses_local_file_url(self):
+        import mirror_eth2_articles as m
+        with self.assertRaises(ValueError):
+            m.fetch("file:///etc/hostname")
+
+    def test_shared_css_replaces_symlink_instead_of_following_it(self):
+        import mirror_eth2_articles as m
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            assets = pathlib.Path(d) / "assets"
+            assets.mkdir()
+            victim = pathlib.Path(d) / "victim.css"
+            victim.write_text("ORIGINAL")
+            (assets / "style.css").symlink_to(victim)
+            m.fetch.cache_clear()
+            try:
+                with mock.patch.object(m, "fetch", return_value=b"body{}"):
+                    m.shared_css("/style.css", "https://example.test", "https://example.test", assets)
+                self.assertEqual(victim.read_text(), "ORIGINAL")
+                self.assertEqual((assets / "style.css").read_text(), "body{}")
+            finally:
+                m.fetch.cache_clear()
+
+    def test_mirror_replaces_symlinked_output_instead_of_following_it(self):
+        import mirror_eth2_articles as m
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            out = root / "out"
+            victim = root / "victim.html"
+            victim.write_text("ORIGINAL")
+            (out / "a").mkdir(parents=True)
+            (out / "a" / "index.html").symlink_to(victim)
+            page = b"<html><head><title>Title</title></head><body><main><p>hi</p></main></body></html>"
+            with mock.patch.object(m, "ARTICLES", {"a": ("Title",)}), \
+                    mock.patch.object(m, "fetch", return_value=page):
+                m.mirror("https://example.test", "https://example.test", out)
+            self.assertEqual(victim.read_text(), "ORIGINAL")
+            self.assertFalse((out / "a" / "index.html").is_symlink())
+            self.assertIn("<main><p>hi</p></main>", (out / "a" / "index.html").read_text())
+
     def test_drops_event_handlers_and_javascript_urls(self):
         from mirror_eth2_articles import ArticleMirror
         with tempfile.TemporaryDirectory() as d:
@@ -172,6 +261,13 @@ class CleanTag(unittest.TestCase):
                     '<a data-on="yes" title="on the way">', '<img src="data:image/png;base64,AA">',
                     '<link rel="icon" href="data:image/svg+xml,%3Csvg%3E">']:
             self.assertEqual(share.clean_tag(tag), tag)
+
+    def test_drops_srcdoc_and_object_data_urls(self):
+        cleaned = share.clean_tag('<iframe srcdoc="<script>x</script>" src="/a"></iframe>')
+        self.assertNotIn("srcdoc", cleaned)
+        self.assertIn('src="/a"', cleaned)
+        self.assertEqual(share.clean_tag('<object data="javascript:alert(1)"></object>'),
+                         '<object data="#"></object>')
 
 
 class LocalFileBoundaries(unittest.TestCase):
@@ -205,11 +301,13 @@ class LocalFileBoundaries(unittest.TestCase):
                     "split_cowork,split_other,sampled_at")
             target.write_text(cols + "\n" + f"{today},2026-12-20T00:00:00+00:00,50,,,,,,\n")
             (root / "weekly_limit.tmp").symlink_to(victim)
+            target.chmod(0o644)
             p = subprocess.run([sys.executable, "-I", str(REPO / "scripts/token-usage/snapshot_weekly.py"),
                                 "--csv", str(target)], capture_output=True, text=True)
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertEqual(victim.read_text(), "ORIGINAL")
             self.assertIn(today, target.read_text())
+            self.assertEqual(target.stat().st_mode & 0o777, 0o644)
 
 
 if __name__ == "__main__":

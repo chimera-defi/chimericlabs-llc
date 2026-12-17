@@ -3,7 +3,9 @@
 
 import argparse
 import http.client
+import os
 import re
+import tempfile
 import time
 from functools import cache
 from html import escape, unescape
@@ -27,8 +29,31 @@ URL_ATTRIBUTE = re.compile(r'''(?<![\w:-])((?:xlink:)?(?:href|src)\s*=\s*)(["'])
 CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.IGNORECASE)
 
 
+def write_asset(path, data):
+    """Write fetched bytes atomically, replacing a symlink instead of following it."""
+    if path.name in ("", ".", ".."):
+        raise ValueError(f"invalid asset name: {path.name!r}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.parent.is_symlink():
+        raise ValueError(f"refusing to write through symlinked directory: {path.parent}")
+    fd, tmp = tempfile.mkstemp(prefix=".mirror-", dir=os.fspath(path.parent))
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
 @cache
 def fetch(url, attempts=3):
+    if urlsplit(url).scheme.lower() not in ("http", "https"):
+        raise ValueError(f"Refusing to fetch non-http URL: {url}")
     # Retry like the DispatchBench step's curl --retry 3, so a CDN blip
     # doesn't fail the whole Pages deploy.
     for attempt in range(1, attempts + 1):
@@ -53,7 +78,11 @@ def shared_css(href, source, origin, assets):
     blocks hotlinking them) instead of being embedded, so the four pages share
     one cached copy rather than each carrying ~1.2 MB of base64.
     """
+    if assets.is_symlink():
+        raise ValueError(f"refusing to write through symlinked assets dir: {assets}")
     name = Path(urlsplit(href).path).name
+    if name in ("", ".", ".."):
+        raise ValueError(f"stylesheet has no usable file name: {href}")
     css = fetch(source_url(source, href)).decode("utf-8")
 
     def replace_url(match):
@@ -62,14 +91,14 @@ def shared_css(href, source, origin, assets):
             return match[0]
         filename = Path(urlsplit(path).path).name
         if filename.lower().endswith(".woff2"):
+            if filename in ("", ".", ".."):
+                raise ValueError(f"font has no usable file name: {path}")
             font = assets / "fonts" / filename
-            font.parent.mkdir(parents=True, exist_ok=True)
-            font.write_bytes(fetch(source_url(source, path)))
+            write_asset(font, fetch(source_url(source, path)))
             return f"url(fonts/{filename})"
         return f"url({match[1]}{origin}{path}{match[1]})"
 
-    assets.mkdir(parents=True, exist_ok=True)
-    (assets / name).write_text(CSS_URL.sub(replace_url, css), encoding="utf-8")
+    write_asset(assets / name, CSS_URL.sub(replace_url, css).encode("utf-8"))
     return f'<link rel="stylesheet" href="../assets/{escape(name, quote=True)}">'
 
 
@@ -104,6 +133,10 @@ class ArticleMirror(HTMLParser):
         if self.skipping:
             if tag == self.skipping:
                 self.skip_depth += 1
+            return
+        if tag == "script":
+            self.skipping = tag
+            self.skip_depth = 1
             return
         attributes = dict(attrs)
         if (tag == "footer" and not self.in_main) or (
@@ -140,6 +173,8 @@ class ArticleMirror(HTMLParser):
             )
 
     def handle_startendtag(self, tag, attrs):
+        if tag == "script":
+            return
         self.handle_starttag(tag, attrs)
 
     def handle_endtag(self, tag):
@@ -192,8 +227,7 @@ def mirror(source, origin, out):
         if not parser.has_main:
             raise ValueError(f"{slug}: page has no <main>")
         destination = out / slug / "index.html"
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text("".join(parser.output), encoding="utf-8")
+        write_asset(destination, "".join(parser.output).encode("utf-8"))
         print(f"Mirrored {slug} -> {destination}")
 
 

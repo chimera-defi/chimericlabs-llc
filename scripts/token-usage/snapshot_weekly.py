@@ -54,12 +54,17 @@ def main():
     if today not in rows:
         rows[today] = {"date": today, **read_usage(now)}
     a.csv.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        mode = a.csv.stat().st_mode & 0o777
+    except OSError:
+        mode = 0o644
     fd, tmp = tempfile.mkstemp(prefix=".weekly_limit-", suffix=".tmp", dir=os.fspath(a.csv.parent))
     try:
         with os.fdopen(fd, "w", newline="") as f:
             w = csv.DictWriter(f, COLS, restval="")
             w.writeheader()
             w.writerows(rows[d] for d in sorted(rows))
+        os.chmod(tmp, mode)
         os.replace(tmp, a.csv)
     except BaseException:
         try:
