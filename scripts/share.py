@@ -100,28 +100,9 @@ def _file_mode(path):
         return 0o644
 
 
-def write_inside(root, path, text):
-    if not inside_root(root, path):
-        return False
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=".share-", suffix=".tmp", dir=os.fspath(path.parent))
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(text)
-        os.chmod(tmp, _file_mode(path))
-        os.replace(tmp, path)
-    except BaseException:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-        raise
-    return True
-
-
-def atomic_save(dst, save):
+def _atomic_write(dst, suffix, save):
     dst.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=".share-", suffix=dst.suffix, dir=os.fspath(dst.parent))
+    fd, tmp = tempfile.mkstemp(prefix=".share-", suffix=suffix, dir=os.fspath(dst.parent))
     os.close(fd)
     tmp = pathlib.Path(tmp)
     try:
@@ -131,6 +112,17 @@ def atomic_save(dst, save):
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise
+
+
+def write_inside(root, path, text):
+    if not inside_root(root, path):
+        return False
+    _atomic_write(path, ".tmp", lambda tmp: tmp.write_text(text, encoding="utf-8"))
+    return True
+
+
+def atomic_save(dst, save):
+    _atomic_write(dst, dst.suffix, save)
 
 
 def pages(root):
