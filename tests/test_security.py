@@ -404,6 +404,21 @@ class LocalFileBoundaries(unittest.TestCase):
             finally:
                 outside.unlink(missing_ok=True)
 
+    def test_safe_write_replaces_symlink_instead_of_following_it(self):
+        from safe_write import write_text
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            victim = root / "victim.txt"
+            victim.write_text("ORIGINAL")
+            target = root / "out.txt"
+            target.symlink_to(victim)
+            target.chmod(0o644)
+            write_text(target, "NEW")
+            self.assertEqual(victim.read_text(), "ORIGINAL")
+            self.assertFalse(target.is_symlink())
+            self.assertEqual(target.read_text(), "NEW")
+            self.assertEqual(target.stat().st_mode & 0o777, 0o644)
+
     def test_commit_sweep_does_not_unpickle_cache(self):
         with tempfile.TemporaryDirectory() as d:
             home = pathlib.Path(d) / "home"

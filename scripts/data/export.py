@@ -9,10 +9,14 @@ tokens_daily.csv: date,source,model,input,cache_write,cache_read,output,total; s
  `unattributed` rows hold days the per-model files lack (recovered or ledger-only days): total only, so every day sums to the daily table."""
 import csv
 import datetime as dt
+import io
 import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 D, TU = REPO / 'research/data', REPO / 'research/token-usage'
@@ -40,21 +44,24 @@ def _run():
             if gap > 0 or (gap < 0 and actor == 'codex'): out.append((r['date'], 'unattributed' if actor == 'claude' else 'codex', '-' if actor == 'claude' else 'gap', 0, 0, 0, 0, gap))
     out.sort()
     D.mkdir(exist_ok=True)
-    with open(D / 'tokens_daily.csv', 'w', newline='') as f:
-        w = csv.writer(f); w.writerow(['date', 'source', 'model', 'input', 'cache_write', 'cache_read', 'output', 'total']); w.writerows(out)
+    buf = io.StringIO()
+    w = csv.writer(buf); w.writerow(['date', 'source', 'model', 'input', 'cache_write', 'cache_read', 'output', 'total']); w.writerows(out)
+    write_text(D / 'tokens_daily.csv', buf.getvalue())
     wk = rd(TU / 'weekly_limit.csv'); cols = list(wk[0])
-    with open(D / 'weekly_limit.csv', 'w', newline='') as f:
-        w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(wk)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, cols); w.writeheader(); w.writerows(wk)
+    write_text(D / 'weekly_limit.csv', buf.getvalue())
     # burn_daily.csv: who spends, per day: main vs subagent vs advisor, list-price weight (cache read at 0.05 of input; advisor input at full price)
     burn = defaultdict(lambda: defaultdict(int))
     for d, s, m, i, cw, cr, o, t in out:
         if s in ('main', 'subagent', 'advisor'): burn[d][s] += i + cw + o + cr // 20
     adv = [r for r in out if r[1] == 'advisor']
-    with open(D / 'burn_daily.csv', 'w', newline='') as f:
-        w = csv.writer(f); w.writerow(['date', 'main_weighted', 'subagent_weighted', 'advisor_weighted', 'advisor_share'])
-        for d in sorted(burn):
-            b = burn[d]; tot = b['main'] + b['subagent'] + b['advisor']
-            w.writerow([d, b['main'], b['subagent'], b['advisor'], round(b['advisor'] / tot, 4) if tot else 0])
+    buf = io.StringIO()
+    w = csv.writer(buf); w.writerow(['date', 'main_weighted', 'subagent_weighted', 'advisor_weighted', 'advisor_share'])
+    for d in sorted(burn):
+        b = burn[d]; tot = b['main'] + b['subagent'] + b['advisor']
+        w.writerow([d, b['main'], b['subagent'], b['advisor'], round(b['advisor'] / tot, 4) if tot else 0])
+    write_text(D / 'burn_daily.csv', buf.getvalue())
 
     meta_p = D / 'meta.json'
     if meta_p.exists():
@@ -69,7 +76,7 @@ def _run():
         'method': 'A floor: transcripts the host has deleted are missing; compressed .zst transcripts are read. One row per unique message id and request id. Weighted at full input price, cache read at 0.05.'}
     meta['weekly_limit'] = {'generated_at': now, 'rows': len(wk), 'first': wk[0]['date'], 'last': wk[-1]['date'], 'source': 'claude -p /usage, one sample a day (sampled_at is blank before 24 Nov 2026)',
         'method': 'Integer percent used of the weekly limit, all models and Fable. Pace = percent used / share of the week elapsed at sampled_at.'}
-    meta_p.write_text(json.dumps(meta, indent=1, sort_keys=True) + '\n')
+    write_text(meta_p, json.dumps(meta, indent=1, sort_keys=True) + '\n')
     print(f'tokens_daily {len(out)} rows, advisor {len(adv)}, weekly {len(wk)}')
 
 

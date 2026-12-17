@@ -3,6 +3,7 @@
 Claude comes from claude_daily_dim.csv, Codex totals from codex_daily_corrected.csv, fresh/output split from codex_daily_split.csv. Aggregates only.
 usage: last7.py HANDOFF_DIR [OUT_DIR]   (OUT_DIR defaults to HANDOFF_DIR)"""
 import csv
+import io
 import json
 import re
 import sys
@@ -10,6 +11,9 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_text  # noqa: E402
 
 H = Path(sys.argv[1]); OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else H
 through = (H/'data_through.txt').read_text().strip()
@@ -58,8 +62,9 @@ for d in days + [partial]:
     flag = 'yes' if d in days else f'partial (data through {t:%H:%M}Z)'
     rows.append([d, flag, c['fresh_input'], c['output'], c['cache_write'], c['cache_read'], round(c['weighted']),
                  x['fresh_input'], x['output'], x['cached_input'], x['fresh_input'] + x['cached_input'] + x['output']])
-with (OUT/'last7_daily.csv').open('w', newline='') as f:
-    w = csv.writer(f); w.writerow(head); w.writerows(rows)
+buf = io.StringIO()
+w = csv.writer(buf); w.writerow(head); w.writerows(rows)
+write_text(OUT/'last7_daily.csv', buf.getvalue())
 
 body = [r for r in rows if r[1] == 'yes']
 s = lambda i: sum(r[i] for r in body)
@@ -75,5 +80,5 @@ doc = {
               'weighted': 'NOT_ESTABLISHED (no published Codex cache weights)',
               'source': 'codex_daily_corrected.csv totals (as the daily table); fresh and output from codex_daily_split.csv, cache is the remainder'},
 }
-(OUT/'last7.json').write_text(json.dumps(doc, indent=1))
+write_text(OUT/'last7.json', json.dumps(doc, indent=1))
 print('last7', doc['window'], 'claude weighted', doc['claude']['weighted'], 'codex own', doc['codex']['total_own'])

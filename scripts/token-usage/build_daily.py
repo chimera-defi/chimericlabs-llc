@@ -13,13 +13,16 @@ Definitions are in docs/commit-and-token-series.md. Python 3 standard library on
 """
 import csv
 import datetime
+import io
 import json
 import os
 import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import delegate_yield  # noqa: E402
+from safe_write import write_text  # noqa: E402
 
 BULK_FILES = 100
 HISTORY_START = "2025-10-01"  # first day of the commit series; the page quotes commits since this date
@@ -235,18 +238,19 @@ def main():
         last = max(data["partial_today"], os.environ.get("DAILY_THROUGH", ""))
         table = load_commits(commits_csv, start, last)
         load_tokens(data, table)
-        with open(out_csv, "w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh, lineterminator="\n")
-            w.writerow(COLUMNS)
-            for d, o in table.items():
-                w.writerow([d, "partial" if d == last else "complete"] + [o[c] for c in COLUMNS[2:]])
-        with open(out_csv, encoding="utf-8", newline="") as fh:
-            months = monthly(list(csv.DictReader(fh)))
-        with open(monthly_csv, "w", encoding="utf-8", newline="") as fh:
-            w = csv.writer(fh, lineterminator="\n")
-            w.writerow(MONTHLY_COLUMNS)
-            for k, m in months.items():
-                w.writerow([k] + [m[c] for c in MONTHLY_COLUMNS[1:]])
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(COLUMNS)
+        for d, o in table.items():
+            w.writerow([d, "partial" if d == last else "complete"] + [o[c] for c in COLUMNS[2:]])
+        write_text(out_csv, buf.getvalue())
+        months = monthly(list(csv.DictReader(io.StringIO(buf.getvalue()))))
+        mbuf = io.StringIO()
+        w = csv.writer(mbuf, lineterminator="\n")
+        w.writerow(MONTHLY_COLUMNS)
+        for k, m in months.items():
+            w.writerow([k] + [m[c] for c in MONTHLY_COLUMNS[1:]])
+        write_text(monthly_csv, mbuf.getvalue())
         print(f"wrote {len(table)} days {start}..{last} to {out_csv} and {len(months)} months to {monthly_csv}")
     except (OSError, ValueError, KeyError, TypeError) as error:
         sys.exit(f"build_daily: {error}")

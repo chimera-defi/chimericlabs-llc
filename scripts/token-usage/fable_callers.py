@@ -25,7 +25,9 @@ import sqlite3
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transcript_lines import map_files, text_lines
+from safe_write import write_text  # noqa: E402
 
 TR = os.environ.get("CLAUDE_TRANSCRIPTS", os.path.expanduser("~/agent-memory/agents/claude/private/live/claude-projects"))
 DB = os.environ.get("BUS_DB", os.path.expanduser("~/agent-host-chat-control/state/state.sqlite"))
@@ -41,8 +43,7 @@ def load_json(path):
 
 
 def save_text(path, text):
-    with open(path, "w") as f:
-        f.write(text)
+    write_text(path, text)
 
 
 def jsonl_glob(pattern):

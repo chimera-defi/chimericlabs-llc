@@ -3,8 +3,11 @@
 Only files that already exist in handoff/ are replaced (same name), so the folder's set of inputs never grows by accident.
 Hand-written files (SOURCES.md, notes, mac_codexbar*, the cost file, headline_counts.json) are never touched.
 usage: sync_handoff.py ACQ_DIR HANDOFF_DIR"""
-import csv, io, shutil, sys
+import csv, io, sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_bytes  # noqa: E402
 
 ACQ, H = Path(sys.argv[1]), Path(sys.argv[2])
 SUBDIRS = ['.', 'data_refresh', 'ledger', 'commits', 'loc', 'models', 'eth2']
@@ -34,11 +37,11 @@ for sub in SUBDIRS:
         data = src.read_bytes()
         if dst.name == 'claude_daily_dim.csv': data = merge_dim(dst.read_bytes(), data)
         if dst.read_bytes() != data:
-            dst.write_bytes(data); changed.append(dst.name)
+            write_bytes(dst, data); changed.append(dst.name)
 extra = [(ACQ/'analysis'/'codex_daily_split.csv', H/'codex_daily_split.csv'),
           (ACQ/'analysis'/'codex_files.csv', H/'codex_session_files.csv')]
 extra += [(src, H/'other_sources'/src.name) for src in sorted((ACQ/'other_sources').glob('*.csv'))]
 for src, dst in extra:
     if src.exists() and dst.exists() and dst.read_bytes() != src.read_bytes():
-        shutil.copy2(src, dst); changed.append(str(dst.relative_to(H)))
+        write_bytes(dst, src.read_bytes()); changed.append(str(dst.relative_to(H)))
 print('synced', len(changed), 'files:', ', '.join(changed))

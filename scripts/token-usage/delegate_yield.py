@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Delegate yield per lane and week: tokens against landed quality work (OUT_HTML OUT_JSON OUT_CSV COMMITS_CSV HANDOFF_DIR REPO)."""
-import csv, datetime, html, json, os, re, sqlite3, subprocess, sys
+import csv, datetime, html, io, json, os, re, sqlite3, subprocess, sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from safe_write import write_text
 HOME = os.path.expanduser("~")
 SWARM = os.environ.get("SWARM_DIR", "/home/agents/.sessions/launcher-ledger/swarm")
 LANES = ["DeepSeek", "DeepSeek free", "HY4 free", "MiMo free", "Codex", "Gemini", "Grok", "Devin", "SubQ", "Claude Haiku", "Claude Sonnet", "Claude Opus", "Claude Fable"]
@@ -359,8 +361,7 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
     with ThreadPoolExecutor(max_workers=8) as pool:
         got = list(pool.map(lambda x: commits_lane(x[0], x[1]), todo))
     try:
-        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
-        json.dump(cache, open(cache_path, "w", encoding="utf-8"))
+        write_text(cache_path, json.dumps(cache))
     except Exception: pass
     for (repo, num, dt), (lane, model, shas) in zip(todo, got):
         if not lane: continue
@@ -431,11 +432,13 @@ def main():
     for i, r in enumerate(ranked, 1): r["rank"] = i if r["tokens_per_landed_commit"] is not None else None
     weekly = [finish_row(lane, w, a, model) for (lane, model, w), a in sorted(acc.items(), key=lambda x: (LANES.index(x[0][0]) if x[0][0] in LANES else 99, x[0][1], x[0][2]))
               if any(a[k] for k in ("calls", "runs", "produced", "landed", "prs")) or a["tokens_known"]]
-    with open(out_csv, "w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=COLS, lineterminator="\n"); w.writeheader()
-        for r in ranked + weekly + [total_row]: w.writerow({k: ("" if r[k] is None else r[k]) for k in COLS})
-    with open(out_json, "w", encoding="utf-8") as fh:
-        json.dump({"lanes": ranked, "weekly": weekly, "total": total_row, "rv": rv, "unattributed": unattributed}, fh, indent=1); fh.write("\n")
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=COLS, lineterminator="\n"); w.writeheader()
+    for r in ranked + weekly + [total_row]: w.writerow({k: ("" if r[k] is None else r[k]) for k in COLS})
+    write_text(out_csv, buf.getvalue())
+    jbuf = io.StringIO()
+    json.dump({"lanes": ranked, "weekly": weekly, "total": total_row, "rv": rv, "unattributed": unattributed}, jbuf, indent=1); jbuf.write("\n")
+    write_text(out_json, jbuf.getvalue())
     heads = ["Rank", "Lane", "Model", "Calls", "Runs", "Tokens", "Cost", "Commits produced", "Landed", "Test/format only", "Quality landed", "PRs merged", "No-commit runs", "Share runs with commit", "Share branches landed", "Tokens per landed commit", "Tokens per merged PR", "Flag"]
     def cells(r, week=False):
         base = [r["lane"], r["model"] or "n/a", r["week"]] if week else [r["rank"] if r["rank"] is not None else "n/a", r["lane"], r["model"] or "n/a"]
@@ -457,7 +460,6 @@ def main():
             f'<p>{unattributed} commits could not be attributed to a lane.</p>',
             '<p>Landed means on a default branch or in a merged PR. Test-only and formatting-only commits are split out by diff paths.</p>',
             f'<p>RV reviews returned {rv["land"]} land and {rv["drop"]} drop verdicts. Another {rv["other"]} were other. RV runs changed the branch in {rv["changed"]} of {rv["runs"]} runs. That is {round(100 * rv["changed"] / rv["runs"], 1) if rv["runs"] else 0}% of runs.</p>']
-    os.makedirs(os.path.dirname(out_html) or ".", exist_ok=True)
-    open(out_html, "w", encoding="utf-8").write("\n".join(html) + "\n")
+    write_text(out_html, "\n".join(html) + "\n")
     print(f"wrote {out_csv} ({len(ranked)} lane-models, {len(weekly)} lane-model-weeks)")
 if __name__ == "__main__": main()

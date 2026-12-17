@@ -11,6 +11,9 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_text  # noqa: E402
+
 ROOT = Path.home() / '.claude' / 'projects'
 FIELDS = ('fresh_input', 'output', 'cache_write', 'cache_read', 'weighted')
 
@@ -106,7 +109,7 @@ def main():
     result = {'days': dict(sorted(days.items())), 'groups': groups, 'overall': overall,
               'records': overall['records'], 'first_day': min(days, default=None),
               'last_day': max(days, default=None)}
-    Path(sys.argv[1]).write_text(json.dumps(result, indent=2) + '\n')
+    write_text(Path(sys.argv[1]), json.dumps(result, indent=2) + '\n')
     print(json.dumps(overall, indent=2))
 
 

@@ -11,6 +11,9 @@ import statistics
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_text  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / 'research/trading-bot-contract/data.json'
 SRC = Path(sys.argv[1])
@@ -103,14 +106,14 @@ data = {
     'studied_day': {'label': next(r['day'] for r in rows if r['blocks'][1] == 26416999), 'trades': sd['net_trades'], 'volume_usd': sd['net_volume_usd'], 'curves': curves, 'own5': own5, 'binance': binance, 'daytab': daytab,
                      'row': next(r for r in rows if r['blocks'][1] == 26416999)},
 }
-OUT.write_text(json.dumps(data, indent=1) + '\n')
+write_text(OUT, json.dumps(data, indent=1) + '\n')
 # join the shared data layer (research/data/): one CSV of the daily rows, one "trading_bot" section in meta.json (read-modify-write)
 SH = REPO / 'research/data'
 if SH.is_dir():
     cols = ['day', 'start_utc', 'all', 'all_ex', 'own', 'family', 'outside', 'trades', 'volume_usd', 'family_cost', 'is_fill_day']
-    (SH / 'trading_bot_daily.csv').write_text(','.join(cols) + '\n' + ''.join(','.join(str(r[c]) for c in cols) + '\n' for r in rows))
+    write_text(SH / 'trading_bot_daily.csv', ','.join(cols) + '\n' + ''.join(','.join(str(r[c]) for c in cols) + '\n' for r in rows))
     mp = SH / 'meta.json'
     meta = load_json(mp) if mp.exists() else {}
     meta['trading_bot'] = {'generated_at': now.replace('+00:00', 'Z'), 'method': data['meta']['method'], 'rows': len(rows), 'source': 'scripts/data/trading_bot_export.py (reads the private research onchain sweep)'}
-    mp.write_text(json.dumps(meta, indent=1) + '\n')
+    write_text(mp, json.dumps(meta, indent=1) + '\n')
 print(len(rows), 'windows ->', OUT)

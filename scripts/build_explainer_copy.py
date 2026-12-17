@@ -13,6 +13,12 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+try:
+    from safe_write import write_text
+except ModuleNotFoundError:
+    write_text = lambda path, content: pathlib.Path(path).write_text(content)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://chimericlabs.xyz/"
 MINER = "https://chimera-defi.github.io/simple-sha256-miner/"
@@ -88,7 +94,7 @@ def main():
         try:
             source = sources[page] = (ROOT / page).read_text()
             built = build(source, canonical)
-            (args.out / name).write_text(built)
+            write_text(args.out / name, built)
         except (OSError, ValueError) as error:
             sys.exit(f"build_explainer_copy: {page}: {error}")
         if args.check:

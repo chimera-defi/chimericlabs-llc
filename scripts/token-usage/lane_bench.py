@@ -2,7 +2,9 @@
 """Lane success table fragment from a LANE_TABLE.md ledger (LANE_TABLE.md OUT.html [OUT.json])."""
 import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import delegate_yield
+from safe_write import write_text
 
 LANE_NAMES = {
     "deepseek": "DeepSeek V4.1 Flash",
@@ -69,14 +71,9 @@ def main():
         out_rows.append({"lane": raw, "name": name, **{k: json_value(c) for k, c in zip(KEYS, cells[1:5])}})
     caption = html.escape(f"As of {as_of}. Done % = {definition}.", quote=False)
     fragment = "\n".join([delegate_yield.table(HEADS, body, "lane-bench"), f"<p>{caption}</p>"]) + "\n"
-    os.makedirs(os.path.dirname(out_html) or ".", exist_ok=True)
-    with open(out_html, "w", encoding="utf-8") as fh:
-        fh.write(fragment)
+    write_text(out_html, fragment)
     if out_json:
-        os.makedirs(os.path.dirname(out_json) or ".", exist_ok=True)
-        with open(out_json, "w", encoding="utf-8") as fh:
-            json.dump({"as_of": as_of, "done_pct_definition": definition, "rows": out_rows}, fh, indent=1)
-            fh.write("\n")
+        write_text(out_json, json.dumps({"as_of": as_of, "done_pct_definition": definition, "rows": out_rows}, indent=1) + "\n")
     print(f"wrote {out_html} ({len(rows)} lanes)")
 
 
