@@ -9,7 +9,7 @@ Minimal static site for ChimericLabs LLC, published with GitHub Pages.
 ## Portfolio References
 
 - https://www.sharedstake.org/
-- https://www.sharedtools.org/
+- https://sharedtools.org/
 - https://github.com/chimera-defi/token-reduce-skill
 - https://github.com/chimera-defi/specforge
 
