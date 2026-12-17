@@ -20,15 +20,15 @@ layout = '.donut-wrap{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items
 sizes = ''.join(f'--article-{n}:{v};' for n, v in re.findall(r'--article-(type|small|heading):\s*([^;]+?);', page))
 rule = ':root{' + palette + sizes + '}' + layout + '.article-donut .chart-small{font-size:var(--article-small,14px)}.article-donut .donut-legend .swatch{display:block}.article-donut .donut-legend li,.article-donut .donut-legend p{margin:0;line-height:1.25}.article-donut .donut-n{color:var(--muted)}.article-donut h3{margin:0 0 8px}'
 # The page keeps big counts compact (check_v5); inline svg needs no xmlns.
+def short_num(s):
+    n = int(s.replace(',', ''))
+    return f'{n / 1000:.1f}K' if n < 1_000_000 else f'{n / 1e6:.1f}M'
 def compact(m):
-    n = int(m[0].replace(',', ''))
-    short = f'{n / 1000:.1f}K' if n < 1_000_000 else f'{n / 1e6:.1f}M'
-    return f'<span title="{m[0]}">{short}</span>'  # exact count in the tooltip, as elsewhere on the page
+    return f'<span title="{m[0]}">{short_num(m[0])}</span>'  # exact count in the tooltip, as elsewhere on the page
 figure = figure.replace(' xmlns="http://www.w3.org/2000/svg"', '')
 figure = re.sub(r'(<svg\b[^>]*>)', r'\1<title>Commits by project</title>', figure, count=1)  # check_v5: every svg carries a title
 def shorten(m):
-    n = int(m[0].replace(',', ''))
-    return f'{n / 1000:.1f}K' if n < 1_000_000 else f'{n / 1e6:.1f}M'
+    return short_num(m[0])
 svg_end = figure.index('</svg>')
 figure = (re.sub(r'\d{1,3}(?:,\d{3})+', shorten, figure[:svg_end]) +  # a span is not valid inside svg text
           re.sub(r'>([^<]*)<', lambda m: '>' + re.sub(r'\d{1,3}(?:,\d{3})+', compact, m[1]) + '<', figure[svg_end:]))
