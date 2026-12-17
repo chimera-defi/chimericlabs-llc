@@ -4,6 +4,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import share  # noqa: E402
@@ -203,6 +204,22 @@ class Cards(unittest.TestCase):
                        '<source src="/films/a.mp4" type="video/mp4"></video>'))
             share.cards(root)
             self.assertTrue((root / "watch" / "a" / "card.jpg").exists())
+
+    def test_root_relative_poster_is_used_for_page_card(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            from PIL import Image
+            (root / "assets").mkdir()
+            Image.new("RGB", (320, 180), "#000").save(root / "assets" / "p.jpg")
+            write(root, "index.html",
+                  '<html><head><title>Home</title>'
+                  '<meta property="og:image" content="https://chimericlabs.xyz/assets/p.jpg"></head>'
+                  '<body><main><h2 id="film">A film</h2>'
+                  '<video controls poster="/assets/p.jpg" aria-label="Clip">'
+                  '<source src="/films/a.mp4" type="video/mp4"></video></main></body></html>')
+            with mock.patch.object(share, "text_card", side_effect=AssertionError("should crop poster")):
+                share.cards(root)
+            self.assertTrue((root / "assets" / "cards" / "home.jpg").exists())
 
 
 class EndToEnd(unittest.TestCase):

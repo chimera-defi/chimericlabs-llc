@@ -513,7 +513,9 @@ def cards(root):
         if "watch" in p.relative_to(root).parts[:1]:
             continue
         info = page_info(root, p)
-        for v in videos(info["src"]):
+        vs = videos(info["src"])
+        poster_paths = {path.resolve() for v in vs if (path := local_asset(root, p, v["poster"]))}
+        for v in vs:
             d = watch_dir(root, p, v)
             target = d / "card.jpg"
             if inside_root(root, target) and not target.exists():
@@ -525,7 +527,7 @@ def cards(root):
         dst = root / card_rel(root, p)
         if inside_root(root, dst) and not dst.exists():
             own = local_asset(root, p, info["og_image"])
-            if own and own.exists() and any(v['poster'] == own.name for v in videos(info['src'])):  # a video's poster, else the title
+            if own and own.exists() and own.resolve() in poster_paths:  # a video's poster, else the title
                 crop2(own, dst)
             else:
                 try:
