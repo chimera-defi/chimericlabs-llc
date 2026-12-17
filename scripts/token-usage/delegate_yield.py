@@ -551,12 +551,12 @@ def main():
         y, w = 4 + i * 28, max(1, int(560 * r["tokens_per_landed_commit"] / mx)); lab = html.escape(label(r), quote=True)
         svg.append('<text x="0" y="%d" font-size="12" fill="currentColor">%s</text><rect x="170" y="%d" width="%d" height="16" fill="var(--data-claude)"><title>%s: %s tokens per landed commit</title></rect><text x="%d" y="%d" font-size="12" fill="currentColor">%s</text>' % (y + 12, lab, y, w, lab, f"{r['tokens_per_landed_commit']:,}", 176 + w, y + 12, f"{r['tokens_per_landed_commit']:,}"))
     svg.append("</svg>")
-    html = ['<h3 id="delegate-yield-title">Delegate yield by lane</h3>', table(heads, ranked_rows, "delegate-yield"), "".join(svg),
+    parts = ['<h3 id="delegate-yield-title">Delegate yield by lane</h3>', table(heads, ranked_rows, "delegate-yield"), "".join(svg),
             '<h3>Delegate yield by week</h3>', table(wheads, wrows, "delegate-yield-weekly"),
             '<p>Commits map to lanes from swarm branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers; the model version comes from the canonical trailer and from the swarm STATUS model field.</p>',
             f'<p>{unattributed} commits could not be attributed to a lane.</p>',
             '<p>Landed means on a default branch or in a merged PR. Test-only and formatting-only commits are split out by diff paths.</p>',
             f'<p>RV reviews returned {rv["land"]} land and {rv["drop"]} drop verdicts. Another {rv["other"]} were other. RV runs changed the branch in {rv["changed"]} of {rv["runs"]} runs. That is {round(100 * rv["changed"] / rv["runs"], 1) if rv["runs"] else 0}% of runs.</p>']
-    write_text(out_html, "\n".join(html) + "\n")
+    write_text(out_html, "\n".join(parts) + "\n")
     print(f"wrote {out_csv} ({len(ranked)} lane-models, {len(weekly)} lane-model-weeks)")
 if __name__ == "__main__": main()
