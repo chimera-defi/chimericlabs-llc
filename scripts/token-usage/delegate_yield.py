@@ -638,7 +638,7 @@ def main():
     svg.append("</svg>")
     parts = ['<h3 id="delegate-yield-title">Delegate yield by lane</h3>', table(heads, ranked_rows, "delegate-yield"), "".join(svg),
             '<h3>Delegate yield by week</h3>', table(wheads, wrows, "delegate-yield-weekly"),
-            '<p>Commits map to lanes from swarm branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers; the model version comes from the canonical trailer and from the swarm STATUS model field.</p>',
+            '<p>Commits map to lanes from swarm branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers. The model version comes from the canonical trailer or the swarm STATUS model field.</p>',
             f'<p>{unattributed} commits could not be attributed to a lane.</p>',
             '<p>Landed means on a default branch or in a merged PR. Test-only and formatting-only commits are split out by diff paths.</p>',
             f'<p>RV reviews returned {rv["land"]} land and {rv["drop"]} drop verdicts. Another {rv["other"]} were other. RV runs changed the branch in {rv["changed"]} of {rv["runs"]} runs. That is {round(100 * rv["changed"] / rv["runs"], 1) if rv["runs"] else 0}% of runs.</p>']
