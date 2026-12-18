@@ -178,15 +178,17 @@ def attribution_of_coauthors(text):
     for name in _names(text):
         n = _clean_name(name)
         if not n or re.search(r"^(chimera|x|\*\* chimera|\$coauthor|claude)$", n, re.I): continue
-        lane = lane_of_text(n)
-        if lane: return lane, _model_from_name(n)
+        model = _model_from_name(n)
+        lane = lane_of_text(n) or lane_of_text(model)
+        if lane: return lane, model
     return None, None
 
 def attribution_of_text(text):
     n = _clean_name(text)
     if not n: return None, None
-    lane = lane_of_text(n)
-    return (lane, _model_from_name(n)) if lane else (None, None)
+    model = _model_from_name(n)
+    lane = lane_of_text(n) or lane_of_text(model)
+    return (lane, model) if lane else (None, None)
 
 def lane_of_coauthors(text):
     return attribution_of_coauthors(text)[0]
