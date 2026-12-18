@@ -68,7 +68,6 @@ def lane_of_text(text):
     return None
 def _clean_name(name):
     n = re.sub(r"<[^>]*>", "", name or "")
-    n = re.sub(r"\S+@\S+", "", n)  # PR commit authors arrive as "name email": the address never belongs in a model name
     return re.sub(r"\s+", " ", n).strip()
 
 def _names(text):
