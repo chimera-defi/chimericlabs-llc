@@ -278,6 +278,16 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual(delegate_yield.lane_of_coauthors("Chimera|GPT-5 Codex"), "Codex")
         self.assertIsNone(delegate_yield.lane_of_coauthors("Chimera|Claude"))
         self.assertEqual(delegate_yield.lane_of_text("Devin SWE 1.6"), "Devin")
+    def test_rv_verdict_with_pipe_reason_counts_but_template_does_not(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(delegate_yield, "SWARM", t):
+            os.makedirs(os.path.join(t, "out"))
+            logs = {"a.log": "End with: VERDICT: land | drop, one reason.\nVERDICT: land | pure refactor, tests pass\n",
+                    "b.log": "End with: VERDICT: land | drop, one reason.\n", "c.log": "VERDICT: drop - breaks the build\n"}
+            for name, body in logs.items():
+                with open(os.path.join(t, "out", name), "w") as fh: fh.write(body)
+            status = [["ts", "deepseek", "rv-" + n[0], "ok", "commits=0 sha=", "", n] for n in logs]
+            rv = delegate_yield.rv_stats(status)
+        self.assertEqual((rv["land"], rv["drop"], rv["other"]), (1, 1, 1))
 
     def test_canonical_trailers_keep_lane_and_model_version(self):
         cases = [
