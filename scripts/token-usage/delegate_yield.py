@@ -71,6 +71,59 @@ def _clean_name(name):
     n = re.sub(r"\S+@\S+", "", n)  # PR commit authors arrive as "name email": the address never belongs in a model name
     return re.sub(r"\s+", " ", n).strip()
 
+_routing_cache = {}
+
+def routing_path():
+    base = os.environ.get("CRSS_HOME") or os.path.join(HOME, ".config", "crss")
+    return os.environ.get("SWARM_ROUTING") or os.path.join(base, "routing.json")
+
+def routing_aliases(path=None):
+    """Canonical trailer and model-id spellings from swarm routing.json (trailer and trailer_by_model)."""
+    p = path or routing_path()
+    try:
+        with open(p, "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return {}
+    cached = _routing_cache.get(p)
+    if cached is not None and cached[0] == raw:
+        return cached[1]
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    lanes = data.get("lanes")
+    if not isinstance(lanes, dict):
+        lanes = {}
+    out = {}
+    def add_name(name, *keys):
+        if not isinstance(name, str):
+            return
+        label = _clean_name(name)
+        if not label:
+            return
+        out.setdefault(label.lower(), label)
+        for k in keys:
+            if isinstance(k, str) and k.strip():
+                out.setdefault(k.strip().lower(), label)
+    for cfg in lanes.values():
+        if not isinstance(cfg, dict):
+            continue
+        by_model = cfg.get("trailer_by_model") if isinstance(cfg.get("trailer_by_model"), dict) else {}
+        trailer = cfg.get("trailer")
+        add_name(trailer)
+        for model_id, value in by_model.items():
+            if isinstance(model_id, str):
+                add_name(value, model_id, model_id.rsplit("/", 1)[-1])
+        model_id = cfg.get("model")
+        if isinstance(model_id, str) and model_id.strip():
+            value = by_model.get(model_id, trailer)
+            add_name(value, model_id, model_id.rsplit("/", 1)[-1])
+    _routing_cache[p] = (raw, out)
+    return out
+
 def _names(text):
     for part in (text or "").split("|"):
         # a trailer name can combine agents with commas: keep parentheses intact so "(Medium)" stays part of the model name
@@ -87,7 +140,10 @@ def _names(text):
 def model_of_id(mid):
     m = re.sub(r"\s+", " ", (mid or "").strip())
     if not m: return ""
+    routing = routing_aliases()
+    if m.lower() in routing: return routing[m.lower()]
     key = m.rsplit("/", 1)[-1].lower()
+    if key in routing: return routing[key]
     if key in MODEL_ID_LABELS: return MODEL_ID_LABELS[key]
     if key in MODEL_ALIASES: return MODEL_ALIASES[key]
     cm = re.fullmatch(r"claude-(haiku|sonnet|opus|fable)-(\d+)(?:-(\d+))?(?:-\d{8})?", key)
@@ -103,13 +159,19 @@ def model_of_id(mid):
         if len(bits) >= 3 and bits[1].isdigit():
             out = f"Devin SWE {bits[1]} " + " ".join(b.title() for b in bits[2:])
             return out
+    ds = re.fullmatch(r"deepseek[-_ ]?v?(\d+(?:\.\d+)?)(?:[-_ ](.+))?", key)
+    if ds:
+        out = f"DeepSeek V{ds.group(1)}"
+        if ds.group(2):
+            out += " " + " ".join(w[:1].upper() + w[1:].lower() for w in re.split(r"[-_\s]+", ds.group(2)) if w)
+        return out
     return m
 
 def _model_from_name(name):
     n = _clean_name(name)
     if not n: return None
     key = n.lower()
-    return MODEL_ALIASES.get(key, n)
+    return routing_aliases().get(key) or model_of_id(n)
 
 def attribution_of_coauthors(text):
     for name in _names(text):
@@ -568,6 +630,9 @@ def table(headings, body, ident=""):
     h = "".join("<th>" + html.escape(str(x), quote=False) + "</th>" for x in headings)
     rh = "".join("<tr>" + "".join(f"<td>{html.escape(str(c), quote=False)}</td>" for c in row) + "</tr>" for row in body)
     return f'<div class="table-wrap"><table id="{html.escape(str(ident), quote=True)}"><thead><tr>{h}</tr></thead><tbody>{rh}</tbody></table></div>'
+def unattributed_table(rows):
+    body = [[r["week"], fmt(r["swarm_commits"]), fmt(r["unattributed_swarm_commits"]), fmt(r["unattributed_share"], "pct")] for r in rows]
+    return table(["Week", "Swarm commits", "Unattributed commits", "Unattributed share"], body, "delegate-yield-unattributed")
 def merge_into(dst, a):
     for k in FIELDS:
         if k == "cost":
@@ -638,6 +703,8 @@ def main():
     svg.append("</svg>")
     parts = ['<h3 id="delegate-yield-title">Delegate yield by lane</h3>', table(heads, ranked_rows, "delegate-yield"), "".join(svg),
             '<h3>Delegate yield by week</h3>', table(wheads, wrows, "delegate-yield-weekly"),
+            '<h3>Unattributed swarm commits by week</h3>', unattributed_table(unattributed_weekly),
+            '<p>Share of swarm commits without a ledger SHA or trailer.</p>',
             '<p>Commits map to lanes from swarm branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers. The model version comes from the canonical trailer or the swarm STATUS model field.</p>',
             f'<p>{unattributed} commits could not be attributed to a lane.</p>',
             '<p>Landed means on a default branch or in a merged PR. Test-only and formatting-only commits are split out by diff paths.</p>',
