@@ -16,16 +16,12 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import write_text  # noqa: E402
+from safe_write import read_rows as rd, write_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 D, TU = REPO / 'research/data', REPO / 'research/token-usage'
 def _run():
     H = Path(sys.argv[1])
-    def rd(p):
-        with open(p) as f:
-            return list(csv.DictReader(f))
-
     now = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
 
     rows = defaultdict(lambda: [0, 0, 0, 0])   # (date, source, model) -> input, cache_write, cache_read, output

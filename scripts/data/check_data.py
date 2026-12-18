@@ -12,12 +12,10 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import read_rows as rd  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 D, TU = REPO / 'research/data', REPO / 'research/token-usage'
-def rd(p):
-    with open(p) as f:
-        return list(csv.DictReader(f))
-
 bad = []
 def fail(msg): bad.append(msg)
 

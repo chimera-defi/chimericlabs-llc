@@ -10,12 +10,11 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import write_text  # noqa: E402
+from safe_write import read_rows as rd, write_text  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / 'research/data/events.csv'
 def _run():
     H = Path(sys.argv[1])
-    rd = lambda p: list(csv.DictReader(open(p)))
     nice = lambda m: re.sub(r'(\d)-(\d)', r'\1.\2', m.removeprefix('claude-')).replace('-', ' ').title()
 
     claude_first, claude_tot = {}, defaultdict(int)

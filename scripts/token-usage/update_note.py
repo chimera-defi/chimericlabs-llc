@@ -6,7 +6,6 @@ Commit and token totals are summed from daily.csv rows (landed = non-merge, on m
 come from the old data.json 'daily' rows, so both sides use one definition. Pace comes from the weekly sample's sampled_at.
 Dated events a person decided (cuts applied, test results, restated days) live in research/data/changelog.csv (date,section,text) and are
 shown for 10 days; no figure is typed into this script."""
-import csv
 import datetime as dt
 import io
 import json
@@ -14,25 +13,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import write_text  # noqa: E402
+from safe_write import load_json, read_rows, write_text  # noqa: E402
 
 args = sys.argv[1:]
-def load_json(path):
-    with open(path) as f:
-        return json.load(f)
-
-
-def dict_rows(path):
-    with open(path) as f:
-        return list(csv.DictReader(f))
-
-
 def _run():
     old, new = (load_json(p) for p in args[:2])
-    rows = dict_rows(args[2])
-    wk = dict_rows(args[3])[-1]
-    log = dict_rows(args[5])
-    adv = [r for r in dict_rows(args[6]) if r['entrypoint'] == 'advisor'] if len(args) > 6 else []
+    rows = read_rows(args[2])
+    wk = read_rows(args[3])[-1]
+    log = read_rows(args[5])
+    adv = [r for r in read_rows(args[6]) if r['entrypoint'] == 'advisor'] if len(args) > 6 else []
     o, n = old['daily'], new['daily']
     d0, d1 = old['data_through'][:10], new['data_through'][:10]
     # daily.csv runs to today's UTC date (DAILY_THROUGH) while this runs before the build, so data.json can lag by the days since the last build:
