@@ -353,6 +353,17 @@ class CleanTag(unittest.TestCase):
         self.assertEqual(share.clean_tag('<object data="javascript:alert(1)"></object>'),
                          '<object data="#"></object>')
 
+    def test_duplicate_attributes_cannot_hide_a_target_or_stylesheet(self):
+        self.assertEqual(share.clean_tag('<animate attributeName="href" attributeName="fill" to="javascript:alert(1)">'), "")
+        from mirror_eth2_articles import ArticleMirror, shared_css
+        with tempfile.TemporaryDirectory() as d:
+            assets = pathlib.Path(d) / "assets"
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", assets)
+            with self.assertRaises(ValueError):
+                parser.feed('<link rel="stylesheet" href="https://evil.test/x.css" rel="icon">')
+            with self.assertRaises(ValueError):
+                shared_css("http://example.test/x.css", "https://example.test", "https://example.test", assets)
+
     def test_blocks_svg_data_documents_outside_images_and_drops_base_and_refresh(self):
         for tag in ('<iframe src="data:image/svg+xml,<svg onload=alert(1)>"></iframe>',
                     '<embed src="data:image/svg+xml,<svg onload=alert(1)>">',

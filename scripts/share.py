@@ -91,9 +91,12 @@ def clean_tag(tag):
         return ""
     # SVG animation can retarget an element at a javascript: or data: URL after cleaning.
     if tag_name in ("animate", "set", "animatemotion", "animatetransform"):
-        target = (attrs(tag).get("attributename") or "").strip().lower()
-        if target.startswith("on") or target in ("data", "srcdoc") or URL_ATTR_NAME.search(target):
-            return ""
+        for name, _, val in TAG_ATTR.findall(m[2]):
+            if name.lower() != "attributename":
+                continue
+            target = unesc(val.strip("\"'")).strip().lower()
+            if target.startswith("on") or target in ("data", "srcdoc") or URL_ATTR_NAME.search(target):
+                return ""
 
     def fix(a):
         name, eq, val = a[1], a[2], a[3]

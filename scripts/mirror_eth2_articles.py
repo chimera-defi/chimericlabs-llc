@@ -85,7 +85,7 @@ def shared_css(href, source, origin, assets):
     if name in ("", ".", ".."):
         raise ValueError(f"stylesheet has no usable file name: {href}")
     css_url = source_url(source, href)
-    if urlsplit(css_url).netloc.lower() != urlsplit(source).netloc.lower():
+    if [p.lower() for p in urlsplit(css_url)[:2]] != [p.lower() for p in urlsplit(source)[:2]]:
         raise ValueError(f"refusing to fetch stylesheet from another host: {href}")
     css = fetch(css_url).decode("utf-8")
 
@@ -143,7 +143,7 @@ class ArticleMirror(HTMLParser):
             self.skipping = tag
             self.skip_depth = 1
             return
-        attributes = dict(attrs)
+        attributes = dict(reversed(attrs))  # a browser keeps the first of duplicate attributes
         if (tag == "footer" and not self.in_main) or (
             tag == "button" and "Copy link to this section" in (
                 attributes.get("aria-label"), attributes.get("title")
