@@ -258,9 +258,9 @@ def monthly_html(months, before_ai):
     first, last = months[0], months[-1]
     last_note = f" The last month is partial ({last[2]} of {last[3]} days)." if last[2] < last[3] else ""
     ai_from, ai_to = html.escape(str(before_ai["from"])), html.escape(str(before_ai["to"]))
-    aria = (f"Commits per month, {names[int(first[0][5:]) - 1]} {html.escape(first[0][:4])} to {names[int(last[0][5:]) - 1]} {html.escape(last[0][:4])}, "
+    aria = (f"Commits per month, {names[int(first[0][5:]) - 1]} {first[0][:4]} to {names[int(last[0][5:]) - 1]} {last[0][:4]}, "
             f"from {first[1]:,} to {last[1]:,}. A dashed line at about {base:.0f} a month marks the "
-            f"{ai_from}–{ai_to} average before AI agents.{last_note}")
+            f"{before_ai['from']}–{before_ai['to']} average before AI agents.{last_note}")
     return "\n".join([
         '<figure class="article-chart article-bars">',
         '<h3>Monthly commits</h3>',
@@ -409,6 +409,7 @@ def _main():
         "<li>This page shows tokens because there is no invoice-backed dollar total yet.</li>",
     ])
 
+    root, page = Path(REPO_ROOT), Path(DEFAULT_PAGE)
     text = SOURCE_PAGE.read_text(encoding="utf-8")
     text = fill(text, "kicker", f"Lab notes · Data through {html.escape(str(data_through))}")
     text = fill(text, "hero-bullets", "\n" + hero + "\n")
@@ -418,8 +419,12 @@ def _main():
     for key, line in card_meta.items():
         text = fill(text, f"card-meta-{key}", line)
     if args.check:
+        page_path = Path(args.page)
+        page_root = root if page_path.absolute().is_relative_to(root.absolute()) else page_path.parent
+        if not share.inside_root(page_root, page_path):
+            raise ValueError(f"refusing to read outside the output directory: {page_path}")
         # Token cards follow the token study's separate refresh cadence.
-        old = Path(args.page).read_text(encoding="utf-8")
+        old = page_path.read_text(encoding="utf-8")
         start, end = "<!-- gen:tokens -->", "<!-- /gen:tokens -->"
         if old.count(start) != 1 or old.count(end) != 1 or old.index(start) > old.index(end):
             sys.exit("missing or invalid generated token region: run scripts/build_building_page.py")
@@ -427,12 +432,6 @@ def _main():
     text = fill(text, "tokens", tokens)
     text = fill(text, "method", "\n" + method + "\n")
 
-    root, page = Path(REPO_ROOT), Path(DEFAULT_PAGE)
-    if args.check:
-        page_path = Path(args.page)
-        page_root = root if page_path.absolute().is_relative_to(root.absolute()) else page_path.parent
-        if not share.inside_root(page_root, page_path):
-            raise ValueError(f"refusing to read outside the output directory: {page_path}")
     title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
     info = {"title": title, "desc": share.meta(text, "description") or title, "type": "article"}
     text = share.put_bars(text, share.bar(share.url_of(root, page), title, "Share this page"), [])

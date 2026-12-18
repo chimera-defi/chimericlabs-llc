@@ -17,7 +17,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 try:
     from safe_write import write_text
 except ModuleNotFoundError:
-    write_text = lambda path, content: pathlib.Path(path).write_text(content)
+    def write_text(path, content):
+        path = pathlib.Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://chimericlabs.xyz/"

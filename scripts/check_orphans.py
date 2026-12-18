@@ -35,9 +35,29 @@ class Links(HTMLParser):
 REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh)""", re.I)
 
 
+class MetaRefresh(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.refresh = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "meta":
+            self.refresh |= any(
+                name.lower() == "http-equiv" and (value or "").strip().lower() == "refresh"
+                for name, value in attrs
+            )
+
+
+def has_meta_refresh(text):
+    parser = MetaRefresh()
+    parser.feed(text)
+    parser.close()
+    return parser.refresh
+
+
 def is_page_text(text):
     head = text[:4000]
-    if REDIRECT.search(head):
+    if has_meta_refresh(head):
         return False  # redirect stubs need no inbound link
     head = head.lower()
     return "<html" in head or "<title" in head
