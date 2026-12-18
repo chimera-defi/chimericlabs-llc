@@ -10,6 +10,14 @@ ACQ="$SRC/dashboard-v3-20261031"      # acquisition tree: refresh.sh, sweeps, le
 PAGE="$SRC/dashboard-v5-20261031"     # generator: build_v5.py, check_v5.py, handoff/ (sole input), public/ (output)
 QUICK=0; [ "${1:-}" = "--quick" ] && QUICK=1
 for d in "$ACQ" "$PAGE"; do [ -d "$d" ] || { echo "missing $d (set TOKEN_USAGE_SRC)"; exit 1; }; done
+old_data() {  # write the live data.json to handoff/ via a fresh temp file, so a symlink there is replaced, not followed
+  local tmp; tmp=$(mktemp "$PAGE/handoff/.old_data.XXXXXX") || return 1
+  if git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$tmp"; then
+    mv -f "$tmp" "$PAGE/handoff/.old_data.json"
+  else
+    rm -f "$tmp"; return 1
+  fi
+}
 # The generator is a local git repo in $PAGE (kept out of this public repo: its redaction rules name withheld projects). Build only committed code, and say which.
 git -C "$PAGE" diff --quiet HEAD -- build_v5.py check_v5.py public_leak_scan.py site_shell.py codex_daily.py || { echo "generator has uncommitted edits: commit them in $PAGE first"; exit 1; }
 echo "generator commit: $(git -C "$PAGE" rev-parse --short HEAD)"
@@ -41,7 +49,7 @@ python3 -I "$REPO/scripts/token-usage/project_donut.py" "$PAGE/handoff/project_d
 DAILY_THROUGH="$(date -u +%F)" python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/token-usage/data.json" "$PAGE/handoff/daily.csv"
 python3 -I "$REPO/scripts/token-usage/delegate_yield.py" "$PAGE/handoff/delegate_yield.html" "$PAGE/handoff/delegate_yield.json" "$REPO/research/token-usage/delegate_yield.csv" "$ACQ/commits/commits_unified.csv" "$PAGE/handoff" "$REPO"
 python3 -I "$REPO/scripts/token-usage/lane_bench.py" /home/agents/.sessions/launcher-ledger/swarm/LANE_BENCH.tsv "$REPO/research/token-usage/delegate_yield.csv" "$REPO/research/token-usage/daily.csv" "$PAGE/handoff/lane_bench.html" || echo "WARNING lane_bench.py failed; page unaffected"
-git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$PAGE/handoff/.old_data.json"   # the note says what changed since the page now live
+old_data   # the note says what changed since the page now live
 python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
 rm -f "$PAGE/handoff/.old_data.json"
 echo "== $(date +%T) 4d events: derived model markers from the raw files, one events file the chart reads"
@@ -52,7 +60,7 @@ echo "== $(date +%T) 5/6 build twice (traffic needs the first build's MCP totals
 # tokens in the daily table must come from this build's data.json, so build the table again and rebuild
 python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unified.csv" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv"
 # the note at step 4b compared against the previous build's data; redo it now that this build's data.json and daily table exist
-git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$PAGE/handoff/.old_data.json"
+old_data
 python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
 rm -f "$PAGE/handoff/.old_data.json"
 # section 10: who talks to Fable and how (bus + transcripts); the second build reads these two handoff files
