@@ -221,6 +221,19 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertNotIn("alert", out)
             self.assertIn("<p>ok</p>", out)
 
+    def test_removals_cannot_join_text_into_a_tag(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            parser.feed('<!DOCTYPE html><main><<!--x-->img src=x onerror=a()><<script></script>b>'
+                        '<svg><style><img onerror=c()></style></svg><style>@media (width < 9px){}</style></main>')
+            parser.close()
+            out = "".join(parser.output)
+            self.assertNotIn("<img", out)
+            self.assertNotIn("<b>", out)
+            self.assertIn("<!DOCTYPE html>", out)
+            self.assertIn("(width < 9px)", out)
+
     def test_fetch_refuses_local_file_url(self):
         import mirror_eth2_articles as m
         with self.assertRaises(ValueError):

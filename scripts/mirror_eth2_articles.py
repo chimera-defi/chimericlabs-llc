@@ -190,8 +190,14 @@ class ArticleMirror(HTMLParser):
         self.output.append(f"</{tag}>")
 
     def handle_data(self, data):
-        if not self.skipping:
-            self.output.append(data)
+        if self.skipping:
+            return
+        # Dropped comments and tags must not let a stray "<" join the next text into a tag.
+        if self.cdata_elem:
+            data = re.sub(r"<(?=[A-Za-z!/?])", r"\\3C ", data)  # CSS escape; svg <style> is markup to a browser
+        else:
+            data = data.replace("<", "&lt;")
+        self.output.append(data)
 
     def handle_entityref(self, name):
         self.handle_data(f"&{name};")
@@ -203,7 +209,8 @@ class ArticleMirror(HTMLParser):
         pass  # a browser closes <!--> and <!---> early, so re-emitting a comment can turn its text into markup
 
     def handle_decl(self, decl):
-        self.handle_data(f"<!{decl}>")
+        if not self.skipping:
+            self.output.append(f"<!{decl}>")
 
 
 def mirror(source, origin, out):
