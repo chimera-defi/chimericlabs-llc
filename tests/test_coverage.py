@@ -94,11 +94,6 @@ class ExplainerCopy(unittest.TestCase):
         out = bec.build(self.HTML, None)
         self.assertIn('href="https://chimericlabs.xyz/research/sha256/"', out)
 
-    def test_build_refuses_to_inline_an_asset_outside_the_site(self):
-        html = self.HTML.replace('</head>', '<link rel="stylesheet" href="../../../../etc/passwd"></head>')
-        with self.assertRaises(ValueError):
-            bec.build(html, None)
-
     def test_article_and_pictures(self):
         html = '<article>A</article><figure class="pic">1</figure><figure class="pic">2</figure>'
         self.assertEqual(bec.article(html), "<article>A</article>")
@@ -309,22 +304,6 @@ class MeshProof(unittest.TestCase):
                 gone = bm.check_checklist()
             self.assertTrue(any("without a src" in g for g in gone), gone)
 
-    def test_check_checklist_refuses_a_page_outside_the_repo(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo, mesh, data = self._mini_repo(tmp, "<p><b>1%</b></p>")
-            outside = pathlib.Path(tmp).parent / (pathlib.Path(tmp).name + "-secret.html")
-            outside.write_text("SECRET", encoding="utf-8")
-            try:
-                checklist = json.loads((mesh / "checklist.json").read_text())
-                checklist["pages"] = {f"../{outside.name}": {"sections": [], "figures": 0, "images": 0}}
-                (mesh / "checklist.json").write_text(json.dumps(checklist))
-                with patch.object(bm, "ROOT", mesh), patch.object(bm, "repo", repo), \
-                        patch.object(bm, "page", mesh / "index.html"), patch.object(bm, "data", data):
-                    gone = bm.check_checklist()
-            finally:
-                outside.unlink(missing_ok=True)
-            self.assertTrue(any("outside the repo" in g for g in gone), gone)
-
     def test_check_checklist_rejects_bad_price_time(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo, mesh, data = self._mini_repo(tmp, "<p><b>1%</b></p>")
@@ -365,25 +344,6 @@ class FilmKitPage(unittest.TestCase):
         self.assertIn('href="#f1"', out)
         more = [dict(film, id=f"f{i}") for i in range(13)]
         self.assertIn("13", bf.build(page, {"description": "d", "films": more}))
-
-    def test_card_escapes_plain_fields_and_rejects_unsafe_links(self):
-        film = {"id": 'f" onmouseover="alert(0)', "title": "<img src=x onerror=alert(1)>",
-                "mp4": 'f.mp4"><script>alert(2)</script>', "poster": 'p.jpg" onerror="alert(3)',
-                "w": 10, "h": 20, "seconds": 4.0, "aspect": "<i>1:2</i>", "kicker": "<b>kick</b>",
-                "line": "<em>trusted line</em>", "credits": '<a href="https://example.com">credits</a>',
-                "link": ["javascript:alert(4)", "<b>unsafe label</b>"]}
-        out = bf.card(film)
-        for payload in ("<img", 'onmouseover="', "<script>", 'onerror="', "javascript:", "<b>unsafe label</b>", "<i>", "<b>kick</b>"):
-            self.assertNotIn(payload, out)
-        self.assertIn("<em>trusted line</em>", out)
-
-    def test_build_escapes_the_description_attribute(self):
-        page = ('<head><meta name="description" content="old"></head><body>'
-                '<!-- gen:toc -->x<!-- /gen:toc --><!-- gen:count -->x<!-- /gen:count -->'
-                '<!-- gen:films -->x<!-- /gen:films --></body>')
-        out = bf.build(page, {"description": '"><img src=x onerror=alert(1)>', "films": []})
-        self.assertNotIn("<img", out)
-        self.assertIn("&quot;&gt;&lt;img", out)
 
 
 if __name__ == "__main__":

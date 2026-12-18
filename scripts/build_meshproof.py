@@ -436,12 +436,8 @@ def check_checklist():
     pages = lst.get('pages') or {}
     if str(page.relative_to(repo)) not in pages:
         gone.append('checklist.json needs pages with the MeshProof page')
-    root = repo.resolve()
     for rel, want in pages.items():
-        path = (repo / rel).resolve()
-        if not path.is_relative_to(root):
-            gone.append(f'{rel} is outside the repo')
-            continue
+        path = repo / rel
         text = re.sub(r'<!--.*?-->', '', path.read_text(), flags=re.DOTALL)
         for s in want['sections']:
             section = re.search(rf'<section id="{re.escape(s)}"[^>]*>(.*?)</section>', text, re.DOTALL)
@@ -457,11 +453,8 @@ def check_checklist():
             url = urlparse(src)
             # Remote and data: images are not files in the repo; /x paths start at the site root.
             local = repo / url.path.lstrip('/') if url.path.startswith('/') else path.parent / url.path
-            if not (url.scheme or url.netloc):
-                if not local.resolve().is_relative_to(root):
-                    gone.append(f'{rel} image {src!r} is outside the repo')
-                elif not local.is_file():
-                    gone.append(f'{rel} missing image {src!r}')
+            if not (url.scheme or url.netloc) and not local.is_file():
+                gone.append(f'{rel} missing image {src!r}')
         if path == page and f'<b>{mesh.get("feePct")}%</b>' not in text:
             gone.append(f'{rel} missing mesh.feePct {mesh.get("feePct")}%')
         gone += [f'{rel} has {text.count(tag)} {kind}, fewer than {want[kind]}' for kind, tag in (('figures', '<figure'), ('images', '<img '))

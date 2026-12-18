@@ -11,22 +11,11 @@ def _mode(path):
         return 0o644
 
 
-def refuse_symlinked_parent(path):
-    """Raise when any directory above path resolves through a symlink.
-
-    Checking only path.parent.is_symlink() misses a symlink higher up: root/link -> outside
-    with root/link/sub/file still has a real directory as its immediate parent.
-    """
-    parent = os.path.abspath(os.fspath(Path(path).parent))
-    if os.path.realpath(parent) != parent:
-        raise ValueError(f"refusing to write through symlinked directory: {parent}")
-
-
 def write_bytes(path, data):
     path = Path(path)
-    refuse_symlinked_parent(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    refuse_symlinked_parent(path)
+    if path.parent.is_symlink():
+        raise ValueError(f"refusing to write through symlinked directory: {path.parent}")
     fd, tmp = tempfile.mkstemp(prefix=".safe-", suffix=".tmp", dir=os.fspath(path.parent))
     try:
         with os.fdopen(fd, "wb") as fh:

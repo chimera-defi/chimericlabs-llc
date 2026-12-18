@@ -22,7 +22,6 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from check_orphans import inside_root, is_page  # noqa: E402
-from safe_write import refuse_symlinked_parent  # noqa: E402
 
 SITE = "https://chimericlabs.xyz"
 SKIP = {".git", ".github", ".claude", "scripts", "skills", "docs", "copy", "node_modules", "_site"}
@@ -41,13 +40,12 @@ def text(s):
     return re.sub(r"\s+", " ", unesc(re.sub(r"<[^>]+>", " ", s))).strip()
 
 
-ATTRS = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
+ATTRS = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 META = re.compile(r"""<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.IGNORECASE | re.DOTALL)
 
 
 def attrs(tag):
-    return {m.group(1).lower(): unesc(next(g for g in m.groups()[1:] if g is not None))
-            for m in ATTRS.finditer(tag)}
+    return {m.group(1).lower(): unesc(m.group(2) if m.group(2) is not None else m.group(3)) for m in ATTRS.finditer(tag)}
 
 
 def attr(tag, name):
@@ -109,9 +107,7 @@ def _file_mode(path):
 
 
 def _atomic_write(dst, suffix, save):
-    refuse_symlinked_parent(dst)
     dst.parent.mkdir(parents=True, exist_ok=True)
-    refuse_symlinked_parent(dst)
     fd, tmp = tempfile.mkstemp(prefix=".share-", suffix=suffix, dir=os.fspath(dst.parent))
     os.close(fd)
     tmp = pathlib.Path(tmp)

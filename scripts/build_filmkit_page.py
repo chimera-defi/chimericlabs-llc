@@ -9,12 +9,10 @@ Adding a film is one entry in films.json, then:
 Python 3 standard library only.
 """
 import argparse
-import html
 import json
 import re
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import share
 from build_building_page import fill
@@ -28,48 +26,29 @@ def seconds(s):
     return f"{s:.1f}".rstrip("0").rstrip(".") + " s"
 
 
-txt = lambda s: html.escape(str(s), quote=False)
-attr = lambda s: html.escape(str(s), quote=True)
-
-
-def safe_href(value):
-    """A link target: http(s) or relative, never javascript:, data: or protocol-relative."""
-    try:
-        parts = urlsplit(value if isinstance(value, str) else "")
-    except ValueError:
-        return ""
-    if not isinstance(value, str) or value.startswith("//") or parts.scheme.lower() not in ("", "http", "https"):
-        return ""
-    return value
-
-
 def card(f):
     tall = " tall" if f["h"] > f["w"] else ""
-    kicker = f'{txt(f["kicker"])}. ' if f.get("kicker") else ""
-    more = ""
-    if f.get("link"):
-        href = safe_href(f["link"][0])
-        more = f' <a href="{attr(href)}">{txt(f["link"][1])}</a>.' if href else ""
+    kicker = f'{f["kicker"]}. ' if f.get("kicker") else ""
+    more = f' <a href="{f["link"][0]}">{f["link"][1]}</a>.' if f.get("link") else ""
     note = f'<p>{f.get("note", "")}{more}</p>\n'.replace("<p> ", "<p>") if f.get("note") or more else ""
-    return (f'<section class="film-card">\n<h2 id="{attr(f["id"])}">{txt(f["title"])}</h2>\n'
-            f'<p class="small">{kicker}{seconds(f["seconds"])}, {txt(f["aspect"])}.</p>\n'
-            f'<video class="film{tall}" width="{attr(f["w"])}" height="{attr(f["h"])}" controls preload="none" playsinline '
-            f'poster="{attr(f["poster"])}"><source src="{attr(f["mp4"])}" type="video/mp4"></video>\n'
+    return (f'<section class="film-card">\n<h2 id="{f["id"]}">{f["title"]}</h2>\n'
+            f'<p class="small">{kicker}{seconds(f["seconds"])}, {f["aspect"]}.</p>\n'
+            f'<video class="film{tall}" width="{f["w"]}" height="{f["h"]}" controls preload="none" playsinline '
+            f'poster="{f["poster"]}"><source src="{f["mp4"]}" type="video/mp4"></video>\n'
             f'<p class="figcap">{f["line"]}</p>\n{note}</section>\n')
 
 
 def build(text, data):
     films = data["films"]
-    toc = "".join(f'<li><a href="#{attr(f["id"])}">{txt(f["title"])}</a></li>' for f in films) + '<li><a href="#credits">Credits</a></li>'
-    credits = "".join(f'<p class="small">{txt(f["title"])}: {f["credits"]}</p>\n' for f in films)
+    toc = "".join(f'<li><a href="#{f["id"]}">{f["title"]}</a></li>' for f in films) + '<li><a href="#credits">Credits</a></li>'
+    credits = "".join(f'<p class="small">{f["title"]}: {f["credits"]}</p>\n' for f in films)
     body = ("\n" + "".join(card(f) for f in films) + '<footer>\n<h2 id="credits">Credits</h2>\n' + credits
             + '<p class="small">Not affiliated with or endorsed by any person or company named or shown.</p>\n'
             + '<p class="small">On behalf of ChimericLabs.</p>\n</footer>\n')
     text = fill(text, "toc", toc)
     text = fill(text, "count", WORDS[len(films)].capitalize() if len(films) < len(WORDS) else str(len(films)))
     text = fill(text, "films", body)
-    return re.sub(r'(<meta name="description" content=")[^"]*(">)',
-                  lambda m: m.group(1) + attr(data["description"]) + m.group(2), text, count=1)
+    return re.sub(r'(<meta name="description" content=")[^"]*(">)', lambda m: m.group(1) + data["description"] + m.group(2), text, count=1)
 
 
 def main():
