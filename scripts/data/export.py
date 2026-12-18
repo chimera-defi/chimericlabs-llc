@@ -16,7 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import read_rows as rd, write_text  # noqa: E402
+from safe_write import check_input, read_rows as rd, refuse_symlinked_parent, write_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 D, TU = REPO / 'research/data', REPO / 'research/token-usage'
@@ -25,25 +25,27 @@ def _run():
     now = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
 
     rows = defaultdict(lambda: [0, 0, 0, 0])   # (date, source, model) -> input, cache_write, cache_read, output
-    for r in rd(H / 'claude_daily_dim.csv'):
+    for r in rd(check_input(H / 'claude_daily_dim.csv')):
         a = rows[(r['date'], 'advisor' if r['entrypoint'] == 'advisor' else 'subagent' if r['sidechain'] == 'True' else 'main', r['model'])]
         for i, k in enumerate(('input', 'cache_creation', 'cache_read', 'output')): a[i] += int(r[k])
-    for r in rd(H / 'codex_daily_split.csv'):
+    for r in rd(check_input(H / 'codex_daily_split.csv')):
         a = rows[(r['date'], 'codex', r['model'])]
         a[0] += int(r['fresh_input']); a[2] += int(r['cached_input']); a[3] += int(r['output'])
     out = [(d, s, m, *v, sum(v)) for (d, s, m), v in rows.items()]
     have = defaultdict(int)
     for d, s, m, *v, t in out: have['claude' if s in ('main', 'subagent', 'advisor') else 'codex', d] += t
-    for r in rd(TU / 'daily.csv'):   # days or amounts the model files lack: keep the daily table whole, say so in the source column
+    for r in rd(check_input(TU / 'daily.csv')):   # days or amounts the model files lack: keep the daily table whole, say so in the source column
         for actor in ('claude', 'codex'):
             gap = int(r['tokens_' + actor]) - have[actor, r['date']]
             if gap > 0 or (gap < 0 and actor == 'codex'): out.append((r['date'], 'unattributed' if actor == 'claude' else 'codex', '-' if actor == 'claude' else 'gap', 0, 0, 0, 0, gap))
     out.sort()
+    refuse_symlinked_parent(D / "out")
     D.mkdir(exist_ok=True)
+    refuse_symlinked_parent(D / "out")
     buf = io.StringIO()
     w = csv.writer(buf); w.writerow(['date', 'source', 'model', 'input', 'cache_write', 'cache_read', 'output', 'total']); w.writerows(out)
     write_text(D / 'tokens_daily.csv', buf.getvalue())
-    wk = rd(TU / 'weekly_limit.csv'); cols = list(wk[0])
+    wk = rd(check_input(TU / 'weekly_limit.csv')); cols = list(wk[0])
     buf = io.StringIO()
     w = csv.DictWriter(buf, cols); w.writeheader(); w.writerows(wk)
     write_text(D / 'weekly_limit.csv', buf.getvalue())
@@ -60,6 +62,9 @@ def _run():
     write_text(D / 'burn_daily.csv', buf.getvalue())
 
     meta_p = D / 'meta.json'
+    if meta_p.is_symlink():
+        raise ValueError(f'refusing symlinked meta file: {meta_p}')
+    refuse_symlinked_parent(meta_p)
     if meta_p.exists():
         with open(meta_p) as f:
             meta = json.load(f)

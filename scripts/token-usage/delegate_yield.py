@@ -68,7 +68,7 @@ def lane_of_text(text):
     return None
 def _clean_name(name):
     n = re.sub(r"<[^>]*>", "", name or "")
-    n = re.sub(r"\S+@\S+", "", n)  # PR commit authors arrive as "name email": the address never belongs in a model name
+    n = re.sub(r"\S*@\S*", "", n)  # PR commit authors arrive as "name email": the address never belongs in a model name
     return re.sub(r"\s+", " ", n).strip()
 
 _routing_cache = {}
@@ -166,7 +166,7 @@ def model_of_id(mid):
         if ds.group(2):
             out += " " + " ".join(w[:1].upper() + w[1:].lower() for w in re.split(r"[-_\s]+", ds.group(2)) if w)
         return out
-    return m
+    return _clean_name(m)
 
 def _model_from_name(name):
     n = _clean_name(name)

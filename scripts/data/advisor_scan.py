@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'token-usage'))
 from transcript_lines import lines, map_files
-from safe_write import write_text  # noqa: E402
+from safe_write import is_inside, write_text  # noqa: E402
 
 
 ROOT = os.path.expanduser('~/.claude/projects')
@@ -33,7 +33,7 @@ def scan(path):
 
 
 if __name__ == '__main__':
-    files = sorted(glob.glob(ROOT + '/**/*.jsonl', recursive=True) + glob.glob(ROOT + '/**/*.jsonl.zst', recursive=True))
+    files = sorted(f for f in glob.glob(ROOT + '/**/*.jsonl', recursive=True) + glob.glob(ROOT + '/**/*.jsonl.zst', recursive=True) if is_inside(ROOT, f))
     seen, agg = set(), defaultdict(lambda: [0, 0, 0, 0, 0])
     for rows in map_files('advisor_calls', files, scan):
         for key, day, model, i, cw, cr, o in rows:

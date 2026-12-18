@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transcript_lines import map_files  # noqa: E402
-from safe_write import write_text  # noqa: E402
+from safe_write import is_inside, write_text  # noqa: E402
 
 
 def parse(path):
@@ -67,7 +67,7 @@ def main():
         + glob.glob(h + '/sessions/**/*.zst', recursive=True)
     ):
         b = os.path.basename(f)
-        if b in keep:
+        if b in keep and is_inside(h, f):
             paths[b] = f
     # Keep dict insertion order so first wins on event-count ties.
     paths_list = list(paths.values())

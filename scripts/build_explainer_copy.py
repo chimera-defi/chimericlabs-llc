@@ -15,9 +15,11 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 try:
-    from safe_write import write_text
+    from safe_write import check_input, refuse_symlinked_parent, write_text
 except ModuleNotFoundError:
     write_text = lambda path, content: pathlib.Path(path).write_text(content)
+    refuse_symlinked_parent = lambda path: None
+    check_input = lambda path: pathlib.Path(path)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://chimericlabs.xyz/"
@@ -94,14 +96,16 @@ def main():
     ap.add_argument("--check", action="store_true", help="prove each <article> and the shared pictures match the source")
     args = ap.parse_args()
     try:
+        refuse_symlinked_parent(args.out / "out")
         args.out.mkdir(parents=True, exist_ok=True)
-    except OSError as error:
+        refuse_symlinked_parent(args.out / "out")
+    except (OSError, ValueError) as error:
         sys.exit(f"build_explainer_copy: {args.out}: {error}")
     ok = True
     sources = {}
     for page, (name, canonical) in PAGES.items():
         try:
-            source = sources[page] = (ROOT / page).read_text()
+            source = sources[page] = check_input(ROOT / page).read_text()
             built = build(source, canonical)
             write_text(args.out / name, built)
         except (OSError, ValueError) as error:

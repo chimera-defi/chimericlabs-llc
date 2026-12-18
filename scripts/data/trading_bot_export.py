@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import load_json, write_text  # noqa: E402
+from safe_write import load_json, refuse_symlinked_parent, write_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / 'research/trading-bot-contract/data.json'
@@ -108,6 +108,12 @@ if SH.is_dir():
     cols = ['day', 'start_utc', 'all', 'all_ex', 'own', 'family', 'outside', 'trades', 'volume_usd', 'family_cost', 'is_fill_day']
     write_text(SH / 'trading_bot_daily.csv', ','.join(cols) + '\n' + ''.join(','.join(str(r[c]) for c in cols) + '\n' for r in rows))
     mp = SH / 'meta.json'
+    if mp.is_symlink():
+        sys.exit(f'trading_bot_export: refusing symlinked meta file: {mp}')
+    try:
+        refuse_symlinked_parent(mp)
+    except ValueError as error:
+        sys.exit(f'trading_bot_export: {error}')
     meta = load_json(mp) if mp.exists() else {}
     meta['trading_bot'] = {'generated_at': now.replace('+00:00', 'Z'), 'method': data['meta']['method'], 'rows': len(rows), 'source': 'scripts/data/trading_bot_export.py (reads the private research onchain sweep)'}
     write_text(mp, json.dumps(meta, indent=1) + '\n')

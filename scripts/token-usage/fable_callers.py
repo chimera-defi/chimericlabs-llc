@@ -27,7 +27,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transcript_lines import map_files, text_lines
-from safe_write import load_json, write_text  # noqa: E402
+from safe_write import is_inside, load_json, refuse_symlinked_parent, write_text  # noqa: E402
 
 TR = os.environ.get("CLAUDE_TRANSCRIPTS", os.path.expanduser("~/agent-memory/agents/claude/private/live/claude-projects"))
 DB = os.environ.get("BUS_DB", os.path.expanduser("~/agent-host-chat-control/state/state.sqlite"))
@@ -37,8 +37,11 @@ SUBTYPE = {"reviewer": "reviewer subagent", "fable-reviewer": "reviewer subagent
 
 
 
-def jsonl_glob(pattern):
-    return sorted({g.removesuffix(".zst") for g in glob.glob(pattern, recursive=True) + glob.glob(pattern + ".zst", recursive=True)})
+def jsonl_glob(pattern, base=None):
+    found = glob.glob(pattern, recursive=True) + glob.glob(pattern + ".zst", recursive=True)
+    if base is not None:
+        found = [g for g in found if is_inside(base, g)]
+    return sorted({g.removesuffix(".zst") for g in found})
 
 
 def fam(model):
@@ -76,7 +79,7 @@ def real(f):
 def transcripts():
     runs = []; main_model = {}
     launches = 0
-    files = [f for f in jsonl_glob(TR + "/**/*.jsonl") if os.path.exists(real(f))]  # a transcript can be compressed or removed mid-run
+    files = [f for f in jsonl_glob(TR + "/**/*.jsonl", TR) if os.path.exists(real(f)) and is_inside(TR, real(f))]  # a transcript can be compressed or removed mid-run
     for f, (counts, ep, win, n) in zip(files, map_files("fable_scan", [real(f) for f in files], scan_file)):
         launches += n
         if not counts: continue
@@ -153,11 +156,23 @@ def bus():
 def named_fable_models(names, counts_by_path):
     """Real model of sessions whose bus name contains 'fable': match transcript project dirs by name."""
     out = collections.Counter()
+    try:
+        entries = os.listdir(TR)
+    except OSError:
+        return out
     for n in names:
         tail = n.replace("claude-", "", 1)
-        for d in glob.glob(TR + "/*%s*" % tail):
-            for f in jsonl_glob(d + "/*.jsonl"):
-                out.update(counts_by_path.get(f, {}))
+        if not tail:
+            continue
+        for entry in entries:
+            if tail not in entry:
+                continue
+            d = os.path.join(TR, entry)
+            if not os.path.isdir(d) or not is_inside(TR, d):
+                continue
+            for f in jsonl_glob(d + "/*.jsonl", TR):
+                if is_inside(TR, real(f)):
+                    out.update(counts_by_path.get(f, {}))
     return out
 
 
@@ -203,7 +218,7 @@ def _launches(p):
 
 def launch_commands(claude):
     """Claude launch counts came from the model scan. Codex needs a separate pass."""
-    files = [real(f) for f in jsonl_glob(CX + "/**/*.jsonl") if os.path.exists(real(f))]
+    files = [real(f) for f in jsonl_glob(CX + "/**/*.jsonl", CX) if os.path.exists(real(f)) and is_inside(CX, real(f))]
     codex = sum(map_files("fable_launch_codex", files, _launches))
     return {k: v for k, v in (("claude", claude), ("codex", codex)) if v}
 
@@ -297,9 +312,22 @@ def build():
     return block
 
 
+def refuse_input(path):
+    try:
+        refuse_symlinked_parent(path)
+    except ValueError as error:
+        raise SystemExit(f"fable_callers: {error}")
+    if os.path.islink(path):
+        raise SystemExit(f"fable_callers: refusing symlinked input: {path}")
+
+
 def main():
     out = sys.argv[1]; merge = sys.argv[sys.argv.index("--merge") + 1] if "--merge" in sys.argv else None
-    if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out): block = load_json(out)  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
+    if merge:
+        refuse_input(merge)
+    if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out):
+        refuse_input(out)
+        block = load_json(out)  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
     else: block = build(); write_text(out, json.dumps(block, indent=1))
     if "--snippet" in sys.argv:
         m = load_json(merge)["mcp"]["summary"] if merge else load_json(sys.argv[sys.argv.index("--mcp-data") + 1])["mcp"]["summary"]

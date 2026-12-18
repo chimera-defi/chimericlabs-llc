@@ -57,3 +57,20 @@ def read_rows(path):
     """A CSV file as a list of dicts, one per row."""
     with open(path) as f:
         return list(csv.DictReader(f))
+
+
+def is_inside(root, path):
+    """True when path resolves inside root, following symlinks."""
+    try:
+        return Path(path).resolve().is_relative_to(Path(root).resolve())
+    except (OSError, ValueError, RuntimeError):
+        return False
+
+
+def check_input(path):
+    """Refuse an input that is a symlink or sits under a symlinked directory."""
+    path = Path(path)
+    if path.is_symlink():
+        raise ValueError(f"refusing symlinked input: {path}")
+    refuse_symlinked_parent(path)
+    return path

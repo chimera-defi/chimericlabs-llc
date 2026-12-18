@@ -242,6 +242,13 @@ class MirrorSanitizer(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.fetch("file:///etc/hostname")
 
+    def test_mirror_refuses_a_stylesheet_from_another_origin(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            with self.assertRaises(ValueError):
+                parser.feed('<main><link rel="stylesheet" href="https://evil.test/x.css"></main>')
+
     def test_shared_css_replaces_symlink_instead_of_following_it(self):
         import mirror_eth2_articles as m
         from unittest import mock

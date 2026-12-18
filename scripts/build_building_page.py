@@ -30,6 +30,7 @@ import sys
 from pathlib import Path
 
 import share
+from safe_write import check_input
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PAGE = os.path.join(REPO_ROOT, "research", "building", "index.html")
@@ -135,7 +136,7 @@ def days_in_month(m):
 def monthly_series(path):
     """[(month, commits, days_counted, days_in_month)] from commits_monthly.csv, all projects summed."""
     tot, days = {}, {}
-    with open(path, encoding="utf-8", newline="") as fh:
+    with check_input(path).open(encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
             tot[r["month"]] = tot.get(r["month"], 0) + int(r["commits_all_refs"])
             days[r["month"]] = int(r["days"])
@@ -307,13 +308,13 @@ def _main():
     ap.add_argument("--check", action="store_true", help="fail if the page or charts-data.json differ from what the data gives")
     args = ap.parse_args()
 
-    with open(os.path.join(args.data, "projects.json"), encoding="utf-8") as fh:
+    with check_input(os.path.join(args.data, "projects.json")).open(encoding="utf-8") as fh:
         pj = json.load(fh)
-    with open(os.path.join(args.data, "before_ai.json"), encoding="utf-8") as fh:
+    with check_input(os.path.join(args.data, "before_ai.json")).open(encoding="utf-8") as fh:
         before_ai = json.load(fh)
-    with open(TOKENS, encoding="utf-8") as fh:
+    with check_input(TOKENS).open(encoding="utf-8") as fh:
         tok = json.load(fh)
-    with open(os.path.join(args.data, "commits_daily.csv"), encoding="utf-8", newline="") as fh:
+    with check_input(os.path.join(args.data, "commits_daily.csv")).open(encoding="utf-8", newline="") as fh:
         at_nov3 = sum(int(r["commits_all_refs"]) for r in csv.DictReader(fh) if r["date"] <= "2026-11-03")
     ranges = tok["range_summaries"]
     data_through = pj["data_through"]
@@ -361,7 +362,7 @@ def _main():
         return (r[0] + r[1]) / 1e9, r[2] / 1e9
 
     # film and video work: Claude session logs of the film and Ghibli folders (scripts/data/film_tokens.py), numbers only
-    with open(os.path.join(args.data, "film_tokens.json"), encoding="utf-8") as fh:
+    with check_input(os.path.join(args.data, "film_tokens.json")).open(encoding="utf-8") as fh:
         film = json.load(fh)
     raw = lambda t: t["fresh_input"] + t["output"] + t["cache_write"] + t["cache_read"]
     film_all, film_kit, film_ghibli = (raw(film["overall"]) / 1e9, raw(film["groups"]["film"]) / 1e9,
@@ -407,7 +408,7 @@ def _main():
         "<li>This page shows tokens because there is no invoice-backed dollar total yet.</li>",
     ])
 
-    text = SOURCE_PAGE.read_text(encoding="utf-8")
+    text = check_input(SOURCE_PAGE).read_text(encoding="utf-8")
     text = fill(text, "kicker", f"Lab notes · Data through {data_through}")
     text = fill(text, "hero-bullets", "\n" + hero + "\n")
     text = fill(text, "donut", donut_figure)
@@ -417,7 +418,7 @@ def _main():
         text = fill(text, f"card-meta-{key}", line)
     if args.check:
         # Token cards follow the token study's separate refresh cadence.
-        old = Path(args.page).read_text(encoding="utf-8")
+        old = check_input(args.page).read_text(encoding="utf-8")
         start, end = "<!-- gen:tokens -->", "<!-- /gen:tokens -->"
         if old.count(start) != 1 or old.count(end) != 1 or old.index(start) > old.index(end):
             sys.exit("missing or invalid generated token region: run scripts/build_building_page.py")
@@ -438,7 +439,7 @@ def _main():
 
     if args.check:
         if os.path.exists(CHARTS_DATA):
-            with open(CHARTS_DATA, encoding="utf-8") as f:
+            with check_input(CHARTS_DATA).open(encoding="utf-8") as f:
                 old_c = f.read()
         else:
             old_c = ""

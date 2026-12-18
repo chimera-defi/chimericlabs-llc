@@ -6,15 +6,15 @@ colours cannot differ. The exact names are allowlisted in public_leak_scan.py; b
 import json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import build_building_page as bp
-from safe_write import write_text
+from safe_write import check_input, write_text
 
-pj = json.load(open(os.path.join(bp.DATA, 'projects.json')))
+pj = json.load(check_input(os.path.join(bp.DATA, 'projects.json')).open())
 groups = bp.build_groups(pj['projects'], pj.get('carried', []))
 total = sum(g['n'] for g in groups.values())
 slices = bp.donut_slices(groups, total)
 figure, css = bp.donut_html(slices, total, pj['data_through'])
 # Slice colours and layout rules come from the building page's own stylesheet, so the two pages cannot differ.
-page = open(bp.DEFAULT_PAGE, encoding='utf-8').read()
+page = check_input(bp.DEFAULT_PAGE).open(encoding='utf-8').read()
 palette = ''.join(f'--data-{n}:{v};' for n, v in re.findall(r'--data-(\d+):\s*([^;]+?);', page))
 # Wrapping flex instead of the building page's media query: the public scan bans the at sign, and a figure this size needs no breakpoint.
 layout = '.donut-wrap{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}.article-donut svg{width:190px;flex:0 0 auto;margin:0 auto}.donut-legend{flex:1 1 260px;list-style:none;padding:0;margin:0;display:grid;gap:var(--space-3);font-size:var(--article-type)}.donut-legend li{display:grid;grid-template-columns:var(--space-4) 1fr auto;gap:var(--space-3);align-items:center}.donut-legend .swatch{width:var(--space-4);height:var(--space-4);border-radius:var(--radius-sm)}.donut-n{font-variant-numeric:tabular-nums}.donut-total{font-size:var(--article-heading)!important;font-weight:var(--font-heading-weight)}'

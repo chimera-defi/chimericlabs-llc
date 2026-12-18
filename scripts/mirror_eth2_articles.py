@@ -51,6 +51,11 @@ def write_asset(path, data):
         raise
 
 
+def same_origin(url, base):
+    a, b = urlsplit(url), urlsplit(base)
+    return a.scheme.lower() == b.scheme.lower() and a.netloc.lower() == b.netloc.lower()
+
+
 @cache
 def fetch(url, attempts=3):
     if urlsplit(url).scheme.lower() not in ("http", "https"):
@@ -60,6 +65,9 @@ def fetch(url, attempts=3):
     for attempt in range(1, attempts + 1):
         try:
             with urlopen(url, timeout=60) as response:
+                final = getattr(response, "geturl", lambda: url)()
+                if not same_origin(final, url):
+                    raise ValueError(f"Refusing redirect outside the source origin: {final}")
                 return response.read()
         except (OSError, URLError, ValueError, http.client.HTTPException) as error:
             if attempt == attempts:
@@ -69,6 +77,8 @@ def fetch(url, attempts=3):
 
 def source_url(source, path):
     parts = urlsplit(urljoin(source.rstrip("/") + "/", path))
+    if not same_origin(urlunsplit(parts), source):
+        raise ValueError(f"Refusing to fetch outside the source origin: {urlunsplit(parts)}")
     return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ""))
 
 

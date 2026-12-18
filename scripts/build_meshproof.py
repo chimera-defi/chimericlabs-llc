@@ -9,13 +9,14 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from share import write_inside
+from safe_write import check_input
 
 ROOT = Path(__file__).resolve().parents[1] / "research/meshproof"
 repo = ROOT.parents[1]
 page = ROOT / "index.html"
 routers_page = ROOT.parent / "routers/index.html"
 try:
-    data = json.loads((ROOT / "data.json").read_text())
+    data = json.loads(check_input(ROOT / "data.json").read_text())
 except (OSError, ValueError) as error:
     raise SystemExit(f"meshproof: data.json: {error}") from None
 
@@ -362,7 +363,7 @@ def synced(text):
 
 def check_checklist():
     """Names, keys and row details the pages ever carried must stay, or be retired with a reason."""
-    lst = json.loads((ROOT / "checklist.json").read_text())
+    lst = json.loads(check_input(ROOT / "checklist.json").read_text())
     retired = lst['retired']
     # tracked: names listed on the routers page outside the tables, each with a one-line reason
     tracked = data.get('tracked', [])

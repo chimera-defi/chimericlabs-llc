@@ -4,7 +4,7 @@ import csv, html, json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import delegate_yield
-from safe_write import write_text
+from safe_write import check_input, write_text
 HEADS = ["Provider", "First use", "Runs", "Ok rate %", "Tokens", "Landed commits", "Tokens per landed commit", "Median run (min)"]
 KEYS = ["first_use", "runs", "ok_rate_pct", "tokens", "landed_commits", "tokens_per_landed_commit", "median_run_min"]
 CODEX_WINDOW = ("2026-12-12", "2026-12-14")
@@ -20,14 +20,14 @@ def num(v):
 
 def as_of_for(tsv_path):
     md = os.path.join(os.path.dirname(os.path.abspath(tsv_path)), "LANE_BENCH.md")
-    try: text = open(md, encoding="utf-8").read()
-    except OSError: return ""
+    try: text = check_input(md).open(encoding="utf-8").read()
+    except (OSError, ValueError): return ""
     m = re.search(r"as of\s+([^;,\n]+)", text, re.I)
     return m.group(1).strip() if m else ""
 
 def read_work(path):
     out = {}
-    with open(path, newline="", encoding="utf-8") as fh:
+    with check_input(path).open(newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             if (r.get("kind") or "").strip() != "work": continue
             lane = (r.get("lane") or "").strip()
@@ -82,8 +82,8 @@ def main():
     tsv_path, dy_path, daily_path, out_html = sys.argv[1:5]
     out_json = sys.argv[5] if len(sys.argv) == 6 else None
     as_of, work = as_of_for(tsv_path), read_work(tsv_path)
-    with open(dy_path, newline="", encoding="utf-8") as fh: dy = list(csv.DictReader(fh))
-    with open(daily_path, newline="", encoding="utf-8") as fh: daily = list(csv.DictReader(fh))
+    with check_input(dy_path).open(newline="", encoding="utf-8") as fh: dy = list(csv.DictReader(fh))
+    with check_input(daily_path).open(newline="", encoding="utf-8") as fh: daily = list(csv.DictReader(fh))
     rows = []
     def add(provider, first, runs, ok, tokens, landed, tpl, med, prs=None):
         rows.append(dict(provider=provider, first_use=first, runs=runs, ok_rate_pct=ok, tokens=tokens,

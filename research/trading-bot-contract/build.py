@@ -11,8 +11,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'scripts'))
-from safe_write import write_text  # noqa: E402
-D = json.load(open(HERE / 'data.json'))
+from safe_write import check_input, write_text  # noqa: E402
+try:
+    D = json.load(check_input(HERE / 'data.json').open())
+except (OSError, ValueError) as error:
+    sys.exit(f'build: {error}')
 MINUS = '−'
 
 
@@ -138,7 +141,10 @@ def curve_table():
 
 BLOCKS = {'chart:daily': daily, 'table:daily': daily_table, 'chart:curve': curve, 'table:curve': curve_table}
 
-src = (HERE / 'page.src.html').read_text()
+try:
+    src = check_input(HERE / 'page.src.html').read_text()
+except (OSError, ValueError) as error:
+    sys.exit(f'build: {error}')
 # <!--need: expr--> pins a claim in the words to the data: when new data break it, the build fails and the sentence must change
 for expr in re.findall(r'<!--need: (.+?)-->', src):
     ok = eval(re.sub(r'[a-z_][\w.]*', lambda m: repr(get(m.group(0))) if m.group(0) not in ('and', 'or', 'not') else m.group(0), expr))
