@@ -226,13 +226,16 @@ class MirrorSanitizer(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
             parser.feed('<!DOCTYPE html><main><<!--x-->img src=x onerror=a()><<script></script>b>'
-                        '<svg><style><img onerror=c()></style></svg><style>@media (width < 9px){}</style></main>')
+                        '<svg><style><img onerror=c()></style></svg><style>@media (width<9px){}</style>'
+                        '<meta http-equiv="refresh" http-equiv="x" content="0"><title>a <b></title></main>')
             parser.close()
             out = "".join(parser.output)
             self.assertNotIn("<img", out)
             self.assertNotIn("<b>", out)
             self.assertIn("<!DOCTYPE html>", out)
-            self.assertIn("(width < 9px)", out)
+            self.assertIn("(width<9px)", out)
+            self.assertNotIn("refresh", out)
+            self.assertIn("<title>a &lt;b></title>", out)
 
     def test_fetch_refuses_local_file_url(self):
         import mirror_eth2_articles as m

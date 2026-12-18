@@ -193,8 +193,8 @@ class ArticleMirror(HTMLParser):
         if self.skipping:
             return
         # Dropped comments and tags must not let a stray "<" join the next text into a tag.
-        if self.cdata_elem:
-            data = re.sub(r"<(?=[A-Za-z!/?])", r"\\3C ", data)  # CSS escape; svg <style> is markup to a browser
+        if self.cdata_elem == "style":
+            data = re.sub(r"<(?=[A-Za-z!/?])", "< ", data)  # svg <style> is markup to a browser
         else:
             data = data.replace("<", "&lt;")
         self.output.append(data)

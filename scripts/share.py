@@ -83,7 +83,11 @@ def clean_tag(tag):
     tag_name = m[1][1:].lower()
     if tag_name == "base":
         return ""
-    if tag_name == "meta" and (attrs(tag).get("http-equiv") or "").strip().lower() == "refresh":
+    # A browser keeps the first of duplicate attributes, so any refresh value drops the tag.
+    if tag_name == "meta" and any(
+        name.lower() == "http-equiv" and html.unescape(val.strip("\"'")).strip().lower() == "refresh"
+        for name, _, val in TAG_ATTR.findall(m[2])
+    ):
         return ""
 
     def fix(a):
