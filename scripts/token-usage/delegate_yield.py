@@ -81,17 +81,22 @@ def routing_aliases(path=None):
     """Canonical trailer and model-id spellings from swarm routing.json (trailer and trailer_by_model)."""
     p = path or routing_path()
     try:
-        st = os.stat(p)
+        with open(p, "rb") as fh:
+            raw = fh.read()
     except OSError:
         return {}
-    key = (p, st.st_mtime_ns)
-    if key in _routing_cache:
-        return _routing_cache[key]
+    cached = _routing_cache.get(p)
+    if cached is not None and cached[0] == raw:
+        return cached[1]
     try:
-        with open(p, encoding="utf-8") as fh:
-            data = json.load(fh)
-    except (OSError, ValueError):
+        data = json.loads(raw)
+    except ValueError:
         return {}
+    if not isinstance(data, dict):
+        return {}
+    lanes = data.get("lanes")
+    if not isinstance(lanes, dict):
+        lanes = {}
     out = {}
     def add_name(name, *keys):
         if not isinstance(name, str):
@@ -103,19 +108,20 @@ def routing_aliases(path=None):
         for k in keys:
             if isinstance(k, str) and k.strip():
                 out.setdefault(k.strip().lower(), label)
-    for lane_key, cfg in (data.get("lanes") or {}).items():
+    for cfg in lanes.values():
         if not isinstance(cfg, dict):
             continue
         by_model = cfg.get("trailer_by_model") if isinstance(cfg.get("trailer_by_model"), dict) else {}
         trailer = cfg.get("trailer")
         add_name(trailer)
         for model_id, value in by_model.items():
-            add_name(value, model_id)
+            if isinstance(model_id, str):
+                add_name(value, model_id, model_id.rsplit("/", 1)[-1])
         model_id = cfg.get("model")
         if isinstance(model_id, str) and model_id.strip():
             value = by_model.get(model_id, trailer)
             add_name(value, model_id, model_id.rsplit("/", 1)[-1])
-    _routing_cache[key] = out
+    _routing_cache[p] = (raw, out)
     return out
 
 def _names(text):
@@ -154,7 +160,7 @@ def model_of_id(mid):
         if len(bits) >= 3 and bits[1].isdigit():
             out = f"Devin SWE {bits[1]} " + " ".join(b.title() for b in bits[2:])
             return out
-    ds = re.fullmatch(r"deepseek[-_ ]?v?(\d+(?:\.\d+)?)(?:[-_ ](.+))?", m.lower())
+    ds = re.fullmatch(r"deepseek[-_ ]?v?(\d+(?:\.\d+)?)(?:[-_ ](.+))?", key)
     if ds:
         out = f"DeepSeek V{ds.group(1)}"
         if ds.group(2):
@@ -166,7 +172,6 @@ def _model_from_name(name):
     n = _clean_name(name)
     if not n: return None
     key = n.lower()
-    if key in MODEL_ALIASES: return MODEL_ALIASES[key]
     return routing_aliases().get(key) or model_of_id(n)
 
 def attribution_of_coauthors(text):
