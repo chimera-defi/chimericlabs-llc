@@ -13,7 +13,7 @@ for d in "$ACQ" "$PAGE"; do [ -d "$d" ] || { echo "missing $d (set TOKEN_USAGE_S
 old_data() {  # write the live data.json to handoff/ via a fresh temp file, so a symlink there is replaced, not followed
   local tmp; tmp=$(mktemp "$PAGE/handoff/.old_data.XXXXXX") || return 1
   if git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$tmp"; then
-    mv -f "$tmp" "$PAGE/handoff/.old_data.json"
+    mv -fT "$tmp" "$PAGE/handoff/.old_data.json"
   else
     rm -f "$tmp"; return 1
   fi
