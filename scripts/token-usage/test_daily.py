@@ -366,6 +366,11 @@ class DelegateYield(unittest.TestCase):
                 self.assertEqual(delegate_yield.attribution_of_coauthors("Devin SWE 9.1 Max <noreply@cognition.ai>"),
                                  ("Devin", "Devin SWE 9.1 Max"))
 
+                self.assertEqual(delegate_yield.attribution_of_coauthors("swe-9-1-max <noreply@cognition.ai>"),
+                                 ("Devin", "Devin SWE 9.1 Max"))
+                self.assertEqual(delegate_yield.attribution_of_text("swe-9-1-max"), ("Devin", "Devin SWE 9.1 Max"))
+                self.assertEqual(delegate_yield.attribution_of_text("deepseek-v4.1-flash-free")[0], "DeepSeek free")
+
     def test_unattributed_table_shows_weekly_share(self):
         out = delegate_yield.unattributed_table([
             {"week": "2026-12-14", "swarm_commits": 100, "unattributed_swarm_commits": 4, "unattributed_share": 4.0}])
