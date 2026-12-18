@@ -601,7 +601,8 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
             landed_shas.add(s); sha_lane.setdefault(s, lane); sha_model.setdefault(s, model or "")
     sha_lane["_pr_landed"] = landed_shas
 def rv_stats(status):
-    rv = {"land": 0, "drop": 0, "other": 0, "changed": 0, "runs": 0}; rx = re.compile(r"VERDICT\W*?(land|drop)\b(?!\W*\|)", re.I)
+    # skip only the brief's "land | drop" template: a real verdict may use "|" before its reason
+    rv = {"land": 0, "drop": 0, "other": 0, "changed": 0, "runs": 0}; rx = re.compile(r"VERDICT\W*?(land|drop)\b(?!\s*\|\s*(?:land|drop)\b)", re.I)
     for p in status:
         if not p[2].startswith("rv") or not done_state(p): continue
         rv["runs"] += 1; n, _ = receipt_commits(p)
