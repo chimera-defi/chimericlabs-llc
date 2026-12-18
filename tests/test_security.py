@@ -209,6 +209,19 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertNotIn("alert(2)", out)
             self.assertIn("<p>ok</p>", out)
 
+    def test_drops_noscript_markup_a_browser_reads_as_raw_text(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            # With scripting on, the browser ends <noscript> at the first </noscript>, even inside a quoted attribute.
+            parser.feed('<main><noscript><p title="</noscript><img src=x onerror=alert(1)>"></noscript>'
+                        '<p>ok</p></main>')
+            parser.close()
+            out = "".join(parser.output)
+            self.assertNotIn("onerror", out)
+            self.assertNotIn("<img", out)
+            self.assertIn("<p>ok</p>", out)
+
     def test_drops_comments_a_browser_closes_early(self):
         from mirror_eth2_articles import ArticleMirror
         with tempfile.TemporaryDirectory() as d:
