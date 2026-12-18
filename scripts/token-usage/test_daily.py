@@ -486,6 +486,30 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual({p["number"] for p in visible}, {1, 2})
         self.assertIsNone(merged_after_failure)
 
+    def test_merged_pr_commits_count_as_landed_when_lane_is_known(self):
+        with tempfile.TemporaryDirectory() as t:
+            commits, handoff, home = (os.path.join(t, n) for n in ("commits.csv", "handoff", "home"))
+            os.mkdir(handoff); os.makedirs(os.path.join(home, ".cache"))
+            full = "abcdef1234567890abcdef1234567890abcdef12"
+            row = commit_row(full, "2026-12-15", 7, 0, on_main=0)
+            row["coauthors"] = "DeepSeek V4.1 Flash"
+            write_commits(commits, [row])
+            with open(os.path.join(handoff, "commits_by_project.csv"), "w", newline="") as fh:
+                csv.writer(fh).writerows([["project", "github_repo"], ["p", "octo/repo"]])
+            pr = {"number": 1, "mergedAt": "2026-12-15T00:00:00Z", "headRefName": "lane/task-swarm", "headRefOid": full}
+            api = [{"sha": full, "commit": {"message": "work", "author": {"name": "chimera", "email": "c@x"}}}]
+            def fake_run(cmd, *args, **kwargs):
+                payload = [pr] if cmd[:3] == ["gh", "pr", "list"] else api
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(payload), stderr="")
+            acc, sha_lane, sha_model = defaultdict(delegate_yield.blank), {}, {}
+            with mock.patch.object(delegate_yield, "HOME", home), mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+                delegate_yield.prs_into(acc, commits, handoff, {"task": "DeepSeek"}, {}, sha_lane, sha_model)
+                delegate_yield.commits_into(acc, commits, sha_lane, sha_model, swarm_shas=set())
+            got = acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]
+            self.assertEqual((got["produced"], got["landed"], got["quality"]), (1, 1, 1))
+            self.assertEqual(acc[("DeepSeek", "", "2026-12-14")]["prs"], 1)
+            self.assertIn(full[:12], sha_lane["_pr_landed"])
+
     def test_swarm_branch_shas_from_lane_swarm_refs(self):
         with tempfile.TemporaryDirectory() as t:
             repo = os.path.join(t, "repo")
