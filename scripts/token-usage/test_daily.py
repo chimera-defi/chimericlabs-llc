@@ -314,6 +314,40 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual(delegate_yield.model_of_id("claude-opus-4-1-20250805"), "Claude Opus 4.1")
         self.assertEqual(delegate_yield.model_of_id("claude-haiku-4-5"), "Claude Haiku 4.5")
 
+    def test_deepseek_spelling_variants_parse_lane_and_model_version(self):
+        cases = [
+            ("deepseek-v4.1-flash <noreply@opencode.ai>", ("DeepSeek", "DeepSeek V4.1 Flash")),
+            ("DeepSeek V4.1 Flash <noreply@deepseek.com>", ("DeepSeek", "DeepSeek V4.1 Flash")),
+            ("DeepSeek v4.1 Flash <noreply@deepseek.com>", ("DeepSeek", "DeepSeek V4.1 Flash")),
+            ("opencode-go/deepseek-v4.1-flash <noreply@opencode.ai>", ("DeepSeek", "DeepSeek V4.1 Flash")),
+            ("DeepSeek <noreply@deepseek.com>", ("DeepSeek", "DeepSeek")),
+        ]
+        for trailer, expected in cases:
+            with self.subTest(trailer=trailer):
+                self.assertEqual(delegate_yield.attribution_of_coauthors(trailer), expected)
+        self.assertEqual(delegate_yield.attribution_of_text("deepseek-v4.1-flash"), ("DeepSeek", "DeepSeek V4.1 Flash"))
+        self.assertEqual(delegate_yield.model_of_id("deepseek-v4.2-flash"), "DeepSeek V4.2 Flash")
+
+    def test_routing_trailer_by_model_supplies_canonical_spellings(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "routing.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"lanes": {"devin": {"model": "swe-9-1-max", "trailer_by_model": {
+                    "swe-9-1": "Devin SWE 9.1 <noreply@cognition.ai>",
+                    "swe-9-1-max": "Devin SWE 9.1 Max <noreply@cognition.ai>"}}}}, fh)
+            with mock.patch.dict(os.environ, {"SWARM_ROUTING": path}):
+                self.assertEqual(delegate_yield.routing_aliases()["swe-9-1-max"], "Devin SWE 9.1 Max")
+                self.assertEqual(delegate_yield.model_of_id("swe-9-1-max"), "Devin SWE 9.1 Max")
+                self.assertEqual(delegate_yield.attribution_of_coauthors("Devin SWE 9.1 Max <noreply@cognition.ai>"),
+                                 ("Devin", "Devin SWE 9.1 Max"))
+
+    def test_unattributed_table_shows_weekly_share(self):
+        out = delegate_yield.unattributed_table([
+            {"week": "2026-12-14", "swarm_commits": 100, "unattributed_swarm_commits": 4, "unattributed_share": 4.0}])
+        self.assertIn("2026-12-14", out)
+        self.assertIn("Unattributed share", out)
+        self.assertIn("4.0%", out)
+
     def test_table_escapes_model_and_lane_html(self):
         lane, model = delegate_yield.attribution_of_coauthors("DeepSeek <img src=x onerror=alert(1)//")
         self.assertEqual(lane, "DeepSeek")
