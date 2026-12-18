@@ -586,6 +586,14 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual(f["flag"], "HIGH TOKENS, NO LANDED WORK")
         self.assertEqual((f["share_runs_with_commit"], f["share_branches_landed"]), (0.0, 0.0))
 
+    def test_calls_total_is_the_sum_of_row_calls(self):
+        with_calls, with_runs = delegate_yield.blank(), delegate_yield.blank()
+        with_calls.update(calls=5); with_runs.update(runs=2)  # no token data: the row shows its runs as calls
+        total = delegate_yield.blank()
+        for part in (with_calls, with_runs): delegate_yield.merge_into(total, part)
+        row_calls = [delegate_yield.finish_row(lane, "total", a)["calls"] for lane, a in (("A", with_calls), ("B", with_runs))]
+        self.assertEqual(delegate_yield.finish_row("All lanes", "total", total)["calls"], sum(row_calls))
+
     def test_direct_subq_runs_count_for_subq(self):
         with tempfile.TemporaryDirectory() as t:
             open(os.path.join(t, "STATUS.tsv"), "w").write("h\n")

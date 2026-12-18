@@ -645,6 +645,7 @@ def merge_into(dst, a):
     for k in FIELDS:
         if k == "cost":
             if a["cost_known"]: dst["cost"] = (dst["cost"] or 0.0) + a["cost"]; dst["cost_known"] = True
+        elif k == "calls": dst[k] += a[k] or a["runs"]  # a row shows calls or its runs, so a total must add the same value
         else: dst[k] += a[k]
     dst["tokens_known"] = dst["tokens_known"] or a["tokens_known"]
 def main():
