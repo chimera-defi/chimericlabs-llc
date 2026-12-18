@@ -8,9 +8,12 @@ usage: snapshot_weekly.py [--csv PATH] [--sync-from PATH]
 Product split (Claude Code / Chats / Cowork / Other) is only on the web Settings > Usage page; the CLI does
 not print it, so those columns stay empty until something supplies them.
 """
-import argparse, csv, datetime as dt, os, re, subprocess, sys, tempfile
+import argparse, csv, datetime as dt, io, re, subprocess, sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import write_text  # noqa: E402
 
 COLS = ["date", "week_reset", "percent_used", "fable_percent",
         "split_claude_code", "split_chats", "split_cowork", "split_other", "sampled_at"]
@@ -53,25 +56,14 @@ def main():
     today = now.date().isoformat()
     if today not in rows:
         rows[today] = {"date": today, **read_usage(now)}
-    a.csv.parent.mkdir(parents=True, exist_ok=True)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, COLS, restval="", lineterminator="\r\n")
+    w.writeheader()
+    w.writerows(rows[d] for d in sorted(rows))
     try:
-        mode = a.csv.stat().st_mode & 0o777
-    except OSError:
-        mode = 0o644
-    fd, tmp = tempfile.mkstemp(prefix=".weekly_limit-", suffix=".tmp", dir=os.fspath(a.csv.parent))
-    try:
-        with os.fdopen(fd, "w", newline="") as f:
-            w = csv.DictWriter(f, COLS, restval="")
-            w.writeheader()
-            w.writerows(rows[d] for d in sorted(rows))
-        os.chmod(tmp, mode)
-        os.replace(tmp, a.csv)
-    except BaseException:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-        raise
+        write_text(a.csv, buf.getvalue())
+    except (OSError, ValueError) as error:
+        sys.exit(f"snapshot_weekly: {error}")
     print(f"{a.csv}: {len(rows)} rows, today {rows[today]}")
 
 

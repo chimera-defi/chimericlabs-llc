@@ -300,6 +300,11 @@ class CleanTag(unittest.TestCase):
                     '<link rel="icon" href="data:image/svg+xml,%3Csvg%3E">']:
             self.assertEqual(share.clean_tag(tag), tag)
 
+    def test_drops_meta_refresh_with_an_unquoted_http_equiv(self):
+        for tag in ('<meta http-equiv=refresh content="0;url=https://evil.test/">',
+                    '<meta HTTP-EQUIV = refresh content="0;url=javascript:alert(1)">'):
+            self.assertEqual(share.clean_tag(tag), "")
+
     def test_drops_srcdoc_and_object_data_urls(self):
         cleaned = share.clean_tag('<iframe srcdoc="<script>x</script>" src="/a"></iframe>')
         self.assertNotIn("srcdoc", cleaned)
@@ -418,6 +423,49 @@ class LocalFileBoundaries(unittest.TestCase):
             self.assertFalse(target.is_symlink())
             self.assertEqual(target.read_text(), "NEW")
             self.assertEqual(target.stat().st_mode & 0o777, 0o644)
+
+    def test_safe_write_refuses_a_symlinked_parent_directory(self):
+        from safe_write import write_text
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = root / "outside"
+            (outside / "sub").mkdir(parents=True)
+            (root / "site").mkdir()
+            (root / "site" / "link").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                write_text(root / "site" / "link" / "sub" / "pwn.txt", "PWNED")
+            self.assertEqual(list((outside / "sub").iterdir()), [])
+
+    def test_share_atomic_save_refuses_a_symlinked_parent_directory(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = root / "outside"
+            (outside / "sub").mkdir(parents=True)
+            (root / "site").mkdir()
+            (root / "site" / "link").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                share.atomic_save(root / "site" / "link" / "sub" / "out.txt",
+                                  lambda tmp: tmp.write_text("PWNED"))
+            self.assertEqual(list((outside / "sub").iterdir()), [])
+
+    def test_snapshot_weekly_refuses_a_symlinked_parent_directory(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = root / "outside"
+            outside.mkdir()
+            today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+            cols = ("date,week_reset,percent_used,fable_percent,split_claude_code,split_chats,"
+                    "split_cowork,split_other,sampled_at")
+            victim = outside / "weekly_limit.csv"
+            # The short second row is rewritten with every column by the old code, so an overwrite is visible.
+            victim.write_text(cols + "\n" + f"{today},2026-12-20T00:00:00+00:00,50,,,,,,\n" + "2020-01-01,short\n")
+            before = victim.read_text()
+            (root / "link").symlink_to(outside, target_is_directory=True)
+            p = subprocess.run([sys.executable, "-I", str(REPO / "scripts/token-usage/snapshot_weekly.py"),
+                                "--csv", str(root / "link" / "weekly_limit.csv")], capture_output=True, text=True)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("symlinked directory", p.stderr)
+            self.assertEqual(victim.read_text(), before)
 
     def test_commit_sweep_does_not_unpickle_cache(self):
         with tempfile.TemporaryDirectory() as d:
