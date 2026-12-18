@@ -93,15 +93,14 @@ def main():
     ap.add_argument("out", metavar="OUT_DIR", type=pathlib.Path, help="directory to write the two copies into")
     ap.add_argument("--check", action="store_true", help="prove each <article> and the shared pictures match the source")
     args = ap.parse_args()
-    try:
-        args.out.mkdir(parents=True, exist_ok=True)
-    except OSError as error:
-        sys.exit(f"build_explainer_copy: {args.out}: {error}")
     ok = True
     sources = {}
     for page, (name, canonical) in PAGES.items():
         try:
-            source = sources[page] = (ROOT / page).read_text()
+            source_path = ROOT / page
+            if not source_path.resolve().is_relative_to(ROOT.resolve()):
+                raise ValueError(f"refusing to read {page} outside the site")
+            source = sources[page] = source_path.read_text()
             built = build(source, canonical)
             write_text(args.out / name, built)
         except (OSError, ValueError) as error:

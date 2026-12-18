@@ -66,7 +66,6 @@ def export(unified, out_dir, map_csv=MAP, aliases_path=ALIASES, through=None):
                     continue
                 seen.add(fp)
             c[0] += 1
-    os.makedirs(out_dir, exist_ok=True)
     end = through or max(d for d, _ in per)
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")

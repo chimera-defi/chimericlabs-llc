@@ -39,7 +39,6 @@ def _run():
             gap = int(r['tokens_' + actor]) - have[actor, r['date']]
             if gap > 0 or (gap < 0 and actor == 'codex'): out.append((r['date'], 'unattributed' if actor == 'claude' else 'codex', '-' if actor == 'claude' else 'gap', 0, 0, 0, 0, gap))
     out.sort()
-    D.mkdir(exist_ok=True)
     buf = io.StringIO()
     w = csv.writer(buf); w.writerow(['date', 'source', 'model', 'input', 'cache_write', 'cache_read', 'output', 'total']); w.writerows(out)
     write_text(D / 'tokens_daily.csv', buf.getvalue())

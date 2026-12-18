@@ -32,7 +32,7 @@ class Links(HTMLParser):
             self.found.append(a["src"])
 
 
-REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"refresh"|'refresh'|refresh)""", re.I)
+REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh)""", re.I)
 
 
 def is_page_text(text):
