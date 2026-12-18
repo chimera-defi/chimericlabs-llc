@@ -16,6 +16,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import urlopen
 
 from share import clean_tag
+from safe_write import refuse_symlinked_parent
 
 
 ARTICLES = {
@@ -33,9 +34,9 @@ def write_asset(path, data):
     """Write fetched bytes atomically, replacing a symlink instead of following it."""
     if path.name in ("", ".", ".."):
         raise ValueError(f"invalid asset name: {path.name!r}")
+    refuse_symlinked_parent(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    if path.parent.is_symlink():
-        raise ValueError(f"refusing to write through symlinked directory: {path.parent}")
+    refuse_symlinked_parent(path)
     fd, tmp = tempfile.mkstemp(prefix=".mirror-", dir=os.fspath(path.parent))
     try:
         with os.fdopen(fd, "wb") as fh:
@@ -199,7 +200,7 @@ class ArticleMirror(HTMLParser):
         self.handle_data(f"&#{name};")
 
     def handle_comment(self, data):
-        self.handle_data(f"<!--{data}-->")
+        pass  # a browser closes <!--> and <!---> early, so re-emitting a comment can turn its text into markup
 
     def handle_decl(self, decl):
         self.handle_data(f"<!{decl}>")

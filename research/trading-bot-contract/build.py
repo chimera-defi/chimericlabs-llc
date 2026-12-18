@@ -10,6 +10,8 @@ from html import escape
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / 'scripts'))
+from safe_write import write_text  # noqa: E402
 D = json.load(open(HERE / 'data.json'))
 MINUS = '−'
 
@@ -147,7 +149,7 @@ out = re.sub(r'\{\{(chart:\w+|table:\w+)\}\}', lambda m: BLOCKS[m.group(1)](), s
 out = re.sub(r'\{\{([\w.]+(?:\|\w+)?)\}\}', sub, out)
 if '{{' in out:
     sys.exit('build: unresolved token near ' + out[out.index('{{'):][:80])
-(HERE / 'index.html').write_text(out)
+write_text(HERE / 'index.html', out)
 
 # coverage: numbers typed in the source outside tags, scripts, styles and tokens
 txt = re.sub(r'<(script|style|svg)\b.*?</\1>', '', src, flags=re.S)
