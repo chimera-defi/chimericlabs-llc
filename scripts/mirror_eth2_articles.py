@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit, urlunsplit
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, build_opener
 
 from share import clean_tag
 from safe_write import refuse_symlinked_parent
@@ -56,6 +56,24 @@ def same_origin(url, base):
     return a.scheme.lower() == b.scheme.lower() and a.netloc.lower() == b.netloc.lower()
 
 
+class OriginError(ValueError):
+    pass
+
+
+class _SameOriginRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not same_origin(newurl, req.full_url):
+            raise OriginError(f"Refusing redirect outside the source origin: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = build_opener(_SameOriginRedirect())
+
+
+def urlopen(url, timeout=60):
+    return _OPENER.open(url, timeout=timeout)
+
+
 @cache
 def fetch(url, attempts=3):
     if urlsplit(url).scheme.lower() not in ("http", "https"):
@@ -67,8 +85,10 @@ def fetch(url, attempts=3):
             with urlopen(url, timeout=60) as response:
                 final = getattr(response, "geturl", lambda: url)()
                 if not same_origin(final, url):
-                    raise ValueError(f"Refusing redirect outside the source origin: {final}")
+                    raise OriginError(f"Refusing redirect outside the source origin: {final}")
                 return response.read()
+        except OriginError:
+            raise
         except (OSError, URLError, ValueError, http.client.HTTPException) as error:
             if attempt == attempts:
                 raise ValueError(f"Could not fetch {url}: {error}") from error

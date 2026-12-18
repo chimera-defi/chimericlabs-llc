@@ -68,7 +68,9 @@ def lane_of_text(text):
     return None
 def _clean_name(name):
     n = re.sub(r"<[^>]*>", "", name or "")
-    n = re.sub(r"\S*@\S*", "", n)  # PR commit authors arrive as "name email": the address never belongs in a model name
+    # PR commit authors arrive as "name email": the address never belongs in a model name.
+    # Require a dotted domain so real model ids with "@" (e.g. Vertex snapshot ids) survive.
+    n = re.sub(r"\S*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}\S*", "", n)
     return re.sub(r"\s+", " ", n).strip()
 
 _routing_cache = {}
@@ -140,6 +142,7 @@ def _names(text):
 def model_of_id(mid):
     m = re.sub(r"\s+", " ", (mid or "").strip())
     if not m: return ""
+    if m == "<synthetic>": return m
     routing = routing_aliases()
     if m.lower() in routing: return routing[m.lower()]
     key = m.rsplit("/", 1)[-1].lower()

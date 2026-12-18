@@ -86,7 +86,7 @@ def transcripts():
         sub = "/subagents/" in f
         meta = {}
         mf = f[:-6] + ".meta.json"
-        if os.path.exists(mf):
+        if os.path.exists(mf) and not os.path.islink(mf) and is_inside(TR, mf):
             try:
                 with open(mf) as fh:
                     meta = json.load(fh)
@@ -330,7 +330,12 @@ def main():
         block = load_json(out)  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
     else: block = build(); write_text(out, json.dumps(block, indent=1))
     if "--snippet" in sys.argv:
-        m = load_json(merge)["mcp"]["summary"] if merge else load_json(sys.argv[sys.argv.index("--mcp-data") + 1])["mcp"]["summary"]
+        if merge:
+            m = load_json(merge)["mcp"]["summary"]
+        else:
+            mcp_data = sys.argv[sys.argv.index("--mcp-data") + 1]
+            refuse_input(mcp_data)
+            m = load_json(mcp_data)["mcp"]["summary"]
         write_text(sys.argv[sys.argv.index("--snippet") + 1], snippet(block, m))
     if merge:
         d = load_json(merge); d["traffic"] = block

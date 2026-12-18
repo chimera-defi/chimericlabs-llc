@@ -19,8 +19,10 @@ def refuse_symlinked_parent(path):
     Checking only path.parent.is_symlink() misses a symlink higher up: root/link -> outside
     with root/link/sub/file still has a real directory as its immediate parent.
     """
-    parent = os.path.abspath(os.fspath(Path(path).parent))
-    if os.path.realpath(parent) != parent:
+    raw_parent = os.fspath(Path(path).parent)
+    parent = os.path.abspath(raw_parent)
+    # Resolve the path as written: abspath collapses ".." before realpath would see a symlink before it.
+    if os.path.realpath(raw_parent) != parent:
         raise ValueError(f"refusing to write through symlinked directory: {parent}")
 
 
