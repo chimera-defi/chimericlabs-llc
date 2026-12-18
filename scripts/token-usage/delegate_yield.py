@@ -61,7 +61,7 @@ def add(dst, f, v):
     else: dst[f] += v
 def lane_of_text(text):
     t = (text or "").lower()
-    for pat, lane in ((r"hy4", "HY4 free"), (r"mimo", "MiMo free"), (r"deepseek[^,|]*free", "DeepSeek free"), (r"deepseek|opencode", "DeepSeek"), (r"subq|savant", "SubQ"), (r"devin", "Devin"), (r"grok", "Grok"),
+    for pat, lane in ((r"hy4", "HY4 free"), (r"mimo", "MiMo free"), (r"deepseek[^,|]*free", "DeepSeek free"), (r"subq|savant", "SubQ"), (r"deepseek|opencode", "DeepSeek"), (r"devin", "Devin"), (r"grok", "Grok"),
                       (r"gemini|hydrogen|neon|antigravity|google", "Gemini"), (r"haiku", "Claude Haiku"), (r"fable", "Claude Fable"),
                       (r"opus", "Claude Opus"), (r"sonnet", "Claude Sonnet"), (r"gpt|codex|astra|openai", "Codex")):
         if re.search(pat, t): return lane
@@ -149,7 +149,7 @@ def model_of_id(mid):
     # A minor version may have several digits, but eight digits at the end are the snapshot date.
     cm = re.fullmatch(r"claude-(haiku|sonnet|opus|fable)-(\d+)(?:-(?!\d{8}$)(\d+))?(?:-\d{8})?", key)
     if cm: return f"Claude {cm.group(1).title()} {cm.group(2)}" + (f".{cm.group(3)}" if cm.group(3) else "")
-    dm = re.fullmatch(r"(?:opencode-go/)?subq-savant-(\d+)[.-](\d+).*", m.lower())
+    dm = re.fullmatch(r"subq-savant-(\d+)[.-](\d+).*", key)
     if dm: return f"SubQ Savant {dm.group(1)}.{dm.group(2)}"
     if key.startswith("swe-"):
         bits = key.split("-")
