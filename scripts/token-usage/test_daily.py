@@ -346,6 +346,13 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual(delegate_yield.attribution_of_text("deepseek-v4.1-flash"), ("DeepSeek", "DeepSeek V4.1 Flash"))
         self.assertEqual(delegate_yield.model_of_id("deepseek-v4.2-flash"), "DeepSeek V4.2 Flash")
 
+    def test_provider_prefixed_subq_ids_stay_subq(self):
+        for mid, model in (("opencode/subq-savant-1.4-free", "SubQ Savant 1.4"),
+                           ("opencode-go/subq-savant-1.5-free", "SubQ Savant 1.5")):
+            with self.subTest(mid=mid):
+                self.assertEqual(delegate_yield.attribution_of_text(mid), ("SubQ", model))
+                self.assertEqual(delegate_yield.attribution_of_coauthors(mid + " <noreply@subq.ai>"), ("SubQ", model))
+
     def test_routing_trailer_by_model_supplies_canonical_spellings(self):
         with tempfile.TemporaryDirectory() as t:
             path = os.path.join(t, "routing.json")
