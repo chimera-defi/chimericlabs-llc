@@ -209,6 +209,18 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertNotIn("alert(2)", out)
             self.assertIn("<p>ok</p>", out)
 
+    def test_drops_comments_a_browser_closes_early(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            # HTMLParser keeps <!--> open, but a browser closes it there, so its text would become markup.
+            parser.feed('<main><!--><script>alert(1)</script>--><p>ok</p></main>')
+            parser.close()
+            out = "".join(parser.output)
+            self.assertNotIn("script", out.lower())
+            self.assertNotIn("alert", out)
+            self.assertIn("<p>ok</p>", out)
+
     def test_fetch_refuses_local_file_url(self):
         import mirror_eth2_articles as m
         with self.assertRaises(ValueError):
