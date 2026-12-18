@@ -135,7 +135,8 @@ class ArticleMirror(HTMLParser):
             if tag == self.skipping:
                 self.skip_depth += 1
             return
-        if tag == "script":
+        if tag in ("script", "noscript"):
+            # With scripting on, a browser reads noscript as raw text, so its markup must not be re-emitted.
             self.skipping = tag
             self.skip_depth = 1
             return
@@ -174,7 +175,7 @@ class ArticleMirror(HTMLParser):
             )
 
     def handle_startendtag(self, tag, attrs):
-        if tag == "script":
+        if tag in ("script", "noscript"):
             return
         self.handle_starttag(tag, attrs)
 
