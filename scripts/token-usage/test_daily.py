@@ -265,6 +265,13 @@ class Daily(unittest.TestCase):
 
 
 class DelegateYield(unittest.TestCase):
+    def test_author_email_never_reaches_a_model_name(self):
+        for who in ("Claude Sonnet 4.6 someone@example.com", "GPT-5 Codex codex@openai.com", "ChatGPT noreply@openai.com"):
+            lane, model = delegate_yield.attribution_of_text(who)
+            self.assertTrue(lane, who)
+            self.assertNotIn("@", model)
+        self.assertEqual(delegate_yield.attribution_of_text("Claude Sonnet 4.6 someone@example.com")[1], "Claude Sonnet 4.6")
+
     def test_lane_from_coauthors_and_author(self):
         self.assertEqual(delegate_yield.lane_of_coauthors("DeepSeek V4.1 Flash"), "DeepSeek")
         self.assertEqual(delegate_yield.lane_of_coauthors("Claude Sonnet 5.5|Gemini 4 Neon"), "Claude Sonnet")
