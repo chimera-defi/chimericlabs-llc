@@ -97,7 +97,7 @@ def main(mode):
             sys.exit(f"portfolio_inventory: could not fetch repos: {error}")
         snap = {"as_of": dt.datetime.now(dt.UTC).strftime("%Y-%m-%d"), "repos": repos}
         matched(SNAP, ptxt, p, "repo-snapshot"); matched(LIST, ptxt, p, "inventory-list"); matched(HOME, htxt, h, "homepage count")
-        ptxt = SNAP.sub(lambda m: m.group(1) + json.dumps(snap, separators=(",", ":")).replace("</", "<\\/") + m.group(3), ptxt)
+        ptxt = SNAP.sub(lambda m: m.group(1) + json.dumps(snap, separators=(",", ":")).replace("<", "\\u003c") + m.group(3), ptxt)
         ptxt = LIST.sub(lambda m: m.group(1) + noscript(repos) + m.group(3), ptxt)
         htxt = HOME.sub(lambda m: m.group(1) + str(len(repos)) + m.group(3), htxt)
         if not write_inside(root, pp, ptxt) or not write_inside(root, hp, htxt):

@@ -81,7 +81,7 @@ def clean_tag(tag):
     if not m:
         return tag
     tag_name = m[1][1:].lower()
-    if tag_name == "base":
+    if tag_name in ("base", "script"):
         return ""
     # A browser keeps the first of duplicate attributes, so any refresh value drops the tag.
     if tag_name == "meta" and any(
@@ -89,6 +89,11 @@ def clean_tag(tag):
         for name, _, val in TAG_ATTR.findall(m[2])
     ):
         return ""
+    # SVG animation can retarget an element at a javascript: or data: URL after cleaning.
+    if tag_name in ("animate", "set", "animatemotion", "animatetransform"):
+        target = (attrs(tag).get("attributename") or "").strip().lower()
+        if target.startswith("on") or URL_ATTR_NAME.search(target):
+            return ""
 
     def fix(a):
         name, eq, val = a[1], a[2], a[3]
@@ -97,7 +102,9 @@ def clean_tag(tag):
             return ""
         if val and (low == "data" or URL_ATTR_NAME.search(name)):
             url = CONTROL.sub("", html.unescape(val.strip("\"'"))).lower()
-            dangerous_data = url.startswith("data:image/svg+xml") and tag_name not in ("img", "link")
+            dangerous_data = url.startswith("data:") and not (
+                tag_name in ("img", "link") and url.startswith("data:image/")
+            )
             if url.startswith(DANGEROUS_SCHEMES) or dangerous_data:
                 return f'{name}{eq}"#"'
         return a[0]

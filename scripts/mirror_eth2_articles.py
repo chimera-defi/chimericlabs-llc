@@ -84,7 +84,10 @@ def shared_css(href, source, origin, assets):
     name = Path(urlsplit(href).path).name
     if name in ("", ".", ".."):
         raise ValueError(f"stylesheet has no usable file name: {href}")
-    css = fetch(source_url(source, href)).decode("utf-8")
+    css_url = source_url(source, href)
+    if urlsplit(css_url).netloc.lower() != urlsplit(source).netloc.lower():
+        raise ValueError(f"refusing to fetch stylesheet from another host: {href}")
+    css = fetch(css_url).decode("utf-8")
 
     def replace_url(match):
         path = match[2]
@@ -187,7 +190,8 @@ class ArticleMirror(HTMLParser):
             return
         if tag == "main":
             self.in_main = False
-        self.output.append(f"</{tag}>")
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9:-]*", tag):
+            self.output.append(f"</{tag}>")
 
     def handle_data(self, data):
         if self.skipping:
@@ -209,7 +213,7 @@ class ArticleMirror(HTMLParser):
         pass  # a browser closes <!--> and <!---> early, so re-emitting a comment can turn its text into markup
 
     def handle_decl(self, decl):
-        if not self.skipping:
+        if not self.skipping and re.fullmatch(r"DOCTYPE\s+html", decl.strip(), re.I):
             self.output.append(f"<!{decl}>")
 
 

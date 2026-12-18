@@ -33,7 +33,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from safe_write import write_text  # noqa: E402
+from safe_write import refuse_symlinked_parent, write_text  # noqa: E402
 
 # restored/ holds repos archived on 2026-11-08 (extracted from the archive tgz) so their commits stay in the series
 ROOTS = [os.path.expanduser(p) for p in ("~/workspace", "~/.sessions", "~/worktrees", "~/claude-usage-audit/restored")]
@@ -233,18 +233,23 @@ def main():
         print(f"{os.path.basename(os.path.dirname(common)) or common}: {len(rows)}", file=sys.stderr, flush=True)
     if args.roots == ROOTS:  # a --roots run sees only some stores: keep the others' rows
         cached = {k: v for k, v in cached.items() if k in stores}
-    os.makedirs(os.path.dirname(store_file), exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=".commit_rows-", suffix=".tmp", dir=os.path.dirname(store_file))
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump({"ver": ver, "rows": cached}, fh)
-        os.replace(tmp, store_file)
-    except BaseException:
+        refuse_symlinked_parent(store_file)
+        os.makedirs(os.path.dirname(store_file), exist_ok=True)
+        refuse_symlinked_parent(store_file)
+        fd, tmp = tempfile.mkstemp(prefix=".commit_rows-", suffix=".tmp", dir=os.path.dirname(store_file))
         try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-        raise
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump({"ver": ver, "rows": cached}, fh)
+            os.replace(tmp, store_file)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+    except (OSError, ValueError) as error:
+        sys.exit(f"commit_sweep: {error}")
     rows.sort(key=lambda r: (r[2], r[0]))
     header = ["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject"] \
         + ["added_" + c for c in CATS] + ["removed_" + c for c in CATS] + ["coauthors"]
