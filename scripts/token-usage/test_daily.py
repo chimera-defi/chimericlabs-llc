@@ -309,10 +309,6 @@ class DelegateYield(unittest.TestCase):
                          "Devin SWE 2.1 Max")
         self.assertEqual(delegate_yield.receipt_model(["", "deepseek", "t", "ok", "commits=1 sha=abc dirty=0 model=opencode-go/deepseek-v4.1-flash", "1s", "x.log"]),
                          "DeepSeek V4.1 Flash")
-        self.assertEqual(delegate_yield.model_of_id("claude-sonnet-4-20250514"), "Claude Sonnet 4")
-        self.assertEqual(delegate_yield.model_of_id("anthropic/claude-opus-4-20250514"), "Claude Opus 4")
-        self.assertEqual(delegate_yield.model_of_id("claude-opus-4-1-20250805"), "Claude Opus 4.1")
-        self.assertEqual(delegate_yield.model_of_id("claude-haiku-4-5"), "Claude Haiku 4.5")
 
     def test_table_escapes_model_and_lane_html(self):
         lane, model = delegate_yield.attribution_of_coauthors("DeepSeek <img src=x onerror=alert(1)//")

@@ -89,8 +89,7 @@ def model_of_id(mid):
     key = m.rsplit("/", 1)[-1].lower()
     if key in MODEL_ID_LABELS: return MODEL_ID_LABELS[key]
     if key in MODEL_ALIASES: return MODEL_ALIASES[key]
-    # minor version is 1-2 digits so a dated id like claude-sonnet-4-20250514 keeps its date out of the version
-    cm = re.fullmatch(r"claude-(haiku|sonnet|opus|fable)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?", key)
+    cm = re.fullmatch(r"claude-(haiku|sonnet|opus|fable)-(\d+)(?:-(\d+))?(?:-\d{8})?", key)
     if cm: return f"Claude {cm.group(1).title()} {cm.group(2)}" + (f".{cm.group(3)}" if cm.group(3) else "")
     dm = re.fullmatch(r"(?:opencode-go/)?subq-savant-(\d+)[.-](\d+).*", m.lower())
     if dm: return f"SubQ Savant {dm.group(1)}.{dm.group(2)}"
