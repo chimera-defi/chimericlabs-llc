@@ -693,7 +693,7 @@
       <figcaption>Must go 0x00 → 0x01 first. Neither step exits the validator. EIP-8483 text requires 0x02 for PQ registration; spec #5975 (merged Dec 8) also accepts 0x01 — only 0x00 is blocked. Final rules set at Hegotá. Both transitions irreversible.</figcaption>
     </figure>
 
-    <p><strong>0x00</strong> — The credential is a hash of the BLS withdrawal key (a separate BLS12-381 key, generated at setup by staking-deposit-cli). Most 0x00 validators date from before Shapella (April 2023); EIP-8365 notes ~9,200 remained on mainnet as of August 2026. No withdrawals of any kind are processed. Under draft EIP-8530, validators on 0x00 at the migration fork would have no withdrawal address and their funds would be locked. <em>Priority: upgrade these first.</em></p>
+    <p><strong>0x00</strong> — The credential is a hash of the BLS withdrawal key (a separate BLS12-381 key, generated at setup by staking-deposit-cli). Most 0x00 validators date from before Shapella (April 2023); EIP-8365 (August 2026) notes ~9,200 remained on mainnet. No withdrawals of any kind are processed. Under draft EIP-8530, validators on 0x00 at the migration fork would have no withdrawal address and their funds would be locked. <em>Priority: upgrade these first.</em></p>
     <p><strong>0x01</strong> — Ethereum execution address (secp256k1). Excess balance above 32 ETH sweeps automatically. Per EIP-8483 as written, 0x02 is required for PQ key registration — but consensus-specs <a href="https://github.com/ethereum/consensus-specs/pull/5975" target="_blank" rel="noopener">#5975</a> (merged Dec 8, 2026) also accepts 0x01, and the PQ fork may choose not to migrate 0x01 registrations. The rule today is: <em>not 0x00</em>. Watch for the final Hegotá scope decision (ACDE Dec 17).</p>
     <p><strong>0x02</strong> — Introduced by EIP-7251 with the Pectra upgrade (May 2025). Same structure as 0x01, different prefix, raised max effective balance (2,048 ETH), rewards compound. ethereum.org now calls it "the recommended choice for validators today." Prerequisites for PQ key registration under draft EIP-8483.</p>
   </section>
@@ -906,7 +906,7 @@
           <td><a href="https://eips.ethereum.org/EIPS/eip-8365" target="_blank" rel="noopener">EIP-8365</a></td>
           <td>Block new 0x00 deposits</td>
           <td>2026-07-18</td>
-          <td>Stops new 0x00 deposits on mainnet. ~9,200 existing 0x00 validators as of August 2026. BLSToExecutionChange upgrade remains available. Companion EIPs <strong>EIP-8433</strong> ("Retire 0x00 Validators" — force-exit at a capped rate after a grace period) and <strong>EIP-8367</strong> ("Balance sunset for retired BLS validators" — balance decays to zero over multi-year window) add a staged deprecation path. EIP-8530 (below) independently locks funds at the PQ fork for any 0x00 validators that miss the window.</td>
+          <td>Stops new 0x00 deposits on mainnet. ~9,200 existing 0x00 validators (per EIP-8365, August 2026). BLSToExecutionChange upgrade remains available. Companion EIPs <strong>EIP-8433</strong> ("Retire 0x00 Validators" — force-exit at a capped rate after a grace period) and <strong>EIP-8367</strong> ("Balance sunset for retired BLS validators" — balance decays to zero over multi-year window) add a staged deprecation path. EIP-8530 (below) independently locks funds at the PQ fork for any 0x00 validators that miss the window.</td>
         </tr>
         <tr>
           <td><a href="https://eips.ethereum.org/EIPS/eip-8483" target="_blank" rel="noopener">EIP-8483</a></td>
@@ -1225,7 +1225,7 @@
         <a href="https://eips.ethereum.org/EIPS/eip-7251" target="_blank" rel="noopener">EIP-7251: Increase MAX_EFFECTIVE_BALANCE</a> — compounding prefix 0x02, consolidation fee mechanics. Status: Final.
       </li>
       <li>
-        <a href="https://eips.ethereum.org/EIPS/eip-8365" target="_blank" rel="noopener">EIP-8365</a> — block new 0x00 deposits; ~9,200 mainnet 0x00 validators as of August 2026; companion EIPs for staged 0x00 deprecation. Status: Draft, created 2026-07-18.
+        <a href="https://eips.ethereum.org/EIPS/eip-8365" target="_blank" rel="noopener">EIP-8365</a> — block new 0x00 deposits; ~9,200 mainnet 0x00 validators (per EIP-8365, August 2026); companion EIPs for staged 0x00 deprecation. Status: Draft, created 2026-07-18.
       </li>
       <li>
         <a href="https://eips.ethereum.org/EIPS/eip-8483" target="_blank" rel="noopener">EIP-8483: PQ Material Registration</a> — EIP text requires 0x02; the merged spec <a href="https://github.com/ethereum/consensus-specs/pull/5975" target="_blank" rel="noopener">consensus-specs #5975 (Dec 8)</a> now also accepts 0x01 registration. 0x00 must do BLSToExecutionChange first. Final eligibility at Hegotá scope (ACDE Dec 17). Status: Draft, created 2026-11-02.
