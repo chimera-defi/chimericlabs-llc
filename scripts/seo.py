@@ -6,11 +6,11 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
-from html import escape, unescape
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 
-from check_orphans import inside_root
+from check_orphans import has_meta_refresh, inside_root
 from share import write_inside
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +34,7 @@ class Metadata(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag == "meta":
             self.redirect |= any(
-                name.lower() == "http-equiv" and unescape(value or "").strip().lower() == "refresh"
+                name.lower() == "http-equiv" and (value or "").strip().lower() == "refresh"
                 for name, value in attrs
             )
         attrs = dict(attrs)
@@ -102,7 +102,7 @@ def check_or_apply(apply):
     sitemap = ROOT / "sitemap.xml"
     robots = ROOT / "robots.txt"
     urls = {BASE + path.parent.relative_to(ROOT).as_posix() + "/" for path in paths
-            if not REDIRECT.search(read(path))}  # redirect stubs stay out of the sitemap
+            if not has_meta_refresh(read(path))}  # redirect stubs stay out of the sitemap
     urls.update({BASE, BASE + "research.html", BASE + "portfolio.html"})
     xml = read(sitemap)
     missing = urls - {node.text for node in ET.fromstring(xml).findall("./{*}url/{*}loc")}

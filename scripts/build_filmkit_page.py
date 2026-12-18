@@ -37,7 +37,9 @@ def safe_href(value):
     if not isinstance(value, str):
         return ""
     compact = "".join(ch for ch in value if ch > " " and ch != "\x7f")
-    if compact.startswith(("//", "\\\\", "/\\")):
+    # Browsers treat backslashes as slashes for http(s) URLs, so any two leading
+    # slash-like characters (//, \\, /\, \/ etc.) are protocol-relative.
+    if len(compact) >= 2 and compact[0] in "/\\" and compact[1] in "/\\":
         return ""
     try:
         parts = urlsplit(value)
