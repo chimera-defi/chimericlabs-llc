@@ -12,17 +12,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import write_text  # noqa: E402
+from safe_write import load_json, write_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / 'research/trading-bot-contract/data.json'
 SRC = Path(sys.argv[1])
 now = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
-def load_json(path):
-    with open(path) as f:
-        return json.load(f)
-
-
 md, top, flows = (load_json(SRC / n) for n in ('multiday.json', 'topfill.json', 'flows.json'))
 WIN = sorted(md['windows'], key=lambda r: r['blocks'][0])           # oldest first
 LATEST = 14                                                          # the headline window: the last 14 days

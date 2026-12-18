@@ -1,4 +1,6 @@
-"""Atomic text/bytes writes that replace symlinks instead of following them."""
+"""Atomic text/bytes writes that replace symlinks instead of following them, and the two plain readers the scripts share."""
+import csv
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -44,3 +46,14 @@ def write_bytes(path, data):
 
 def write_text(path, text, encoding="utf-8"):
     return write_bytes(path, text.encode(encoding))
+
+
+def load_json(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+def read_rows(path):
+    """A CSV file as a list of dicts, one per row."""
+    with open(path) as f:
+        return list(csv.DictReader(f))

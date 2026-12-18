@@ -27,7 +27,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transcript_lines import map_files, text_lines
-from safe_write import write_text  # noqa: E402
+from safe_write import load_json, write_text  # noqa: E402
 
 TR = os.environ.get("CLAUDE_TRANSCRIPTS", os.path.expanduser("~/agent-memory/agents/claude/private/live/claude-projects"))
 DB = os.environ.get("BUS_DB", os.path.expanduser("~/agent-host-chat-control/state/state.sqlite"))
@@ -35,15 +35,6 @@ CX = os.environ.get("CODEX_SESSIONS", os.path.expanduser("~/.codex/sessions"))
 ENTRY = {"cli": "CLI session", "claude-desktop": "desktop session", "sdk-cli": "headless claude -p"}
 SUBTYPE = {"reviewer": "reviewer subagent", "fable-reviewer": "reviewer subagent", "gpt-relay": "other subagent"}
 
-
-
-def load_json(path):
-    with open(path) as f:
-        return json.load(f)
-
-
-def save_text(path, text):
-    write_text(path, text)
 
 
 def jsonl_glob(pattern):
@@ -309,13 +300,13 @@ def build():
 def main():
     out = sys.argv[1]; merge = sys.argv[sys.argv.index("--merge") + 1] if "--merge" in sys.argv else None
     if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out): block = load_json(out)  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
-    else: block = build(); save_text(out, json.dumps(block, indent=1))
+    else: block = build(); write_text(out, json.dumps(block, indent=1))
     if "--snippet" in sys.argv:
         m = load_json(merge)["mcp"]["summary"] if merge else load_json(sys.argv[sys.argv.index("--mcp-data") + 1])["mcp"]["summary"]
-        save_text(sys.argv[sys.argv.index("--snippet") + 1], snippet(block, m))
+        write_text(sys.argv[sys.argv.index("--snippet") + 1], snippet(block, m))
     if merge:
         d = load_json(merge); d["traffic"] = block
-        save_text(merge, json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+        write_text(merge, json.dumps(d, indent=2, ensure_ascii=False) + "\n")
     by_model = block["invocations_by_model"]
     print("fable runs", by_model.get("fable", {}).get("runs"), "opus-5-5 runs", by_model.get("opus-5-5", {}).get("runs"), "->", out)
 
