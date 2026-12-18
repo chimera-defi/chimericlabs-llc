@@ -72,7 +72,7 @@
 <body>
 <main class="wrap">
   <h1>How Ethereum Plans to Become Quantum Safe</h1>
-  <p class="meta">14 December 2026 · <a href="../../research.html">Research</a></p>
+  <p class="meta">14 December 2026, updated 18 December · <a href="../../research.html">Research</a></p>
   <p>A powerful enough quantum computer could break Ethereum’s elliptic-curve signatures. Ethereum’s <a href="https://pq.ethereum.org/plan/">post-quantum plan</a> replaces them with signatures built from cryptographic hashes. Even quantum computers have trouble reversing those hashes.</p>
   <p>The plan uses <strong>leanSPHINCS</strong> for regular wallets and the smaller <strong>leanXMSS</strong> for validators. Under one proposal, STARK proofs would bundle thousands of validator signature checks. For blob data, a hash-based check called <strong>leanDA</strong> would replace KZG.</p>
   <p>You would keep your address by switching to smart-wallet code and permanently retiring your old key. The first opt-in features target the Hegotá upgrade in Q1 2027.</p>
@@ -140,12 +140,12 @@
   <ol>
     <li><strong>Add a post-quantum signer.</strong> Your wallet would generate a leanSPHINCS key and let you test recovery. Frame transactions (EIP-8141) split a transaction into steps. One lets your account check the new signature in place of ECDSA. That’s account abstraction.</li>
     <li><strong>Point your address to wallet code.</strong> EIP-7702 already lets your key authorize smart-wallet code. You keep your address, balances and approvals. The old key can still replace the code.</li>
-    <li><strong>Permanently retire the old key.</strong> Under EIP-7851, wallet code would revoke the key’s power to send transactions or replace the wallet. EIP-8298 would instead turn the EOA into an ordinary smart contract at the same address.</li>
+    <li><strong>Permanently retire the old key.</strong> Under EIP-7851, wallet code would revoke the key’s power to send transactions or replace the wallet. EIP-8298 would instead turn the EOA into an ordinary smart contract at the same address, but developers declined it for Hegotá on 17 December.</li>
     <li><strong>Close the permit loophole.</strong> Anyone can submit a signed <a href="https://eips.ethereum.org/EIPS/eip-2612">token permit</a> on-chain. EIP-8151 would change Ethereum’s built-in signature check, <code>ecRecover</code>. For migrated accounts, it would reject old signatures unless the wallet approved that specific signature. Apps checking signatures off-chain or with custom code must review their own checks.</li>
   </ol>
   <aside aria-labelledby="today">
     <h3 id="today">What to do today</h3>
-    <p>As of 14 December 2026, there’s no live mainnet upgrade or migration deadline.</p>
+    <p>As of 18 December 2026, there’s no live mainnet upgrade or migration deadline.</p>
     <ul>
       <li><strong>Keep your seed phrase.</strong> The proposed rescue needs a secret that derives your account under a supported method. That’s usually your seed phrase. A raw private key alone won’t work.</li>
       <li><strong>Check who controls the code.</strong> EIP-7702 delegation still lets your old key replace it.</li>
@@ -155,18 +155,19 @@
   </aside>
 
   <h2 id="dates">What ships when?</h2>
-  <table aria-label="Ethereum upgrade status on 14 December 2026">
+  <table aria-label="Ethereum upgrade status on 18 December 2026">
     <thead><tr><th scope="col">Upgrade</th><th scope="col">Target</th><th scope="col">What changes for users and validators</th></tr></thead>
     <tbody>
       <tr><th scope="row">Pectra</th><td>Live since 7 May 2025</td><td>EIP-7702 lets an EOA delegate to wallet code. The old key retains control.</td></tr>
-      <tr><th scope="row">Hegotá</th><td>Q1 2027</td><td>Wallets could opt into Frame transactions, with individual signature checks at first. Validators could register a new public key from their withdrawal address and prove ownership. They’d still vote with BLS.</td></tr>
+      <tr><th scope="row">Hegotá</th><td>Q1 2027</td><td>Wallets could opt into Frame transactions, with individual signature checks at first. Wallet code could permanently switch off the old key, and migrated accounts could reject its old permit signatures. Validators could register a new public key from their withdrawal address and prove ownership. They’d still vote with BLS.</td></tr>
       <tr><th scope="row">Izar</th><td>H1 2027 (tentative)</td><td>Validators could switch to leanXMSS and nodes could start checking blobs with leanDA. PQ Orbit could bring the voting switch forward. Neither design has a firm date.</td></tr>
     </tbody>
   </table>
-  <p><strong>Hegotá scope, 14 December 2026.</strong> On 10–11 December, validator registration joined Frame transactions and tests used individual wallet signatures. Tests include EIP-7851 despite its rejection in the <a href="https://eips.ethereum.org/EIPS/eip-8081">fork tracker</a>. Developers still have EIP-8298 and the permit fix (EIP-8151) under consideration. They expect to settle the scope on the 17 December call.</p>
+  <p><strong>Hegotá scope, 17 December 2026.</strong> On the <a href="https://eipsinsight.com/calls/acde/251">17 December developer call</a>, developers agreed to schedule both the old-key switch-off (EIP-7851, declined until then) and the permit fix (EIP-8151). They join Frame transactions and validator registration. They declined EIP-8298 for this upgrade. The full specification freeze is targeted for 29 December, and the first Hegotá test network for 21 December. The <a href="https://eips.ethereum.org/EIPS/eip-8081">fork tracker</a> did not yet show these changes on 18 December.</p>
 
   <h2 id="questions">What remains open?</h2>
   <p><strong>What if a validator misses registration?</strong> The 3 December PQ Gasper draft would exit that validator at the switch. The choice between Gasper and Orbit remains open.</p>
+  <p><strong>Could validator keys need to move first?</strong> On the 17 December call, Justin Drake warned that the signature curve validators use may be weaker than the one wallets use. Drake raised doing the validator upgrade first as a fallback. Developers did not decide.</p>
   <p><strong>What if the old key breaks first?</strong> In March 2024, Vitalik Buterin <a href="https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901">proposed an emergency fork</a>. Ethereum could roll back blocks after clear mass theft and freeze ordinary EOA transactions.</p>
   <p>Wallets use one-way hashes to derive keys from a seed. Breaking the curve math doesn’t reverse those hashes. A recovered private key alone would fail the rescue proof.</p>
   <p>You’d need a secret that derives the account under a supported method, usually your seed phrase. A STARK would prove you know that secret without revealing it. The proof would also identify your new wallet code. Some dormant accounts may lack the secret needed for recovery.</p>
@@ -174,7 +175,7 @@
 
   <section id="sources">
     <h2>Sources and credits</h2>
-    <p>Dates mark publication or proposal creation. Drafts and project pages reflect the versions read on 14 December 2026.</p>
+    <p>Dates mark publication or proposal creation. Drafts and project pages reflect the versions read on 14 December 2026, and the call notes on 18 December.</p>
     <ul>
       <li><a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf">NIST, FIPS 205 (SLH-DSA)</a> · 2024-08-13</li>
       <li><a href="https://www.rfc-editor.org/rfc/rfc8391.html">RFC 8391, XMSS and one-time keys</a> · May 2018</li>
@@ -202,6 +203,8 @@
       <li><a href="https://blog.ethereum.org/2026/12/08/pqai-2">Ethereum Foundation, PQAI update</a> · 2026-12-08</li>
       <li><a href="https://eips.ethereum.org/EIPS/eip-8081">Ethereum, Hegotá scope tracker, EIP-8081</a> · 2025-11-11</li>
       <li><a href="https://pq.ethereum.org/updates/">Ethereum, December decisions</a> · Read 2026-12-14</li>
+      <li><a href="https://eipsinsight.com/calls/acde/251">EIPsInsight, All Core Devs Execution call 251 notes and transcript</a> · 2026-12-17</li>
+      <li><a href="https://github.com/ethereum/pm/issues/2336">Ethereum, call 251 agenda</a> · 2026-12-17</li>
       <li><a href="https://pq.ethereum.org/plan/">Ethereum, post-quantum roadmap</a> · Read 2026-12-14</li>
     </ul>
     <p class="byline">On behalf of ChimericLabs · 2026-12-14</p>
