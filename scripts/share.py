@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from check_orphans import inside_root, is_page  # noqa: E402
@@ -366,6 +366,30 @@ def safe_tracks(tracks, pre, at):
     return "".join(out)
 
 
+FONT_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com"}
+
+
+def head_link(tag):
+    """A head link safe to carry to a watch page: a local or data icon, or a Google Fonts request. Never another origin."""
+    t = clean_tag(tag)
+    if not t:
+        return ""
+    href = (attr(t, "href") or "").strip()
+    if not href:
+        return t
+    try:
+        u = urlsplit(href)
+    except ValueError:
+        return ""
+    if not u.scheme and not u.netloc and not href.startswith("//"):
+        return t  # relative or root-relative: the site's own file
+    if u.scheme == "data":
+        return t if href.lower().startswith("data:image/") else ""
+    if u.scheme in ("", "https") and (u.hostname or "").lower() in FONT_HOSTS:
+        return t
+    return ""
+
+
 def watch_page(root, p, info, v):
     w, h = dim(v["w"], 1280), dim(v["h"], 720)
     tall = ' .film { max-width: 26rem; margin-inline: auto; }' if h > w else ''  # portrait video: keep it on screen
@@ -386,8 +410,8 @@ def watch_page(root, p, info, v):
         sys.exit(f"{p.relative_to(root)}: no <head> to build the watch page for {stem(v)}")
     head = head_match.group(1)
     icon = re.search(r'<link rel="icon"(?:[^>"\']|"[^"]*"|\'[^\']*\')*>', head)
-    icon_text = clean_tag(icon.group(0)) if icon else ""
-    fonts = "".join(clean_tag(tag) + "\n" for tag in re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>', head))
+    icon_text = head_link(icon.group(0)) if icon else ""
+    fonts = "".join(head_link(tag) + "\n" for tag in re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>', head))
     links = "".join(f'<a href="{pre}{h}" class="site-nav-link">{n}</a>\n' for h, n in
                     (("portfolio.html", "Portfolio"), ("research.html", "Research"), ("index.html#services", "Services")))
     nav = (f'<header class="site-header">\n<div class="site-header-inner">\n<a href="{pre}index.html" class="site-brand inline-flex">ChimericLabs</a>\n'

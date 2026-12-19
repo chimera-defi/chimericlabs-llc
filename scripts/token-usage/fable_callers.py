@@ -254,8 +254,9 @@ def snippet(b, mcp):
     css = ("<style>.tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin:10px 0}.tr-donut{margin:0;min-width:0}"
            ".tr-donut svg{width:min(100%,180px);display:block;margin:0 auto 8px}.tr-donut .donut-legend{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-1);font-size:13px}.tr-donut .donut-legend li{display:grid;grid-template-columns:var(--space-4) 1fr auto;gap:var(--space-3);align-items:center;padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);cursor:pointer}.tr-donut .swatch{width:var(--space-4);height:var(--space-4);border-radius:var(--radius-sm)}.tr-donut .donut-n{font-variant-numeric:tabular-nums;color:var(--ds-muted)}.tr-donut figcaption{margin-bottom:var(--space-2)}.tr-donut small{display:block;margin-top:6px}</style>")
     n = mcp["calls_completed"]
-    head = (f'<p id="mcp-headline"><span class="numeric" data-exact="{n}" data-kind="count" title="{n:,}">{n / 1000:.1f}K</span> completed calls, {mcp["tools"]} tools, '
-            f'{mcp["first"]}..{mcp["last"]}, three MCPs. {mcp["request_failed"]:,} failed; {mcp["transport_failed"]:,} never reached the tool (connection or timeout). Activity, not tokens.</p>')
+    e = lambda v: html.escape(str(v), quote=False)  # dates come from transcript and bus rows an agent can write
+    head = (f'<p id="mcp-headline"><span class="numeric" data-exact="{n}" data-kind="count" title="{n:,}">{n / 1000:.1f}K</span> completed calls, {e(mcp["tools"])} tools, '
+            f'{e(mcp["first"])}..{e(mcp["last"])}, three MCPs. {e(mcp["request_failed"])} failed; {e(mcp["transport_failed"])} never reached the tool (connection or timeout). Activity, not tokens.</p>')
     fb = fm.get("fable", {}); ob = fm.get("opus-5-5", {})
     real = dict(tf["real_model_of_those_sessions_messages"])
     # Two numbers per sentence on the page: all messages in those transcripts, then the Fable part (compact, as the page requires).
@@ -269,9 +270,12 @@ def snippet(b, mcp):
             '%s bus messages went to sessions with “fable” in the name. Those transcripts hold %s assistant messages%s.</p>'
             % (fb.get("runs", 0), ob.get("runs", 0), fb.get("subagent_runs", 0),
                round(100 * fb.get("subagent_runs", 0) / max(fb.get("runs", 1), 1)), round(100 * dict(b["fable_invokers"]).get("Claude opus-5-5 session, via Agent tool", 0) / max(fb.get("subagent_runs", 1), 1)), format(tf["messages"], ","), real_txt, fable_txt))
-    cov = ('<p id="traffic-coverage"><small>Coverage: Claude transcripts %s..%s (Fable seen %s..%s); bus messages %s..%s; MCP calls %s..%s. Assistant messages: Fable %s, Opus 5.5 %s. '
-           'Not counted: Fable as advisor (no separate transcript), laptop Claude. A bus name containing “fable” does not mean the session ran Fable.</small></p>'
-           % (cv["transcripts"]["first"], cv["transcripts"]["last"], cv["transcripts"]["fable_first"], cv["transcripts"]["fable_last"], cv["bus"]["first"], cv["bus"]["last"], cv["mcp"]["first"], cv["mcp"]["last"], format(fb.get("messages", 0), ","), format(ob.get("messages", 0), ",")))
+    cov_vals = [e(v) for v in (cv["transcripts"]["first"], cv["transcripts"]["last"], cv["transcripts"]["fable_first"], cv["transcripts"]["fable_last"],
+                              cv["bus"]["first"], cv["bus"]["last"], cv["mcp"]["first"], cv["mcp"]["last"])]
+    cov = ('<p id="traffic-coverage"><small>Coverage: Claude transcripts %s..%s (Fable seen %s..%s); bus messages %s..%s; MCP calls %s..%s. '
+           'Assistant messages: Fable %s, Opus 5.5 %s. Not counted: Fable as advisor (no separate transcript), laptop Claude. '
+           'A bus name containing “fable” does not mean the session ran Fable.</small></p>'
+           % tuple(cov_vals + [format(fb.get("messages", 0), ","), format(ob.get("messages", 0), ",")]))
     grid = '<div class="tr-grid">%s%s%s%s</div>' % (
         donut("tr-sent", "Bus messages sent, by sender", b["bus"]["sent"], "%s messages in the window." % format(cv["bus"]["messages"], ",")),
         donut("tr-received", "Bus messages received, by recipient", b["bus"]["received"], "Same messages, by recipient group."),

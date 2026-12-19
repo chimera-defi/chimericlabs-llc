@@ -107,6 +107,31 @@ class ShareOutput(unittest.TestCase):
         finally:
             d.cleanup()
 
+    def test_watch_page_keeps_only_google_fonts_and_local_head_links(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        (root / "assets" / "cards" / "home.jpg").write_bytes(GIF)
+        (root / "watch" / "a").mkdir(parents=True)
+        (root / "watch" / "a" / "card.jpg").write_bytes(GIF)
+        (root / "index.html").write_text(
+            '<html><head><title>Home</title>'
+            '<link rel="icon" href="https://evil.test/track.png">'
+            '<link rel="preconnect" href="https://evil.test">'
+            '<link href="https://fonts.evil.test/x.css" rel="stylesheet">'
+            '<link rel="preconnect" href="https://fonts.googleapis.com">'
+            '<link href="https://fonts.googleapis.com/css2?family=Archivo" rel="stylesheet">'
+            '</head><body><main><h2>Clip</h2>'
+            '<video poster="posters/a.png" aria-label="Clip"><source src="films/a.mp4" type="video/mp4"></video>'
+            '</main></body></html>')
+        try:
+            share.apply(root)
+            doc = (root / "watch" / "a" / "index.html").read_text()
+            self.assertNotIn("evil.test", doc)
+            self.assertIn("fonts.googleapis.com", doc)
+        finally:
+            d.cleanup()
+
     def test_watch_page_copies_only_the_icon_tag_from_head(self):
         d = tempfile.TemporaryDirectory()
         root = pathlib.Path(d.name) / "site"
