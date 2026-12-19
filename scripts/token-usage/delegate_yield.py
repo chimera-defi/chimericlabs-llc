@@ -205,6 +205,10 @@ def code_lines(r):
     """Added src+test lines of a commit row, 0 for bulk commits (the same code basis build_daily.py counts)."""
     if int(r.get("files") or 0) > BULK_FILES: return 0
     return int(r.get("added_src") or 0) + int(r.get("added_test") or 0)
+def _child(base, name):
+    if not isinstance(name, str) or not name or name in (".", "..") or "/" in name or "\\" in name or "\0" in name:
+        return ""
+    return os.path.join(base, name)
 def status_rows():
     return [line.rstrip("\n").split("\t") for line in open(os.path.join(SWARM, "STATUS.tsv"), encoding="utf-8") if len(line.split("\t")) >= 4]
 def done_state(p): return p[3] == "ok" or p[3].startswith(("fail", "quota", "rejected"))
@@ -229,7 +233,7 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
             id_model.setdefault(p[2], model); branch_model[f"lane/{p[2]}-swarm"] = model
         if not done_state(p): continue
         n, sha = receipt_commits(p)
-        log = os.path.join(SWARM, "out", p[6]) if len(p) > 6 else ""
+        log = _child(os.path.join(SWARM, "out"), p[6]) if len(p) > 6 else ""
         day = datetime.datetime.fromtimestamp(os.path.getmtime(log) if log and os.path.isfile(log) else mtime, datetime.timezone.utc).date().isoformat()
         a = acc[(lane, model, week_of(day))]; a["runs"] += 1
         if n > 0:
@@ -240,7 +244,7 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
         else: a["no_commit"] += 1
 def _worktree_log(job):
     wt, n = job
-    if not os.path.isdir(wt): return []
+    if not wt or not os.path.isdir(wt): return []
     try:
         g = subprocess.run(["git", "-C", wt, "log", "-n", str(n), "--format=%H", "HEAD"], capture_output=True, text=True, timeout=20)
         return g.stdout.split() if g.returncode == 0 else []
@@ -257,7 +261,7 @@ def swarm_commits(status, sha_lane, sha_model=None):
         if not n or p[2] in seen: continue
         seen.add(p[2])
         rows.append((sha, RUN_LANE[p[1]], receipt_model(p), len(jobs)))
-        jobs.append((os.path.join(SWARM, "work", p[2]), n))
+        jobs.append((_child(os.path.join(SWARM, "work"), p[2]), n))
     logs = []
     if jobs:
         # The git reads are independent; apply their results in STATUS order so duplicate shas resolve as before.
@@ -615,7 +619,7 @@ def rv_stats(status):
         if not p[2].startswith("rv") or not done_state(p): continue
         rv["runs"] += 1; n, _ = receipt_commits(p)
         if n > 0: rv["changed"] += 1
-        log = os.path.join(SWARM, "out", p[6]) if len(p) > 6 else ""; verdict = None
+        log = _child(os.path.join(SWARM, "out"), p[6]) if len(p) > 6 else ""; verdict = None
         if log and os.path.isfile(log):
             m = rx.findall(re.sub(r"\x1b\[[0-9;]*m", "", open(log, encoding="utf-8", errors="replace").read()))
             if m: verdict = m[-1].lower()

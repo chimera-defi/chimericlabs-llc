@@ -17,7 +17,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 try:
     from safe_write import write_text
 except ModuleNotFoundError:
-    write_text = lambda path, content: pathlib.Path(path).write_text(content)
+    def write_text(path, content):
+        path = pathlib.Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://chimericlabs.xyz/"
@@ -93,15 +96,14 @@ def main():
     ap.add_argument("out", metavar="OUT_DIR", type=pathlib.Path, help="directory to write the two copies into")
     ap.add_argument("--check", action="store_true", help="prove each <article> and the shared pictures match the source")
     args = ap.parse_args()
-    try:
-        args.out.mkdir(parents=True, exist_ok=True)
-    except OSError as error:
-        sys.exit(f"build_explainer_copy: {args.out}: {error}")
     ok = True
     sources = {}
     for page, (name, canonical) in PAGES.items():
         try:
-            source = sources[page] = (ROOT / page).read_text()
+            source_path = ROOT / page
+            if not source_path.resolve().is_relative_to(ROOT.resolve()):
+                raise ValueError(f"refusing to read {page} outside the site")
+            source = sources[page] = source_path.read_text()
             built = build(source, canonical)
             write_text(args.out / name, built)
         except (OSError, ValueError) as error:

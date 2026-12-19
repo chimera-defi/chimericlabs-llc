@@ -225,7 +225,7 @@ def donut_html(slices, total, data_through, *, compact=False):
         *legend,
         '</ol>',
         '</div>',
-        *([] if compact else [f'<figcaption>Data through {data_through}. Private repos are not named; they sit in “Trading tools” or “Other private work”.</figcaption>']),
+        *([] if compact else [f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named; they sit in “Trading tools” or “Other private work”.</figcaption>']),
         '</figure>',
     ])
     return figure, "\n".join(css)
@@ -249,26 +249,27 @@ def monthly_html(months, before_ai):
     for i, (m, n, got, full) in enumerate(months):
         x = left + i * slot + slot * 0.15
         part = got < full
-        label = f"{names[int(m[5:]) - 1]} {m[:4]}: {n:,} commits" + (f" (partial: {got} of {full} days)" if part else "")
+        label = f"{names[int(m[5:]) - 1]} {html.escape(m[:4])}: {n:,} commits" + (f" (partial: {got} of {full} days)" if part else "")
         parts.append(f'<rect class="bars-bar{" bars-partial" if part else ""}" x="{x:.1f}" y="{y(n):.1f}" width="{slot * 0.7:.1f}" height="{y(0) - y(n):.1f}"><title>{label}</title></rect>')
         if i % 3 == 0:
-            parts.append(f'<text x="{x + slot * 0.35:.1f}" y="{h - 8}" text-anchor="middle" class="chart-small">{names[int(m[5:]) - 1]} ’{m[2:4]}</text>')
+            parts.append(f'<text x="{x + slot * 0.35:.1f}" y="{h - 8}" text-anchor="middle" class="chart-small">{names[int(m[5:]) - 1]} ’{html.escape(m[2:4])}</text>')
     parts.append(f'<line class="bars-base" x1="{left}" x2="{w - right}" y1="{y(base):.1f}" y2="{y(base):.1f}"></line>')
     parts.append(f'<text x="{w - right + 4}" y="{y(base) - 4:.1f}" class="chart-small">≈{base:.0f}/mo</text>')
     first, last = months[0], months[-1]
     last_note = f" The last month is partial ({last[2]} of {last[3]} days)." if last[2] < last[3] else ""
+    ai_from, ai_to = html.escape(str(before_ai["from"])), html.escape(str(before_ai["to"]))
     aria = (f"Commits per month, {names[int(first[0][5:]) - 1]} {first[0][:4]} to {names[int(last[0][5:]) - 1]} {last[0][:4]}, "
             f"from {first[1]:,} to {last[1]:,}. A dashed line at about {base:.0f} a month marks the "
             f"{before_ai['from']}–{before_ai['to']} average before AI agents.{last_note}")
     return "\n".join([
         '<figure class="article-chart article-bars">',
         '<h3>Monthly commits</h3>',
-        f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{aria}" xmlns="http://www.w3.org/2000/svg">',
+        f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(aria)}" xmlns="http://www.w3.org/2000/svg">',
         *parts,
         '</svg>',
         ('<p class="article-legend"><span><i class="swatch-bars" aria-hidden="true"></i>Commits that month</span>'
-         f'<span><i class="swatch-base" aria-hidden="true"></i>About {base:.0f} commits a month before AI agents ({before_ai["from"]}–{before_ai["to"]}, this GitHub account)</span></p>'),
-        *([f'<figcaption>{last[1]:,} commits in {last[2]} of {last[3]} days in {month_name(last[0])} (lighter bar). The last day is partial.</figcaption>'] if last[2] < last[3] else []),
+         f'<span><i class="swatch-base" aria-hidden="true"></i>About {base:.0f} commits a month before AI agents ({ai_from}–{ai_to}, this GitHub account)</span></p>'),
+        *([f'<figcaption>{last[1]:,} commits in {last[2]} of {last[3]} days in {html.escape(month_name(last[0]))} (lighter bar). The last day is partial.</figcaption>'] if last[2] < last[3] else []),
         '</figure>',
     ])
 
@@ -338,9 +339,10 @@ def _main():
     def meta(g):
         c = carried.get(g["label"])
         if c:
-            return (f'<p class="ds-meta">{c["first"]} → {c["last"]} · {c["commits_all_refs"]:,} commits since Oct 2025 '
-                    f'(last counted {c["as_of"]}: {c["reason"]}; not in the total)</p>')
-        dates = f'{g["first"]} → {g["last"]}'
+            e = lambda v: html.escape(str(v))
+            return (f'<p class="ds-meta">{e(c["first"])} → {e(c["last"])} · {c["commits_all_refs"]:,} commits since Oct 2025 '
+                    f'(last counted {e(c["as_of"])}: {e(c["reason"])}; not in the total)</p>')
+        dates = f'{html.escape(str(g["first"]))} → {html.escape(str(g["last"]))}'
         if (g["key"], g["label"], g["n"]) in chart_counts:
             return f'<p class="ds-meta">{dates}</p>'
         return f'<p class="ds-meta">{g["n"]:,} commits since Oct 2025 · {dates}</p>'
@@ -382,10 +384,10 @@ def _main():
         token_card("Claude", since_claude, 1),
         token_card("Codex", since_codex, 1),
         token_card("Film and video", film_all, 2,
-                   f'<p>Part of Claude’s total, from {film["first_day"]} to {film["last_day"]}.</p>'
+                   f'<p>Part of Claude’s total, from {html.escape(str(film["first_day"]))} to {html.escape(str(film["last_day"]))}.</p>'
                    f'<p>{film_kit:.2f} billion on FilmKit and the map films, {film_ghibli:.2f} billion on the Ghibli and Astra films.</p>'),
         '</div>',
-        f'<p>Claude and Codex cover {SAME_WINDOW_START} to {tok["updated"]}. The last day is partial.</p>',
+        f'<p>Claude and Codex cover {SAME_WINDOW_START} to {html.escape(str(tok["updated"]))}. The last day is partial.</p>',
         f'<p>Claude used {d30_claude:.1f} billion tokens and Codex {d30_codex:.1f} billion in the last 30 days.</p>',
         (f'<p>Claude used {d7_claude:.1f} billion and Codex {d7_codex:.1f} billion in the last 7 days. '
          f'Film and video took {film_7:.2f} billion of Claude’s tokens.</p>'),
@@ -393,7 +395,7 @@ def _main():
          f'The Claude total leaves out {ranges["since"][3] / 1e9:.1f} billion tokens from recovered logs.</p></details>'),
     ])
     method = "\n".join([
-        f"<li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to {data_through}. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>",
+        f"<li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to {html.escape(str(data_through))}. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>",
         '<li>Private repos are unnamed, under “Trading tools” or “Other private work”.</li>',
         (f'<li>\n'
          f'<p>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is {at_nov3:,}.</p>\n'
@@ -407,8 +409,9 @@ def _main():
         "<li>This page shows tokens because there is no invoice-backed dollar total yet.</li>",
     ])
 
+    root, page = Path(REPO_ROOT), Path(DEFAULT_PAGE)
     text = SOURCE_PAGE.read_text(encoding="utf-8")
-    text = fill(text, "kicker", f"Lab notes · Data through {data_through}")
+    text = fill(text, "kicker", f"Lab notes · Data through {html.escape(str(data_through))}")
     text = fill(text, "hero-bullets", "\n" + hero + "\n")
     text = fill(text, "donut", donut_figure)
     text = fill(text, "donut-css", "\n" + donut_css + "\n")
@@ -416,8 +419,12 @@ def _main():
     for key, line in card_meta.items():
         text = fill(text, f"card-meta-{key}", line)
     if args.check:
+        page_path = Path(args.page)
+        page_root = root if page_path.absolute().is_relative_to(root.absolute()) else page_path.parent
+        if not share.inside_root(page_root, page_path):
+            raise ValueError(f"refusing to read outside the output directory: {page_path}")
         # Token cards follow the token study's separate refresh cadence.
-        old = Path(args.page).read_text(encoding="utf-8")
+        old = page_path.read_text(encoding="utf-8")
         start, end = "<!-- gen:tokens -->", "<!-- /gen:tokens -->"
         if old.count(start) != 1 or old.count(end) != 1 or old.index(start) > old.index(end):
             sys.exit("missing or invalid generated token region: run scripts/build_building_page.py")
@@ -425,7 +432,6 @@ def _main():
     text = fill(text, "tokens", tokens)
     text = fill(text, "method", "\n" + method + "\n")
 
-    root, page = Path(REPO_ROOT), Path(DEFAULT_PAGE)
     title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
     info = {"title": title, "desc": share.meta(text, "description") or title, "type": "article"}
     text = share.put_bars(text, share.bar(share.url_of(root, page), title, "Share this page"), [])
