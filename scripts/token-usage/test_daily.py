@@ -346,6 +346,13 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual(delegate_yield.attribution_of_text("deepseek-v4.1-flash"), ("DeepSeek", "DeepSeek V4.1 Flash"))
         self.assertEqual(delegate_yield.model_of_id("deepseek-v4.2-flash"), "DeepSeek V4.2 Flash")
 
+    def test_provider_prefixed_subq_ids_stay_subq(self):
+        for mid, model in (("opencode/subq-savant-1.4-free", "SubQ Savant 1.4"),
+                           ("opencode-go/subq-savant-1.5-free", "SubQ Savant 1.5")):
+            with self.subTest(mid=mid):
+                self.assertEqual(delegate_yield.attribution_of_text(mid), ("SubQ", model))
+                self.assertEqual(delegate_yield.attribution_of_coauthors(mid + " <noreply@subq.ai>"), ("SubQ", model))
+
     def test_routing_trailer_by_model_supplies_canonical_spellings(self):
         with tempfile.TemporaryDirectory() as t:
             path = os.path.join(t, "routing.json")
@@ -358,6 +365,11 @@ class DelegateYield(unittest.TestCase):
                 self.assertEqual(delegate_yield.model_of_id("swe-9-1-max"), "Devin SWE 9.1 Max")
                 self.assertEqual(delegate_yield.attribution_of_coauthors("Devin SWE 9.1 Max <noreply@cognition.ai>"),
                                  ("Devin", "Devin SWE 9.1 Max"))
+
+                self.assertEqual(delegate_yield.attribution_of_coauthors("swe-9-1-max <noreply@cognition.ai>"),
+                                 ("Devin", "Devin SWE 9.1 Max"))
+                self.assertEqual(delegate_yield.attribution_of_text("swe-9-1-max"), ("Devin", "Devin SWE 9.1 Max"))
+                self.assertEqual(delegate_yield.attribution_of_text("deepseek-v4.1-flash-free")[0], "DeepSeek free")
 
     def test_unattributed_table_shows_weekly_share(self):
         out = delegate_yield.unattributed_table([
@@ -486,6 +498,30 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual({p["number"] for p in visible}, {1, 2})
         self.assertIsNone(merged_after_failure)
 
+    def test_merged_pr_commits_count_as_landed_when_lane_is_known(self):
+        with tempfile.TemporaryDirectory() as t:
+            commits, handoff, home = (os.path.join(t, n) for n in ("commits.csv", "handoff", "home"))
+            os.mkdir(handoff); os.makedirs(os.path.join(home, ".cache"))
+            full = "abcdef1234567890abcdef1234567890abcdef12"
+            row = commit_row(full, "2026-12-15", 7, 0, on_main=0)
+            row["coauthors"] = "DeepSeek V4.1 Flash"
+            write_commits(commits, [row])
+            with open(os.path.join(handoff, "commits_by_project.csv"), "w", newline="") as fh:
+                csv.writer(fh).writerows([["project", "github_repo"], ["p", "octo/repo"]])
+            pr = {"number": 1, "mergedAt": "2026-12-15T00:00:00Z", "headRefName": "lane/task-swarm", "headRefOid": full}
+            api = [{"sha": full, "commit": {"message": "work", "author": {"name": "chimera", "email": "c@x"}}}]
+            def fake_run(cmd, *args, **kwargs):
+                payload = [pr] if cmd[:3] == ["gh", "pr", "list"] else api
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(payload), stderr="")
+            acc, sha_lane, sha_model = defaultdict(delegate_yield.blank), {}, {}
+            with mock.patch.object(delegate_yield, "HOME", home), mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+                delegate_yield.prs_into(acc, commits, handoff, {"task": "DeepSeek"}, {}, sha_lane, sha_model)
+                delegate_yield.commits_into(acc, commits, sha_lane, sha_model, swarm_shas=set())
+            got = acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]
+            self.assertEqual((got["produced"], got["landed"], got["quality"]), (1, 1, 1))
+            self.assertEqual(acc[("DeepSeek", "", "2026-12-14")]["prs"], 1)
+            self.assertIn(full[:12], sha_lane["_pr_landed"])
+
     def test_swarm_branch_shas_from_lane_swarm_refs(self):
         with tempfile.TemporaryDirectory() as t:
             repo = os.path.join(t, "repo")
@@ -554,6 +590,14 @@ class DelegateYield(unittest.TestCase):
         f = delegate_yield.finish_row("Gemini", "2026-12-14", z)
         self.assertEqual(f["flag"], "HIGH TOKENS, NO LANDED WORK")
         self.assertEqual((f["share_runs_with_commit"], f["share_branches_landed"]), (0.0, 0.0))
+
+    def test_calls_total_is_the_sum_of_row_calls(self):
+        with_calls, with_runs = delegate_yield.blank(), delegate_yield.blank()
+        with_calls.update(calls=5); with_runs.update(runs=2)  # no token data: the row shows its runs as calls
+        total = delegate_yield.blank()
+        for part in (with_calls, with_runs): delegate_yield.merge_into(total, part)
+        row_calls = [delegate_yield.finish_row(lane, "total", a)["calls"] for lane, a in (("A", with_calls), ("B", with_runs))]
+        self.assertEqual(delegate_yield.finish_row("All lanes", "total", total)["calls"], sum(row_calls))
 
     def test_direct_subq_runs_count_for_subq(self):
         with tempfile.TemporaryDirectory() as t:

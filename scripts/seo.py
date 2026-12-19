@@ -10,14 +10,14 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 
-from check_orphans import inside_root
+from check_orphans import has_meta_refresh, inside_root
 from share import write_inside
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://chimericlabs.xyz/"
 ORG = {"@type": "Organization", "name": "ChimericLabs", "url": BASE}
 HEAD_END = re.compile(r"</head\s*>", re.IGNORECASE)
-REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"refresh"|'refresh'|refresh)""", re.I)
+REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh)""", re.I)
 LD = re.compile(r"""<script\b(?=[^>]*\sid\s*=\s*(?:"seo-ld"|'seo-ld'|seo-ld(?=[\s>])))([^>]*)>(.*?)</script\s*>""", re.IGNORECASE | re.DOTALL)
 ROBOTS = "# llms: https://chimericlabs.xyz/llms.txt"
 
@@ -32,6 +32,11 @@ class Metadata(HTMLParser):
         self.redirect = False
         self.feed(head)
     def handle_starttag(self, tag, attrs):
+        if tag == "meta":
+            self.redirect |= any(
+                name.lower() == "http-equiv" and (value or "").strip().lower() == "refresh"
+                for name, value in attrs
+            )
         attrs = dict(attrs)
         if tag == "title":
             self.in_title = True
@@ -39,7 +44,6 @@ class Metadata(HTMLParser):
             key = attrs.get("name") or attrs.get("property")
             if key:
                 self.meta[key] = attrs.get("content", "")
-            self.redirect |= attrs.get("http-equiv", "").lower() == "refresh"
         elif tag == "link" and "canonical" in attrs.get("rel", "").split():
             self.url = attrs.get("href", "")
     def handle_endtag(self, tag):
@@ -98,7 +102,7 @@ def check_or_apply(apply):
     sitemap = ROOT / "sitemap.xml"
     robots = ROOT / "robots.txt"
     urls = {BASE + path.parent.relative_to(ROOT).as_posix() + "/" for path in paths
-            if not REDIRECT.search(read(path))}  # redirect stubs stay out of the sitemap
+            if not has_meta_refresh(read(path))}  # redirect stubs stay out of the sitemap
     urls.update({BASE, BASE + "research.html", BASE + "portfolio.html"})
     xml = read(sitemap)
     missing = urls - {node.text for node in ET.fromstring(xml).findall("./{*}url/{*}loc")}

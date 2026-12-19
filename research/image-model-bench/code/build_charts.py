@@ -1,9 +1,11 @@
 """Builds the six bench charts (inline SVG with hover tooltips) and models.json/csv.
 Run: python3 build_charts.py  -> writes charts.fragment.txt here (image charts), ../../video-model-bench/code/charts.fragment.txt (video charts),
 and models.json, models.csv here (image and video rows in one file, the format film-kit reads)."""
-import json, csv, html, os
+import json, csv, html, io, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 vhere = os.path.join(here, '..', '..', 'video-model-bench', 'code')
+sys.path.insert(0, os.path.abspath(os.path.join(here, '..', '..', '..', 'scripts')))
+from safe_write import write_text  # noqa: E402
 S = json.load(open(os.path.join(here, 'scores.json')))
 R = json.load(open(os.path.join(here, 'results2.json')))
 R3 = [r for fn in ('results3.json', 'results4.json', 'results5.json') for r in json.load(open(os.path.join(here, fn)))]
@@ -37,10 +39,11 @@ for v in V:
     vid.append(dict(kind='video', model=v['model'], secs=round(statistics.median(t), 1), secs_n=len(t), cost=round(v['usd_per_clip'] / v['clip_seconds'], 4), unit='per second',
                     cost_per_clip=v['usd_per_clip'], seconds=v['clip_seconds'], quality=round((v['identity'] + v['motion'] + v['clean']) / 3, 2),
                     detail=dict(identity=v['identity'], motion=v['motion'], clean=v['clean']), note=v['note']))
-json.dump(dict(image=img + [instant], video=vid), open(os.path.join(here, 'models.json'), 'w'), indent=1)
-with open(os.path.join(here, 'models.csv'), 'w', newline='') as f:
-    w = csv.writer(f); w.writerow(['kind', 'model', 'usd_per_unit', 'unit', 'quality_0_5', 'median_seconds', 'runs_timed', 'detail'])
-    for d in img + [instant] + vid: w.writerow([d['kind'], d['model'], d['cost'], d['unit'], '' if d['quality'] is None else d['quality'], d['secs'], d['secs_n'], json.dumps(d['detail'])])
+write_text(os.path.join(here, 'models.json'), json.dumps(dict(image=img + [instant], video=vid), indent=1))
+buf = io.StringIO()
+w = csv.writer(buf); w.writerow(['kind', 'model', 'usd_per_unit', 'unit', 'quality_0_5', 'median_seconds', 'runs_timed', 'detail'])
+for d in img + [instant] + vid: w.writerow([d['kind'], d['model'], d['cost'], d['unit'], '' if d['quality'] is None else d['quality'], d['secs'], d['secs_n'], json.dumps(d['detail'])])
+write_text(os.path.join(here, 'models.csv'), buf.getvalue())
 
 import math
 # maker, for the explorer's "Colour by" select
@@ -115,6 +118,6 @@ vsq, n3 = chart(vid, 'cvs', 'Median seconds to finish (log scale)', 'Quality (me
                 'Quality against seconds per clip', 'Video models: median generation time against quality.', xk='secs', xf=sec_t)
 vsc, n4 = chart(vid, 'cvc', 'Median seconds to finish (log scale)', 'Cost per second of video', [50, 70, 100, 150, 200], .015, .2,
                 'Cost against seconds per clip', 'Video models: cost per second of video against generation time. Lower left is better.', xk='secs', yk='cost', xf=lambda t: f'{t:g}', ylog=True, yt=[.02, .05, .1, .2])
-open(os.path.join(here, 'charts.fragment.txt'), 'w').write(f'<!--image {nf}-->\n{ic}\n<!--image speed-->\n{isq}\n<!--image cost speed-->\n{isc}\n')
-open(os.path.join(vhere, 'charts.fragment.txt'), 'w').write(f'<!--video {nv}-->\n{vc}\n<!--video speed-->\n{vsq}\n<!--video cost speed-->\n{vsc}\n')
+write_text(os.path.join(here, 'charts.fragment.txt'), f'<!--image {nf}-->\n{ic}\n<!--image speed-->\n{isq}\n<!--image cost speed-->\n{isc}\n')
+write_text(os.path.join(vhere, 'charts.fragment.txt'), f'<!--video {nv}-->\n{vc}\n<!--video speed-->\n{vsq}\n<!--video cost speed-->\n{vsc}\n')
 print('image frontier', nf, 'video frontier', nv)

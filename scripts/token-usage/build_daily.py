@@ -235,7 +235,7 @@ MONTHLY_COLUMNS = ["month"] + [c for c in COLUMNS if c not in ("date", "day_stat
 
 
 def monthly(rows):
-    """Sum daily rows (dicts of strings) into months. A month's `days` shows how many rows it has (partial months)."""
+    """Sum daily rows into months. A month's `days` shows how many rows it has (partial months)."""
     out = {}
     for r in rows:
         m = out.setdefault(r["date"][:7], dict.fromkeys(MONTHLY_COLUMNS[1:], 0))
@@ -264,7 +264,7 @@ def main():
         for d, o in table.items():
             w.writerow([d, "partial" if d == last else "complete"] + [o[c] for c in COLUMNS[2:]])
         write_text(out_csv, buf.getvalue())
-        months = monthly(list(csv.DictReader(io.StringIO(buf.getvalue()))))
+        months = monthly(dict(o, date=d) for d, o in table.items())
         mbuf = io.StringIO()
         w = csv.writer(mbuf, lineterminator="\n")
         w.writerow(MONTHLY_COLUMNS)

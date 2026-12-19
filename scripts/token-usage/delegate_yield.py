@@ -61,7 +61,7 @@ def add(dst, f, v):
     else: dst[f] += v
 def lane_of_text(text):
     t = (text or "").lower()
-    for pat, lane in ((r"hy4", "HY4 free"), (r"mimo", "MiMo free"), (r"deepseek[^,|]*free", "DeepSeek free"), (r"deepseek|opencode", "DeepSeek"), (r"subq|savant", "SubQ"), (r"devin", "Devin"), (r"grok", "Grok"),
+    for pat, lane in ((r"hy4", "HY4 free"), (r"mimo", "MiMo free"), (r"deepseek[^,|]*free", "DeepSeek free"), (r"subq|savant", "SubQ"), (r"deepseek|opencode", "DeepSeek"), (r"devin", "Devin"), (r"grok", "Grok"),
                       (r"gemini|hydrogen|neon|antigravity|google", "Gemini"), (r"haiku", "Claude Haiku"), (r"fable", "Claude Fable"),
                       (r"opus", "Claude Opus"), (r"sonnet", "Claude Sonnet"), (r"gpt|codex|astra|openai", "Codex")):
         if re.search(pat, t): return lane
@@ -152,7 +152,7 @@ def model_of_id(mid):
     # A minor version may have several digits, but eight digits at the end are the snapshot date.
     cm = re.fullmatch(r"claude-(haiku|sonnet|opus|fable)-(\d+)(?:-(?!\d{8}$)(\d+))?(?:-\d{8})?", key)
     if cm: return f"Claude {cm.group(1).title()} {cm.group(2)}" + (f".{cm.group(3)}" if cm.group(3) else "")
-    dm = re.fullmatch(r"(?:opencode-go/)?subq-savant-(\d+)[.-](\d+).*", m.lower())
+    dm = re.fullmatch(r"subq-savant-(\d+)[.-](\d+).*", key)
     if dm: return f"SubQ Savant {dm.group(1)}.{dm.group(2)}"
     if key.startswith("swe-"):
         bits = key.split("-")
@@ -181,15 +181,17 @@ def attribution_of_coauthors(text):
     for name in _names(text):
         n = _clean_name(name)
         if not n or re.search(r"^(chimera|x|\*\* chimera|\$coauthor|claude)$", n, re.I): continue
-        lane = lane_of_text(n)
-        if lane: return lane, _model_from_name(n)
+        model = _model_from_name(n)
+        lane = lane_of_text(n) or lane_of_text(model)
+        if lane: return lane, model
     return None, None
 
 def attribution_of_text(text):
     n = _clean_name(text)
     if not n: return None, None
-    lane = lane_of_text(n)
-    return (lane, _model_from_name(n)) if lane else (None, None)
+    model = _model_from_name(n)
+    lane = lane_of_text(n) or lane_of_text(model)
+    return (lane, model) if lane else (None, None)
 
 def lane_of_coauthors(text):
     return attribution_of_coauthors(text)[0]
@@ -206,6 +208,10 @@ def code_lines(r):
     """Added src+test lines of a commit row, 0 for bulk commits (the same code basis build_daily.py counts)."""
     if int(r.get("files") or 0) > BULK_FILES: return 0
     return int(r.get("added_src") or 0) + int(r.get("added_test") or 0)
+def _child(base, name):
+    if not isinstance(name, str) or not name or name in (".", "..") or "/" in name or "\\" in name or "\0" in name:
+        return ""
+    return os.path.join(base, name)
 def status_rows():
     return [line.rstrip("\n").split("\t") for line in open(os.path.join(SWARM, "STATUS.tsv"), encoding="utf-8") if len(line.split("\t")) >= 4]
 def done_state(p): return p[3] == "ok" or p[3].startswith(("fail", "quota", "rejected"))
@@ -230,7 +236,7 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
             id_model.setdefault(p[2], model); branch_model[f"lane/{p[2]}-swarm"] = model
         if not done_state(p): continue
         n, sha = receipt_commits(p)
-        log = os.path.join(SWARM, "out", p[6]) if len(p) > 6 else ""
+        log = _child(os.path.join(SWARM, "out"), p[6]) if len(p) > 6 else ""
         day = datetime.datetime.fromtimestamp(os.path.getmtime(log) if log and os.path.isfile(log) else mtime, datetime.timezone.utc).date().isoformat()
         a = acc[(lane, model, week_of(day))]; a["runs"] += 1
         if n > 0:
@@ -241,7 +247,7 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
         else: a["no_commit"] += 1
 def _worktree_log(job):
     wt, n = job
-    if not os.path.isdir(wt): return []
+    if not wt or not os.path.isdir(wt): return []
     try:
         g = subprocess.run(["git", "-C", wt, "log", "-n", str(n), "--format=%H", "HEAD"], capture_output=True, text=True, timeout=20)
         return g.stdout.split() if g.returncode == 0 else []
@@ -258,7 +264,7 @@ def swarm_commits(status, sha_lane, sha_model=None):
         if not n or p[2] in seen: continue
         seen.add(p[2])
         rows.append((sha, RUN_LANE[p[1]], receipt_model(p), len(jobs)))
-        jobs.append((os.path.join(SWARM, "work", p[2]), n))
+        jobs.append((_child(os.path.join(SWARM, "work"), p[2]), n))
     logs = []
     if jobs:
         # The git reads are independent; apply their results in STATUS order so duplicate shas resolve as before.
@@ -436,7 +442,7 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
     unattributed = 0
     if not os.path.isfile(commits_csv): return unattributed
     sha_model = {} if sha_model is None else sha_model
-    landed_pr = sha_lane.get("_pr_landed", set())
+    landed_pr = {s[:12] for s in sha_lane.get("_pr_landed", set()) if s}
     commit_rows = list(csv.DictReader(open(commits_csv, encoding="utf-8", newline="")))
     all_shas = [r.get("sha", "") for r in commit_rows]
     short_sha = {}
@@ -483,7 +489,7 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
             unattributed += 1
             continue
         a = acc[(lane, model, week)]; add(a, "produced", 1)
-        if r.get("on_main") == "1" or r.get("sha", "") in landed_pr:
+        if r.get("on_main") == "1" or sha[:12] in landed_pr:
             add(a, "landed", 1); add(a, "code_added", code_lines(r))
             if classify_commit(r): add(a, "not_quality", 1)
             else: add(a, "quality", 1)
@@ -510,7 +516,7 @@ def _search_merged_prs(repo, entry):
     since = _pr_list_since(entry)
     try:
         p = subprocess.run(["gh", "pr", "list", "-R", repo, "--state", "merged", "--search", "merged:>=" + since,
-                            "--limit", "500", "--json", "number,mergedAt,headRefName"], capture_output=True, text=True, timeout=45)
+                            "--limit", "500", "--json", "number,mergedAt,headRefName,headRefOid"], capture_output=True, text=True, timeout=45)
         fresh = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else None
     except Exception:
         fresh = None
@@ -532,8 +538,9 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
     if os.path.isfile(mp):
         for r in rows(mp):
             if r.get("github_repo"): mapping[r["project"]] = r["github_repo"]
-    projects = {r["project"] for r in csv.DictReader(open(commits_csv, encoding="utf-8", newline=""))
-                if r.get("scope") != "third_party" and r.get("date_utc", "") >= START} if os.path.isfile(commits_csv) else set()
+    commit_rows = list(csv.DictReader(open(commits_csv, encoding="utf-8", newline=""))) if os.path.isfile(commits_csv) else []
+    projects = {r["project"] for r in commit_rows if r.get("scope") != "third_party" and r.get("date_utc", "") >= START}
+    on_main = {r.get("sha", "") for r in commit_rows if r.get("on_main") == "1"}
     repos = sorted({mapping[p] for p in projects if p in mapping})
     list_cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_list.json")
     try: list_cache = json.load(open(list_cache_path, encoding="utf-8"))
@@ -567,8 +574,10 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
         tid = head[len("lane/"):-len("-swarm")] if head.startswith("lane/") and head.endswith("-swarm") else None
         lane = id_lane.get(tid) if tid else branch_lane.get(head)
         model = (id_model.get(tid) if tid else branch_model.get(head)) or ""
-        if lane: add(acc[(lane, model, week_of(dt))], "prs", 1)
-        else: todo.append((repo, pr.get("number"), dt))
+        if lane:
+            add(acc[(lane, model, week_of(dt))], "prs", 1)
+            if (pr.get("headRefOid") or "") in on_main: continue
+        todo.append((repo, pr.get("number"), dt, lane, model))
     cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_commits.json")
     try: cache = json.load(open(cache_path, encoding="utf-8"))
     except Exception: cache = {}
@@ -597,11 +606,14 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
     try:
         write_text(cache_path, json.dumps(cache))
     except Exception: pass
-    for (repo, num, dt), (lane, model, shas) in zip(todo, got):
-        if not lane: continue
-        add(acc[(lane, model or "", week_of(dt))], "prs", 1)
+    for (repo, num, dt, lane, model), (commit_lane, commit_model, shas) in zip(todo, got):
+        counted = bool(lane)
+        if not lane: lane, model = commit_lane, commit_model
+        if lane and not counted: add(acc[(lane, model or "", week_of(dt))], "prs", 1)
         for s in shas:
-            landed_shas.add(s); sha_lane.setdefault(s, lane); sha_model.setdefault(s, model or "")
+            if not s: continue
+            landed_shas.add(s)
+            if lane: sha_lane.setdefault(s, lane); sha_model.setdefault(s, model or "")
     sha_lane["_pr_landed"] = landed_shas
 def rv_stats(status):
     # skip only the brief's "land | drop" template: a real verdict may use "|" before its reason
@@ -610,7 +622,7 @@ def rv_stats(status):
         if not p[2].startswith("rv") or not done_state(p): continue
         rv["runs"] += 1; n, _ = receipt_commits(p)
         if n > 0: rv["changed"] += 1
-        log = os.path.join(SWARM, "out", p[6]) if len(p) > 6 else ""; verdict = None
+        log = _child(os.path.join(SWARM, "out"), p[6]) if len(p) > 6 else ""; verdict = None
         if log and os.path.isfile(log):
             m = rx.findall(re.sub(r"\x1b\[[0-9;]*m", "", open(log, encoding="utf-8", errors="replace").read()))
             if m: verdict = m[-1].lower()
@@ -642,6 +654,7 @@ def merge_into(dst, a):
     for k in FIELDS:
         if k == "cost":
             if a["cost_known"]: dst["cost"] = (dst["cost"] or 0.0) + a["cost"]; dst["cost_known"] = True
+        elif k == "calls": dst[k] += a[k] or a["runs"]  # a row shows calls or its runs, so a total must add the same value
         else: dst[k] += a[k]
     dst["tokens_known"] = dst["tokens_known"] or a["tokens_known"]
 def main():

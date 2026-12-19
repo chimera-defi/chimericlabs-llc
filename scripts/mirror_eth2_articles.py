@@ -114,7 +114,10 @@ def shared_css(href, source, origin, assets):
     name = Path(urlsplit(href).path).name
     if name in ("", ".", ".."):
         raise ValueError(f"stylesheet has no usable file name: {href}")
-    css = fetch(source_url(source, href)).decode("utf-8")
+    css_url = source_url(source, href)
+    if [p.lower() for p in urlsplit(css_url)[:2]] != [p.lower() for p in urlsplit(source)[:2]]:
+        raise ValueError(f"refusing to fetch stylesheet from another host: {href}")
+    css = fetch(css_url).decode("utf-8")
 
     def replace_url(match):
         path = match[2]
@@ -165,11 +168,12 @@ class ArticleMirror(HTMLParser):
             if tag == self.skipping:
                 self.skip_depth += 1
             return
-        if tag == "script":
+        if tag in ("script", "noscript"):
+            # With scripting on, a browser reads noscript as raw text, so its markup must not be re-emitted.
             self.skipping = tag
             self.skip_depth = 1
             return
-        attributes = dict(attrs)
+        attributes = dict(reversed(attrs))  # a browser keeps the first of duplicate attributes
         if (tag == "footer" and not self.in_main) or (
             tag == "button" and "Copy link to this section" in (
                 attributes.get("aria-label"), attributes.get("title")
@@ -190,7 +194,9 @@ class ArticleMirror(HTMLParser):
                     self.output.append(shared_css(href, self.source, self.origin, self.assets))
                 return
         # Preserve raw SVG attribute casing and all article markup, minus active attributes.
-        self.output.append(clean_tag(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text())))
+        cleaned = clean_tag(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
+        # A browser can read the following markup as raw text (<style/>), so no attribute may hold a closing tag.
+        self.output.append(cleaned[:1] + cleaned[1:].replace("<", "&lt;"))
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
             self.output.append(
@@ -204,7 +210,7 @@ class ArticleMirror(HTMLParser):
             )
 
     def handle_startendtag(self, tag, attrs):
-        if tag == "script":
+        if tag in ("script", "noscript"):
             return
         self.handle_starttag(tag, attrs)
 
@@ -217,7 +223,8 @@ class ArticleMirror(HTMLParser):
             return
         if tag == "main":
             self.in_main = False
-        self.output.append(f"</{tag}>")
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9:-]*", tag):
+            self.output.append(f"</{tag}>")
 
     def handle_data(self, data):
         if self.skipping:
@@ -239,7 +246,7 @@ class ArticleMirror(HTMLParser):
         pass  # a browser closes <!--> and <!---> early, so re-emitting a comment can turn its text into markup
 
     def handle_decl(self, decl):
-        if not self.skipping:
+        if not self.skipping and re.fullmatch(r"DOCTYPE\s+html", decl.strip(), re.I):
             self.output.append(f"<!{decl}>")
 
 

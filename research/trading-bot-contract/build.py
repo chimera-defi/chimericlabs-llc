@@ -5,7 +5,7 @@ Tokens in page.src.html:
   {{path|fmt}}   a value in data.json. fmt: k signed dollars (+$28k), ku unsigned ($28k), m dollars in millions ($24.1M), n integer with commas, s as is
   {{chart:daily}} {{table:daily}} {{chart:curve}} {{table:curve}}   figures drawn from data.json
 A missing path, an unknown token or a leftover {{ fails the build, so a number cannot be typed by hand and go stale."""
-import json, re, sys
+import ast, json, re, sys
 from html import escape
 from pathlib import Path
 
@@ -141,13 +141,67 @@ def curve_table():
 
 BLOCKS = {'chart:daily': daily, 'table:daily': daily_table, 'chart:curve': curve, 'table:curve': curve_table}
 
+def need(expr):
+    """Evaluate a substituted need expression: literals, boolean and comparison operators only."""
+    def ev(n):
+        if isinstance(n, ast.BoolOp):
+            if isinstance(n.op, ast.And):
+                return all(ev(v) for v in n.values)
+            return any(ev(v) for v in n.values)
+        if isinstance(n, ast.UnaryOp):
+            v = ev(n.operand)
+            if isinstance(n.op, ast.Not): return not v
+            if isinstance(n.op, ast.USub): return -v
+            if isinstance(n.op, ast.UAdd): return +v
+        elif isinstance(n, ast.Compare):
+            left = ev(n.left)
+            for op, node in zip(n.ops, n.comparators):
+                right = ev(node)
+                if isinstance(op, ast.Eq): ok = left == right
+                elif isinstance(op, ast.NotEq): ok = left != right
+                elif isinstance(op, ast.Lt): ok = left < right
+                elif isinstance(op, ast.LtE): ok = left <= right
+                elif isinstance(op, ast.Gt): ok = left > right
+                elif isinstance(op, ast.GtE): ok = left >= right
+                elif isinstance(op, ast.In): ok = left in right
+                elif isinstance(op, ast.NotIn): ok = left not in right
+                elif isinstance(op, ast.Is): ok = left is right
+                elif isinstance(op, ast.IsNot): ok = left is not right
+                else: raise ValueError(f'unsupported comparison {ast.unparse(n)}')
+                if not ok: return False
+                left = right
+            return True
+        elif isinstance(n, ast.BinOp):
+            a, b = ev(n.left), ev(n.right)
+            if isinstance(n.op, ast.Add): return a + b
+            if isinstance(n.op, ast.Sub): return a - b
+            if isinstance(n.op, ast.Mult): return a * b
+            if isinstance(n.op, ast.Div): return a / b
+            if isinstance(n.op, ast.FloorDiv): return a // b
+            if isinstance(n.op, ast.Mod): return a % b
+            if isinstance(n.op, ast.Pow): return a ** b
+        elif isinstance(n, ast.Constant):
+            return n.value
+        elif isinstance(n, (ast.List, ast.Tuple, ast.Set)):
+            values = [ev(v) for v in n.elts]
+            return values if isinstance(n, ast.List) else tuple(values) if isinstance(n, ast.Tuple) else set(values)
+        elif isinstance(n, ast.Dict):
+            return {ev(k): ev(v) for k, v in zip(n.keys, n.values)}
+        raise ValueError(f'unsupported in a need expression: {ast.unparse(n)}')
+    return ev(ast.parse(expr, mode='eval').body)
+
+
 try:
     src = check_input(HERE / 'page.src.html').read_text()
 except (OSError, ValueError) as error:
     sys.exit(f'build: {error}')
 # <!--need: expr--> pins a claim in the words to the data: when new data break it, the build fails and the sentence must change
 for expr in re.findall(r'<!--need: (.+?)-->', src):
-    ok = eval(re.sub(r'[a-z_][\w.]*', lambda m: repr(get(m.group(0))) if m.group(0) not in ('and', 'or', 'not') else m.group(0), expr))
+    substituted = re.sub(r'[a-z_][\w.]*', lambda m: repr(get(m.group(0))) if m.group(0) not in ('and', 'or', 'not') else m.group(0), expr)
+    try:
+        ok = need(substituted)
+    except (SyntaxError, ValueError) as error:
+        sys.exit(f'build: bad need expression {expr!r}: {error}')
     if not ok:
         sys.exit(f'build: the words no longer hold: {expr}')
 src_out = re.sub(r'<!--need: .+?-->\n?', '', src)

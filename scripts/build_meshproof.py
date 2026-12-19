@@ -113,7 +113,11 @@ def project_rows(kind):
     for p in sorted(of_kind(kind), key=lambda p: p['name'].lower()):
         pr = p.get('price')
         crypto = 'Crypto' if p['crypto'] else 'Non-crypto'
-        srcs_price = f' <a href="{esc(pr["src"])}">price: {esc(host(pr["src"]))}</a>' if pr else ''
+        srcs_price = ''
+        if pr:
+            if not isinstance(pr.get('src'), str) or not pr['src'].startswith('https://'):
+                raise ValueError(f"price source must be https: {p['name']}")
+            srcs_price = ' ' + link(pr['src'], f'price: {host(pr["src"])}')
         srcs = ' '.join(link(u, f'{host(u)} [{i}]') for i, u in enumerate(p['sources'], 1)) + srcs_price
         srcs += f'<br><span class="note">Checked {day(p["checked"])}</span>'
         price_html, price_key = price_cell(p)
@@ -253,7 +257,7 @@ def block_matched():
 <thead><tr><th scope="col">Model</th><th scope="col">OpenRouter list, USD/1M</th><th scope="col">Surplus best, USD/1M</th><th scope="col">Surplus median discount</th><th scope="col">Offers</th></tr></thead>
 <tbody>
 {body}</tbody></table></div>
-<p class="note">USD per 1M uncached input / output tokens, before fees. Quotes before a job runs. <a href="{esc(data['catalog'])}">OpenRouter catalog</a> and <a href="{esc(data['market'])}">Surplus market</a>, read {day(data['catalogUTC'][:10])}, {data['catalogUTC'][11:]} UTC.</p>
+<p class="note">USD per 1M uncached input / output tokens, before fees. Quotes before a job runs. {link(data['catalog'], 'OpenRouter catalog')} and {link(data['market'], 'Surplus market')}, read {day(data['catalogUTC'][:10])}, {esc(data['catalogUTC'][11:])} UTC.</p>
 </section>"""
 
 
@@ -307,7 +311,7 @@ def block_speed():
 <thead><tr><th scope="col">Model</th><th scope="col">Run</th><th scope="col">Passed</th><th scope="col">USD per try</th><th scope="col">Median time</th></tr></thead>
 <tbody>
 {rows}</tbody></table></div>
-<p class="note">DispatchBench first attempts, API-price equivalents in USD. <a href="{esc(data['bench'])}">Raw results</a>.</p>
+<p class="note">DispatchBench first attempts, API-price equivalents in USD. {link(data['bench'], 'Raw results')}.</p>
 </section>"""
 
 

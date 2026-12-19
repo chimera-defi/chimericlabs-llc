@@ -17,7 +17,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 try:
     from safe_write import check_input, refuse_symlinked_parent, write_text
 except ModuleNotFoundError:
-    write_text = lambda path, content: pathlib.Path(path).write_text(content)
+    write_text = lambda path, content: (pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True), pathlib.Path(path).write_text(content))
     refuse_symlinked_parent = lambda path: None
     check_input = lambda path: pathlib.Path(path)
 
@@ -105,7 +105,10 @@ def main():
     sources = {}
     for page, (name, canonical) in PAGES.items():
         try:
-            source = sources[page] = check_input(ROOT / page).read_text()
+            source_path = ROOT / page
+            if not source_path.resolve().is_relative_to(ROOT.resolve()):
+                raise ValueError(f"refusing to read {page} outside the site")
+            source = sources[page] = check_input(source_path).read_text()
             built = build(source, canonical)
             write_text(args.out / name, built)
         except (OSError, ValueError) as error:

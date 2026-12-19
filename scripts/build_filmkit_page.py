@@ -35,11 +35,18 @@ attr = lambda s: html.escape(str(s), quote=True)
 
 def safe_href(value):
     """A link target: http(s) or relative, never javascript:, data: or protocol-relative."""
+    if not isinstance(value, str):
+        return ""
+    compact = "".join(ch for ch in value if ch > " " and ch != "\x7f")
+    # Browsers treat backslashes as slashes for http(s) URLs, so any two leading
+    # slash-like characters (//, \\, /\, \/ etc.) are protocol-relative.
+    if len(compact) >= 2 and compact[0] in "/\\" and compact[1] in "/\\":
+        return ""
     try:
-        parts = urlsplit(value if isinstance(value, str) else "")
+        parts = urlsplit(value)
     except ValueError:
         return ""
-    if not isinstance(value, str) or value.startswith("//") or parts.scheme.lower() not in ("", "http", "https"):
+    if parts.scheme.lower() not in ("", "http", "https"):
         return ""
     return value
 
@@ -105,7 +112,10 @@ def main():
                                 and all(isinstance(part, str) for part in f["link"])):
             sys.exit(f"films.json: film {fid} field link must be [href, label]")
         for key in ("mp4", "poster"):
-            if not (DIR / f[key]).resolve().is_file():
+            target = (DIR / f[key]).resolve()
+            if not target.is_relative_to(Path(ROOT).resolve()):
+                sys.exit(f'{fid}: {key} {f[key]} is outside the repo')
+            if not target.is_file():
                 sys.exit(f'{fid}: {key} {f[key]} is missing')
     root = ROOT if DIR.absolute().is_relative_to(Path(ROOT).absolute()) else DIR
     if not share.inside_root(root, page):
