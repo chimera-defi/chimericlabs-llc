@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from check_orphans import inside_root, is_page  # noqa: E402
@@ -366,6 +366,52 @@ def safe_tracks(tracks, pre, at):
     return "".join(out)
 
 
+FONT_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com"}
+C0_SPACE = re.compile(r"^[\x00-\x20]+|[\x00-\x20]+$")
+ATTR_TOKEN = re.compile(r"""([^\s/>=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]*))?""")
+
+
+def safe_href(href):
+    """Whether a head link href stays on this site, a data image or Google Fonts, read the way a browser reads it."""
+    h = C0_SPACE.sub("", href)
+    h = re.sub(r"[\t\n\r]", "", h)
+    probe = h.replace("\\", "/")  # a browser reads a backslash as a slash in an http(s) URL
+    if probe.startswith("//"):  # any run of leading slashes points at another origin
+        try:
+            host = urlsplit("https://" + probe.lstrip("/")).hostname
+        except ValueError:
+            return False
+        return (host or "").lower() in FONT_HOSTS
+    try:
+        u = urlsplit(probe)
+    except ValueError:
+        return False
+    if not u.scheme and not u.netloc:
+        return True  # relative or root-relative: the site's own file
+    if u.scheme == "data":
+        return probe.lower().startswith("data:image/")
+    return u.scheme in ("", "https") and (u.hostname or "").lower() in FONT_HOSTS
+
+
+def head_link(tag):
+    """A head link safe to carry to a watch page: a local or data icon, or a Google Fonts request. Never another origin."""
+    t = clean_tag(tag)
+    if not t:
+        return ""
+    m = TAG.match(t)
+    if not m:
+        return ""
+    for a in ATTR_TOKEN.finditer(m[2]):  # every value, as a browser reads them (unquoted values keep '=')
+        name, raw = a[1].lower(), a[2]
+        if name == "imagesrcset":  # a second URL a preload could fetch
+            return ""
+        if name == "href":
+            href = "" if raw is None else unesc(raw[1:-1] if raw[:1] in "\"'" else raw)
+            if not safe_href(href):
+                return ""
+    return t
+
+
 def watch_page(root, p, info, v):
     w, h = dim(v["w"], 1280), dim(v["h"], 720)
     tall = ' .film { max-width: 26rem; margin-inline: auto; }' if h > w else ''  # portrait video: keep it on screen
@@ -386,8 +432,8 @@ def watch_page(root, p, info, v):
         sys.exit(f"{p.relative_to(root)}: no <head> to build the watch page for {stem(v)}")
     head = head_match.group(1)
     icon = re.search(r'<link rel="icon"(?:[^>"\']|"[^"]*"|\'[^\']*\')*>', head)
-    icon_text = clean_tag(icon.group(0)) if icon else ""
-    fonts = "".join(clean_tag(tag) + "\n" for tag in re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>', head))
+    icon_text = head_link(icon.group(0)) if icon else ""
+    fonts = "".join(head_link(tag) + "\n" for tag in re.findall(r'<link (?:rel="preconnect"|href="https://fonts)[^>]*>', head))
     links = "".join(f'<a href="{pre}{h}" class="site-nav-link">{n}</a>\n' for h, n in
                     (("portfolio.html", "Portfolio"), ("research.html", "Research"), ("index.html#services", "Services")))
     nav = (f'<header class="site-header">\n<div class="site-header-inner">\n<a href="{pre}index.html" class="site-brand inline-flex">ChimericLabs</a>\n'
