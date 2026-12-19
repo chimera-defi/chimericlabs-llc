@@ -367,6 +367,30 @@ def safe_tracks(tracks, pre, at):
 
 
 FONT_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com"}
+C0_SPACE = re.compile(r"^[\x00-\x20]+|[\x00-\x20]+$")
+ATTR_TOKEN = re.compile(r"""([^\s/>=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]*))?""")
+
+
+def safe_href(href):
+    """Whether a head link href stays on this site, a data image or Google Fonts, read the way a browser reads it."""
+    h = C0_SPACE.sub("", href)
+    h = re.sub(r"[\t\n\r]", "", h)
+    probe = h.replace("\\", "/")  # a browser reads a backslash as a slash in an http(s) URL
+    if probe.startswith("//"):  # any run of leading slashes points at another origin
+        try:
+            host = urlsplit("https://" + probe.lstrip("/")).hostname
+        except ValueError:
+            return False
+        return (host or "").lower() in FONT_HOSTS
+    try:
+        u = urlsplit(probe)
+    except ValueError:
+        return False
+    if not u.scheme and not u.netloc:
+        return True  # relative or root-relative: the site's own file
+    if u.scheme == "data":
+        return probe.lower().startswith("data:image/")
+    return u.scheme in ("", "https") and (u.hostname or "").lower() in FONT_HOSTS
 
 
 def head_link(tag):
@@ -374,20 +398,18 @@ def head_link(tag):
     t = clean_tag(tag)
     if not t:
         return ""
-    href = (attr(t, "href") or "").strip()
-    if not href:
-        return t
-    try:
-        u = urlsplit(href)
-    except ValueError:
+    m = TAG.match(t)
+    if not m:
         return ""
-    if not u.scheme and not u.netloc and not href.startswith("//"):
-        return t  # relative or root-relative: the site's own file
-    if u.scheme == "data":
-        return t if href.lower().startswith("data:image/") else ""
-    if u.scheme in ("", "https") and (u.hostname or "").lower() in FONT_HOSTS:
-        return t
-    return ""
+    for a in ATTR_TOKEN.finditer(m[2]):  # every value, as a browser reads them (unquoted values keep '=')
+        name, raw = a[1].lower(), a[2]
+        if name == "imagesrcset":  # a second URL a preload could fetch
+            return ""
+        if name == "href":
+            href = "" if raw is None else unesc(raw[1:-1] if raw[:1] in "\"'" else raw)
+            if not safe_href(href):
+                return ""
+    return t
 
 
 def watch_page(root, p, info, v):
