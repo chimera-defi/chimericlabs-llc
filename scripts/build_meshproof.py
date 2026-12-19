@@ -483,7 +483,7 @@ def main():
                    repo / 'research.html': synced, repo / 'llms.txt': synced}
         stale = []
         for path, fn in targets.items():
-            before = path.read_text()
+            before = check_input(path).read_text()
             after = fn(before)
             if before != after:
                 stale.append(path.name)

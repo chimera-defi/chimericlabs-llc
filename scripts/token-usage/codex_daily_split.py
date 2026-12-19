@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transcript_lines import map_files  # noqa: E402
-from safe_write import is_inside, write_text  # noqa: E402
+from safe_write import check_input, is_inside, write_text  # noqa: E402
 
 
 def parse(path):
@@ -56,7 +56,7 @@ def main():
     h = os.path.expanduser('~/.codex')
     since = sys.argv[1] if len(sys.argv) > 1 else '2026-10-18'
     keep = {}
-    with open('analysis/codex_files.csv') as fh:
+    with check_input('analysis/codex_files.csv').open() as fh:
         for r in csv.DictReader(fh):
             if r['last_ts'][:10] >= since:
                 keep.setdefault(r['file'], r)

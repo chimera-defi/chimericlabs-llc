@@ -133,6 +133,7 @@ def klass(name):
 
 
 def bus():
+    refuse_input(DB)
     c = sqlite3.connect("file:%s?mode=ro" % DB, uri=True)
     rng = c.execute("select min(substr(created_at,1,10)), max(substr(created_at,1,10)), count(*) from coordination_messages").fetchone()
     sent = collections.Counter(); recv = collections.Counter(); to_fable = collections.Counter(); to_fable_sender = collections.Counter()

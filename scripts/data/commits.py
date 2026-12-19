@@ -12,7 +12,7 @@ before_ai.json and the "commits" section of meta.json. Python 3 standard library
 import argparse, csv, datetime, io, json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from build_building_page import GROUPS, BEFORE_AI, FIRST_COMMIT_FIXES, OTHER_PUBLIC, OTHER_PRIVATE, days_in_month
-from safe_write import is_inside, refuse_symlinked_parent, write_text
+from safe_write import check_input, is_inside, refuse_symlinked_parent, write_text
 
 SINCE = "2025-10-01"
 HOME = os.path.expanduser("~")
@@ -35,12 +35,12 @@ def label_of(project, info, aliases):
 
 
 def export(unified, out_dir, map_csv=MAP, aliases_path=ALIASES, through=None):
-    with open(map_csv, encoding="utf-8", newline="") as fh:
+    with check_input(map_csv).open(encoding="utf-8", newline="") as fh:
         info = {r["project"]: r for r in csv.DictReader(fh)}
-    with open(aliases_path, encoding="utf-8") as fh:
+    with check_input(aliases_path).open(encoding="utf-8") as fh:
         aliases = json.load(fh)
     per, seen, first, last, urls = {}, set(), {}, {}, {}
-    with open(unified, encoding="utf-8", newline="") as fh:
+    with check_input(unified).open(encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
             d = r["date_utc"]
             if r["scope"] == "third_party" or (through and d > through):
