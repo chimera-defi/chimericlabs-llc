@@ -5,7 +5,7 @@ Tokens in page.src.html:
   {{path|fmt}}   a value in data.json. fmt: k signed dollars (+$28k), ku unsigned ($28k), m dollars in millions ($24.1M), n integer with commas, s as is
   {{chart:daily}} {{table:daily}} {{chart:curve}} {{table:curve}}   figures drawn from data.json
 A missing path, an unknown token or a leftover {{ fails the build, so a number cannot be typed by hand and go stale."""
-import ast, json, re, sys
+import ast, io, json, re, sys, tokenize
 from html import escape
 from pathlib import Path
 
@@ -191,16 +191,38 @@ def need(expr):
     return ev(ast.parse(expr, mode='eval').body)
 
 
+KEYWORDS = {'and', 'or', 'not', 'in', 'is', 'True', 'False', 'None'}
+
+def substitute(expr):
+    """Fill in data paths, leaving keywords and quoted text as written."""
+    out, path = [], []
+    def flush():
+        if path:
+            out.append(repr(get(''.join(path))))
+            path.clear()
+    for tok in tokenize.generate_tokens(io.StringIO(expr).readline):
+        if tok.type == tokenize.NAME and tok.string not in KEYWORDS:
+            path.append(tok.string)
+        elif path and tok.type == tokenize.OP and tok.string == '.':
+            path.append('.')
+        elif path and tok.type == tokenize.NUMBER and (tok.string.startswith('.') or path[-1] == '.'):
+            path.append(tok.string)  # .0 is one NUMBER token, so a list index stays in the path
+        else:
+            flush()
+            out.append(tok.string)
+    flush()
+    return ' '.join(out)
+
+
 try:
     src = check_input(HERE / 'page.src.html').read_text()
 except (OSError, ValueError) as error:
     sys.exit(f'build: {error}')
 # <!--need: expr--> pins a claim in the words to the data: when new data break it, the build fails and the sentence must change
 for expr in re.findall(r'<!--need: (.+?)-->', src):
-    substituted = re.sub(r'[a-z_][\w.]*', lambda m: repr(get(m.group(0))) if m.group(0) not in ('and', 'or', 'not') else m.group(0), expr)
     try:
-        ok = need(substituted)
-    except (SyntaxError, ValueError) as error:
+        ok = need(substitute(expr))
+    except (SyntaxError, ValueError, tokenize.TokenError) as error:
         sys.exit(f'build: bad need expression {expr!r}: {error}')
     if not ok:
         sys.exit(f'build: the words no longer hold: {expr}')
