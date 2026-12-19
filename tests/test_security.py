@@ -222,6 +222,15 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertNotIn("<img", out)
             self.assertIn("<p>ok</p>", out)
 
+    def test_attributes_cannot_close_a_raw_text_element(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            for tag in ("style", "iframe", "textarea", "title", "xmp", "noembed", "noframes"):
+                parser.feed(f'<{tag}/><img title="</{tag}><img src=x onerror=alert(1)>">')
+            parser.close()
+            self.assertNotIn("<img src=x", "".join(parser.output))
+
     def test_drops_comments_a_browser_closes_early(self):
         from mirror_eth2_articles import ArticleMirror
         with tempfile.TemporaryDirectory() as d:

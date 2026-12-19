@@ -164,7 +164,9 @@ class ArticleMirror(HTMLParser):
                     self.output.append(shared_css(href, self.source, self.origin, self.assets))
                 return
         # Preserve raw SVG attribute casing and all article markup, minus active attributes.
-        self.output.append(clean_tag(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text())))
+        cleaned = clean_tag(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
+        # A browser can read the following markup as raw text (<style/>), so no attribute may hold a closing tag.
+        self.output.append(cleaned[:1] + cleaned[1:].replace("<", "&lt;"))
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
             self.output.append(
