@@ -212,6 +212,12 @@ def main():
     store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.json")
     ver = rules_version()
     try:
+        refuse_symlinked_parent(store_file)
+    except ValueError as error:
+        sys.exit(f"commit_sweep: {error}")
+    try:
+        if os.path.islink(store_file):
+            raise FileNotFoundError
         with open(store_file, encoding="utf-8") as fh:
             cached = json.load(fh)
         cached = cached["rows"] if cached.get("ver") == ver and not args.full else {}

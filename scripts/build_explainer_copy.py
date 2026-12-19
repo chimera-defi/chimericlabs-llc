@@ -15,12 +15,11 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 try:
-    from safe_write import write_text
+    from safe_write import check_input, refuse_symlinked_parent, write_text
 except ModuleNotFoundError:
-    def write_text(path, content):
-        path = pathlib.Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content)
+    write_text = lambda path, content: (pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True), pathlib.Path(path).write_text(content))
+    refuse_symlinked_parent = lambda path: None
+    check_input = lambda path: pathlib.Path(path)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://chimericlabs.xyz/"
@@ -96,6 +95,12 @@ def main():
     ap.add_argument("out", metavar="OUT_DIR", type=pathlib.Path, help="directory to write the two copies into")
     ap.add_argument("--check", action="store_true", help="prove each <article> and the shared pictures match the source")
     args = ap.parse_args()
+    try:
+        refuse_symlinked_parent(args.out / "out")
+        args.out.mkdir(parents=True, exist_ok=True)
+        refuse_symlinked_parent(args.out / "out")
+    except (OSError, ValueError) as error:
+        sys.exit(f"build_explainer_copy: {args.out}: {error}")
     ok = True
     sources = {}
     for page, (name, canonical) in PAGES.items():
@@ -103,7 +108,7 @@ def main():
             source_path = ROOT / page
             if not source_path.resolve().is_relative_to(ROOT.resolve()):
                 raise ValueError(f"refusing to read {page} outside the site")
-            source = sources[page] = source_path.read_text()
+            source = sources[page] = check_input(source_path).read_text()
             built = build(source, canonical)
             write_text(args.out / name, built)
         except (OSError, ValueError) as error:

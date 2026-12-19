@@ -12,13 +12,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import load_json, write_text  # noqa: E402
+from safe_write import check_input, load_json, refuse_symlinked_parent, write_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / 'research/trading-bot-contract/data.json'
 SRC = Path(sys.argv[1])
 now = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
-md, top, flows = (load_json(SRC / n) for n in ('multiday.json', 'topfill.json', 'flows.json'))
+md, top, flows = (load_json(check_input(SRC / n)) for n in ('multiday.json', 'topfill.json', 'flows.json'))
 WIN = sorted(md['windows'], key=lambda r: r['blocks'][0])           # oldest first
 LATEST = 14                                                          # the headline window: the last 14 days
 
@@ -60,9 +60,9 @@ def block(rs):
 sets = {'latest': block(rows[-LATEST:]), 'all': block(rows)}
 sets['all']['top3_share'] = round(100 * sum(sorted((r['all'] for r in rows), reverse=True)[:3]) / sets['all']['all']['total'])
 sd = flows
-with open(SRC / 'history.jsonl') as f:
+with check_input(SRC / 'history.jsonl').open() as f:
     hist = [json.loads(line) for line in f]
-with open(SRC / 'raw/creator_txs.jsonl') as f:
+with check_input(SRC / 'raw/creator_txs.jsonl').open() as f:
     dep = json.loads(f.readline())['timestamp'][:10]   # the contract-creation transaction
 usd = lambda h: h['tokens_usd'] + h['eth_usd']
 lifetime = {'deployed': dt.date.fromisoformat(dep).strftime('%-d %b %Y'), 'first_label': dt.datetime.fromtimestamp(hist[0]['time'], dt.UTC).strftime('%b %Y'),
@@ -77,13 +77,13 @@ for c, o, t in zip(curves, own_pts, sd['net_after_costs']):
 p5 = next(p for p in own_pts if p['h_min'] == 5)           # its own swaps at 5 min, before tips and gas
 own5 = {'gain': p5['markout_usd'], 'lo': p5['ci95_hours_usd'][0], 'hi': p5['ci95_hours_usd'][1], 'cost': own_cost, 'net': round(p5['markout_usd'] - own_cost)}
 # the Binance check (strategy.json, 4_cex_lead): WETH/stable swaps only, Binance 1-second price at the trade, stable = 1 USDT
-cx = load_json(SRC / 'strategy.json')['4_cex_lead']
+cx = load_json(check_input(SRC / 'strategy.json'))['4_cex_lead']
 z = lambda b: b['markout_vs_binance']['+0s']
 ow, fam, out = cx['WETH_vs_ETHUSDT_after_costs'], cx['family_WETH_vs_ETHUSDT_after_costs'], cx['outside_WETH_vs_ETHUSDT']
 binance = {'own_n': ow['n'], 'own_bp': round(z(ow)['usd_weighted_bp'], 1), 'own_gain': round(z(ow)['usd_total']), 'own_net': round(z(ow)['after_costs_usd_total']),
                'own_cost': round(z(ow)['usd_total'] - z(ow)['after_costs_usd_total']), 'fam_n': fam['n'], 'fam_net': round(z(fam)['after_costs_usd_total']),
                'out_n': out['n'], 'out_share': round(100 * out['share_better_than_binance_at_block_time']), 'out_bp': round(out['gap_bp_usd_weighted'], 1), 'out_gain': round(z(out)['usd_total'])}
-dt_ = load_json(SRC / 'day.json')['trades']['operator']      # day table: every operator-sent swap, 15-minute prices allowed
+dt_ = load_json(check_input(SRC / 'day.json'))['trades']['operator']      # day table: every operator-sent swap, 15-minute prices allowed
 daytab = {'txs': dt_['txs'], 'volume': dt_['volume_usd'], 'markout': round(dt_['markout_usd']), 'loss_bp': round(-dt_['markout_bps'], 1), 'ci': [round(x) for x in dt_['markout_ci95']],
               'cost': round(dt_['tips_usd'] + dt_['gas_usd']), 'net': round(dt_['markout_usd'] - dt_['tips_usd'] - dt_['gas_usd'])}
 data = {
@@ -108,6 +108,12 @@ if SH.is_dir():
     cols = ['day', 'start_utc', 'all', 'all_ex', 'own', 'family', 'outside', 'trades', 'volume_usd', 'family_cost', 'is_fill_day']
     write_text(SH / 'trading_bot_daily.csv', ','.join(cols) + '\n' + ''.join(','.join(str(r[c]) for c in cols) + '\n' for r in rows))
     mp = SH / 'meta.json'
+    if mp.is_symlink():
+        sys.exit(f'trading_bot_export: refusing symlinked meta file: {mp}')
+    try:
+        refuse_symlinked_parent(mp)
+    except ValueError as error:
+        sys.exit(f'trading_bot_export: {error}')
     meta = load_json(mp) if mp.exists() else {}
     meta['trading_bot'] = {'generated_at': now.replace('+00:00', 'Z'), 'method': data['meta']['method'], 'rows': len(rows), 'source': 'scripts/data/trading_bot_export.py (reads the private research onchain sweep)'}
     write_text(mp, json.dumps(meta, indent=1) + '\n')

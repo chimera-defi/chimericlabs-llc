@@ -4,7 +4,7 @@ import collections, csv, io, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transcript_lines import map_files  # noqa: E402
-from safe_write import write_text  # noqa: E402
+from safe_write import is_inside, write_text  # noqa: E402
 
 TAG_RE = re.compile(r'</?tool_use_error>')
 PATH_RE = re.compile(r'(?<![:\w/])/(?:[\w.@~+-]+/?)+')
@@ -59,7 +59,7 @@ def parse(path):
 def main():
     out = sys.argv[1]
     root = os.path.expanduser(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects'))
-    paths = sorted(os.path.join(d, fn) for d, _, fns in os.walk(root) for fn in fns if fn.endswith('.jsonl'))
+    paths = sorted(p for p in (os.path.join(d, fn) for d, _, fns in os.walk(root) for fn in fns if fn.endswith('.jsonl')) if is_inside(root, p))
     total = collections.Counter()
     for c in map_files('error_families', paths, parse):
         if c:

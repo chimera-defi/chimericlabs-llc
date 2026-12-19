@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import write_text  # noqa: E402
+from safe_write import is_inside, write_text  # noqa: E402
 
 ROOT = Path.home() / '.claude' / 'projects'
 FIELDS = ('fresh_input', 'output', 'cache_write', 'cache_read', 'weighted')
@@ -54,7 +54,7 @@ def add(total, record):
 
 def main():
     best = {}
-    names = sorted(p.name for p in ROOT.iterdir() if p.is_dir() and re.search(r'film|ghibli|astra', p.name.lower()))
+    names = sorted(p.name for p in ROOT.iterdir() if p.is_dir() and is_inside(ROOT, p) and re.search(r'film|ghibli|astra', p.name.lower()))
     for name in dict.fromkeys(names):
         if Path(name).name != name or name in ('.', '..'):
             raise ValueError('Each entry must be a directory name')
@@ -64,7 +64,7 @@ def main():
         label = 'film' if 'film' in name.lower() else 'ghibli' if any(
             word in name.lower() for word in ('ghibli', 'astra')) else 'video bench'
         for path in sorted(root.rglob('*')):
-            if not path.is_file() or not (path.name.endswith('.jsonl') or path.name.endswith('.jsonl.zst')):
+            if not is_inside(root, path) or not path.is_file() or not (path.name.endswith('.jsonl') or path.name.endswith('.jsonl.zst')):
                 continue
             for line in read_lines(path):
                 try:

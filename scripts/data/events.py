@@ -10,20 +10,21 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import read_rows as rd, write_text  # noqa: E402
+from safe_write import check_input, read_rows as rd, refuse_symlinked_parent, write_text  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[2] / 'research/data/events.csv'
+REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / 'research/data/events.csv'
 def _run():
     H = Path(sys.argv[1])
     nice = lambda m: re.sub(r'(\d)-(\d)', r'\1.\2', m.removeprefix('claude-')).replace('-', ' ').title()
 
     claude_first, claude_tot = {}, defaultdict(int)
-    for r in rd(H / 'claude_daily_dim.csv'):
+    for r in rd(check_input(H / 'claude_daily_dim.csv')):
         own = int(r['input']) + int(r['output'])
         if own > 0:
             claude_first[r['model']] = min(claude_first.get(r['model'], '9'), r['date']); claude_tot[r['model']] += own
     codex = defaultdict(lambda: ['9', '', 0])
-    for r in rd(H / 'codex_session_files.csv'):
+    for r in rd(check_input(H / 'codex_session_files.csv')):
         if r['first_ts']:
             a = codex[r['model']]; a[0] = min(a[0], r['first_ts'][:10]); a[1] = max(a[1], r['last_ts'][:10]); a[2] += 1
     end = max(a[1] for a in codex.values()); start = min(a[0] for a in codex.values())   # a model already in use on the first data day has no known start
@@ -37,6 +38,12 @@ def _run():
             if a != start: rows.append((a, f'Codex {m} first used', 'model', 'raw: codex_session_files.csv (first session start)'))
             if (dt.date.fromisoformat(end) - dt.date.fromisoformat(b)).days > 7:
                 rows.append((b, f'Codex {m} last used', 'model', 'raw: codex_session_files.csv (last session end)'))
+    if OUT.is_symlink():
+        sys.exit('events: refusing symlinked events file')
+    try:
+        refuse_symlinked_parent(OUT)
+    except ValueError as error:
+        sys.exit(f'events: {error}')
     keep = [(r['date'], r['label'], r['kind'], r['source']) for r in rd(OUT) if not r['source'].startswith('raw:')] if OUT.exists() else []
     for d, label, kind, src in keep:
         assert kind in ('tooling', 'policy', 'plan'), (label, kind)

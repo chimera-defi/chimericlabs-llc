@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 
 import share
 from build_building_page import fill
+from safe_write import check_input
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "research" / "filmkit"
@@ -85,7 +86,7 @@ def main():
     args = ap.parse_args()
     page = DIR / "index.html"
     try:
-        data = json.loads((DIR / "films.json").read_text(encoding="utf-8"))
+        data = json.loads(check_input(DIR / "films.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         sys.exit(f"films.json: {error}")
     if not isinstance(data, dict) or not isinstance(data.get("description"), str) or not isinstance(data.get("films"), list):
@@ -120,8 +121,8 @@ def main():
     if not share.inside_root(root, page):
         sys.exit("research/filmkit/index.html: refusing to read or write outside the repo")
     try:
-        old = page.read_text(encoding="utf-8")
-    except OSError as error:
+        old = check_input(page).read_text(encoding="utf-8")
+    except (OSError, ValueError) as error:
         sys.exit(f"research/filmkit/index.html: {error}")
     new = build(old, data)
     if args.check:

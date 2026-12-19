@@ -13,7 +13,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import write_text  # noqa: E402
+from safe_write import check_input, write_text  # noqa: E402
 
 COLS = ["date", "week_reset", "percent_used", "fable_percent",
         "split_claude_code", "split_chats", "split_cowork", "split_other", "sampled_at"]
@@ -47,6 +47,12 @@ def main():
     ap.add_argument("--sync-from", type=Path)
     a = ap.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
+    try:
+        check_input(a.csv)
+        if a.sync_from:
+            check_input(a.sync_from)
+    except ValueError as error:
+        sys.exit(f"snapshot_weekly: {error}")
     rows = {r["date"]: r for r in load(a.csv)}
     if a.sync_from:
         for r in load(a.sync_from):

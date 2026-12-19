@@ -13,15 +13,17 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import load_json, read_rows, write_text  # noqa: E402
+from safe_write import check_input, load_json, read_rows, write_text  # noqa: E402
 
 args = sys.argv[1:]
 def _run():
-    old, new = (load_json(p) for p in args[:2])
-    rows = read_rows(args[2])
-    wk = read_rows(args[3])[-1]
-    log = read_rows(args[5])
-    adv = [r for r in read_rows(args[6]) if r['entrypoint'] == 'advisor'] if len(args) > 6 else []
+    old_p, new_p, daily_p, weekly_p, changelog_p = (check_input(p) for p in (args[0], args[1], args[2], args[3], args[5]))
+    dim_p = check_input(args[6]) if len(args) > 6 else None
+    old, new = load_json(old_p), load_json(new_p)
+    rows = read_rows(daily_p)
+    wk = read_rows(weekly_p)[-1]
+    log = read_rows(changelog_p)
+    adv = [r for r in read_rows(dim_p) if r['entrypoint'] == 'advisor'] if dim_p else []
     o, n = old['daily'], new['daily']
     d0, d1 = old['data_through'][:10], new['data_through'][:10]
     # daily.csv runs to today's UTC date (DAILY_THROUGH) while this runs before the build, so data.json can lag by the days since the last build:
