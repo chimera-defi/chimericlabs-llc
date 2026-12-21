@@ -197,7 +197,7 @@ def _model_from_name(name):
     n = _clean_name(name)
     if not n: return None
     key = n.lower()
-    return routing_aliases().get(key) or model_of_id(n)
+    return routing_aliases().get(key) or MODEL_ALIASES.get(key) or model_of_id(n)
 
 def attribution_of_coauthors(text):
     for name in _names(text):

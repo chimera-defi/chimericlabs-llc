@@ -9,6 +9,7 @@ the pages that link to it.
 import argparse
 import os
 import pathlib
+import posixpath
 import re
 import sys
 from html.parser import HTMLParser
@@ -78,6 +79,9 @@ def is_page(path):
 
 def resolve(root, page, href):
     """Map an href on `page` to a site path like 'research/sha256/index.html', or None if off-site."""
+    if not isinstance(page, str):
+        page = page.relative_to(root).as_posix()
+    root = os.fspath(root)
     base = "https://chimericlabs.xyz/" + page
     try:
         url = urlsplit(urljoin(base, href.strip()))
@@ -94,11 +98,19 @@ def resolve(root, page, href):
     path = unquote(path).lstrip("/")
     if path == "" or path.endswith("/"):
         path += "index.html"
+    path = posixpath.normpath(path)
+    if path == ".." or path.startswith("../"):
+        return None
     target = os.path.join(root, path)
     if os.path.isdir(target) and os.path.exists(os.path.join(target, "index.html")):
         path += "/index.html"
         target = os.path.join(root, path)
-    return path if inside_root(root, target) and os.path.exists(target) else None
+    elif not os.path.exists(target) and os.path.exists(os.path.join(root, path, "index.html")):
+        path = posixpath.join(path, "index.html")
+        target = os.path.join(root, path)
+    if not inside_root(root, target):
+        return None
+    return path if os.path.exists(target) else None
 
 
 def main():

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Tests for scripts/share.py. Run: python3 -I scripts/test_share.py"""
+import contextlib
+import io
 import pathlib
 import sys
 import tempfile
@@ -87,6 +89,7 @@ class Videos(unittest.TestCase):
         (v,) = share.videos(src)
         # aria-label wins for the title, but the details anchor is still found
         self.assertEqual(v["title"], "Clip one")
+        self.assertEqual(v["anchor"], "d1")
         src2 = self.src('<details id="d1"><summary>Our film</summary>' +
                         VIDEO.replace(' aria-label="Clip one"', "") + "</details>")
         (v2,) = share.videos(src2)
@@ -101,6 +104,27 @@ class Videos(unittest.TestCase):
         src2 = self.src('<p class="figcap">Before.</p>' + VIDEO + "<h3>Next</h3>")
         (v2,) = share.videos(src2)
         self.assertEqual(v2["caption"], "Before.")
+
+    def test_caption_does_not_cross_a_cell_boundary(self):
+        src = self.src(VIDEO + '<h3>Next</h3><p class="figcap">Far.</p>')
+        (v,) = share.videos(src)
+        self.assertIsNone(v["caption"])
+        src2 = self.src('<p class="figcap">Prev.</p><h3>Other</h3>' + VIDEO)
+        (v2,) = share.videos(src2)
+        self.assertIsNone(v2["caption"])
+        src3 = self.src('<div class="vcell">' + VIDEO +
+                        '</div><div class="vcell"><p class="figcap">Next cell.</p></div>')
+        (v3,) = share.videos(src3)
+        self.assertIsNone(v3["caption"])
+
+    def test_caption_does_not_cross_details_boundary(self):
+        src = self.src('<p class="figcap">Outside.</p><details id="d1">' + VIDEO + "</details>")
+        (v,) = share.videos(src)
+        self.assertIsNone(v["caption"])
+        src2 = self.src('<details id="d1"><summary>S</summary>' + VIDEO +
+                        '</details><p class="figcap">Outside.</p>')
+        (v2,) = share.videos(src2)
+        self.assertIsNone(v2["caption"])
 
     def test_duplicate_titles_get_caption_suffix(self):
         v2 = VIDEO.replace("a.mp4", "b.mp4").replace("a.png", "b.png")
@@ -139,6 +163,7 @@ class Rewrite(unittest.TestCase):
         twice = share.put_block(once, "<!-- share:meta -->\n<meta property=\"og:title\" content=\"New\">\n<!-- /share:meta -->\n")
         self.assertEqual(once, twice)
         self.assertEqual(once.count("og:title"), 1)
+        self.assertNotIn("old", once)
         self.assertNotIn("stale", once)
         self.assertNotIn('content="summary"', once)
 
@@ -269,6 +294,48 @@ class EndToEnd(unittest.TestCase):
             doc = (d / "index.html").read_text()
             self.assertIn("00c4ff", doc)  # the > inside the SVG data URI does not end the tag
             self.assertIn("</svg>", doc)
+
+
+class Check(unittest.TestCase):
+    def applied(self, root):
+        write(root, "index.html", PAGE.format(title="Home", desc="Home page.", body="<p>intro</p>"))
+        card(root)
+        share.apply(root)
+        return root / "index.html"
+
+    def run_check(self, root):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = share.check(root)
+        return code, out.getvalue()
+
+    def test_check_reports_missing_meta_and_bar(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            write(root, "index.html", PAGE.format(title="Home", desc="Home page.", body="<p>x</p>"))
+            card(root)
+            code, out = self.run_check(root)
+            self.assertEqual(code, 1)
+            self.assertIn("og:title is None", out)
+            self.assertIn("no share bar", out)
+
+    def test_check_reports_missing_bar(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            page = self.applied(root)
+            page.write_text(page.read_text().replace("<!-- share:bar -->", "<!-- gone -->"))
+            code, out = self.run_check(root)
+            self.assertEqual(code, 1)
+            self.assertIn("no share bar", out)
+
+    def test_check_reports_missing_card(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            self.applied(root)
+            (root / "assets/cards/home.jpg").unlink()
+            code, out = self.run_check(root)
+            self.assertEqual(code, 1)
+            self.assertIn("card image assets/cards/home.jpg is missing", out)
 
 
 if __name__ == "__main__":
