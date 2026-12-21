@@ -1,6 +1,6 @@
 # ChimericLabs LLC
 
-Minimal static site for ChimericLabs LLC, published with GitHub Pages.
+Portfolio, research, film and design-system site for ChimericLabs LLC, published with GitHub Pages.
 
 ## Live Site
 
