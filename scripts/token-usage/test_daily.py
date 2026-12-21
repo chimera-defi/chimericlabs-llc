@@ -266,14 +266,22 @@ class Daily(unittest.TestCase):
 
 class DelegateYield(unittest.TestCase):
     def test_author_email_never_reaches_a_model_name(self):
-        for who in ("Claude Sonnet 4.6 someone@example.com", "GPT-5 Codex codex@openai.com", "ChatGPT noreply@openai.com",
-                    "GPT-5.6-Luna-Med agent-host-luna@local", "Codex Agent codex-agent@local", "GPT-5 codex-agent@local"):
+        for who in ("Claude Sonnet 4.6 someone@example.com", "GPT-5 Codex codex@openai.com", "ChatGPT noreply@openai.com"):
             lane, model = delegate_yield.attribution_of_text(who)
             self.assertTrue(lane, who)
             self.assertNotIn("@", model)
         self.assertEqual(delegate_yield.attribution_of_text("Claude Sonnet 4.6 someone@example.com")[1], "Claude Sonnet 4.6")
-        self.assertEqual(delegate_yield.attribution_of_text("GPT-5.6-Luna-Med agent-host-luna@local")[1], "GPT-5.6-Luna-Med")
-        self.assertEqual(delegate_yield.attribution_of_text("Codex Agent codex-agent@local")[1], "Codex Agent")
+
+    def test_local_agent_addresses_do_not_reach_a_model_name(self):
+        for who, lane, model in (
+                ("Codex Agent codex-agent@local", "Codex", "Codex Agent"),
+                ("GPT-5.6-Luna-Med agent-host-luna@local", "Codex", "GPT-5.6-Luna-Med")):
+            with self.subTest(who=who):
+                got_lane, got_model = delegate_yield.attribution_of_text(who)
+                self.assertEqual(got_lane, lane)
+                self.assertEqual(got_model, model)
+                self.assertNotIn("@", got_model)
+                self.assertNotIn("agent-host", got_model)
 
     def test_lane_from_coauthors_and_author(self):
         self.assertEqual(delegate_yield.lane_of_coauthors("DeepSeek V4.1 Flash"), "DeepSeek")

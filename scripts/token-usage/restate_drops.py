@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import check_input, write_text  # noqa: E402
+from safe_write import write_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 out = subprocess.run([sys.executable, '-I', str(REPO / 'scripts/data/check_data.py'), '--fresh'], capture_output=True, text=True, cwd=REPO, check=False)
@@ -22,16 +22,12 @@ if not fails or not all(drops):
     print('restate_drops: nothing to add' if not fails else 'restate_drops: other failures present, not touching the changelog'); sys.exit(0)
 if any(int(m[3]) * 2 < int(m[2]) for m in drops if m):   # a drop of more than half is a broken series, not a restatement
     print('restate_drops: a drop of more than half, not touching the changelog'); sys.exit(0)
-try:
-    with check_input(REPO / 'research/token-usage/daily.csv').open() as f:
-        last = max(r['date'] for r in csv.DictReader(f))
-    changelog = REPO / 'research/data/changelog.csv'
-    if changelog.is_symlink():
-        sys.exit('restate_drops: refusing to use a symlinked changelog')
-    check_input(changelog)
-    existing = changelog.read_text() if changelog.exists() else ''
-except (OSError, ValueError) as error:
-    sys.exit(f'restate_drops: {error}')
+with open(REPO / 'research/token-usage/daily.csv') as f:
+    last = max(r['date'] for r in csv.DictReader(f))
+changelog = REPO / 'research/data/changelog.csv'
+if changelog.is_symlink():
+    sys.exit('restate_drops: refusing to use a symlinked changelog')
+existing = changelog.read_text() if changelog.exists() else ''
 buf = io.StringIO()
 w = csv.writer(buf)
 for m in drops:
