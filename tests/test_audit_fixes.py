@@ -36,5 +36,18 @@ class ShareParsing(unittest.TestCase):
         self.assertEqual(v["mp4"], "films/a.mp4")
 
 
+class MirrorParsing(unittest.TestCase):
+    def test_unquoted_root_relative_urls_are_rewritten_to_source_origin(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            parser.feed("<main><a href=/blog/ethereum-client-bakeoff?x=1>a</a>"
+                        "<img src=/img/a.png alt=1></main>")
+            parser.close()
+            out = "".join(parser.output)
+        self.assertIn('href="../ethereum-client-bakeoff/?x=1"', out)
+        self.assertIn('src="https://example.test/img/a.png"', out)
+
+
 if __name__ == "__main__":
     unittest.main()
