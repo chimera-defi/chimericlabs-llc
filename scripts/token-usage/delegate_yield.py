@@ -66,13 +66,34 @@ def lane_of_text(text):
                       (r"opus", "Claude Opus"), (r"sonnet", "Claude Sonnet"), (r"gpt|codex|astra|openai", "Codex")):
         if re.search(pat, t): return lane
     return None
+_SNAPSHOT_ID = re.compile(r"([A-Za-z0-9](?:[\w.-]*[A-Za-z0-9])?)@(\d{8})(?:[-.]\w+)*$")
+def _keep_snapshot(word):
+    seg = word.rsplit("/", 1)[-1]
+    m = _SNAPSHOT_ID.fullmatch(seg)
+    if not m or ("-" not in m.group(1) and "." not in m.group(1)):
+        return None
+    prefix = word[: len(word) - len(seg)]
+    if "@" in prefix:
+        return None
+    day = m.group(2)
+    try:
+        datetime.date(int(day[:4]), int(day[4:6]), int(day[6:8]))
+    except ValueError:
+        return None
+    return word[: len(word) - len(seg)] + m.group(1)
 def _clean_name(name):
     n = re.sub(r"<[^>]*>", "", name or "")
-    # PR commit authors and local agent identities arrive as "name address" (some with a bare
-    # "@local" host): no address belongs in a model name, and the public leak scan bans "@" and
-    # host names like agent-host, so drop every token that carries an at sign.
-    n = re.sub(r"\S*@\S*", "", n)
-    return re.sub(r"\s+", " ", n).strip()
+    # PR commit authors arrive as "name email": the address never belongs in a model name.
+    # Drop every address token, dotless hosts like codex-agent@local included, and keep only the
+    # model id of a Vertex-style snapshot id (e.g. claude-3-5-sonnet@20240620) without its at sign.
+    kept = []
+    for word in n.split():
+        if "@" not in word:
+            kept.append(word); continue
+        rest = _keep_snapshot(word)
+        if rest is not None:
+            kept.append(rest)
+    return re.sub(r"\s+", " ", " ".join(kept)).strip()
 
 _routing_cache = {}
 

@@ -40,7 +40,7 @@ month,project,commits_landed,commits_all_refs,days
 2026-05,Intelex,137,200,31
 2026-05,Other private work,0,31,31
 2026-05,Other public,0,3,31
-2026-05,SharedStake,93,133,31
+2026-05,SharedStake,93,166,31
 2026-05,SpecForge,193,248,31
 2026-05,This site,4,5,31
 2026-05,eth2-quickstart,8,13,31
@@ -50,7 +50,7 @@ month,project,commits_landed,commits_all_refs,days
 2026-06,Intelex,105,126,30
 2026-06,Other private work,49,60,30
 2026-06,Other public,0,58,30
-2026-06,SharedStake,0,109,30
+2026-06,SharedStake,0,190,30
 2026-06,SpecForge,54,60,30
 2026-06,This site,22,25,30
 2026-06,Wallet Radar,53,57,30
@@ -81,7 +81,7 @@ month,project,commits_landed,commits_all_refs,days
 2026-09,Claudefolio,1869,2050,30
 2026-09,Experiments monorepo,13,14,30
 2026-09,Intelex,21,28,30
-2026-09,Other private work,38,42,30
+2026-09,Other private work,31,35,30
 2026-09,Other public,13,23,30
 2026-09,SpecForge,12,19,30
 2026-09,This site,8,14,30
@@ -94,7 +94,7 @@ month,project,commits_landed,commits_all_refs,days
 2026-10,DispatchBench,203,324,31
 2026-10,Experiments monorepo,2,2,31
 2026-10,Intelex,1,1,31
-2026-10,Other private work,82,95,31
+2026-10,Other private work,77,90,31
 2026-10,Other public,4,8,31
 2026-10,SpecForge,6,6,31
 2026-10,This site,37,59,31
@@ -106,7 +106,7 @@ month,project,commits_landed,commits_all_refs,days
 2026-11,Claudefolio,1441,2034,30
 2026-11,DispatchBench,97,158,30
 2026-11,Experiments monorepo,3,8,30
-2026-11,Other private work,942,1659,30
+2026-11,Other private work,824,1538,30
 2026-11,Other public,2,6,30
 2026-11,SharedStake,1,2,30
 2026-11,SpecForge,1,5,30
@@ -115,16 +115,16 @@ month,project,commits_landed,commits_all_refs,days
 2026-11,Wallet Radar,33,58,30
 2026-11,crss,86,172,30
 2026-11,eth2-quickstart,14,24,30
-2026-12,Agent skills,227,641,21
-2026-12,Claudefolio,1062,1929,21
-2026-12,DispatchBench,310,807,21
+2026-12,Agent skills,281,833,21
+2026-12,Claudefolio,1226,2375,21
+2026-12,DispatchBench,368,1045,21
 2026-12,Experiments monorepo,12,23,21
 2026-12,Intelex,13,20,21
-2026-12,Other private work,4097,7524,21
-2026-12,SharedStake,4,125,21
+2026-12,Other private work,4626,10134,21
+2026-12,SharedStake,4,140,21
 2026-12,SpecForge,1,2,21
-2026-12,This site,613,1121,21
-2026-12,Trading tools,441,918,21
-2026-12,Wallet Radar,320,3594,21
-2026-12,crss,209,507,21
-2026-12,eth2-quickstart,84,209,21
+2026-12,This site,625,1151,21
+2026-12,Trading tools,502,1282,21
+2026-12,Wallet Radar,335,3660,21
+2026-12,crss,256,609,21
+2026-12,eth2-quickstart,89,222,21
