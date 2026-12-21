@@ -3,7 +3,7 @@
 # usage: post_receipt.sh RECIPIENT   (run by token-usage-receipt.service, 45 min after the refresh timer)
 set -euo pipefail
 TO="${1:?recipient}"; U=token-usage-refresh.service
-[ "$(systemctl --user show "$U" -p ActiveState --value)" = inactive ] || { echo "refresh still running: no receipt"; exit 0; }
+case "$(systemctl --user show "$U" -p ActiveState --value)" in inactive|failed) ;; *) echo "refresh still running: no receipt"; exit 0;; esac
 ID=$(systemctl --user show "$U" -p InvocationID --value); [ -n "$ID" ] || { echo "no run recorded"; exit 1; }
 RES=$(systemctl --user show "$U" -p Result --value); WHEN=$(systemctl --user show "$U" -p ExecMainStartTimestamp --value)
 LOG=$(journalctl --user "_SYSTEMD_INVOCATION_ID=$ID" -o cat --no-pager 2>/dev/null || true)
