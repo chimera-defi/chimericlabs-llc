@@ -1,0 +1,13 @@
+land-fresh-chimericlabs-llc-1221b on lane/land-fresh-chimericlabs-llc-1221b-swarm; base tip 17e0f15 (main), merges landed at 1b003e6, branch tip = HEAD (report commit on top)
+merged 6 oldest ok branches (no READY/land rows for chimericlabs-llc in LAND_READY.tsv, so ok-row age ordered the list):
+ lane/rv-docs-chimericlabs-llc-swarm - empty merge: stage-list doc already on tip by another path
+ lane/rv-gaps-chimericlabs-llc-swarm - CI "Share script unit tests" step (PIL preinstalled) + check/caption negative tests
+ lane/rv2-gaps-chimericlabs-llc-swarm - branch tip is rebased b1a7fc7 (ok sha c7d44e7 superseded by swarm-rebase reset); caption cell/details boundary tests
+ lane/rv-clean-chimericlabs-llc-swarm - check_orphans posixpath.normpath + missing-dir index.html fallback (elif under tip's isdir branch)
+ lane/rv-bugs-chimericlabs-llc-swarm - CI "Site script regression tests" (unittest discover tests/) + inside_root guard before resolve() return
+ lane/rv-perf-chimericlabs-llc-swarm - page_info(root,p,src,metas) reuse so check parses meta tags once (read_page UTF-8 exit kept)
+left out: 32 further unmerged ok branches (cap 6, oldest-first order exhausted; next oldest rv-lint/rv-sec/rv-docs2/rv-cover Dec15 17:21Z+) for another brief; lane/hunt-chimericlabs-llc-r3-swarm skipped on its LAND_READY drop verdict; branches already reachable from the tip skipped via git branch --merged.
+tests before (bare tip 17e0f15): python3 scripts/share.py check . ok (129 pages); python3 -m unittest discover -s tests -p test_*.py 101 OK; python3 -I scripts/test_share.py 19 OK; node scripts/test_portfolio.mjs + token-usage/test_exclusion.mjs ok; build_meshproof/build_building_page/build_filmkit_page/portfolio_inventory --check ok; scripts/data/check_data.py ok.
+tests after (merges at 1b003e6): identical results on every command above except scripts/test_share.py 24 OK (+5 branch tests, all pass under uv --with pillow); zero failures introduced; deploy-only steps (share cards/apply/check on _site, check_orphans _site, check_live_pages.sh) not run locally.
+files over 15 changed lines tip..HEAD: scripts/test_share.py 67 insertions - test-only additions from three branches, pr-form: no split needed (single topic, well under 400). other touched files under 15: .github/workflows/pages.yml 9, scripts/check_orphans.py 14, scripts/share.py 7; research/token-usage/README.md net unchanged (rv-docs superseded).
+VERDICT: ready
