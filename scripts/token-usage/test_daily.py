@@ -286,6 +286,13 @@ class DelegateYield(unittest.TestCase):
                 self.assertNotIn("@", got_model)
                 self.assertNotIn("agent-host", got_model)
 
+    def test_snapshot_ids_keep_the_model_without_the_at_sign(self):
+        for who, model in (("claude-sonnet-4@20250514", "claude-sonnet-4"),
+                           ("vertex/claude-3-5-sonnet@20240620", "vertex/claude-3-5-sonnet")):
+            self.assertEqual(delegate_yield._clean_name(who), model)
+        self.assertEqual(delegate_yield._clean_name("GPT-5 foo@12345678"), "GPT-5")
+        self.assertEqual(delegate_yield.attribution_of_text("claude-sonnet-4@20250514")[0], "Claude Sonnet")
+
     def test_lane_from_coauthors_and_author(self):
         self.assertEqual(delegate_yield.lane_of_coauthors("DeepSeek V4.1 Flash"), "DeepSeek")
         self.assertEqual(delegate_yield.lane_of_coauthors("Claude Sonnet 5.5|Gemini 4 Neon"), "Claude Sonnet")
