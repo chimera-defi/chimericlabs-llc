@@ -201,10 +201,11 @@ def read_page(root, p):
         sys.exit(f"{p.relative_to(root)}: not valid UTF-8 ({error}); convert it before sharing it")
 
 
-def page_info(root, p, src=None):
+def page_info(root, p, src=None, metas=None):
     raw = read_page(root, p) if src is None else src
     src = BAR.sub("", raw)  # offsets of videos must not count bars written by an earlier run
-    metas = meta_map(src)
+    if metas is None:
+        metas = meta_map(raw)
     title = metas.get("og:title")
     if not title:
         title_tag = re.search(r"<title>(.*?)</title>", src, re.DOTALL)
@@ -492,8 +493,8 @@ def check(root):
     for p in pages(root):
         count += 1
         rel, src = p.relative_to(root), read_page(root, p)
-        info = page_info(root, p, src)
         metas = meta_map(src)
+        info = page_info(root, p, src, metas)
         want = {"og:title": info["title"], "og:url": url_of(root, p), "twitter:card": "summary_large_image"}
         for k, v in want.items():
             got = metas.get(k)
