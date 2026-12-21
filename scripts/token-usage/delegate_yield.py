@@ -69,8 +69,9 @@ def lane_of_text(text):
 def _clean_name(name):
     n = re.sub(r"<[^>]*>", "", name or "")
     # PR commit authors arrive as "name email": the address never belongs in a model name.
-    # Require a dotted domain so real model ids with "@" (e.g. Vertex snapshot ids) survive.
-    n = re.sub(r"\S*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}\S*", "", n)
+    # Drop any address token, including dotless hosts like codex-agent@local, but keep a lone
+    # Vertex-style model id (e.g. claude-3-5-sonnet@20240620): the public scan bans the at sign.
+    n = " ".join(word for word in n.split() if "@" not in word or re.fullmatch(r"[\w.-]+@\d{8}(?:-\w+)?", word))
     return re.sub(r"\s+", " ", n).strip()
 
 _routing_cache = {}
@@ -656,7 +657,7 @@ def table(headings, body, ident=""):
     return f'<div class="table-wrap"><table id="{html.escape(str(ident), quote=True)}"><thead><tr>{h}</tr></thead><tbody>{rh}</tbody></table></div>'
 def unattributed_table(rows):
     body = [[r["week"], fmt(r["swarm_commits"]), fmt(r["unattributed_swarm_commits"]), fmt(r["unattributed_share"], "pct")] for r in rows]
-    return table(["Week", "Swarm commits", "Unattributed commits", "Unattributed share"], body, "delegate-yield-unattributed")
+    return table(["Week", "Delegated commits", "Unattributed commits", "Unattributed share"], body, "delegate-yield-unattributed")
 def merge_into(dst, a):
     for k in FIELDS:
         if k == "cost":
@@ -728,9 +729,9 @@ def main():
     svg.append("</svg>")
     parts = ['<h3 id="delegate-yield-title">Delegate yield by lane</h3>', table(heads, ranked_rows, "delegate-yield"), "".join(svg),
             '<h3>Delegate yield by week</h3>', table(wheads, wrows, "delegate-yield-weekly"),
-            '<h3>Unattributed swarm commits by week</h3>', unattributed_table(unattributed_weekly),
-            '<p>Share of swarm commits without a ledger SHA or trailer.</p>',
-            '<p>Commits map to lanes from swarm branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers. The model version comes from the canonical trailer or the swarm STATUS model field.</p>',
+            '<h3>Unattributed delegated commits by week</h3>', unattributed_table(unattributed_weekly),
+            '<p>Share of delegated commits without a ledger SHA or trailer.</p>',
+            '<p>Commits map to lanes from lane branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers. The model version comes from the canonical trailer or the run\'s STATUS model field.</p>',
             f'<p>{unattributed} commits could not be attributed to a lane.</p>',
             '<p>Landed means on a default branch or in a merged PR. Test-only and formatting-only commits are split out by diff paths.</p>',
             f'<p>RV reviews returned {rv["land"]} land and {rv["drop"]} drop verdicts. Another {rv["other"]} were other. RV runs changed the branch in {rv["changed"]} of {rv["runs"]} runs. That is {round(100 * rv["changed"] / rv["runs"], 1) if rv["runs"] else 0}% of runs.</p>']
