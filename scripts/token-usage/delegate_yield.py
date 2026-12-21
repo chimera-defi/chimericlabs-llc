@@ -68,10 +68,10 @@ def lane_of_text(text):
     return None
 def _clean_name(name):
     n = re.sub(r"<[^>]*>", "", name or "")
-    # PR commit authors arrive as "name email": the address never belongs in a model name.
-    # Drop any address token, including dotless hosts like codex-agent@local, but keep a lone
-    # Vertex-style model id (e.g. claude-3-5-sonnet@20240620): the public scan bans the at sign.
-    n = " ".join(word for word in n.split() if "@" not in word or re.fullmatch(r"[\w.-]+@\d{8}(?:-\w+)?", word))
+    # PR commit authors and local agent identities arrive as "name address" (some with a bare
+    # "@local" host): no address belongs in a model name, and the public leak scan bans "@" and
+    # host names like agent-host, so drop every token that carries an at sign.
+    n = re.sub(r"\S*@\S*", "", n)
     return re.sub(r"\s+", " ", n).strip()
 
 _routing_cache = {}
