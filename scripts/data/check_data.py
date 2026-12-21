@@ -18,6 +18,9 @@ REPO = Path(__file__).resolve().parents[2]
 D, TU = REPO / 'research/data', REPO / 'research/token-usage'
 bad = []
 def fail(msg): bad.append(msg)
+def utc(value):
+    t = dt.datetime.fromisoformat(value)
+    return t.replace(tzinfo=dt.UTC) if t.tzinfo is None else t.astimezone(dt.UTC)
 
 def _run():
     with open(D / 'meta.json') as f:
@@ -80,7 +83,7 @@ def _run():
         if abs(int(m.group(1)) - want) > want * 0.01: fail(f'token page 7-day Claude {m.group(1)} != data {want} (input+output, {lo}..{hi})')
 
     wkl = rd(D / 'weekly_limit.csv')[-1]
-    read = dt.datetime.fromisoformat(wkl['sampled_at']).astimezone(dt.UTC).strftime('%Y-%m-%d %H:%M:%S UTC') if wkl.get('sampled_at') else wkl['date']
+    read = utc(wkl['sampled_at']).strftime('%Y-%m-%d %H:%M:%S UTC') if wkl.get('sampled_at') else wkl['date']
     if f'{wkl["percent_used"]}% used, read {read}' not in page: fail(f'token page weekly limit does not show the last sample with its reading time ({wkl["percent_used"]}%, read {read})')
 
     # 3b. events: one file, every row sourced, every plan row cited by URL, every chart-range model or policy event named on the page (tooling rows show on the private build only), partial day marked
@@ -96,12 +99,12 @@ def _run():
     if '--fresh' in sys.argv:
         today = dt.datetime.now(dt.UTC).date()
         if max(daily) < str(today - dt.timedelta(days=1)): fail(f'daily table ends {max(daily)}, today is {today}')
-        gen = dt.datetime.fromisoformat(meta['generated_at'])
+        gen = utc(meta['generated_at'])
         if dt.datetime.now(dt.UTC) - gen > dt.timedelta(days=2): fail(f'meta.generated_at {gen:%F} is over 2 days old')
         wk = rd(D / 'weekly_limit.csv')[-1]
         if wk['date'] < str(today - dt.timedelta(days=1)): fail(f'weekly limit last sample {wk["date"]}, today is {today}')
         if not wk.get('sampled_at'): fail(f'weekly limit sample {wk["date"]} has no sampled_at: the page cannot stamp its reading time')
-        elif dt.datetime.now(dt.UTC) - dt.datetime.fromisoformat(wk['sampled_at']) > dt.timedelta(hours=36): fail(f'weekly limit reading {wk["sampled_at"]} is over 36 hours old (is the snapshot timer running?)')
+        elif dt.datetime.now(dt.UTC) - utc(wk['sampled_at']) > dt.timedelta(hours=36): fail(f'weekly limit reading {wk["sampled_at"]} is over 36 hours old (is the snapshot timer running?)')
         if rd(D / 'events.csv') and max(r['date'] for r in rd(D / 'events.csv')) > str(today): fail('events.csv has a row dated in the future')
     if bad: print('\n'.join('FAIL ' + b for b in bad)); sys.exit(1)
     print('data checks ok')

@@ -129,6 +129,23 @@ class ShareWatchPaths(unittest.TestCase):
             self.assertIn('src="../../../films/film.mp4"', doc)
             self.assertIn('src="../../../captions/en.vtt"', doc)
 
+    def test_cards_resolve_root_relative_poster_for_video_and_page(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "assets" / "cards").mkdir(parents=True)
+            Image.new("RGB", (400, 200), "#123456").save(root / "poster.png")
+            page = root / "research" / "foo" / "index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text(
+                '<html><head><title>Foo</title><meta property="og:image" content="/poster.png"></head>'
+                '<body><main><h2>Clip</h2><video poster="/poster.png" aria-label="Clip">'
+                '<source src="/films/film.mp4" type="video/mp4"></video></main></body></html>')
+            share.cards(root)
+            self.assertTrue((root / "watch" / "research-foo" / "film" / "card.jpg").is_file())
+            with Image.open(root / "assets" / "cards" / "research-foo.jpg") as im:
+                self.assertEqual(im.width, im.height * 2)
+
 
 if __name__ == "__main__":
     unittest.main()
