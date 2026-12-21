@@ -119,6 +119,8 @@ def clean_tag(tag):
 
 def _file_mode(path):
     try:
+        if os.path.islink(path):
+            return 0o644
         return os.stat(path).st_mode & 0o777
     except OSError:
         return 0o644

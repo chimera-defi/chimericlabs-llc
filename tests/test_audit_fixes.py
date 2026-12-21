@@ -49,5 +49,36 @@ class MirrorParsing(unittest.TestCase):
         self.assertIn('src="https://example.test/img/a.png"', out)
 
 
+class AtomicWriteModes(unittest.TestCase):
+    def test_safe_write_replaces_symlink_without_copying_target_mode(self):
+        from safe_write import write_text
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            victim = root / "victim.txt"
+            victim.write_text("ORIGINAL")
+            victim.chmod(0o600)
+            target = root / "out.txt"
+            target.symlink_to(victim)
+            write_text(target, "NEW")
+            self.assertEqual(victim.read_text(), "ORIGINAL")
+            self.assertFalse(target.is_symlink())
+            self.assertEqual(target.stat().st_mode & 0o777, 0o644)
+            self.assertEqual(target.read_text(), "NEW")
+
+    def test_share_atomic_save_replaces_symlink_without_copying_target_mode(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            victim = root / "victim.txt"
+            victim.write_text("ORIGINAL")
+            victim.chmod(0o600)
+            target = root / "out.html"
+            target.symlink_to(victim)
+            share.atomic_save(target, lambda tmp: tmp.write_text("NEW"))
+            self.assertEqual(victim.read_text(), "ORIGINAL")
+            self.assertFalse(target.is_symlink())
+            self.assertEqual(target.stat().st_mode & 0o777, 0o644)
+            self.assertEqual(target.read_text(), "NEW")
+
+
 if __name__ == "__main__":
     unittest.main()
