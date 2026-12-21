@@ -4,7 +4,7 @@ import csv, datetime, html, io, json, os, re, sqlite3, subprocess, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from safe_write import write_text
+from safe_write import check_input, write_text
 HOME = os.path.expanduser("~")
 SWARM = os.environ.get("SWARM_DIR", "/home/agents/.sessions/launcher-ledger/swarm")
 LANES = ["DeepSeek", "DeepSeek free", "HY4 free", "MiMo free", "Codex", "Gemini", "Grok", "Devin", "SubQ", "Claude Haiku", "Claude Sonnet", "Claude Opus", "Claude Fable"]
@@ -51,7 +51,7 @@ MODEL_ID_LABELS = {
 }
 FORMAT_RX = re.compile(r"^(?:style(?:\([^)]*\))?!?:\s|(?:reformat|format(?:ting)?|whitespace)\b)|\b(?:reformat|formatting|whitespace)[ -]*(?:only|cleanup|clean-up|pass)\b", re.I)
 def rows(path):
-    with open(path, encoding="utf-8", newline="") as fh: return list(csv.DictReader(fh))
+    with check_input(path).open(encoding="utf-8", newline="") as fh: return list(csv.DictReader(fh))
 def week_of(day):
     d = datetime.date.fromisoformat(day[:10]); return (d - datetime.timedelta(days=d.weekday())).isoformat()
 def blank(): return dict.fromkeys(FIELDS, 0) | {"cost": None, "tokens_known": False, "cost_known": False}
@@ -66,12 +66,34 @@ def lane_of_text(text):
                       (r"opus", "Claude Opus"), (r"sonnet", "Claude Sonnet"), (r"gpt|codex|astra|openai", "Codex")):
         if re.search(pat, t): return lane
     return None
+_SNAPSHOT_ID = re.compile(r"([A-Za-z0-9](?:[\w.-]*[A-Za-z0-9])?)@(\d{8})(?:[-.]\w+)*$")
+def _keep_snapshot(word):
+    seg = word.rsplit("/", 1)[-1]
+    m = _SNAPSHOT_ID.fullmatch(seg)
+    if not m or ("-" not in m.group(1) and "." not in m.group(1)):
+        return None
+    prefix = word[: len(word) - len(seg)]
+    if "@" in prefix:
+        return None
+    day = m.group(2)
+    try:
+        datetime.date(int(day[:4]), int(day[4:6]), int(day[6:8]))
+    except ValueError:
+        return None
+    return word[: len(word) - len(seg)] + m.group(1)
 def _clean_name(name):
     n = re.sub(r"<[^>]*>", "", name or "")
     # PR commit authors arrive as "name email": the address never belongs in a model name.
-    # Require a dotted domain so real model ids with "@" (e.g. Vertex snapshot ids) survive.
-    n = re.sub(r"\S*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}\S*", "", n)
-    return re.sub(r"\s+", " ", n).strip()
+    # Drop every address token, dotless hosts like codex-agent@local included, and keep only the
+    # model id of a Vertex-style snapshot id (e.g. claude-3-5-sonnet@20240620) without its at sign.
+    kept = []
+    for word in n.split():
+        if "@" not in word:
+            kept.append(word); continue
+        rest = _keep_snapshot(word)
+        if rest is not None:
+            kept.append(rest)
+    return re.sub(r"\s+", " ", " ".join(kept)).strip()
 
 _routing_cache = {}
 
@@ -213,7 +235,8 @@ def _child(base, name):
         return ""
     return os.path.join(base, name)
 def status_rows():
-    return [line.rstrip("\n").split("\t") for line in open(os.path.join(SWARM, "STATUS.tsv"), encoding="utf-8") if len(line.split("\t")) >= 4]
+    with check_input(os.path.join(SWARM, "STATUS.tsv")).open(encoding="utf-8") as fh:
+        return [line.rstrip("\n").split("\t") for line in fh if len(line.split("\t")) >= 4]
 def done_state(p): return p[3] == "ok" or p[3].startswith(("fail", "quota", "rejected"))
 def receipt_commits(p):
     m = re.search(r"commits=(\d+)\s+sha=([0-9a-f]+)", p[4] if len(p) > 4 else "")
@@ -223,7 +246,7 @@ def receipt_model(p):
     return model_of_id(m.group(1)) if m else ""
 def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, branch_model=None, sha_model=None):
     lp = os.path.join(SWARM, "landed.txt")
-    landed = {x.strip() for x in open(lp, encoding="utf-8") if x.strip()} if os.path.isfile(lp) else set()
+    landed = {x.strip() for x in check_input(lp).open(encoding="utf-8") if x.strip()} if os.path.isfile(lp) else set()
     mtime = os.path.getmtime(os.path.join(SWARM, "STATUS.tsv"))
     id_model = {} if id_model is None else id_model
     branch_model = {} if branch_model is None else branch_model
@@ -237,6 +260,9 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
         if not done_state(p): continue
         n, sha = receipt_commits(p)
         log = _child(os.path.join(SWARM, "out"), p[6]) if len(p) > 6 else ""
+        if log:
+            try: log = os.fspath(check_input(log))
+            except ValueError: log = ""
         day = datetime.datetime.fromtimestamp(os.path.getmtime(log) if log and os.path.isfile(log) else mtime, datetime.timezone.utc).date().isoformat()
         a = acc[(lane, model, week_of(day))]; a["runs"] += 1
         if n > 0:
@@ -443,7 +469,7 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
     if not os.path.isfile(commits_csv): return unattributed
     sha_model = {} if sha_model is None else sha_model
     landed_pr = {s[:12] for s in sha_lane.get("_pr_landed", set()) if s}
-    commit_rows = list(csv.DictReader(open(commits_csv, encoding="utf-8", newline="")))
+    commit_rows = list(csv.DictReader(check_input(commits_csv).open(encoding="utf-8", newline="")))
     all_shas = [r.get("sha", "") for r in commit_rows]
     short_sha = {}
     short_keys = [(k, v) for k, v in sha_lane.items()
@@ -538,7 +564,7 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
     if os.path.isfile(mp):
         for r in rows(mp):
             if r.get("github_repo"): mapping[r["project"]] = r["github_repo"]
-    commit_rows = list(csv.DictReader(open(commits_csv, encoding="utf-8", newline=""))) if os.path.isfile(commits_csv) else []
+    commit_rows = list(csv.DictReader(check_input(commits_csv).open(encoding="utf-8", newline=""))) if os.path.isfile(commits_csv) else []
     projects = {r["project"] for r in commit_rows if r.get("scope") != "third_party" and r.get("date_utc", "") >= START}
     on_main = {r.get("sha", "") for r in commit_rows if r.get("on_main") == "1"}
     repos = sorted({mapping[p] for p in projects if p in mapping})
@@ -623,6 +649,9 @@ def rv_stats(status):
         rv["runs"] += 1; n, _ = receipt_commits(p)
         if n > 0: rv["changed"] += 1
         log = _child(os.path.join(SWARM, "out"), p[6]) if len(p) > 6 else ""; verdict = None
+        if log:
+            try: log = os.fspath(check_input(log))
+            except ValueError: log = ""
         if log and os.path.isfile(log):
             m = rx.findall(re.sub(r"\x1b\[[0-9;]*m", "", open(log, encoding="utf-8", errors="replace").read()))
             if m: verdict = m[-1].lower()
@@ -649,7 +678,7 @@ def table(headings, body, ident=""):
     return f'<div class="table-wrap"><table id="{html.escape(str(ident), quote=True)}"><thead><tr>{h}</tr></thead><tbody>{rh}</tbody></table></div>'
 def unattributed_table(rows):
     body = [[r["week"], fmt(r["swarm_commits"]), fmt(r["unattributed_swarm_commits"]), fmt(r["unattributed_share"], "pct")] for r in rows]
-    return table(["Week", "Swarm commits", "Unattributed commits", "Unattributed share"], body, "delegate-yield-unattributed")
+    return table(["Week", "Delegated commits", "Unattributed commits", "Unattributed share"], body, "delegate-yield-unattributed")
 def merge_into(dst, a):
     for k in FIELDS:
         if k == "cost":
@@ -721,12 +750,14 @@ def main():
     svg.append("</svg>")
     parts = ['<h3 id="delegate-yield-title">Delegate yield by lane</h3>', table(heads, ranked_rows, "delegate-yield"), "".join(svg),
             '<h3>Delegate yield by week</h3>', table(wheads, wrows, "delegate-yield-weekly"),
-            '<h3>Unattributed swarm commits by week</h3>', unattributed_table(unattributed_weekly),
-            '<p>Share of swarm commits without a ledger SHA or trailer.</p>',
-            '<p>Commits map to lanes from swarm branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers. The model version comes from the canonical trailer or the swarm STATUS model field.</p>',
+            '<h3>Unattributed delegated commits by week</h3>', unattributed_table(unattributed_weekly),
+            '<p>Share of delegated commits without a ledger SHA or trailer.</p>',
+            '<p>Commits map to lanes from lane branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers. The model version comes from the canonical trailer or the run\'s STATUS model field.</p>',
             f'<p>{unattributed} commits could not be attributed to a lane.</p>',
             '<p>Landed means on a default branch or in a merged PR. Test-only and formatting-only commits are split out by diff paths.</p>',
             f'<p>RV reviews returned {rv["land"]} land and {rv["drop"]} drop verdicts. Another {rv["other"]} were other. RV runs changed the branch in {rv["changed"]} of {rv["runs"]} runs. That is {round(100 * rv["changed"] / rv["runs"], 1) if rv["runs"] else 0}% of runs.</p>']
     write_text(out_html, "\n".join(parts) + "\n")
     print(f"wrote {out_csv} ({len(ranked)} lane-models, {len(weekly)} lane-model-weeks)")
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    try: main()
+    except (OSError, ValueError) as error: sys.exit(f"delegate_yield: {error}")

@@ -266,11 +266,32 @@ class Daily(unittest.TestCase):
 
 class DelegateYield(unittest.TestCase):
     def test_author_email_never_reaches_a_model_name(self):
-        for who in ("Claude Sonnet 4.6 someone@example.com", "GPT-5 Codex codex@openai.com", "ChatGPT noreply@openai.com"):
+        for who in ("Claude Sonnet 4.6 someone@example.com", "GPT-5 Codex codex@openai.com", "ChatGPT noreply@openai.com",
+                    "GPT-5.6-Luna-Med agent-host-luna@local", "Codex Agent codex-agent@local", "GPT-5 codex-agent@local"):
             lane, model = delegate_yield.attribution_of_text(who)
             self.assertTrue(lane, who)
             self.assertNotIn("@", model)
         self.assertEqual(delegate_yield.attribution_of_text("Claude Sonnet 4.6 someone@example.com")[1], "Claude Sonnet 4.6")
+        self.assertEqual(delegate_yield.attribution_of_text("GPT-5.6-Luna-Med agent-host-luna@local")[1], "GPT-5.6-Luna-Med")
+        self.assertEqual(delegate_yield.attribution_of_text("Codex Agent codex-agent@local")[1], "Codex Agent")
+
+    def test_local_agent_addresses_do_not_reach_a_model_name(self):
+        for who, lane, model in (
+                ("Codex Agent codex-agent@local", "Codex", "Codex Agent"),
+                ("GPT-5.6-Luna-Med agent-host-luna@local", "Codex", "GPT-5.6-Luna-Med")):
+            with self.subTest(who=who):
+                got_lane, got_model = delegate_yield.attribution_of_text(who)
+                self.assertEqual(got_lane, lane)
+                self.assertEqual(got_model, model)
+                self.assertNotIn("@", got_model)
+                self.assertNotIn("agent-host", got_model)
+
+    def test_snapshot_ids_keep_the_model_without_the_at_sign(self):
+        for who, model in (("claude-sonnet-4@20250514", "claude-sonnet-4"),
+                           ("vertex/claude-3-5-sonnet@20240620", "vertex/claude-3-5-sonnet")):
+            self.assertEqual(delegate_yield._clean_name(who), model)
+        self.assertEqual(delegate_yield._clean_name("GPT-5 foo@12345678"), "GPT-5")
+        self.assertEqual(delegate_yield.attribution_of_text("claude-sonnet-4@20250514")[0], "Claude Sonnet")
 
     def test_lane_from_coauthors_and_author(self):
         self.assertEqual(delegate_yield.lane_of_coauthors("DeepSeek V4.1 Flash"), "DeepSeek")
@@ -322,6 +343,8 @@ class DelegateYield(unittest.TestCase):
                          ("Codex", "GPT-6.3 Astra"))
         self.assertEqual(delegate_yield.model_of_coauthors("SubQ Savant 1.4 Free"), "SubQ Savant 1.4")
         self.assertEqual(delegate_yield.model_of_coauthors("Devin <devin@cli.devin.ai>"), "Devin")
+        self.assertEqual(delegate_yield.attribution_of_coauthors("opencode-go/deepseek-v4.1-flash <noreply@opencode.ai>"),
+                         ("DeepSeek", "DeepSeek V4.1 Flash"))
         self.assertEqual(delegate_yield.receipt_model(["", "devin", "t", "ok", "commits=1 sha=abc dirty=0 model=swe-2-1-max", "1s", "x.log"]),
                          "Devin SWE 2.1 Max")
         self.assertEqual(delegate_yield.receipt_model(["", "deepseek", "t", "ok", "commits=1 sha=abc dirty=0 model=opencode-go/deepseek-v4.1-flash", "1s", "x.log"]),
@@ -403,6 +426,17 @@ class DelegateYield(unittest.TestCase):
             self.assertEqual((row["lane"], row["model"], row["code_added"]), ("DeepSeek", "DeepSeek V4.1 Flash", 1))
             self.assertIn("model", delegate_yield.COLS)
             self.assertIn("code_added", delegate_yield.COLS)
+
+    def test_provider_prefixed_trailer_joins_model_week(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            r1, r2 = commit_row("b1", "2026-12-14", 1, 0), commit_row("b2", "2026-12-15", 1, 0)
+            r1["coauthors"], r2["coauthors"] = "DeepSeek V4.1 Flash", "opencode-go/deepseek-v4.1-flash"
+            write_commits(path, [r1, r2])
+            acc = defaultdict(delegate_yield.blank)
+            delegate_yield.commits_into(acc, path, {}, {})
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]["produced"], 2)
+            self.assertEqual(sum(a["produced"] for (lane, _m, _w), a in acc.items() if lane == "DeepSeek"), 2)
 
     def test_zero_commit_run_does_not_claim_base_sha(self):
         with tempfile.TemporaryDirectory() as t:
