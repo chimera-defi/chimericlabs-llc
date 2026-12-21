@@ -23,7 +23,7 @@ from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import delegate_yield  # noqa: E402
-from safe_write import write_text  # noqa: E402
+from safe_write import check_input, write_text  # noqa: E402
 
 BULK_FILES = delegate_yield.BULK_FILES
 HISTORY_START = "2025-10-01"  # first day of the commit series; the page quotes commits since this date
@@ -91,7 +91,7 @@ def load_commits(path, start, end):
     """
     out = {d: dict.fromkeys(COLUMNS[2:], 0) for d in days(start, end)}
     seen = set()
-    with open(path, encoding="utf-8", newline="") as fh:
+    with check_input(path).open(encoding="utf-8", newline="") as fh:
         r = csv.reader(fh)
         ix = {name: i for i, name in enumerate(next(r))}
         i_date, i_scope = ix["date_utc"], ix["scope"]
@@ -251,7 +251,7 @@ def main():
     commits_csv, data_json, out_csv = sys.argv[1:4]
     monthly_csv = sys.argv[4] if len(sys.argv) == 5 else os.path.join(os.path.dirname(os.path.abspath(out_csv)), "monthly.csv")
     try:
-        with open(data_json, encoding="utf-8") as fh:
+        with check_input(data_json).open(encoding="utf-8") as fh:
             data = json.load(fh)
         start = HISTORY_START
         # the data_through day is still filling; after a UTC midnight the new build runs one day past the last published data.json, so the table must too (refresh.sh passes today's UTC date in DAILY_THROUGH)

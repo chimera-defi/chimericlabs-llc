@@ -42,7 +42,7 @@ def host_jobs():
             continue
         scripts = re.findall(r"([\w.-]+)\.(?:sh|py)\b", line)
         if not scripts:
-            sys.exit(f"cron line with no script name, add it to CRON_NAMES: {line[:80]}")
+            sys.exit("cron line with no .sh/.py script name, add it to CRON_NAMES")
         jobs.add(CRON_NAMES.get(scripts[0], scripts[0]))
     return jobs
 
