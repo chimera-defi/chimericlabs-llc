@@ -9,47 +9,47 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-12-18",
+ "data_through": "2026-12-21",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 10041
+   "n": 10793
   },
   {
    "colour": "var(--data-2)",
    "label": "Wallet Radar",
-   "n": 2793
+   "n": 4137
   },
   {
    "colour": "var(--data-3)",
    "label": "Trading tools",
-   "n": 1969
+   "n": 2503
   },
   {
    "colour": "var(--data-4)",
    "label": "This site",
-   "n": 1679
+   "n": 1766
   },
   {
    "colour": "var(--data-5)",
-   "label": "Staking tools",
-   "n": 1433
+   "label": "Agent skills",
+   "n": 1587
   },
   {
    "colour": "var(--data-6)",
-   "label": "Agent skills",
-   "n": 1318
+   "label": "DispatchBench",
+   "n": 1527
   },
   {
    "colour": "var(--data-7)",
-   "label": "crss",
-   "n": 1314
+   "label": "Staking tools",
+   "n": 1484
   },
   {
    "colour": "var(--data-8)",
-   "label": "DispatchBench",
-   "n": 1126
+   "label": "crss",
+   "n": 1480
   },
   {
    "colour": "var(--data-9)",
@@ -59,22 +59,17 @@
   {
    "colour": "var(--data-10)",
    "label": "SharedStake",
-   "n": 560
-  },
-  {
-   "colour": "var(--data-11)",
-   "label": "Intelex",
-   "n": 511
+   "n": 693
   },
   {
    "colour": "var(--data-effort-medium)",
    "label": "Other public",
-   "n": 511
+   "n": 1022
   },
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 8249
+   "n": 11945
   }
  ],
  "months": [
@@ -124,13 +119,13 @@
    "days": 31,
    "days_in_month": 31,
    "month": "2026-05",
-   "n": 687
+   "n": 720
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-06",
-   "n": 1556
+   "n": 1637
   },
   {
    "days": 31,
@@ -154,20 +149,20 @@
    "days": 31,
    "days_in_month": 31,
    "month": "2026-10",
-   "n": 3133
+   "n": 3132
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4836
+   "n": 4771
   },
   {
-   "days": 18,
+   "days": 21,
    "days_in_month": 31,
    "month": "2026-12",
-   "n": 14111
+   "n": 21496
   }
  ],
- "total": 32549
+ "total": 39982
 }
