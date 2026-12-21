@@ -16,6 +16,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from safe_write import check_input, load_json, read_rows, write_text  # noqa: E402
 
 args = sys.argv[1:]
+def utc(value):
+    t = dt.datetime.fromisoformat(value)
+    return t.replace(tzinfo=dt.UTC) if t.tzinfo is None else t.astimezone(dt.UTC)
+
+
 def _run():
     old_p, new_p, daily_p, weekly_p, changelog_p = (check_input(p) for p in (args[0], args[1], args[2], args[3], args[5]))
     dim_p = check_input(args[6]) if len(args) > 6 else None
@@ -40,10 +45,10 @@ def _run():
       f"Tokens, all providers, with recovered days: {b(t0)} then, {b(t1)} now.",
       f"That total includes {b(sum(int(r['tokens_claude']) for r in rows if r['claude_token_status'] == 'recovered'))} Claude tokens from days when all Claude records were recovered.",
     ]
-    read = dt.datetime.fromisoformat(wk['sampled_at']).astimezone(dt.UTC).strftime('%Y-%m-%d %H:%M:%S UTC') if wk.get('sampled_at') else wk['date']   # the reading time, so the number is not mistaken for end of day
+    read = utc(wk['sampled_at']).strftime('%Y-%m-%d %H:%M:%S UTC') if wk.get('sampled_at') else wk['date']   # the reading time, so the number is not mistaken for end of day
     notes['changes'].append(f"Weekly limit: {wk['percent_used']}% used, read {read}.")
     if wk.get('sampled_at'):
-        now, reset = dt.datetime.fromisoformat(wk['sampled_at']), dt.datetime.fromisoformat(wk['week_reset'])
+        now, reset = utc(wk['sampled_at']), utc(wk['week_reset'])
         gone = 1 - (reset - now) / dt.timedelta(days=7)
         if 0.05 <= gone <= 1:   # just after a reset the ratio is noise; a stale reset date is a bug, so say nothing rather than a wrong pace
             notes['changes'].append(f"Week gone: {gone*100:.0f}%. Pace: {int(wk['percent_used'])/100/gone:.1f}x the limit's.")
