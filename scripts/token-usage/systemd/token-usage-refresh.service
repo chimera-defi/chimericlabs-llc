@@ -1,5 +1,6 @@
 [Unit]
 Description=Daily data refresh: refreshes research/data, runs the checks, opens and merges a data-only PR when green
+OnFailure=notify-fail@%n.service
 
 [Service]
 Type=oneshot
