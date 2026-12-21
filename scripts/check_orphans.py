@@ -108,7 +108,9 @@ def resolve(root, page, href):
     elif not os.path.exists(target) and os.path.exists(os.path.join(root, path, "index.html")):
         path = posixpath.join(path, "index.html")
         target = os.path.join(root, path)
-    return path if inside_root(root, target) and os.path.exists(target) else None
+    if not inside_root(root, target):
+        return None
+    return path if os.path.exists(target) else None
 
 
 def main():
