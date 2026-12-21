@@ -10,12 +10,12 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import write_text  # noqa: E402
+from safe_write import check_input, write_text  # noqa: E402
 
 def _run():
     H, OUT = Path(sys.argv[1]), Path(sys.argv[2])
     DATA = Path(sys.argv[3]) if len(sys.argv) > 3 else None
-    rd = lambda f: [r for r in csv.DictReader((H/f).open()) if r['date']]
+    rd = lambda f: [r for r in csv.DictReader(check_input(H/f).open()) if r['date']]
 
     def fold(rows, f):
         acc = defaultdict(lambda: [0, 0, 0, 0])
@@ -43,7 +43,7 @@ def _run():
            'series': series}
     bad = []
     if DATA:
-        raw = {x['name']: x['raw'] for x in json.loads(DATA.read_text())['nonadditive']}
+        raw = {x['name']: x['raw'] for x in json.loads(check_input(DATA).read_text())['nonadditive']}
         for s in series:
             got = sum(r[2] + r[4] for r in s['rows'])
             if raw.get(s['name']) != got: bad.append(f"{s['name']}: daily {got} != data.json {raw.get(s['name'])}")

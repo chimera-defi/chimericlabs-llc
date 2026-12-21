@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from safe_write import write_text  # noqa: E402
+from safe_write import check_input, write_text  # noqa: E402
 
 SINCE = "2025-10-01"
 ACTORS = ("claude", "codex", "other")
@@ -41,7 +41,7 @@ def main():
     required_prev = ("project", "github_repo", "visibility", "commits_since_2025-10_total",
                      "first_commit_all_history", "last_commit", "commits_all_history_total")
     try:
-        with open(args.previous, encoding="utf-8", newline="") as fh:
+        with check_input(args.previous).open(encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
             cols = list(reader.fieldnames or [])
             if not cols:
@@ -50,14 +50,14 @@ def main():
             if missing:
                 sys.exit(f"{args.previous}: missing columns {', '.join(missing)}")
             prev = {r["project"]: r for r in reader}
-    except csv.Error as error:
+    except (OSError, ValueError, csv.Error) as error:
         sys.exit(f"{args.previous}: {error}")
     count_cols = [c for c in cols if c.startswith("commits_since_2025-10_") and c != "commits_since_2025-10_total"]
 
     stats = {}
     required_scoped = ("project", "scope", "date_utc", "tools_scoped")
     try:
-        with open(args.scoped, encoding="utf-8", newline="") as fh:
+        with check_input(args.scoped).open(encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
             fields = list(reader.fieldnames or [])
             if not fields:
@@ -78,7 +78,7 @@ def main():
                     s["since"] += 1
                     a = actor(r["tools_scoped"])
                     s["by"][a] = s["by"].get(a, 0) + 1
-    except csv.Error as error:
+    except (OSError, ValueError, csv.Error) as error:
         sys.exit(f"{args.scoped}: {error}")
 
     rows = []

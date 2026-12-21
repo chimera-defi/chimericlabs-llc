@@ -5,10 +5,10 @@ import json, csv, html, io, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 vhere = os.path.join(here, '..', '..', 'video-model-bench', 'code')
 sys.path.insert(0, os.path.abspath(os.path.join(here, '..', '..', '..', 'scripts')))
-from safe_write import write_text  # noqa: E402
-S = json.load(open(os.path.join(here, 'scores.json')))
-R = json.load(open(os.path.join(here, 'results2.json')))
-R3 = [r for fn in ('results3.json', 'results4.json', 'results5.json') for r in json.load(open(os.path.join(here, fn)))]
+from safe_write import check_input, write_text  # noqa: E402
+S = json.load(check_input(os.path.join(here, 'scores.json')).open())
+R = json.load(check_input(os.path.join(here, 'results2.json')).open())
+R3 = [r for fn in ('results3.json', 'results4.json', 'results5.json') for r in json.load(check_input(os.path.join(here, fn)).open())]
 import collections
 cost = collections.defaultdict(list)
 for r in R + R3:
@@ -16,10 +16,10 @@ for r in R + R3:
 import statistics
 secs = collections.defaultdict(list)
 for fn in ('results.json', 'results2.json', 'results3.json', 'results4.json', 'results5.json'):
-    for r in json.load(open(os.path.join(here, fn))):
+    for r in json.load(check_input(os.path.join(here, fn)).open()):
         if r.get('status') == 'completed' and r.get('seconds'): secs[r['model']].append(r['seconds'])
 VR = collections.defaultdict(list)
-for r in json.load(open(os.path.join(vhere, 'video_results.json'))):
+for r in json.load(check_input(os.path.join(vhere, 'video_results.json')).open()):
     if r.get('status') == 'completed': VR[r['model']].append(r['latency_s'])
 cols = S['pass2_score_columns']
 img = []
@@ -32,7 +32,7 @@ for m, sc in S['pass2_scores'].items():
 # ChatGPT Instant: plan-priced browser lane, speed measured (13 keyframes, median 70 s), cost = $20/(n*30) at n=50/day, never scored
 instant = dict(kind='image', model='ChatGPT Instant', secs=70.0, secs_n=13, cost=round(20 / (50 * 30), 4), unit='per image (model: $20 / (50 per day x 30))', quality=None, detail={}, unscored=True)
 # video: scores 0-5 in half steps by one reviewer from the 4-frame strips and the clips; see the video bench verdict
-V = json.load(open(os.path.join(vhere, 'video_scores.json')))['models']
+V = json.load(check_input(os.path.join(vhere, 'video_scores.json')).open())['models']
 vid = []
 for v in V:
     t = VR[v.get('results_name', v['model'])]
