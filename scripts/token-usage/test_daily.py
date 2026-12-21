@@ -322,6 +322,8 @@ class DelegateYield(unittest.TestCase):
                          ("Codex", "GPT-6.3 Astra"))
         self.assertEqual(delegate_yield.model_of_coauthors("SubQ Savant 1.4 Free"), "SubQ Savant 1.4")
         self.assertEqual(delegate_yield.model_of_coauthors("Devin <devin@cli.devin.ai>"), "Devin")
+        self.assertEqual(delegate_yield.attribution_of_coauthors("opencode-go/deepseek-v4.1-flash <noreply@opencode.ai>"),
+                         ("DeepSeek", "DeepSeek V4.1 Flash"))
         self.assertEqual(delegate_yield.receipt_model(["", "devin", "t", "ok", "commits=1 sha=abc dirty=0 model=swe-2-1-max", "1s", "x.log"]),
                          "Devin SWE 2.1 Max")
         self.assertEqual(delegate_yield.receipt_model(["", "deepseek", "t", "ok", "commits=1 sha=abc dirty=0 model=opencode-go/deepseek-v4.1-flash", "1s", "x.log"]),
@@ -403,6 +405,17 @@ class DelegateYield(unittest.TestCase):
             self.assertEqual((row["lane"], row["model"], row["code_added"]), ("DeepSeek", "DeepSeek V4.1 Flash", 1))
             self.assertIn("model", delegate_yield.COLS)
             self.assertIn("code_added", delegate_yield.COLS)
+
+    def test_provider_prefixed_trailer_joins_model_week(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            r1, r2 = commit_row("b1", "2026-12-14", 1, 0), commit_row("b2", "2026-12-15", 1, 0)
+            r1["coauthors"], r2["coauthors"] = "DeepSeek V4.1 Flash", "opencode-go/deepseek-v4.1-flash"
+            write_commits(path, [r1, r2])
+            acc = defaultdict(delegate_yield.blank)
+            delegate_yield.commits_into(acc, path, {}, {})
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]["produced"], 2)
+            self.assertEqual(sum(a["produced"] for (lane, _m, _w), a in acc.items() if lane == "DeepSeek"), 2)
 
     def test_zero_commit_run_does_not_claim_base_sha(self):
         with tempfile.TemporaryDirectory() as t:

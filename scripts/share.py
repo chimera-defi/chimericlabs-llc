@@ -594,7 +594,7 @@ def cards(root):
             target = d / "card.jpg"
             if inside_root(root, target) and not target.exists():
                 poster = local_asset(root, p, v["poster"])
-                if not poster or not poster.exists():
+                if not poster or not poster.is_file():
                     sys.exit(f"{p.relative_to(root)}: no poster image {v['poster']} for {stem(v)}")
                 crop2(poster, target, play=True)
                 n += 1
