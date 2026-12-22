@@ -198,12 +198,6 @@ def build(con, until):
     candidates = [r for r in public if r["kind"] != "free" and r["verdict"] == "Keep" and r["cents_per_landed_build"] is not None]
     if candidates:
         min(candidates, key=lambda r: (r["cents_per_landed_build"], -r["build_lands"], r["provider"]))["best_value"] = True
-    if not public:
-        raise Incomplete("no provider reached 10 jobs in the window")
-    public.sort(key=lambda r: KIND_ORDER.index(r["kind"]))  # stable: plan, pay as you go, trial credit, free
-    candidates = [r for r in public if r["kind"] != "free" and r["verdict"] == "Keep" and r["cents_per_landed_build"] is not None]
-    if candidates:
-        min(candidates, key=lambda r: (r["cents_per_landed_build"], -r["build_lands"], r["provider"]))["best_value"] = True
     as_of = until.strftime("%Y-%m-%d %H:%M UTC")
     days = HOURS // 24
     notes = [
