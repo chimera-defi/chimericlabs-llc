@@ -126,8 +126,23 @@ export const mountUI = live => {
   $('tjump').addEventListener('click', e => { if (!e.detail) live.ride.jump(); });   // keyboard activation
 
   let lastStats = 0, shown = '', light = '';
+  // The only instructions a player sees: the panel is closed during a ride.
+  const touchOnly = matchMedia('(max-width: 699px), (pointer: coarse)');
+  const rideHint = () => {
+    const el = $('ridehint'), on = p.cam === 'ride';
+    el.hidden = !on;
+    if (!on) return;
+    const r = live.ride.state(), touch = touchOnly.matches;
+    const text = r.mode === 'ride' ? (touch ? 'Riding! Jump to leave' : 'Riding! Space jumps off · Esc exits')
+      : r.mode === 'air' ? 'Hang on…'
+      : r.hot && r.mode === 'cruise' ? (touch ? 'Jump now!' : 'Press Space now!')
+      : r.cueOn && r.mode === 'cruise' ? 'Steer toward the ring' : touch ? 'Find the whale, then Jump onto its back' : '← → steer · W faster · Space jumps onto the whale';
+    if (el.textContent !== text) el.textContent = text;
+  };
+
   live.onFrame = (t, s) => {
     const now = performance.now();
+    rideHint();
     advance(now);
     if (live.playing || document.activeElement !== time) time.value = t;
     const state = [live.playing, p.cam, p.cut, p.cover, p.wind].join();

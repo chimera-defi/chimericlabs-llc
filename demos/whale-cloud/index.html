@@ -67,6 +67,10 @@
     header { gap: 8px; padding-left: 12px; }
     header a { font-size: 13px; padding: 0 9px; }
   }
+  #ridehint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 3; margin: 0; padding: 8px 14px;
+    width: max-content; max-width: calc(100% - 24px); text-align: center; border-radius: 999px; pointer-events: none;
+    background: color-mix(in srgb, var(--panel) 85%, transparent); color: var(--ink); backdrop-filter: blur(14px); }
+  @media (max-width: 699px), (pointer: coarse) { #ridehint { bottom: calc(216px + env(safe-area-inset-bottom)); } }
   #touch { position: fixed; left: 0; right: 0; bottom: calc(124px + env(safe-area-inset-bottom)); z-index: 3;
     display: none; align-items: end; justify-content: space-between; padding: 0 18px; pointer-events: none; }
   #touch .pad { display: flex; gap: 12px; }
@@ -145,6 +149,7 @@
     <div class="foot"><button id="reset">Reset</button><span id="hint">Drag to orbit · pinch or scroll to zoom · G flies</span><span id="stats">Quality auto</span></div>
   </div>
 </div>
+<p id="ridehint" role="status" hidden></p>
 <div id="touch" hidden>
   <div class="pad">
     <button id="tleft" aria-label="Steer left"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
