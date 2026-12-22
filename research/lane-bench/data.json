@@ -11,7 +11,8 @@
   "Best value is the kept non-free provider with the lowest cost per landed build.",
   "Savant and SubQ are one group (the SubQ Savant lanes). SubQ is paid, but its per-call cost is not recorded in telemetry, so the group's cost is left blank rather than shown as 0.",
   "Tokens/s is the median over measured runs and is blank under 10 runs.",
-  "Lanes with fewer than 10 jobs in the window (apifable, apiopus, apisonnet, haiku) and lanes without jobs in the window are left out. No quota, renewal or account details are shown."
+  "Lanes with fewer than 10 jobs in the window (haiku) and lanes without jobs in the window are left out. No quota, renewal or account details are shown.",
+  "Claude API jobs on models larger than Haiku are not shown."
  ],
  "rows": [
   {
@@ -25,9 +26,9 @@
    "tokens_per_s": 183,
    "speed_runs": 434,
    "build_briefs": 344,
-   "build_lands": 95,
-   "land_pct": 27.6,
-   "cents_per_landed_build": 1.43,
+   "build_lands": 98,
+   "land_pct": 28.5,
+   "cents_per_landed_build": 1.38,
    "verdict": "Keep",
    "best_value": false
   },
@@ -42,9 +43,9 @@
    "tokens_per_s": 82,
    "speed_runs": 170,
    "build_briefs": 213,
-   "build_lands": 61,
-   "land_pct": 28.6,
-   "cents_per_landed_build": 4.37,
+   "build_lands": 64,
+   "land_pct": 30.0,
+   "cents_per_landed_build": 4.17,
    "verdict": "Keep",
    "best_value": false
   },
@@ -59,11 +60,11 @@
    "tokens_per_s": 92,
    "speed_runs": 258,
    "build_briefs": 286,
-   "build_lands": 56,
-   "land_pct": 19.6,
-   "cents_per_landed_build": 0.6,
-   "verdict": "Drop",
-   "best_value": false
+   "build_lands": 59,
+   "land_pct": 20.6,
+   "cents_per_landed_build": 0.56,
+   "verdict": "Keep",
+   "best_value": true
   },
   {
    "provider": "Command Code",
@@ -76,9 +77,9 @@
    "tokens_per_s": 44,
    "speed_runs": 218,
    "build_briefs": 285,
-   "build_lands": 80,
-   "land_pct": 28.1,
-   "cents_per_landed_build": 0.83,
+   "build_lands": 83,
+   "land_pct": 29.1,
+   "cents_per_landed_build": 0.8,
    "verdict": "Keep",
    "best_value": false
   },
@@ -93,11 +94,11 @@
    "tokens_per_s": 66,
    "speed_runs": 280,
    "build_briefs": 286,
-   "build_lands": 72,
-   "land_pct": 25.2,
-   "cents_per_landed_build": 0.74,
+   "build_lands": 74,
+   "land_pct": 25.9,
+   "cents_per_landed_build": 0.72,
    "verdict": "Keep",
-   "best_value": true
+   "best_value": false
   },
   {
    "provider": "OMP",
@@ -110,9 +111,9 @@
    "tokens_per_s": 106,
    "speed_runs": 263,
    "build_briefs": 236,
-   "build_lands": 59,
-   "land_pct": 25.0,
-   "cents_per_landed_build": 1.12,
+   "build_lands": 63,
+   "land_pct": 26.7,
+   "cents_per_landed_build": 1.05,
    "verdict": "Keep",
    "best_value": false
   },
@@ -127,9 +128,9 @@
    "tokens_per_s": null,
    "speed_runs": 2,
    "build_briefs": 47,
-   "build_lands": 13,
-   "land_pct": 27.7,
-   "cents_per_landed_build": 14.54,
+   "build_lands": 14,
+   "land_pct": 29.8,
+   "cents_per_landed_build": 13.5,
    "verdict": "Keep",
    "best_value": false
   },
