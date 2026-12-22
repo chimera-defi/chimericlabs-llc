@@ -373,7 +373,7 @@ COUNTS = {'router': re.compile(r'(?:a )?(?:sortable )?table of \d+ inference rou
 
 def synced(text):
     for kind, pat in COUNTS.items():
-        text = pat.sub(lambda m: re.sub(r'\d+', str(len(of_kind(kind))), m.group(0), count=1), text)
+        text = pat.sub(lambda m, kind=kind: re.sub(r'\d+', str(len(of_kind(kind))), m.group(0), count=1), text)
     if 'models on the Surplus market' in text:
         model = (data.get('matched') or {}).get('label')
         if isinstance(model, str):
@@ -489,7 +489,8 @@ def check_checklist():
             if re.search(rf'<section id="{re.escape(s)}"[^>]*>', text):
                 gone.append(f'{rel} keeps comparison section #{s} that belongs on the routers page')
         srcs = re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", text, re.IGNORECASE)
-        if len(srcs) < len(re.findall(r'<img\b', text, re.IGNORECASE)):
+        img_n = len(re.findall(r'<img\b', text, re.IGNORECASE))
+        if len(srcs) < img_n:
             gone.append(f'{rel} has an <img> without a src')
         for src in (''.join(m) for m in srcs):
             url = urlparse(src)
@@ -502,8 +503,9 @@ def check_checklist():
                     gone.append(f'{rel} missing image {src!r}')
         if path == page and f'<b>{mesh.get("feePct")}%</b>' not in text:
             gone.append(f'{rel} missing mesh.feePct {mesh.get("feePct")}%')
-        gone += [f'{rel} has {text.count(tag)} {kind}, fewer than {want[kind]}' for kind, tag in (('figures', '<figure'), ('images', '<img '))
-                 if text.count(tag) < want[kind]]
+        counts = {"figures": text.count('<figure'), "images": img_n}
+        gone += [f'{rel} has {counts[kind]} {kind}, fewer than {want[kind]}' for kind in ("figures", "images")
+                 if counts[kind] < want[kind]]
     return list(dict.fromkeys(gone))  # one line per problem, even when a row fails several fields
 
 
