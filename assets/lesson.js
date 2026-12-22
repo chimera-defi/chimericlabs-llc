@@ -14,6 +14,7 @@ export const rad = (n) => fac(n).reduce((r, [p]) => r * p, 1);
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const expr = (n) => fac(n).flatMap(([p, e]) => Array(e).fill(p)).join(' &times; ') || '1 (no primes)';
 const fmt = (n) => Number(n).toLocaleString('en-US');
+const bfmt = (b) => b.toLocaleString('en-US');
 const power = (c, r) => Math.log(c) / Math.log(r);
 
 // Sums a + b = c, 0 < a < b, no shared prime, c <= N, where c is bigger than rad(abc).
@@ -37,20 +38,20 @@ export const hunt = (N) => {
 };
 
 const row = (n) => `<tr><th scope="row">${fmt(n)}</th><td>${expr(n)}</td><td>${fmt(rad(n))}</td></tr>`;
-const bars = (c, r) => {
+const bars = (c, r, rb) => {
   const w = (x) => Math.max(4, Math.round(100 * Math.log(x) / Math.log(Math.max(c, r))));
-  return `<p>Bar lengths use a log scale: top is c, below is rad.</p><div class="bar" role="img" aria-label="c = ${fmt(c)}, bar ${w(c)} percent"><i style="width:${w(c)}%"></i></div><div class="bar alt" role="img" aria-label="rad = ${fmt(r)}, bar ${w(r)} percent"><i style="width:${w(r)}%"></i></div>`;
+  return `<p>Bar lengths use a log scale: top is c, below is rad.</p><div class="bar" role="img" aria-label="c = ${fmt(c)}, bar ${w(c)} percent"><i style="width:${w(c)}%"></i></div><div class="bar alt" role="img" aria-label="rad = ${bfmt(rb)}, bar ${w(r)} percent"><i style="width:${w(r)}%"></i></div>`;
 };
 export const abcOut = (a, b) => {
   const c = a + b, g = gcd(a, b);
   if (g > 1) return `<p>${fmt(a)} and ${fmt(b)} share the prime ${fac(g)[0][0]}, so this is not the kind of sum abc talks about. Divide the shared part out first: try ${fmt(a / g)} + ${fmt(b / g)}.</p>`;
-  const r = rad(a) * rad(b) * rad(c);
-  const verdict = c > r
-    ? `c = ${fmt(c)} beats rad = ${fmt(r)}: it is ${(c / r).toFixed(2)} times bigger, the same as rad to the power ${power(c, r).toFixed(2)}.`
-    : c === r ? `c = ${fmt(c)} and rad = ${fmt(r)} are equal.`
-    : `c = ${fmt(c)} is below rad = ${fmt(r)}: rad is ${(r / c).toFixed(2)} times bigger.`;
+  const r = rad(a) * rad(b) * rad(c), rb = BigInt(rad(a)) * BigInt(rad(b)) * BigInt(rad(c)), cb = BigInt(c);
+  const verdict = cb > rb
+    ? `c = ${fmt(c)} beats rad = ${bfmt(rb)}: it is ${(c / r).toFixed(2)} times bigger, the same as rad to the power ${power(c, r).toFixed(2)}.`
+    : cb === rb ? `c = ${fmt(c)} and rad = ${bfmt(rb)} are equal.`
+    : `c = ${fmt(c)} is below rad = ${bfmt(rb)}: rad is ${(r / c).toFixed(2)} times bigger.`;
   return `<table><thead><tr><th scope="col">Number</th><th scope="col">As primes</th><th scope="col">rad</th></tr></thead><tbody>${row(a)}${row(b)}${row(c)}</tbody></table>
-<p>rad(${fmt(a)} &middot; ${fmt(b)} &middot; ${fmt(c)}) = ${fmt(r)}: each different prime once.</p><p class="big">${verdict}</p>${bars(c, r)}`;
+<p>rad(${fmt(a)} &middot; ${fmt(b)} &middot; ${fmt(c)}) = ${bfmt(rb)}: each different prime once.</p><p class="big">${verdict}</p>${bars(c, r, rb)}`;
 };
 let cache;
 const all = () => (cache ??= hunt(10000));
@@ -71,12 +72,12 @@ const freyOut = (a, b) => {
   const g = gcd(a, b);
   if (g > 1) return `<p>${fmt(a)} and ${fmt(b)} share the prime ${fac(g)[0][0]}. Frey&rsquo;s recipe wants a sum with no shared prime, so divide it out first: try ${fmt(a / g)} + ${fmt(b / g)}.</p>`;
   const c = a + b, n = BigInt(a) * BigInt(b) * BigInt(c), r = rad(a) * rad(b) * rad(c), delta = 16n * n * n, r6 = BigInt(r) ** 6n;
-  const times = Number(delta) / Number(r6);
-  const verdict = times >= 1 ? `&Delta; is ${times.toFixed(1)} times bigger than rad<sup>6</sup>.` : `&Delta; is ${(1 / times).toFixed(1)} times smaller than rad<sup>6</sup>.`;
-  return `<table><tbody><tr><th scope="row">abc</th><td>${fmt(a)} &times; ${fmt(b)} &times; ${fmt(c)} = ${fmt(n)}</td></tr>
-<tr><th scope="row">&Delta; = 16(abc)&sup2;</th><td>${fmt(delta)}</td></tr>
+  const times = Number(delta) / Number(r6), disp = (x) => { const a2 = Math.abs(x); return a2 > 9e15 ? x.toExponential(2) : x.toFixed(1); };
+  const verdict = delta >= r6 ? `&Delta; is ${disp(times)} times bigger than rad<sup>6</sup>.` : `&Delta; is ${disp(1 / times)} times smaller than rad<sup>6</sup>.`;
+  return `<table><tbody><tr><th scope="row">abc</th><td>${fmt(a)} &times; ${fmt(b)} &times; ${fmt(c)} = ${bfmt(n)}</td></tr>
+<tr><th scope="row">&Delta; = 16(abc)&sup2;</th><td>${bfmt(delta)}</td></tr>
 <tr><th scope="row">N (about rad(abc))</th><td>${fmt(r)}</td></tr>
-<tr><th scope="row">rad<sup>6</sup></th><td>${fmt(r6)}</td></tr></tbody></table>
+<tr><th scope="row">rad<sup>6</sup></th><td>${bfmt(r6)}</td></tr></tbody></table>
 <p class="big">${verdict}</p><p>That is rad to the power ${(Math.log(Number(delta)) / Math.log(r)).toFixed(2)}.</p>`;
 };
 const rootOf = { 2: ['&radic;2', Math.SQRT2], 3: ['&sup3;&radic;2', Math.cbrt(2)] };

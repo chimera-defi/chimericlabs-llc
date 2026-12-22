@@ -107,8 +107,6 @@ const setPressed = (buttons, active) => {
 };
 
 const state = { tokenId: "lv", scenario: 1, raised: Object.fromEntries(TOKENS.map((t) => [t.id, t.raised])), flash: null, feed: [], marketId: "lv", side: "yes", studioTab: "composition", applied: new Set(), ctx: new Set(CTX.map((c) => c.id)), previewing: null, extra: {}, holdings: {}, positions: {} };
-const controller = new AbortController();
-const { signal } = controller;
 
 // ---- Launchpad ----
 const tokenList = $("#token-list");
@@ -202,9 +200,9 @@ for (const node of document.querySelectorAll("[data-add-inv]")) {
     investAmount.value = (Number(investAmount.value) || 0) + Number(node.dataset.addInv);
     investDone.hidden = true;
     renderInvest();
-  }, { signal });
+  });
 }
-investAmount.addEventListener("input", () => { investDone.hidden = true; renderInvest(); }, { signal });
+investAmount.addEventListener("input", () => { investDone.hidden = true; renderInvest(); });
 investCta.addEventListener("click", () => {
   const t = TOKENS.find((item) => item.id === state.tokenId);
   // Fill at most what is left of the raise, and count it toward the raise.
@@ -215,7 +213,7 @@ investCta.addEventListener("click", () => {
   investDone.hidden = false;
   renderTokens();
   renderInvest();
-}, { signal });
+});
 
 // ---- Live feed ----
 const feedList = $("#feed");
@@ -264,9 +262,9 @@ const syncTicker = () => {
   pauseButton.setAttribute("aria-pressed", String(paused));
   pauseButton.textContent = paused ? "Resume live feed" : "Pause live feed";
 };
-pauseButton.addEventListener("click", () => { paused = !paused; syncTicker(); }, { signal });
-document.addEventListener("visibilitychange", syncTicker, { signal });
-motionQuery.addEventListener("change", (e) => { paused = e.matches; syncTicker(); }, { signal });
+pauseButton.addEventListener("click", () => { paused = !paused; syncTicker(); });
+document.addEventListener("visibilitychange", syncTicker);
+motionQuery.addEventListener("change", (e) => { paused = e.matches; syncTicker(); });
 const observer = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; syncTicker(); });
 observer.observe($("#invest"));
 syncTicker();
@@ -281,7 +279,7 @@ const setMode = (mode) => {
   forms.market.hidden = mode !== "market";
   setPressed(modeButtons, modeButtons.find((b) => b.dataset.mode === mode));
 };
-for (const node of modeButtons) node.addEventListener("click", () => setMode(node.dataset.mode), { signal });
+for (const node of modeButtons) node.addEventListener("click", () => setMode(node.dataset.mode));
 setMode("token");
 
 const goalInput = $("#goal");
@@ -291,8 +289,8 @@ const renderConsequence = () => {
   const goal = Number(goalInput.value) || 0;
   consequence.textContent = `You receive ${usd(goal * 0.95)} after the 5% launch fee (placeholder). Holders get ${shareInput.value || 0}% of net album profits, paid each royalty period for 5 years (placeholder).`;
 };
-goalInput.addEventListener("input", renderConsequence, { signal });
-shareInput.addEventListener("input", renderConsequence, { signal });
+goalInput.addEventListener("input", renderConsequence);
+shareInput.addEventListener("input", renderConsequence);
 renderConsequence();
 for (const node of document.querySelectorAll("[data-submit]")) {
   node.addEventListener("click", () => {
@@ -304,13 +302,13 @@ for (const node of document.querySelectorAll("[data-submit]")) {
     $("#listed-body").textContent = token
       ? "In the concept, the revenue-share agreement is drafted with the artist and the trustee; once signed, the token goes live on the launchpad."
       : "In the concept, the data source is verified first, then the Yes/No pool is deployed.";
-  }, { signal });
+  });
 }
-$("#listed-reset").addEventListener("click", () => setMode(modeButtons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.mode ?? "token"), { signal });
+$("#listed-reset").addEventListener("click", () => setMode(modeButtons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.mode ?? "token"));
 
 const milestone = $("#m-milestone");
 const renderSource = () => { $("#m-source").textContent = SOURCES[milestone.selectedIndex] ?? SOURCES[0]; };
-milestone.addEventListener("change", renderSource, { signal });
+milestone.addEventListener("change", renderSource);
 renderSource();
 
 // ---- Studio mock ----
@@ -385,7 +383,7 @@ $("#studio-ask").addEventListener("submit", (e) => {
   studioPrompt.value = "";
   renderStudio();
   $("#studio-status").textContent = `Added a scripted suggestion: ${item[0]}.`;
-}, { signal });
+});
 for (const name of Object.keys(STUDIO)) {
   const node = button(STUDIO[name].label, "btn btn-secondary btn-toggle", () => {
     state.studioTab = name;
@@ -461,12 +459,12 @@ const selectMarket = (id, side) => {
   renderTrade();
 };
 sideButtons.push($("#mkt-yes"), $("#mkt-no"));
-$("#mkt-yes").addEventListener("click", () => { state.side = "yes"; mktDone.hidden = true; renderTrade(); }, { signal });
-$("#mkt-no").addEventListener("click", () => { state.side = "no"; mktDone.hidden = true; renderTrade(); }, { signal });
+$("#mkt-yes").addEventListener("click", () => { state.side = "yes"; mktDone.hidden = true; renderTrade(); });
+$("#mkt-no").addEventListener("click", () => { state.side = "no"; mktDone.hidden = true; renderTrade(); });
 for (const node of document.querySelectorAll("[data-add-mkt]")) {
-  node.addEventListener("click", () => { mktAmount.value = (Number(mktAmount.value) || 0) + Number(node.dataset.addMkt); renderTrade(); }, { signal });
+  node.addEventListener("click", () => { mktAmount.value = (Number(mktAmount.value) || 0) + Number(node.dataset.addMkt); renderTrade(); });
 }
-mktAmount.addEventListener("input", () => { mktDone.hidden = true; renderTrade(); }, { signal });
+mktAmount.addEventListener("input", () => { mktDone.hidden = true; renderTrade(); });
 $("#mkt-cta").addEventListener("click", () => {
   const m = MARKETS.find((item) => item.id === state.marketId);
   const price = state.side === "yes" ? m.yes : 100 - m.yes;
@@ -477,15 +475,15 @@ $("#mkt-cta").addEventListener("click", () => {
   state.positions[m.id] = pos;
   mktDone.hidden = false;
   renderTrade();
-}, { signal });
+});
 $("#mkt-sell").addEventListener("click", () => {
   delete state.positions[state.marketId];
   mktDone.hidden = true;
   renderTrade();
-}, { signal });
+});
 renderMarkets();
 renderTrade();
 
 // Keep listeners across the back-forward cache; only the ticker stops while the page is hidden.
-addEventListener("pagehide", () => clearInterval(timer), { signal });
-addEventListener("pageshow", (e) => { if (e.persisted) syncTicker(); }, { signal });
+addEventListener("pagehide", () => clearInterval(timer));
+addEventListener("pageshow", (e) => { if (e.persisted) syncTicker(); });
