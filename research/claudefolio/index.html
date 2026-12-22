@@ -766,8 +766,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">10</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">196</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">38</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">204</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">39</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-22">2026-12-22</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -786,6 +786,69 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (research lane)</td>
+<td data-label="What">Correct the put-write feasibility study&#x27;s sealed-window handling and record its earlier full-file parse</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. The pre-fix fetcher parsed full Cboe files and local S&amp;P 500 and Nasdaq price stores before dropping rows after 2024-12-31, so sealed-window date strings were encountered without being scored or written; now filtered at read time. No value from the sealed window was stored, printed or scored; holdout not spent and no holdout test was run.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, holdings lag desk</td>
+<td data-label="What">Holdings snapshot file for one fund with filings into 2025 and 2026</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Filtering the file printed report dates and the top ten names of its latest report to the terminal (metadata and names only; no prices or weights used). The signal and returns use only filings dated on or before 2024-12-31; later rows are excluded in code.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude (research lane)</td>
+<td data-label="What">Score cash-flow and share-count screens on point-in-time S&amp;P 500 members outside the Nasdaq-100 using a company-facts archive</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. The company-facts archive holds filing rows after the cutoff; each member was read one at a time and rows were cut at the filed-date boundary in memory before any use. No value from the sealed window was stored, printed or scored; holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (independent review)</td>
+<td data-label="What">Review the frozen sector-sleeve rules lane and its handling of rows dated past 2024-12-31</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Raw fund holdings and company-facts files were read during review and contain rows filed after 2024-12-31, including dates inside the sealed window; those rows were skipped in memory before use, so no sealed price, holding or score entered the run. Added the missing read row and corrected the summary wording. Research only; no holdout was scored or spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (independent review)</td>
+<td data-label="What">Independent review of the whole-book funded sleeve expansion commit and its regenerated outputs</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Recent-window snapshot marks, sleeve replay statistics ending 2026-12-17 and a 250-day sector fund beta window through 2026-11-06, whose lookbacks include the sealed period, were read as ordinary data under the December 13 recent-window order. Research review only; no prices scored in a new test, no order, no holdout call or rule. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, portfolio desk</td>
+<td data-label="What">Odds of the index sizing rule reaching a recovery goal, with and without our own share limits</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask; under the 12-13 order that put recent data into use. Index fund closes and cash rate to 2026-12-14, resampled. No setting was tuned or chosen on it. Stock holdout not touched.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, desk secretary</td>
+<td data-label="What">Review a test-repair change that carried a generated daily price file</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Printing the change showed some index fund price rows dated late September to early November 2026 (and later). Not used or scored; the file was left out of what was landed. Holdout not spent.</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
 <td data-label="Kind">asked</td>
@@ -857,6 +920,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <td data-label="Data seen">yes</td>
 <td data-label="Use">research</td>
 <td data-label="Outcome">No ask. Public filing metadata and monthly price responses were fetched for 2019 through 2024; the price endpoint also returned later rows, which were trimmed before storage, loading or scoring, so no date after 2024-12-31 entered the panel. The prior method note read for reuse included later-window summary figures; no sealed return was scored, no orders, no broker, no desk posting, no live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-21">2026-12-21</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (factor audit)</td>
+<td data-label="What">Audit cybersecurity fund point-in-time quality and value fundamentals, corporate actions and currency lineage, and score a bounded factor comparison</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Read daily closes and filed company facts through the newest close, including the sealed period, as ordinary data under the December 13 recent-window order. Research audit and bounded replay only; no orders, no holdout score or live call. Holdout not spent.</td>
 </tr>
 <tr>
 <th scope="row"><time datetime="2026-12-21">2026-12-21</time></th>
