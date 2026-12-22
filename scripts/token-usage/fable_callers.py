@@ -45,11 +45,15 @@ def jsonl_glob(pattern, base=None):
 
 
 def fam(model):
-    m = model or ""
+    m = model if isinstance(model, str) else ""
     if "fable" in m: return "fable"
     if "opus-5-5" in m: return "opus-5-5"
     if "sonnet-5-5" in m: return "sonnet-5-5"
     return None
+
+
+def _launch_count(d):
+    return sum(1 for c in commands(d) if CMD.search(c))
 
 
 def scan_file(f):
@@ -59,14 +63,22 @@ def scan_file(f):
         if '"assistant"' not in l and "fable" not in l: continue
         try: d = json.loads(l)
         except Exception: continue
+        if not isinstance(d, dict): continue
         if "fable" in l:
-            launches += sum(1 for c in commands(d) if CMD.search(c))
+            launches += _launch_count(d)
         if '"assistant"' not in l or d.get("type") != "assistant": continue
-        m = d.get("message") or {}
+        m = d.get("message")
+        if not isinstance(m, dict): m = {}
         k = fam(m.get("model"))
         if not k: continue
-        counts[k] += 1; ep = d.get("entrypoint") or ep
-        ts = (d.get("timestamp") or "")[:10]
+        counts[k] += 1
+        ep = d.get("entrypoint") if isinstance(d.get("entrypoint"), str) else ep
+        ts = d.get("timestamp")
+        ts = ts[:10] if isinstance(ts, str) else ""
+        try:
+            if ts: datetime.date.fromisoformat(ts)
+        except ValueError:
+            ts = ""
         if ts:
             a, z = win.get(k, (ts, ts)); win[k] = (min(a, ts), max(z, ts))
     return counts, ep, win, launches
@@ -76,10 +88,14 @@ def real(f):
     return f if os.path.exists(f) else f + ".zst"
 
 
+def _files(root):
+    return [f for f in jsonl_glob(root + "/**/*.jsonl", root) if os.path.exists(real(f)) and is_inside(root, real(f))]  # a transcript can be compressed or removed mid-run
+
+
 def transcripts():
     runs = []; main_model = {}
     launches = 0
-    files = [f for f in jsonl_glob(TR + "/**/*.jsonl", TR) if os.path.exists(real(f)) and is_inside(TR, real(f))]  # a transcript can be compressed or removed mid-run
+    files = _files(TR)
     for f, (counts, ep, win, n) in zip(files, map_files("fable_scan", [real(f) for f in files], scan_file)):
         launches += n
         if not counts: continue
@@ -90,9 +106,12 @@ def transcripts():
             try:
                 with open(mf) as fh:
                     meta = json.load(fh)
+                if not isinstance(meta, dict):
+                    meta = {}
             except Exception: pass
         main_model[f] = counts.most_common(1)[0][0]
-        runs.append({"f": f, "sub": sub, "counts": counts, "ep": ep, "win": win, "agentType": meta.get("agentType") or ""})
+        agent = meta.get("agentType")
+        runs.append({"f": f, "sub": sub, "counts": counts, "ep": ep, "win": win, "agentType": agent if isinstance(agent, str) else ""})
     return runs, main_model, len(files), launches
 
 
@@ -102,9 +121,12 @@ def summarize(runs, main_model):
     for r in runs:
         for k, n in r["counts"].items():
             b = by_model[k]; b["runs"] += 1; b["messages"] += n; b["subagent_runs" if r["sub"] else "main_sessions"] += 1
-            a0 = r["win"][k][0]
-            wk = (datetime.date.fromisoformat(a0) - datetime.timedelta(days=datetime.date.fromisoformat(a0).weekday())).isoformat()
-            weekly[wk][k] += 1
+            if k in r["win"]:
+                try:
+                    a0 = datetime.date.fromisoformat(r["win"][k][0])
+                except ValueError:
+                    continue
+                weekly[(a0 - datetime.timedelta(days=a0.weekday())).isoformat()][k] += 1
         if "fable" not in r["counts"]: continue
         if r["sub"]:
             pm = main_model.get(r["f"].split("/subagents/")[0] + ".jsonl")
@@ -119,13 +141,13 @@ def summarize(runs, main_model):
 
 
 def window(runs, k=None):
-    d = [r["win"][m][0] for r in runs for m in r["win"] if k in (None, m)]; e = [r["win"][m][1] for r in runs for m in r["win"] if k in (None, m)]
-    return (min(d), max(e)) if d else (None, None)
+    spans = [r["win"][m] for r in runs for m in r["win"] if k in (None, m)]
+    return (min(a for a, _ in spans), max(z for _, z in spans)) if spans else (None, None)
 
 
 def klass(name):
-    n = name.lower()
-    for key, label in (("chatgpt", "ChatGPT"), ("kepler", "Kepler"), ("codex", "Codex"), ("wren", "Orchestrator agent"), ("bus-follower", "Bus followers"), ("workflow-checkpoint", "Scheduled jobs"),
+    n = name.lower() if isinstance(name, str) else ""
+    for key, label in (("chatgpt", "ChatGPT"), ("kepler", "Another consumer"), ("codex", "Codex"), ("wren", "Orchestrator agent"), ("bus-follower", "Bus followers"), ("workflow-checkpoint", "Scheduled jobs"),
                        ("ack-hygiene", "Scheduled jobs"), ("crypto-hype-watch", "Scheduled jobs"), ("bus-stall-watcher", "Scheduled jobs"), ("bus-router", "Bus followers"),
                        ("launcher", "Claude launchers"), ("claude", "Claude sessions"), ("agent-host", "Agent Host"), ("sharpe", "ChatGPT/Codex research roles")):
         if key in n: return label
@@ -139,24 +161,24 @@ def bus():
     sent = collections.Counter(); recv = collections.Counter(); to_fable = collections.Counter(); to_fable_sender = collections.Counter()
     fable_rng = [None, None]
     for s, r, d in c.execute("select sender, recipient, substr(created_at,1,10) from coordination_messages"):
+        s = s if isinstance(s, str) else ""
+        r = r if isinstance(r, str) else ""
         sent[klass(s)] += 1; recv[klass(r)] += 1
         if "fable" in r.lower():
             to_fable[r] += 1; to_fable_sender[klass(s)] += 1
-            fable_rng = [min(filter(None, [fable_rng[0], d])), max(filter(None, [fable_rng[1], d]))]
+            if isinstance(d, str) and d:
+                fable_rng = [min(filter(None, [fable_rng[0], d])), max(filter(None, [fable_rng[1], d]))]
     named = c.execute("select count(*) from coordination_messages where lower(summary) like '%--model fable%' or lower(summary) like '%model: fable%' or lower(summary) like '%model fable%'").fetchone()[0]
-    kep = collections.Counter(klass(r) for (r,) in c.execute("select recipient from coordination_messages where sender like '%kepler%'"))
-    kep_in = collections.Counter(klass(s) for (s,) in c.execute("select sender from coordination_messages where recipient like '%kepler%'"))
-    kep_f = c.execute("select count(*) from coordination_messages where sender like '%kepler%' and lower(recipient) like '%fable%'").fetchone()[0]
     mcp = c.execute("select min(substr(created_at,1,10)), max(substr(created_at,1,10)) from usage_events").fetchone()
     mcp_posts = c.execute("select count(*) from usage_events where tool='coordination_post' and event_type='request_completed'").fetchone()[0]
     return {"range": rng[:2], "messages": rng[2], "sent": sent, "received": recv, "to_fable_named": sum(to_fable.values()), "to_fable_named_recipients": len(to_fable),
                 "to_fable_named_by_sender": to_fable_sender, "to_fable_named_range": fable_rng, "summaries_naming_fable_model": named,
-                "kepler_sent_to": kep, "kepler_received_from": kep_in, "kepler_to_fable_named": kep_f, "mcp_range": mcp, "mcp_coordination_post_calls": mcp_posts}, set(to_fable)
+                "mcp_range": mcp, "mcp_coordination_post_calls": mcp_posts}, set(to_fable)
 
 
 def named_fable_models(names, counts_by_path):
     """Real model of sessions whose bus name contains 'fable': match transcript project dirs by name."""
-    out = collections.Counter()
+    out = collections.Counter(); seen = set()
     try:
         entries = os.listdir(TR)
     except OSError:
@@ -172,8 +194,10 @@ def named_fable_models(names, counts_by_path):
             if not os.path.isdir(d) or not is_inside(TR, d):
                 continue
             for f in jsonl_glob(d + "/*.jsonl", TR):
-                if is_inside(TR, real(f)):
-                    out.update(counts_by_path.get(f, {}))
+                if f in seen or not is_inside(TR, real(f)):
+                    continue
+                seen.add(f)
+                out.update(counts_by_path.get(f, {}))
     return out
 
 
@@ -194,6 +218,7 @@ class CMD:
 def commands(d):
     """Shell command strings from one log line: Claude tool_use Bash input, Codex function_call arguments."""
     out = []
+    if not isinstance(d, dict): return out
     m = d.get("message")
     if d.get("type") == "assistant" and isinstance(m, dict) and isinstance(m.get("content"), list):
         for blk in m["content"]:
@@ -202,8 +227,9 @@ def commands(d):
     if isinstance(p, dict) and p.get("type") == "function_call":
         try: a = json.loads(p.get("arguments") or "{}")
         except Exception: a = {}
+        if not isinstance(a, dict): a = {}
         c = a.get("cmd") or a.get("command") or ""
-        out.append(" ".join(c) if isinstance(c, list) else str(c))
+        out.append(" ".join(map(str, c)) if isinstance(c, list) else str(c))
     return out
 
 
@@ -213,13 +239,13 @@ def _launches(p):
         if "fable" not in l: continue
         try: d = json.loads(l)
         except Exception: continue
-        n += sum(1 for c in commands(d) if CMD.search(c))
+        n += _launch_count(d)
     return n
 
 
 def launch_commands(claude):
     """Claude launch counts came from the model scan. Codex needs a separate pass."""
-    files = [real(f) for f in jsonl_glob(CX + "/**/*.jsonl", CX) if os.path.exists(real(f)) and is_inside(CX, real(f))]
+    files = [real(f) for f in _files(CX)]
     codex = sum(map_files("fable_launch_codex", files, _launches))
     return {k: v for k, v in (("claude", claude), ("codex", codex)) if v}
 
@@ -265,7 +291,7 @@ def snippet(b, mcp):
     fable_txt = (", %s from Fable" % kfmt(real["fable"])) if real.get("fable") else ", none from Fable"
     # Short sentences: the page rules allow 15 words and two numbers each. Message totals live in the coverage note.
     find = ('<p id="traffic-finding">Fable ran in %d Claude transcripts. Opus 5.5 ran in %d. %d of the Fable runs (%d%%) were subagents spawned by Claude sessions. '
-            '%d%% of those came from sessions whose main model is Opus 5.5. The logs show no Fable run started directly by ChatGPT, Codex or Kepler. '
+            '%d%% of those came from sessions whose main model is Opus 5.5. The logs show no Fable run started directly by ChatGPT or Codex. '
             'They message Claude sessions over the bus. What those sessions spawn is the visible start. '
             '%s bus messages went to sessions with “fable” in the name. Those transcripts hold %s assistant messages%s.</p>'
             % (fb.get("runs", 0), ob.get("runs", 0), fb.get("subagent_runs", 0),
@@ -283,6 +309,16 @@ def snippet(b, mcp):
         donut("tr-fable-how", "Fable runs, by path", paths, "No Fable run traced to a bus post, MCP call or session-send. %d shell commands name Fable as the model." % b["other_paths"]["launch_commands_naming_fable"].get("claude", 0)))
     return ('<!-- section 10 snippet; built by scripts/token-usage/fable_callers.py; replace the existing <section id=\"mcp\"> element with this one -->\n'
             + css + CHART_HOVER + '<section class="chart-card" id="mcp">' + head + find + grid + cov + '</section>')
+
+
+def masked(value):
+    if isinstance(value, dict):
+        return {k: masked(v) for k, v in value.items() if "kepler" not in str(k).lower()}
+    if isinstance(value, list):
+        return [masked(v) for v in value]
+    if isinstance(value, str):
+        return re.sub(r"kepler", "Another consumer", value, flags=re.IGNORECASE)
+    return value
 
 
 def build():
@@ -309,12 +345,10 @@ def build():
         "bus_to_fable_named": {"messages": b["to_fable_named"], "recipients": b["to_fable_named_recipients"], "by_sender": ser(b["to_fable_named_by_sender"]),
                                 "first": b["to_fable_named_range"][0], "last": b["to_fable_named_range"][1],
                                 "real_model_of_those_sessions_messages": ser(named)},
-        "kepler": {"sent_to": ser(b["kepler_sent_to"]), "received_from": ser(b["kepler_received_from"]),
-                    "messages_to_fable_named": b["kepler_to_fable_named"]},
         "other_paths": {"bus_posts_naming_fable_model": b["summaries_naming_fable_model"], "mcp_coordination_post_calls": b["mcp_coordination_post_calls"],
                          "launch_commands_naming_fable": dict(launch)},
     }
-    return block
+    return masked(block)
 
 
 def refuse_input(path):
@@ -332,19 +366,25 @@ def main():
         refuse_input(merge)
     if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out):
         refuse_input(out)
-        block = load_json(out)  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
+        block = masked(load_json(out))  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
     else: block = build(); write_text(out, json.dumps(block, indent=1))
+    merged = None
+    if merge:
+        merged = masked(load_json(merge))
+        old = merged.get("traffic")
+        if isinstance(old, dict) and str(old.get("built") or "") > str(block.get("built") or ""):
+            block = masked(old)
     if "--snippet" in sys.argv:
-        if merge:
-            m = load_json(merge)["mcp"]["summary"]
+        if merged is not None:
+            m = merged["mcp"]["summary"]
         else:
             mcp_data = sys.argv[sys.argv.index("--mcp-data") + 1]
             refuse_input(mcp_data)
-            m = load_json(mcp_data)["mcp"]["summary"]
+            m = masked(load_json(mcp_data)["mcp"]["summary"])
         write_text(sys.argv[sys.argv.index("--snippet") + 1], snippet(block, m))
     if merge:
-        d = load_json(merge); d["traffic"] = block
-        write_text(merge, json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+        merged["traffic"] = block
+        write_text(merge, json.dumps(merged, indent=2, ensure_ascii=False) + "\n")
     by_model = block["invocations_by_model"]
     print("fable runs", by_model.get("fable", {}).get("runs"), "opus-5-5 runs", by_model.get("opus-5-5", {}).get("runs"), "->", out)
 

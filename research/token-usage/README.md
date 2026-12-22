@@ -23,6 +23,7 @@ Stages (labels as the script prints them; stage 2, the commit and lines-of-code 
 - **6/6** Copy the public page and data here.
 - **6b** Traffic into `data.json`: `fable_callers.py` reads the bus database and Claude/Codex logs read-only and adds `traffic` (bus senders and recipients, who started each Fable run and by what path, Opus 5.5 comparison, coverage dates). Aggregates only; no session names or prompts. About 40 s. One paused consumer is renamed "Another consumer" and its own block is dropped, so its name never ships.
 - **6c/6** Copy `daily.csv` and `monthly.csv` here, then run `validate_daily.py` to check the daily table against `data.json` (and `monthly.csv` as the exact sum of its daily rows).
+- **6d** `provider_model_toggle.py` adds model chips to the existing provider chart, using weekly shares from `data.json` and `delegate_yield.csv`. Models without token data are omitted; unknown portions stay unsplit. The refresh reapplies the generator after copying the page.
 - **7** Export the token series into `research/data/` with `export.py`, restate commit-count drops, and run `check_data.py --fresh`.
 - **8** Tool-error families for the weekly self-improve pass, written outside the repo and never published; a failure does not stop the refresh.
 

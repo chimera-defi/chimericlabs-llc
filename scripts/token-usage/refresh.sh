@@ -94,6 +94,7 @@ PY
 if grep -qiE 'kepler|crypto' "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/section10-snippet.html"; then echo "LEAK: paused-consumer or crypto name in traffic output"; exit 1; fi
 # reconcile the daily non-additive series with the totals the build just wrote, then publish them
 python3 -I "$REPO/scripts/token-usage/nonadditive_daily.py" "$PAGE/handoff" "$REPO/research/token-usage/nonadditive_daily.json" "$REPO/research/token-usage/data.json"
+python3 -I "$REPO/scripts/token-usage/provider_model_toggle.py" "$REPO/research/token-usage/index.html" "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/delegate_yield.csv"
 ( cd "$REPO" && node scripts/check-tokens.mjs )
 echo "== $(date +%T) 6c/6 daily table into the repo, then validate it against data.json (one commit definition)"
 cp --remove-destination "$PAGE/handoff/daily.csv" "$PAGE/handoff/monthly.csv" "$REPO/research/token-usage/"

@@ -91,6 +91,28 @@ class Sweep(unittest.TestCase):
         self.assertEqual(c("dist/a.js"), "noise")
         self.assertEqual(c("README.md"), "doc")
 
+    def test_zero_line_copies_collapse_in_the_daily_table(self):
+        with tempfile.TemporaryDirectory() as t:
+            repo = os.path.join(t, "repo")
+            os.mkdir(repo)
+            git(repo, "init", "-q", "-b", "main")
+            for _ in range(2):
+                git(repo, "commit", "-q", "--allow-empty", "-m", "same empty change",
+                    env={"GIT_AUTHOR_DATE": "2026-10-02T12:00:00+00:00"})
+            rows = [r for r, _ in commit_sweep.sweep_store(os.path.join(repo, ".git"), repo, {})]
+            self.assertEqual(len(rows), 2)
+            header = ["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files",
+                      "binary_files", "on_main", "subject"] + ["added_" + c for c in commit_sweep.CATS] \
+                     + ["removed_" + c for c in commit_sweep.CATS] + ["coauthors"]
+            path = os.path.join(t, "commits.csv")
+            with open(path, "w", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(header)
+                w.writerows(rows)
+            with mock.patch.object(build_daily, "HISTORY_START", "2026-10-02"):
+                day = build_daily.load_commits(path, "2026-10-02", "2026-10-02")["2026-10-02"]
+            self.assertEqual((day["commits_landed"], day["commits_all_refs"]), (1, 2))
+
 
 def commit_row(sha, d, added, removed, files=1, tools="", on_main=1, merge=False, scope="operator", project="p"):
     r = dict.fromkeys(["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject", "coauthors"], "")
@@ -262,6 +284,98 @@ class Daily(unittest.TestCase):
         del rows[2]
         csv.writer(open(self.o, "w", newline="")).writerows(rows)
         self.assertTrue(any("contiguous" in e for e in validate_daily.validate(self.o, self.j, legacy=True)[0]))
+
+    def _rewrite_daily(self, change):
+        with open(self.o, newline="") as fh:
+            rows = list(csv.reader(fh))
+        change(rows[0], rows)
+        with open(self.o, "w", newline="") as fh:
+            csv.writer(fh).writerows(rows)
+
+    def test_validate_rejects_invalid_day_status_before_the_last_row(self):
+        def change(header, rows):
+            i = header.index("day_status")
+            next(r for r in rows[1:] if r[i] == "complete")[i] = "bogus"
+        self._rewrite_daily(change)
+        errs = validate_daily.validate(self.o, self.j, legacy=True)[0]
+        self.assertTrue(any("day_status" in e for e in errs), errs)
+
+    def test_validate_rejects_all_refs_below_landed_plus_merge(self):
+        def change(header, rows):
+            i_date, i_all, i_merge, i_landed = (header.index(c) for c in ("date", "commits_all_refs", "commits_merge", "commits_landed"))
+            r = next(r for r in rows[1:] if r[i_date] == "2026-10-02")
+            self.assertEqual((r[i_landed], r[i_merge], r[i_all]), ("1", "1", "2"))
+            r[i_all] = "1"
+        self._rewrite_daily(change)
+        errs = validate_daily.validate(self.o, self.j, legacy=True)[0]
+        self.assertTrue(any("all-refs" in e and "2026-10-02" in e for e in errs), errs)
+
+    def test_validate_rejects_negative_values(self):
+        def change(header, rows):
+            i_date, i_removed, i_touched = (header.index(c) for c in ("date", "code_removed", "code_touched"))
+            r = next(r for r in rows[1:] if r[i_date] == "2026-10-03")
+            self.assertEqual((r[i_removed], r[i_touched]), ("4", "8"))
+            r[i_removed], r[i_touched] = "-1", "3"
+        self._rewrite_daily(change)
+        errs = validate_daily.validate(self.o, self.j, legacy=True)[0]
+        self.assertTrue(any("negative" in e for e in errs), errs)
+
+    def test_validate_rejects_code_lines_above_raw_all_lines(self):
+        def change(header, rows):
+            i_date, i_code_added, i_code_removed, i_raw_added, i_raw_removed = (
+                header.index(c) for c in ("date", "code_added", "code_removed", "all_added_raw", "all_removed_raw"))
+            r = next(r for r in rows[1:] if r[i_date] == "2026-10-03")
+            self.assertEqual((r[i_code_added], r[i_code_removed], r[i_raw_added], r[i_raw_removed]), ("4", "4", "4", "4"))
+            r[i_raw_added], r[i_raw_removed] = "3", "3"
+        self._rewrite_daily(change)
+        errs = validate_daily.validate(self.o, self.j, legacy=True)[0]
+        self.assertTrue(any("all-lines" in e and "2026-10-03" in e for e in errs), errs)
+
+    def test_validate_rejects_duplicate_month_rows(self):
+        with open(self.m, newline="") as fh:
+            rows = list(csv.reader(fh))
+        rows.append(list(rows[-1]))
+        with open(self.m, "w", newline="") as fh:
+            csv.writer(fh).writerows(rows)
+        errs = validate_daily.validate(self.o, self.j, legacy=True, monthly_csv=self.m)[0]
+        self.assertTrue(any("duplicate" in e and "2026-10" in e for e in errs), errs)
+
+    def test_validate_uses_the_build_provider_mapping_for_token_status(self):
+        with open(self.j) as fh:
+            d = json.load(fh)
+        self.assertEqual(d["rows"][0][1], "claude_transcripts:cli")
+        d["rows"][0][1] = "Claude_transcripts:cli"
+        with open(self.j, "w") as fh:
+            json.dump(d, fh)
+        self.assertEqual(validate_daily.validate(self.o, self.j, legacy=True)[0], [])
+
+
+class DataCommits(unittest.TestCase):
+    def test_building_series_uses_the_same_copy_fingerprint(self):
+        import importlib.util
+        scripts = os.path.dirname(HERE)
+        sys.path.insert(0, scripts)
+        spec = importlib.util.spec_from_file_location("commits_export", os.path.join(scripts, "data", "commits.py"))
+        commits = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(commits)
+        with tempfile.TemporaryDirectory() as t:
+            unified, map_csv, aliases, out = (os.path.join(t, n) for n in ("u.csv", "m.csv", "a.json", "out"))
+            rows = [
+                commit_row("a", "2026-10-01", 10, 0),
+                commit_row("b", "2026-10-01", 5, 5),  # same total churn, different added/removed: kept
+                commit_row("c", "2026-10-02", 0, 0, files=0),
+                commit_row("d", "2026-10-02", 0, 0, files=0),  # zero-line copy: collapsed
+            ]
+            for r in rows:
+                r["subject"] = "same change"
+            write_commits(unified, rows)
+            with open(map_csv, "w", newline="") as fh:
+                csv.writer(fh).writerows([["project", "github_repo", "visibility"], ["p", "", "private"]])
+            with open(aliases, "w") as fh:
+                json.dump({"p": "P"}, fh)
+            commits.export(unified, out, map_csv=map_csv, aliases_path=aliases, through="2026-10-02")
+            got = {r["date"]: r["commits_landed"] for r in csv.DictReader(open(os.path.join(out, "commits_daily.csv")))}
+        self.assertEqual(got, {"2026-10-01": "2", "2026-10-02": "1"})
 
 
 class DelegateYield(unittest.TestCase):

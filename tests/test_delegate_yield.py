@@ -1,0 +1,188 @@
+import csv
+import datetime
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import unittest
+from collections import defaultdict
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOKEN = os.path.join(os.path.dirname(HERE), "scripts", "token-usage")
+sys.path.insert(0, TOKEN)
+sys.path.insert(0, os.path.dirname(TOKEN))
+import delegate_yield  # noqa: E402
+import commit_sweep  # noqa: E402
+
+
+def commit_row(sha, day, added_src=1, on_main=1, coauthors="", author="chimera"):
+    r = dict.fromkeys(["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files",
+                       "binary_files", "on_main", "subject", "coauthors"], "")
+    r.update(sha=sha, project="p", date_utc=day, author=author, scope="operator", is_merge="False", files="1",
+             binary_files="0", on_main=str(on_main), subject="s", coauthors=coauthors)
+    for c in commit_sweep.CATS:
+        r["added_" + c] = r["removed_" + c] = "0"
+    r["added_src"] = str(added_src)
+    return r
+
+
+def write_commits(path, rows):
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+
+
+class DelegateYieldPass(unittest.TestCase):
+    def test_devin_duplicate_message_across_sessions_counted_once(self):
+        with tempfile.TemporaryDirectory() as t:
+            db = os.path.join(t, "sessions.db")
+            con = sqlite3.connect(db)
+            con.execute("create table sessions(id text, created_at integer, metadata text, model text)")
+            con.execute("create table message_nodes(session_id text, chat_message text)")
+            ts = int(datetime.datetime(2026, 12, 15, 12, tzinfo=datetime.timezone.utc).timestamp())
+            msg = {"message_id": "m1", "metadata": {"metrics": {
+                "input_tokens": 7, "output_tokens": 3, "cache_read_tokens": 5, "cache_creation_tokens": 1}}}
+            for sid in ("s1", "s2"):
+                con.execute("insert into sessions values(?,?,?,?)", (sid, ts, "{}", "swe-2-1-max"))
+                con.execute("insert into message_nodes values(?,?)", (sid, json.dumps(msg)))
+            con.commit(); con.close()
+            acc = defaultdict(delegate_yield.blank)
+            delegate_yield.devin_tokens(acc, db, bucket=lambda d: d, by_model=True)
+            a = acc[("Devin", "Devin SWE 2.1 Max", "2026-12-15")]
+            self.assertEqual(a["tokens"], 16)
+            self.assertEqual(a["calls"], 2)
+
+    def test_duplicate_commit_row_sha_counted_once(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            row = commit_row("abc123456789", "2026-12-15", coauthors="DeepSeek V4.1 Flash")
+            write_commits(path, [row, dict(row)])
+            acc = defaultdict(delegate_yield.blank)
+            delegate_yield.commits_into(acc, path, {}, {})
+            a = acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]
+            self.assertEqual((a["produced"], a["landed"], a["quality"]), (1, 1, 1))
+
+    def test_model_names_canonicalize(self):
+        self.assertEqual(delegate_yield.model_of_id("subq-savant"), "SubQ Savant")
+        self.assertEqual(delegate_yield.model_of_id("SubQ Savant 1.5 Free"), "SubQ Savant 1.5")
+        self.assertEqual(delegate_yield.attribution_of_coauthors("SubQ Savant 1.5 Free <noreply@subq.ai>"),
+                         ("SubQ", "SubQ Savant 1.5"))
+        self.assertEqual(delegate_yield.attribution_of_text("GPT 6.3 Astra"), ("Codex", "GPT-6.3 Astra"))
+
+    def test_day_boundaries_are_utc(self):
+        self.assertEqual(delegate_yield.week_of("2026-12-20T23:30:00-05:00"), "2026-12-21")
+        self.assertEqual(delegate_yield._pr_list_since({"fetched_at": "2026-12-10T23:00:00-05:00"}), "2026-12-04")
+        with tempfile.TemporaryDirectory() as t:
+            handoff, home = os.path.join(t, "handoff"), os.path.join(t, "home")
+            os.mkdir(handoff); os.makedirs(os.path.join(home, ".gemini", "antigravity-cli"))
+            with open(os.path.join(handoff, "claude_daily_dim.csv"), "w") as fh:
+                fh.write("date,model,input,output,cache_creation,cache_read,records\n")
+            with open(os.path.join(handoff, "codex_daily_corrected.csv"), "w") as fh:
+                fh.write("date,own_tokens_corrected\n")
+            db = os.path.join(home, ".gemini", "antigravity-cli", "conversation_summaries.db")
+            con = sqlite3.connect(db)
+            con.execute("create table conversation_summaries(last_modified_time text)")
+            con.execute("insert into conversation_summaries values(?)", ("2026-12-20T23:30:00-05:00",))
+            con.commit(); con.close()
+            acc = defaultdict(delegate_yield.blank)
+            with mock.patch.object(delegate_yield, "HOME", home):
+                delegate_yield.daily_token_files(acc, handoff, by_model=True)
+            self.assertEqual(acc[("Gemini", "Gemini", "2026-12-21")]["calls"], 1)
+            self.assertNotIn(("Gemini", "Gemini", "2026-12-14"), acc)
+            path = os.path.join(t, "commits.csv")
+            write_commits(path, [dict(commit_row("abc123456789", "2026-05-23T23:30:00-05:00"),
+                                      coauthors="DeepSeek V4.1 Flash")])
+            acc = defaultdict(delegate_yield.blank)
+            delegate_yield.commits_into(acc, path, {}, {})
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-05-18")]["produced"], 1)
+
+    def test_pr_merged_at_offset_uses_utc_week(self):
+        with tempfile.TemporaryDirectory() as t:
+            commits, handoff, home = (os.path.join(t, n) for n in ("commits.csv", "handoff", "home"))
+            os.mkdir(handoff); os.makedirs(os.path.join(home, ".cache"))
+            write_commits(commits, [commit_row("abc123456789", "2026-12-15")])
+            with open(os.path.join(handoff, "commits_by_project.csv"), "w", newline="") as fh:
+                csv.writer(fh).writerows([["project", "github_repo"], ["p", "octo/repo"]])
+            pr = {"number": 1, "mergedAt": "2026-12-20T23:30:00-05:00",
+                  "headRefName": "lane/task-swarm", "headRefOid": ""}
+            def fake_run(cmd, *args, **kwargs):
+                payload = [pr] if cmd[:3] == ["gh", "pr", "list"] else []
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(payload), stderr="")
+            acc = defaultdict(delegate_yield.blank)
+            with mock.patch.object(delegate_yield, "HOME", home), \
+                    mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+                delegate_yield.prs_into(acc, commits, handoff, {"task": "DeepSeek"}, {}, {})
+            self.assertEqual(acc[("DeepSeek", "", "2026-12-21")]["prs"], 1)
+            self.assertNotIn(("DeepSeek", "", "2026-12-14"), acc)
+
+    def test_missing_codex_sessions_is_unknown_not_zero(self):
+        with tempfile.TemporaryDirectory() as t:
+            handoff, home = os.path.join(t, "handoff"), os.path.join(t, "home")
+            os.mkdir(handoff); os.mkdir(home)
+            with open(os.path.join(handoff, "claude_daily_dim.csv"), "w") as fh:
+                fh.write("date,model,input,output,cache_creation,cache_read,records\n")
+            with open(os.path.join(handoff, "codex_daily_corrected.csv"), "w") as fh:
+                fh.write("date,own_tokens_corrected\n2026-12-15,100\n")
+            acc = defaultdict(delegate_yield.blank)
+            with mock.patch.object(delegate_yield, "HOME", home):
+                delegate_yield.daily_token_files(acc, handoff, by_model=True)
+            row = delegate_yield.finish_row("Codex", "total", acc[("Codex", "Codex", "2026-12-14")], "Codex")
+            self.assertEqual(row["tokens"], 100)
+            self.assertIsNone(row["calls"])
+
+    def test_zero_tokens_does_not_divide_by_zero_and_empty_rv_is_na(self):
+        with tempfile.TemporaryDirectory() as t:
+            home, swarm, handoff, repo = (os.path.join(t, n) for n in ("home", "swarm", "handoff", "repo"))
+            os.makedirs(os.path.join(home, ".local", "share", "opencode"))
+            os.makedirs(swarm); os.mkdir(handoff); os.mkdir(repo)
+            open(os.path.join(swarm, "STATUS.tsv"), "w").close()
+            with open(os.path.join(handoff, "claude_daily_dim.csv"), "w") as fh:
+                fh.write("date,model,input,output,cache_creation,cache_read,records\n")
+            with open(os.path.join(handoff, "codex_daily_corrected.csv"), "w") as fh:
+                fh.write("date,own_tokens_corrected\n")
+            commits = os.path.join(t, "commits.csv")
+            write_commits(commits, [commit_row("abc123456789", "2026-12-15", coauthors="DeepSeek V4.1 Flash")])
+            db = os.path.join(home, ".local", "share", "opencode", "opencode.db")
+            con = sqlite3.connect(db)
+            con.execute("create table session(model text, time_created integer, tokens_input integer, tokens_output integer, tokens_reasoning integer, tokens_cache_read integer, tokens_cache_write integer, cost real)")
+            ts = int(datetime.datetime(2026, 12, 15, 12, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+            con.execute("insert into session values(?,?,?,?,?,?,?,?)",
+                        (json.dumps({"providerID": "opencode-go", "id": "deepseek-v4.1-flash"}), ts, 0, 0, 0, 0, 0, 0))
+            con.commit(); con.close()
+            out_html, out_json, out_csv = (os.path.join(t, n) for n in ("o.html", "o.json", "o.csv"))
+            argv = ["delegate_yield.py", out_html, out_json, out_csv, commits, handoff, repo]
+            with mock.patch.object(delegate_yield, "HOME", home), \
+                    mock.patch.object(delegate_yield, "SWARM", swarm), \
+                    mock.patch.dict(os.environ, {"SWARM_ROUTING": os.path.join(t, "no-routing.json")}), \
+                    mock.patch.object(delegate_yield.sys, "argv", argv):
+                delegate_yield.main()
+            page = open(out_html, encoding="utf-8").read()
+            self.assertIn('<svg id="delegate-yield-chart"', page)
+            self.assertIn("That is n/a of runs.", page)
+            self.assertNotIn("That is 0% of runs.", page)
+    def test_known_lane_pr_with_head_on_main_skips_commit_fetch(self):
+        with tempfile.TemporaryDirectory() as t:
+            commits, handoff, home = (os.path.join(t, n) for n in ("commits.csv", "handoff", "home"))
+            os.mkdir(handoff); os.makedirs(os.path.join(home, ".cache"))
+            short = "abcdef123456"
+            write_commits(commits, [commit_row(short, "2026-12-15", on_main=1)])
+            with open(os.path.join(handoff, "commits_by_project.csv"), "w", newline="") as fh:
+                csv.writer(fh).writerows([["project", "github_repo"], ["p", "octo/repo"]])
+            pr = {"number": 1, "mergedAt": "2026-12-16T00:00:00Z", "headRefName": "lane/task-swarm",
+                  "headRefOid": short + "0" * 28}
+            calls = []
+            def fake_run(cmd, *args, **kwargs):
+                calls.append(cmd[:3])
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps([pr]), stderr="")
+            acc = defaultdict(delegate_yield.blank)
+            with mock.patch.object(delegate_yield, "HOME", home), \
+                    mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+                delegate_yield.prs_into(acc, commits, handoff, {"task": "DeepSeek"}, {}, {})
+            self.assertEqual(calls, [["gh", "pr", "list"]])
+            self.assertEqual(acc[("DeepSeek", "", "2026-12-14")]["prs"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,47 @@
+name: Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Python tests
+        run: uvx --with pytest --with pillow python -m pytest -q -p no:cacheprovider tests scripts
+
+      - name: Portfolio inventory survives GitHub API failures
+        run: node scripts/test_portfolio.mjs
+
+      - name: Token-usage commit exclusion is one rule
+        run: node scripts/token-usage/test_exclusion.mjs
+
+      - name: MeshProof comparison matches its dataset
+        run: python3 scripts/build_meshproof.py --check
+
+      - name: Building page numbers match research/data
+        run: python3 scripts/build_building_page.py --check
+
+      - name: FilmKit page matches films.json
+        run: python3 scripts/build_filmkit_page.py --check
+
+      - name: Portfolio inventory snapshot matches homepage count
+        run: python3 scripts/portfolio_inventory.py --check
+
+      - name: Pages carry share tags, a share bar and a page per video
+        run: uvx --with pillow python scripts/share.py check .
+
+      - name: Page numbers agree with research/data
+        run: python3 scripts/data/check_data.py

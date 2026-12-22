@@ -1,0 +1,289 @@
+{
+ "window": "48 hours to 2026-12-22 06:10 UTC",
+ "notes": [
+  "Good jobs per running hour = successful jobs divided by total hours those jobs ran.",
+  "Plan cost = monthly price times 2/30, divided by good jobs. It is not a per-job charge.",
+  "Job mix differs by provider: Savant + SubQ did mostly reviews.",
+  "Fireworks speed includes some runs on its temporary Ultra Fast route.",
+  "Claude API is Haiku only; cost is token list price and may be high because cache reads were not recorded.",
+  "Speed is blank under 10 measured runs. Hamster cost is not stated.",
+  "Rows are a provider plus the model and thinking setting it ran, so they are not a like-for-like provider test where the model differs. \"default\" means the provider's own setting; its exact level was not recorded."
+ ],
+ "rows": [
+  {
+   "provider": "Fireworks",
+   "kind": "plan",
+   "jobs": 590,
+   "good_jobs": 489,
+   "success_pct": 83,
+   "good_jobs_per_running_hour": 7.6,
+   "tokens_per_s": 404,
+   "speed_runs": 323,
+   "cents_per_good_job": 1.09,
+   "job_mix": {
+    "review": 228,
+    "scan": 46,
+    "build": 314,
+    "plan": 2
+   },
+   "verdict": "Fastest, best for volume and urgent work",
+   "model": "DeepSeek V4.1 Flash, plus an \"auto\" route whose model was not recorded",
+   "thinking": "default"
+  },
+  {
+   "provider": "Vercel",
+   "kind": "plan",
+   "jobs": 436,
+   "good_jobs": 375,
+   "success_pct": 86,
+   "good_jobs_per_running_hour": 5.8,
+   "tokens_per_s": 177,
+   "speed_runs": 203,
+   "cents_per_good_job": 0.09,
+   "job_mix": {
+    "scan": 32,
+    "review": 125,
+    "build": 278,
+    "plan": 1
+   },
+   "verdict": "Best value",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
+  },
+  {
+   "provider": "Command Code",
+   "kind": "plan",
+   "jobs": 403,
+   "good_jobs": 352,
+   "success_pct": 87,
+   "good_jobs_per_running_hour": 3.5,
+   "tokens_per_s": 57,
+   "speed_runs": 178,
+   "cents_per_good_job": 0.19,
+   "job_mix": {
+    "build": 277,
+    "review": 100,
+    "scan": 22,
+    "plan": 4
+   },
+   "verdict": "Cheap; best for work that can wait",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
+  },
+  {
+   "provider": "OpenDesign",
+   "kind": "plan",
+   "jobs": 375,
+   "good_jobs": 303,
+   "success_pct": 81,
+   "good_jobs_per_running_hour": 5.4,
+   "tokens_per_s": 93,
+   "speed_runs": 219,
+   "cents_per_good_job": 0.18,
+   "job_mix": {
+    "scan": 18,
+    "build": 274,
+    "review": 80,
+    "plan": 3
+   },
+   "verdict": "Cheap and steady",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
+  },
+  {
+   "provider": "OMP",
+   "kind": "plan",
+   "jobs": 358,
+   "good_jobs": 291,
+   "success_pct": 81,
+   "good_jobs_per_running_hour": 7.3,
+   "tokens_per_s": 163,
+   "speed_runs": 267,
+   "cents_per_good_job": 0.23,
+   "job_mix": {
+    "build": 236,
+    "review": 102,
+    "scan": 17,
+    "plan": 3
+   },
+   "verdict": "Best value, nearly as quick as the fastest",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
+  },
+  {
+   "provider": "Savant + SubQ",
+   "kind": "free",
+   "jobs": 325,
+   "good_jobs": 280,
+   "success_pct": 86,
+   "good_jobs_per_running_hour": 5,
+   "tokens_per_s": 71,
+   "speed_runs": 78,
+   "cents_per_good_job": 0,
+   "job_mix": {
+    "build": 34,
+    "review": 286,
+    "scan": 4,
+    "plan": 1
+   },
+   "verdict": "Good free reviewer",
+   "model": "SubQ Savant 1.4; SubQ model not recorded",
+   "thinking": "default"
+  },
+  {
+   "provider": "OpenCode Go",
+   "kind": "plan",
+   "jobs": 250,
+   "good_jobs": 213,
+   "success_pct": 85,
+   "good_jobs_per_running_hour": 5.8,
+   "tokens_per_s": 92,
+   "speed_runs": 95,
+   "cents_per_good_job": 1.25,
+   "job_mix": {
+    "build": 188,
+    "review": 49,
+    "plan": 1,
+    "scan": 12
+   },
+   "verdict": "Solid, but edged out by Fireworks on cost and speed",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default, some fast"
+  },
+  {
+   "provider": "DeepSeek paid (Zen)",
+   "kind": "pay as you go",
+   "jobs": 175,
+   "good_jobs": 157,
+   "success_pct": 90,
+   "good_jobs_per_running_hour": 5.7,
+   "tokens_per_s": 79,
+   "speed_runs": 106,
+   "cents_per_good_job": 6.11,
+   "job_mix": {
+    "build": 66,
+    "review": 88,
+    "plan": 8,
+    "scan": 13
+   },
+   "verdict": "Reliable backup",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
+  },
+  {
+   "provider": "Prime Free",
+   "kind": "free",
+   "jobs": 138,
+   "good_jobs": 117,
+   "success_pct": 85,
+   "good_jobs_per_running_hour": 3.9,
+   "tokens_per_s": 153,
+   "speed_runs": 98,
+   "cents_per_good_job": 0,
+   "job_mix": {
+    "build": 70,
+    "review": 59,
+    "scan": 9
+   },
+   "verdict": "Strong free option",
+   "model": "INTELLECT-4 Free",
+   "thinking": "low"
+  },
+  {
+   "provider": "OpenCode Free",
+   "kind": "free",
+   "jobs": 125,
+   "good_jobs": 67,
+   "success_pct": 54,
+   "good_jobs_per_running_hour": 3.3,
+   "tokens_per_s": 118,
+   "speed_runs": 26,
+   "cents_per_good_job": 0,
+   "job_mix": {
+    "build": 80,
+    "review": 38,
+    "scan": 7
+   },
+   "verdict": "Free, for small low-risk jobs",
+   "model": "DeepSeek V4.1 Flash Free",
+   "thinking": "default"
+  },
+  {
+   "provider": "Claude API (Haiku)",
+   "kind": "pay as you go",
+   "jobs": 80,
+   "good_jobs": 66,
+   "success_pct": 82,
+   "good_jobs_per_running_hour": 8,
+   "tokens_per_s": 202,
+   "speed_runs": 37,
+   "cents_per_good_job": 16.45,
+   "job_mix": {
+    "build": 51,
+    "scan": 6,
+    "review": 23
+   },
+   "verdict": "Quick, for work that needs it",
+   "model": "Claude Haiku 5.5",
+   "thinking": "default"
+  },
+  {
+   "provider": "Devin",
+   "kind": "plan",
+   "jobs": 79,
+   "good_jobs": 54,
+   "success_pct": 68,
+   "good_jobs_per_running_hour": 2.7,
+   "tokens_per_s": null,
+   "speed_runs": 2,
+   "cents_per_good_job": 2.47,
+   "job_mix": {
+    "scan": 8,
+    "build": 46,
+    "review": 24,
+    "plan": 1
+   },
+   "verdict": "Not worth it for this kind of work",
+   "model": "SWE 2.1 Max, some SWE 2.1",
+   "thinking": "max, some default"
+  },
+  {
+   "provider": "Hamster",
+   "kind": "trial credit",
+   "jobs": 60,
+   "good_jobs": 13,
+   "success_pct": 22,
+   "good_jobs_per_running_hour": 6.3,
+   "tokens_per_s": null,
+   "speed_runs": 6,
+   "cents_per_good_job": null,
+   "job_mix": {
+    "build": 30,
+    "review": 29,
+    "scan": 1
+   },
+   "verdict": "Too many failures",
+   "model": "Particle 1",
+   "thinking": "default"
+  },
+  {
+   "provider": "Prime Paid",
+   "kind": "pay as you go",
+   "jobs": 59,
+   "good_jobs": 55,
+   "success_pct": 93,
+   "good_jobs_per_running_hour": 4.2,
+   "tokens_per_s": 141,
+   "speed_runs": 51,
+   "cents_per_good_job": 9.18,
+   "job_mix": {
+    "build": 28,
+    "review": 23,
+    "scan": 8
+   },
+   "verdict": "Highest success rate, but the dearest plan or pay-as-you-go route apart from Claude",
+   "model": "INTELLECT-4",
+   "thinking": "low"
+  }
+ ]
+}

@@ -119,11 +119,10 @@ def load_commits(path, start, end):
             o["commits_all_refs"] += 1
             if row[i_onmain] != "1":
                 continue
-            if added + removed:
-                fp = (row[i_proj], row[i_author], d, row[i_subj], row[i_files], added, removed)
-                if fp in seen:
-                    continue
-                seen.add(fp)
+            fp = (row[i_proj], row[i_author], d, row[i_subj], row[i_files], added, removed)
+            if fp in seen:
+                continue
+            seen.add(fp)
             o["commits_landed"] += 1
             o["commits_landed_" + actor(row[i_tools])] += 1
             lane, _ = delegate_yield.attribution_of_coauthors(row[i_co])
