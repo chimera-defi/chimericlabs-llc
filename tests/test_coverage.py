@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Coverage tests for deploy-gating builders and helpers. Run: python3 -m pytest -q tests/test_coverage.py"""
+import copy
 import json
 import os
 import pathlib
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -314,6 +317,98 @@ class MeshProof(unittest.TestCase):
         finally:
             bm.data = old_data
 
+    def test_synced_rewrites_matched_model_and_model_count(self):
+        old_data = bm.data
+        data = copy.deepcopy(old_data)
+        data["matched"]["label"] = "Qwen Test (qwen/qwen-test)"
+        data["prices"].append(copy.deepcopy(data["prices"][0]))
+        bm.data = data
+        try:
+            self.assertEqual(
+                bm.synced("71 inference routers and 54 inference providers; prices for Kimi K3.1 Pro and eight models on the Surplus market"),
+                "71 inference routers and 54 inference providers; prices for Qwen Test and nine models on the Surplus market")
+        finally:
+            bm.data = old_data
+
+    def test_generated_blocks_escape_dataset_values(self):
+        data = copy.deepcopy(bm.data)
+        payload = '<img src=x onerror=alert(1)>'
+        data["mesh"]["batchSize"] = payload
+        data["prices"][0]["offers"] = payload
+        data["prices"][0]["sellers"] = payload
+        data["attempts"][0]["passed"] = payload
+        s = data["settlements"]
+        ss = s["superSeeder"]
+        for key in ("topThreePct", "sellers", "buyers", "thresholdPct", "loyalPct", "topThreeBuyersPct"):
+            s[key] = payload
+        for key in ("buyers", "days", "dashboardBuyers", "statedPct", "yieldPct"):
+            ss[key] = payload
+        ss["priceMultiple"] = [payload, payload]
+        with patch.object(bm, "data", data):
+            out = "".join(bm.block_gas()) + "".join(bm.block_matched()) + "".join(bm.block_paid()) + "".join(bm.block_speed())
+        self.assertNotIn("<img", out)
+        self.assertIn("&lt;img", out)
+
+    def _copy_mesh_repo(self, root):
+        root = pathlib.Path(root)
+        for rel in ("scripts/build_meshproof.py", "scripts/share.py", "scripts/safe_write.py",
+                    "scripts/check_orphans.py", "research/meshproof/data.json",
+                    "research/meshproof/checklist.json", "research/meshproof/index.html",
+                    "research/routers/index.html", "research.html", "index.html", "llms.txt"):
+            dst = root / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, dst)
+        return root
+
+    def test_check_and_build_sync_every_page_from_mutated_dataset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._copy_mesh_repo(tmp)
+            data_path = root / "research/meshproof/data.json"
+            data = json.loads(data_path.read_text())
+            data["matched"]["label"] = "Qwen Test (qwen/qwen-test)"
+            data["prices"].append(copy.deepcopy(data["prices"][0]))
+            data_path.write_text(json.dumps(data))
+            script = str(root / "scripts/build_meshproof.py")
+            check = subprocess.run([sys.executable, script, "--check"], capture_output=True, text=True)
+            self.assertNotEqual(check.returncode, 0)
+            build = subprocess.run([sys.executable, script], capture_output=True, text=True)
+            self.assertEqual(build.returncode, 0, build.stderr)
+            recheck = subprocess.run([sys.executable, script, "--check"], capture_output=True, text=True)
+            self.assertEqual(recheck.returncode, 0, recheck.stderr)
+            for rel in ("research/routers/index.html", "research.html", "llms.txt", "index.html"):
+                text = (root / rel).read_text()
+                self.assertIn("prices for Qwen Test and nine models on the Surplus market", text)
+            self.assertNotIn("Kimi K3.1 Pro and eight models", (root / "index.html").read_text())
+
+    def test_prose_counts_and_unit_price_follow_dataset(self):
+        data = copy.deepcopy(bm.data)
+        data["classes"].append({"name": "Extra", "text": "Another kind of seller with text."})
+        data["monthlyCAD"] = 52
+        data["quota"] = [
+            {"model": "neon-medium", "date": "2026-11-25", "calls": 1, "tokens": 1_000_000, "weeklyPct": [10, 0]},
+            {"model": "argon-medium", "date": "2026-11-26", "calls": 1, "tokens": 1_000_000, "weeklyPct": [20, 0]},
+            {"model": "extra-medium", "date": "2026-11-27", "calls": 1, "tokens": 1_000_000, "weeklyPct": [30, 0]},
+        ]
+        data["attempts"].append(copy.deepcopy(data["attempts"][0]))
+        with patch.object(bm, "data", data):
+            kinds = "".join(bm.block_kinds())
+            sub = "".join(bm.block_subscription())
+            speed = "".join(bm.block_speed())
+            nav = bm.synced('<li><a href="#kinds">Five kinds of seller</a></li>')
+        self.assertIn("Six kinds of seller", kinds)
+        self.assertIn("Six kinds of seller", nav)
+        self.assertIn("Three Gemini 4 runs", sub)
+        self.assertIn("about CA$2.40 per 1M", sub)
+        self.assertIn("All four models", speed)
+
+    def test_synced_escapes_matched_model_label(self):
+        data = copy.deepcopy(bm.data)
+        data["matched"]["label"] = '<img src=x onerror=alert(1)> (x/y)'
+        with patch.object(bm, "data", data):
+            out = bm.synced("prices for Kimi K3.1 Pro and eight models on the Surplus market")
+        self.assertNotIn("<img", out)
+        self.assertIn("&lt;img", out)
+
     def test_build_replaces_markers_and_rejects_missing(self):
         out = bm.build("x<!-- generated:a -->\nold\n<!-- /generated:a -->y",
                        {"a": lambda: ["new1", "new2"]})
@@ -366,6 +461,23 @@ class MeshProof(unittest.TestCase):
             finally:
                 outside.unlink(missing_ok=True)
             self.assertTrue(any("outside the repo" in g for g in gone), gone)
+
+    def test_check_checklist_flags_source_urls_missing_from_the_routers_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, mesh, data = self._mini_repo(tmp, "<p><b>1%</b></p>")
+            routers = repo / "research" / "routers" / "index.html"
+            routers.parent.mkdir(parents=True)
+            data["matched"] = {"source": "https://example.com/a"}
+            data["settlements"] = {"source": "https://example.com/b"}
+            data["traffic"] = {"source": "https://example.com/c"}
+            routers.write_text("https://example.com/a https://example.com/b https://example.com/c")
+            with patch.object(bm, "ROOT", mesh), patch.object(bm, "repo", repo), \
+                    patch.object(bm, "page", mesh / "index.html"), patch.object(bm, "data", data):
+                gone = bm.check_checklist()
+                self.assertFalse(any("not linked" in g for g in gone), gone)
+                data["traffic"]["source"] = "https://example.com/new"
+                gone = bm.check_checklist()
+            self.assertTrue(any("traffic.source" in g and "not linked" in g for g in gone), gone)
 
     def test_check_checklist_rejects_bad_price_time(self):
         with tempfile.TemporaryDirectory() as tmp:
