@@ -51,7 +51,7 @@ def of_kind(k):
 
 
 def routers():
-    return [p for p in data['projects'] if p['kind'] == 'router']
+    return of_kind('router')
 
 
 def base():
@@ -68,6 +68,12 @@ def priced():
 
 FIELDS = {'routing': 'How it routes', 'trust': 'Trust and checks', 'complaint': 'Risk', 'mesh': 'Next to MeshProof'}
 UNSOURCED = 'Not listed (unsourced)'
+WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split()
+
+
+def count_word(n, title=False):
+    word = WORDS[n] if 0 <= n < len(WORDS) else str(n)
+    return word.capitalize() if title else word
 
 
 def price_model():
@@ -98,10 +104,10 @@ def details(p):
     parts = []
     for k, label in FIELDS.items():
         if p.get(k):
-            parts.append(f'<p><b>{label}:</b> {esc(p[k])}</p>')
+            parts.append(f'<p><b>{label}:</b> {esc(str(p[k]))}</p>')
         elif k == 'routing':
             parts.append(f'<p><b>{label}:</b> {UNSOURCED}.</p>')
-    return f'<details><summary>Routing and risk</summary>{"".join(parts)}</details>' if parts else ''
+    return f'<details><summary>Routing and risk</summary>{"".join(parts)}</details>'
 
 
 def project_rows(kind):
@@ -202,7 +208,7 @@ GAS = {'escrow': 'Escrow batch claim', 'sequential': 'Voucher batch, sequential 
 
 def block_gas():
     m = data['mesh']
-    n = m['batchSize']
+    n = esc(str(m['batchSize']))
     gas = [(GAS.get(k, k.title()), x, y) for k, (x, y) in m['gas'].items()]
     rows = ''.join(f'<tr><th scope="row">{esc(k)}</th><td>{x:,}</td><td>{y:,}</td><td><span class="bar" style="width:{100 * x / y:.1f}%"></span> {100 * x / y:.2f}%</td></tr>\n' for k, x, y in gas)
     lo, hi = min(100 * x / y for _, x, y in gas), max(100 * x / y for _, x, y in gas)
@@ -247,7 +253,7 @@ def block_matched():
         f'<tr><th scope="row">{esc(r["model"].split("/")[1])}</th>'
         f'<td>{cell(r["listUSD"][0], r["offerUSD"][0])} / {cell(r["listUSD"][1], r["offerUSD"][1])}</td>'
         f'<td>{cell(r["offerUSD"][0], r["listUSD"][0])} / {cell(r["offerUSD"][1], r["listUSD"][1])}</td>'
-        f'<td>{r["medianDiscountPct"]:g}%</td><td>{r["offers"]} from {r["sellers"]}</td></tr>\n' for r in rows)
+        f'<td>{r["medianDiscountPct"]:g}%</td><td>{esc(str(r["offers"]))} from {esc(str(r["sellers"]))}</td></tr>\n' for r in rows)
     opus = next(r for r in rows if r['model'].endswith('opus-5.5'))
     was = data['earlierOpusUSD']
     yield f"""<section id="matched">
@@ -265,19 +271,19 @@ def block_paid():
     s, ss, t = data['settlements'], data['settlements']['superSeeder'], data['traffic']
     yield f"""<section id="paid">
 <h2>Who got paid</h2>
-<p>On AntSeed, three sellers took {s['topThreePct']}% of a day's settled value. Base logs for the 24 hours to {day(s['date'])}:</p>
+<p>On AntSeed, three sellers took {esc(str(s['topThreePct']))}% of a day's settled value. Base logs for the 24 hours to {day(s['date'])}:</p>
 <div class="stats" role="list">
 <div class="stat" role="listitem"><b>${s['volumeUSD']:,}</b><span>settled in USDC</span></div>
 <div class="stat" role="listitem"><b>{s['settlements']:,}</b><span>settlements</span></div>
-<div class="stat" role="listitem"><b>{s['sellers']} / {s['buyers']}</b><span>sellers / buyers</span></div>
-<div class="stat" role="listitem"><b>{s['topThreePct']}%</b><span>to the top three sellers</span></div>
+<div class="stat" role="listitem"><b>{esc(str(s['sellers']))} / {esc(str(s['buyers']))}</b><span>sellers / buyers</span></div>
+<div class="stat" role="listitem"><b>{esc(str(s['topThreePct']))}%</b><span>to the top three sellers</span></div>
 </div>
 <ul>
-<li>Buyers who sent at least {s['thresholdPct']}% of their spend to one seller made up {s['loyalPct']}% of volume. The top three buyers made up {s['topThreeBuyersPct']}%. No settlement had the same buyer and seller address.</li>
+<li>Buyers who sent at least {esc(str(s['thresholdPct']))}% of their spend to one seller made up {esc(str(s['loyalPct']))}% of volume. The top three buyers made up {esc(str(s['topThreeBuyersPct']))}%. No settlement had the same buyer and seller address.</li>
 <li>The AntSeed dashboard showed ${s['dashboardUSD']:,} and {s['dashboardSettlements']:,} settlements for the same day. Logs read through Base block {s['block']:,}.</li>
-<li>Super Seeder, an AntSeed seller: ${ss['volumeUSD']:,} across {ss['settlements']:,} settlements and {ss['buyers']} buyers in blocks {ss['fromBlock']:,} to {s['block']:,}, the part of its {ss['days']} days read so far ({ss['reportedSettlements']:,} settlements were reported earlier for the full {ss['days']} days; dashboard: {ss['dashboardSettlements']:,} settlements, {ss['dashboardBuyers']} buyers). Its prices, estimated from log fields, ran {ss['priceMultiple'][0]}–{ss['priceMultiple'][1]}× that day's base rates: {esc(s['estimatedRange'])} of Venice list prices by model, against a stated {ss['statedPct']}%. Some Claude offers quoted {esc(ss['claudeOfferPct'])} of list. It advertised a {ss['yieldPct']}% return in SEED.</li>
+<li>Super Seeder, an AntSeed seller: ${ss['volumeUSD']:,} across {ss['settlements']:,} settlements and {esc(str(ss['buyers']))} buyers in blocks {ss['fromBlock']:,} to {s['block']:,}, the part of its {esc(str(ss['days']))} days read so far ({ss['reportedSettlements']:,} settlements were reported earlier for the full {esc(str(ss['days']))} days; dashboard: {ss['dashboardSettlements']:,} settlements, {esc(str(ss['dashboardBuyers']))} buyers). Its prices, estimated from log fields, ran {esc(str(ss['priceMultiple'][0]))}–{esc(str(ss['priceMultiple'][1]))}× that day's base rates: {esc(s['estimatedRange'])} of Venice list prices by model, against a stated {esc(str(ss['statedPct']))}%. Some Claude offers quoted {esc(ss['claudeOfferPct'])} of list. It advertised a {esc(str(ss['yieldPct']))}% return in SEED.</li>
 <li>AntSeed's documentation puts the ANTS buyer reward pool at about ${s['emissions']['buyerPoolUSD']:,}, against about ${s['emissions']['weeklySpendUSD']:,} of weekly spend.</li>
-<li>Surplus said on {day(t['date'])} that it served about one in {t['oneIn']} tokens worldwide ({100 / t['oneIn']:.2f}%).</li>
+<li>Surplus said on {day(t['date'])} that it served about one in {esc(str(t['oneIn']))} tokens worldwide ({100 / t['oneIn']:.2f}%).</li>
 </ul>
 </section>"""
 
@@ -285,28 +291,34 @@ def block_paid():
 def block_subscription():
     cad = data['monthlyCAD']
     week = cad * 12 / 52
-    rows = ''.join(
-        f'<tr><th scope="row">{esc(q["model"].split("-")[0].title())}</th><td>{day(q["date"])}</td><td>{q["weeklyPct"][0]}→{q["weeklyPct"][1]}%</td><td>{q["tokens"]:,}</td>'
-        f'<td>{week * (q["weeklyPct"][0] - q["weeklyPct"][1]) / 100 / (q["tokens"] / 1e6):.2f}</td></tr>\n' for q in data['quota'])
+    prices, rows = [], []
+    for q in data['quota']:
+        price = week * (q["weeklyPct"][0] - q["weeklyPct"][1]) / 100 / (q["tokens"] / 1e6)
+        prices.append(price)
+        rows.append(
+            f'<tr><th scope="row">{esc(q["model"].split("-")[0].title())}</th><td>{day(q["date"])}</td><td>{esc(str(q["weeklyPct"][0]))}→{esc(str(q["weeklyPct"][1]))}%</td><td>{q["tokens"]:,}</td>'
+            f'<td>{price:.2f}</td></tr>\n')
+    runs = count_word(len(data['quota']), True)
+    about = sum(prices) / len(prices)
     yield f"""<section id="subscription">
 <h2>What a subscription works out to</h2>
-<p>Google AI Pro costs CA${cad} a month. Two Gemini 4 runs used a measured share of the weekly quota, which prices their tokens at about CA$0.50 per 1M.</p>
+<p>Google AI Pro costs CA${esc(str(cad))} a month. {runs} Gemini 4 runs used a measured share of the weekly quota, which prices their tokens at about CA${about:.2f} per 1M.</p>
 <div class="scroll"><table class="stage"><caption class="sr">Gemini 4 subscription runs: quota used, tokens and CA$ per 1M tokens</caption>
 <thead><tr><th scope="col">Gemini 4</th><th scope="col">Run</th><th scope="col">Weekly quota left</th><th scope="col">Tokens in + out</th><th scope="col">CA$ per 1M</th></tr></thead>
 <tbody>
-{rows}</tbody></table></div>
-<p class="note">CA${cad} × 12 / 52 per week, times the quota share used, divided by tokens in millions. Medium effort on a shared account; quota readings are rounded.</p>
+{''.join(rows)}</tbody></table></div>
+<p class="note">CA${esc(str(cad))} × 12 / 52 per week, times the quota share used, divided by tokens in millions. Medium effort on a shared account; quota readings are rounded.</p>
 </section>"""
 
 
 def block_speed():
     rows = ''.join(
-        f'<tr><th scope="row">{esc(a["model"])}</th><td>{day(a["date"])}</td><td>{a["passed"]}/{a["tried"]}</td><td>{a["totalUSD"] / a["tried"]:.4f}</td><td>{a["medianSeconds"]:.1f} s</td></tr>\n'
+        f'<tr><th scope="row">{esc(a["model"])}</th><td>{day(a["date"])}</td><td>{esc(str(a["passed"]))}/{esc(str(a["tried"]))}</td><td>{a["totalUSD"] / a["tried"]:.4f}</td><td>{a["medianSeconds"]:.1f} s</td></tr>\n'
         for a in data['attempts'])
     slow = max(data['attempts'], key=lambda a: a['medianSeconds'])
     yield f"""<section id="speed">
 <h2>Speed and correctness</h2>
-<p>All three models solved the same {slow['tried']} Python problems on the first try. {esc(slow['model'])} took longest, at a median of {slow['medianSeconds']:.0f} s.</p>
+<p>All {count_word(len(data['attempts']))} models solved the same {esc(str(slow['tried']))} Python problems on the first try. {esc(slow['model'])} took longest, at a median of {slow['medianSeconds']:.0f} s.</p>
 <div class="scroll"><table class="stage"><caption class="sr">DispatchBench first attempts: passes, USD per try and median time</caption>
 <thead><tr><th scope="col">Model</th><th scope="col">Run</th><th scope="col">Passed</th><th scope="col">USD per try</th><th scope="col">Median time</th></tr></thead>
 <tbody>
@@ -318,7 +330,7 @@ def block_speed():
 def block_kinds():
     rows = ''.join(f'<tr><th scope="row">{esc(c["name"])}</th><td>{esc(c["text"])}</td></tr>\n' for c in data['classes'])
     yield f"""<section id="kinds">
-<h2>Five kinds of seller</h2>
+<h2>{count_word(len(data['classes']), True)} kinds of seller</h2>
 <div class="scroll"><table class="stage"><caption class="sr">Kinds of inference seller and how each charges</caption>
 <thead><tr><th scope="col">Kind</th><th scope="col">How it sells</th></tr></thead>
 <tbody>
@@ -362,6 +374,17 @@ COUNTS = {'router': re.compile(r'(?:a )?(?:sortable )?table of \d+ inference rou
 def synced(text):
     for kind, pat in COUNTS.items():
         text = pat.sub(lambda m: re.sub(r'\d+', str(len(of_kind(kind))), m.group(0), count=1), text)
+    if 'models on the Surplus market' in text:
+        model = (data.get('matched') or {}).get('label')
+        if isinstance(model, str):
+            n = len(data.get('prices') or []) + len(data.get('crossovers') or [])
+            words = count_word(n)
+            display = esc(model.split(' (')[0])
+            text = re.sub(r'prices for .*? and (?:\w+|\d+) models on the Surplus market',
+                          lambda m: f'prices for {display} and {words} models on the Surplus market', text)
+    if 'kinds of seller' in text:
+        kinds = count_word(len(data.get('classes') or []), True)
+        text = re.sub(r'(?:[A-Za-z]+|\d+) kinds of seller', f'{kinds} kinds of seller', text)
     return text
 
 
@@ -437,6 +460,16 @@ def check_checklist():
             if name in seen:
                 gone.append(f'duplicate {key}.{field}: {name!r}')
             seen.add(name)
+    routers_path = repo / 'research/routers/index.html'
+    if routers_path.is_file():
+        routers_text = routers_path.read_text()
+        refs = {
+            'matched.source': (data.get('matched') or {}).get('source'),
+            'settlements.source': (data.get('settlements') or {}).get('source'),
+            'traffic.source': (data.get('traffic') or {}).get('source'),
+        }
+        gone += [f'{key} {url!r} is not linked from the routers page'
+                 for key, url in refs.items() if isinstance(url, str) and url not in routers_text]
     # Commented-out content no longer counts towards the page minimums.
     pages = lst.get('pages') or {}
     if str(page.relative_to(repo)) not in pages:
@@ -484,7 +517,7 @@ def main():
             if missing:
                 raise SystemExit('MeshProof checklist: ' + '; '.join(missing))
         targets = {**{path: (lambda t, b=blocks: synced(build(t, b))) for path, blocks in PAGE_BLOCKS.items()},
-                   repo / 'research.html': synced, repo / 'llms.txt': synced}
+                   repo / 'index.html': synced, repo / 'research.html': synced, repo / 'llms.txt': synced}
         stale = []
         for path, fn in targets.items():
             before = check_input(path).read_text()
