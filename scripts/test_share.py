@@ -3,6 +3,7 @@
 import contextlib
 import io
 import pathlib
+import shutil
 import sys
 import tempfile
 import unittest
@@ -217,6 +218,19 @@ class Paths(unittest.TestCase):
 
 
 class Cards(unittest.TestCase):
+    def test_bundled_page_video_gets_no_watch_card(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            from PIL import Image
+            (root / "posters").mkdir()
+            Image.new("RGB", (320, 180), "#000").save(root / "posters" / "a.png")
+            card(root)
+            write(root, "index.html", PAGE.format(title="Home", desc="Home page.",
+                  body=VIDEO + '<script type="__bundler/template">x</script>'))
+            share.cards(root)
+            self.assertFalse((root / "watch" / "a" / "card.jpg").exists())
+
+    @unittest.skipUnless(shutil.which("google-chrome"), "needs google-chrome to draw a title card")
     def test_root_relative_video_poster_resolves_from_site_root(self):
         with tempfile.TemporaryDirectory() as t:
             root = pathlib.Path(t)
@@ -248,6 +262,31 @@ class Cards(unittest.TestCase):
 
 
 class EndToEnd(unittest.TestCase):
+    def test_bundled_page_with_video_gets_no_video_page_and_passes_check(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            write(root, "index.html", PAGE.format(title="Home", desc="Home page.",
+                  body="<p>intro</p>" + VIDEO + '<script type="__bundler/template">x</script>'))
+            card(root)
+            card(root, "watch/a/card.jpg")
+            share.apply(root)
+            self.assertFalse((root / "watch" / "a" / "index.html").exists())
+            self.assertEqual(share.check(root), 0)
+
+    def test_apply_failure_writes_no_video_pages(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            write(root, "index.html", PAGE.format(title="Home", desc="Home page.", body=VIDEO))
+            write(root, "research/b/index.html", PAGE.format(title="B", desc="B page.", body=VIDEO.replace("a.mp4", "b.mp4")))
+            card(root)
+            card(root, "assets/cards/research-b.jpg")
+            card(root, "watch/a/card.jpg")
+            before = (root / "index.html").read_text()
+            with self.assertRaises(SystemExit):
+                share.apply(root)
+            self.assertFalse((root / "watch" / "a" / "index.html").exists())
+            self.assertEqual((root / "index.html").read_text(), before)
+
     def test_apply_then_check_on_tmp_site(self):
         with tempfile.TemporaryDirectory() as t:
             root = pathlib.Path(t)
@@ -336,6 +375,49 @@ class Check(unittest.TestCase):
             code, out = self.run_check(root)
             self.assertEqual(code, 1)
             self.assertIn("card image assets/cards/home.jpg is missing", out)
+
+    def test_check_reports_page_sharing_another_pages_card(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            write(root, "a.html", PAGE.format(title="A", desc="A page.", body="<p>x</p>"))
+            write(root, "a/index.html", PAGE.format(title="A index", desc="A index page.", body="<p>y</p>"))
+            card(root, "assets/cards/a.jpg")
+            share.apply(root)
+            code, out = self.run_check(root)
+            self.assertEqual(code, 1)
+            self.assertIn("card image assets/cards/a.jpg is also used by", out)
+
+    def test_check_reports_orphaned_video_page(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            write(root, "index.html", PAGE.format(title="Home", desc="Home page.", body=VIDEO))
+            card(root)
+            card(root, "watch/a/card.jpg")
+            card(root, "watch/b/card.jpg")
+            share.apply(root)
+            page = root / "index.html"
+            page.write_text(page.read_text().replace("films/a.mp4", "films/b.mp4"))
+            share.apply(root)
+            code, out = self.run_check(root)
+            self.assertEqual(code, 1)
+            self.assertIn("watch/a/index.html: video page has no source video", out)
+
+    def test_check_reports_two_videos_sharing_a_video_page(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            write(root, "index.html", PAGE.format(title="Home", desc="Home page.", body=VIDEO))
+            card(root)
+            card(root, "watch/a/card.jpg")
+            share.apply(root)
+            page = root / "index.html"
+            page.write_text(page.read_text().replace(
+                "</main>",
+                '<h2 id="second">Second</h2>' + VIDEO.replace("films/a.mp4", "other/a.mp4")
+                .replace('aria-label="Clip one"', 'aria-label="Clip two"')
+                + "<!-- share:bar video -->x<!-- /share:bar -->\n</main>"))
+            code, out = self.run_check(root)
+            self.assertEqual(code, 1)
+            self.assertIn("shares page watch/a/index.html", out)
 
 
 if __name__ == "__main__":
