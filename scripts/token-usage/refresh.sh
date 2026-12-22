@@ -24,6 +24,11 @@ echo "generator commit: $(git -C "$PAGE" rev-parse --short HEAD)"
 
 echo "== $(date +%T) 1/6 tokens: usage-audit, Claude csvs, Codex sessions, ledger, MCP, storage"
 ( cd "$ACQ" && TOKEN_REPO="$REPO" ./refresh.sh )
+# The Grok log rotates, so fold each refresh's inference_done days into a persistent ledger: the data_refresh
+# copy would otherwise lose days between runs. The ledger sorts after the freshly generated copy in sync_handoff.
+if [ -f "$HOME/.grok/logs/unified.jsonl" ]; then
+  python3 -I "$REPO/scripts/token-usage/grok_daily.py" "$HOME/.grok/logs/unified.jsonl" "$ACQ/ledger/grok_requests_daily.csv"
+fi
 if [ "$QUICK" = 0 ]; then
   # the old commit_sweep/commit_scope/loc_sweep passes (11 min) are retired: the page reads only the unified table of step 4b (docs/commit-and-token-series.md)
   echo "== $(date +%T) 3/6 models by week, eth2 campaign"
