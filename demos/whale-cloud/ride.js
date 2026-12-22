@@ -31,9 +31,10 @@ export function makeRide(THREE, { whale, pointAt, clouds, wScene, fxScene, camer
   const input = { left: false, right: false, up: false, down: false };
   let active = false, mode = 'cruise', whaleT = 0, rideClock = 0, yaw = .68, speed = CRUISE_SPEED, bank = 0;
   let rideU = .55, ridePhi = Math.PI / 2, rideFrame = null, landAge = 0, landPulse = 0, landed = false;
-  let clearance = 0, minClearance = Infinity, maxClearance = 0, hot = false, cueOn = false, lastNear = null;
+  let clearance = 0, minClearance = Infinity, maxClearance = 0, hot = false, cueOn = false, lastNear = null, leap = null;
 
   const surfPoint = (time, u, phi) => new V().fromArray(pointAt(time, whale.surfacePoint(u, phi)));
+  const lair = surfPoint(1.6, .6, Math.PI / 2);
   const camOff = new V(), lookOff = new V(), camUp = new V(0, 1, 0), tmp = new V(), UP = new V(0, 1, 0);
   const fromPos = new V(), fromQ = new THREE.Quaternion(), prevPos = new V(), prevQ = new THREE.Quaternion();
   let blend = 0, ridden = false, leftWhale = false, camFresh = true, baseFov = camera.fov;
@@ -81,15 +82,17 @@ export function makeRide(THREE, { whale, pointAt, clouds, wScene, fxScene, camer
     return { front: f, normal: nb };
   }
   function resetRun() {
-    mode = 'cruise'; whaleT = 0; rideClock = 0; yaw = .68; speed = CRUISE_SPEED; bank = 0;
+    // Starting just before the loop's end gives a few seconds to read the hint before the first breach.
+    mode = 'cruise'; whaleT = T - 1.2; rideClock = 0; yaw = .68; speed = CRUISE_SPEED; bank = 0;
     pos.set(-5.8, 0, 4.7); pos.y = hoverHeight(); vel.set(0, 0, 0);
     rideU = .55; ridePhi = Math.PI / 2; rideFrame = null; landAge = 0; landPulse = 0; landed = false;
-    clearance = 0; minClearance = Infinity; maxClearance = 0; hot = false; cueOn = false; lastNear = null; leftWhale = false;
+    clearance = 0; minClearance = Infinity; maxClearance = 0; hot = false; cueOn = false; lastNear = null; leftWhale = false; leap = null;
     wseed = 41; for (const p of parts) { p.age = 9; p.y = -999; }
     for (let i = 0; i < WN; i++) wpos[i * 3 + 1] = -999; wakeGeo.attributes.position.needsUpdate = true;
   }
   function enter() {
-    resetRun(); active = true; blend = 0; ridden = false; camFresh = true; baseFov = camera.fov;
+    if (!active) baseFov = camera.fov;
+    resetRun(); active = true; blend = 0; ridden = false; camFresh = true;
     wScene.add(board); wScene.add(cue); fxScene.add(wake);
     board.visible = true;
   }
@@ -116,6 +119,8 @@ export function makeRide(THREE, { whale, pointAt, clouds, wScene, fxScene, camer
     if (!active) return;
     if (mode === 'ride') return detach(true);
     if (mode !== 'cruise') return;
+    // Jumping while the ring is hot is a guided leap: a person's reaction time must still land it.
+    leap = hot && lastNear ? { u: clamp(lastNear.u, BACK_END, .76), phi: lastNear.phi, age: 0, length: clamp(lastNear.distance / 3.6, .7, 1.15), from: pos.clone() } : null;
     forwardAt(yaw, 0, fwd);
     vel.copy(fwd).multiplyScalar(speed); vel.y = JUMP;
     pos.y += .025; mode = 'air';
@@ -124,8 +129,14 @@ export function makeRide(THREE, { whale, pointAt, clouds, wScene, fxScene, camer
     // +yaw turns left (heading is cos, 0, -sin), so left is positive.
     const steer = (input.left ? 1 : 0) - (input.right ? 1 : 0), throttle = (input.up ? 1 : 0) - (input.down ? 1 : 0);
     yaw += steer * (1.25 - .18 * clamp((speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED))) * dt;
-    if (throttle) speed += throttle * 1.8 * dt; else speed += (CRUISE_SPEED - speed) * Math.min(1, dt * .35);
-    speed = clamp(speed, MIN_SPEED, MAX_SPEED);
+    // Hands off the steering while the back is up: the board drifts toward the whale.
+    if (!steer && cueOn && lastNear) yaw += clamp(angleDelta(desiredYawTo(lastNear.point.x, lastNear.point.z), yaw), -1, 1) * 1.2 * dt;
+    else if (!steer && Math.hypot(pos.x - lair.x, pos.z - lair.z) > 2) yaw += clamp(angleDelta(desiredYawTo(lair.x, lair.z), yaw), -1, 1) * 1.2 * dt;   // and waits where it will surface
+    // Hands off near the whale the board idles, so its circle stays tight enough to be in reach next breach.
+    const idle = !steer && !throttle && Math.hypot(pos.x - lair.x, pos.z - lair.z) < 4.5;
+    if (throttle) speed += throttle * 1.8 * dt; else speed += ((idle ? MIN_SPEED : CRUISE_SPEED) - speed) * Math.min(1, dt * (idle ? 1 : .35));
+    // Beside the whale a boost would only swing the board in circles around it.
+    speed = clamp(speed, MIN_SPEED, cueOn ? Math.max(CRUISE_SPEED * .8, speed - 4 * dt) : MAX_SPEED);
     const r = Math.hypot(pos.x, pos.z);
     if (r > 8.5) yaw += angleDelta(desiredYawTo(0, 0), yaw) * Math.min(1, dt * (r > 11 ? 1.4 : .42));
     forwardAt(yaw, 0, fwd);
@@ -139,7 +150,20 @@ export function makeRide(THREE, { whale, pointAt, clouds, wScene, fxScene, camer
     board.position.copy(pos);
     orientBoard(fwd, n0.set(0, 1, 0), bank);
   }
+  function stepLeap(dt) {
+    leap.age += dt;
+    const a = clamp(leap.age / leap.length), w = a * a * (3 - 2 * a);
+    const target = surfaceFrame(THREE, whale, pointAt, whaleT, leap.u, leap.phi);
+    tmp.copy(leap.from).lerp(target.surface, w).addScaledVector(UP, Math.sin(Math.PI * a) * .7);
+    vel.copy(tmp).sub(pos).divideScalar(Math.max(dt, 1e-4)); pos.copy(tmp);
+    yaw += angleDelta(desiredYawTo(target.surface.x, target.surface.z), yaw) * Math.min(1, dt * 2) * (1 - w);
+    if (a >= 1) { const u = leap.u, phi = leap.phi; leap = null; return land({ u, phi }); }
+    forwardAt(yaw, clamp(vel.y * .075, -.3, .38), fwd);
+    board.position.copy(pos);
+    orientBoard(fwd, n0.set(0, 1, 0), 0);
+  }
   function stepAir(dt) {
+    if (leap) return stepLeap(dt);
     const steer = (input.left ? 1 : 0) - (input.right ? 1 : 0), throttle = (input.up ? 1 : 0) - (input.down ? 1 : 0);
     yaw += steer * .82 * dt;
     speed = clamp(speed + throttle * 1.2 * dt, MIN_SPEED, MAX_SPEED);
@@ -203,9 +227,10 @@ export function makeRide(THREE, { whale, pointAt, clouds, wScene, fxScene, camer
   }
   function updateCue(near) {
     cueOn = false; hot = false;
-    if (mode !== 'ride' && near && near.point.y > 1.05 && near.horizontal < 2.5 && near.distance < 3.4) {
+    // Offered only while the whale is rising: a leap started later is thrown off within seconds.
+    if (mode !== 'ride' && near && near.point.y > 1.05 && near.horizontal < 6 && whaleT < tHit - 2.9) {
       cueOn = true;
-      hot = near.horizontal < 1.2 && near.vertical > -1.4 && near.vertical < 2.1;
+      hot = near.horizontal < 4 && near.vertical > -1.4 && near.vertical < 5;
     }
     if (mode === 'ride' && rideFrame) {
       cue.visible = landPulse > .03;
@@ -228,12 +253,12 @@ export function makeRide(THREE, { whale, pointAt, clouds, wScene, fxScene, camer
     // Riding: pulled up and back so the whale's back and head stay in frame through the climb.
     const k = camFresh ? 1 : 1 - Math.exp(-7 * dt); camFresh = false;
     tmp.copy(fr.front).multiplyScalar(-back).addScaledVector(fr.normal, high); camOff.lerp(tmp, k);
-    tmp.copy(fr.front).multiplyScalar(riding ? .6 : 1.3).addScaledVector(fr.normal, riding ? -.06 : tall ? -.36 : -.07); lookOff.lerp(tmp, k);
+    tmp.copy(fr.front).multiplyScalar(riding ? .6 : 1.3).addScaledVector(fr.normal, riding ? -.06 : tall ? -.36 : -.22); lookOff.lerp(tmp, k);
     tmp.copy(fr.normal); if (riding) tmp.multiplyScalar(.65).addScaledVector(UP, .35).normalize(); camUp.lerp(tmp, k).normalize();
     eye.copy(board.position).add(camOff); look.copy(board.position).add(lookOff);
     camera.position.copy(eye); camera.up.copy(camUp); camera.lookAt(look);
     const feel = clamp((speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED));
-    const fov = riding ? 68 + landPulse * 4 : 42 + feel * 10 + landPulse * 4;
+    const fov = riding ? (tall ? 80 : 68) + landPulse * 4 : 42 + feel * 10 + landPulse * 4;
     if (Math.abs(camera.fov - fov) > .02) { camera.fov += (fov - camera.fov) * k; camera.updateProjectionMatrix(); }
     camera.updateMatrixWorld(true);
   }
