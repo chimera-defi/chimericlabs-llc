@@ -227,7 +227,7 @@ def page_info(root, p, src=None, metas=None):
 
 
 CAP = re.compile(r'<p\b[^>]*class="(?:meta|figcap)[^"]*"[^>]*>(.*?)</p>', re.DOTALL)
-EDGE = re.compile(r'<h[1-4]\b|<summary\b|<video\b|class="vcell"|</?details\b')
+EDGE = re.compile(r'<h[1-4]\b|<summary\b|<video\b|class="vcell"|</?details\b|</?figure\b')
 
 
 def caption(src, prev_end, start, end):
