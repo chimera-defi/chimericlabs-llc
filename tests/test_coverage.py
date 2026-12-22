@@ -52,6 +52,48 @@ class BuildingPageCharts(unittest.TestCase):
                          "2026-02,a,1,2,28\n2026-02,b,1,3,28\n2026-12,a,0,1,31\n")
             self.assertEqual(bp.monthly_series(p), [("2026-02", 5, 28, 28), ("2026-12", 1, 31, 31)])
 
+    def test_check_fails_when_the_tokens_block_is_stale(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = pathlib.Path(d) / "page.html"
+            charts = pathlib.Path(d) / "charts-data.json"
+            with patch.object(bp, "CHARTS_DATA", str(charts)), patch.object(sys, "argv", [
+                    "build_building_page.py", "--page", str(page), "--data", str(ROOT / "research" / "data")]):
+                bp.main()
+            with patch.object(sys, "argv", [
+                    "build_building_page.py", "--check", "--page", str(page),
+                    "--data", str(ROOT / "research" / "data")]):
+                bp.main()
+            stale = page.read_text(encoding="utf-8").replace("billion tokens", "billion stale", 1)
+            page.write_text(stale, encoding="utf-8")
+            with patch.object(sys, "argv", [
+                    "build_building_page.py", "--check", "--page", str(page),
+                    "--data", str(ROOT / "research" / "data")]):
+                with self.assertRaises(SystemExit) as cm:
+                    bp.main()
+            self.assertIn("does not match", str(cm.exception))
+
+    def test_charts_data_donut_percentages_sum_to_100(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = pathlib.Path(d) / "page.html"
+            charts = pathlib.Path(d) / "charts-data.json"
+            with patch.object(bp, "CHARTS_DATA", str(charts)), patch.object(sys, "argv", [
+                    "build_building_page.py", "--page", str(page), "--data", str(ROOT / "research" / "data")]):
+                bp.main()
+            data = json.loads(charts.read_text(encoding="utf-8"))
+            pcts = [s["pct"] for s in data["donut"]]
+            self.assertEqual(len(pcts), len(data["donut"]))
+            self.assertAlmostEqual(sum(pcts), 100.0, places=6)
+
+    def test_named_group_marked_aliased_is_not_counted_twice(self):
+        groups = {
+            "eth2": {"key": "eth2", "label": "eth2-quickstart", "n": 90, "aliased": True},
+            "other-public": {"key": "other-public", "label": "Other public", "n": 10, "aliased": False},
+            "other-private": {"key": "other-private", "label": "Other private work", "n": 0, "aliased": False},
+        }
+        slices = bp.donut_slices(groups, 100)
+        self.assertEqual(sum(s["n"] for s in slices), 100)
+        self.assertEqual(sum(1 for s in slices if s["key"] == "eth2"), 1)
+
     def test_fill_replaces_one_pair_and_rejects_broken_markers(self):
         self.assertEqual(bp.fill("a<!-- gen:x -->old<!-- /gen:x -->b", "x", "NEW"),
                          "a<!-- gen:x -->NEW<!-- /gen:x -->b")
