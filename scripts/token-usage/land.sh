@@ -6,9 +6,21 @@ set -euo pipefail
 MAIN="$(cd "$(dirname "$0")/../.." && pwd)"; GH=chimera-defi/chimericlabs-llc
 DAY=$(date -u +%F); BR="data-refresh/$DAY"; WT="$HOME/workspace/chimericlabs-data-refresh"
 git -C "$MAIN" fetch -q origin main:refs/remotes/origin/main
+BASE=refs/remotes/origin/main
+if git -C "$MAIN" ls-remote --exit-code --heads origin "refs/heads/$BR" >/dev/null 2>&1; then
+  git -C "$MAIN" fetch -q origin "refs/heads/$BR:refs/remotes/origin/$BR"
+  BASE="refs/remotes/origin/$BR"
+  if git -C "$MAIN" show-ref --verify --quiet "refs/heads/$BR" \
+     && git -C "$MAIN" merge-base --is-ancestor "$BASE" "refs/heads/$BR"; then
+    BASE="refs/heads/$BR"
+  fi
+elif git -C "$MAIN" show-ref --verify --quiet "refs/heads/$BR"; then
+  BASE="refs/heads/$BR"
+fi
 git -C "$MAIN" worktree remove --force "$WT" 2>/dev/null || true
-git -C "$MAIN" worktree add -q -B "$BR" "$WT" refs/remotes/origin/main
+git -C "$MAIN" worktree add -q -B "$BR" "$WT" "$BASE"
 cd "$WT"
+git merge -q --no-edit refs/remotes/origin/main
 # The service peak includes cached files. Sample both components independently.
 sample_memory() {
   local stat key bytes anon=0 file=0 peak_anon=0 peak_file=0 sleeper=
@@ -41,16 +53,24 @@ python3 scripts/share.py check .                  # Deploy Pages runs this; a pa
 # share.py apply (run by refresh.sh for the generator page) reorders tags on other pages: keep only the refresh's own paths
 git checkout -q -- . ':!research/data' ':!research/token-usage' ':!research/building' ':!docs'
 git add -A
-[ -n "$(git status --porcelain)" ] || { echo "nothing changed"; exit 0; }
-OUT=$(git diff --cached --name-only -- . ':!research' ':!docs')
-[ -z "$OUT" ] || { echo "refusing: files outside research/ and docs/:"; echo "$OUT"; exit 1; }
-# the same leak grep as the manual pre-push gate, over the staged data and pages
-if git diff --cached -U0 | grep -iE 'hetzner|P&L|not for public|private;|costs_ledger|claude-session|claude\.ai/'; then echo "refusing: leak string in the staged diff"; exit 1; fi
-git commit -q -m "Data refresh through $DAY (unattended)
+if [ -n "$(git status --porcelain)" ]; then
+  OUT=$(git diff --cached --name-only -- . ':!research' ':!docs')
+  [ -z "$OUT" ] || { echo "refusing: files outside research/ and docs/:"; echo "$OUT"; exit 1; }
+  # the same leak grep as the manual pre-push gate, over added lines only (not removals or file headers)
+  if git diff --cached -U0 --no-color | awk '/^diff --git /{h=0;next} /^@@ /{h=1;next} h && /^\+/{print substr($0,2)}' | grep -iE 'hetzner|P&L|not for public|private;|costs_ledger|claude-session|claude\.ai/'; then echo "refusing: leak string in the staged diff"; exit 1; fi
+  git commit -q -m "Data refresh through $DAY (unattended)
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+elif [ -z "$(git rev-list refs/remotes/origin/main..HEAD)" ]; then
+  echo "nothing changed"; exit 0
+fi
+OUT=$(git diff --name-only refs/remotes/origin/main...HEAD -- . ':!research' ':!docs')
+[ -z "$OUT" ] || { echo "refusing: files outside research/ and docs/:"; echo "$OUT"; exit 1; }
+if git diff -U0 --no-color refs/remotes/origin/main...HEAD | awk '/^diff --git /{h=0;next} /^@@ /{h=1;next} h && /^\+/{print substr($0,2)}' | grep -iE 'hetzner|P&L|not for public|private;|costs_ledger|claude-session|claude\.ai/'; then echo "refusing: leak string in the branch diff"; exit 1; fi
 git push -q origin "$BR"
-URL=$(gh pr create -R "$GH" --base main --head "$BR" --title "Data refresh through $DAY" --body "Unattended refresh by token-usage-refresh.service. Data-only diff; check_data.py --fresh and the building check passed before this PR.
+if ! URL=$(gh pr create -R "$GH" --base main --head "$BR" --title "Data refresh through $DAY" --body "Unattended refresh by token-usage-refresh.service. Data-only diff; check_data.py --fresh and the building check passed before this PR.
 
-🤖 Generated with [Claude Code](https://claude.com/claude-code)")
+🤖 Generated with [Claude Code](https://claude.com/claude-code)"); then
+  URL=$(gh pr view "$BR" -R "$GH" --json url --jq .url)
+fi
 gh pr merge "$URL" -R "$GH" --merge && echo "landed $URL"
