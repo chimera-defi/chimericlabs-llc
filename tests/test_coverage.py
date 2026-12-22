@@ -192,6 +192,8 @@ class ShareCards(unittest.TestCase):
                          root / "assets/cards/a.jpg")
         self.assertEqual(share.local_asset(root, p, "poster.png?v=2#x"), p.parent / "poster.png")
         self.assertEqual(share.local_asset(root, p, "/assets/cards/a.jpg?v=1"), root / "assets/cards/a.jpg")
+        self.assertEqual(share.local_asset(root, p, "/poster.png?v=2"), root / "poster.png")
+        self.assertEqual(share.local_asset(root, p, "/assets/cards/a.jpg#x"), root / "assets/cards/a.jpg")
         self.assertIsNone(share.local_asset(root, p, "https://example.com/a.jpg"))
         self.assertIsNone(share.local_asset(root, p, "../../../outside.jpg"))
         self.assertIsNone(share.local_asset(root, p, None))
@@ -278,6 +280,9 @@ class WrenJobs(unittest.TestCase):
             self.assertIn("Bad jobs", bad[0])
             p.write_text('<h2>Agent jobs (1)</h2><code>a</code></article>')
             self.assertEqual(cwj.page_jobs(str(p))[2], 0)
+            p.write_text('<h2>Agent jobs (1)</h2><code>a</code><h2>crypto research (1)</h2></article>')
+            names, bad, crypto = cwj.page_jobs(str(p))
+            self.assertEqual((names, bad, crypto), ({"a"}, [], 1))
 
     def test_main_matches_and_reports_differences(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -445,6 +450,18 @@ class MeshProof(unittest.TestCase):
                     patch.object(bm, "page", mesh / "index.html"), patch.object(bm, "data", data):
                 gone = bm.check_checklist()
             self.assertTrue(any("without a src" in g for g in gone), gone)
+
+    def test_check_checklist_counts_uppercase_img_for_image_minimum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, mesh, data = self._mini_repo(tmp, '<p><b>1%</b><IMG SRC="/x.jpg"></p>')
+            checklist = json.loads((mesh / "checklist.json").read_text())
+            checklist["pages"]["research/meshproof/index.html"]["images"] = 1
+            (mesh / "checklist.json").write_text(json.dumps(checklist))
+            with patch.object(bm, "ROOT", mesh), patch.object(bm, "repo", repo), \
+                    patch.object(bm, "page", mesh / "index.html"), patch.object(bm, "data", data):
+                gone = bm.check_checklist()
+            self.assertFalse(any("fewer than 1 images" in g for g in gone), gone)
+            self.assertFalse(any("without a src" in g for g in gone), gone)
 
     def test_check_checklist_refuses_a_page_outside_the_repo(self):
         with tempfile.TemporaryDirectory() as tmp:
