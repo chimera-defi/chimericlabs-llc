@@ -1,0 +1,106 @@
+// Lifecycle regression for assets/field-lab/motion.js: animate only on screen, in a visible tab and when motion is allowed.
+// Run: node scripts/test_motion.mjs
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const source = readFileSync(new URL('../assets/field-lab/motion.js', import.meta.url), 'utf8');
+
+function load({reduced = false, hidden = false, width = 400, height = 200, canvas = true} = {}) {
+  const handlers = {window: new Map(), document: new Map(), reduce: [], observer: null};
+  const timers = new Map(), frames = new Map();
+  let nextId = 1, now = 1000, rect = {width, height}, drawn = 0, transforms = 0;
+  const cx = {
+    fillStyle: '', strokeStyle: '', globalAlpha: 1,
+    setTransform() { transforms++; },
+    clearRect() { drawn++; },
+    fillRect() {},
+    strokeRect() {},
+  };
+  const cv = canvas ? {
+    width: 0, height: 0, parentElement: {},
+    getContext: () => cx,
+    getBoundingClientRect: () => ({...rect}),
+  } : null;
+  const reduce = {
+    matches: reduced,
+    addEventListener(type, fn) { if (type === 'change') handlers.reduce.push(fn); },
+  };
+  const document = {
+    documentElement: {}, hidden,
+    querySelector: (sel) => (sel === '.site-band canvas' ? cv : null),
+    addEventListener(type, fn) { handlers.document.set(type, fn); },
+  };
+  const ctx = {
+    document, devicePixelRatio: 2,
+    matchMedia: (q) => (q.includes('prefers-reduced-motion') ? reduce : {matches: false, addEventListener() {}}),
+    getComputedStyle: () => ({
+      getPropertyValue: (name) => ({'--band-mint': '#6fe0b0', '--accent': '#ff4e1a', '--band-line': '#52706a'}[name] ?? ''),
+    }),
+    addEventListener(type, fn) { handlers.window.set(type, fn); },
+    IntersectionObserver: class {
+      constructor(cb) { this.cb = cb; handlers.observer = this; }
+      observe(target) { this.target = target; }
+    },
+    requestAnimationFrame(cb) { const id = nextId++; frames.set(id, cb); return id; },
+    cancelAnimationFrame(id) { frames.delete(id); },
+    performance: {now: () => now},
+    setTimeout(fn, ms) { const id = nextId++; timers.set(id, {fn, ms}); return id; },
+    clearTimeout(id) { timers.delete(id); },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(source, ctx);
+  return {
+    handlers,
+    get drawn() { return drawn; },
+    get transforms() { return transforms; },
+    canvasWidth: () => cv.width,
+    canvasHeight: () => cv.height,
+    setRect(w, h) { rect = {width: w, height: h}; },
+    setHidden(v) { document.hidden = v; },
+    setReduced(v) { reduce.matches = v; for (const fn of handlers.reduce) fn({matches: v}); },
+    observer(isIntersecting) { handlers.observer.cb([{isIntersecting}]); },
+    resize() { handlers.window.get('resize')(); },
+    runTimers() { const pending = [...timers.values()]; timers.clear(); for (const t of pending) t.fn(); },
+    visibility() { handlers.document.get('visibilitychange')(); },
+    frame(t) { const [[id, cb]] = [...frames.entries()]; frames.delete(id); now = t; cb(t); },
+    pendingFrames: () => frames.size,
+  };
+}
+
+const m = load({reduced: true});
+assert.equal(m.canvasWidth(), 800, 'canvas backing store uses devicePixelRatio');
+assert.equal(m.canvasHeight(), 400);
+assert.equal(m.transforms, 1);
+assert.equal(m.drawn, 1, 'static frame draws immediately');
+assert.equal(m.pendingFrames(), 0, 'no animation starts before the section is observed');
+m.observer(true);
+assert.equal(m.pendingFrames(), 0, 'reduced motion stays static when visible');
+m.setReduced(false);
+assert.equal(m.pendingFrames(), 1, 'leaving reduced motion starts animation when visible');
+m.frame(1016);
+assert.equal(m.drawn, 2, 'animation redraws on each frame');
+assert.equal(m.pendingFrames(), 1, 'animation schedules the next frame');
+m.observer(false);
+assert.equal(m.pendingFrames(), 0, 'leaving the viewport cancels animation');
+m.observer(true);
+assert.equal(m.pendingFrames(), 1, 'entering the viewport resumes animation');
+m.setHidden(true);
+m.visibility();
+assert.equal(m.pendingFrames(), 0, 'hidden tab pauses animation');
+m.setHidden(false);
+m.visibility();
+assert.equal(m.pendingFrames(), 1, 'visible tab resumes animation');
+m.setRect(500, 300);
+m.resize();
+assert.equal(m.canvasWidth(), 800, 'resize is debounced');
+m.runTimers();
+assert.equal(m.canvasWidth(), 1000, 'resize updates the backing store');
+assert.equal(m.canvasHeight(), 600);
+assert.equal(m.transforms, 2);
+assert.equal(m.drawn, 3, 'resize redraws the static frame');
+
+const empty = load({canvas: false});
+assert.equal(empty.pendingFrames(), 0);
+assert.equal(empty.handlers.observer, null, 'no canvas means no animation setup');
+console.log('ok');

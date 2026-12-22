@@ -45,6 +45,8 @@ jobs:
         run: node scripts/test_portfolio.mjs
       - name: Token-usage commit exclusion is one rule
         run: node scripts/token-usage/test_exclusion.mjs
+      - name: Field Lab motion respects reduced motion, visibility and viewport
+        run: node scripts/test_motion.mjs
 
       - name: Share script unit tests
         run: |
