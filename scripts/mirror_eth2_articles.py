@@ -5,6 +5,7 @@ import argparse
 import http.client
 import os
 import re
+import shutil
 import tempfile
 import time
 from functools import cache
@@ -31,6 +32,7 @@ URL_ATTRIBUTE = re.compile(
     re.IGNORECASE,
 )
 CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.IGNORECASE)
+MAX_FETCH_BYTES = 8 * 1024 * 1024
 
 
 def write_asset(path, data):
@@ -63,6 +65,10 @@ class OriginError(ValueError):
     pass
 
 
+class ResponseTooLarge(ValueError):
+    pass
+
+
 class _SameOriginRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not same_origin(newurl, req.full_url):
@@ -77,6 +83,27 @@ def urlopen(url, timeout=60):
     return _OPENER.open(url, timeout=timeout)
 
 
+def _read_capped(response):
+    """Read a response, refusing one larger than MAX_FETCH_BYTES."""
+    headers = getattr(response, "headers", None)
+    length = headers.get("Content-Length") if headers else None
+    try:
+        declared = int(length) if length is not None else None
+    except ValueError:
+        declared = None
+    if declared is not None and declared > MAX_FETCH_BYTES:
+        raise ResponseTooLarge(f"Response exceeds {MAX_FETCH_BYTES} bytes")
+    try:
+        data = response.read(MAX_FETCH_BYTES + 1)
+    except TypeError:  # a test double that only implements read()
+        data = response.read()
+    if len(data) > MAX_FETCH_BYTES:
+        raise ResponseTooLarge(f"Response exceeds {MAX_FETCH_BYTES} bytes")
+    if declared is not None and declared >= 0 and len(data) < declared:
+        raise http.client.IncompleteRead(data, declared - len(data))
+    return data
+
+
 @cache
 def fetch(url, attempts=3):
     if urlsplit(url).scheme.lower() not in ("http", "https"):
@@ -89,8 +116,8 @@ def fetch(url, attempts=3):
                 final = getattr(response, "geturl", lambda: url)()
                 if not same_origin(final, url):
                     raise OriginError(f"Refusing redirect outside the source origin: {final}")
-                return response.read()
-        except OriginError:
+                return _read_capped(response)
+        except (OriginError, ResponseTooLarge):
             raise
         except (OSError, URLError, ValueError, http.client.HTTPException) as error:
             if attempt == attempts:
@@ -118,8 +145,6 @@ def shared_css(href, source, origin, assets):
     if name in ("", ".", ".."):
         raise ValueError(f"stylesheet has no usable file name: {href}")
     css_url = source_url(source, href)
-    if [p.lower() for p in urlsplit(css_url)[:2]] != [p.lower() for p in urlsplit(source)[:2]]:
-        raise ValueError(f"refusing to fetch stylesheet from another host: {href}")
     css = fetch(css_url).decode("utf-8")
 
     def replace_url(match):
@@ -128,8 +153,6 @@ def shared_css(href, source, origin, assets):
             return match[0]
         filename = Path(urlsplit(path).path).name
         if filename.lower().endswith(".woff2"):
-            if filename in ("", ".", ".."):
-                raise ValueError(f"font has no usable file name: {path}")
             font = assets / "fonts" / filename
             write_asset(font, fetch(source_url(source, path)))
             return f"url(fonts/{filename})"
@@ -254,9 +277,7 @@ class ArticleMirror(HTMLParser):
             self.output.append(f"<!{decl}>")
 
 
-def mirror(source, origin, out):
-    if os.path.realpath(out) != os.path.abspath(out):
-        raise ValueError(f"refusing symlinked output path: {out}")
+def _mirror_articles(source, origin, out):
     for slug, expected in ARTICLES.items():
         page = fetch(source_url(source, f"/blog/{slug}")).decode("utf-8")
         # Next.js hydration is unnecessary because the article is server-rendered.
@@ -277,9 +298,23 @@ def mirror(source, origin, out):
         parser.close()
         if not parser.has_main:
             raise ValueError(f"{slug}: page has no <main>")
-        destination = out / slug / "index.html"
-        write_asset(destination, "".join(parser.output).encode("utf-8"))
-        print(f"Mirrored {slug} -> {destination}")
+        write_asset(out / slug / "index.html", "".join(parser.output).encode("utf-8"))
+
+
+def mirror(source, origin, out):
+    out = Path(out)
+    if os.path.realpath(out) != os.path.abspath(out):
+        raise ValueError(f"refusing symlinked output path: {out}")
+    stage = Path(tempfile.mkdtemp(prefix=".mirror-stage-"))
+    try:
+        _mirror_articles(source, origin, stage)
+        for path in sorted(stage.rglob("*")):
+            if path.is_file():
+                write_asset(out / path.relative_to(stage), path.read_bytes())
+        for slug in ARTICLES:
+            print(f"Mirrored {slug} -> {out / slug / 'index.html'}")
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
 
 
 def main():
