@@ -51,8 +51,8 @@ def page_jobs(path):
     html = open(path, encoding="utf-8").read()
     names = re.findall(r"<code>([\w.-]+)</code>", html)
     groups = re.findall(r"<h2[^>]*>([^<(]+)\((\d+)\)</h2>(.*?)(?=<h2|</article>)", html, re.S)
-    bad = [f"{g.strip()}: heading says {n}, lists {len(re.findall('<code>', body))}" for g, n, body in groups if "Crypto" not in g and int(n) != len(re.findall("<code>", body))]
-    crypto_n = next((int(n) for g, n, _ in groups if "Crypto" in g), 0)
+    bad = [f"{g.strip()}: heading says {n}, lists {len(re.findall('<code>', body))}" for g, n, body in groups if "crypto" not in g.lower() and int(n) != len(re.findall("<code>", body))]
+    crypto_n = next((int(n) for g, n, _ in groups if "crypto" in g.lower()), 0)
     return set(names), bad, crypto_n
 
 
