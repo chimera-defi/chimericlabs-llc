@@ -37,7 +37,7 @@ STYLE = """<style id="provider-model-chips-css">
 #model-chips button[aria-pressed=false]{color:var(--muted);background:var(--paper)}
 #model-chips button i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px}
 #model-chips button[aria-pressed=false] i{opacity:.35}
-#model-chips .chip-group{font-size:11px;color:var(--muted);margin:0 2px 0 6px}
+#model-chips .chip-group{font-size:12px;color:var(--muted);margin:0 2px 0 6px}
 @media(max-width:600px){#model-chips{gap:4px}#model-chips button{min-height:36px;padding:4px 8px}}
 </style>"""
 
