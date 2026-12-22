@@ -59,12 +59,13 @@ def export(unified, out_dir, map_csv=MAP, aliases_path=ALIASES, through=None):
                 urls[lab][repo] += 1
             if r["is_merge"] == "True" or r["on_main"] != "1":
                 continue
-            lines = sum(int(r[k]) for k in r if k.startswith(("added_", "removed_")))
-            if lines:
-                fp = (r["project"], r["author"], d, r["subject"], r["files"], lines)
-                if fp in seen:
-                    continue
-                seen.add(fp)
+            cats = ("src", "test", "doc", "cfg", "other", "noise")
+            added = sum(int(r["added_" + k]) for k in cats)
+            removed = sum(int(r["removed_" + k]) for k in cats)
+            fp = (r["project"], r["author"], d, r["subject"], r["files"], added, removed)
+            if fp in seen:
+                continue
+            seen.add(fp)
             c[0] += 1
     refuse_symlinked_parent(os.path.join(out_dir, "out"))
     os.makedirs(out_dir, exist_ok=True)
