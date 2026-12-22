@@ -105,9 +105,10 @@ export const mountUI = live => {
   };
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && !panel.hidden) { setPanel(false); more.focus(); }
-    if (e.target !== document.body) return;
+    const fly = e.key === 'g' || e.key === 'G';
+    if (e.target !== document.body && !(fly && e.target.closest('button'))) return;
     if (e.key === ' ') { e.preventDefault(); play.click(); }
-    if (e.key === 'g' || e.key === 'G') setCam(p.cam === 'fly' ? 'orbit' : 'fly');
+    if (fly) setCam(p.cam === 'fly' ? 'orbit' : 'fly');
   });
 
   let lastStats = 0, shown = '', light = '';
