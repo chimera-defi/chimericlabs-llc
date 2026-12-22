@@ -765,8 +765,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <h2 class="ds-title">Sealed-data requests and reads</h2>
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
-<div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">9</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">193</p></div>
+<div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">10</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">196</p></div>
 <div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">38</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-22">2026-12-22</time></p></div>
 </div>
@@ -786,6 +786,24 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">asked</td>
+<td data-label="Who">Claude, research owner</td>
+<td data-label="What">Use recent closes to warm up a 12-month momentum lookback so a read-only shadow diagnostic can run on current dates</td>
+<td data-label="Data seen">no</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Refused 2026-12-22, nothing read. Signal warm-up included; only the operator&#x27;s own word changes this.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude (research lane)</td>
+<td data-label="What">Repair fund filing-date fallback price keying and rerun the pooled five-fund constituent momentum test on 2019-12..2024-12</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Stored raw price caches on main were streamed to filter months at or before 2024-12-31 before parsing into the new repaired panel; date strings after 2024-12-31 were encountered only while skipping them. No bar, holding or score from the sealed window was loaded into the run or scored. Holdout not spent.</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
 <td data-label="Kind">looked</td>
@@ -821,6 +839,24 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <td data-label="Data seen">yes</td>
 <td data-label="Use">research</td>
 <td data-label="Outcome">No ask. Recent-window daily prices, holdings and replay targets through December 18 used to recompute the lanes, as ordinary data under the December 13 recent-window order. Research only; no order, holdout score or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-21">2026-12-21</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude (sleeve macro overlay)</td>
+<td data-label="What">Evaluate sector sleeve relative strength, trend, macro and catalyst evidence for a research report</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Committed daily returns, fund marks and filing-derived sleeve metrics through December 18, whose lookback windows include the sealed period, were read as ordinary data under the December 13 recent-window order. Research only; no order, no holdout score or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-21">2026-12-21</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (research lane)</td>
+<td data-label="What">Point-in-time membership and monthly prices for a transport fund from 2019 through 2024, and reuse of a prior constituent method note</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Public filing metadata and monthly price responses were fetched for 2019 through 2024; the price endpoint also returned later rows, which were trimmed before storage, loading or scoring, so no date after 2024-12-31 entered the panel. The prior method note read for reuse included later-window summary figures; no sealed return was scored, no orders, no broker, no desk posting, no live call. Holdout not spent.</td>
 </tr>
 <tr>
 <th scope="row"><time datetime="2026-12-21">2026-12-21</time></th>
