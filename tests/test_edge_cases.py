@@ -259,6 +259,115 @@ class RetryEdgeCases(unittest.TestCase):
                 m.main()
             self.assertEqual(cm.exception.code, 1)
 
+    def test_mirror_failure_leaves_no_partial_pages(self):
+        import mirror_eth2_articles as m
+        from unittest import mock
+
+        page = b"<html><head><title>Title</title></head><body><main><p>hi</p></main></body></html>"
+
+        def fake_fetch(url, *args, **kwargs):
+            if "second" in url:
+                raise ValueError("Could not fetch second")
+            return page
+
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d) / "out"
+            with mock.patch.object(m, "ARTICLES", {"first": ("Title",), "second": ("Title",)}), \
+                    mock.patch.object(m, "fetch", fake_fetch):
+                with self.assertRaises(ValueError):
+                    m.mirror("https://example.test", "https://example.test", out)
+            self.assertFalse((out / "first" / "index.html").exists())
+
+    def test_fetch_refuses_an_oversized_response(self):
+        import mirror_eth2_articles as m
+        from unittest import mock
+
+        class Response:
+            def __init__(self):
+                self.calls = 0
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def geturl(self):
+                return "https://example.test/big"
+            def read(self, amt=None):
+                self.calls += 1
+                return b"x" * (amt if amt is not None else 32 * 1024 * 1024)
+
+        response = Response()
+        m.fetch.cache_clear()
+        try:
+            with mock.patch.object(m, "urlopen", lambda url, timeout=0: response):
+                with self.assertRaises(ValueError):
+                    m.fetch("https://example.test/big")
+            self.assertEqual(response.calls, 1)
+        finally:
+            m.fetch.cache_clear()
+
+    def test_fetch_bounds_the_read_even_when_content_length_is_small(self):
+        import mirror_eth2_articles as m
+        from unittest import mock
+
+        class Response:
+            headers = {"Content-Length": "10"}
+            def __init__(self):
+                self.read_args = []
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def geturl(self):
+                return "https://example.test/big"
+            def read(self, amt=None):
+                self.read_args.append(amt)
+                return b"x" * (amt if amt is not None else 32 * 1024 * 1024)
+
+        response = Response()
+        m.fetch.cache_clear()
+        try:
+            with mock.patch.object(m, "urlopen", lambda url, timeout=0: response):
+                with self.assertRaises(ValueError):
+                    m.fetch("https://example.test/big")
+            self.assertTrue(response.read_args)
+            self.assertTrue(all(
+                amt is not None and amt <= m.MAX_FETCH_BYTES + 1 for amt in response.read_args))
+        finally:
+            m.fetch.cache_clear()
+
+    def test_fetch_retries_a_truncated_declared_response(self):
+        import mirror_eth2_articles as m
+        from unittest import mock
+
+        class Response:
+            headers = {"Content-Length": "10"}
+            def __init__(self, body):
+                self.body = body
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def geturl(self):
+                return "https://example.test/page"
+            def read(self, amt=None):
+                return self.body if amt is None else self.body[:amt]
+
+        calls = []
+
+        def fake_urlopen(url, timeout=0):
+            calls.append(url)
+            return Response(b"short")
+
+        m.fetch.cache_clear()
+        try:
+            with mock.patch.object(m, "urlopen", fake_urlopen), \
+                    mock.patch.object(m.time, "sleep", lambda _: None):
+                with self.assertRaises(ValueError):
+                    m.fetch("https://example.test/page")
+            self.assertEqual(len(calls), 3)
+        finally:
+            m.fetch.cache_clear()
+
 
 class ConcurrentEdgeCases(unittest.TestCase):
     def test_concurrent_share_apply_never_reads_partial_pages(self):
