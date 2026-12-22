@@ -26,7 +26,10 @@ ARTICLES = {
     "how-we-tested-with-claude": ("How", "Bake-off With Claude"),
     "bakeoff-harness": ("The bake-off harness",),
 }
-URL_ATTRIBUTE = re.compile(r'''(?<![\w:-])((?:xlink:)?(?:href|src)\s*=\s*)(["'])(.*?)\2''', re.IGNORECASE)
+URL_ATTRIBUTE = re.compile(
+    r'''(?<![\w:-])((?:xlink:)?(?:href|src)\s*=\s*)(?:(["'])(.*?)\2|([^\s"'`<>]+))''',
+    re.IGNORECASE,
+)
 CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.IGNORECASE)
 
 
@@ -150,7 +153,8 @@ class ArticleMirror(HTMLParser):
         self.skip_depth = 0
 
     def rewrite_url(self, match):
-        value = unescape(match[3])
+        quote = match[2] or '"'
+        value = unescape(match[3] if match[2] else match[4])
         if not value.startswith("/") or value.startswith("//"):
             return match[0]
         parts = urlsplit(value)
@@ -161,7 +165,7 @@ class ArticleMirror(HTMLParser):
             value += "#" + parts.fragment if parts.fragment else ""
         else:
             value = self.origin + value
-        return match[1] + match[2] + escape(value, quote=True) + match[2]
+        return match[1] + quote + escape(value, quote=True) + quote
 
     def handle_starttag(self, tag, attrs):
         if self.skipping:
