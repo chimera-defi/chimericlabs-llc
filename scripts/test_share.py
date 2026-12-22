@@ -118,6 +118,14 @@ class Videos(unittest.TestCase):
         (v3,) = share.videos(src3)
         self.assertIsNone(v3["caption"])
 
+    def test_caption_does_not_cross_a_figure(self):
+        src = self.src('<figure><p class="figcap">First.</p>' + VIDEO + '</figure>'
+                       '<figure><p class="figcap">Second.</p>' +
+                       VIDEO.replace("a.mp4", "b.mp4").replace("a.png", "b.png") + '</figure>')
+        v1, v2 = share.videos(src)
+        self.assertEqual(v1["caption"], "First.")
+        self.assertEqual(v2["caption"], "Second.")
+
     def test_caption_does_not_cross_details_boundary(self):
         src = self.src('<p class="figcap">Outside.</p><details id="d1">' + VIDEO + "</details>")
         (v,) = share.videos(src)
