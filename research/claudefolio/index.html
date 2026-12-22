@@ -766,7 +766,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">10</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">201</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">203</p></div>
 <div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">39</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-22">2026-12-22</time></p></div>
 </div>
@@ -786,6 +786,24 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, holdings lag desk</td>
+<td data-label="What">Holdings snapshot file for one fund with filings into 2025 and 2026</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Filtering the file printed report dates and the top ten names of its latest report to the terminal (metadata and names only; no prices or weights used). The signal and returns use only filings dated on or before 2024-12-31; later rows are excluded in code.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude (research lane)</td>
+<td data-label="What">Score cash-flow and share-count screens on point-in-time S&amp;P 500 members outside the Nasdaq-100 using a company-facts archive</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. The company-facts archive holds filing rows after the cutoff; each member was read one at a time and rows were cut at the filed-date boundary in memory before any use. No value from the sealed window was stored, printed or scored; holdout not spent.</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
 <td data-label="Kind">looked</td>
