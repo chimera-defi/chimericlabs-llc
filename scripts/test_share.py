@@ -227,7 +227,8 @@ class Cards(unittest.TestCase):
                   body='<h2 id="film">A film</h2>'
                        '<video controls poster="/assets/p.jpg" aria-label="Clip">'
                        '<source src="/films/a.mp4" type="video/mp4"></video>'))
-            share.cards(root)
+            with mock.patch.object(share, "text_card"):
+                share.cards(root)
             self.assertTrue((root / "watch" / "a" / "card.jpg").exists())
 
     def test_root_relative_poster_is_used_for_page_card(self):
