@@ -58,7 +58,8 @@ class CheckOrphansBoundary(unittest.TestCase):
     def test_resolve_rejects_traversal_outside_site(self):
         d, root, outside = SymlinkBoundary().make()
         try:
-            self.assertIsNone(check_orphans.resolve(str(root), "index.html", "../outside.html"))
+            self.assertIsNone(check_orphans.resolve(str(root), "index.html", "evil.html"))
+            self.assertIsNone(check_orphans.resolve(str(root), "index.html", "%2e%2e/outside.html"))
         finally:
             outside.unlink()
             d.cleanup()

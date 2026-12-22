@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for uncovered site-check and data helpers. Run: python3 -m unittest tests/test_scripts.py"""
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -41,6 +42,18 @@ class OrphanResolve(unittest.TestCase):
             self.assertIsNone(co.resolve(str(root), "index.html", "https://example.com/foo"))
             self.assertEqual(co.resolve(str(root), "index.html", "https://chimericlabs.xyz/foo"), "foo/index.html")
             self.assertEqual(co.resolve(str(root), "index.html", "https://chimera-defi.github.io/chimericlabs-llc/foo"), "foo/index.html")
+
+
+class BrokenLinkCheck(unittest.TestCase):
+    def test_missing_same_site_target_fails_and_is_listed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text(
+                "<html><head><title>Home</title></head><body><a href='missing.html'>x</a></body></html>")
+            p = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_orphans.py"), str(root)],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("index.html -> missing.html", p.stdout)
 
 
 class DonutHtml(unittest.TestCase):
