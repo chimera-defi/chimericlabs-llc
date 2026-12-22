@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which provider gets the most good work per dollar</title>
-<meta name="description" content="One shared queue of build, review and scan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
+<meta name="description" content="One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/lane-bench/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,9 +32,13 @@
 .chart-names ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: var(--space-1) 0 0; padding: 0; }
 #chart-tip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ink-2); border-radius: 4px; padding: var(--space-2) var(--space-3); font-size: .8125rem; line-height: 1.45; white-space: pre-wrap; max-width: min(22rem, calc(100vw - 16px)); box-shadow: 0 6px 20px rgb(var(--ink-rgb) / .18); display: none; }
 .verdict-table td.num { font-variant-numeric: tabular-nums; }
-/* Ten columns do not fit the article column, so the table runs wider on a desktop. */
-@media (min-width: 900px) { #verdicts { width: min(72rem, calc(100vw - 80px)); } .verdict-table td.verdict { min-width: 14rem; } .verdict-table td:not(.num) { text-align: left; } }
+.verdict-table tr.group-row th { padding: var(--space-4) 0 var(--space-1); border-bottom: 1px solid var(--ink); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-align: left; }
+.verdict-table .best { display: inline-block; margin-left: 2px; padding: 0 6px; border: 1px solid var(--accent-ink); border-radius: 999px; color: var(--accent-ink); font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+/* Eleven columns do not fit the article column, so the table runs wider on a desktop. */
+@media (min-width: 900px) { #verdicts { width: min(76rem, calc(100vw - 80px)); } .verdict-table td.verdict { min-width: 11rem; } .verdict-table td:not(.num) { text-align: left; } }
 @media (max-width: 640px) {
+  .verdict-table tr.group-row { padding: var(--space-4) 0 0; border-top: 0; }
+  .verdict-table tr.group-row th { display: block; }
   .verdict-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .verdict-table, .verdict-table caption, .verdict-table tbody { display: block; width: 100%; }
   .verdict-table tbody tr { display: block; padding: var(--space-3) 0; border-top: 1px solid var(--line); }
@@ -45,12 +49,12 @@
   .verdict-table td.verdict::before { display: block; margin-bottom: 2px; }
 }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/lane-bench/", "description": "One shared queue of build, review and scan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.", "inLanguage": "en", "headline": "Which provider gets the most good work per dollar", "image": "https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/lane-bench/", "description": "One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.", "inLanguage": "en", "headline": "Which provider gets the most good work per dollar", "image": "https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <script type="module" src="chart.js"></script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="Which provider gets the most good work per dollar">
-<meta property="og:description" content="One shared queue of build, review and scan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
+<meta property="og:description" content="One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/lane-bench/">
 <meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a">
@@ -59,7 +63,7 @@
 <meta property="og:image:alt" content="Which provider gets the most good work per dollar">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Which provider gets the most good work per dollar">
-<meta name="twitter:description" content="One shared queue of build, review and scan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
+<meta name="twitter:description" content="One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a">
 <meta name="twitter:image:alt" content="Which provider gets the most good work per dollar">
 <link rel="stylesheet" href="../../assets/share.css">
@@ -95,7 +99,7 @@
 <div class="art-col">
 
 <section id="foreword">
-<p>We ran one shared queue of build, review and scan jobs across <span data-count></span> model providers over <span data-span></span>. Here is what a good job cost on each, and how quickly the good jobs came.</p>
+<p>We ran one shared queue of build, review, scan and plan jobs across <span data-count></span> model providers over <span data-span></span>. Here is what a good job cost on each, how quickly the good jobs came, and whether the provider's builds actually landed.</p>
 </section>
 
 <section id="chart">
@@ -109,15 +113,15 @@
 <div id="lane-chart"></div>
 <div id="chart-legend" class="chart-legend" aria-label="Provider type"></div>
 <div id="chart-names" class="chart-names"></div>
-<figcaption class="figcap">Bubble area is good jobs. The dashed line follows the providers nothing beats on cost and the chosen speed. Window: <span data-window></span>.</figcaption>
+<figcaption class="figcap">Bubble area is good jobs; free providers sit in their own strip at the left, apart from the paid ones. The dashed line follows the providers nothing beats on cost and the chosen speed. Window: <span data-window></span>.</figcaption>
 </figure>
 </section>
 
 <section id="verdicts">
 <div class="scroll">
 <table class="verdict-table">
-<caption>All <span data-count></span> providers. Window: <span data-window></span>.</caption>
-<thead><tr><th scope="col">Provider</th><th scope="col">Model</th><th scope="col">Thinking</th><th scope="col">Type</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Cost per good job (cents)</th><th scope="col">Good jobs per running hour</th><th scope="col">Tokens/s</th><th scope="col">Verdict</th></tr></thead>
+<caption>All <span data-count></span> providers, paid and free apart. Keep or drop is judged on landed build briefs only. Window: <span data-window></span>.</caption>
+<thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Cost per good job (cents)</th><th scope="col">Good jobs per running hour</th><th scope="col">Tokens/s</th><th scope="col">Build briefs</th><th scope="col">Landed</th><th scope="col">Land%</th><th scope="col">Verdict</th></tr></thead>
 <tbody id="verdict-body"></tbody>
 </table>
 </div>

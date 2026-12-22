@@ -2,8 +2,8 @@
 // No library: plain SVG, flat fills from the Field Lab tokens, and a dashed Pareto line.
 
 const NS = "http://www.w3.org/2000/svg";
-const KIND_LABEL = { plan: "Plan", free: "Free", "pay as you go": "Pay as you go" };
-const KIND_COLOUR = { plan: "var(--chart-1)", free: "var(--chart-3)", "pay as you go": "var(--chart-2)" };
+const KIND_LABEL = { plan: "Plan", free: "Free", "pay as you go": "Pay as you go", "trial credit": "Trial credit" };
+const KIND_COLOUR = { plan: "var(--chart-1)", free: "var(--chart-3)", "pay as you go": "var(--chart-2)", "trial credit": "var(--chart-4)" };
 const METRIC = {
   good_jobs_per_running_hour: { axis: "good jobs per running hour", speed: "good jobs per running hour" },
   tokens_per_s: { axis: "tokens per second", speed: "tokens per second" }
@@ -64,7 +64,7 @@ const hit = (a, b, pad = 2) =>
 
 const drawLegend = () => {
   legend.replaceChildren();
-  for (const kind of ["plan", "free", "pay as you go"]) {
+  for (const kind of ["plan", "pay as you go", "trial credit", "free"]) {
     const item = document.createElement("span");
     const swatch = document.createElement("i");
     swatch.style.background = KIND_COLOUR[kind];
@@ -185,8 +185,9 @@ const drawChart = (d) => {
   const tipFor = (row) => [
     `${row.provider} · ${KIND_LABEL[row.kind] ?? row.kind}`,
     `Good jobs: ${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)} (${fmt(row.success_pct, 0)}%)`,
-    `Model: ${row.model}, thinking ${row.thinking}`,
+    `Builds landed: ${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)} (${fmt(row.land_pct, 0)}%)`,
     `Cost per good job: ${costText(row.cents_per_good_job)}`,
+    `Cost per landed build: ${costText(row.cents_per_landed_build)}`,
     `Good jobs per running hour: ${fmt(row.good_jobs_per_running_hour)}`,
     `Tokens/s: ${row.tokens_per_s === null ? "not measured" : fmt(row.tokens_per_s, 0)}`
   ].join("\n");
@@ -273,35 +274,58 @@ const drawChart = (d) => {
 const drawTable = (d) => {
   tbody.replaceChildren();
   const columns = [
-    { label: "Model", value: (row) => row.model },
-    { label: "Thinking", value: (row) => row.thinking },
-    { label: "Type", value: (row) => row.kind },
+    { label: "Type", value: (row) => KIND_LABEL[row.kind] ?? row.kind },
     { label: "Good jobs", value: (row) => fmt(row.good_jobs, 0), num: true },
     { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
     { label: "Cost per good job (cents)", value: (row) => costText(row.cents_per_good_job), num: true },
     { label: "Good jobs per running hour", value: (row) => fmt(row.good_jobs_per_running_hour), num: true },
-    { label: "Tokens/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true }
+    { label: "Tokens/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true },
+    { label: "Build briefs", value: (row) => fmt(row.build_briefs, 0), num: true },
+    { label: "Landed", value: (row) => fmt(row.build_lands, 0), num: true },
+    { label: "Land%", value: (row) => row.land_pct === null ? "" : `${fmt(row.land_pct, 0)}%`, num: true }
   ];
-  for (const row of d.rows) {
+  const group = (label) => {
+    const tr = document.createElement("tr");
+    tr.className = "group-row";
+    const th = document.createElement("th");
+    th.colSpan = columns.length + 2;
+    th.scope = "colgroup";
+    th.textContent = label;
+    tr.append(th);
+    tbody.append(tr);
+  };
+  const row = (item) => {
     const tr = document.createElement("tr");
     const th = document.createElement("th");
     th.scope = "row";
-    th.textContent = row.provider;
+    th.textContent = item.provider;
     tr.append(th);
     for (const column of columns) {
       const td = document.createElement("td");
       td.dataset.label = column.label;
       if (column.num) td.className = "num";
-      td.textContent = column.value(row);
+      td.textContent = column.value(item);
       tr.append(td);
     }
     const verdict = document.createElement("td");
     verdict.dataset.label = "Verdict";
     verdict.className = "verdict";
-    verdict.textContent = row.verdict;
+    const strong = document.createElement("strong");
+    strong.textContent = item.verdict;
+    verdict.append(strong);
+    if (item.best_value) {
+      const badge = document.createElement("span");
+      badge.className = "best";
+      badge.textContent = "Best value";
+      verdict.append(" ", badge);
+    }
     tr.append(verdict);
     tbody.append(tr);
-  }
+  };
+  group("Paid providers");
+  for (const item of d.rows.filter((entry) => entry.kind !== "free")) row(item);
+  group("Free providers");
+  for (const item of d.rows.filter((entry) => entry.kind === "free")) row(item);
 };
 
 const drawNotes = (d) => {
