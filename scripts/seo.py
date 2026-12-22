@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://chimericlabs.xyz/"
 ORG = {"@type": "Organization", "name": "ChimericLabs", "url": BASE}
 HEAD_END = re.compile(r"</head\s*>", re.IGNORECASE)
-REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh)""", re.I)
 LD = re.compile(r"""<script\b(?=[^>]*\sid\s*=\s*(?:"seo-ld"|'seo-ld'|seo-ld(?=[\s>])))([^>]*)>(.*?)</script\s*>""", re.IGNORECASE | re.DOTALL)
 ROBOTS = "# llms: https://chimericlabs.xyz/llms.txt"
 
