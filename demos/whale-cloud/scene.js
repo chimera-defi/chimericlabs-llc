@@ -243,7 +243,7 @@ function frame(t, { reset = false, passes = 1, live = false, moving = false } = 
   clouds.whaleDistance(wScene, cam, w, h);
   R.setRenderTarget(wRT); R.setClearColor(0, 0); R.clear(); R.render(wScene, cam); R.setRenderTarget(null);
   const cw = Math.max(64, Math.round(w * scale)), ch = Math.max(64, Math.round(h * scale));
-  cu.steps.value = moving ? 90 : 160;
+  cu.steps.value = moving && P.cam !== 'ride' ? 90 : 160;   // Ride flies low: fewer steps cut hard edges in the clouds
   for (let i = 0; i < passes; i++) clouds.render(cam, cw, ch, { reset: reset && i === 0, minBlend: live && (timeMoved || todChanged) ? .06 : 0, splashBlend: live && timeMoved ? .6 : 0, whaleBlend: live && timeMoved ? .75 : 0 });
   R.setRenderTarget(null); R.clear(); clouds.composite(wRT.texture);
   wScene.overrideMaterial = depthOnly; R.render(wScene, cam); wScene.overrideMaterial = null; R.render(dScene, cam);   // whale depth first, so drops behind the body stay hidden
@@ -306,8 +306,9 @@ function startLive() {
   });
   addEventListener('keyup', e => {
     const k = rideKeys[e.key];
-    if (k && P.cam === 'ride') { ride.setInput(k, false); e.preventDefault(); }
+    if (k) { ride.setInput(k, false); if (P.cam === 'ride') e.preventDefault(); }
   });
+  addEventListener('blur', () => { for (const k of Object.values(rideKeys)) ride.setInput(k, false); });   // a key released elsewhere sends no keyup
   // Closed centripetal spline. Skim the near lip, cross the window and climb out behind it.
   const rail = new THREE.CatmullRomCurve3([
     [-2,4.4,9], [-5.25,3.8,4], [-6.1,3.15,-1], [-6.1,3.6,-5], [-6.1,3.8,-9],
@@ -354,7 +355,7 @@ function startLive() {
     update: v => {
       if (v.cam && v.cam !== P.cam) {
         camMoved = true; fly = 0; steer.set(0, 0);
-        if (v.cam === 'ride') ride.enter();
+        if (v.cam === 'ride') { ride.enter(); play = true; }   // a paused or scrubbed page must not give a frozen ride
         else if (P.cam === 'ride') { ride.exit(); setAspect(innerWidth, innerHeight); }
       }
       Object.assign(P, v);

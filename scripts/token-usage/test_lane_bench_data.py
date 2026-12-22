@@ -82,6 +82,19 @@ class LaneBench(unittest.TestCase):
         self.assertIsNone(rows.get("Hamster"))
         self.assertEqual(rows["OpenCode Free"]["cents_per_good_job"], 0.0)
 
+    def test_savant_subq_cost_is_blank_not_zero(self):
+        for i in range(10):
+            self.job("subq", "build", success=1, landed=1, hour=i, cost=0.01)
+        out, priv = self.dir / "out.json", self.dir / "private.json"
+        self.assertEqual(self.run_main("--private", str(priv), out=out), 0)
+        rows = {r["provider"]: r for r in json.loads(out.read_text())["rows"]}
+        g = rows["Savant + SubQ"]
+        self.assertEqual(g["kind"], "pay as you go")
+        self.assertIsNone(g["cents_per_good_job"])
+        self.assertIsNone(g["cents_per_landed_build"])
+        prov = {p["name"]: p for p in json.loads(priv.read_text())["providers"]}
+        self.assertIsNone(prov["Savant + SubQ"]["cost_usd"])
+
     def test_public_file_has_only_public_keys(self):
         out = self.dir / "out.json"
         self.run_main(out=out)
@@ -145,6 +158,10 @@ class LaneBench(unittest.TestCase):
         self.run_main(out=out)
         names = [r["provider"] for r in json.loads(out.read_text())["rows"]]
         self.assertNotIn("Claude API (larger models)", names)
+        notes = " ".join(json.loads(out.read_text())["notes"])
+        self.assertNotIn("apiopus", notes)
+        self.assertIn("(hamster, mystery)", notes)
+        self.assertIn("models larger than Haiku are not shown", notes)
         self.assertEqual(sorted(names), ["DeepSeek paid (Zen)", "Fireworks", "OpenCode Free"])  # 10+ jobs only
 
     def test_state_is_landed_only_for_builds(self):
