@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-15",
+ "checked": "2026-12-22",
  "market": "https://www.surplusintelligence.ai/markets",
  "mesh": {
   "name": "MeshProof",
@@ -2280,6 +2280,41 @@
    "price": null,
    "crypto": false,
    "kind": "provider"
+  },
+  {
+   "name": "BitLLM",
+   "group": "Peer-to-peer network",
+   "token": "USDC or ETH · Ethereum",
+   "fee": "Prepaid per token at each provider's price; the pool keeps 1% of each top-up.",
+   "benefit": "Free for Ethereum stakers: up to 10M tokens a day of uncensored DeepSeek V4.1 Flash per withdrawal address, up to 320 ETH staked. Shared daily limit, first come, first served; ends 1 January 2027, and prompts are checked automatically for abuse.",
+   "sources": [
+    "https://bitllm.org",
+    "https://bitllm.org/stakers/",
+    "https://api.bitllm.org"
+   ],
+   "checked": "2026-12-22",
+   "price": null,
+   "crypto": true,
+   "kind": "router",
+   "routing": "A program on your machine gives one OpenAI- and Anthropic-compatible address, and a peer serving the model answers. A hosted gateway at api.bitllm.org does the same with a key.",
+   "complaint": "The machine that answers can read your prompt unless the model name starts with tee/; the hosted gateway sees the text either way."
+  },
+  {
+   "name": "Abliterator",
+   "group": "Abliterated models",
+   "token": "",
+   "fee": "Per 1M tokens, input / output: abliterated DeepSeek V4.1 Flash $0.12 / $0.45, abliterated Kimi K3.1 Pro $4 / $15. Monthly plans from $20.",
+   "benefit": "Abliterated models behind an OpenAI- and Anthropic-compatible API; it says it stores no real-time prompt or reply text.",
+   "sources": [
+    "https://abliterator.ai/pricing",
+    "https://abliterator.ai/privacy"
+   ],
+   "checked": "2026-12-22",
+   "price": null,
+   "crypto": false,
+   "kind": "provider",
+   "routing": "Operated by Logits Inc.; real-time requests run on the Logits public API.",
+   "complaint": "Zero retention is a policy claim; batch files are kept up to 30 days."
   }
  ],
  "matched": {
