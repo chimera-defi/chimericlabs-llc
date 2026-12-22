@@ -107,15 +107,19 @@ def assign_group(row):
     return slugify(label), label, True
 
 
+def empty_group(key, label, aliased=False):
+    return {"key": key, "label": label, "n": 0, "first": None, "last": None, "aliased": aliased, "repos": {}}
+
+
 def build_groups(projects, carried=()):
     groups = {}
     for key, label, _ in GROUPS:
-        groups[key] = {"key": key, "label": label, "n": 0, "first": None, "last": None, "aliased": False, "repos": {}}
+        groups[key] = empty_group(key, label)
     for key, label in (OTHER_PUBLIC, OTHER_PRIVATE):
-        groups[key] = {"key": key, "label": label, "n": 0, "first": None, "last": None, "aliased": False, "repos": {}}
+        groups[key] = empty_group(key, label)
     for p in projects:
         key, label, aliased = assign_group(p)
-        g = groups.setdefault(key, {"key": key, "label": label, "n": 0, "first": None, "last": None, "aliased": aliased, "repos": {}})
+        g = groups.setdefault(key, empty_group(key, label, aliased))
         g["n"] += p["commits_all_refs"]
         g["first"] = p["first"] if g["first"] is None else min(g["first"], p["first"])
         g["last"] = p["last"] if g["last"] is None else max(g["last"], p["last"])
@@ -151,8 +155,10 @@ def donut_slices(groups, total):
     """Named and aliased groups above the fold, then Other public, then Other private work."""
     if not total:
         return []
-    named = [g for g in groups.values() if g["key"] in {k for k, _, _ in GROUPS}]
-    aliased = [g for g in groups.values() if g["aliased"]]
+    named_keys = {k for k, _, _ in GROUPS}
+    named = [g for g in groups.values() if g["key"] in named_keys]
+    others = {OTHER_PUBLIC[0], OTHER_PRIVATE[0]}
+    aliased = [g for g in groups.values() if g["aliased"] and g["key"] not in named_keys and g["key"] not in others]
     kept, folded = [], 0
     for g in named:
         if 100.0 * g["n"] / total < FOLD_BELOW_PCT:
@@ -424,12 +430,7 @@ def _main():
         page_root = root if page_path.absolute().is_relative_to(root.absolute()) else page_path.parent
         if not share.inside_root(page_root, page_path):
             raise ValueError(f"refusing to read outside the output directory: {page_path}")
-        # Token cards follow the token study's separate refresh cadence.
         old = check_input(page_path).read_text(encoding="utf-8")
-        start, end = "<!-- gen:tokens -->", "<!-- /gen:tokens -->"
-        if old.count(start) != 1 or old.count(end) != 1 or old.index(start) > old.index(end):
-            sys.exit("missing or invalid generated token region: run scripts/build_building_page.py")
-        tokens = old.split(start, 1)[1].split(end, 1)[0]
     text = fill(text, "tokens", tokens)
     text = fill(text, "method", "\n" + method + "\n")
 
@@ -438,8 +439,10 @@ def _main():
     text = share.put_bars(text, share.bar(share.url_of(root, page), title, "Share this page"), [])
     text = share.put_block(text, share.tags(root, page, info, collapsible="<details" in text))
 
+    pcts = tenths(slices, total)
     charts = {"data_through": data_through, "total": total, "before_ai": before_ai,
-              "donut": [{"label": s["label"], "n": s["n"], "colour": s["colour"]} for s in slices],
+              "donut": [{"label": s["label"], "n": s["n"], "colour": s["colour"], "pct": p}
+                        for s, p in zip(slices, pcts)],
               "months": [{"month": m, "n": n, "days": d, "days_in_month": f} for m, n, d, f in months]}
     charts_text = json.dumps(charts, indent=1, sort_keys=True) + "\n"
 
@@ -453,10 +456,9 @@ def _main():
             sys.exit("building page or charts-data.json does not match research/data: run scripts/build_building_page.py")
         print("ok: building page matches research/data")
         return
-    repo_root = Path(REPO_ROOT)
     for target, content in ((Path(args.page), text), (Path(CHARTS_DATA), charts_text)):
-        root = repo_root if target.absolute().is_relative_to(repo_root.absolute()) else target.parent
-        if not share.write_inside(root, target, content):
+        target_root = root if target.absolute().is_relative_to(root.absolute()) else target.parent
+        if not share.write_inside(target_root, target, content):
             raise ValueError(f"refusing to write outside the output directory: {target}")
     print(f"ok: {len(groups)} groups, {len(slices)} donut slices, total {total:,}")
 
