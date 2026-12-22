@@ -479,6 +479,8 @@ def apply(root):
         if "watch" in p.relative_to(root).parts[:1]:
             continue
         info = page_info(root, p)
+        if BUNDLED in info["src"]:
+            continue
         for v in videos(info["src"]):
             d, doc, vi, vtags = watch_page(root, p, info, v)
             if d in seen:
@@ -488,24 +490,28 @@ def apply(root):
                 continue
             seen.add(d)
             made.append((target, vi, vtags, doc))
+    outputs = []
     for f, vi, vtags, doc in made:
         src = put_block(doc, tags(root, f, vi, vtags))
         src = put_bars(src, bar(url_of(root, f), vi["title"], "Share this video"), [])
-        write_inside(root, f, src)
+        outputs.append((f, src))
     for p in pages(root):
         if "watch" in p.relative_to(root).parts[:1]:
             continue
         info = page_info(root, p)
+        vs = [] if BUNDLED in info["src"] else videos(info["src"])
         vbars = [(v["end"], bar(url_of(root, watch_dir(root, p, v) / "index.html"), v["title"], f'Share {v["title"]}',
                                 rel_prefix(root, p) + watch_dir(root, p, v).relative_to(root).as_posix() + "/"))
-                 for v in videos(info["src"])]
+                 for v in vs]
         src = put_bars(info["src"], bar(url_of(root, p), info["title"], "Share this page"), vbars)
-        write_inside(root, p, put_block(src, tags(root, p, info, collapsible="<details" in src)))
+        outputs.append((p, put_block(src, tags(root, p, info, collapsible="<details" in src))))
+    for target, text in outputs:
+        write_inside(root, target, text)
     print(f"{len(made)} video pages, {sum(1 for _ in pages(root))} pages")
 
 
 def check(root):
-    bad, count = [], 0
+    bad, count, expected, watch_pages, card_owners = [], 0, {}, set(), {}
     for p in pages(root):
         count += 1
         rel, src = p.relative_to(root), read_page(root, p)
@@ -521,6 +527,10 @@ def check(root):
                 bad.append(f"{rel}: missing {k}")
         img = (metas.get("twitter:image") or "").split("?")[0]
         card_path = card_rel(root, p)
+        if card_path in card_owners:
+            bad.append(f"{rel}: card image {card_path} is also used by {card_owners[card_path]}")
+        else:
+            card_owners[card_path] = rel.as_posix()
         card = root / card_path
         if img != f"{SITE}/{card_path}":
             bad.append(f"{rel}: twitter:image {img} is not this page's card {card_path}")
@@ -541,13 +551,22 @@ def check(root):
         if BUNDLED not in src and "<!-- share:bar -->" not in src:
             bad.append(f"{rel}: no share bar")
         is_watch = "watch" in rel.parts[:1]
-        vs = [] if is_watch else videos(src)
-        if not is_watch and src.count("<!-- share:bar video -->") != len(vs):
+        if is_watch:
+            watch_pages.add(rel.as_posix())
+        vs = [] if is_watch or BUNDLED in src else videos(src)
+        if not is_watch and BUNDLED not in src and src.count("<!-- share:bar video -->") != len(vs):
             bad.append(f"{rel}: a video has no share bar")
         for v in vs:
             w = watch_dir(root, p, v) / "index.html"
+            w_rel = w.relative_to(root).as_posix()
+            if w_rel in expected:
+                bad.append(f"{rel}: video {v['mp4']} shares page {w_rel} with {expected[w_rel]}")
+            else:
+                expected[w_rel] = rel.as_posix()
             if not w.exists():
-                bad.append(f"{rel}: video {v['mp4']} has no page {w.relative_to(root)}")
+                bad.append(f"{rel}: video {v['mp4']} has no page {w_rel}")
+    for w_rel in sorted(watch_pages - set(expected)):
+        bad.append(f"{w_rel}: video page has no source video")
     if count == 0:
         print(f"share.py: no pages found in {root}", file=sys.stderr)
         return 1
@@ -604,7 +623,7 @@ def cards(root):
         if "watch" in p.relative_to(root).parts[:1]:
             continue
         info = page_info(root, p)
-        vs = videos(info["src"])
+        vs = [] if BUNDLED in info["src"] else videos(info["src"])
         poster_paths = {path.resolve() for v in vs if (path := local_asset(root, p, v["poster"]))}
         for v in vs:
             d = watch_dir(root, p, v)
