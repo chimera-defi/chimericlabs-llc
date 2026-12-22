@@ -32,8 +32,10 @@ CARD_W, CARD_H = 1200, 600  # 2:1, the ratio X documents for summary_large_image
 BUNDLED = 'type="__bundler/template"'
 BLOCK = re.compile(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", re.DOTALL)
 BAR = re.compile(r"\n<!-- share:bar video -->.*?<!-- /share:bar -->\n|<!-- share:bar -->.*?<!-- /share:bar -->\n", re.DOTALL)
-OLD_META = re.compile(r'[ \t]*<meta\s+(?:property="og:[^"]*"|name="twitter:[^"]*")\s+content="[^"]*"\s*/?>[ \t]*\n?')
-VIDEO = re.compile(r"<video\b([^>]*)>(.*?)</video>", re.DOTALL)
+TAG_BODY = r"""(?:[^>"']|"[^"]*"|'[^']*')*"""
+VIDEO = re.compile(rf"<video\b({TAG_BODY})>(.*?)</video>", re.DOTALL)
+HEADING = re.compile(rf"<(h[1-4])\b({TAG_BODY})>(.*?)</\1>", re.DOTALL)
+SUMMARY = re.compile(rf"<summary\b({TAG_BODY})>(.*?)</summary>", re.DOTALL)
 unesc, esc = html.unescape, lambda s: html.escape(s, quote=True)
 
 
@@ -117,6 +119,8 @@ def clean_tag(tag):
 
 def _file_mode(path):
     try:
+        if os.path.islink(path):
+            return 0o644
         return os.stat(path).st_mode & 0o777
     except OSError:
         return 0o644
@@ -201,10 +205,11 @@ def read_page(root, p):
         sys.exit(f"{p.relative_to(root)}: not valid UTF-8 ({error}); convert it before sharing it")
 
 
-def page_info(root, p, src=None):
+def page_info(root, p, src=None, metas=None):
     raw = read_page(root, p) if src is None else src
     src = BAR.sub("", raw)  # offsets of videos must not count bars written by an earlier run
-    metas = meta_map(src)
+    if metas is None:
+        metas = meta_map(raw)
     title = metas.get("og:title")
     if not title:
         title_tag = re.search(r"<title>(.*?)</title>", src, re.DOTALL)
@@ -238,9 +243,9 @@ def caption(src, prev_end, start, end):
 
 def videos(src):
     """Each shareable video in a page: its mp4, poster, title and caption, all from the page's own text."""
-    marks = [(m.start(), "h", text(m.group(3)), attr(m.group(2), "id")) for m in re.finditer(r"<(h[1-4])\b([^>]*)>(.*?)</\1>", src, re.DOTALL)]
-    for m in re.finditer(r"<summary\b[^>]*>(.*?)</summary>", src, re.DOTALL):
-        marks.append((m.start(), "s", text(m.group(1)), attr(src[src.rfind("<details", 0, m.start()):m.start()], "id")))
+    marks = [(m.start(), "h", text(m.group(3)), attr(m.group(2), "id")) for m in HEADING.finditer(src)]
+    for m in SUMMARY.finditer(src):
+        marks.append((m.start(), "s", text(m.group(2)), attr(src[src.rfind("<details", 0, m.start()):m.start()], "id")))
     marks.sort()
     out, prev_end = [], 0
     for m in VIDEO.finditer(src):
@@ -248,7 +253,12 @@ def videos(src):
         if "autoplay" in tag:  # decorative outro loop, not a film
             prev_end = m.end()
             continue
-        mp4 = re.search(r'<source\b[^>]*src="([^"]+\.mp4)"', inner)
+        mp4 = None
+        for sm in re.finditer(rf"<source\b({TAG_BODY})>", inner, re.DOTALL):
+            candidate = attr(sm.group(1), "src")
+            if candidate and candidate.endswith(".mp4"):
+                mp4 = candidate
+                break
         poster = attr(tag, "poster")
         if not (mp4 and poster):
             sys.exit(f"video without an mp4 and a poster near char {m.start()}")
@@ -258,13 +268,13 @@ def videos(src):
                 title, anchor = title or t, hid
                 break
         cap = caption(src, prev_end, m.start(), m.end())
-        out.append({"mp4": mp4.group(1), "poster": poster, "title": title, "caption": cap,
+        out.append({"mp4": mp4, "poster": poster, "title": title, "caption": cap,
                     "w": attr(tag, "width") or "1280", "h": attr(tag, "height") or "720",
                     "lang": attr(tag, "lang"), "anchor": anchor, "end": m.end(),
                     "tracks": re.findall(r"<track\b[^>]*>", inner)})
         prev_end = m.end()
         if not title:
-            sys.exit(f"video {mp4.group(1)} has no aria-label, heading or summary to title it")
+            sys.exit(f"video {mp4} has no aria-label, heading or summary to title it")
     titles = [v["title"] for v in out]
     for v in out:  # two videos with one title: tell them apart by their caption
         if titles.count(v["title"]) > 1 and v["caption"]:
@@ -302,6 +312,12 @@ def image_url(root, p):
     return f"{SITE}/{card_rel(root, p)}?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}"
 
 
+def _share_meta_tag(tag):
+    a = attrs(tag)
+    return (a.get("property") or "").strip().lower().startswith("og:") or \
+        (a.get("name") or "").strip().lower().startswith("twitter:")
+
+
 def tags(root, p, info, extra="", collapsible=False):
     t, d, u, img = info["title"], info["desc"], url_of(root, p), image_url(root, p)
     try:
@@ -322,7 +338,8 @@ def tags(root, p, info, extra="", collapsible=False):
 
 
 def put_block(src, block):
-    src = BLOCK.sub("", OLD_META.sub("", src))
+    src = BLOCK.sub("", src)
+    src = META.sub(lambda m: "" if _share_meta_tag(m.group(0)) else m.group(0), src)
     if "</head>" not in src:
         sys.exit("no </head> to put the share tags before")
     return src.replace("</head>", block + "</head>", 1)
@@ -492,8 +509,8 @@ def check(root):
     for p in pages(root):
         count += 1
         rel, src = p.relative_to(root), read_page(root, p)
-        info = page_info(root, p, src)
         metas = meta_map(src)
+        info = page_info(root, p, src, metas)
         want = {"og:title": info["title"], "og:url": url_of(root, p), "twitter:card": "summary_large_image"}
         for k, v in want.items():
             got = metas.get(k)

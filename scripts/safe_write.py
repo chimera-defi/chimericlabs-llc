@@ -8,7 +8,10 @@ from pathlib import Path
 
 def _mode(path):
     try:
-        return Path(path).stat().st_mode & 0o777
+        path = Path(path)
+        if path.is_symlink():  # do not read metadata of a file outside the site through a symlink
+            return 0o644
+        return path.stat().st_mode & 0o777
     except OSError:
         return 0o644
 
