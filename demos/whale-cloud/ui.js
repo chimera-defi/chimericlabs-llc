@@ -1,6 +1,6 @@
 // The scene owns the breach clock and camera. The dock owns the visible daylight clock.
 const $ = id => document.getElementById(id);
-const modes = ['orbit', 'sun', 'fly'];
+const modes = ['orbit', 'sun', 'fly', 'ride'];
 const keyed = { azimuth: null, elevation: null };
 const wrap = a => a - 360 * Math.floor((a + 180) / 360);
 
@@ -19,7 +19,9 @@ export const mountUI = live => {
     $('cycle').setAttribute('aria-pressed', cycling);
     const mode = sun ? 'sun' : p.cam;
     for (const id of modes) $(id).setAttribute('aria-pressed', mode === id);
-    $('hint').textContent = sun ? 'Drag to move the sun · pinch or scroll to zoom' : 'Drag to orbit · pinch or scroll to zoom · G flies';
+    $('hint').textContent = p.cam === 'ride' ? 'Steer ← → · W speeds up · Space jumps' : sun ? 'Drag to move the sun · pinch or scroll to zoom' : 'Drag to orbit · pinch or scroll to zoom · G flies';
+    $('touch').hidden = p.cam !== 'ride';
+    $('time').disabled = p.cam === 'ride';
     for (const id of ['cover', 'wind', 'cut']) $(id).value = p[id] ?? 0;
     $('section').value = Math.round((p.cut ?? 0) * 100) + '%';
     syncLight();
@@ -89,8 +91,11 @@ export const mountUI = live => {
   }, true);
 
   const setCam = mode => {
+    if (mode === 'ride' && p.cam === 'ride') mode = 'orbit';
     sun = mode === 'sun';
+    if (mode === 'ride') setPanel(false);
     live.update({ cam: sun ? 'orbit' : mode });
+    if (mode === 'ride') $('ride').blur();
     sync();
   };
   for (const id of modes) $(id).onclick = () => setCam(id);
@@ -107,9 +112,18 @@ export const mountUI = live => {
     if (e.key === 'Escape' && !panel.hidden) { setPanel(false); more.focus(); }
     const fly = e.key === 'g' || e.key === 'G';
     if (e.target !== document.body && !(fly && e.target.closest('button'))) return;
-    if (e.key === ' ') { e.preventDefault(); play.click(); }
+    if (e.key === ' ' && p.cam !== 'ride') { e.preventDefault(); play.click(); }
     if (fly) setCam(p.cam === 'fly' ? 'orbit' : 'fly');
   });
+
+  const hold = (id, name) => {
+    const b = $(id), release = e => { live.ride.setInput(name, false); e.preventDefault(); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} live.ride.setInput(name, true); });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(type, release);
+  };
+  hold('tleft', 'left'); hold('tright', 'right');
+  $('tjump').addEventListener('pointerdown', e => { e.preventDefault(); live.ride.jump(); });
+  $('tjump').addEventListener('click', e => { if (!e.detail) live.ride.jump(); });   // keyboard activation
 
   let lastStats = 0, shown = '', light = '';
   live.onFrame = (t, s) => {

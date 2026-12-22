@@ -67,7 +67,15 @@
     header { gap: 8px; padding-left: 12px; }
     header a { font-size: 13px; padding: 0 9px; }
   }
-  @media (max-width: 370px) { .seg svg { display: none; } }
+  #touch { position: fixed; left: 0; right: 0; bottom: calc(124px + env(safe-area-inset-bottom)); z-index: 3;
+    display: none; align-items: end; justify-content: space-between; padding: 0 18px; pointer-events: none; }
+  #touch .pad { display: flex; gap: 12px; }
+  #touch button { width: 62px; height: 62px; min-width: 62px; padding: 0; border-radius: 50%; pointer-events: auto;
+    background: color-mix(in srgb, var(--panel) 78%, transparent); color: var(--ink); backdrop-filter: blur(14px); }
+  #touch button svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #tjump { width: 76px; height: 76px; min-width: 76px; font-weight: 650; }
+  @media (max-width: 699px), (pointer: coarse) { #touch:not([hidden]) { display: flex; } }
+  @media (max-width: 440px) { .seg svg { display: none; } }
 </style>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
@@ -110,13 +118,15 @@
   <div id="bar">
     <button id="play" aria-pressed="true">Pause</button>
     <input id="time" type="range" min="0" max="10" step="0.01" value="0" aria-label="Breach time in seconds">
-    <div class="seg" role="group" aria-label="Drag mode">
+    <div class="seg" role="group" aria-label="Camera mode">
       <button id="orbit" aria-pressed="true">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="3" transform="rotate(-32 12 12)"/></svg>Orbit</button>
       <button id="sun" aria-pressed="false">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Sun</button>
       <button id="fly" aria-pressed="false">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8zM11 13 21 3"/></svg>Fly</button>
+      <button id="ride" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15c4-2 14-2 18 0M6 15l2 3m8-3-2 3M12 4v7m0 0 4-3m-4 3L8 8"/></svg>Ride</button>
     </div>
     <button id="cycle" aria-pressed="false" aria-label="Cycle time of day">Cycle</button>
     <button id="more" aria-expanded="false" aria-controls="panel">Controls</button>
@@ -134,6 +144,13 @@
     <div><label for="wind">Wind</label><input id="wind" type="range" min="0" max="3" step="0.01" value="1"></div>
     <div class="foot"><button id="reset">Reset</button><span id="hint">Drag to orbit · pinch or scroll to zoom · G flies</span><span id="stats">Quality auto</span></div>
   </div>
+</div>
+<div id="touch" hidden>
+  <div class="pad">
+    <button id="tleft" aria-label="Steer left"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="tright" aria-label="Steer right"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <button id="tjump" aria-label="Jump">Jump</button>
 </div>
 <header>
   <h1>Whale above the clouds</h1>
