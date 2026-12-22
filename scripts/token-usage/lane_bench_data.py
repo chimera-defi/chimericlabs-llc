@@ -25,7 +25,7 @@ FMT = "%Y-%m-%dT%H:%MZ"
 HOURS = 48
 MIN_JOBS = 10
 MIN_SPEED_RUNS = 10
-# (id, name, billing, telemetry lanes). billing: plan | payg | trial | free
+# (id, name, billing, telemetry lanes). billing: plan | payg | trial | free | unmetered
 GROUPS = [
     ("fireworks", "Fireworks", "plan", ["fireworks"]),
     ("opencode-go", "OpenCode Go", "plan", ["godeepseek"]),
@@ -38,12 +38,13 @@ GROUPS = [
     ("prime-paid", "Prime Paid", "payg", ["primepaid"]),
     ("claude-haiku", "Claude API (Haiku)", "payg", ["apihaiku"]),
     ("hamster", "Hamster", "trial", ["hamster"]),
-    ("savant-subq", "Savant + SubQ", "free", ["savant", "savantgo", "subq"]),
+    ("savant-subq", "Savant + SubQ", "unmetered", ["savant", "savantgo", "subq"]),
     ("prime-free", "Prime Free", "free", ["prime"]),
     ("opencode-free", "OpenCode Free", "free", ["free"]),
 ]
 KIND_ORDER = ["plan", "pay as you go", "trial credit", "free"]
-KIND = {"plan": "plan", "payg": "pay as you go", "trial": "trial credit", "free": "free"}
+KIND = {"plan": "plan", "payg": "pay as you go", "trial": "trial credit", "free": "free",
+        "unmetered": "pay as you go"}
 TYPE_CODE = {"build": "b", "review": "r", "scan": "s", "plan": "p"}
 
 
@@ -99,6 +100,8 @@ def group_metrics(con, name, billing, lanes, j, a, u):
         costed = j
     elif billing == "free":
         usd, periods, costed = 0.0, None, j
+    elif billing == "unmetered":  # paid, but the cost is not recorded per job: leave it blank, never 0
+        usd, periods, costed = 0.0, None, []
     else:
         periods = None
         costed = [r for r in j if r["cost_usd"] is not None]
@@ -189,10 +192,10 @@ def build(con, until):
     notes = [
         f"Window: {HOURS} hours to {as_of}; jobs are counted from their start time and each build brief once per provider, so retries do not inflate a denominator.",
         "Good jobs are the swarm's shared success count (a build: a commit or a named report; a review: a VERDICT line). Good jobs per running hour = good jobs divided by the hours those jobs ran.",
-        f"Cost per good job: plan lanes use the plan price in force for {days}/30 of a month divided by good jobs (not a per-job charge); pay-as-you-go and trial lanes use their telemetry cost (reported or estimated); free lanes are 0. Pay-as-you-go and trial cost per good job counts only good jobs with a recorded cost, and cost is blank when under half a lane's jobs have one. Plan prices appear nowhere on the page.",
+        f"Cost per good job: plan lanes use the plan price in force for {days}/30 of a month divided by good jobs (not a per-job charge); pay-as-you-go and trial lanes use their telemetry cost (reported or estimated); free lanes are 0 and a paid lane whose cost is not metered is blank. Pay-as-you-go and trial cost per good job counts only good jobs with a recorded cost, and cost is blank when under half a lane's jobs have one. Plan prices appear nowhere on the page.",
         "Keep or drop is judged on builds only: landed build briefs divided by build briefs, kept at 20% or more. Reviews, scans and plan jobs are not in the denominator.",
         "Best value is the kept non-free provider with the lowest cost per landed build.",
-        "Savant and SubQ are one group (the SubQ Savant lanes). SubQ's per-token cost is not recorded in telemetry, so the group's cost shows 0.",
+        "Savant and SubQ are one group (the SubQ Savant lanes). SubQ is paid, but its per-call cost is not recorded in telemetry, so the group's cost is left blank rather than shown as 0.",
         "Tokens/s is the median over measured runs and is blank under 10 runs.",
         f"Lanes with fewer than {MIN_JOBS} jobs in the window ({', '.join(excluded) or 'none'}) and lanes without jobs in the window are left out. No quota, renewal or account details are shown.",
     ]
