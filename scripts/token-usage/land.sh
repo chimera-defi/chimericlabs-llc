@@ -51,13 +51,15 @@ python3 scripts/build_building_page.py            # regenerate: it follows resea
 python3 scripts/build_building_page.py --check
 python3 scripts/share.py check .                  # Deploy Pages runs this; a page without share tags blocks the deploy after the merge
 # share.py apply (run by refresh.sh for the generator page) reorders tags on other pages: keep only the refresh's own paths
-git checkout -q -- . ':!research/data' ':!research/token-usage' ':!research/building' ':!docs'
+git checkout -q -- . ':!research/data' ':!research/token-usage' ':!research/building' ':!research/lane-bench/data.json' ':!docs'
 git add -A
 if [ -n "$(git status --porcelain)" ]; then
   OUT=$(git diff --cached --name-only -- . ':!research' ':!docs')
   [ -z "$OUT" ] || { echo "refusing: files outside research/ and docs/:"; echo "$OUT"; exit 1; }
   # the same leak grep as the manual pre-push gate, over added lines only (not removals or file headers)
   if git diff --cached -U0 --no-color | awk '/^diff --git /{h=0;next} /^@@ /{h=1;next} h && /^\+/{print substr($0,2)}' | grep -iE 'hetzner|P&L|not for public|private;|costs_ledger|claude-session|claude\.ai/'; then echo "refusing: leak string in the staged diff"; exit 1; fi
+  # lane-bench data is public numbers only: no private fields may appear in it
+  if git diff --cached --name-only | grep -qx 'research/lane-bench/data.json' && git diff --cached -U0 -- research/lane-bench/data.json | grep -E '^\+.*"(api_key|secret|password|session_text|transcript|prompt|balance|monthly_price|plan_price|quota)"'; then echo "refusing: private field in lane-bench data"; exit 1; fi
   git commit -q -m "Data refresh through $DAY (unattended)
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"

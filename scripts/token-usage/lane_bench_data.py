@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Lane bench data: 48 hours of swarm telemetry -> research/lane-bench/data.json.
+
+usage: lane_bench_data.py [--out PATH] [--private PATH] [--now 2026-12-22T08:00Z] [--db PATH]
+Reads telemetry.db read-only. --private also writes the full per-provider and per-job object for a
+private page; PATH must lie outside the repository. Any failure (unknown lane with 10+ jobs, a plan
+lane without a price covering the window, no database) exits 1 and writes nothing.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sqlite3
+import statistics
+import sys
+import tempfile
+import urllib.parse
+from collections import Counter
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+DEFAULT_DB = Path.home() / ".sessions/launcher-ledger/swarm/telemetry.db"
+DEFAULT_OUT = REPO / "research/lane-bench/data.json"
+FMT = "%Y-%m-%dT%H:%MZ"
+HOURS = 48
+MIN_JOBS = 10
+MIN_SPEED_RUNS = 10
+# (id, name, billing, telemetry lanes). billing: plan | payg | trial | free
+GROUPS = [
+    ("fireworks", "Fireworks", "plan", ["fireworks"]),
+    ("opencode-go", "OpenCode Go", "plan", ["godeepseek"]),
+    ("vercel", "Vercel", "plan", ["vercel"]),
+    ("commandcode", "Command Code", "plan", ["commandcode"]),
+    ("opendesign", "OpenDesign", "plan", ["opendesign"]),
+    ("omp", "OMP", "plan", ["omp"]),
+    ("devin", "Devin", "plan", ["devin", "devinhaiku", "devinsonnet", "devinopus"]),
+    ("deepseek-paid", "DeepSeek paid (Zen)", "payg", ["deepseek"]),
+    ("prime-paid", "Prime Paid", "payg", ["primepaid"]),
+    ("claude-haiku", "Claude API (Haiku)", "payg", ["apihaiku"]),
+    ("hamster", "Hamster", "trial", ["hamster"]),
+    ("savant-subq", "Savant + SubQ", "free", ["savant", "savantgo", "subq"]),
+    ("prime-free", "Prime Free", "free", ["prime"]),
+    ("opencode-free", "OpenCode Free", "free", ["free"]),
+]
+KIND_ORDER = ["plan", "pay as you go", "trial credit", "free"]
+KIND = {"plan": "plan", "payg": "pay as you go", "trial": "trial credit", "free": "free"}
+TYPE_CODE = {"build": "b", "review": "r", "scan": "s", "plan": "p"}
+
+
+PUBLIC_ROW_KEYS = ("provider", "kind", "jobs", "good_jobs", "success_pct", "cents_per_good_job",
+                   "good_jobs_per_running_hour", "tokens_per_s", "speed_runs", "build_briefs", "build_lands",
+                   "land_pct", "cents_per_landed_build", "verdict", "best_value")
+
+
+class Incomplete(Exception):
+    """The run cannot produce a complete, correct file; the published file stays."""
+
+
+def parse(text):
+    return dt.datetime.strptime(text, FMT)
+
+
+def med(values, digits):
+    return round(statistics.median(values), digits) if len(values) >= MIN_JOBS else None
+
+
+def plan_cost(con, lane, a, u):
+    """USD spent on a plan lane in [a, u): each price row applies from its ts until the next; the first from a."""
+    hist = [(parse(ts), usd) for ts, usd in con.execute(
+        "select ts, plan_usd from lane_hist where lane=? and plan_usd>0 order by ts", (lane,))]
+    usd, periods, covered = 0.0, [], 0.0
+    for i, (t, price) in enumerate(hist):
+        s = a if i == 0 else max(t, a)  # the first known price applies from the window start
+        e = min(hist[i + 1][0], u) if i + 1 < len(hist) else u
+        if e <= s:
+            continue
+        hrs = (e - s).total_seconds() / 3600
+        usd += price * hrs / 720
+        covered += hrs
+        if periods and periods[-1]["usd_month"] == price:
+            periods[-1]["hours"] = round(periods[-1]["hours"] + hrs, 1)
+        else:
+            periods.append({"usd_month": price, "hours": round(hrs, 1)})
+    if covered < HOURS - 0.01:
+        raise Incomplete(f"{lane}: plan price in force covers {covered:.1f} of {HOURS} hours (missing price)")
+    return usd, periods
+
+
+def landed_builds(rows):
+    return len({r["brief_id"] for r in rows if r["brief_type"] == "build" and r["landed"] == 1})
+
+
+def group_metrics(con, name, billing, lanes, j, a, u):
+    """One provider's numbers: the public row and the private detail are both taken from this dict."""
+    good = [r for r in j if r["success"] == 1]
+    builds = {r["brief_id"] for r in j if r["brief_type"] == "build"}
+    if billing == "plan":
+        usd, periods = plan_cost(con, lanes[0], a, u)
+        costed = j
+    elif billing == "free":
+        usd, periods, costed = 0.0, None, j
+    else:
+        periods = None
+        costed = [r for r in j if r["cost_usd"] is not None]
+        usd = sum(r["cost_usd"] for r in costed)
+    ok = 2 * len(costed) >= len(j)  # under half the jobs priced: the cost is unknown, not zero
+    kg = sum(1 for r in costed if r["success"] == 1)
+    kl = landed_builds(costed)
+    if billing == "free":
+        cents_good, cents_land = 0.0, (0.0 if landed_builds(j) else None)
+    else:
+        cents_good = round(100 * usd / kg, 3) if ok and kg else None
+        cents_land = round(100 * usd / kl, 2) if ok and kl else None
+    speeds = [r["tps"] for r in j if r["tps"] is not None and r["tps"] > 0]
+    kk = [r for r in j if None not in (r["tok_output"], r["tok_in_fresh"], r["tok_cache_read"])]
+    tg = sum(1 for r in kk if r["success"] == 1)
+    hours = sum(r["dur_s"] or 0 for r in j) / 3600
+    models, efforts = Counter(), Counter()
+    for r in j:
+        models[r["model_key"]] += bool(r["model_key"])
+        efforts[r["effort"]] += bool(r["effort"])
+    quota = {}
+    for r in con.execute("select window, used_frac, ts from meter where lane=? and ts<=? order by ts", (lanes[0], u.strftime(FMT))):
+        if r["used_frac"] is not None:
+            quota[r["window"]] = {"used_pct": round(100 * r["used_frac"], 1), "read_at": r["ts"]}
+    return {
+        "name": name, "kind": billing, "jobs": len(j), "good_jobs": len(good),
+        "success_pct": round(100 * len(good) / len(j), 1),
+        "build_briefs": len(builds), "landed_builds": landed_builds(j),
+        "land_pct": round(100 * landed_builds(j) / len(builds), 1) if len(builds) >= MIN_JOBS else None,
+        "cost_usd": round(usd, 4) if ok else None, "cost_jobs": len(costed),
+        "cents_per_good_job": cents_good, "cents_per_landed_build": cents_land, "cost_periods": periods,
+        "tokens_per_good_job": round(sum(r["tok_in_fresh"] + r["tok_cache_read"] + r["tok_output"] for r in kk) / tg)
+        if len(kk) >= MIN_JOBS and tg else None,
+        "tokens_jobs": len(kk),
+        "token_kinds": {"fresh_in": sum(r["tok_in_fresh"] for r in kk), "cache_read": sum(r["tok_cache_read"] for r in kk),
+                        "output": sum(r["tok_output"] for r in kk), "jobs": len(kk)} if len(kk) >= MIN_JOBS else None,
+        "good_jobs_per_running_hour": round(len(good) / hours, 1) if hours > 0 else None,
+        "tokens_per_s": round(statistics.median(speeds)) if len(speeds) >= MIN_SPEED_RUNS else None,
+        "speed_runs": len(speeds),
+        "wait_s": med([r["wait_s"] for r in j if r["wait_s"] is not None], 1),
+        "run_min": med([r["dur_s"] / 60 for r in j if r["dur_s"] is not None], 1),
+        "models": [{"name": n, "jobs": q} for n, q in sorted(models.items(), key=lambda x: (-x[1], x[0])) if n],
+        "efforts": [{"name": n, "jobs": q} for n, q in sorted(efforts.items(), key=lambda x: (-x[1], x[0])) if n],
+        "job_mix": dict(Counter(r["brief_type"] or "other" for r in j)),
+        "quota": quota or None,
+    }
+
+
+def build(con, until):
+    a = until - dt.timedelta(hours=HOURS)
+    jobs = [dict(r) for r in con.execute(
+        "select * from jobs where started>=? and started<? order by started",
+        (a.strftime(FMT), until.strftime(FMT)))]
+    mapped = {lane for _, _, _, lanes in GROUPS for lane in lanes}
+    unmapped = Counter(r["lane"] for r in jobs if r["lane"] not in mapped)
+    too_many = {lane: n for lane, n in unmapped.items() if n >= MIN_JOBS}
+    if too_many:
+        raise Incomplete(f"unknown lane mapping with 10+ jobs: {too_many}; add it to GROUPS")
+    excluded = sorted(lane for lane in unmapped)
+    providers, public, job_rows = [], [], []
+    for pid, name, billing, lanes in GROUPS:
+        j = [r for r in jobs if r["lane"] in lanes]
+        if len(j) < MIN_JOBS:
+            continue
+        m = group_metrics(con, name, billing, lanes, j, a, until)
+        m["id"] = pid
+        providers.append(m)
+        for r in j:
+            job_rows.append([len(providers) - 1, round((parse(r["started"]) - a).total_seconds() / 60),
+                             round(r["dur_s"] / 60, 1) if r["dur_s"] is not None else None,
+                             2 if r["landed"] == 1 else 1 if r["success"] == 1 else 0,
+                             TYPE_CODE.get(r["brief_type"], "o")])
+        pub_row = {"provider": name, "kind": KIND[billing], "jobs": m["jobs"], "good_jobs": m["good_jobs"],
+                   "success_pct": m["success_pct"], "cents_per_good_job": m["cents_per_good_job"],
+                   "good_jobs_per_running_hour": m["good_jobs_per_running_hour"], "tokens_per_s": m["tokens_per_s"],
+                   "speed_runs": m["speed_runs"], "build_briefs": m["build_briefs"], "build_lands": m["landed_builds"],
+                   "land_pct": m["land_pct"], "cents_per_landed_build": m["cents_per_landed_build"],
+                   "verdict": "Keep" if (m["land_pct"] or 0) >= 20.0 else "Drop", "best_value": False}
+        public.append(pub_row)
+    if not public:
+        raise Incomplete("no provider reached 10 jobs in the window")
+    public.sort(key=lambda r: KIND_ORDER.index(r["kind"]))  # stable: plan, pay as you go, trial credit, free
+    candidates = [r for r in public if r["kind"] != "free" and r["verdict"] == "Keep" and r["cents_per_landed_build"] is not None]
+    if candidates:
+        min(candidates, key=lambda r: (r["cents_per_landed_build"], -r["build_lands"], r["provider"]))["best_value"] = True
+    as_of = until.strftime("%Y-%m-%d %H:%M UTC")
+    days = HOURS // 24
+    notes = [
+        f"Window: {HOURS} hours to {as_of}; jobs are counted from their start time and each build brief once per provider, so retries do not inflate a denominator.",
+        "Good jobs are the swarm's shared success count (a build: a commit or a named report; a review: a VERDICT line). Good jobs per running hour = good jobs divided by the hours those jobs ran.",
+        f"Cost per good job: plan lanes use the plan price in force for {days}/30 of a month divided by good jobs (not a per-job charge); pay-as-you-go and trial lanes use their telemetry cost (reported or estimated); free lanes are 0. Pay-as-you-go and trial cost per good job counts only good jobs with a recorded cost, and cost is blank when under half a lane's jobs have one. Plan prices appear nowhere on the page.",
+        "Keep or drop is judged on builds only: landed build briefs divided by build briefs, kept at 20% or more. Reviews, scans and plan jobs are not in the denominator.",
+        "Best value is the kept non-free provider with the lowest cost per landed build.",
+        "Savant and SubQ are one group (the SubQ Savant lanes). SubQ's per-token cost is not recorded in telemetry, so the group's cost shows 0.",
+        "Tokens/s is the median over measured runs and is blank under 10 runs.",
+        f"Lanes with fewer than {MIN_JOBS} jobs in the window ({', '.join(excluded) or 'none'}) and lanes without jobs in the window are left out. No quota, renewal or account details are shown.",
+    ]
+    start, end = a.strftime(FMT), until.strftime(FMT)
+    pub = {"window": f"{HOURS} hours to {as_of}", "as_of": as_of, "start": start, "end": end,
+           "notes": notes, "rows": public}
+    priv = {"schema": 1, "window": {"from": start, "to": end, "hours": HOURS},
+            "job_fields": ["provider_index", "start_min", "run_min", "state_0failed_1good_2landed", "type_b_r_s_p_o"],
+            "providers": providers, "jobs": sorted(job_rows, key=lambda r: (r[1], r[0], str(r)))}
+    return pub, priv
+
+
+def write_atomic(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".lane_bench.")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, path)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--db", default=os.environ.get("SWARM_TELEMETRY_DB", str(DEFAULT_DB)))
+    ap.add_argument("--out", default=str(DEFAULT_OUT))
+    ap.add_argument("--private", help="also write the full object here (outside the repository)")
+    ap.add_argument("--now", help="window end, e.g. 2026-12-22T08:00Z (default: this UTC hour)")
+    args = ap.parse_args(argv)
+    try:
+        if args.private and Path(args.private).resolve().is_relative_to(REPO):
+            raise Incomplete("--private refuses a path inside the repository")
+        until = parse(args.now) if args.now else dt.datetime.now(dt.timezone.utc).replace(
+            tzinfo=None, minute=0, second=0, microsecond=0)
+        db = Path(args.db)
+        if not db.is_file():
+            raise Incomplete(f"telemetry database not found: {db}")
+        con = sqlite3.connect(f"file:{urllib.parse.quote(str(db.resolve()))}?mode=ro", uri=True, timeout=20)
+        con.row_factory = sqlite3.Row
+        try:
+            pub, priv = build(con, until)
+        finally:
+            con.close()
+    except Exception as exc:  # any failure: say why, keep the published file, exit 1
+        print(f"lane_bench_data: {exc}; published file kept", file=sys.stderr)
+        return 1
+    if args.private:
+        write_atomic(Path(args.private), json.dumps(priv, separators=(",", ":")) + "\n")
+    write_atomic(Path(args.out), json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
+    print(f"wrote {args.out} ({len(pub['rows'])} providers, window {pub['window']})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

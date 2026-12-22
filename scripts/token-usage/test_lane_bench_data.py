@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Tests for lane_bench_data.py on a small fixture with the real telemetry.db columns.
+
+Run: python3 -I -m unittest scripts/token-usage/test_lane_bench_data.py
+"""
+import datetime as dt
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import lane_bench_data as lbd  # noqa: E402
+
+UNTIL = dt.datetime(2026, 12, 22, 8, 0)
+START = UNTIL - dt.timedelta(hours=48)
+SCHEMA = """
+CREATE TABLE jobs (id TEXT PRIMARY KEY, lane TEXT, brief_type TEXT, brief_id TEXT, started TEXT, dur_s REAL,
+  wait_s REAL, tps REAL, cost_usd REAL, landed INTEGER DEFAULT 0, success INTEGER, model_key TEXT, effort TEXT,
+  tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER);
+CREATE TABLE lane_hist (lane TEXT, ts TEXT, plan_usd REAL, plan_period TEXT, PRIMARY KEY (lane, ts));
+CREATE TABLE meter (ts TEXT, lane TEXT, window TEXT, used_frac REAL, PRIMARY KEY (ts, lane, window));
+"""
+
+
+def stamp(t):
+    return t.strftime("%Y-%m-%dT%H:%MZ")
+
+
+class LaneBench(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.db = self.dir / "telemetry.db"
+        self.con = sqlite3.connect(self.db)
+        self.con.executescript(SCHEMA)
+        self.n = 0
+        # fireworks: a plan at 8 USD/month for the whole window (2/30 month = 0.5333 USD)
+        self.con.execute("INSERT INTO lane_hist VALUES ('fireworks', ?, 8.0, 'month')", (stamp(START - dt.timedelta(days=1)),))
+        # deepseek: pay as you go, 12 jobs, 10 with a cost of 1 cent each
+        for i in range(12):
+            self.job("deepseek", "build" if i < 6 else "review", success=1 if i < 9 else 0, landed=1 if i < 3 else 0,
+                     cost=0.01 if i < 10 else None, hour=i)
+        for i in range(12):
+            self.job("fireworks", "build" if i < 6 else "review", success=1, landed=1 if i < 3 else 0,
+                     hour=i, tok=(1000, 2000, 300))
+        for i in range(10):
+            self.job("free", "scan", success=1, hour=i)
+        self.con.commit()
+
+    def job(self, lane, btype, success, landed=0, hour=0, cost=None, tok=None):
+        self.n += 1
+        t = START + dt.timedelta(hours=hour, minutes=5)
+        tin, tcache, tout = tok or (None, None, None)
+        self.con.execute("INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+            f"j{self.n}", lane, btype, f"{lane}-b{hour // 2}", stamp(t), 600.0, 30.0, 50.0 + hour,
+            cost, landed, success, "m", "high", tin, tcache, tout))
+        self.con.commit()
+
+    def run_main(self, *extra, out=None):
+        out = out or self.dir / "out.json"
+        return lbd.main(["--db", str(self.db), "--out", str(out), "--now", stamp(UNTIL), *extra])
+
+    def test_costs_follow_reference(self):
+        out = self.dir / "out.json"
+        self.assertEqual(self.run_main(out=out), 0)
+        rows = {r["provider"]: r for r in json.loads(out.read_text())["rows"]}
+        fw = rows["Fireworks"]
+        self.assertEqual(fw["kind"], "plan")
+        self.assertAlmostEqual(fw["cents_per_good_job"], round(100 * 8 * 2 / 30 / 12, 3), places=3)
+        self.assertEqual(fw["build_lands"], 2)  # 3 landed jobs are 2 build briefs (b0, b1)
+        dz = rows["DeepSeek paid (Zen)"]
+        self.assertEqual(dz["kind"], "pay as you go")
+        self.assertEqual(dz["cents_per_good_job"], round(10 / 9, 3))  # 10 priced good jobs cost 10c
+        self.assertIsNone(rows.get("Hamster"))
+        self.assertEqual(rows["OpenCode Free"]["cents_per_good_job"], 0.0)
+
+    def test_public_file_has_only_public_keys(self):
+        out = self.dir / "out.json"
+        self.run_main(out=out)
+        data = json.loads(out.read_text())
+        self.assertEqual(list(data), ["window", "as_of", "start", "end", "notes", "rows"])
+        self.assertEqual(data["end"], "2026-12-22T08:00Z")
+        keys = set().union(*(r.keys() for r in data["rows"]))
+        self.assertEqual(keys, set(lbd.PUBLIC_ROW_KEYS))
+        text = json.dumps(data["rows"]).lower()  # the notes name "quota" on purpose; the rows must not
+        for word in ("api_key", "secret", "monthly_usd", "quota", "session_text", "prompt", "price"):
+            self.assertNotIn(word, text, word)
+
+    def test_private_file_written_and_refused_in_repo(self):
+        priv = self.dir / "private.json"
+        self.assertEqual(self.run_main("--private", str(priv)), 0)
+        self.assertIn("providers", json.loads(priv.read_text()))
+        in_repo = lbd.REPO / "research" / "lane-bench" / "should-not-exist.json"
+        self.assertEqual(self.run_main("--private", str(in_repo), out=self.dir / "x.json"), 1)
+        self.assertFalse(in_repo.exists())
+
+    def test_unknown_lane_with_ten_jobs_keeps_published_file(self):
+        out = self.dir / "out.json"
+        out.write_text("PUBLISHED")
+        for i in range(10):
+            self.job("mystery", "build", success=1, landed=0, hour=i)
+        self.assertEqual(self.run_main(out=out), 1)
+        self.assertEqual(out.read_text(), "PUBLISHED")
+
+    def test_missing_plan_price_exits_non_zero(self):
+        out = self.dir / "out.json"
+        out.write_text("PUBLISHED")
+        self.con.execute("DELETE FROM lane_hist")
+        self.con.commit()
+        self.assertEqual(self.run_main(out=out), 1)
+        self.assertEqual(out.read_text(), "PUBLISHED")
+
+    def test_missing_database_exits_non_zero(self):
+        self.assertEqual(lbd.main(["--db", str(self.dir / "none.db"), "--out", str(self.dir / "o.json"),
+                                   "--now", stamp(UNTIL)]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
