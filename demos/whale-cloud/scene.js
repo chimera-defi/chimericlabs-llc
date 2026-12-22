@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { makeWhale } from './whale.js';
 import { createClouds } from './clouds.js';
+import { makeRide } from './ride.js';
 THREE.ColorManagement.enabled = false;
 
 const q = new URLSearchParams(location.search), film = q.get('film') === '1', msg = document.getElementById('msg');
@@ -206,6 +207,7 @@ const mPts = new THREE.Points(mg, new THREE.ShaderMaterial({ transparent: true, 
   vertexShader: 'attribute float alpha, size; varying float vA; uniform float px; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); float s = size*px/-mv.z; vA = alpha*clamp(s/6., .25, 1.); gl_PointSize = max(s, 2.); gl_Position = projectionMatrix*mv; }',
   fragmentShader: 'varying float vA; uniform vec3 sunCol, glowCol; uniform float night; void main(){ float d = length(gl_PointCoord - .5)*2.; vec3 lit = mix(vec3(1.28, 1.17, 1.02), sunCol, .22); gl_FragColor = vec4(mix(lit, glowCol*1.3, night*.75), smoothstep(1., .12, d)*vA); }' }));
 mPts.frustumCulled = false; mPts.renderOrder = 2; dScene.add(mPts);
+const ride = makeRide(THREE, { whale, pointAt, clouds, wScene, fxScene: dScene, camera: cam, T, tHit });
 function spoutAt(t) {
   for (let i = 0; i < MN; i++) {
     const m = mist[i], age = t - m.t0, pr = age / m.life; mal[i] = 0; if (age < 0 || pr > 1) continue;
@@ -279,7 +281,7 @@ function startLive() {
   const pts = new Map(); let pinch0 = 0;
   const lim = () => { view.r = clamp(view.r, 4, 40); view.pitch = clamp(view.pitch, Math.asin(clamp((2.5 - P0.y) / view.r, -1, 1)), 1.35); camMoved = true; poke(); };
   const takeOver = () => { if (P.cam === 'fly') P.cam = 'orbit'; };
-  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  canvas.addEventListener('pointerdown', e => { if (P.cam === 'ride') return; canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); dragging = true; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   canvas.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (e.defaultPrevented) return;
@@ -291,7 +293,21 @@ function startLive() {
   });
   const up = e => { pts.delete(e.pointerId); pinch0 = 0; if (!pts.size) dragging = false; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); takeOver(); view.r *= Math.exp(e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .001); lim(); }, { passive: false });   // line-mode wheels (Firefox) report lines, not pixels
+  canvas.addEventListener('wheel', e => { e.preventDefault(); if (P.cam === 'ride') return; takeOver(); view.r *= Math.exp(e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .001); lim(); }, { passive: false });   // line-mode wheels (Firefox) report lines, not pixels
+  const rideKeys = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down' };
+  addEventListener('keydown', e => {
+    if (P.cam !== 'ride' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
+    if (e.key === 'Escape' && document.getElementById('panel')?.hidden === false) return;   // the panel closes first
+    if (e.key === ' ' && e.target?.tagName === 'BUTTON') return;                             // a focused button keeps Space
+    const k = rideKeys[e.key];
+    if (k) { ride.setInput(k, true); e.preventDefault(); }
+    if (e.key === ' ') { if (!e.repeat) ride.jump(); e.preventDefault(); }
+    if (e.key === 'Escape') { live.update({ cam: 'orbit' }); e.preventDefault(); }
+  });
+  addEventListener('keyup', e => {
+    const k = rideKeys[e.key];
+    if (k && P.cam === 'ride') { ride.setInput(k, false); e.preventDefault(); }
+  });
   // Closed centripetal spline. Skim the near lip, cross the window and climb out behind it.
   const rail = new THREE.CatmullRomCurve3([
     [-2,4.4,9], [-5.25,3.8,4], [-6.1,3.15,-1], [-6.1,3.6,-5], [-6.1,3.8,-9],
@@ -319,31 +335,40 @@ function startLive() {
     scale = still ? 1 : LV[lv];
     // settling restarts the history when motion stops or the time jumps while still, so a pause or scrub sharpens at full scale with no trails
     const settle = still && (!wasStill || t !== drawnT); wasStill = still;
-    if (settle || !(still && clouds.samples >= 48)) {
-      if (P.cam === 'fly') placeFlight(); else place(view);
-      frame(t, { reset: camMoved || settle, live: true, moving: !still }); drawnT = t;
+    const riding = P.cam === 'ride';
+    if (riding) camMoved = true;
+    if (settle || riding || !(still && clouds.samples >= 48)) {
+      let sceneNow = t;
+      if (riding) t = sceneNow = ride.tick(play ? dt : 0);   // the slider follows the ride's clock
+      else if (P.cam === 'fly') placeFlight(); else place(view);
+      frame(sceneNow, { reset: camMoved || settle, live: true, moving: riding || !still }); drawnT = t;
     }
     camMoved = false; live.onFrame?.(t, { fps: 1000 / ft, scale: scale * DPRS[di] / DPRS[0], level: lv });
     raf = requestAnimationFrame(loop);
   }
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } });
   const live = window.live = {
-    T, view, home: HOME, params: P, report,
+    T, view, home: HOME, params: P, report, ride,
     get t() { return t; }, setT: v => { t = v; play = false; camMoved = true; poke(); },
     get playing() { return play; }, setPlay: p => { play = p; },
     update: v => {
-      if (v.cam && v.cam !== P.cam) { camMoved = true; fly = 0; steer.set(0, 0); }
+      if (v.cam && v.cam !== P.cam) {
+        camMoved = true; fly = 0; steer.set(0, 0);
+        if (v.cam === 'ride') ride.enter();
+        else if (P.cam === 'ride') { ride.exit(); setAspect(innerWidth, innerHeight); }
+      }
       Object.assign(P, v);
       for (const [k, lo, hi] of [['azimuth', -180, 180], ['elevation', -35, 89], ['cut', 0, 1], ['nightBlend', 0, 1]]) {
         if (P[k] != null) P[k] = clamp(P[k], lo, hi);
       }
       poke();
     },
-    resetView: () => { Object.assign(view, HOME); P.cam = 'orbit'; camMoved = true; },
+    resetView: () => { if (P.cam === 'ride') { ride.exit(); setAspect(innerWidth, innerHeight); } Object.assign(view, HOME); P.cam = 'orbit'; camMoved = true; },
     setTod: v => live.update({ tod: v }), defaults: DEF,
     get azimuth() { return sunAngles()[0]; }, get elevation() { return sunAngles()[1]; },
     get samples() { return clouds.samples; }, get scale() { return scale; }, get ft() { return ft; }, get dpr() { return DPRS[di]; },
     set: v => { Object.assign(view, v); lim(); },
+    setLevel: v => { lv = clamp(Math.round(v), 0, LV.length - 1); scale = LV[lv]; camMoved = true; },
   };
   import('./ui.js').then(({ mountUI }) => { mountUI(live); ui.hidden = false; });
   msg.remove(); window.ready = true; raf = requestAnimationFrame(loop);
