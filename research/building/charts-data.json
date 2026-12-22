@@ -14,62 +14,74 @@
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 10920
+   "n": 10920,
+   "pct": 26.4
   },
   {
    "colour": "var(--data-2)",
    "label": "Wallet Radar",
-   "n": 4965
+   "n": 4965,
+   "pct": 12.0
   },
   {
    "colour": "var(--data-3)",
    "label": "Trading tools",
-   "n": 2546
+   "n": 2546,
+   "pct": 6.1
   },
   {
    "colour": "var(--data-4)",
    "label": "This site",
-   "n": 1815
+   "n": 1815,
+   "pct": 4.4
   },
   {
    "colour": "var(--data-5)",
    "label": "Agent skills",
-   "n": 1594
+   "n": 1594,
+   "pct": 3.8
   },
   {
    "colour": "var(--data-6)",
    "label": "DispatchBench",
-   "n": 1548
+   "n": 1548,
+   "pct": 3.7
   },
   {
    "colour": "var(--data-7)",
    "label": "crss",
-   "n": 1488
+   "n": 1488,
+   "pct": 3.6
   },
   {
    "colour": "var(--data-8)",
    "label": "Staking tools",
-   "n": 1485
+   "n": 1485,
+   "pct": 3.6
   },
   {
    "colour": "var(--data-9)",
    "label": "Experiments monorepo",
-   "n": 1045
+   "n": 1045,
+   "pct": 2.5
   },
   {
    "colour": "var(--data-10)",
    "label": "SharedStake",
-   "n": 693
+   "n": 693,
+   "pct": 1.7
   },
   {
    "colour": "var(--data-effort-medium)",
    "label": "Other public",
-   "n": 1022
+   "n": 1022,
+   "pct": 2.5
   },
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 12322
+   "n": 12322,
+   "pct": 29.7
   }
  ],
  "months": [

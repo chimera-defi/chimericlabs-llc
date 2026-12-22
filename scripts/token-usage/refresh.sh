@@ -24,6 +24,12 @@ echo "generator commit: $(git -C "$PAGE" rev-parse --short HEAD)"
 
 echo "== $(date +%T) 1/6 tokens: usage-audit, Claude csvs, Codex sessions, ledger, MCP, storage"
 ( cd "$ACQ" && TOKEN_REPO="$REPO" ./refresh.sh )
+# The Grok log rotates, so fold each refresh's inference_done days into a persistent ledger: the data_refresh
+# copy would otherwise lose days between runs. The ledger sorts after the freshly generated copy in sync_handoff.
+if [ -f "$HOME/.grok/logs/unified.jsonl" ]; then
+  python3 -I "$REPO/scripts/token-usage/grok_daily.py" "$HOME/.grok/logs/unified.jsonl" "$ACQ/ledger/grok_requests_daily.csv" \
+    || echo "WARN: Grok capture failed; the refresh continues with the ledger as it was" >&2
+fi
 if [ "$QUICK" = 0 ]; then
   # the old commit_sweep/commit_scope/loc_sweep passes (11 min) are retired: the page reads only the unified table of step 4b (docs/commit-and-token-series.md)
   echo "== $(date +%T) 3/6 models by week, eth2 campaign"
@@ -94,6 +100,7 @@ PY
 if grep -qiE 'kepler|crypto' "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/section10-snippet.html"; then echo "LEAK: paused-consumer or crypto name in traffic output"; exit 1; fi
 # reconcile the daily non-additive series with the totals the build just wrote, then publish them
 python3 -I "$REPO/scripts/token-usage/nonadditive_daily.py" "$PAGE/handoff" "$REPO/research/token-usage/nonadditive_daily.json" "$REPO/research/token-usage/data.json"
+python3 -I "$REPO/scripts/token-usage/provider_model_toggle.py" "$REPO/research/token-usage/index.html" "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/delegate_yield.csv"
 ( cd "$REPO" && node scripts/check-tokens.mjs )
 echo "== $(date +%T) 6c/6 daily table into the repo, then validate it against data.json (one commit definition)"
 cp --remove-destination "$PAGE/handoff/daily.csv" "$PAGE/handoff/monthly.csv" "$REPO/research/token-usage/"

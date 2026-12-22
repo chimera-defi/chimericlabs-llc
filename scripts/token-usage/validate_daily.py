@@ -6,7 +6,7 @@ Checks (each failure is printed, exit 1 if any):
   1. Dates: one row per UTC day, contiguous, starting at HISTORY_START and ending at the data_through day.
   2. Definitions: landed commits = sum of the actor columns and of the lane columns; code_added = sum of the
      lane code columns; touched = added + removed; token total = sum of providers;
-     landed <= all_refs; merge <= all_refs; the partial day is the last row and only the last.
+     landed <= all_refs; merge <= all_refs; code lines <= all-lines; the partial day is the last row and only the last.
   3. data.json["daily"] (the table the page is built from) equals DAILY_CSV, row for row.
   4. Every per-day series (strict mode also compares commit totals and code lines per day; token statuses are always compared with the rows) in data.json (token rows, commits, loc.daily) lies inside the table's date range, and the
      table's token columns equal the token rows. A date with no token row must be marked unmeasured, not 0.
@@ -88,10 +88,16 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
     partial = [r["date"] for r in rows if r["day_status"] == "partial"]
     if partial != [rows[-1]["date"]]:
         errors.append(f"exactly the last day must be partial, got {partial}")
+    for r in rows[:-1]:
+        if r["day_status"] != "complete":
+            errors.append(f"{r['date']}: day_status must be complete before the last row, got {r['day_status']!r}")
 
     # 2. definitions
     for r in rows:
         v = {c: int(r[c]) for c in INT_COLS}
+        negative = [c for c in INT_COLS if v[c] < 0]
+        if negative:
+            errors.append(f"{r['date']}: negative values in {', '.join(negative)}")
         if v["commits_landed"] != sum(v["commits_landed_" + a] for a in ACTORS):
             errors.append(f"{r['date']}: commits_landed != sum of actors")
         if v["commits_landed"] != sum(v[c] for c in LANE_COLUMNS):
@@ -102,8 +108,10 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
             errors.append(f"{r['date']}: code_touched != added + removed")
         if v["tokens_total"] != sum(v[c] for c in TOKEN_PROVIDER_COLUMNS):
             errors.append(f"{r['date']}: tokens_total != sum of providers")
-        if v["commits_landed"] > v["commits_all_refs"] or v["commits_merge"] > v["commits_all_refs"]:
+        if v["commits_landed"] + v["commits_merge"] > v["commits_all_refs"]:
             errors.append(f"{r['date']}: landed or merge commits exceed all-refs commits")
+        if v["code_added"] > v["all_added_raw"] or v["code_removed"] > v["all_removed_raw"]:
+            errors.append(f"{r['date']}: code lines exceed all-lines added/removed")
         if r["claude_token_status"] in ("unmeasured", "before_start") and v["tokens_claude"]:
             errors.append(f"{r['date']}: claude tokens present but marked unmeasured")
         if r["codex_token_status"] == "unmeasured" and v["tokens_codex"]:
@@ -159,9 +167,10 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
                 errors.append(f"loc.daily {r['date']}: page {got} != table code lines {[int(r['code_added']), int(r['code_removed'])]}")
     claude_rows, codex_rows = {}, set()
     for row in data["rows"]:
-        if row[1].startswith("claude"):
+        col = provider_column(row[1])
+        if col == "tokens_claude":
             claude_rows[row[0]] = claude_rows.get(row[0], True) and row[1] == "claude_recovered_quarantine"
-        elif row[1].startswith("codex"):
+        elif col == "tokens_codex":
             codex_rows.add(row[0])
     for r in rows:
         d = r["date"]
@@ -176,7 +185,7 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
             errors.append(f"{d}: codex_token_status {r['codex_token_status']} disagrees with token rows")
     # delegate lanes absent from data.json are filled from local sources by build_daily, so only compare
     # columns that data.json carries (plus claude, codex and other, which are always data.json-only)
-    checked = ["tokens_claude", "tokens_codex", "tokens_other"] + [c for c in TOKEN_PROVIDER_COLUMNS if c in data_cols]
+    checked = list(dict.fromkeys(["tokens_claude", "tokens_codex", "tokens_other"] + [c for c in TOKEN_PROVIDER_COLUMNS if c in data_cols]))
     for r in rows:
         d = r["date"]
         want = [tok.get(d, {}).get(c, 0) for c in checked]
@@ -191,7 +200,11 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
             if mr.fieldnames != MONTHLY_COLUMNS:
                 errors.append(f"monthly columns differ from schema: {mr.fieldnames}")
             else:
-                got = {r["month"]: {c: int(r[c]) for c in MONTHLY_COLUMNS[1:]} for r in mr}
+                got = {}
+                for r in mr:
+                    if r["month"] in got:
+                        errors.append(f"monthly has duplicate month {r['month']}")
+                    got[r["month"]] = {c: int(r[c]) for c in MONTHLY_COLUMNS[1:]}
                 want = monthly(rows)
                 for m in sorted(set(got) | set(want)):
                     if got.get(m) != want.get(m):

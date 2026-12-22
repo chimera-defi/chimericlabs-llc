@@ -13,32 +13,29 @@ START = "2026-05-24"
 BULK_FILES = 100
 FIELDS = ["calls", "runs", "tokens", "cost", "produced", "landed", "code_added", "not_quality", "quality", "prs", "no_commit", "runs_with_commit", "branches", "branches_landed"]
 COLS = ["lane", "model", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced", "commits_landed", "code_added", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs", "share_runs_with_commit", "share_branches_landed", "tokens_per_landed_commit", "tokens_per_merged_pr", "flag", "rank", "swarm_commits", "unattributed_swarm_commits", "unattributed_share"]
-MODEL_ALIASES = {
+MODEL_LABELS = {
     "deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
     "deepseek v4.1 flash": "DeepSeek V4.1 Flash",
     "deepseek-v4.1-flash-free": "DeepSeek V4.1 Flash Free",
     "deepseek v4.1 flash free": "DeepSeek V4.1 Flash Free",
     "hy4-flash-free": "Hy4 Flash Free",
     "hy4 flash free": "Hy4 Flash Free",
+    "hy4-flash": "Hy4 Flash",
+    "hy4 flash": "Hy4 Flash",
     "mimo-v2.6-flash-free": "MiMo V2.6 Flash Free",
     "mimo v2.6 flash free": "MiMo V2.6 Flash Free",
+    "mimo-v2.6-flash": "MiMo V2.6 Flash",
+    "mimo v2.6 flash": "MiMo V2.6 Flash",
     "subq-savant-1.4-free": "SubQ Savant 1.4",
     "subq savant 1.4 free": "SubQ Savant 1.4",
     "gpt-6.3-astra": "GPT-6.3 Astra",
     "codex gpt-6.3-astra": "GPT-6.3 Astra",
     "codex gpt-6.3 astra": "GPT-6.3 Astra",
+    "gpt-6.3 astra": "GPT-6.3 Astra",
+    "gpt 6.3 astra": "GPT-6.3 Astra",
     "gpt-6": "GPT-6",
     "codex gpt-6": "GPT-6",
     "gpt-6 (codex)": "GPT-6",
-}
-MODEL_ID_LABELS = {
-    "deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
-    "deepseek-v4.1-flash-free": "DeepSeek V4.1 Flash Free",
-    "hy4-flash-free": "Hy4 Flash Free",
-    "hy4-flash": "Hy4 Flash",
-    "mimo-v2.6-flash-free": "MiMo V2.6 Flash Free",
-    "mimo-v2.6-flash": "MiMo V2.6 Flash",
-    "subq-savant-1.4-free": "SubQ Savant 1.4",
     "swe-2-1": "Devin SWE 2.1",
     "swe-2-1-low": "Devin SWE 2.1 Low",
     "swe-2-1-medium": "Devin SWE 2.1 Medium",
@@ -49,16 +46,56 @@ MODEL_ID_LABELS = {
     "swe-1-6-slow": "Devin SWE 1.6 Slow",
     "swe-2-flash-medium": "Devin SWE 2 Flash Medium",
 }
+MODEL_ALIASES = MODEL_ID_LABELS = MODEL_LABELS
 FORMAT_RX = re.compile(r"^(?:style(?:\([^)]*\))?!?:\s|(?:reformat|format(?:ting)?|whitespace)\b)|\b(?:reformat|formatting|whitespace)[ -]*(?:only|cleanup|clean-up|pass)\b", re.I)
 def rows(path):
     with check_input(path).open(encoding="utf-8", newline="") as fh: return list(csv.DictReader(fh))
+def _rows_if(path): return rows(path) if os.path.isfile(path) else []
+def _sqlite_rows(path, sql):
+    if not os.path.isfile(path): return []
+    try:
+        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try: return con.execute(sql).fetchall()
+        finally: con.close()
+    except sqlite3.DatabaseError: return []
+def _utc_day(value):
+    s = str(value or "").strip()
+    if not s: return ""
+    if re.fullmatch(r"\d{10}|\d{13}", s):
+        return datetime.datetime.fromtimestamp(int(s) / (1000 if len(s) == 13 else 1), datetime.timezone.utc).date().isoformat()
+    if len(s) == 10:
+        return datetime.date.fromisoformat(s).isoformat()
+    dt = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    if dt.tzinfo is None: dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt.astimezone(datetime.timezone.utc).date().isoformat()
 def week_of(day):
-    d = datetime.date.fromisoformat(day[:10]); return (d - datetime.timedelta(days=d.weekday())).isoformat()
-def blank(): return dict.fromkeys(FIELDS, 0) | {"cost": None, "tokens_known": False, "cost_known": False}
+    d = datetime.date.fromisoformat(_utc_day(day)); return (d - datetime.timedelta(days=d.weekday())).isoformat()
+def blank(): return dict.fromkeys(FIELDS, 0) | {"cost": None, "tokens_known": False, "cost_known": False, "calls_known": False}
 def add(dst, f, v):
     if f == "cost":
         if v is not None: dst["cost"] = (dst["cost"] or 0.0) + float(v); dst["cost_known"] = True
-    else: dst[f] += v
+    else:
+        dst[f] += v
+        if f == "calls": dst["calls_known"] = True
+def _pct(num, den, digits=1): return round(100 * num / den, digits) if den else None
+def _per(tok, n): return round(tok / n) if tok is not None and n else None
+def _token_key(lane, model, day, by_model, bucket):
+    return (lane, model, bucket(day)) if by_model else (lane, bucket(day))
+def _out_log(p):
+    path = _child(os.path.join(SWARM, "out"), p[6]) if len(p) > 6 else ""
+    if path:
+        try: path = os.fspath(check_input(path))
+        except ValueError: return ""
+    return path
+def _run_lane(p): return None if p[2] == "-" else RUN_LANE.get(p[1])
+def _load_json(path):
+    try:
+        with open(path, encoding="utf-8") as fh: return json.load(fh)
+    except Exception: return {}
+def _write_json(path, obj):
+    try: write_text(path, json.dumps(obj))
+    except Exception: pass
+def _d(v): return {} if v is None else v
 def lane_of_text(text):
     t = (text or "").lower()
     for pat, lane in ((r"hy4", "HY4 free"), (r"mimo", "MiMo free"), (r"deepseek[^,|]*free", "DeepSeek free"), (r"subq|savant", "SubQ"), (r"deepseek|opencode", "DeepSeek"), (r"devin", "Devin"), (r"grok", "Grok"),
@@ -68,19 +105,12 @@ def lane_of_text(text):
     return None
 _SNAPSHOT_ID = re.compile(r"([A-Za-z0-9](?:[\w.-]*[A-Za-z0-9])?)@(\d{8})(?:[-.]\w+)*$")
 def _keep_snapshot(word):
-    seg = word.rsplit("/", 1)[-1]
-    m = _SNAPSHOT_ID.fullmatch(seg)
-    if not m or ("-" not in m.group(1) and "." not in m.group(1)):
-        return None
-    prefix = word[: len(word) - len(seg)]
-    if "@" in prefix:
-        return None
+    seg = word.rsplit("/", 1)[-1]; m = _SNAPSHOT_ID.fullmatch(seg)
+    if not m or ("-" not in m.group(1) and "." not in m.group(1)) or "@" in word[:len(word) - len(seg)]: return None
     day = m.group(2)
-    try:
-        datetime.date(int(day[:4]), int(day[4:6]), int(day[6:8]))
-    except ValueError:
-        return None
-    return word[: len(word) - len(seg)] + m.group(1)
+    try: datetime.date(int(day[:4]), int(day[4:6]), int(day[6:8]))
+    except ValueError: return None
+    return word[:len(word) - len(seg)] + m.group(1)
 def _clean_name(name):
     n = re.sub(r"<[^>]*>", "", name or "")
     # PR commit authors arrive as "name email": the address never belongs in a model name.
@@ -98,8 +128,7 @@ def _clean_name(name):
 _routing_cache = {}
 
 def routing_path():
-    base = os.environ.get("CRSS_HOME") or os.path.join(HOME, ".config", "crss")
-    return os.environ.get("SWARM_ROUTING") or os.path.join(base, "routing.json")
+    return os.environ.get("SWARM_ROUTING") or os.path.join(os.environ.get("CRSS_HOME") or os.path.join(HOME, ".config", "crss"), "routing.json")
 
 def routing_aliases(path=None):
     """Canonical trailer and model-id spellings from swarm routing.json (trailer and trailer_by_model)."""
@@ -112,26 +141,17 @@ def routing_aliases(path=None):
     cached = _routing_cache.get(p)
     if cached is not None and cached[0] == raw:
         return cached[1]
-    try:
-        data = json.loads(raw)
-    except ValueError:
-        return {}
-    if not isinstance(data, dict):
-        return {}
-    lanes = data.get("lanes")
-    if not isinstance(lanes, dict):
-        lanes = {}
+    try: data = json.loads(raw)
+    except ValueError: return {}
+    lanes = data.get("lanes") if isinstance(data, dict) else None
+    if not isinstance(lanes, dict): lanes = {}
     out = {}
     def add_name(name, *keys):
-        if not isinstance(name, str):
-            return
+        if not isinstance(name, str): return
         label = _clean_name(name)
-        if not label:
-            return
-        out.setdefault(label.lower(), label)
-        for k in keys:
-            if isinstance(k, str) and k.strip():
-                out.setdefault(k.strip().lower(), label)
+        if not label: return
+        for k in (label, *keys):
+            if isinstance(k, str) and k.strip(): out.setdefault(k.strip().lower(), label)
     for cfg in lanes.values():
         if not isinstance(cfg, dict):
             continue
@@ -169,13 +189,13 @@ def model_of_id(mid):
     if m.lower() in routing: return routing[m.lower()]
     key = m.rsplit("/", 1)[-1].lower()
     if key in routing: return routing[key]
-    if key in MODEL_ID_LABELS: return MODEL_ID_LABELS[key]
-    if key in MODEL_ALIASES: return MODEL_ALIASES[key]
+    if key in MODEL_LABELS: return MODEL_LABELS[key]
     # A minor version may have several digits, but eight digits at the end are the snapshot date.
     cm = re.fullmatch(r"claude-(haiku|sonnet|opus|fable)-(\d+)(?:-(?!\d{8}$)(\d+))?(?:-\d{8})?", key)
     if cm: return f"Claude {cm.group(1).title()} {cm.group(2)}" + (f".{cm.group(3)}" if cm.group(3) else "")
-    dm = re.fullmatch(r"subq-savant-(\d+)[.-](\d+).*", key)
-    if dm: return f"SubQ Savant {dm.group(1)}.{dm.group(2)}"
+    dm = re.fullmatch(r"subq[- ]savant(?:[- ]?(\d+)(?:[.-](\d+))?)?(?:[- ]free)?", key)
+    if dm:
+        return "SubQ Savant" + (f" {dm.group(1)}" + (f".{dm.group(2)}" if dm.group(2) else "") if dm.group(1) else "")
     if key.startswith("swe-"):
         bits = key.split("-")
         if len(bits) >= 3 and bits[1].isdigit() and bits[2].isdigit():
@@ -197,23 +217,22 @@ def _model_from_name(name):
     n = _clean_name(name)
     if not n: return None
     key = n.lower()
-    return routing_aliases().get(key) or MODEL_ALIASES.get(key) or model_of_id(n)
+    return routing_aliases().get(key) or MODEL_LABELS.get(key) or model_of_id(n)
 
+def _attribution(name):
+    model = _model_from_name(name)
+    lane = lane_of_text(name) or lane_of_text(model)
+    return (lane, model) if lane else (None, None)
 def attribution_of_coauthors(text):
     for name in _names(text):
         n = _clean_name(name)
-        if not n or re.search(r"^(chimera|x|\*\* chimera|\$coauthor|claude)$", n, re.I): continue
-        model = _model_from_name(n)
-        lane = lane_of_text(n) or lane_of_text(model)
-        if lane: return lane, model
+        if n and not re.search(r"^(chimera|x|\*\* chimera|\$coauthor|claude)$", n, re.I):
+            attr = _attribution(n)
+            if attr[0]: return attr
     return None, None
-
 def attribution_of_text(text):
     n = _clean_name(text)
-    if not n: return None, None
-    model = _model_from_name(n)
-    lane = lane_of_text(n) or lane_of_text(model)
-    return (lane, model) if lane else (None, None)
+    return _attribution(n) if n else (None, None)
 
 def lane_of_coauthors(text):
     return attribution_of_coauthors(text)[0]
@@ -248,28 +267,24 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
     lp = os.path.join(SWARM, "landed.txt")
     landed = {x.strip() for x in check_input(lp).open(encoding="utf-8") if x.strip()} if os.path.isfile(lp) else set()
     mtime = os.path.getmtime(os.path.join(SWARM, "STATUS.tsv"))
-    id_model = {} if id_model is None else id_model
-    branch_model = {} if branch_model is None else branch_model
-    sha_model = {} if sha_model is None else sha_model
+    id_model, branch_model, sha_model = _d(id_model), _d(branch_model), _d(sha_model)
     for p in status:
-        if p[2] == "-" or p[1] not in RUN_LANE: continue
-        lane = RUN_LANE[p[1]]; id_lane.setdefault(p[2], lane); branch_lane[f"lane/{p[2]}-swarm"] = lane
+        lane = _run_lane(p)
+        if not lane: continue
+        branch = f"lane/{p[2]}-swarm"
+        id_lane.setdefault(p[2], lane); branch_lane[branch] = lane
         model = receipt_model(p)
         if model:
-            id_model.setdefault(p[2], model); branch_model[f"lane/{p[2]}-swarm"] = model
+            id_model.setdefault(p[2], model); branch_model[branch] = model
         if not done_state(p): continue
         n, sha = receipt_commits(p)
-        log = _child(os.path.join(SWARM, "out"), p[6]) if len(p) > 6 else ""
-        if log:
-            try: log = os.fspath(check_input(log))
-            except ValueError: log = ""
+        log = _out_log(p)
         day = datetime.datetime.fromtimestamp(os.path.getmtime(log) if log and os.path.isfile(log) else mtime, datetime.timezone.utc).date().isoformat()
         a = acc[(lane, model, week_of(day))]; a["runs"] += 1
         if n > 0:
-            if sha:
-                sha_lane[sha] = lane; sha_model[sha] = model
+            if sha: sha_lane[sha] = lane; sha_model[sha] = model
             a["runs_with_commit"] += 1; a["branches"] += 1
-            if f"lane/{p[2]}-swarm" in landed: a["branches_landed"] += 1
+            if branch in landed: a["branches_landed"] += 1
         else: a["no_commit"] += 1
 def _worktree_log(job):
     wt, n = job
@@ -282,21 +297,22 @@ def _worktree_log(job):
 
 
 def swarm_commits(status, sha_lane, sha_model=None):
-    seen, rows, jobs = set(), [], []
-    sha_model = {} if sha_model is None else sha_model
+    seen, pending, jobs = set(), [], []
+    sha_model = _d(sha_model)
     for p in status:
-        if p[2] == "-" or p[1] not in RUN_LANE or not done_state(p): continue
+        lane = _run_lane(p)
+        if not lane or not done_state(p): continue
         n, sha = receipt_commits(p)
         if not n or p[2] in seen: continue
         seen.add(p[2])
-        rows.append((sha, RUN_LANE[p[1]], receipt_model(p), len(jobs)))
+        pending.append((sha, lane, receipt_model(p), len(jobs)))
         jobs.append((_child(os.path.join(SWARM, "work"), p[2]), n))
     logs = []
     if jobs:
         # The git reads are independent; apply their results in STATUS order so duplicate shas resolve as before.
         with ThreadPoolExecutor(max_workers=min(8, len(jobs))) as pool:
             logs = list(pool.map(_worktree_log, jobs))
-    for sha, lane, model, i in rows:
+    for sha, lane, model, i in pending:
         for h in logs[i] or [sha]:
             sha_lane[h[:12]] = lane; sha_model[h[:12]] = model
 def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
@@ -308,15 +324,12 @@ def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
             try: m = json.loads(model or "{}")
             except Exception: continue
             mid, prov = m.get("id", ""), m.get("providerID", "")
-            lane = ("DeepSeek" if mid == "deepseek-v4.1-flash" and prov == "opencode-go" else
-                    "DeepSeek free" if mid == "deepseek-v4.1-flash-free" else
-                    "HY4 free" if mid == "hy4-flash-free" else
-                    "MiMo free" if mid == "mimo-v2.6-flash-free" else
-                    "SubQ" if mid.startswith("subq-savant") else None)
+            lane = ("DeepSeek" if mid == "deepseek-v4.1-flash" and prov == "opencode-go" else "DeepSeek free" if mid == "deepseek-v4.1-flash-free" else
+                    "HY4 free" if mid == "hy4-flash-free" else "MiMo free" if mid == "mimo-v2.6-flash-free" else "SubQ" if mid.startswith("subq-savant") else None)
             if not lane: continue
             d = datetime.datetime.fromtimestamp((t0 or 0) / 1000, datetime.timezone.utc).date().isoformat()
             if d < START: continue
-            key = (lane, model_of_id(mid), bucket(d)) if by_model else (lane, bucket(d))
+            key = _token_key(lane, model_of_id(mid), d, by_model, bucket)
             a = acc[key]; add(a, "tokens", (ti or 0) + (to or 0) + (tr or 0) + (cr or 0) + (cw or 0)); add(a, "calls", 1); a["tokens_known"] = True
             if cost is not None: add(a, "cost", cost)
     finally: con.close()
@@ -329,18 +342,18 @@ def devin_tokens(acc, db_path, bucket=week_of, by_model=False):
             sessions = [(sid, t0, meta, "") for sid, t0, meta in con.execute("select id, created_at, metadata from sessions").fetchall()]
     except sqlite3.DatabaseError:
         con.close(); return
+    seen = set()
     for sid, t0, meta, model in sessions:
         d = datetime.datetime.fromtimestamp(t0 or 0, datetime.timezone.utc).date().isoformat()
         if d < START: continue
-        key = ("Devin", model_of_id(model), bucket(d)) if by_model else ("Devin", bucket(d))
+        key = _token_key("Devin", model_of_id(model), d, by_model, bucket)
         a = acc[key]; add(a, "calls", 1)
         try: msgs = con.execute(
                 "select json_extract(chat_message,'$.message_id'), json_extract(chat_message,'$.metadata.metrics.input_tokens'), "
                 "json_extract(chat_message,'$.metadata.metrics.output_tokens'), json_extract(chat_message,'$.metadata.metrics.cache_read_tokens'), "
-                "json_extract(chat_message,'$.metadata.metrics.cache_creation_tokens') "
-                "from message_nodes where session_id=? and chat_message like '%input_tokens%' and json_valid(chat_message)", (sid,)).fetchall()
+                "json_extract(chat_message,'$.metadata.metrics.cache_creation_tokens') from message_nodes where session_id=? and chat_message like '%input_tokens%' and json_valid(chat_message)", (sid,)).fetchall()
         except sqlite3.DatabaseError: msgs = []
-        tok, seen = 0, set()
+        tok = 0
         for mid, ti, to, tr, tc in msgs:
             if mid in seen: continue
             seen.add(mid)
@@ -352,38 +365,32 @@ def devin_tokens(acc, db_path, bucket=week_of, by_model=False):
         except Exception: pass
     con.close()
 def daily_token_files(acc, handoff, by_model=False):
-    def key(lane, model, day):
-        return (lane, model, week_of(day)) if by_model else (lane, week_of(day))
+    def put(lane, model, day, tokens, calls=None):
+        a = acc[_token_key(lane, model, day, by_model, week_of)]
+        add(a, "tokens", tokens); a["tokens_known"] = True
+        if calls is not None: add(a, "calls", calls)
     for r in rows(os.path.join(handoff, "claude_daily_dim.csv")):
-        m = r.get("model", "")
-        if m == "<synthetic>" or r["date"] < START: continue
+        m, day = r.get("model", ""), _utc_day(r.get("date"))
+        if m == "<synthetic>" or day < START: continue
         fam = next((f for f in ("haiku", "sonnet", "opus", "fable") if f in m), None)
         if fam:
-            lane = "Claude " + fam.title()
-            a = acc[key(lane, model_of_id(m), r["date"])]
-            add(a, "tokens", sum(int(r.get(k) or 0) for k in ("input", "output", "cache_creation", "cache_read"))); add(a, "calls", int(r.get("records") or 0)); a["tokens_known"] = True
-    sessions = defaultdict(int); p = os.path.join(handoff, "codex_daily_split.csv")
-    if os.path.isfile(p):
-        for r in rows(p):
-            if r["date"] >= START: sessions[r["date"]] += int(r.get("sessions") or 0)
+            put("Claude " + fam.title(), model_of_id(m), day,
+                sum(int(r.get(k) or 0) for k in ("input", "output", "cache_creation", "cache_read")), int(r.get("records") or 0))
+    sessions = defaultdict(int)
+    for r in _rows_if(os.path.join(handoff, "codex_daily_split.csv")):
+        day = _utc_day(r.get("date"))
+        if day >= START: sessions[day] += int(r.get("sessions") or 0)
     for r in rows(os.path.join(handoff, "codex_daily_corrected.csv")):
-        if r["date"] >= START:
-            a = acc[key("Codex", "Codex", r["date"])]; add(a, "tokens", int(r.get("own_tokens_corrected") or 0)); add(a, "calls", sessions.get(r["date"], 0)); a["tokens_known"] = True
-    p = os.path.join(handoff, "grok_requests_daily.csv")
-    if os.path.isfile(p):
-        for r in rows(p):
-            if r["date"] >= START:
-                a = acc[key("Grok", "Grok", r["date"])]
-                add(a, "tokens", int(r.get("prompt_tokens") or 0) + int(r.get("completion_tokens") or 0)); add(a, "calls", int(r.get("requests") or 0)); a["tokens_known"] = True
-    p = os.path.join(HOME, ".gemini/antigravity-cli/conversation_summaries.db")
-    if os.path.isfile(p):
-        try:
-            con = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
-            for (ts,) in con.execute("select last_modified_time from conversation_summaries"):
-                d = str(ts)[:10]
-                if d >= START: add(acc[key("Gemini", "Gemini", d)], "calls", 1)
-            con.close()
-        except sqlite3.DatabaseError: pass
+        day = _utc_day(r.get("date"))
+        if day >= START:
+            put("Codex", "Codex", day, int(r.get("own_tokens_corrected") or 0), sessions[day] if day in sessions else None)
+    for r in _rows_if(os.path.join(handoff, "grok_requests_daily.csv")):
+        day = _utc_day(r.get("date"))
+        if day >= START:
+            put("Grok", "Grok", day, int(r.get("prompt_tokens") or 0) + int(r.get("completion_tokens") or 0), int(r.get("requests") or 0))
+    for (ts,) in _sqlite_rows(os.path.join(HOME, ".gemini/antigravity-cli/conversation_summaries.db"), "select last_modified_time from conversation_summaries"):
+        d = _utc_day(ts)
+        if d >= START: add(acc[_token_key("Gemini", "Gemini", d, by_model, week_of)], "calls", 1)
 def _git_out(common, args, input_text=None):
     try:
         p = subprocess.run(["git", "--git-dir", common, *args], input=input_text, capture_output=True, text=True, timeout=60)
@@ -427,10 +434,7 @@ def _repo_swarm_branch_shas(common):
         if ref in main_refs: main_objects[ref] = sha.strip()
         elif not ref.endswith("/HEAD"): tips.add(sha.strip())
     if not tips: return set()
-    tops = []
-    for ref in main_refs:
-        h = main_objects.get(ref, "")
-        if h and h not in tops: tops.append(h)
+    tops = list(dict.fromkeys(h for h in (main_objects.get(ref) for ref in main_refs) if h))
     main_set, merged_base = set(), {}
     if tops:
         # One log pass is both the main reachability set and the merge parent table.
@@ -441,14 +445,9 @@ def _repo_swarm_branch_shas(common):
             if len(bits) == 3: merged_base.setdefault(bits[2], bits[1])
     groups = {}
     for tip in tips:
-        if tip in main_set:
-            base = merged_base.get(tip)
-            if not base: continue
-            negative = (base,)
-        elif tops:
-            negative = tuple(tops)
-        else:
-            negative = ()
+        base = merged_base.get(tip) if tip in main_set else None
+        if tip in main_set and not base: continue
+        negative = (base,) if base else tuple(tops) if tops else ()
         groups.setdefault(negative, set()).add(tip)
     jobs = [(common, sorted(positive), negative) for negative, positive in groups.items()]
     commits = set()
@@ -467,26 +466,30 @@ def swarm_branch_shas(swarm_dir=None, repo=None):
 def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, unattributed_weeks=None):
     unattributed = 0
     if not os.path.isfile(commits_csv): return unattributed
-    sha_model = {} if sha_model is None else sha_model
+    sha_model = _d(sha_model)
     landed_pr = {s[:12] for s in sha_lane.get("_pr_landed", set()) if s}
-    commit_rows = list(csv.DictReader(check_input(commits_csv).open(encoding="utf-8", newline="")))
+    unique = {}
+    for i, r in enumerate(rows(commits_csv)):
+        k = r.get("sha", "") or i
+        if k in unique:
+            if r.get("on_main") == "1": unique[k]["on_main"] = "1"
+        else: unique[k] = r
+    commit_rows = list(unique.values())
     all_shas = [r.get("sha", "") for r in commit_rows]
-    short_sha = {}
-    short_keys = [(k, v) for k, v in sha_lane.items()
-                  if isinstance(k, str) and 7 <= len(k) < 12 and re.fullmatch(r"[0-9a-f]+", k)]
+    short_keys = {k: v for k, v in sha_lane.items() if isinstance(k, str) and 7 <= len(k) < 12 and re.fullmatch(r"[0-9a-f]+", k)}
     # Prefix counts turn one uniqueness scan per receipt sha into one pass per prefix length.
-    prefix_count = {n: Counter(x[:n] for x in all_shas) for n in {len(k) for k, _ in short_keys}}
-    for k, v in short_keys:
+    prefix_count = {n: Counter(x[:n] for x in all_shas) for n in {len(k) for k in short_keys}}
+    short_sha = {}
+    for k, v in short_keys.items():
         # 7+ hex chars, and only when exactly one commit starts with it, so a short receipt sha never guesses
-        if prefix_count[len(k)][k] == 1:
-            short_sha.setdefault(len(k), {}).setdefault(k, (v, sha_model.get(k, "")))
+        if prefix_count[len(k)][k] == 1: short_sha.setdefault(len(k), {}).setdefault(k, (v, sha_model.get(k, "")))
     for r in commit_rows:
-        if r.get("scope") == "third_party" or r.get("is_merge") == "True" or r.get("date_utc", "") < START: continue
+        day = _utc_day(r.get("date_utc"))
+        if r.get("scope") == "third_party" or r.get("is_merge") == "True" or day < START: continue
         sha = r.get("sha", "")
-        ledger_lane = sha_lane.get(sha) or sha_lane.get(sha[:12]); ledger_model = ""
-        if ledger_lane:
-            ledger_model = sha_model.get(sha) or sha_model.get(sha[:12]) or ""
-        else:
+        ledger_lane = sha_lane.get(sha) or sha_lane.get(sha[:12])
+        ledger_model = (sha_model.get(sha) or sha_model.get(sha[:12]) or "") if ledger_lane else ""
+        if not ledger_lane:
             for n, m in sorted(short_sha.items(), reverse=True):
                 hit = m.get(sha[:n])
                 if hit: ledger_lane, ledger_model = hit; break
@@ -499,12 +502,10 @@ def commits_into(acc, commits_csv, sha_lane, sha_model=None, swarm_shas=None, un
             lane, model = trailer_lane, trailer_model
         else:
             lane, model = attribution_of_text(r.get("author", ""))
-        if lane and not model and ledger_lane == lane:
-            model = ledger_model or ""
         if lane and not model:
             al, am = attribution_of_text(r.get("author", ""))
             if al == lane: model = am or ""
-        week = week_of(r["date_utc"])
+        week = week_of(day)
         is_swarm = swarm_shas is not None and (sha[:12] in swarm_shas or sha in swarm_shas)
         if is_swarm and unattributed_weeks is not None:
             w = unattributed_weeks.setdefault(week, {"swarm_commits": 0, "unattributed_commits": 0})
@@ -532,7 +533,8 @@ def _cached_pr_list(entry):
 def _pr_list_since(entry):
     try:
         fetched = datetime.datetime.fromisoformat(str(entry.get("fetched_at", "")).replace("Z", "+00:00"))
-        return max(START, (fetched - datetime.timedelta(days=PR_LIST_OVERLAP_DAYS)).date().isoformat())
+        if fetched.tzinfo is None: fetched = fetched.replace(tzinfo=datetime.timezone.utc)
+        return max(START, (fetched - datetime.timedelta(days=PR_LIST_OVERLAP_DAYS)).astimezone(datetime.timezone.utc).date().isoformat())
     except (AttributeError, TypeError, ValueError):
         return START
 
@@ -556,45 +558,28 @@ def _search_merged_prs(repo, entry):
 
 
 def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_model=None, id_model=None, branch_model=None):
-    sha_model = {} if sha_model is None else sha_model
-    id_model = {} if id_model is None else id_model
-    branch_model = {} if branch_model is None else branch_model
-    mapping = {}
+    sha_model, id_model, branch_model = _d(sha_model), _d(id_model), _d(branch_model)
     mp = os.path.join(handoff, "commits_by_project.csv")
-    if os.path.isfile(mp):
-        for r in rows(mp):
-            if r.get("github_repo"): mapping[r["project"]] = r["github_repo"]
-    commit_rows = list(csv.DictReader(check_input(commits_csv).open(encoding="utf-8", newline=""))) if os.path.isfile(commits_csv) else []
-    projects = {r["project"] for r in commit_rows if r.get("scope") != "third_party" and r.get("date_utc", "") >= START}
-    on_main = {r.get("sha", "") for r in commit_rows if r.get("on_main") == "1"}
+    mapping = {r["project"]: r["github_repo"] for r in rows(mp) if r.get("github_repo")} if os.path.isfile(mp) else {}
+    commit_rows = rows(commits_csv) if os.path.isfile(commits_csv) else []
+    projects = {r["project"] for r in commit_rows if r.get("scope") != "third_party" and _utc_day(r.get("date_utc")) >= START}
+    on_main = {r.get("sha", "")[:12] for r in commit_rows if r.get("on_main") == "1"}
     repos = sorted({mapping[p] for p in projects if p in mapping})
     list_cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_list.json")
-    try: list_cache = json.load(open(list_cache_path, encoding="utf-8"))
-    except Exception: list_cache = {}
+    list_cache = _load_json(list_cache_path)
     if list_cache.get("ver") != PR_LIST_CACHE_VERSION or list_cache.get("start") != START or not isinstance(list_cache.get("repos"), dict):
         list_cache = {"ver": PR_LIST_CACHE_VERSION, "start": START, "repos": {}}
     repo_cache = list_cache["repos"]
-    def one(repo):
-        visible, merged = _search_merged_prs(repo, repo_cache.get(repo) or {})
-        return repo, visible, merged
     with ThreadPoolExecutor(max_workers=4) as pool:
-        responses = list(pool.map(one, repos))
-    prs = []
-    for repo, visible, _merged in responses:
-        prs.extend((repo, pr) for pr in visible)
+        responses = list(pool.map(lambda repo: (repo, *_search_merged_prs(repo, repo_cache.get(repo) or {})), repos))
+    prs = [(repo, pr) for repo, visible, _merged in responses for pr in visible]
     fetched_at = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
-    changed = False
-    for repo, _visible, merged in responses:
-        if merged is not None:
-            repo_cache[repo] = {"fetched_at": fetched_at, "prs": merged}
-            changed = True
-    if changed:
-        try:
-            write_text(list_cache_path, json.dumps({"ver": PR_LIST_CACHE_VERSION, "start": START, "repos": repo_cache}))
-        except Exception: pass
+    updated = {repo: {"fetched_at": fetched_at, "prs": merged} for repo, _visible, merged in responses if merged is not None}
+    repo_cache.update(updated)
+    if updated: _write_json(list_cache_path, {"ver": PR_LIST_CACHE_VERSION, "start": START, "repos": repo_cache})
     landed_shas, todo = set(), []
     for repo, pr in prs:
-        dt = (pr.get("mergedAt") or "")[:10]
+        dt = _utc_day(pr.get("mergedAt") or "")
         if dt < START: continue
         head = pr.get("headRefName") or ""
         tid = head[len("lane/"):-len("-swarm")] if head.startswith("lane/") and head.endswith("-swarm") else None
@@ -602,11 +587,10 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
         model = (id_model.get(tid) if tid else branch_model.get(head)) or ""
         if lane:
             add(acc[(lane, model, week_of(dt))], "prs", 1)
-            if (pr.get("headRefOid") or "") in on_main: continue
+            if (pr.get("headRefOid") or "")[:12] in on_main: continue
         todo.append((repo, pr.get("number"), dt, lane, model))
     cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_commits.json")
-    try: cache = json.load(open(cache_path, encoding="utf-8"))
-    except Exception: cache = {}
+    cache = _load_json(cache_path)
     def commits_lane(repo, num):
         key = f"{repo}#{num}"
         if key in cache: items = cache[key]
@@ -620,24 +604,19 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
                                    " ".join((((c.get("commit") or {}).get("author") or {}).get(k) or "") for k in ("name", "email"))] for c in raw]
         lane, model = None, None
         for sha, msg, who in items:
-            if not lane:
-                l, m = attribution_of_coauthors("|".join(re.findall(r"(?im)^\s*co-authored-by:\s*([^<\n]+)", msg)))
-                if l: lane, model = l, m
-            if not lane:
-                l, m = attribution_of_text(who)
-                if l: lane, model = l, m
+            if lane: break
+            l, m = attribution_of_coauthors("|".join(re.findall(r"(?im)^\s*co-authored-by:\s*([^<\n]+)", msg)))
+            if not l: l, m = attribution_of_text(who)
+            if l: lane, model = l, m
         return lane, model, [i[0] for i in items]
     with ThreadPoolExecutor(max_workers=8) as pool:
         got = list(pool.map(lambda x: commits_lane(x[0], x[1]), todo))
-    try:
-        write_text(cache_path, json.dumps(cache))
-    except Exception: pass
+    _write_json(cache_path, cache)
     for (repo, num, dt, lane, model), (commit_lane, commit_model, shas) in zip(todo, got):
-        counted = bool(lane)
-        if not lane: lane, model = commit_lane, commit_model
-        if lane and not counted: add(acc[(lane, model or "", week_of(dt))], "prs", 1)
-        for s in shas:
-            if not s: continue
+        missing = not lane
+        if missing: lane, model = commit_lane, commit_model
+        if lane and missing: add(acc[(lane, model or "", week_of(dt))], "prs", 1)
+        for s in filter(None, shas):
             landed_shas.add(s)
             if lane: sha_lane.setdefault(s, lane); sha_model.setdefault(s, model or "")
     sha_lane["_pr_landed"] = landed_shas
@@ -648,10 +627,7 @@ def rv_stats(status):
         if not p[2].startswith("rv") or not done_state(p): continue
         rv["runs"] += 1; n, _ = receipt_commits(p)
         if n > 0: rv["changed"] += 1
-        log = _child(os.path.join(SWARM, "out"), p[6]) if len(p) > 6 else ""; verdict = None
-        if log:
-            try: log = os.fspath(check_input(log))
-            except ValueError: log = ""
+        log = _out_log(p); verdict = None
         if log and os.path.isfile(log):
             m = rx.findall(re.sub(r"\x1b\[[0-9;]*m", "", open(log, encoding="utf-8", errors="replace").read()))
             if m: verdict = m[-1].lower()
@@ -659,14 +635,15 @@ def rv_stats(status):
     return rv
 def finish_row(lane, week, a, model=""):
     tok = a["tokens"] if a["tokens_known"] else None; q = a["quality"]
-    return {"lane": lane, "model": model, "week": week, "calls": a["calls"] or a["runs"], "runs": a["runs"], "tokens": tok,
+    raw_calls = a["calls"] if a["calls_known"] else (a["calls"] or a["runs"])
+    calls = raw_calls if raw_calls or a["calls_known"] else None
+    return {"lane": lane, "model": model, "week": week, "calls": calls, "runs": a["runs"], "tokens": tok,
             "cost_usd": round(a["cost"], 4) if a["cost_known"] else None, "commits_produced": a["produced"],
             "commits_landed": a["landed"], "code_added": a["code_added"], "test_or_format_only": a["not_quality"], "quality_landed": q,
             "prs_merged": a["prs"], "no_commit_runs": a["no_commit"],
-            "share_runs_with_commit": round(100 * a["runs_with_commit"] / a["runs"], 1) if a["runs"] else None,
-            "share_branches_landed": round(100 * a["branches_landed"] / a["branches"], 1) if a["branches"] else (0.0 if a["runs"] else None),
-            "tokens_per_landed_commit": round(tok / q) if tok is not None and q else None,
-            "tokens_per_merged_pr": round(tok / a["prs"]) if tok is not None and a["prs"] else None,
+            "share_runs_with_commit": _pct(a["runs_with_commit"], a["runs"]),
+            "share_branches_landed": _pct(a["branches_landed"], a["branches"]) if a["branches"] else (0.0 if a["runs"] else None),
+            "tokens_per_landed_commit": _per(tok, q), "tokens_per_merged_pr": _per(tok, a["prs"]),
             "flag": "HIGH TOKENS, NO LANDED WORK" if tok is not None and tok >= 1_000_000 and q == 0 else "", "rank": None,
             "swarm_commits": None, "unattributed_swarm_commits": None, "unattributed_share": None}
 def fmt(v, kind="num"):
@@ -681,11 +658,10 @@ def unattributed_table(rows):
     return table(["Week", "Delegated commits", "Unattributed commits", "Unattributed share"], body, "delegate-yield-unattributed")
 def merge_into(dst, a):
     for k in FIELDS:
-        if k == "cost":
-            if a["cost_known"]: dst["cost"] = (dst["cost"] or 0.0) + a["cost"]; dst["cost_known"] = True
-        elif k == "calls": dst[k] += a[k] or a["runs"]  # a row shows calls or its runs, so a total must add the same value
+        if k == "cost": add(dst, "cost", a["cost"] if a["cost_known"] else None)
+        elif k == "calls": dst[k] += a[k] if a["calls_known"] else (a[k] or a["runs"])  # a row shows calls or its runs, so a total must add the same value
         else: dst[k] += a[k]
-    dst["tokens_known"] = dst["tokens_known"] or a["tokens_known"]
+    for k in ("tokens_known", "calls_known"): dst[k] = dst[k] or a[k]
 def main():
     if len(sys.argv) != 7: sys.exit(__doc__)
     out_html, out_json, out_csv, commits_csv, handoff, repo = sys.argv[1:]
@@ -699,19 +675,16 @@ def main():
     prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_model, id_model, branch_model)
     unattributed_weeks = {}
     unattributed = commits_into(acc, commits_csv, sha_lane, sha_model, swarm_branch_shas(SWARM, repo), unattributed_weeks); rv = rv_stats(status)
-    unattributed_weekly = []
-    for week in sorted(unattributed_weeks):
-        n = unattributed_weeks[week]["swarm_commits"]; u = unattributed_weeks[week]["unattributed_commits"]
-        unattributed_weekly.append({"week": week, "swarm_commits": n, "unattributed_swarm_commits": u,
-                                    "unattributed_share": round(100 * u / n, 1) if n else 0.0})
-    models_by_lane = defaultdict(set)
-    for lane, model, _week in acc: models_by_lane[lane].add(model)
+    unattributed_weekly = [{"week": w, "swarm_commits": v["swarm_commits"], "unattributed_swarm_commits": v["unattributed_commits"],
+                             "unattributed_share": _pct(v["unattributed_commits"], v["swarm_commits"])}
+                            for w, v in sorted(unattributed_weeks.items())]
+    totals, models_by_lane = defaultdict(blank), defaultdict(list)
+    for (lane, model, _week), a in acc.items(): merge_into(totals[(lane, model)], a)
+    for lane, model in totals: models_by_lane[lane].append(model)
     lanes_out, all_a = [], blank()
     for lane in LANES:
-        for model in sorted(models_by_lane.get(lane) or {""}):
-            t = blank()
-            for (ln, md, _w), a in acc.items():
-                if ln == lane and md == model: merge_into(t, a)
+        for model in sorted(models_by_lane.get(lane) or [""]):
+            t = totals.get((lane, model)) or blank()
             merge_into(all_a, t)
             lanes_out.append(finish_row(lane, "total", t, model))
     total_row = finish_row("All lanes", "total", all_a)
@@ -719,12 +692,10 @@ def main():
     for i, r in enumerate(ranked, 1): r["rank"] = i if r["tokens_per_landed_commit"] is not None else None
     weekly = [finish_row(lane, w, a, model) for (lane, model, w), a in sorted(acc.items(), key=lambda x: (LANES.index(x[0][0]) if x[0][0] in LANES else 99, x[0][1], x[0][2]))
               if any(a[k] for k in ("calls", "runs", "produced", "landed", "prs")) or a["tokens_known"]]
-    unattributed_rows = []
-    for r in unattributed_weekly:
-        row = dict.fromkeys(COLS)
-        row.update(lane="Unattributed", model="", week=r["week"], swarm_commits=r["swarm_commits"],
-                   unattributed_swarm_commits=r["unattributed_swarm_commits"], unattributed_share=r["unattributed_share"])
-        unattributed_rows.append(row)
+    unattributed_rows = [dict.fromkeys(COLS, None) | {
+        "lane": "Unattributed", "model": "", "week": r["week"], "swarm_commits": r["swarm_commits"],
+        "unattributed_swarm_commits": r["unattributed_swarm_commits"], "unattributed_share": r["unattributed_share"]}
+        for r in unattributed_weekly]
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=COLS, lineterminator="\n"); w.writeheader()
     for r in ranked + weekly + unattributed_rows + [total_row]: w.writerow({k: ("" if r[k] is None else r[k]) for k in COLS})
@@ -741,7 +712,7 @@ def main():
                        fmt(r["no_commit_runs"]), fmt(r["share_runs_with_commit"], "pct"), fmt(r["share_branches_landed"], "pct"),
                        fmt(r["tokens_per_landed_commit"]), fmt(r["tokens_per_merged_pr"]), r["flag"] or "n/a"]
     ranked_rows = [cells(r) for r in ranked] + [cells(total_row)]; wheads = ["Lane", "Model", "Week"] + heads[3:]; wrows = [cells(r, True) for r in weekly]
-    chart = [r for r in ranked if r["tokens_per_landed_commit"] is not None]; mx = max((r["tokens_per_landed_commit"] for r in chart), default=1)
+    chart = [r for r in ranked if r["tokens_per_landed_commit"] is not None]; mx = max((r["tokens_per_landed_commit"] for r in chart), default=0) or 1
     svg = ['<svg id="delegate-yield-chart" viewBox="0 0 760 %d" role="img" aria-label="Tokens per landed commit by lane"><title>Tokens per landed commit by lane</title>' % (len(chart) * 28 + 8)]
     def label(r): return r["lane"] + (f" \u00b7 {r['model']}" if r["model"] else "")
     for i, r in enumerate(chart):
@@ -755,7 +726,7 @@ def main():
             '<p>Commits map to lanes from lane branch heads, lane branch names (lane/brief-swarm) and Co-Authored-By trailers. The model version comes from the canonical trailer or the run\'s STATUS model field.</p>',
             f'<p>{unattributed} commits could not be attributed to a lane.</p>',
             '<p>Landed means on a default branch or in a merged PR. Test-only and formatting-only commits are split out by diff paths.</p>',
-            f'<p>RV reviews returned {rv["land"]} land and {rv["drop"]} drop verdicts. Another {rv["other"]} were other. RV runs changed the branch in {rv["changed"]} of {rv["runs"]} runs. That is {round(100 * rv["changed"] / rv["runs"], 1) if rv["runs"] else 0}% of runs.</p>']
+            f'<p>RV reviews returned {rv["land"]} land and {rv["drop"]} drop verdicts. Another {rv["other"]} were other. RV runs changed the branch in {rv["changed"]} of {rv["runs"]} runs. That is {fmt(_pct(rv["changed"], rv["runs"]), "pct")} of runs.</p>']
     write_text(out_html, "\n".join(parts) + "\n")
     print(f"wrote {out_csv} ({len(ranked)} lane-models, {len(weekly)} lane-model-weeks)")
 if __name__ == "__main__":

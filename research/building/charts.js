@@ -35,9 +35,11 @@
   function fmt(n) { return n.toLocaleString("en-US"); }
 
   function donut(host, d) {
-    var total = d.total || 1, pct = d.donut.map(function (s) { return (100 * s.n / total).toFixed(1); });
+    var total = d.total || 1;
+    function pctOf(s) { return s.pct != null ? s.pct : 100 * s.n / total; }
+    var pct = d.donut.map(function (s) { return pctOf(s).toFixed(1); });
     var top = d.donut.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 3).map(function (s) {
-      return s.label + " " + (100 * s.n / total).toFixed(1) + "%"; });
+      return s.label + " " + pctOf(s).toFixed(1) + "%"; });
     var wrap = document.createElement("div");
     wrap.style.cssText = "display:grid;gap:1.5rem;justify-items:center";
     host.appendChild(wrap);
