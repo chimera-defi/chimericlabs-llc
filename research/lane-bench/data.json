@@ -6,7 +6,8 @@
   "Job mix differs by provider: Savant + SubQ did mostly reviews.",
   "Fireworks speed includes some runs on its temporary Ultra Fast route.",
   "Claude API is Haiku only; cost is token list price and may be high because cache reads were not recorded.",
-  "Speed is blank under 10 measured runs. Hamster cost is not stated."
+  "Speed is blank under 10 measured runs. Hamster cost is not stated.",
+  "Rows are a provider plus the model and thinking setting it ran, so they are not a like-for-like provider test where the model differs. \"default\" means the provider's own setting; its exact level was not recorded."
  ],
  "rows": [
   {
@@ -25,7 +26,9 @@
     "build": 314,
     "plan": 2
    },
-   "verdict": "Fastest, best for volume and urgent work"
+   "verdict": "Fastest, best for volume and urgent work",
+   "model": "DeepSeek V4.1 Flash, plus an \"auto\" route whose model was not recorded",
+   "thinking": "default"
   },
   {
    "provider": "Vercel",
@@ -43,7 +46,9 @@
     "build": 278,
     "plan": 1
    },
-   "verdict": "Best value"
+   "verdict": "Best value",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
   },
   {
    "provider": "Command Code",
@@ -61,7 +66,9 @@
     "scan": 22,
     "plan": 4
    },
-   "verdict": "Cheap; best for work that can wait"
+   "verdict": "Cheap; best for work that can wait",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
   },
   {
    "provider": "OpenDesign",
@@ -79,7 +86,9 @@
     "review": 80,
     "plan": 3
    },
-   "verdict": "Cheap and steady"
+   "verdict": "Cheap and steady",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
   },
   {
    "provider": "OMP",
@@ -97,7 +106,9 @@
     "scan": 17,
     "plan": 3
    },
-   "verdict": "Best value, nearly as quick as the fastest"
+   "verdict": "Best value, nearly as quick as the fastest",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
   },
   {
    "provider": "Savant + SubQ",
@@ -115,7 +126,9 @@
     "scan": 4,
     "plan": 1
    },
-   "verdict": "Good free reviewer"
+   "verdict": "Good free reviewer",
+   "model": "SubQ Savant 1.4; SubQ model not recorded",
+   "thinking": "default"
   },
   {
    "provider": "OpenCode Go",
@@ -133,7 +146,9 @@
     "plan": 1,
     "scan": 12
    },
-   "verdict": "Solid, but edged out by Fireworks on cost and speed"
+   "verdict": "Solid, but edged out by Fireworks on cost and speed",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default, some fast"
   },
   {
    "provider": "DeepSeek paid (Zen)",
@@ -151,7 +166,9 @@
     "plan": 8,
     "scan": 13
    },
-   "verdict": "Reliable backup"
+   "verdict": "Reliable backup",
+   "model": "DeepSeek V4.1 Flash",
+   "thinking": "default"
   },
   {
    "provider": "Prime Free",
@@ -168,7 +185,9 @@
     "review": 59,
     "scan": 9
    },
-   "verdict": "Strong free option"
+   "verdict": "Strong free option",
+   "model": "INTELLECT-4 Free",
+   "thinking": "low"
   },
   {
    "provider": "OpenCode Free",
@@ -185,7 +204,9 @@
     "review": 38,
     "scan": 7
    },
-   "verdict": "Free, for small low-risk jobs"
+   "verdict": "Free, for small low-risk jobs",
+   "model": "DeepSeek V4.1 Flash Free",
+   "thinking": "default"
   },
   {
    "provider": "Claude API (Haiku)",
@@ -202,7 +223,9 @@
     "scan": 6,
     "review": 23
    },
-   "verdict": "Quick, for work that needs it"
+   "verdict": "Quick, for work that needs it",
+   "model": "Claude Haiku 5.5",
+   "thinking": "default"
   },
   {
    "provider": "Devin",
@@ -220,7 +243,9 @@
     "review": 24,
     "plan": 1
    },
-   "verdict": "Not worth it for this kind of work"
+   "verdict": "Not worth it for this kind of work",
+   "model": "SWE 2.1 Max, some SWE 2.1",
+   "thinking": "max, some default"
   },
   {
    "provider": "Hamster",
@@ -237,7 +262,9 @@
     "review": 29,
     "scan": 1
    },
-   "verdict": "Too many failures"
+   "verdict": "Too many failures",
+   "model": "Particle 1",
+   "thinking": "default"
   },
   {
    "provider": "Prime Paid",
@@ -254,7 +281,9 @@
     "review": 23,
     "scan": 8
    },
-   "verdict": "Highest success rate, highest price per good job among DeepSeek routes"
+   "verdict": "Highest success rate, but the dearest plan or pay-as-you-go route apart from Claude",
+   "model": "INTELLECT-4",
+   "thinking": "low"
   }
  ]
 }

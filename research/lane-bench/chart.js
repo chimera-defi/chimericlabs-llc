@@ -1,0 +1,383 @@
+// Bubble chart and verdict table for the lane bench, drawn from data.json at run time.
+// No library: plain SVG, flat fills from the Field Lab tokens, and a dashed Pareto line.
+
+const NS = "http://www.w3.org/2000/svg";
+const KIND_LABEL = { plan: "Plan", free: "Free", "pay as you go": "Pay as you go" };
+const KIND_COLOUR = { plan: "var(--chart-1)", free: "var(--chart-3)", "pay as you go": "var(--chart-2)" };
+const METRIC = {
+  good_jobs_per_running_hour: { axis: "good jobs per running hour", speed: "good jobs per running hour" },
+  tokens_per_s: { axis: "tokens per second", speed: "tokens per second" }
+};
+
+const host = document.getElementById("lane-chart");
+const legend = document.getElementById("chart-legend");
+const names = document.getElementById("chart-names");
+const tbody = document.getElementById("verdict-body");
+const notes = document.getElementById("method-notes");
+const buttons = [...document.querySelectorAll("[data-metric]")];
+const signal = new AbortController().signal;
+
+let data = null;
+let metric = "good_jobs_per_running_hour";
+let lastWidth = 0;
+
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const fmt = (value, digits = 1) => value === null || value === undefined
+  ? ""
+  : Number(value).toLocaleString("en-US", { maximumFractionDigits: digits });
+const costText = (value) => value === null ? "not stated" : value === 0 ? "free" : `${fmt(value, 2)}¢`;
+
+const SVG_STYLE = new Set(["fill", "stroke", "font-family"]);
+const svgEl = (tag, attrs, parent) => {
+  const node = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (SVG_STYLE.has(key)) node.style.setProperty(key, value);
+    else node.setAttribute(key, value);
+  }
+  if (parent) parent.append(node);
+  return node;
+};
+
+const measureCtx = document.createElement("canvas").getContext("2d");
+const textWidth = (text, size) => {
+  if (!measureCtx) return text.length * size * 0.56;
+  measureCtx.font = `500 ${size}px "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif`;
+  return measureCtx.measureText(text).width;
+};
+
+// A nice top and step for four to six horizontal grid lines.
+const niceScale = (rawTop, ticks = 5) => {
+  const rough = rawTop / ticks;
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const norm = rough / magnitude;
+  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * magnitude;
+  return { top: Math.ceil(rawTop / step) * step, step };
+};
+
+const boxOf = (candidate, width, size) => {
+  const left = candidate.anchor === "start" ? candidate.x
+    : candidate.anchor === "end" ? candidate.x - width : candidate.x - width / 2;
+  return { left, right: left + width, top: candidate.y - size + 1, bottom: candidate.y + 3 };
+};
+const hit = (a, b, pad = 2) =>
+  !(a.right + pad <= b.left || b.right + pad <= a.left || a.bottom + pad <= b.top || b.bottom + pad <= a.top);
+
+const drawLegend = () => {
+  legend.replaceChildren();
+  for (const kind of ["plan", "free", "pay as you go"]) {
+    const item = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.style.background = KIND_COLOUR[kind];
+    swatch.setAttribute("aria-hidden", "true");
+    item.append(swatch, document.createTextNode(KIND_LABEL[kind]));
+    legend.append(item);
+  }
+};
+
+const drawChart = (d) => {
+  const width = Math.max(280, Math.round(host.clientWidth || 320));
+  const height = Math.round(clamp(width * 0.66, 300, 460));
+  const L = 46, R = 16, T = 30, B = 54;
+  const plotW = width - L - R;
+  const plotH = height - T - B;
+  const valueOf = (row) => metric === "tokens_per_s" ? row.tokens_per_s : row.good_jobs_per_running_hour;
+
+  const rows = d.rows.filter((row) => row.cents_per_good_job !== null);
+  const shown = rows.filter((row) => valueOf(row) !== null);
+  const freeRows = shown.filter((row) => row.cents_per_good_job === 0)
+    .sort((a, b) => valueOf(b) - valueOf(a));
+  const paidRows = shown.filter((row) => row.cents_per_good_job > 0);
+
+  const { top: yTop, step } = niceScale(Math.max(...shown.map(valueOf)) * 1.06);
+  const yFor = (value) => T + plotH * (1 - value / yTop);
+
+  const costs = paidRows.map((row) => row.cents_per_good_job);
+  const logLo = Math.log10(Math.min(...costs) * 0.8);
+  const logHi = Math.log10(Math.max(...costs) * 1.25);
+  const maxJobs = Math.max(...shown.map((row) => row.good_jobs));
+  const rmax = clamp(plotW * 0.055, 8, 24);
+  const radius = (jobs) => Math.max(3.5, rmax * Math.sqrt(jobs / maxJobs));
+
+  const free = freeRows.map((row) => ({ row, rad: radius(row.good_jobs) }));
+  const gap = 5;
+  const freeNeed = free.reduce((sum, item) => sum + 2 * item.rad, 0) + gap * (free.length + 1);
+  const freeW = free.length ? Math.min(plotW * 0.34, Math.max(56, freeNeed)) : 0;
+  const paidL = L + freeW;
+  const paidW = width - R - paidL;
+
+  let cursor = L + gap;
+  const freePlaced = free.map((item) => {
+    const cx = cursor + item.rad;
+    cursor = cx + item.rad + gap;
+    return { ...item, cx, cy: yFor(valueOf(item.row)) };
+  });
+  const paidPlaced = paidRows.map((row) => ({
+    row,
+    rad: radius(row.good_jobs),
+    cx: paidL + ((Math.log10(row.cents_per_good_job) - logLo) / (logHi - logLo)) * paidW,
+    cy: yFor(valueOf(row))
+  }));
+  const placed = [...freePlaced, ...paidPlaced];
+  const geometry = new Map(placed.map((item) => [item.row.provider, item]));
+
+  host.replaceChildren();
+  const svg = svgEl("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    width,
+    height,
+    role: "img",
+    "aria-label": `Bubble chart of ${shown.length} providers. Horizontal axis: cents per good job, log scale, cheapest left, with free providers in a strip at the far left. Vertical axis: ${METRIC[metric].axis}. Bubble area is good jobs. The dashed line marks providers nothing beats on cost and this speed.`
+  }, host);
+  svg.style.width = `${width}px`;
+
+  if (freeW) svgEl("rect", { x: L, y: T, width: freeW, height: plotH, fill: "var(--surface-2)", "fill-opacity": ".55" }, svg);
+  for (let value = 0; value <= yTop + step / 2; value += step) {
+    const y = yFor(value);
+    svgEl("line", { x1: L, x2: width - R, y1: y, y2: y, stroke: "var(--hairline)", "stroke-width": "1" }, svg);
+    svgEl("text", {
+      x: L - 8, y: y + 4, "text-anchor": "end", fill: "var(--ink-2)",
+      "font-size": "12", "font-family": "var(--f-mono)"
+    }, svg).textContent = fmt(value, 0);
+  }
+
+  if (freeW) {
+    svgEl("line", { x1: paidL, x2: paidL, y1: T, y2: T + plotH, stroke: "var(--ink-2)", "stroke-width": "1", "stroke-dasharray": "3 3" }, svg);
+    svgEl("text", {
+      x: L + freeW / 2, y: height - 30, "text-anchor": "middle", fill: "var(--ink-2)",
+      "font-size": "12", "font-family": "var(--f-mono)"
+    }, svg).textContent = "free";
+  }
+
+  for (const tick of [0.1, 1, 10]) {
+    if (Math.log10(tick) < logLo || Math.log10(tick) > logHi) continue;
+    const x = paidL + ((Math.log10(tick) - logLo) / (logHi - logLo)) * paidW;
+    svgEl("line", { x1: x, x2: x, y1: T, y2: T + plotH, stroke: "var(--hairline)", "stroke-width": "1", "stroke-dasharray": "2 4" }, svg);
+    svgEl("text", {
+      x, y: T + plotH + 18, "text-anchor": "middle", fill: "var(--ink-2)",
+      "font-size": "12", "font-family": "var(--f-mono)"
+    }, svg).textContent = String(tick);
+  }
+
+  svgEl("text", {
+    x: L, y: 16, "text-anchor": "start", fill: "var(--ink-2)",
+    "font-size": "12", "font-family": "var(--f-mono)"
+  }, svg).textContent = METRIC[metric].axis;
+  svgEl("text", {
+    x: paidL + paidW / 2, y: height - 6, "text-anchor": "middle", fill: "var(--ink-2)",
+    "font-size": "12", "font-family": "var(--f-mono)"
+  }, svg).textContent = "cents per good job (log scale)";
+
+  const frontier = shown.filter((point) => !shown.some((other) =>
+    other !== point
+    && other.cents_per_good_job <= point.cents_per_good_job
+    && valueOf(other) >= valueOf(point)
+    && (other.cents_per_good_job < point.cents_per_good_job || valueOf(other) > valueOf(point))
+  )).map((row) => geometry.get(row.provider))
+    .sort((a, b) => a.row.cents_per_good_job - b.row.cents_per_good_job || a.cx - b.cx);
+  if (frontier.length > 1) {
+    svgEl("polyline", {
+      points: frontier.map((item) => `${item.cx},${item.cy}`).join(" "),
+      fill: "none", stroke: "var(--ink)", "stroke-width": "2", "stroke-dasharray": "5 4",
+      "stroke-linejoin": "round", "stroke-linecap": "round"
+    }, svg);
+  }
+
+  const tipFor = (row) => [
+    `${row.provider} · ${KIND_LABEL[row.kind] ?? row.kind}`,
+    `Good jobs: ${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)} (${fmt(row.success_pct, 0)}%)`,
+    `Model: ${row.model}, thinking ${row.thinking}`,
+    `Cost per good job: ${costText(row.cents_per_good_job)}`,
+    `Good jobs per running hour: ${fmt(row.good_jobs_per_running_hour)}`,
+    `Tokens/s: ${row.tokens_per_s === null ? "not measured" : fmt(row.tokens_per_s, 0)}`
+  ].join("\n");
+
+  for (const item of placed) {
+    const colour = KIND_COLOUR[item.row.kind] ?? "var(--chart-2)";
+    const onFrontier = frontier.some((point) => point.row.provider === item.row.provider);
+    const circle = svgEl("circle", {
+      cx: item.cx, cy: item.cy, r: item.rad, fill: colour, "fill-opacity": ".55",
+      stroke: onFrontier ? "var(--ink)" : colour, "stroke-width": onFrontier ? "2" : "1.5",
+      tabindex: "0", role: "img", "aria-label": tipFor(item.row).replace(/\n/g, ". "),
+      "data-tip": tipFor(item.row)
+    }, svg);
+    circle.style.cursor = "pointer";
+  }
+
+  const labelSize = width < 420 ? 12 : 13;
+  const labelBoxes = [];
+  const unplaced = [];
+  for (const item of [...placed].sort((a, b) => b.rad - a.rad)) {
+    const text = item.row.provider;
+    const textW = textWidth(text, labelSize) + 2;
+    const candidates = [
+      { x: item.cx + item.rad + 5, y: item.cy + 4, anchor: "start" },
+      { x: item.cx - item.rad - 5, y: item.cy + 4, anchor: "end" },
+      { x: item.cx, y: item.cy + item.rad + 15, anchor: "middle" },
+      { x: item.cx, y: item.cy - item.rad - 7, anchor: "middle" },
+      { x: item.cx + item.rad * 0.6, y: item.cy + item.rad + 15, anchor: "start" },
+      { x: item.cx - item.rad * 0.6, y: item.cy + item.rad + 15, anchor: "end" },
+      { x: item.cx + item.rad * 0.6, y: item.cy - item.rad - 7, anchor: "start" },
+      { x: item.cx - item.rad * 0.6, y: item.cy - item.rad - 7, anchor: "end" },
+      { x: item.cx + item.rad + 5, y: item.cy - item.rad - 7, anchor: "start" },
+      { x: item.cx - item.rad - 5, y: item.cy - item.rad - 7, anchor: "end" }
+    ];
+    let chosen = null;
+    for (const candidate of candidates) {
+      const box = boxOf(candidate, textW, labelSize);
+      if (box.left < L + 2 || box.right > width - R - 2 || box.top < T + 2 || box.bottom > T + plotH - 2) continue;
+      if (labelBoxes.some((placedBox) => hit(box, placedBox))) continue;
+      if (placed.some((other) => other !== item && hit(box, {
+        left: other.cx - other.rad - 2, right: other.cx + other.rad + 2,
+        top: other.cy - other.rad - 2, bottom: other.cy + other.rad + 2
+      }))) continue;
+      chosen = { candidate, box };
+      break;
+    }
+    if (!chosen) {
+      unplaced.push(item);
+      continue;
+    }
+    labelBoxes.push(chosen.box);
+    const label = svgEl("text", {
+      x: chosen.candidate.x, y: chosen.candidate.y, "text-anchor": chosen.candidate.anchor,
+      fill: "var(--ink)", "font-size": labelSize, "font-weight": "500",
+      "font-family": "var(--f-body)"
+    }, svg);
+    label.style.paintOrder = "stroke";
+    label.style.stroke = "var(--bg)";
+    label.style.strokeWidth = "3px";
+    label.style.strokeLinejoin = "round";
+    label.textContent = text;
+  }
+
+  names.replaceChildren();
+  if (unplaced.length) {
+    const heading = document.createElement("p");
+    heading.textContent = "Also on the chart:";
+    const list = document.createElement("ul");
+    for (const item of unplaced) {
+      const line = document.createElement("li");
+      const swatch = document.createElement("i");
+      swatch.style.background = KIND_COLOUR[item.row.kind] ?? "var(--chart-2)";
+      swatch.setAttribute("aria-hidden", "true");
+      line.append(swatch, document.createTextNode(item.row.provider));
+      list.append(line);
+    }
+    names.append(heading, list);
+  }
+
+  drawLegend();
+  lastWidth = width;
+};
+
+const drawTable = (d) => {
+  tbody.replaceChildren();
+  const columns = [
+    { label: "Model", value: (row) => row.model },
+    { label: "Thinking", value: (row) => row.thinking },
+    { label: "Type", value: (row) => row.kind },
+    { label: "Good jobs", value: (row) => fmt(row.good_jobs, 0), num: true },
+    { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
+    { label: "Cost per good job (cents)", value: (row) => costText(row.cents_per_good_job), num: true },
+    { label: "Good jobs per running hour", value: (row) => fmt(row.good_jobs_per_running_hour), num: true },
+    { label: "Tokens/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true }
+  ];
+  for (const row of d.rows) {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = row.provider;
+    tr.append(th);
+    for (const column of columns) {
+      const td = document.createElement("td");
+      td.dataset.label = column.label;
+      if (column.num) td.className = "num";
+      td.textContent = column.value(row);
+      tr.append(td);
+    }
+    const verdict = document.createElement("td");
+    verdict.dataset.label = "Verdict";
+    verdict.className = "verdict";
+    verdict.textContent = row.verdict;
+    tr.append(verdict);
+    tbody.append(tr);
+  }
+};
+
+const drawNotes = (d) => {
+  notes.replaceChildren();
+  for (const note of d.notes) {
+    const li = document.createElement("li");
+    li.textContent = note;
+    notes.append(li);
+  }
+  for (const node of document.querySelectorAll("[data-window]")) node.textContent = d.window;
+  for (const node of document.querySelectorAll("[data-count]")) node.textContent = d.rows.length;
+  for (const node of document.querySelectorAll("[data-span]")) node.textContent = d.window.split(" to ")[0];
+};
+
+const setMetric = (next) => {
+  metric = next;
+  for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.metric === metric));
+  if (data) drawChart(data);
+};
+
+const tip = document.createElement("div");
+tip.id = "chart-tip";
+tip.setAttribute("role", "tooltip");
+document.body.append(tip);
+
+const showTip = (target, event) => {
+  tip.textContent = target.getAttribute("data-tip");
+  tip.style.display = "block";
+  const rect = target.getBoundingClientRect();
+  let x = (event?.clientX ?? rect.left + rect.width / 2) + 14;
+  let y = (event?.clientY ?? rect.top) + 14;
+  if (x + tip.offsetWidth > innerWidth - 8) x = innerWidth - tip.offsetWidth - 8;
+  if (y + tip.offsetHeight > innerHeight - 8) y = (event?.clientY ?? rect.top) - tip.offsetHeight - 12;
+  tip.style.left = `${Math.max(8, x)}px`;
+  tip.style.top = `${Math.max(8, y)}px`;
+};
+const hideTip = () => { tip.style.display = "none"; };
+const targetOf = (event) => event.target.closest?.("[data-tip]");
+
+document.addEventListener("pointermove", (event) => {
+  const target = targetOf(event);
+  target ? showTip(target, event) : hideTip();
+}, { signal });
+document.addEventListener("pointerdown", (event) => { if (!targetOf(event)) hideTip(); }, { signal });
+document.addEventListener("focusin", (event) => {
+  const target = targetOf(event);
+  if (target) showTip(target);
+}, { signal });
+document.addEventListener("focusout", (event) => { if (targetOf(event)) hideTip(); }, { signal });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") hideTip(); }, { signal });
+
+for (const button of buttons) {
+  button.addEventListener("click", () => setMetric(button.dataset.metric), { signal });
+}
+
+const observer = new ResizeObserver(() => {
+  if (!data) return;
+  const width = Math.round(host.clientWidth);
+  if (Math.abs(width - lastWidth) < 1) return;
+  drawChart(data);
+});
+observer.observe(host);
+
+fetch(new URL("data.json", import.meta.url))
+  .then((response) => {
+    if (!response.ok) throw new Error(`data.json ${response.status}`);
+    return response.json();
+  })
+  .then((loaded) => {
+    data = loaded;
+    drawChart(data);
+    drawTable(data);
+    drawNotes(data);
+  })
+  .catch((error) => {
+    host.textContent = `The chart data could not be loaded (${error.message}).`;
+    names.replaceChildren();
+    legend.replaceChildren();
+  });
