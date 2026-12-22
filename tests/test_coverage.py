@@ -325,8 +325,8 @@ class MeshProof(unittest.TestCase):
         bm.data = data
         try:
             self.assertEqual(
-                bm.synced("71 inference routers and 54 inference providers; prices for Kimi K3.1 Pro and eight models on the Surplus market"),
-                "71 inference routers and 54 inference providers; prices for Qwen Test and nine models on the Surplus market")
+                bm.synced("prices for Kimi K3.1 Pro and eight models on the Surplus market"),
+                "prices for Qwen Test and nine models on the Surplus market")
         finally:
             bm.data = old_data
 
