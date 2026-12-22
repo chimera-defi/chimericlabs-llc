@@ -37,11 +37,13 @@ GROUPS = [
     ("deepseek-paid", "DeepSeek paid (Zen)", "payg", ["deepseek"]),
     ("prime-paid", "Prime Paid", "payg", ["primepaid"]),
     ("claude-haiku", "Claude API (Haiku)", "payg", ["apihaiku"]),
+    ("claude-large", "Claude API (larger models)", "payg", ["apiopus", "apisonnet", "apifable"]),
     ("hamster", "Hamster", "trial", ["hamster"]),
     ("savant-subq", "Savant + SubQ", "free", ["savant", "savantgo", "subq"]),
     ("prime-free", "Prime Free", "free", ["prime"]),
     ("opencode-free", "OpenCode Free", "free", ["free"]),
 ]
+PRIVATE_ONLY = {"claude-large"}  # in the private object only; the public page keeps its 14 providers
 KIND_ORDER = ["plan", "pay as you go", "trial credit", "free"]
 KIND = {"plan": "plan", "payg": "pay as you go", "trial": "trial credit", "free": "free"}
 TYPE_CODE = {"build": "b", "review": "r", "scan": "s", "plan": "p"}
@@ -64,10 +66,11 @@ def med(values, digits):
     return round(statistics.median(values), digits) if len(values) >= MIN_JOBS else None
 
 
-def plan_cost(con, lane, a, u):
-    """USD spent on a plan lane in [a, u): each price row applies from its ts until the next; the first from a."""
+def plan_cost(con, lane, a, u, strict):
+    """USD spent on a plan lane in [a, u): each price row applies from its ts until the next; the first from a.
+    Only price rows before the window end count. strict: raise when the prices cover less than the window."""
     hist = [(parse(ts), usd) for ts, usd in con.execute(
-        "select ts, plan_usd from lane_hist where lane=? and plan_usd>0 order by ts", (lane,))]
+        "select ts, plan_usd from lane_hist where lane=? and plan_usd>0 and ts<? order by ts", (lane, u.strftime(FMT)))]
     usd, periods, covered = 0.0, [], 0.0
     for i, (t, price) in enumerate(hist):
         s = a if i == 0 else max(t, a)  # the first known price applies from the window start
@@ -81,7 +84,7 @@ def plan_cost(con, lane, a, u):
             periods[-1]["hours"] = round(periods[-1]["hours"] + hrs, 1)
         else:
             periods.append({"usd_month": price, "hours": round(hrs, 1)})
-    if covered < HOURS - 0.01:
+    if strict and covered < HOURS - 0.01:
         raise Incomplete(f"{lane}: plan price in force covers {covered:.1f} of {HOURS} hours (missing price)")
     return usd, periods
 
@@ -90,15 +93,14 @@ def landed_builds(rows):
     return len({r["brief_id"] for r in rows if r["brief_type"] == "build" and r["landed"] == 1})
 
 
-def group_metrics(con, name, billing, lanes, j, a, u):
-    """One provider's numbers: the public row and the private detail are both taken from this dict."""
+def group_metrics(con, name, billing, lanes, j, a, u, strict):
+    """One provider's numbers, in the private object's shape (the reference's semantics). The public row is
+    derived from this by public_row()."""
     good = [r for r in j if r["success"] == 1]
     builds = {r["brief_id"] for r in j if r["brief_type"] == "build"}
     if billing == "plan":
-        usd, periods = plan_cost(con, lanes[0], a, u)
+        usd, periods = plan_cost(con, lanes[0], a, u, strict)
         costed = j
-    elif billing == "free":
-        usd, periods, costed = 0.0, None, j
     else:
         periods = None
         costed = [r for r in j if r["cost_usd"] is not None]
@@ -106,15 +108,11 @@ def group_metrics(con, name, billing, lanes, j, a, u):
     ok = 2 * len(costed) >= len(j)  # under half the jobs priced: the cost is unknown, not zero
     kg = sum(1 for r in costed if r["success"] == 1)
     kl = landed_builds(costed)
-    if billing == "free":
-        cents_good, cents_land = 0.0, (0.0 if landed_builds(j) else None)
-    else:
-        cents_good = round(100 * usd / kg, 3) if ok and kg else None
-        cents_land = round(100 * usd / kl, 2) if ok and kl else None
-    speeds = [r["tps"] for r in j if r["tps"] is not None and r["tps"] > 0]
+    cents_good = round(100 * usd / kg, 3) if ok and kg else None
+    cents_land = round(100 * usd / kl, 2) if ok and kl else None
+    speeds = [r["tps"] for r in j if r["tps"] is not None]
     kk = [r for r in j if None not in (r["tok_output"], r["tok_in_fresh"], r["tok_cache_read"])]
     tg = sum(1 for r in kk if r["success"] == 1)
-    hours = sum(r["dur_s"] or 0 for r in j) / 3600
     models, efforts = Counter(), Counter()
     for r in j:
         models[r["model_key"]] += bool(r["model_key"])
@@ -123,27 +121,46 @@ def group_metrics(con, name, billing, lanes, j, a, u):
     for r in con.execute("select window, used_frac, ts from meter where lane=? and ts<=? order by ts", (lanes[0], u.strftime(FMT))):
         if r["used_frac"] is not None:
             quota[r["window"]] = {"used_pct": round(100 * r["used_frac"], 1), "read_at": r["ts"]}
+    waits = [r["wait_s"] for r in j if r["wait_s"] is not None]
+    runs = [r["dur_s"] / 60 for r in j if r["dur_s"] is not None]
     return {
-        "name": name, "kind": billing, "jobs": len(j), "good_jobs": len(good),
-        "success_pct": round(100 * len(good) / len(j), 1),
+        "name": name, "kind": billing, "jobs": len(j), "finished_jobs": sum(1 for r in j if r["ok"] == 1),
+        "good_jobs": len(good), "success_pct": round(100 * len(good) / len(j), 1),
         "build_briefs": len(builds), "landed_builds": landed_builds(j),
         "land_pct": round(100 * landed_builds(j) / len(builds), 1) if len(builds) >= MIN_JOBS else None,
-        "cost_usd": round(usd, 4) if ok else None, "cost_jobs": len(costed),
+        "cost_usd": round(usd, 4) if ok else None, "cost_jobs": len(costed), "cost_good": kg, "cost_landed": kl,
         "cents_per_good_job": cents_good, "cents_per_landed_build": cents_land, "cost_periods": periods,
         "tokens_per_good_job": round(sum(r["tok_in_fresh"] + r["tok_cache_read"] + r["tok_output"] for r in kk) / tg)
         if len(kk) >= MIN_JOBS and tg else None,
         "tokens_jobs": len(kk),
         "token_kinds": {"fresh_in": sum(r["tok_in_fresh"] for r in kk), "cache_read": sum(r["tok_cache_read"] for r in kk),
                         "output": sum(r["tok_output"] for r in kk), "jobs": len(kk)} if len(kk) >= MIN_JOBS else None,
-        "good_jobs_per_running_hour": round(len(good) / hours, 1) if hours > 0 else None,
-        "tokens_per_s": round(statistics.median(speeds)) if len(speeds) >= MIN_SPEED_RUNS else None,
-        "speed_runs": len(speeds),
-        "wait_s": med([r["wait_s"] for r in j if r["wait_s"] is not None], 1),
-        "run_min": med([r["dur_s"] / 60 for r in j if r["dur_s"] is not None], 1),
+        "tokens_per_s": med(speeds, 1), "speed_jobs": len(speeds),
+        "wait_s": med(waits, 1), "wait_jobs": len(waits),
+        "run_min": med(runs, 1), "run_jobs": len(runs),
         "models": [{"name": n, "jobs": q} for n, q in sorted(models.items(), key=lambda x: (-x[1], x[0])) if n],
         "efforts": [{"name": n, "jobs": q} for n, q in sorted(efforts.items(), key=lambda x: (-x[1], x[0])) if n],
         "job_mix": dict(Counter(r["brief_type"] or "other" for r in j)),
         "quota": quota or None,
+    }
+
+
+def public_row(name, billing, m, j):
+    """The public page's row: the same numbers as the private object, with the public rules
+    (free lanes cost 0; speed median over runs above 0 tokens/s, as an integer)."""
+    speeds = [r["tps"] for r in j if r["tps"] is not None and r["tps"] > 0]
+    hours = sum(r["dur_s"] or 0 for r in j) / 3600
+    cents_good, cents_land = m["cents_per_good_job"], m["cents_per_landed_build"]
+    if billing == "free":
+        cents_good, cents_land = 0.0, (0.0 if m["landed_builds"] else None)
+    return {
+        "provider": name, "kind": KIND[billing], "jobs": m["jobs"], "good_jobs": m["good_jobs"],
+        "success_pct": m["success_pct"], "cents_per_good_job": cents_good,
+        "good_jobs_per_running_hour": round(m["good_jobs"] / hours, 1) if hours > 0 else None,
+        "tokens_per_s": round(statistics.median(speeds)) if len(speeds) >= MIN_SPEED_RUNS else None,
+        "speed_runs": len(speeds), "build_briefs": m["build_briefs"], "build_lands": m["landed_builds"],
+        "land_pct": m["land_pct"], "cents_per_landed_build": cents_land,
+        "verdict": "Keep" if (m["land_pct"] or 0) >= 20.0 else "Drop", "best_value": False,
     }
 
 
@@ -152,32 +169,35 @@ def build(con, until):
     jobs = [dict(r) for r in con.execute(
         "select * from jobs where started>=? and started<? order by started",
         (a.strftime(FMT), until.strftime(FMT)))]
-    mapped = {lane for _, _, _, lanes in GROUPS for lane in lanes}
-    unmapped = Counter(r["lane"] for r in jobs if r["lane"] not in mapped)
-    too_many = {lane: n for lane, n in unmapped.items() if n >= MIN_JOBS}
+    known = {lane for _, _, _, lanes in GROUPS for lane in lanes}
+    public_lanes = {lane for pid, _, _, lanes in GROUPS if pid not in PRIVATE_ONLY for lane in lanes}
+    unknown = Counter(r["lane"] for r in jobs if r["lane"] not in known)
+    too_many = {lane: n for lane, n in unknown.items() if n >= MIN_JOBS}
     if too_many:
         raise Incomplete(f"unknown lane mapping with 10+ jobs: {too_many}; add it to GROUPS")
-    excluded = sorted(lane for lane in unmapped)
+    excluded = sorted({r["lane"] for r in jobs} - public_lanes)
     providers, public, job_rows = [], [], []
     for pid, name, billing, lanes in GROUPS:
         j = [r for r in jobs if r["lane"] in lanes]
-        if len(j) < MIN_JOBS:
+        if not j:
             continue
-        m = group_metrics(con, name, billing, lanes, j, a, until)
+        public_group = len(j) >= MIN_JOBS and pid not in PRIVATE_ONLY
+        m = group_metrics(con, name, billing, lanes, j, a, until, strict=public_group)
         m["id"] = pid
         providers.append(m)
         for r in j:
             job_rows.append([len(providers) - 1, round((parse(r["started"]) - a).total_seconds() / 60),
                              round(r["dur_s"] / 60, 1) if r["dur_s"] is not None else None,
-                             2 if r["landed"] == 1 else 1 if r["success"] == 1 else 0,
+                             2 if r["landed"] == 1 and r["brief_type"] == "build" else 1 if r["success"] == 1 else 0,
                              TYPE_CODE.get(r["brief_type"], "o")])
-        pub_row = {"provider": name, "kind": KIND[billing], "jobs": m["jobs"], "good_jobs": m["good_jobs"],
-                   "success_pct": m["success_pct"], "cents_per_good_job": m["cents_per_good_job"],
-                   "good_jobs_per_running_hour": m["good_jobs_per_running_hour"], "tokens_per_s": m["tokens_per_s"],
-                   "speed_runs": m["speed_runs"], "build_briefs": m["build_briefs"], "build_lands": m["landed_builds"],
-                   "land_pct": m["land_pct"], "cents_per_landed_build": m["cents_per_landed_build"],
-                   "verdict": "Keep" if (m["land_pct"] or 0) >= 20.0 else "Drop", "best_value": False}
-        public.append(pub_row)
+        if public_group:
+            public.append(public_row(name, billing, m, j))
+    if not public:
+        raise Incomplete("no provider reached 10 jobs in the window")
+    public.sort(key=lambda r: KIND_ORDER.index(r["kind"]))  # stable: plan, pay as you go, trial credit, free
+    candidates = [r for r in public if r["kind"] != "free" and r["verdict"] == "Keep" and r["cents_per_landed_build"] is not None]
+    if candidates:
+        min(candidates, key=lambda r: (r["cents_per_landed_build"], -r["build_lands"], r["provider"]))["best_value"] = True
     if not public:
         raise Incomplete("no provider reached 10 jobs in the window")
     public.sort(key=lambda r: KIND_ORDER.index(r["kind"]))  # stable: plan, pay as you go, trial credit, free
@@ -199,7 +219,9 @@ def build(con, until):
     start, end = a.strftime(FMT), until.strftime(FMT)
     pub = {"window": f"{HOURS} hours to {as_of}", "as_of": as_of, "start": start, "end": end,
            "notes": notes, "rows": public}
-    priv = {"schema": 1, "window": {"from": start, "to": end, "hours": HOURS},
+    left = [r for r in jobs if r["lane"] not in known]
+    priv = {"schema": 1, "left_out": {"jobs": len(left), "lanes": sorted({r["lane"] for r in left})},
+            "window": {"from": start, "to": end, "hours": HOURS},
             "job_fields": ["provider_index", "start_min", "run_min", "state_0failed_1good_2landed", "type_b_r_s_p_o"],
             "providers": providers, "jobs": sorted(job_rows, key=lambda r: (r[1], r[0], str(r)))}
     return pub, priv

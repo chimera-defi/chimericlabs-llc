@@ -20,7 +20,7 @@ UNTIL = dt.datetime(2026, 12, 22, 8, 0)
 START = UNTIL - dt.timedelta(hours=48)
 SCHEMA = """
 CREATE TABLE jobs (id TEXT PRIMARY KEY, lane TEXT, brief_type TEXT, brief_id TEXT, started TEXT, dur_s REAL,
-  wait_s REAL, tps REAL, cost_usd REAL, landed INTEGER DEFAULT 0, success INTEGER, model_key TEXT, effort TEXT,
+  wait_s REAL, tps REAL, cost_usd REAL, landed INTEGER DEFAULT 0, success INTEGER, ok INTEGER, model_key TEXT, effort TEXT,
   tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER);
 CREATE TABLE lane_hist (lane TEXT, ts TEXT, plan_usd REAL, plan_period TEXT, PRIMARY KEY (lane, ts));
 CREATE TABLE meter (ts TEXT, lane TEXT, window TEXT, used_frac REAL, PRIMARY KEY (ts, lane, window));
@@ -57,9 +57,11 @@ class LaneBench(unittest.TestCase):
         self.n += 1
         t = START + dt.timedelta(hours=hour, minutes=5)
         tin, tcache, tout = tok or (None, None, None)
-        self.con.execute("INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        self.con.execute("INSERT INTO jobs (id, lane, brief_type, brief_id, started, dur_s, wait_s, tps, cost_usd,"
+                         " landed, success, ok, model_key, effort, tok_in_fresh, tok_cache_read, tok_output)"
+                         " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             f"j{self.n}", lane, btype, f"{lane}-b{hour // 2}", stamp(t), 600.0, 30.0, 50.0 + hour,
-            cost, landed, success, "m", "high", tin, tcache, tout))
+            cost, landed, success, success, "m", "high", tin, tcache, tout))
         self.con.commit()
 
     def run_main(self, *extra, out=None):
@@ -115,6 +117,51 @@ class LaneBench(unittest.TestCase):
         self.con.commit()
         self.assertEqual(self.run_main(out=out), 1)
         self.assertEqual(out.read_text(), "PUBLISHED")
+
+    def test_private_object_has_every_group_and_left_out(self):
+        priv = self.dir / "private.json"
+        for i in range(3):  # a small group and a private-only group (no public row)
+            self.job("apiopus", "build", success=1, landed=1 if i == 0 else 0, hour=i, cost=0.5)
+        self.job("hamster", "review", success=0, hour=1)
+        self.job("mystery", "scan", success=1, hour=2)  # unknown lane, under 10 jobs: left out
+        self.assertEqual(self.run_main("--private", str(priv)), 0)
+        data = json.loads(priv.read_text())
+        self.assertEqual(data["left_out"], {"jobs": 1, "lanes": ["mystery"]})
+        self.assertEqual(data["window"], {"from": "2026-12-20T08:00Z", "to": "2026-12-22T08:00Z", "hours": 48})
+        byid = {p["id"]: p for p in data["providers"]}
+        self.assertEqual(set(byid), {"fireworks", "deepseek-paid", "claude-large", "hamster", "opencode-free"})
+        self.assertEqual(byid["claude-large"]["jobs"], 3)
+        self.assertEqual(byid["claude-large"]["cost_landed"], 1)
+        self.assertEqual(byid["hamster"]["finished_jobs"], 0)
+        self.assertEqual(byid["deepseek-paid"]["cost_good"], 9)
+        self.assertEqual(byid["fireworks"]["cost_periods"], [{"usd_month": 8.0, "hours": 48.0}])
+        self.assertEqual(set(byid["fireworks"]), {"id", "name", "kind", "jobs", "finished_jobs", "good_jobs",
+            "success_pct", "build_briefs", "landed_builds", "land_pct", "cost_usd", "cost_jobs", "cost_good",
+            "cost_landed", "cents_per_good_job", "cents_per_landed_build", "cost_periods", "tokens_per_good_job",
+            "tokens_jobs", "token_kinds", "tokens_per_s", "speed_jobs", "wait_s", "wait_jobs", "run_min", "run_jobs",
+            "models", "efforts", "job_mix", "quota"})
+        self.assertEqual(len(data["jobs"]), 12 + 12 + 10 + 3 + 1)  # the unknown lane's job is left out
+        out = self.dir / "out.json"
+        self.run_main(out=out)
+        names = [r["provider"] for r in json.loads(out.read_text())["rows"]]
+        self.assertNotIn("Claude API (larger models)", names)
+        self.assertEqual(sorted(names), ["DeepSeek paid (Zen)", "Fireworks", "OpenCode Free"])  # 10+ jobs only
+
+    def test_state_is_landed_only_for_builds(self):
+        priv = self.dir / "private.json"
+        self.job("omp", "review", success=1, landed=1, hour=5)  # a landed review is a good job, not landed
+        self.assertEqual(self.run_main("--private", str(priv)), 0)
+        rows = json.loads(priv.read_text())["jobs"]
+        self.assertTrue(all(r[3] != 2 for r in rows if r[4] == "r"))
+        self.assertIn(2, {r[3] for r in rows if r[4] == "b"})
+
+    def test_price_rows_after_window_end_are_ignored(self):
+        priv = self.dir / "private.json"
+        self.con.execute("INSERT INTO lane_hist VALUES ('fireworks', ?, 999.0, 'month')", (stamp(UNTIL + dt.timedelta(hours=1)),))
+        self.con.commit()
+        self.assertEqual(self.run_main("--private", str(priv)), 0)
+        fw = {p["id"]: p for p in json.loads(priv.read_text())["providers"]}["fireworks"]
+        self.assertEqual(fw["cost_periods"], [{"usd_month": 8.0, "hours": 48.0}])
 
     def test_missing_database_exits_non_zero(self):
         self.assertEqual(lbd.main(["--db", str(self.dir / "none.db"), "--out", str(self.dir / "o.json"),
