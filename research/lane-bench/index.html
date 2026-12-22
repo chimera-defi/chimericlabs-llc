@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Which delegate lane finishes real work</title>
-<meta name="description" content="Work and review briefs by delegate lane: starts, done rate, commit rate, landed commits and run times for every lane.">
+<title>Which provider gets the most good work per dollar</title>
+<meta name="description" content="One shared queue of build, review and scan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/lane-bench/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,29 +15,61 @@
 <link rel="stylesheet" href="../../assets/site.css">
 <link rel="stylesheet" href="../../assets/article.css">
 <style>
-/* This page only: byline spacing and compact row marks. Tables use the article styles. */
+/* This page only: byline spacing, the chart controls and a table that stacks on a phone. */
 .byline { margin-top: var(--space-2); }
-.art td .small, .art th .small { white-space: nowrap; }
+.lane-chart { margin: var(--space-5) 0 0; }
+.chart-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg button { min-height: 44px; padding: 0 var(--space-3); border: 0; background: transparent; color: var(--ink-2); font: var(--t-small); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+#lane-chart { width: 100%; }
+#lane-chart svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); font-size: .8125rem; }
+.chart-legend span, .chart-names li { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i, .chart-names i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.chart-names { margin-top: var(--space-2); font-size: .8125rem; color: var(--ink-2); }
+.chart-names p { margin: 0; }
+.chart-names ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: var(--space-1) 0 0; padding: 0; }
+#chart-tip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ink-2); border-radius: 4px; padding: var(--space-2) var(--space-3); font-size: .8125rem; line-height: 1.45; white-space: pre-wrap; max-width: min(22rem, calc(100vw - 16px)); box-shadow: 0 6px 20px rgb(var(--ink-rgb) / .18); display: none; }
+.verdict-table td.num { font-variant-numeric: tabular-nums; }
+.verdict-table tr.group-row th { padding: var(--space-4) 0 var(--space-1); border-bottom: 1px solid var(--ink); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-align: left; }
+.verdict-table .best { display: inline-block; margin-left: 2px; padding: 0 6px; border: 1px solid var(--accent-ink); border-radius: 999px; color: var(--accent-ink); font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+/* Eleven columns do not fit the article column, so the table runs wider on a desktop. */
+@media (min-width: 900px) { #verdicts { width: min(76rem, calc(100vw - 80px)); } .verdict-table td.verdict { min-width: 11rem; } .verdict-table td:not(.num) { text-align: left; } }
+@media (max-width: 640px) {
+  .verdict-table tr.group-row { padding: var(--space-4) 0 0; border-top: 0; }
+  .verdict-table tr.group-row th { display: block; }
+  .verdict-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .verdict-table, .verdict-table caption, .verdict-table tbody { display: block; width: 100%; }
+  .verdict-table tbody tr { display: block; padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+  .verdict-table tbody th { display: block; border: 0; padding: 0 0 var(--space-1); font-size: 1rem; font-weight: 700; text-align: left; }
+  .verdict-table td { display: flex; justify-content: space-between; gap: var(--space-3); border: 0; padding: 1px 0; text-align: right; white-space: normal; }
+  .verdict-table td::before { content: attr(data-label); flex: none; text-align: left; color: var(--ink-2); font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; }
+  .verdict-table td.verdict { display: block; margin-top: var(--space-1); text-align: left; }
+  .verdict-table td.verdict::before { display: block; margin-bottom: 2px; }
+}
 </style>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/lane-bench/", "description": "One shared queue of build, review and scan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.", "inLanguage": "en", "headline": "Which provider gets the most good work per dollar", "image": "https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="module" src="chart.js"></script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
-<meta property="og:title" content="Which delegate lane finishes real work">
-<meta property="og:description" content="Work and review briefs by delegate lane: starts, done rate, commit rate, landed commits and run times for every lane.">
+<meta property="og:title" content="Which provider gets the most good work per dollar">
+<meta property="og:description" content="One shared queue of build, review and scan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/lane-bench/">
-<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=700160dc">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
-<meta property="og:image:alt" content="Which delegate lane finishes real work">
+<meta property="og:image:alt" content="Which provider gets the most good work per dollar">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Which delegate lane finishes real work">
-<meta name="twitter:description" content="Work and review briefs by delegate lane: starts, done rate, commit rate, landed commits and run times for every lane.">
-<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=700160dc">
-<meta name="twitter:image:alt" content="Which delegate lane finishes real work">
+<meta name="twitter:title" content="Which provider gets the most good work per dollar">
+<meta name="twitter:description" content="One shared queue of build, review and scan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a">
+<meta name="twitter:image:alt" content="Which provider gets the most good work per dollar">
 <link rel="stylesheet" href="../../assets/share.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/lane-bench/", "description": "Work and review briefs by delegate lane: starts, done rate, commit rate, landed commits and run times for every lane.", "inLanguage": "en", "headline": "Which delegate lane finishes real work", "image": "https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=700160dc", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 </head>
 <body>
 <a class="skip" href="#article">Skip to content</a>
@@ -55,86 +87,61 @@
 </header>
 
 <main class="art-wrap">
-<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">← Research</a> <a href="lane_bench.tsv">Raw TSV</a></nav>
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">← Research</a></nav>
 
 <article class="art" id="article">
 <header class="art-head">
-<p class="fl-label">Lab notes · <time datetime="2026-12-18">18 Dec 2026</time></p>
-<h1>Which delegate lane finishes real work</h1>
-<p class="art-lede">DeepSeek finishes and lands the most work (85% done, 743 landed, 1,215 starts); Savant Go reaches 86% on 104 starts, as of 2026-12-18 02:58Z.</p>
-<p class="small byline">On behalf of ChimericLabs · 2026-12-18</p>
+<p class="fl-label">Lab notes · <time datetime="2026-12-22">22 Dec 2026</time></p>
+<h1>Which provider gets the most good work per dollar</h1>
+<p class="small byline">On behalf of ChimericLabs</p>
 </header>
 
 <div class="art-col">
 
-<section id="work">
-<h2>Work briefs</h2>
+<section id="foreword">
+<p>We ran one shared queue of build, review and scan jobs across <span data-count></span> model providers over <span data-span></span>. Here is what a good job cost on each, how quickly the good jobs came, and whether the provider's builds actually landed.</p>
+</section>
+
+<section id="chart">
+<figure class="lane-chart">
+<div class="chart-toolbar">
+<div class="seg" role="group" aria-label="Measure on the vertical axis">
+<button type="button" data-metric="good_jobs_per_running_hour" aria-pressed="true">Good jobs / hour</button>
+<button type="button" data-metric="tokens_per_s" aria-pressed="false">Tokens / second</button>
+</div>
+</div>
+<div id="lane-chart"></div>
+<div id="chart-legend" class="chart-legend" aria-label="Provider type"></div>
+<div id="chart-names" class="chart-names"></div>
+<figcaption class="figcap">Bubble area is good jobs; free providers sit in their own strip at the left, apart from the paid ones. The dashed line follows the providers nothing beats on cost and the chosen speed. Window: <span data-window></span>.</figcaption>
+</figure>
+</section>
+
+<section id="verdicts">
 <div class="scroll">
-<table>
-<caption>Work briefs sorted by done%. Starts are n; lanes under 20 starts are marked n &lt; 20.</caption>
-<thead><tr><th scope="col">Lane</th><th scope="col">Starts</th><th scope="col">Done%</th><th scope="col">Commit%</th><th scope="col">Landed</th><th scope="col">Median minutes</th><th scope="col">p90 minutes</th></tr></thead>
-<tbody>
-<tr><th scope="row">Haiku <span class="small">n &lt; 20</span></th><td>10</td><td>100%</td><td>100%</td><td>10</td><td>5.8</td><td>10.0</td></tr>
-<tr><th scope="row">Savant Go</th><td>104</td><td>86%</td><td>85%</td><td>42</td><td>9.4</td><td>29.7</td></tr>
-<tr><th scope="row">DeepSeek</th><td>1,215</td><td>85%</td><td>92%</td><td>743</td><td>9.6</td><td>23.3</td></tr>
-<tr><th scope="row">Savant</th><td>98</td><td>65%</td><td>80%</td><td>31</td><td>12.3</td><td>26.6</td></tr>
-<tr><th scope="row">DeepSeek free</th><td>344</td><td>32%</td><td>42%</td><td>15</td><td>18.2</td><td>33.4</td></tr>
-<tr><th scope="row">Devin</th><td>288</td><td>30%</td><td>87%</td><td>41</td><td>6.5</td><td>34.9</td></tr>
-<tr><th scope="row">HY4 free <span class="small">n &lt; 20</span></th><td>14</td><td>0%</td><td>n/a</td><td>0</td><td>n/a</td><td>n/a</td></tr>
-<tr><th scope="row">MiMo free <span class="small">n &lt; 20</span></th><td>12</td><td>0%</td><td>n/a</td><td>0</td><td>n/a</td><td>n/a</td></tr>
-<tr><th scope="row">Grok</th><td>58</td><td>n/a</td><td>n/a</td><td>0</td><td>n/a</td><td>n/a</td></tr>
-</tbody>
+<table class="verdict-table">
+<caption>All <span data-count></span> providers, paid and free apart. Keep or drop is judged on landed build briefs only. Window: <span data-window></span>.</caption>
+<thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Cost per good job (cents)</th><th scope="col">Good jobs per running hour</th><th scope="col">Tokens/s</th><th scope="col">Build briefs</th><th scope="col">Landed</th><th scope="col">Land%</th><th scope="col">Verdict</th></tr></thead>
+<tbody id="verdict-body"></tbody>
 </table>
 </div>
 </section>
 
-<section id="review">
-<h2>Review briefs</h2>
-<div class="scroll">
-<table>
-<caption>Review briefs sorted by done%. Starts are n; lanes under 20 starts are marked n &lt; 20.</caption>
-<thead><tr><th scope="col">Lane</th><th scope="col">Starts</th><th scope="col">Done%</th><th scope="col">Commit%</th><th scope="col">Landed</th><th scope="col">Median minutes</th><th scope="col">p90 minutes</th></tr></thead>
-<tbody>
-<tr><th scope="row">Duet thread <span class="small">n &lt; 20</span></th><td>4</td><td>100%</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-<tr><th scope="row">DeepSeek</th><td>830</td><td>94%</td><td>n/a</td><td>n/a</td><td>6.4</td><td>20.3</td></tr>
-<tr><th scope="row">Savant Go</th><td>203</td><td>90%</td><td>n/a</td><td>n/a</td><td>7.8</td><td>22.2</td></tr>
-<tr><th scope="row">Savant</th><td>158</td><td>84%</td><td>n/a</td><td>n/a</td><td>10.0</td><td>23.7</td></tr>
-<tr><th scope="row">Devin</th><td>151</td><td>82%</td><td>n/a</td><td>n/a</td><td>3.9</td><td>15.5</td></tr>
-<tr><th scope="row">SubQ</th><td>135</td><td>61%</td><td>n/a</td><td>n/a</td><td>3.2</td><td>9.1</td></tr>
-<tr><th scope="row">DeepSeek free</th><td>65</td><td>53%</td><td>n/a</td><td>n/a</td><td>4.9</td><td>15.8</td></tr>
-<tr><th scope="row">HY4 free</th><td>46</td><td>18%</td><td>n/a</td><td>n/a</td><td>3.8</td><td>9.7</td></tr>
-<tr><th scope="row">MiMo free <span class="small">n &lt; 20</span></th><td>10</td><td>12%</td><td>n/a</td><td>n/a</td><td>8.2</td><td>8.2</td></tr>
-<tr><th scope="row">Grok <span class="small">n &lt; 20</span></th><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
-</tbody>
-</table>
-</div>
+<section id="ending">
+<p>Providers that look alike on price can differ a lot on speed, so urgent work and patient work want different ones. This is a short window of our own queue, and we will update it.</p>
+<p class="q">— Wren</p>
 </section>
 
-<section id="findings">
-<h2>Findings</h2>
-<ul>
-<li>DeepSeek landed the most commits, 2,341 in the token ledger on 6.06 billion tokens. Its work briefs finished 85%.</li>
-<li>The free lanes timed out on 31.6% of work starts, 117 of 370.</li>
-<li>Grok bounced on quota on all 59 starts, and Devin on 57 of 439 starts.</li>
-</ul>
-</section>
-
-<section id="savant">
-<h2>What Savant Go is</h2>
-<p>The swarm README lists savant and savantgo as SubQ Savant lanes for public repos only. Staffing says Savant in the swarm goes through OpenCode, naming <code>opencode/subq-savant-1.4-free</code> and <code>opencode-go/subq-savant-1.4-free</code>. It calls <code>subq</code> the direct one-shot client, and the lane table lists savantgo as a separate lane.</p>
-</section>
-
-<section id="method">
-<h2>Method</h2>
-<p>The backlog is our own repos' briefs, reruns count as starts, and done% = ok / (ok + timeouts + fails).</p>
-<p class="small">Raw data: <a href="lane_bench.tsv">lane_bench.tsv</a>. Tokens and landed totals: <a href="../token-usage/delegate_yield.csv">delegate_yield.csv</a>.</p>
-</section>
+<details id="method">
+<summary>Method</summary>
+<ul id="method-notes"></ul>
+</details>
 
 </div>
 </article>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
-<a href="https://x.com/intent/post?text=Which%20delegate%20lane%20finishes%20real%20work&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Flane-bench%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<a href="https://x.com/intent/post?text=Which%20provider%20gets%20the%20most%20good%20work%20per%20dollar&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Flane-bench%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/research/lane-bench/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
