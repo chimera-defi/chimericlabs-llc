@@ -10,7 +10,6 @@ import argparse
 import os
 import pathlib
 import posixpath
-import re
 import sys
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlsplit
@@ -31,9 +30,6 @@ class Links(HTMLParser):
                 self.found.append(a["href"])
         if tag in ("iframe", "frame") and a.get("src"):
             self.found.append(a["src"])
-
-
-REDIRECT = re.compile(r"""http-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh)""", re.I)
 
 
 class MetaRefresh(HTMLParser):
