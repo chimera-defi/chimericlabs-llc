@@ -49,13 +49,18 @@ def main():
             missing = [c for c in required_prev if c not in cols]
             if missing:
                 sys.exit(f"{args.previous}: missing columns {', '.join(missing)}")
-            prev = {r["project"]: r for r in reader}
+            prev = {}
+            for r in reader:
+                if any(r.get(c) is None for c in required_prev):
+                    sys.exit(f"{args.previous}: row {reader.line_num} is missing values")
+                prev[r["project"]] = r
     except (OSError, ValueError, csv.Error) as error:
         sys.exit(f"{args.previous}: {error}")
     count_cols = [c for c in cols if c.startswith("commits_since_2025-10_") and c != "commits_since_2025-10_total"]
 
     stats = {}
     required_scoped = ("project", "scope", "date_utc", "tools_scoped")
+    scoped_rows = 0
     try:
         with check_input(args.scoped).open(encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
@@ -66,6 +71,7 @@ def main():
             if missing:
                 sys.exit(f"{args.scoped}: missing columns {', '.join(missing)}")
             for r in reader:
+                scoped_rows += 1
                 if any(r.get(c) is None for c in required_scoped):
                     sys.exit(f"{args.scoped}: row {reader.line_num} is missing values")
                 if r["scope"] == "third_party" or r["date_utc"] > args.through:
@@ -80,6 +86,8 @@ def main():
                     s["by"][a] = s["by"].get(a, 0) + 1
     except (OSError, ValueError, csv.Error) as error:
         sys.exit(f"{args.scoped}: {error}")
+    if not scoped_rows:
+        sys.exit(f"{args.scoped}: no data rows")
 
     rows = []
     for project, s in stats.items():
