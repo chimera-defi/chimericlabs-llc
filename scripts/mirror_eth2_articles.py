@@ -34,6 +34,20 @@ CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.IGNORECASE)
 MAX_FETCH_BYTES = 8 * 1024 * 1024
 
 
+def quoted_spans(text):
+    spans, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c in "\"'":
+            end = text.find(c, i + 1)
+            end = n if end < 0 else end + 1
+            spans.append((i, end))
+            i = end
+        else:
+            i += 1
+    return spans
+
+
 def write_asset(path, data):
     """Write fetched bytes atomically, replacing a symlink instead of following it."""
     if path.name in ("", ".", ".."):
@@ -223,7 +237,15 @@ class ArticleMirror(HTMLParser):
                     self.output.append(shared_css(href, self.source, self.origin, self.assets))
                 return
         # Preserve raw SVG attribute casing and all article markup, minus active attributes.
-        cleaned = clean_tag(ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
+        raw_tag = self.get_starttag_text()
+        spans = quoted_spans(raw_tag)
+
+        def outside_quotes(match):
+            if any(s < match.start() < e for s, e in spans):
+                return match[0]
+            return self.rewrite_url(match)
+
+        cleaned = clean_tag(ATTRIBUTE.sub(outside_quotes, raw_tag))
         # A browser can read the following markup as raw text (<style/>), so no attribute may hold a closing tag.
         self.output.append(cleaned[:1] + cleaned[1:].replace("<", "&lt;"))
         if tag == "body":
