@@ -865,7 +865,7 @@ const providerOn=key=>activeProviders.has(key);
 const readProviderHash=hash=>{const m=/^#p=(.*)$/.exec(hash||'');return m?new Set(m[1].split(',').filter(k=>providerKeys.includes(k))):null};
 const providerHash=readProviderHash(window.location?.hash);
 if(providerHash){activeProviders.clear();for(const item of providerHash)activeProviders.add(item);}
-const writeProviderHash=()=>{if(!window.location)return;const enabled=providerKeys.filter(k=>activeProviders.has(k)).join(',');window.location.hash=enabled?'#p='+enabled:'#p=';};
+const writeProviderHash=()=>{if(!window.location)return;const q=chartState();const next='#hero'+(q?'?'+q:'');if(window.location.hash!==next){if(window.history&&window.history.replaceState)window.history.replaceState(null,'',next);else window.location.hash=next;}};
 const applyProviderChips=()=>{for(const item of providerKeys){const chip=document.getElementById('provider-'+item);if(chip)chip.setAttribute('aria-pressed',String(activeProviders.has(item)));}};
 const drawProviderTotals=()=>{
  const chart=document.getElementById('provider-chart');
@@ -1352,6 +1352,7 @@ function chartState(){
  if(!ev_.checked)p.set('ev','0');
  const me=document.getElementById('measurement');if(me.value!==me.options[0].value)p.set('ms',me.value);
  if(selectedLanes.size<4)p.set('lanes',[...selectedLanes].sort().join('.')||'none');
+ const providersOn=providerKeys.filter(k=>activeProviders.has(k));if(providersOn.length<providerKeys.length)p.set('p',providersOn.join('.')||'none');
  const ov=SHARE_OVERLAYS.find(k=>document.getElementById('show-'+k)?.checked)||'none';if(ov!=='commits')p.set('ov',ov);
  return p.toString();
 }
@@ -1369,6 +1370,8 @@ function applyShared(hash){
  cum_.checked=p.get('cum')==='1';ev_.checked=p.get('ev')!=='0';
  const asked=p.has('lanes')?p.get('lanes').split('.').map(Number).filter(n=>[0,1,2,3].includes(n)):[],keep=asked.length||p.get('lanes')==='none'?new Set(asked):new Set([0,1,2,3]);
  selectedLanes.clear();document.querySelectorAll('[data-lane-filter]').forEach(e=>{const i=Number(e.dataset.laneFilter),on=keep.has(i);e.checked=on;if(on)selectedLanes.add(i)});
+ const pAsked=p.has('p')?(p.get('p')==='none'?[]:p.get('p').split('.').filter(k=>providerKeys.includes(k))):providerKeys;
+ activeProviders.clear();for(const item of pAsked)activeProviders.add(item);applyProviderChips();
  const wantOv=p.has('ov')?p.get('ov'):'commits';SHARE_OVERLAYS.forEach(k=>{const el=document.getElementById('show-'+k);if(el)el.checked=k===wantOv});
  if(p.get('ev')==='0'||p.get('cum')==='1'||p.has('ms')||p.has('lanes')){const more=document.getElementById('more-controls');if(more)more.open=true}
  draw();return true;
