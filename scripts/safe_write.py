@@ -54,13 +54,13 @@ def write_text(path, text, encoding="utf-8"):
 
 
 def load_json(path):
-    with open(path) as f:
+    with open(check_input(path)) as f:
         return json.load(f)
 
 
 def read_rows(path):
     """A CSV file as a list of dicts, one per row."""
-    with open(path) as f:
+    with open(check_input(path)) as f:
         return list(csv.DictReader(f))
 
 
