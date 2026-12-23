@@ -10,6 +10,15 @@ ACQ="$SRC/dashboard-v3-20261031"      # acquisition tree: refresh.sh, sweeps, le
 PAGE="$SRC/dashboard-v5-20261031"     # generator: build_v5.py, check_v5.py, handoff/ (sole input), public/ (output)
 QUICK=0; [ "${1:-}" = "--quick" ] && QUICK=1
 for d in "$ACQ" "$PAGE"; do [ -d "$d" ] || { echo "missing $d (set TOKEN_USAGE_SRC)"; exit 1; }; done
+hd="$PAGE/handoff"
+if [ -e "$hd" ] || [ -L "$hd" ]; then
+  [ "$(readlink -f "$hd")" = "$(readlink -f "$PAGE")/handoff" ] || { echo "refusing symlinked handoff dir: $hd" >&2; exit 1; }
+fi
+for d in research/token-usage research/data; do
+  if [ -e "$REPO/$d" ] || [ -L "$REPO/$d" ]; then
+    [ "$(readlink -f "$REPO/$d")" = "$(readlink -f "$REPO")/$d" ] || { echo "refusing symlinked repo dir: $REPO/$d" >&2; exit 1; }
+  fi
+done
 old_data() {  # write the live data.json to handoff/ via a fresh temp file, so a symlink there is replaced, not followed
   local tmp; tmp=$(mktemp "$PAGE/handoff/.old_data.XXXXXX") || return 1
   if git -C "$REPO" show refs/remotes/origin/main:research/token-usage/data.json > "$tmp"; then
