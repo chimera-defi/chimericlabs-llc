@@ -162,5 +162,16 @@ class ShareWatchPaths(unittest.TestCase):
                 self.assertEqual(im.width, im.height * 2)
 
 
+class RefreshLaneBench(unittest.TestCase):
+    def test_lane_bench_runs_after_the_last_daily_rebuild_on_the_fresh_table(self):
+        lines = (ROOT / "scripts" / "token-usage" / "refresh.sh").read_text(encoding="utf-8").splitlines()
+        code = [(i, line) for i, line in enumerate(lines) if not line.lstrip().startswith("#")]
+        bench = [i for i, line in code if "lane_bench.py" in line]
+        daily = [i for i, line in code if "build_daily.py" in line]
+        self.assertEqual(len(bench), 1, "exactly one lane_bench.py call")
+        self.assertGreater(bench[0], max(daily), "lane_bench.py must run after the final build_daily.py")
+        self.assertIn('"$PAGE/handoff/daily.csv"', lines[bench[0]])
+
+
 if __name__ == "__main__":
     unittest.main()
