@@ -187,6 +187,12 @@ class ArticleMirror(HTMLParser):
         self.has_main = False
         self.skipping = None
         self.skip_depth = 0
+        self.raw_text = None
+
+    def set_cdata_mode(self, elem, **kwargs):
+        # Inside a raw-text element a browser never opens a script or style mode, but Python 3.11 would.
+        if not getattr(self, "raw_text", None):
+            super().set_cdata_mode(elem, **kwargs)
 
     def rewrite_url(self, match):
         name, equals, double, single, bare = match.groups()
@@ -210,6 +216,11 @@ class ArticleMirror(HTMLParser):
         if self.skipping:
             if tag == self.skipping:
                 self.skip_depth += 1
+            return
+        if self.raw_text:
+            # A browser reads everything inside these elements as text, but Python before 3.13 still
+            # calls back for the markup in title, textarea, xmp, iframe, noembed and noframes.
+            self.handle_data(self.get_starttag_text() or "")
             return
         if tag in ("script", "noscript"):
             # With scripting on, a browser reads noscript as raw text, so its markup must not be re-emitted.
@@ -248,6 +259,8 @@ class ArticleMirror(HTMLParser):
         cleaned = clean_tag(ATTRIBUTE.sub(outside_quotes, raw_tag))
         # A browser can read the following markup as raw text (<style/>), so no attribute may hold a closing tag.
         self.output.append(cleaned[:1] + cleaned[1:].replace("<", "&lt;"))
+        if tag in ("title", "textarea", "xmp", "iframe", "noembed", "noframes"):
+            self.raw_text = tag
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
             self.output.append(
@@ -272,6 +285,13 @@ class ArticleMirror(HTMLParser):
                 if not self.skip_depth:
                     self.skipping = None
             return
+        if self.raw_text:
+            if tag == self.raw_text:
+                self.output.append(f"</{tag}>")
+                self.raw_text = None
+            else:
+                self.handle_data(f"</{tag}>")
+            return
         if tag == "main":
             self.in_main = False
         if re.fullmatch(r"[A-Za-z][A-Za-z0-9:-]*", tag):
@@ -281,7 +301,7 @@ class ArticleMirror(HTMLParser):
         if self.skipping:
             return
         # Dropped comments and tags must not let a stray "<" join the next text into a tag.
-        if self.cdata_elem == "style":
+        if self.cdata_elem == "style" and not self.raw_text:
             data = re.sub(r"<(?=[A-Za-z!/?])", "< ", data)  # svg <style> is markup to a browser
         else:
             data = data.replace("<", "&lt;")
@@ -294,10 +314,14 @@ class ArticleMirror(HTMLParser):
         self.handle_data(f"&#{name};")
 
     def handle_comment(self, data):
-        pass  # a browser closes <!--> and <!---> early, so re-emitting a comment can turn its text into markup
+        if self.raw_text:
+            self.handle_data(f"<!--{data}-->")
+        # else: a browser closes <!--> and <!---> early, so re-emitting a comment can turn its text into markup
 
     def handle_decl(self, decl):
-        if not self.skipping and re.fullmatch(r"DOCTYPE\s+html", decl.strip(), re.I):
+        if self.raw_text:
+            self.handle_data(f"<!{decl}>")
+        elif not self.skipping and re.fullmatch(r"DOCTYPE\s+html", decl.strip(), re.I):
             self.output.append(f"<!{decl}>")
 
 
