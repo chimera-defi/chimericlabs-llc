@@ -92,6 +92,9 @@ def resolve(root, page, href):
     if netloc in SITE_HOSTS:
         path = url.path
     elif netloc == "chimera-defi.github.io" and host_path.lower().startswith(GH_PAGES_PREFIX):
+        rest = url.path[len(GH_PAGES_PREFIX) - len(netloc):]
+        if rest and not rest.startswith("/"):
+            return None
         path = url.path[len(GH_PAGES_PREFIX) - len(netloc):]
     else:
         return None
