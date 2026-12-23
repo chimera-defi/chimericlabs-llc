@@ -27,10 +27,9 @@ ARTICLES = {
     "how-we-tested-with-claude": ("How", "Bake-off With Claude"),
     "bakeoff-harness": ("The bake-off harness",),
 }
-URL_ATTRIBUTE = re.compile(
-    r'''(?<![\w:-])((?:xlink:)?(?:href|src)\s*=\s*)(?:(["'])(.*?)\2|([^\s"'`<>]+))''',
-    re.IGNORECASE,
-)
+# Matches each attribute whole, so text inside another attribute's value is never taken for a URL.
+ATTRIBUTE = re.compile(r'''([^\s"'<>/=]+)(?:(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'`<>]+)))?''')
+URL_NAMES = ("href", "src", "xlink:href", "xlink:src")
 CSS_URL = re.compile(r'''url\(\s*(["']?)(/[^\s)"']+)\1\s*\)''', re.IGNORECASE)
 MAX_FETCH_BYTES = 8 * 1024 * 1024
 
@@ -176,8 +175,11 @@ class ArticleMirror(HTMLParser):
         self.skip_depth = 0
 
     def rewrite_url(self, match):
-        quote = match[2] or '"'
-        value = unescape(match[3] if match[2] else match[4])
+        name, equals, double, single, bare = match.groups()
+        if not equals or name.lower() not in URL_NAMES:
+            return match[0]
+        quote = "'" if single is not None else '"'
+        value = unescape(next(v for v in (double, single, bare) if v is not None))
         if not value.startswith("/") or value.startswith("//"):
             return match[0]
         parts = urlsplit(value)
@@ -188,7 +190,7 @@ class ArticleMirror(HTMLParser):
             value += "#" + parts.fragment if parts.fragment else ""
         else:
             value = self.origin + value
-        return match[1] + quote + escape(value, quote=True) + quote
+        return name + equals + quote + escape(value, quote=True) + quote
 
     def handle_starttag(self, tag, attrs):
         if self.skipping:
@@ -221,7 +223,7 @@ class ArticleMirror(HTMLParser):
                     self.output.append(shared_css(href, self.source, self.origin, self.assets))
                 return
         # Preserve raw SVG attribute casing and all article markup, minus active attributes.
-        cleaned = clean_tag(URL_ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
+        cleaned = clean_tag(ATTRIBUTE.sub(self.rewrite_url, self.get_starttag_text()))
         # A browser can read the following markup as raw text (<style/>), so no attribute may hold a closing tag.
         self.output.append(cleaned[:1] + cleaned[1:].replace("<", "&lt;"))
         if tag == "body":

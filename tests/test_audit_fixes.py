@@ -48,6 +48,27 @@ class MirrorParsing(unittest.TestCase):
         self.assertIn('href="../ethereum-client-bakeoff/?x=1"', out)
         self.assertIn('src="https://example.test/img/a.png"', out)
 
+    def test_only_real_url_attributes_are_rewritten(self):
+        from mirror_eth2_articles import ArticleMirror
+        origin = "https://example.test"
+        cases = {
+            '<img alt="see src=/demo clip">': '<img alt="see src=/demo clip">',
+            '''<a title="href='/x'">''': '''<a title="href='/x'">''',
+            '<img alt="line one\nsrc=/demo">': '<img alt="line one\nsrc=/demo">',
+            '<img alt=a?src=/demo>': '<img alt=a?src=/demo>',
+            '<img data-src="/lazy.png">': '<img data-src="/lazy.png">',
+            # Text that ends in href= must not hide the real attribute after it.
+            '<img title="use href=" src="/a.png">': f'<img title="use href=" src="{origin}/a.png">',
+            '<img alt src="/a.png">': f'<img alt src="{origin}/a.png">',
+            "<use xlink:href='/i.svg#x'/>": f"<use xlink:href='{origin}/i.svg#x'/>",
+        }
+        for tag, want in cases.items():
+            with self.subTest(tag=tag), tempfile.TemporaryDirectory() as d:
+                parser = ArticleMirror(origin, origin, "x", pathlib.Path(d) / "assets")
+                parser.feed(tag)
+                parser.close()
+                self.assertEqual("".join(parser.output), want)
+
 
 class AtomicWriteModes(unittest.TestCase):
     def test_safe_write_replaces_symlink_without_copying_target_mode(self):
