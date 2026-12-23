@@ -338,6 +338,12 @@ const drawNotes = (d) => {
   for (const node of document.querySelectorAll("[data-window]")) node.textContent = d.window;
   for (const node of document.querySelectorAll("[data-count]")) node.textContent = d.rows.length;
   for (const node of document.querySelectorAll("[data-span]")) node.textContent = d.window.split(" to ")[0];
+  for (const node of document.querySelectorAll("[data-date]")) {
+    const day = new Date(d.end);
+    if (Number.isNaN(day.valueOf())) continue;
+    node.dateTime = day.toISOString().slice(0, 10);
+    node.textContent = day.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  }
 };
 
 const setMetric = (next) => {

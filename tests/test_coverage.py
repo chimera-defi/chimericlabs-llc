@@ -463,6 +463,18 @@ class MeshProof(unittest.TestCase):
             self.assertFalse(any("fewer than 1 images" in g for g in gone), gone)
             self.assertFalse(any("without a src" in g for g in gone), gone)
 
+    def test_check_checklist_reports_missing_fee_pct_through_a_symlinked_repo_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            real = pathlib.Path(tmp) / "real"
+            real.mkdir()
+            repo, mesh, data = self._mini_repo(real, "<p>no fee pct here</p>")
+            link = pathlib.Path(tmp) / "linkrepo"
+            link.symlink_to(real, target_is_directory=True)
+            with patch.object(bm, "ROOT", mesh), patch.object(bm, "repo", link), \
+                    patch.object(bm, "page", link / "research" / "meshproof" / "index.html"), patch.object(bm, "data", data):
+                gone = bm.check_checklist()
+            self.assertTrue(any("missing mesh.feePct" in g for g in gone), gone)
+
     def test_check_checklist_refuses_a_page_outside_the_repo(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo, mesh, data = self._mini_repo(tmp, "<p><b>1%</b></p>")
@@ -555,6 +567,12 @@ class FilmKitPage(unittest.TestCase):
         out = bf.build(page, {"description": '"><img src=x onerror=alert(1)>', "films": []})
         self.assertNotIn("<img", out)
         self.assertIn("&quot;&gt;&lt;img", out)
+
+    def test_safe_href_rejects_backslash_and_control_chars(self):
+        for bad in ("https:\\evil.com", "java\\script:alert(1)", "a\x01b", "a\x7fb", "good.com\\@evil.com"):
+            self.assertEqual(bf.safe_href(bad), "", bad)
+        for good in ("https://example.com/x", "/ok/path", "../ok", "#frag", "?q=1", "HTTPS://EX.COM/X"):
+            self.assertEqual(bf.safe_href(good), good, good)
 
 
 if __name__ == "__main__":

@@ -271,7 +271,7 @@ def main():
             w.writerow([k] + [m[c] for c in MONTHLY_COLUMNS[1:]])
         write_text(monthly_csv, mbuf.getvalue())
         print(f"wrote {len(table)} days {start}..{last} to {out_csv} and {len(months)} months to {monthly_csv}")
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
         sys.exit(f"build_daily: {error}")
 
 

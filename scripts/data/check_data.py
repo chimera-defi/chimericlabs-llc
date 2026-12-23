@@ -113,7 +113,7 @@ def _run():
 def main():
     try:
         _run()
-    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
         sys.exit(f"check_data: {error}")
 
 

@@ -118,5 +118,5 @@ if __name__ == '__main__':
         sys.exit("usage: film_tokens.py OUT_JSON")
     try:
         main()
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, TypeError, AttributeError, RuntimeError) as error:
         sys.exit(f"film_tokens: {error}")

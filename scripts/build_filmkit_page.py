@@ -37,6 +37,8 @@ def safe_href(value):
     """A link target: http(s) or relative, never javascript:, data: or protocol-relative."""
     if not isinstance(value, str):
         return ""
+    if "\\" in value or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in value):
+        return ""
     compact = "".join(ch for ch in value if ch > " " and ch != "\x7f")
     # Browsers treat backslashes as slashes for http(s) URLs, so any two leading
     # slash-like characters (//, \\, /\, \/ etc.) are protocol-relative.

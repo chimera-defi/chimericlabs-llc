@@ -656,5 +656,5 @@ if __name__ == "__main__":
         sys.exit(f"share.py: site dir {r} does not exist or is not a directory")
     try:
         sys.exit({"cards": cards, "apply": apply, "check": check}[sys.argv[1]](r) or 0)
-    except OSError as error:
+    except (OSError, UnicodeError) as error:
         sys.exit(f"share.py: {error}")

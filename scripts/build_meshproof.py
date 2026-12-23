@@ -17,6 +17,8 @@ page = ROOT / "index.html"
 routers_page = ROOT.parent / "routers/index.html"
 try:
     data = json.loads(check_input(ROOT / "data.json").read_text())
+    if not isinstance(data, dict):
+        raise ValueError("expected a JSON object")
 except (OSError, ValueError) as error:
     raise SystemExit(f"meshproof: data.json: {error}") from None
 
@@ -501,7 +503,7 @@ def check_checklist():
                     gone.append(f'{rel} image {src!r} is outside the repo')
                 elif not local.is_file():
                     gone.append(f'{rel} missing image {src!r}')
-        if path == page and f'<b>{mesh.get("feePct")}%</b>' not in text:
+        if path == page.resolve() and f'<b>{mesh.get("feePct")}%</b>' not in text:
             gone.append(f'{rel} missing mesh.feePct {mesh.get("feePct")}%')
         counts = {"figures": text.count('<figure'), "images": img_n}
         gone += [f'{rel} has {counts[kind]} {kind}, fewer than {want[kind]}' for kind in ("figures", "images")
@@ -530,7 +532,7 @@ def main():
                     raise ValueError(f"refusing to write outside the repo: {path}")
         if args.check and stale:
             raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
-    except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, StopIteration) as error:
         raise SystemExit(f"meshproof: {error}") from None
 
 

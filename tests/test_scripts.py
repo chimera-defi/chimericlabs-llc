@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for uncovered site-check and data helpers. Run: python3 -m unittest tests/test_scripts.py"""
+import json
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,17 @@ import build_building_page as bp  # noqa: E402
 import check_orphans as co  # noqa: E402
 import film_tokens as ft  # noqa: E402
 import share  # noqa: E402
+
+
+class LaneBenchLabDate(unittest.TestCase):
+    def test_lab_date_comes_from_the_published_window(self):
+        html = (ROOT / "research/lane-bench/index.html").read_text(encoding="utf-8")
+        self.assertIn("<time data-date></time>", html)
+        self.assertNotIn('datetime="2026-12-22"', html)
+        js = (ROOT / "research/lane-bench/chart.js").read_text(encoding="utf-8")
+        self.assertIn('querySelectorAll("[data-date]")', js)
+        data = json.loads((ROOT / "research/lane-bench/data.json").read_text(encoding="utf-8"))
+        self.assertTrue(data.get("end"))
 
 
 class FilmTokenWeight(unittest.TestCase):
