@@ -12,6 +12,7 @@ import json
 import os
 import sqlite3
 import statistics
+import subprocess
 import sys
 import tempfile
 import urllib.parse
@@ -257,6 +258,20 @@ def write_atomic(path, text):
         raise
 
 
+def repo_roots():
+    """This git repository's working trees (the checkout the script lives in first)."""
+    roots = [REPO]
+    try:
+        out = subprocess.run(["git", "-C", str(REPO), "worktree", "list", "--porcelain"],
+                             capture_output=True, text=True, timeout=30)
+        for line in out.stdout.splitlines():
+            if line.startswith("worktree "):
+                roots.append(Path(line.split(None, 1)[1].strip()))
+    except Exception:
+        pass
+    return roots
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--db", default=os.environ.get("SWARM_TELEMETRY_DB", str(DEFAULT_DB)))
@@ -265,8 +280,8 @@ def main(argv=None):
     ap.add_argument("--now", help="window end, e.g. 2026-12-22T08:00Z (default: this UTC hour)")
     args = ap.parse_args(argv)
     try:
-        if args.private and Path(args.private).resolve().is_relative_to(REPO):
-            raise Incomplete("--private refuses a path inside the repository")
+        if args.private and any(Path(args.private).resolve().is_relative_to(root) for root in repo_roots()):
+            raise Incomplete("--private refuses a path inside the repository: it holds plan prices and quota")
         until = parse(args.now) if args.now else dt.datetime.now(dt.timezone.utc).replace(
             tzinfo=None, minute=0, second=0, microsecond=0)
         db = Path(args.db)
