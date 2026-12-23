@@ -18,6 +18,9 @@ import urllib.parse
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from safe_write import refuse_symlinked_parent  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DB = Path.home() / ".sessions/launcher-ledger/swarm/telemetry.db"
 DEFAULT_OUT = REPO / "research/lane-bench/data.json"
@@ -232,11 +235,25 @@ def build(con, until):
 
 
 def write_atomic(path, text):
+    refuse_symlinked_parent(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    refuse_symlinked_parent(path)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".lane_bench.")
-    with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    os.replace(tmp, path)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        try:
+            mode = 0o644 if path.is_symlink() else path.stat().st_mode & 0o777
+        except OSError:
+            mode = 0o644
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def main(argv=None):
@@ -263,9 +280,13 @@ def main(argv=None):
     except Exception as exc:  # any failure: say why, keep the published file, exit 1
         print(f"lane_bench_data: {exc}; published file kept", file=sys.stderr)
         return 1
-    if args.private:
-        write_atomic(Path(args.private), json.dumps(priv, separators=(",", ":")) + "\n")
-    write_atomic(Path(args.out), json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
+    try:
+        if args.private:
+            write_atomic(Path(args.private), json.dumps(priv, separators=(",", ":")) + "\n")
+        write_atomic(Path(args.out), json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
+    except (OSError, ValueError) as error:
+        print(f"lane_bench_data: {error}; published file kept", file=sys.stderr)
+        return 1
     print(f"wrote {args.out} ({len(pub['rows'])} providers, window {pub['window']})")
     return 0
 

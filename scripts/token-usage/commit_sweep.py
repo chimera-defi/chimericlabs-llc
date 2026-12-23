@@ -124,7 +124,8 @@ def find_checkouts(roots):
     for r in roots:
         for dp, dn, fn in os.walk(r):
             if ".git" in dn or ".git" in fn:
-                found.add(dp)
+                if not os.path.islink(os.path.join(dp, ".git")):
+                    found.add(dp)
                 dn[:] = [x for x in dn if x not in (".git", "node_modules", ".venv")]
             if dp[len(r):].count("/") >= 3:
                 dn[:] = []

@@ -42,6 +42,8 @@ class OrphanResolve(unittest.TestCase):
             self.assertIsNone(co.resolve(str(root), "index.html", "https://example.com/foo"))
             self.assertEqual(co.resolve(str(root), "index.html", "https://chimericlabs.xyz/foo"), "foo/index.html")
             self.assertEqual(co.resolve(str(root), "index.html", "https://chimera-defi.github.io/chimericlabs-llc/foo"), "foo/index.html")
+            self.assertIsNone(co.resolve(str(root), "index.html", "https://chimera-defi.github.io/chimericlabs-llcfoo"))
+            self.assertIsNone(co.resolve(str(root), "index.html", "https://chimera-defi.github.io/chimericlabs-llc-evil/x.html"))
 
 
 class BrokenLinkCheck(unittest.TestCase):
