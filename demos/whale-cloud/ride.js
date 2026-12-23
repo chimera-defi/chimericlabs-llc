@@ -20,7 +20,7 @@ export function makeRide(THREE, { whale, pointAt, clouds, wScene, fxScene, camer
   wakeGeo.setAttribute('position', new THREE.BufferAttribute(wpos, 3));
   const dot = document.createElement('canvas'); dot.width = dot.height = 32;
   const g = dot.getContext('2d'), glow = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  glow.addColorStop(0, '#fff'); glow.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, 32, 32);
+  glow.addColorStop(0, '#fff'); glow.addColorStop(1, '#fff0'); g.fillStyle = glow; g.fillRect(0, 0, 32, 32);
   const wake = new THREE.Points(wakeGeo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(dot), color: 0xfff2e8, size: .035, transparent: true, opacity: .3, depthWrite: false, sizeAttenuation: true }));
   wake.name = 'hoverboard wake'; wake.frustumCulled = false;
   const parts = Array.from({ length: WN }, () => ({ age: 9, life: 1, x: 0, y: -999, z: 0, vx: 0, vy: 0, vz: 0 }));

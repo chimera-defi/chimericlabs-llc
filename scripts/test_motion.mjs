@@ -35,7 +35,7 @@ function load({reduced = false, hidden = false, width = 400, height = 200, canva
     document, devicePixelRatio: 2,
     matchMedia: (q) => (q.includes('prefers-reduced-motion') ? reduce : {matches: false, addEventListener() {}}),
     getComputedStyle: () => ({
-      getPropertyValue: (name) => ({'--band-mint': '#6fe0b0', '--accent': '#ff4e1a', '--band-line': '#52706a'}[name] ?? ''),
+      getPropertyValue: (name) => (['--band-mint', '--accent', '--band-line'].includes(name) ? `var(${name})` : ''),
     }),
     addEventListener(type, fn) { handlers.window.set(type, fn); },
     IntersectionObserver: class {

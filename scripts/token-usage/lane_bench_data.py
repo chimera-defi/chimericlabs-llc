@@ -41,13 +41,14 @@ GROUPS = [
     ("prime-paid", "Prime Paid", "payg", ["primepaid"]),
     ("claude-haiku", "Claude API (Haiku)", "payg", ["apihaiku"]),
     ("claude-large", "Claude API (larger models)", "payg", ["apiopus", "apisonnet", "apifable"]),
+    ("claude-haiku-plan", "Claude plan (Haiku)", "unmetered", ["haiku"]),
     ("hamster", "Hamster", "trial", ["hamster"]),
     ("savant-subq", "Savant + SubQ", "unmetered", ["savant", "savantgo", "subq"]),
     ("prime-free", "Prime Free", "free", ["prime"]),
     ("opencode-free", "OpenCode Free", "free", ["free"]),
     ("flyrouter-free", "FlyRouter Free", "free", ["flyrouter"]),
 ]
-PRIVATE_ONLY = {"claude-large"}  # in the private object only; the public page keeps its 14 providers
+PRIVATE_ONLY = {"claude-large", "claude-haiku-plan"}  # in the private object only; the public page keeps its 14 providers
 KIND_ORDER = ["plan", "pay as you go", "trial credit", "free"]
 KIND = {"plan": "plan", "payg": "pay as you go", "trial": "trial credit", "free": "free",
         "unmetered": "pay as you go"}
@@ -222,7 +223,7 @@ def build(con, until):
         "Savant and SubQ are one group (the SubQ Savant lanes). SubQ is paid, but its per-call cost is not recorded in telemetry, so the group's cost is left blank rather than shown as 0.",
         "Tokens/s is the median over measured runs and is blank under 10 runs.",
         f"Lanes with fewer than {MIN_JOBS} jobs in the window ({', '.join(excluded) or 'none'}) and lanes without jobs in the window are left out. No quota, renewal or account details are shown.",
-    ] + (["Claude API jobs on models larger than Haiku are not shown."] if hidden else [])
+    ] + (["Claude plan jobs and Claude API jobs on models larger than Haiku are not shown."] if hidden else [])
     start, end = a.strftime(FMT), until.strftime(FMT)
     pub = {"window": f"{HOURS} hours to {as_of}", "as_of": as_of, "start": start, "end": end,
            "notes": notes, "rows": public}
