@@ -1,0 +1,144 @@
+lane/rv-docs-chimericlabs-llc-swarm	aac4295ebd8c34aac7e037658d452d0af0bba6b8	UNSURE	merge conflict into main
+lane/rv-gaps-chimericlabs-llc-swarm	380bb31bbf46b3ed4e3173cc471cbb104de1bf7d	UNSURE	merge conflict into main
+lane/rv-clean-chimericlabs-llc-swarm	a5b8995cd4a9a2e9581fcf5e753e70f5dddb124b	UNSURE	merge conflict into main
+lane/rv-bugs-chimericlabs-llc-swarm	cb8f216a671bc4479b604b5ae96f06140f442bcd	UNSURE	merge conflict into main
+lane/rv-perf-chimericlabs-llc-swarm	c64b3d7fe4fae1f647274c077d549652d4c638ea	UNSURE	merge conflict into main
+lane/rv-lint-chimericlabs-llc-swarm	dc0e9e5a8a0ea7a55a07dd5bf37cc2b77665a84d	UNSURE	merge conflict into main
+lane/rv-sec-chimericlabs-llc-swarm	5eb861e1be2c9ff96378a707176c5fda9ab7e0ec	UNSURE	merge conflict into main
+lane/rv-docs2-chimericlabs-llc-swarm	81362582fe22e95ede6db70fc07d977dd25a0ff7	UNSURE	merge conflict into main
+lane/rv-cover-chimericlabs-llc-swarm	a62351f59e5f6c3f249c921e5f799a9ee15170c4	UNSURE	merge conflict into main
+lane/study-delegate-yield-1215-swarm	52590c12bd1144dcd3910a7f81490dfd8f13fd79	UNSURE	merge conflict into main
+lane/rv-hunt-chimericlabs-llc-r2-cont-swarm	8b686ba221a862dc43dbf82bcbe624b35747cf92	UNSURE	merge conflict into main
+lane/rv-tu-provider-columns-1216-swarm	343b00b2217ed29dc878c6ba9e1513aeb5dacfbc	UNSURE	merge conflict into main
+lane/hunt-chimericlabs-llc-r2-cont-swarm	388ed6c3c543f9651280b2b6064305b6aa0310ae	UNSURE	merge conflict into main
+lane/rv-tu-attr-model-1217-swarm	7960589ebdfe12a747e37f1cc80eed6ff0ce4140	in-main	git cherry: no + commits
+lane/rv-edge-chimericlabs-llc-t12170-swarm	2d1be2c90a6bf291da1f8282c37b51642583fad8	UNSURE	merge conflict into main
+lane/rv-tu-lanebench-providers-1217-swarm	7941217b691e211308828abdb56081df2317ad00	copy-of:lane/rv-tu-lanebench-providers-1217-cont-cont-swarm	same changed-file content as lane/rv-tu-lanebench-providers-1217-cont-cont-swarm
+lane/rv-tu-lanebench-providers-1217-cont-swarm	d201bc00e215fea0bffe50eedb8a7e63ce807ddd	copy-of:lane/rv-tu-lanebench-providers-1217-cont-cont-swarm	same changed-file content as lane/rv-tu-lanebench-providers-1217-cont-cont-swarm
+lane/rv-tu-lanebench-providers-1217-cont-cont-swarm	52bf96d0850fb9ce05daf571cd99f15445521aab	UNSURE	merge conflict into main
+lane/hunt-chimericlabs-llc-r3-swarm	1b709804a80da156e350056f7069e15d7549550b	UNSURE	merge conflict into main
+lane/rv-sec-chimericlabs-llc-r3-swarm	2986c2471282901d2711613519160f93f727cf7a	in-main	git cherry: no + commits
+lane/rv-sec-chimericlabs-llc-t12180-swarm	8251083ac66e4958eef76744a85878a67d08c9c4	UNSURE	merge conflict into main
+lane/gap504-1218-swarm	67cb3f83cd660f94f7f90443cef85d42efc80a1f	UNSURE	merge conflict into main
+lane/rv-gap504-1218-swarm	0085ad3ea377eec9935a5eef932549a0b57a26f9	UNSURE	merge conflict into main
+lane/rv-rb3-gap504-swarm	a387f5f83ab3a4757af4d7457327e506a9bee9de	UNSURE	merge conflict into main
+lane/rv-rb3-gap539-swarm	1c8e2499c31ca728715d64500c2d21b752dc72a5	UNSURE	merge conflict into main
+lane/sec-chimericlabs-llc---help-retry-swarm	f0b7e5966eb9436feb3872f7848f2735b1ddea2a	UNSURE	merge conflict into main
+lane/rv2-gaps-chimericlabs-llc-swarm	b1a7fc705c5a8813b246d56de21271d847abeee3	in-main	git cherry: no + commits
+lane/rv2-sec1218z-swarm	31b72503516dd24b4295fe6e869546b99de01359	report-only	range.diff
+lane/rb3-gap504-1218-swarm	79ff7a5fb1345779588238d8bec7247f31d8336a	UNSURE	merge conflict into main
+lane/study-delegate-yield-1215-rq-1218-cont-swarm	f0f2acbff9d4fbec2edaa028bfc98910eff26e2c	UNSURE	merge conflict into main
+lane/rv-rbb-chimericlabs-llc-1-32487-swarm	258fc8bae868cf948119a82ee35253c9c9b73761	UNSURE	merge conflict into main
+lane/rbb-chimericlabs-llc-1-35695-swarm	c29b8b8ac76708ab1f695a3c3e7030c026989767	in-main	git cherry: no + commits
+lane/rbb-chimericlabs-llc-1-35695-train	c29b8b8ac76708ab1f695a3c3e7030c026989767	copy-of:lane/rbb-chimericlabs-llc-1-35695-swarm	same changed-file content as lane/rbb-chimericlabs-llc-1-35695-swarm
+lane/rb-chimericlabs-llc-hunt-chimericlabs-llc-r3-2-swarm	cc96f508325e1d6a1ef431d8c6ec6f8211a73d62	UNSURE	merge conflict into main
+lane/rv-audit-chimericlabs-llc-cont-swarm	7069cd132fe0bb7f8237df954e52788cb944b504	LAND	merged as 6f9513b: scripts/mirror_eth2_articles.py 24 lines; tests/test_audit_fixes.py 5 passed
+lane/rv-fix-token-usage-at-sign-1221-swarm	07953b90017878d15c4bd57791322ef19d1d8c3b	UNSURE	merge conflict into main
+lane/rv-wren-tokrefresh-1221-swarm	e2bc629fd340ff0dae019774a39eab206d6381d6	UNSURE	merge conflict into main
+lane/rb3-gap539-1218-swarm	9c33fdfc4bf0a12463a14924920b49a79e5b8f02	in-main	git merge-tree leaves main tree unchanged
+lane/tu-provider-columns-1216-swarm	7c2a8aae8c2d915fe08d435d727477055d339571	in-main	git merge-tree leaves main tree unchanged
+lane/tu-refresh-profile-1216-swarm	1e2b2b1e85fd428f967d20b1c7d772c7b4dce9e1	in-main	git merge-tree leaves main tree unchanged
+lane/tu-size-budget-1216-swarm	193cad17017802127e2169f78f03367ac0bf4eed	in-main	git merge-tree leaves main tree unchanged
+lane/tu-yield-regen-1216-swarm	4dd88d4bcbe6ecce61fa57c20ca98c3c276ba6e6	in-main	git merge-tree leaves main tree unchanged
+lane/rb-chimericlabs-llc-hunt-chimericlabs-llc-r3-swarm	88c969f0d7abdd072ece28f769d648a6cc9f1532	UNSURE	merge conflict into main
+lane/rb-chimericlabs-llc-hunt-chimericlabs-llc-r3-1b7098-swarm	4e1285db85b69990592bb044e48e48ee40fa695a	in-main	git cherry: no + commits
+lane/land-fresh-chimericlabs-llc-1221b-swarm	83bc0cdfc6ec3be36aa5a5e7b886cbeaa3df0d35	in-main	git cherry: no + commits
+lane/audit-chimericlabs-llc-cont-swarm	153a39f763415deb4bfd29abc8c77f37a71429f0	in-main	git cherry: no + commits
+lane/rbb-chimericlabs-llc-4612d2-swarm	ed576a41648bcb234946032827b322a46d6eabd3	UNSURE	merge conflict into main
+lane/rv-ul-chimericlabs-llc-1-1221-swarm	dc6e131f1488acb42fdd5f9ab3089a71b2a80ec6	report-only	REPORT-audit-chimericlabs-llc-cont-swarm.md
+lane/wren-links-1221-train	396b84d1d64c3f5124562db5c25cccb16acea651	UNSURE	merge conflict into main
+lane/asks504-model-toggle-1222-swarm	c236e7fdf6f20c8c96736113283968f97737711e	UNSURE	merge conflict into main
+lane/cl-ci-tests-1222-train	947cc5873d04c3a61e5fd08a0cc64c451a7a84c7	copy-of:lane/res-cl-ci-tests-1222-swarm	same changed-file content as lane/res-cl-ci-tests-1222-swarm
+lane/res-cl-ci-tests-1222-swarm	947cc5873d04c3a61e5fd08a0cc64c451a7a84c7	UNSURE	merge conflict into main
+lane/rv-sterling-seal-533-swarm	9f0e827a786c33735893456babc17eaf784897a7	report-only	AUDIT-rv-sterling-seal-533.md
+lane/res-land-fresh-chimericlabs-llc-1221b-swarm	74a7a0a17e388a54267fd93749530ac0749f8f85	superseded-by:0e6782e89739d1fe199f14c69622d28ea2eeebdd	content of .github/workflows/pages.yml,out/land-fresh-chimericlabs-llc-1221b.log present in lane/rv-land-fresh-chimericlabs-llc-1221b-swarm
+lane/cl-ci-tests-1222-swarm	4acebdf896739418463fd15a27ff42f57e42db22	superseded-by:5d00165fce8d942eea778ef515e3b28312b272c3	content of .github/workflows/tests.yml present in lane/cl-ci-tests-1222-retry-swarm
+lane/cl-pass-building-1222-swarm	35a33d218402997b541581856326722d1ea1b7be	superseded-by:73680bdef1bd9cbec42dbbaff84a818eb7a2f072	content of scripts/build_building_page.py,tests/test_coverage.py present in lane/rv-cl-pass-building-1222-swarm
+lane/cl-pass-meshproof-1222-swarm	de2c0db29e79e0483c8a827f3b6a843723822098	UNSURE	merge conflict into main
+lane/cl-pass-mirror-1222-swarm	f78005e409b1a01f6b1d4906dc98125592ebf7a0	copy-of:lane/cl-pass-mirror-1222-train	same changed-file content as lane/cl-pass-mirror-1222-train
+lane/cl-landsh-1222-swarm	6819fda19936b1545c34a39bb5ab0063e6817a41	UNSURE	merge conflict into main
+lane/cl-pass-fable-1222-swarm	a41175c73542192bbdb9e79d5307e6025545b6f3	UNSURE	merge conflict into main
+lane/cl-grok-capture-1222-swarm	ad938f979ff4115e6557bbfa0440fe0b6b1e8125	UNSURE	merge conflict into main
+lane/cl-pass-daily-1222-swarm	f9d4c4e46b8546539fd1686dbac5a4bb4c96ef3a	UNSURE	merge conflict into main
+lane/asks504-model-toggle-1222-retry-swarm	e75fe16d0bbae658643d1e95bc5f1eb1628c7efe	UNSURE	merge conflict into main
+lane/cl-pass-share-1222-swarm	e7da467dec3d9ec3816e44fdda091ea55dca3117	UNSURE	merge conflict into main
+lane/rv-rbb-chimericlabs-llc-1-35695-rq-swarm	99d6ecbe8df15e899343a4142176ea9c8eb5e0c3	report-only	REVIEW-rv-rbb-35695-rq.md
+lane/res-asks504-model-toggle-1222-swarm	114262dfa221a6d2c52486274d03e7faae12f3f0	UNSURE	merge conflict into main
+lane/cl-pass-delegate-yield-1222-swarm	ef3dcb5ffc753028c1a6d46bfbfa64e06ac1f9c5	in-main	git cherry: no + commits
+lane/cl-ci-tests-1222-retry-swarm	5d00165fce8d942eea778ef515e3b28312b272c3	UNSURE	merge conflict into main
+lane/cl-landsh-1222-retry-swarm	bb7fdadb7bacad6273165909d74349b00f50bf73	UNSURE	merge conflict into main
+lane/cl-pass-mirror-1222-retry-swarm	2a48b6a528ef7979dac2a35c9a4eaa55371e7d5e	in-main	git merge-tree leaves main tree unchanged
+lane/cl-pass-meshproof-1222-retry-swarm	2c2c7ba4b067a39a54264325ffc50100a3fd7b10	UNSURE	merge conflict into main
+lane/cl-pass-building-1222-retry-swarm	0d167d3f4f47228dc3efddda94d909a3aacaa45d	copy-of:lane/res-cl-pass-building-1222-swarm	same changed-file content as lane/res-cl-pass-building-1222-swarm
+lane/cl-pass-mirror-1222-train	0b9d79b145463a5285d32037462bd214b5e8fa7b	UNSURE	merge conflict into main
+lane/rv-land-fresh-chimericlabs-llc-1221b-swarm	0e6782e89739d1fe199f14c69622d28ea2eeebdd	UNSURE	merge conflict into main
+lane/cl-pass-fable-1222-retry-swarm	130136450c2e041745a9c22490277e719258bb20	copy-of:lane/res-cl-pass-fable-1222-swarm	same changed-file content as lane/res-cl-pass-fable-1222-swarm
+lane/rv-asks504-model-toggle-1222-swarm	d901d3765196386ef74a55d086c4628b3e609347	copy-of:lane/asks504-model-toggle-1222-train	same changed-file content as lane/asks504-model-toggle-1222-train
+lane/cl-grok-capture-1222-retry-swarm	10f26e25a760db150e3ce136a4512ec8d7bbfa7a	UNSURE	merge conflict into main
+lane/cl-pass-share-1222-retry-swarm	7f3365f8dd5aa23949b150afdb508bd3323f2f92	in-main	git merge-tree leaves main tree unchanged
+lane/cl-pass-daily-1222-retry-swarm	3edce81897d523c5140ea07252d05d68b00f5aa7	copy-of:lane/res-cl-pass-daily-1222-swarm	same changed-file content as lane/res-cl-pass-daily-1222-swarm
+lane/rv-cl-ci-tests-1222-swarm	60b638e76aab6483714fe5a2ac1779ab9c67220d	report-only	merge adds only out/rv-cl-ci-tests-1222.log; .github/workflows/tests.yml already in main
+lane/rv-cl-pass-building-1222-swarm	73680bdef1bd9cbec42dbbaff84a818eb7a2f072	UNSURE	merge conflict into main
+lane/rv-cl-four-1222-swarm	b8df342a62c30259f576e00c25fe9f31b0ad1359	report-only	reports/rv-four-branches-1222.md
+lane/rv-cl-landsh-1222-swarm	370f6040de5c40e73e03b8db74c6e679601e6269	UNSURE	merge conflict into main
+lane/rv-cl-pass-fable-1222-swarm	90a75b368315ab3dd1a3e6b1ec93fc429c69267e	UNSURE	merge conflict into main
+lane/rv-cl-pass-meshproof-1222-swarm	d1beb4341efbd9726da331bd4d5131f5b0e29f4c	UNSURE	merge conflict into main
+lane/land-fresh-chimericlabs-llc-1221b-train	51d270b4627d7be75ea4e4fe1571d06484551e47	report-only	out/land-fresh-chimericlabs-llc-1221b.log
+lane/asks504-model-toggle-1222-train	02da4c9916e71f57de2fa1e455dbcbb8bf07882c	UNSURE	merge conflict into main
+lane/wren-lanebench	af05eb8396650fa970246d45016a8c9aa46c484d	in-main	git cherry: no + commits
+lane/wd-lanebench-1222-swarm	6999ba872cd5cdea3e60fbe57569e6c40762a656	UNSURE	merge conflict into main
+lane/rv-lanebench-1222-swarm	35748dbe2af79bbb01d1f57c68c5c87664c21c7c	UNSURE	merge conflict into main
+lane/wd-prbatch-1222-swarm	2bc6e9a759c01c83acd8e9cddc2e786c44d7821e	report-only	merge would only replace REPORT.md with an older report; code fixes already in main - dropped
+lane/cl-grok-capture-1222-train	8d35ea681aae64950619932c24c209f2ad7c319d	UNSURE	merge conflict into main
+lane/cl-pass-meshproof-1222-train	6175c7c2860dcd6232adc130c605b75c927f804f	superseded-by:947cc5873d04c3a61e5fd08a0cc64c451a7a84c7	content of scripts/build_meshproof.py,tests/test_coverage.py present in lane/res-cl-ci-tests-1222-swarm
+lane/rv-two-1222-swarm	76946cfbc7e459d83195f793c5271496614c6c26	report-only	REPORT.md
+lane/res-cl-pass-fable-1222-swarm	93d3381ebc1f317fcdd3906aa6d318d2ba1dc75f	in-main	git cherry: no + commits
+lane/cl-landsh-1222-train	e3288a4129c0468188028ffc67c9703e87585331	UNSURE	merge conflict into main
+lane/res-cl-landsh-1222-swarm	e3288a4129c0468188028ffc67c9703e87585331	copy-of:lane/cl-landsh-1222-train	same changed-file content as lane/cl-landsh-1222-train
+lane/res-cl-pass-daily-1222-swarm	aed0923829285433bd7ece3fb6d1d860a809498a	in-main	git cherry: no + commits
+lane/res-cl-pass-building-1222-swarm	3f36c197f1a846e9cc9e3b3b447c7bfe822ce737	in-main	git cherry: no + commits
+lane/merged-sw-chimericlabs-llc-61c31b-swarm	29b47b0cefb67ac4fc6ae5719427b121a2d38b1d	in-main	git cherry: no + commits
+lane/lanebench-fix-1222-swarm	865391e90da84cbf1216c56d60eb6b7a83328e47	UNSURE	merge conflict into main
+lane/merged-sw-chimericlabs-llc-d7feb4-swarm	62719eafba9c99f3450d5c95623dc028b71ac71d	in-main	git cherry: no + commits
+lane/rv-motion-1222-swarm	8356910724d92aedff10a339b0448ea0df257fc2	report-only	REPORT.md
+lane/rv-lanebench-pr547h-1222-swarm	3db9bd3409f2fac86436aa38944b4bdd0f331565	UNSURE	merge conflict into main
+lane/rv-js-1222-swarm	89f3315b3670e63b0d56806a693e7b5363d6fa62	report-only	REPORT.md
+lane/land-chimericlabs-llc-12221238-swarm	80bf3fd5f6b5ba0fde3d8274b1ec9ef10e24e577	UNSURE	merge conflict into main
+lane/slim-chimericlabs-llc-1222c-swarm	36b6057ddf424dd3e8e181e7c7c9bf80da38a30c	in-main	git cherry: no + commits
+lane/rv-slim-chimericlabs-llc-1222c-swarm	9fab221e2abb60e9b57d91cbd7456170105c20ba	report-only	merge adds only AUDIT-rv-slim-chimericlabs-llc-1222c.md; scripts/check_orphans.py fix already in main - dropped
+lane/hunt-chimericlabs-llc-t1222c-swarm	a34875184ab2e80643000966f81c2ba692851040	UNSURE	merge conflict into main
+lane/sterling-rv-seal550-1222-train	7bea29a0439352879d58d1eacb81e3a1f098568f	report-only	PR-550-review.md
+lane/rv-wren-lanebench553-1222-swarm	1bb51bc3298c587e4a84225bafe1bd65fe6ff905	report-only	REVIEW-PR553.md
+lane/merged-sw-wt-readphrase-469a3d-swarm	c2e44f3bb39a9946e5f4ac84ac28e04adba42fe5	copy-of:lane/merged-sw-wt-readphrase-469a3d-train	same changed-file content as lane/merged-sw-wt-readphrase-469a3d-train
+lane/rv-wren-lanebench-private-1222-swarm	db5254adf6d458439708b457117e071aaf6d16d9	report-only	artifacts/reviews/lanebench-private-98cf8cf.md
+lane/lanebench-private-1222-swarm	b5549020074bf6089d823777b538b2a70b8f6bef	in-main	git cherry: no + commits
+lane/wren-typed-figures-1222-swarm	c01355667475414eebb1aac518567e5dcf3918e9	copy-of:lane/wren-typed-figures-1222-train	same changed-file content as lane/wren-typed-figures-1222-train
+lane/rv-wren-lanebench-private2-1222-swarm	c1f9130ac8b02535060d77e15a4b0b1ab9025f2b	report-only	artifacts/reviews/lanebench-private-d561d77.md
+lane/lanebench-daily-fix-1222-again-swarm	c562785d454153e6d4f8cd354c9e3d38cb47439e	UNSURE	merge conflict into main
+lane/merged-sw-wt-readphrase-469a3d-train	2c0ac4d1fad36aa5c65f2553523dda06118494fd	report-only	REPORT.md
+lane/wren-typed-figures-1222-train	17e973e1a60e02b3dcdaf1fc4068c11293e79a3b	report-only	artifacts/reviews/trading-bot-typed-figures.md
+lane/fx-lanebench-subq-1222-train	e12ce8f3d43f399b9d887bbbd9bcf03b06b958be	copy-of:lane/res-fx-lanebench-subq-1222-swarm	same changed-file content as lane/res-fx-lanebench-subq-1222-swarm
+lane/res-fx-lanebench-subq-1222-swarm	e12ce8f3d43f399b9d887bbbd9bcf03b06b958be	UNSURE	merge conflict into main
+lane/lanebench-export-1222b-again2-swarm	ddef795ecb76a2ce93135fa0deda845eb3541340	UNSURE	merge conflict into main
+lane/land-chimericlabs-llc-12221238-train	641faa8ead974db347232ca02153a95841daab8c	copy-of:lane/res-land-chimericlabs-llc-12221238-swarm	same changed-file content as lane/res-land-chimericlabs-llc-12221238-swarm
+lane/res-land-chimericlabs-llc-12221238-swarm	641faa8ead974db347232ca02153a95841daab8c	UNSURE	merge conflict into main
+lane/lanebench-daily-fix-1222-again2-swarm	e7d86bf6fd7bfb1d3a459fda3975903446c6cf29	UNSURE	merge conflict into main
+lane/land-fresh-chimericlabs-llc-1221b-again-swarm	79bae4a25e177958229ed9fb8ea7f55c1295bcbb	copy-of:lane/land-fresh-chimericlabs-llc-1221b-again-train	same changed-file content as lane/land-fresh-chimericlabs-llc-1221b-again-train
+lane/land-fresh-chimericlabs-llc-1221b-again-train	79bae4a25e177958229ed9fb8ea7f55c1295bcbb	superseded-by:6ac555979c8e780a2576024560508d4a7dc0bd10	content of out/land-fresh-chimericlabs-llc-1221b-again.log,scripts/build_meshproof.py present in lane/rv-land-fresh-chimericlabs-llc-1221b-again-swarm
+lane/rv-land-fresh-chimericlabs-llc-1221b-again-swarm	6ac555979c8e780a2576024560508d4a7dc0bd10	report-only	merge adds only out/*.log; build_meshproof/check_wren_jobs/test_coverage fixes already in main - dropped
+lane/sterling-pr560-refresh-1222-train	b038daf467893864112a2eb2243d87430e635bc2	in-main	git cherry: no + commits
+lane/sterling-pr560-check-1222-train	8f2f0f9df80c7e69ba6248516559b8d2e9bfbd37	copy-of:lane/sterling-pr560-check-1222-swarm	same changed-file content as lane/sterling-pr560-check-1222-swarm
+lane/sterling-pr560-refresh2-1222-train	09f19ba192efaa0fb611bae93ed6643db899090d	copy-of:lane/sterling-pr560-refresh2-1222-retry-swarm	same changed-file content as lane/sterling-pr560-refresh2-1222-retry-swarm
+land/chimericlabs-llc-1220	189007b845b24038d1ddec9a927cdb6468d44bd9	copy-of:land/chimericlabs-llc-1221	same changed-file content as land/chimericlabs-llc-1221
+land/chimericlabs-llc-1221	4ed33c75011aa924faa84667eeb00ab9aa6b5832	report-only	out/land-fresh-chimericlabs-llc-1221b-again.log
+lane/land-lanebench-subq-1222-again-s1-swarm	47ddb429fd5266871f90394fecef85d616d4c530	copy-of:lane/land-lanebench-subq-1222-again-s1-train	same changed-file content as lane/land-lanebench-subq-1222-again-s1-train
+lane/land-lanebench-subq-1222-again-s1-train	47ddb429fd5266871f90394fecef85d616d4c530	report-only	REVIEW-lane-bench-subq-2026-12-22.md
+lane/land-lanebench-subq-1222-again-retry-swarm	4baedea99d5ded2aab006b3dd0d6da581360d1da	copy-of:lane/land-lanebench-subq-1222-again-train	same changed-file content as lane/land-lanebench-subq-1222-again-train
+lane/land-lanebench-subq-1222-again-s2-cont-swarm	7baa7bccbc6bf36237a7bf941eedf3c56edf8547	report-only	artifacts/land-lanebench-subq-1222-again-s2-cont.md
+lane/rv-land-lanebench-subq-1222-again-s1-swarm	0e5d87189342ece48087f2c6cad0e67386ef6654	report-only	REVIEW-lane-bench-subq-1222-again-s1.md,REVIEW-lane-bench-subq-2026-12-22.md
+lane/land-lanebench-subq-1222-again-train	ec76704b8424a46f5be0d7232f52522440b9b4e1	report-only	artifacts/land-lanebench-subq-1222-again-retry.md
+lane/rvb-chimericlabs-llc-1-70842-swarm	8dfefa3fcc3c7c2dca3165a48e8321b79606a6cb	report-only	artifacts/reviews/rv-12221238-70842.md
+lane/sterling-pr560-check-1222-swarm	be545d116da7e0a3db05b3a67d3549bff0df92aa	report-only	AUDIT-sterling-pr560-check-1222.md
+lane/sterling-pr560-refresh2-1222-retry-swarm	9a2cb73b5796e7ddd46ade77da841af26d307f3a	report-only	AUDIT-sterling-pr560-refresh2-1222-retry.md
+lane/rvb-chimericlabs-llc-1-87727-swarm	c52112c675e48cdec11fd7ad46519945b6e1945b	report-only	artifacts/rvb-chimericlabs-llc-1-87727.md
+lane/sweepland-chimericlabs-llc-1223-swarm	f35fb671b7350f057192925fd2db080cd4913bf8	report-only	reports/LANDING_LEDGER_1223.tsv
