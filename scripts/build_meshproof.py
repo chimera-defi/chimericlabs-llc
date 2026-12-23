@@ -503,7 +503,7 @@ def check_checklist():
                     gone.append(f'{rel} image {src!r} is outside the repo')
                 elif not local.is_file():
                     gone.append(f'{rel} missing image {src!r}')
-        if path == page and f'<b>{mesh.get("feePct")}%</b>' not in text:
+        if path == page.resolve() and f'<b>{mesh.get("feePct")}%</b>' not in text:
             gone.append(f'{rel} missing mesh.feePct {mesh.get("feePct")}%')
         counts = {"figures": text.count('<figure'), "images": img_n}
         gone += [f'{rel} has {counts[kind]} {kind}, fewer than {want[kind]}' for kind in ("figures", "images")
