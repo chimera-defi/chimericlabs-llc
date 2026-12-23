@@ -60,7 +60,7 @@ def main():
         sys.exit(__doc__)
     try:
         _run()
-    except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, AssertionError) as error:
         sys.exit(f"events: {error}")
 
 

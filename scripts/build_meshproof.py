@@ -17,6 +17,8 @@ page = ROOT / "index.html"
 routers_page = ROOT.parent / "routers/index.html"
 try:
     data = json.loads(check_input(ROOT / "data.json").read_text())
+    if not isinstance(data, dict):
+        raise ValueError("expected a JSON object")
 except (OSError, ValueError) as error:
     raise SystemExit(f"meshproof: data.json: {error}") from None
 
@@ -530,7 +532,7 @@ def main():
                     raise ValueError(f"refusing to write outside the repo: {path}")
         if args.check and stale:
             raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
-    except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, StopIteration) as error:
         raise SystemExit(f"meshproof: {error}") from None
 
 

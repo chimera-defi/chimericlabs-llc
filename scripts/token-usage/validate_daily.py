@@ -231,7 +231,7 @@ def main():
         monthly_csv = os.path.join(os.path.dirname(os.path.abspath(args[0])), "monthly.csv")
     try:
         errors, warnings = validate(args[0], args[1], "--legacy" in sys.argv, monthly_csv)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
         sys.exit(f"validate_daily: {error}")
     for w in warnings:
         print("WARN", w)
