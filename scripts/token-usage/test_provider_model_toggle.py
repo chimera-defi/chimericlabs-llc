@@ -33,7 +33,28 @@ def fixture_data():
     }
 
 
+OLD_SHARE_PAGE = (
+    "<script>\n"
+    + MODULE.SHARE_WRITE_OLD + "\n"
+    "function chartState(){\n"
+    + MODULE.SHARE_CHART_LANES
+    + " return p;\n}\n"
+    "function applyShared(hash){\n"
+    + MODULE.SHARE_APPLY_LANES
+    + "}\n"
+    "</script>"
+)
+
+
 class ProviderModelToggleTest(unittest.TestCase):
+    def test_share_filter_edits_reapplies_shared_link(self):
+        page = MODULE.share_filter_edits(OLD_SHARE_PAGE)
+        self.assertIn(MODULE.SHARE_WRITE_NEW, page)
+        self.assertNotIn(MODULE.SHARE_WRITE_OLD, page)
+        self.assertIn("p.set('p',providersOn", page)
+        self.assertIn("const pAsked=p.has('p')", page)
+        self.assertEqual(MODULE.share_filter_edits(page), page)
+
     def test_positive_models_and_weekly_shares(self):
         meta = MODULE.model_meta(
             fixture_data(),
