@@ -8,7 +8,7 @@ DAY=$(date -u +%F); BR="data-refresh/$DAY"; WT="$HOME/workspace/chimericlabs-dat
 git -C "$MAIN" fetch -q origin main:refs/remotes/origin/main
 BASE=refs/remotes/origin/main
 if git -C "$MAIN" ls-remote --exit-code --heads origin "refs/heads/$BR" >/dev/null 2>&1; then
-  git -C "$MAIN" fetch -q origin "refs/heads/$BR:refs/remotes/origin/$BR"
+  git -C "$MAIN" fetch -q origin "+refs/heads/$BR:refs/remotes/origin/$BR"
   BASE="refs/remotes/origin/$BR"
   if git -C "$MAIN" show-ref --verify --quiet "refs/heads/$BR" \
      && git -C "$MAIN" merge-base --is-ancestor "$BASE" "refs/heads/$BR"; then

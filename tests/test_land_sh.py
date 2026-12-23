@@ -131,6 +131,21 @@ class LandSh(unittest.TestCase):
         self.assertIn("landed https://example.test/pr/1", second.stdout)
         self.assertEqual(self.git(remote, "rev-parse", branch), old_tip)
 
+    def test_rewritten_remote_branch_still_lands(self):
+        tmp, home, bin_dir, gh_state, repo, remote = self.make_repo()
+        first = self.run_land(tmp, home, bin_dir, gh_state, repo,
+                              REFRESH_CONTENT="v1", GH_FAIL_MERGE="1")
+        self.assertNotEqual(first.returncode, 0, first.stdout + first.stderr)
+        branch = self.refresh_branch(remote)
+        main_tip = self.git(remote, "rev-parse", "main")
+        self.git(remote, "update-ref", f"refs/heads/{branch}", main_tip)
+        second = self.run_land(tmp, home, bin_dir, gh_state, repo, REFRESH_CONTENT="v2")
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertIn("landed https://example.test/pr/1", second.stdout)
+        new_tip = self.git(remote, "rev-parse", branch)
+        self.assertNotEqual(new_tip, main_tip)
+        self.assertEqual(self.git(remote, "show", f"{branch}:research/data/refresh.txt"), "v2")
+
     def test_deleting_leak_string_and_header_path_is_allowed(self):
         tmp, home, bin_dir, gh_state, repo, remote = self.make_repo(leak_file=True)
         result = self.run_land(tmp, home, bin_dir, gh_state, repo, REFRESH_MODE="delete-leak")
