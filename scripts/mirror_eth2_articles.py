@@ -188,6 +188,8 @@ class ArticleMirror(HTMLParser):
         self.skipping = None
         self.skip_depth = 0
         self.raw_text = None
+        self.foreign = 0
+        self.bogus_open = None
 
     def set_cdata_mode(self, elem, **kwargs):
         # Inside a raw-text element a browser never opens a script or style mode, but Python 3.11 would.
@@ -259,7 +261,9 @@ class ArticleMirror(HTMLParser):
         cleaned = clean_tag(ATTRIBUTE.sub(outside_quotes, raw_tag))
         # A browser can read the following markup as raw text (<style/>), so no attribute may hold a closing tag.
         self.output.append(cleaned[:1] + cleaned[1:].replace("<", "&lt;"))
-        if tag in ("title", "textarea", "xmp", "iframe", "noembed", "noframes"):
+        if tag in ("svg", "math") and not (self.get_starttag_text() or "").rstrip().endswith("/>"):
+            self.foreign += 1
+        if tag in ("title", "textarea", "xmp", "iframe", "noembed", "noframes") and not self.foreign:
             self.raw_text = tag
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
@@ -292,6 +296,8 @@ class ArticleMirror(HTMLParser):
             else:
                 self.handle_data(f"</{tag}>")
             return
+        if tag in ("svg", "math") and self.foreign:
+            self.foreign -= 1
         if tag == "main":
             self.in_main = False
         if re.fullmatch(r"[A-Za-z][A-Za-z0-9:-]*", tag):
@@ -315,7 +321,10 @@ class ArticleMirror(HTMLParser):
 
     def handle_comment(self, data):
         if self.raw_text:
-            self.handle_data(f"<!--{data}-->")
+            if self.bogus_open:
+                self.handle_data(f"{self.bogus_open}{data}>")
+            else:
+                self.handle_data(f"<!--{data}-->")
         # else: a browser closes <!--> and <!---> early, so re-emitting a comment can turn its text into markup
 
     def handle_decl(self, decl):
@@ -323,6 +332,21 @@ class ArticleMirror(HTMLParser):
             self.handle_data(f"<!{decl}>")
         elif not self.skipping and re.fullmatch(r"DOCTYPE\s+html", decl.strip(), re.I):
             self.output.append(f"<!{decl}>")
+
+    def handle_pi(self, data):
+        if self.raw_text:
+            self.handle_data(f"<?{data}>")
+
+    def unknown_decl(self, data):
+        if self.raw_text and data.upper().startswith("CDATA"):
+            self.handle_data(f"<![{data}]]>")
+
+    def parse_bogus_comment(self, i, report=1):
+        self.bogus_open = self.rawdata[i:i + 2]
+        try:
+            return super().parse_bogus_comment(i, report)
+        finally:
+            self.bogus_open = None
 
 
 def _mirror_articles(source, origin, out):
