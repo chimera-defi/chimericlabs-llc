@@ -21,7 +21,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from build_daily import ACTORS, CODE_LANE_COLUMNS, COLUMNS, HISTORY_START, LANE_COLUMNS, MONTHLY_COLUMNS, TOKEN_PROVIDER_COLUMNS, monthly, provider_column, token_total  # noqa: E402
+from safe_write import check_input  # noqa: E402
 
 INT_COLS = [c for c in COLUMNS if c not in ("date", "day_status", "claude_token_status", "codex_token_status")]
 
@@ -53,7 +55,7 @@ def check_unattributed_weekly(week_rows, now=None):
 
 def check_unattributed_file(path, now=None):
     if not path or not os.path.isfile(path): return []
-    with open(path, encoding="utf-8", newline="") as fh:
+    with open(check_input(path), encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
         missing = [c for c in ("week", "swarm_commits", "unattributed_swarm_commits") if c not in (reader.fieldnames or [])]
         if missing: return [f"delegate_yield.csv lacks {', '.join(missing)}"]
@@ -62,6 +64,7 @@ def check_unattributed_file(path, now=None):
 
 def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
     errors, warnings = [], []
+    daily_csv, data_json = check_input(daily_csv), check_input(data_json)
     with open(daily_csv, encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
         if reader.fieldnames != COLUMNS:
@@ -195,7 +198,7 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
 
     # 5. monthly rollup
     if monthly_csv and os.path.exists(monthly_csv):
-        with open(monthly_csv, encoding="utf-8", newline="") as fh:
+        with open(check_input(monthly_csv), encoding="utf-8", newline="") as fh:
             mr = csv.DictReader(fh)
             if mr.fieldnames != MONTHLY_COLUMNS:
                 errors.append(f"monthly columns differ from schema: {mr.fieldnames}")
