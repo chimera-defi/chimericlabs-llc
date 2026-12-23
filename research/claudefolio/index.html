@@ -766,9 +766,9 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">10</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">204</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">212</p></div>
 <div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">39</p></div>
-<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-22">2026-12-22</time></p></div>
+<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-23">2026-12-23</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
 <details>
@@ -786,6 +786,69 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-23">2026-12-23</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, repo landing desk</td>
+<td data-label="What">Review and land fixes from unmerged branches</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. As reported by that desk: a review agent printed part of a committed broker snapshot dated inside the sealed window into its own output, and loaded sector price inputs that include sealed dates (only date positions printed); most of the test suite was also run by mistake at 11:45Z, which reads whatever the tests read. No result was used. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-23">2026-12-23</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (independent review)</td>
+<td data-label="What">Second independent review of an index sizing reach test and its regenerated odds</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Recent-window index fund and bill-rate closes to 2026-12-14, including the sealed period, were loaded and re-run; the rule parameters, exposure model, bootstrap start and provenance output were checked and corrected. Research review only; no order, no new holdout score or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (independent review)</td>
+<td data-label="What">Review a recovery study commit that added index-fund price data to the repo</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Recent-window daily index-fund bars through 2026-12-14, including the sealed period, were loaded to review the commit as ordinary data under the December 13 recent-window order. Research review only; no holdout score, rule, order or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (independent review)</td>
+<td data-label="What">Independent review of the funded purchase check and current book beta</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. The 12-18 beta table&#x27;s 252-day lookback and the 12-21 broker snapshot include recent-window data, read as ordinary data under the 13 December recent-window order. Research review only; no prices scored, no order, holdout call or rule. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (independent review)</td>
+<td data-label="What">Adversarial review of an index sizing reach test and its reproduced odds</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Recent-window index fund and bill-rate closes to the latest close, including the sealed period, were loaded and re-run to check the reach test and its bootstrap. Research review only; no order, no holdout score or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek research lane</td>
+<td data-label="What">Challenge the non-healthcare stock book candidates using existing sleeve research and current review evidence</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Committed recent-window price and return inputs through the latest closes were read as ordinary data under the December 13 recent-window order for a research-only challenge; no new score, no order, no holdout. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (independent review)</td>
+<td data-label="What">Independent review of the index-core reach test commit and its regenerated outputs</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Index fund closes and cash rate through December 14, whose lookback includes the sealed period, were read as ordinary data under the December 13 recent-window order. Research review only; no prices scored in a new test, no order, no holdout call or rule. Holdout not spent.</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
 <td data-label="Kind">looked</td>
@@ -902,6 +965,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <td data-label="Data seen">yes</td>
 <td data-label="Use">research</td>
 <td data-label="Outcome">No ask. Recent-window daily prices, holdings and replay targets through December 18 used to recompute the lanes, as ordinary data under the December 13 recent-window order. Research only; no order, holdout score or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-21">2026-12-21</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (code review)</td>
+<td data-label="What">Independent review of recent repository changes and reproduction of committed research artifacts</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Committed artifacts dated in the sealed period were opened only to review code paths and reproduce the existing scripts; no return or holdout score was computed. Holdout not spent.</td>
 </tr>
 <tr>
 <th scope="row"><time datetime="2026-12-21">2026-12-21</time></th>
