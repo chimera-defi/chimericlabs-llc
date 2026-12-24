@@ -34,6 +34,8 @@ def short_day(iso):
 def link(url, label):
     if not url.startswith(('https://', '../', '#', 'data.json')):
         raise ValueError(url)
+    if url in data.get('dead_links', []):  # dead with no verified replacement: keep the text
+        return esc(label)
     return f'<a href="{esc(url)}">{esc(label)}</a>'
 
 

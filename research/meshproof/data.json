@@ -1,5 +1,12 @@
 {
  "checked": "2026-12-22",
+ "dead_links": [
+  "https://openagents.com/docs/agents/x402",
+  "https://portkey.ai/features/ai-gateway",
+  "https://portkey.ai/pricing",
+  "https://arcrouter.co",
+  "https://docs.genkaku.app/"
+ ],
  "market": "https://www.surplusintelligence.ai/markets",
  "mesh": {
   "name": "MeshProof",
