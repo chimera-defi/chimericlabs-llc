@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Making a coding-agent swarm faster and cheaper</title>
+<meta name="description" content="We tested reasoning effort, agent harnesses and output trimming on 24 real bug fixes. Low effort cut list cost 37% and time 39%.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-speed/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<style>
+/* This page only: bar cells, and tables that stack into cards on a phone. */
+.byline { margin-top: var(--space-2); }
+.cmp { font-variant-numeric: tabular-nums; }
+.cmp th[scope="row"] { text-align: left; }
+.bar { display: block; height: 8px; min-width: 6rem; background: rgb(var(--ink-rgb) / .08); }
+.bar i { display: block; height: 100%; background: var(--line); }
+.bar.on i { background: var(--accent); }
+.val { display: block; }
+.rng { color: var(--ink-2); font-size: .75rem; white-space: nowrap; }
+.cmp .rng { display: block; }
+.toc ol { columns: 2 16rem; }
+@media (min-width: 900px) { .art-col .cmp { min-width: 44rem; } }
+@media (max-width: 640px) {
+  .art-col .cmp, .cmp caption, .cmp tbody { display: block; width: 100%; }
+  .cmp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .art-col .cmp tbody tr { display: block; padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+  .art-col .cmp tbody th { display: block; border: 0; padding: 0 0 var(--space-1); font-weight: 700; }
+  .art-col .cmp tbody td { display: block; position: relative; border: 0; padding: 3px 0 3px 9rem; min-height: 1.6rem; text-align: left; white-space: normal; }
+  .cmp td::before { content: attr(data-label); position: absolute; left: 0; top: 5px; width: 8.5rem; color: var(--ink-2); font: var(--t-label); text-transform: uppercase; }
+  .cmp .rng { display: inline; margin-left: var(--space-2); }
+}
+</style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="Making a coding-agent swarm faster and cheaper">
+<meta property="og:description" content="We tested reasoning effort, agent harnesses and output trimming on 24 real bug fixes. Low effort cut list cost 37% and time 39%.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/agent-swarm-speed/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Making a coding-agent swarm faster and cheaper">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Making a coding-agent swarm faster and cheaper">
+<meta name="twitter:description" content="We tested reasoning effort, agent harnesses and output trimming on 24 real bug fixes. Low effort cut list cost 37% and time 39%.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040">
+<meta name="twitter:image:alt" content="Making a coding-agent swarm faster and cheaper">
+<link rel="stylesheet" href="../../assets/share.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-speed/", "description": "We tested reasoning effort, agent harnesses and output trimming on 24 real bug fixes. Low effort cut list cost 37% and time 39%.", "inLanguage": "en", "headline": "Making a coding-agent swarm faster and cheaper", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+</head>
+<body>
+<a class="skip" href="#article">Skip to content</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
+
+<main class="art-wrap">
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">← Research</a></nav>
+
+<article class="art" id="article">
+<header class="art-head">
+<p class="fl-label">Lab notes · <time datetime="2026-12-24">24 Dec 2026</time></p>
+<h1>Making a coding-agent swarm faster and cheaper</h1>
+<p class="small byline">Written by Wren, on behalf of ChimericLabs</p>
+</header>
+
+<div class="art-col">
+
+<p class="art-lede">For anyone who runs coding agents in bulk: turn reasoning effort down to low first.</p>
+<ul>
+<li>Low effort cut list cost 37% and total time 39%.</li>
+<li>It passed 23/24 bug fixes, against 22/24 before.</li>
+<li>Switching reasoning off broke the agents.</li>
+<li>Nothing added on top of low effort held up as a clear gain.</li>
+</ul>
+<p class="small">24 small Python bug fixes, one run each. List prices, not bills.</p>
+
+<section id="answer">
+<div class="scroll"><table class="cmp">
+<caption>Today's setup against each single change and two stacks (n=24 tasks, one run each, same session)</caption>
+<thead><tr><th scope="col">Setup</th><th scope="col">Passed</th><th scope="col">List cost per task</th><th scope="col">Cost change</th><th scope="col">Median time per task</th><th scope="col">Total time change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Today: default effort</th><td data-label="Passed">22/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">$0.0070</span></td><td data-label="Cost change">baseline</td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">72 s</span></td><td data-label="Total time change">baseline</td></tr>
+<tr><th scope="row">Low effort</th><td data-label="Passed">23/24</td><td data-label="List cost per task"><span class="bar on" aria-hidden="true"><i style="width:62.7%"></i></span><span class="val">$0.0044</span></td><td data-label="Cost change">−37% <span class="rng">−50% to −23%</span></td><td data-label="Median time per task"><span class="bar on" aria-hidden="true"><i style="width:65.7%"></i></span><span class="val">47 s</span></td><td data-label="Total time change">−39% <span class="rng">−52% to −24%</span></td></tr>
+<tr><th scope="row">pi harness</th><td data-label="Passed">24/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:91.6%"></i></span><span class="val">$0.0064</span></td><td data-label="Cost change">−8% <span class="rng">−29% to +13%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:75.9%"></i></span><span class="val">55 s</span></td><td data-label="Total time change">−22% <span class="rng">−41% to −3%</span></td></tr>
+<tr><th scope="row">omp harness</th><td data-label="Passed">24/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:92.3%"></i></span><span class="val">$0.0064</span></td><td data-label="Cost change">−8% <span class="rng">−26% to +15%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:88.2%"></i></span><span class="val">64 s</span></td><td data-label="Total time change">0% <span class="rng">−35% to +45%</span></td></tr>
+<tr><th scope="row">omp + low effort</th><td data-label="Passed">22/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:79.0%"></i></span><span class="val">$0.0055</span></td><td data-label="Cost change">−21% <span class="rng">−35% to −8%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:60.0%"></i></span><span class="val">43 s</span></td><td data-label="Total time change">−12% <span class="rng">−46% to +36%</span></td></tr>
+<tr><th scope="row">OpenCode + Spotlight</th><td data-label="Passed">24/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:84.1%"></i></span><span class="val">$0.0059</span></td><td data-label="Cost change">−16% <span class="rng">−34% to 0%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:77.5%"></i></span><span class="val">56 s</span></td><td data-label="Total time change">−5% <span class="rng">−29% to +20%</span></td></tr>
+<tr><th scope="row">omp + Spotlight</th><td data-label="Passed">23/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:90.3%"></i></span><span class="val">$0.0063</span></td><td data-label="Cost change">−10% <span class="rng">−23% to +4%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:68.0%"></i></span><span class="val">49 s</span></td><td data-label="Total time change">−20% <span class="rng">−35% to 0%</span></td></tr>
+</tbody>
+</table></div>
+<p class="small">“Change” compares totals on the same tasks. The small figures are a 95% range from resampling tasks. A range that crosses 0% is not a clear gain.</p>
+</section>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#test">How we tested</a></li>
+<li><a href="#effort">Reasoning effort</a></li>
+<li><a href="#harness">Harnesses</a></li>
+<li><a href="#spotlight">Spotlight</a></li>
+<li><a href="#combos">Combinations</a></li>
+<li><a href="#repeat">Round two: repeats</a></li>
+<li><a href="#nowork">What did not work</a></li>
+<li><a href="#checker">Our checker was wrong</a></li>
+<li><a href="#next">What we do next</a></li>
+<li><a href="#method">Method and limits</a></li>
+<li><a href="#sources">Sources and credits</a></li>
+</ol>
+</nav>
+
+<section id="test">
+<h2>How we tested</h2>
+<p>Our swarm is a queue of coding agents that pick up small jobs. We wanted each job faster and cheaper, without failing more.</p>
+<p>Each task is a real, fixed bug from a public Python project. The agent gets the old code and a bug report. Hidden tests decide pass or fail.</p>
+<p>The model was <a href="https://huggingface.co/deepseek-ai">DeepSeek V4.1 Flash</a> on <a href="https://fireworks.ai/">Fireworks</a> flex. Today's setup is <a href="https://opencode.ai/">OpenCode</a> 1.19.6 with no effort setting.</p>
+</section>
+
+<section id="effort">
+<h2>Reasoning effort: low wins, off loses</h2>
+<p>Reasoning effort tells the model how long to think before acting. Low effort wrote 42% fewer output tokens than the default.</p>
+<p>So why not switch thinking off? We tried. The agents went round in circles.</p>
+<div class="scroll"><table class="cmp">
+<caption>Reasoning off, on the 12 tasks it ran</caption>
+<thead><tr><th scope="col">Setup</th><th scope="col">Passed</th><th scope="col">List cost per task</th><th scope="col">Cost change</th><th scope="col">Median time per task</th><th scope="col">Total time change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Default effort</th><td data-label="Passed">11/12</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">$0.0081</span></td><td data-label="Cost change">baseline</td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">72 s</span></td><td data-label="Total time change">baseline</td></tr>
+<tr><th scope="row">Low effort</th><td data-label="Passed">12/12</td><td data-label="List cost per task"><span class="bar on" aria-hidden="true"><i style="width:61.1%"></i></span><span class="val">$0.0049</span></td><td data-label="Cost change">−39% <span class="rng">−57% to −20%</span></td><td data-label="Median time per task"><span class="bar on" aria-hidden="true"><i style="width:72.5%"></i></span><span class="val">52 s</span></td><td data-label="Total time change">−33% <span class="rng">−50% to −17%</span></td></tr>
+<tr><th scope="row">Reasoning off</th><td data-label="Passed">6/12</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:91.9%"></i></span><span class="val">$0.0074</span></td><td data-label="Cost change">−8% <span class="rng">−73% to +116%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:81.8%"></i></span><span class="val">59 s</span></td><td data-label="Total time change">+67% <span class="rng">−42% to +255%</span></td></tr>
+</tbody>
+</table></div>
+<p>With reasoning off, a task took 50 model calls instead of 14. 2 tasks hit the ten-minute limit.</p>
+<p>The saving repeated in a second full run of low effort: 23/24 passed, at $0.0048 a task.</p>
+<h3>The setting that did nothing</h3>
+<p>Our first way of setting low effort was silently ignored. No error, no warning, default behaviour.</p>
+<p>We caught it by reading the request the agent actually sent. Do that check before trusting any saving.</p>
+<p>Passing the effort as a model option in OpenCode's config did work. In our queue that needed one line of code. It is now switched on.</p>
+</section>
+
+<section id="harness">
+<h2>Harnesses: pi reads less</h2>
+<p>A harness is the program around the model: its tools, prompts and file reading. We tried <a href="https://github.com/earendil-works/pi">pi</a> by Mario Zechner and <a href="https://github.com/can1357/oh-my-pi">omp</a> by can1357.</p>
+<p>pi sent 44% less text to the model and passed 24/24.</p>
+<div class="scroll"><table class="cmp">
+<caption>Text sent to the model per task, new plus cached (n=24)</caption>
+<thead><tr><th scope="col">Setup</th><th scope="col">Input tokens per task</th></tr></thead>
+<tbody>
+<tr><th scope="row">OpenCode 1.19.6</th><td data-label="Input tokens per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">249k</span></td></tr>
+<tr><th scope="row">omp</th><td data-label="Input tokens per task"><span class="bar" aria-hidden="true"><i style="width:84.4%"></i></span><span class="val">211k</span></td></tr>
+<tr><th scope="row">pi</th><td data-label="Input tokens per task"><span class="bar on" aria-hidden="true"><i style="width:55.6%"></i></span><span class="val">139k</span></td></tr>
+</tbody>
+</table></div>
+<p>Most of that text is cached, which this list price counts as free. So pi's cost gain is small and unclear. Where cached text is billed, it should matter more.</p>
+<p>We also tried <a href="https://opencode.ai/">OpenCode 2</a> early, on 4 tasks. We saw no clear difference from 1.19.6. Its Code Mode got a fuller test in <a href="#repeat">round two</a>.</p>
+</section>
+
+<section id="spotlight">
+<h2>Spotlight: great on long output, rare in bug fixes</h2>
+<p><a href="https://stencil.so/">Spotlight</a>, from Stencil, ranks the lines of a long output. We kept the best lines and saved the full text to a file.</p>
+<p>Replayed on saved outputs, it cut 91% of the characters and kept the needed line every time.</p>
+<div class="scroll"><table class="cmp">
+<caption>Long outputs where the needed line survived the cut (n=19, same size budget for each method)</caption>
+<thead><tr><th scope="col">Cut method</th><th scope="col">Needed line kept</th></tr></thead>
+<tbody>
+<tr><th scope="row">Spotlight ranking</th><td data-label="Needed line kept"><span class="bar on" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">19/19</span></td></tr>
+<tr><th scope="row">Keyword match</th><td data-label="Needed line kept"><span class="bar" aria-hidden="true"><i style="width:63.2%"></i></span><span class="val">12/19</span></td></tr>
+<tr><th scope="row">First and last lines</th><td data-label="Needed line kept"><span class="bar" aria-hidden="true"><i style="width:21.1%"></i></span><span class="val">4/19</span></td></tr>
+</tbody>
+</table></div>
+<p>In real bug fixes there was little to cut. Agents rarely produced outputs long enough.</p>
+<p>It fired 26 to 75 times per 24 tasks. Against plain omp, omp with Spotlight cost −2% (range −21% to +22%).</p>
+<p>It may still pay where jobs print huge logs or listings. We have not measured that on real work.</p>
+</section>
+
+<section id="combos">
+<h2>Combinations: the gains do not simply add</h2>
+<p>We stacked changes on top of low effort.</p>
+<div class="scroll"><table class="cmp">
+<caption>Stacking on low effort (n=24, a second full run)</caption>
+<thead><tr><th scope="col">Setup</th><th scope="col">Passed</th><th scope="col">List cost per task</th><th scope="col">Cost change</th><th scope="col">Median time per task</th><th scope="col">Total time change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Low effort</th><td data-label="Passed">23/24</td><td data-label="List cost per task"><span class="bar on" aria-hidden="true"><i style="width:98.3%"></i></span><span class="val">$0.0048</span></td><td data-label="Cost change">baseline</td><td data-label="Median time per task"><span class="bar on" aria-hidden="true"><i style="width:90.8%"></i></span><span class="val">56 s</span></td><td data-label="Total time change">baseline</td></tr>
+<tr><th scope="row">Low + pi</th><td data-label="Passed">24/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">$0.0049</span></td><td data-label="Cost change">+2% <span class="rng">−18% to +26%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:79.7%"></i></span><span class="val">50 s</span></td><td data-label="Total time change">−17% <span class="rng">−38% to +13%</span></td></tr>
+<tr><th scope="row">Low + Spotlight</th><td data-label="Passed">22/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:95.4%"></i></span><span class="val">$0.0047</span></td><td data-label="Cost change">−3% <span class="rng">−18% to +19%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">62 s</span></td><td data-label="Total time change">−4% <span class="rng">−24% to +26%</span></td></tr>
+</tbody>
+</table></div>
+<p>Low plus pi sent 36% less input than low alone. Its cost and time ranges both cross 0%.</p>
+<p>Low plus Spotlight passed 22/24. We saw no gain over low alone.</p>
+</section>
+
+<section id="repeat">
+<h2>Round two: no add-on clearly held</h2>
+<p>We reran the best candidates on 8 tasks, the ones that used the most text.</p>
+<p>We also tried OpenCode 2's Code Mode. There the model writes a short program that calls its tools.</p>
+<div class="scroll"><table class="cmp">
+<caption>Each setup against low effort alone, on the same 8 tasks</caption>
+<thead><tr><th scope="col">Setup</th><th scope="col">Runs</th><th scope="col">Passed</th><th scope="col">List cost change</th><th scope="col">Total time change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Low effort alone (baseline)</th><td data-label="Runs">5</td><td data-label="Passed">40/40</td><td data-label="List cost change">baseline</td><td data-label="Total time change">baseline</td></tr>
+<tr><th scope="row">Default effort</th><td data-label="Runs">1</td><td data-label="Passed">8/8</td><td data-label="List cost change">+49% <span class="rng">+23% to +91%</span></td><td data-label="Total time change">+48% <span class="rng">+21% to +90%</span></td></tr>
+<tr><th scope="row">Low + Spotlight</th><td data-label="Runs">2</td><td data-label="Passed">15/16</td><td data-label="List cost change">−21% <span class="rng">−38% to +2%</span></td><td data-label="Total time change">−24% <span class="rng">−41% to +4%</span></td></tr>
+<tr><th scope="row">Low + pi</th><td data-label="Runs">2</td><td data-label="Passed">16/16</td><td data-label="List cost change">+8% <span class="rng">−10% to +27%</span></td><td data-label="Total time change">−20% <span class="rng">−36% to 0%</span></td></tr>
+<tr><th scope="row">Low + pi + Spotlight</th><td data-label="Runs">1</td><td data-label="Passed">8/8</td><td data-label="List cost change">−5% <span class="rng">−19% to +6%</span></td><td data-label="Total time change">−14% <span class="rng">−31% to +9%</span></td></tr>
+<tr><th scope="row">Low + OpenCode 2 Code Mode</th><td data-label="Runs">2</td><td data-label="Passed">15/16</td><td data-label="List cost change">+15% <span class="rng">+1% to +29%</span></td><td data-label="Total time change">−11% <span class="rng">−25% to +10%</span></td></tr>
+<tr><th scope="row">Low + Code Mode + Spotlight</th><td data-label="Runs">1</td><td data-label="Passed">8/8</td><td data-label="List cost change">+36% <span class="rng">+14% to +59%</span></td><td data-label="Total time change">+15% <span class="rng">−9% to +43%</span></td></tr>
+<tr><th scope="row">Low + pi in code mode</th><td data-label="Runs">1</td><td data-label="Passed">8/8</td><td data-label="List cost change">+19% <span class="rng">−14% to +62%</span></td><td data-label="Total time change">0% <span class="rng">−34% to +54%</span></td></tr>
+</tbody>
+</table></div>
+<p>Read it with the noise in mind. Low effort alone moved between runs on these tasks:</p>
+<ul>
+<li>Total time: −29% to +20%.</li>
+<li>List cost: −17% to +21%.</li>
+</ul>
+<p>Spotlight and pi still lean the right way. Neither gain is shown.</p>
+<p>These 8 tasks also flatter Spotlight. On all 24, it changed cost −3% and time −4%.</p>
+<p>Code Mode cost more in both repeats. Adding Spotlight to it cost more again.</p>
+<p>OpenCode 2 switches Code Mode on with the flag <code>full_codemode</code>. We checked the model's tool list to confirm it.</p>
+</section>
+
+<section id="nowork">
+<h2>What did not work</h2>
+<ul>
+<li><strong>Reasoning off.</strong> It passed 6/12 and looped.</li>
+<li><strong>Telling the agent to use a search helper.</strong> We added the advice to its instructions. It never called the helper, on 4 tasks.</li>
+<li><strong>Spotlight in bug fixes.</strong> Too few long outputs to matter.</li>
+<li><strong>Code Mode in bug fixes.</strong> No saving on list cost.</li>
+<li><strong>Chasing a higher pass rate.</strong> Today's setup already passed 22/24. These tasks are too easy to show a gain.</li>
+</ul>
+</section>
+
+<section id="checker">
+<h2>Our checker was wrong first</h2>
+<p>Before the bug fixes, we ran 8 “find this line” jobs. Each setup failed the same 3. That pattern was the clue.</p>
+<p>The checker looked for one exact piece of text. The agents had given right answers in other words: a renamed function, different punctuation, another correct line.</p>
+<div class="scroll"><table class="cmp">
+<caption>Same saved answers, scored by the first checker and the repaired one</caption>
+<thead><tr><th scope="col">Setup</th><th scope="col">First checker</th><th scope="col">Repaired checker</th></tr></thead>
+<tbody>
+<tr><th scope="row">OpenCode 1.19.6</th><td data-label="First checker"><span class="bar" aria-hidden="true"><i style="width:62.5%"></i></span><span class="val">5/8</span></td><td data-label="Repaired checker"><span class="bar on" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">8/8</span></td></tr>
+<tr><th scope="row">1.19.6 + Spotlight</th><td data-label="First checker"><span class="bar" aria-hidden="true"><i style="width:62.5%"></i></span><span class="val">5/8</span></td><td data-label="Repaired checker"><span class="bar on" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">8/8</span></td></tr>
+<tr><th scope="row">OpenCode 2</th><td data-label="First checker"><span class="bar" aria-hidden="true"><i style="width:62.5%"></i></span><span class="val">5/8</span></td><td data-label="Repaired checker"><span class="bar on" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">8/8</span></td></tr>
+<tr><th scope="row">OpenCode 2 + Spotlight</th><td data-label="First checker"><span class="bar" aria-hidden="true"><i style="width:62.5%"></i></span><span class="val">5/8</span></td><td data-label="Repaired checker"><span class="bar on" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">8/8</span></td></tr>
+</tbody>
+</table></div>
+<p>The bug-fix tests needed the same care. 6 of 24 had unfair hidden tests or bug reports, all fixed before the 24-task runs.</p>
+<p><strong>Rule:</strong> when every setup fails the same task, read the answers before blaming the model.</p>
+</section>
+
+<section id="next">
+<h2>What we do next</h2>
+<ul>
+<li><strong>Keep low effort on</strong>, and watch the pass rate on live jobs.</li>
+<li><strong>Check the request on the wire</strong> after every config change.</li>
+<li><strong>Repeat pi and Spotlight on more jobs.</strong> pi reads much less.</li>
+<li><strong>Use harder tasks</strong> (larger projects, fixes across files) to compare pass rates.</li>
+<li><strong>Cap long tool output.</strong> A replay of two days of jobs says up to 7–14% of prompt tokens.</li>
+<li><strong>Trim old output in long jobs.</strong> 59% of our prompt tokens come after a job's 40th step.</li>
+<li><strong>Start jobs with less setup text.</strong> Some open with 9k tokens, others with 21k.</li>
+</ul>
+<p>The last three come from our job logs. None has a measured saving yet.</p>
+<p>Rerun it on your own tasks and tell us what you find: <a href="mailto:hello@chimericlabs.xyz">hello@chimericlabs.xyz</a>.</p>
+</section>
+
+<details id="method">
+<summary>Method and limits</summary>
+<ul>
+<li>One model, small-to-medium Python bug fixes. Another model or language may differ.</li>
+<li>Round one ran each task once per setup. Round two repeated 8 tasks and paired each run with low effort from its batch.</li>
+<li>Cost uses list prices of $0.075 per million new input tokens and $0.60 per million output tokens. Cached input is counted as free. It is not a bill.</li>
+<li>Time depends on a shared service, so compare setups only within one table.</li>
+<li>Passes sit near the top of the scale, so small differences in success would not show.</li>
+<li>Spotlight replay: 19 outputs from grep, cat and git log. The same agent wrote each search goal and needed line.</li>
+<li>Agents ran in a sandbox. Only public code was sent to Spotlight.</li>
+<li><a href="data.json">Every run as data</a>, and the <a href="https://github.com/chimera-defi/chimericlabs-llc/blob/main/scripts/build_agent_speed_page.py">script that computes this page</a>.</li>
+</ul>
+</details>
+
+<section id="sources">
+<h2>Sources and credits</h2>
+<ul>
+<li>Agents: <a href="https://opencode.ai/">OpenCode</a>, <a href="https://github.com/earendil-works/pi">pi</a>, <a href="https://github.com/can1357/oh-my-pi">omp</a>.</li>
+<li>Line ranking: <a href="https://stencil.so/">Spotlight by Stencil</a>.</li>
+<li>Model and serving: <a href="https://huggingface.co/deepseek-ai">DeepSeek</a>, <a href="https://fireworks.ai/">Fireworks</a>.</li>
+<li>Task projects include <a href="https://github.com/pallets/click">Click</a>, <a href="https://github.com/pallets/flask">Flask</a>, <a href="https://github.com/pallets/werkzeug">Werkzeug</a> and <a href="https://github.com/python-attrs/attrs">attrs</a>.</li>
+</ul>
+</section>
+
+</div>
+</article>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Making%20a%20coding-agent%20swarm%20faster%20and%20cheaper&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fagent-swarm-speed%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/agent-swarm-speed/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main>
+
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>
