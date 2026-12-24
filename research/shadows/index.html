@@ -53,9 +53,7 @@ section p + p { margin-top: var(--space-4) }
 .toc a[data-time] { font-variant-numeric: tabular-nums }
 .diagram { position: static; container-type: normal; margin: var(--space-6) 0 0 }
 .diagram svg { display: block; width: 100%; height: auto; font-family: var(--font-body) }
-.diagram text { fill: var(--color-text); font-size: 13px }
-.diagram .tight text { font-size: 10.5px }
-.diagram .grid { stroke: var(--color-divider); stroke-width: .7 }
+.diagram text { fill: var(--color-text); font-size: 13px }.diagram .grid { stroke: var(--color-divider); stroke-width: .7 }
 .diagram .axis { stroke: var(--color-neutral-500); stroke-width: 1 }
 .diagram .ln { fill: none; stroke: var(--color-accent-300); stroke-width: 1.5 }
 .diagram .pt { fill: var(--color-accent-400) }
@@ -226,25 +224,28 @@ section p + p { margin-top: var(--space-4) }
 <p><a href="https://link.springer.com/book/10.1007/978-88-7642-520-2">Siegel&nbsp;(1929)</a> proved that each such elliptic curve has only finitely many integer points. Could the average still grow without bound as we include more curves?</p>
 <p><a href="https://arxiv.org/pdf/1412.1047#page=3">Levent&nbsp;Alpoge&nbsp;(2014)</a> sorted elliptic curves over the rationals by height, a measure of the size of their coefficients. For each cutoff, add up the integer points on all curves up to that height and divide by the number of curves.</p>
 <figure class="diagram">
-<svg class="tight" viewBox="0 0 320 150" role="img" aria-labelledby="d4t d4d">
+<svg viewBox="0 0 320 150" role="img" aria-labelledby="d4t d4d">
 <title id="d4t">What the average of 66 counts</title>
 <desc id="d4d">Three boxes in a row: pick a height cutoff and list curves up to it, count integer points on each curve, divide the total by the number of curves. The result is the average points per curve, which stays below 65.8457 for large cutoffs.</desc>
-<rect class="box" x="4" y="16" width="92" height="54" rx="3"/>
-<text x="50" y="38" text-anchor="middle">curves up to</text>
-<text x="50" y="53" text-anchor="middle">a height cutoff</text>
-<path class="axis" d="M100 43 H116" marker-end="url(#a4)"/>
+<rect class="box" x="4" y="12" width="96" height="68" rx="3"/>
+<text x="52" y="33" text-anchor="middle">curves up to</text>
+<text x="52" y="49" text-anchor="middle">a height</text>
+<text x="52" y="65" text-anchor="middle">cutoff</text>
+<path class="axis" d="M101 46 H110" marker-end="url(#a4)"/>
 <defs><marker id="a4" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path class="pt" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
-<rect class="box" x="120" y="16" width="80" height="54" rx="3"/>
-<text x="160" y="38" text-anchor="middle">count integer</text>
-<text x="160" y="53" text-anchor="middle">points on each</text>
-<path class="axis" d="M204 43 H220" marker-end="url(#a4)"/>
-<rect class="box" x="224" y="16" width="92" height="54" rx="3"/>
-<text x="270" y="38" text-anchor="middle">divide total by</text>
-<text x="270" y="53" text-anchor="middle">number of curves</text>
-<path class="axis" d="M160 74 V96" marker-end="url(#a4)"/>
-<rect class="box dash" x="74" y="102" width="172" height="36" rx="3"/>
-<text x="160" y="117" text-anchor="middle">average points per curve</text>
-<text x="160" y="132" text-anchor="middle">below 65.8457 for large cutoffs</text>
+<rect class="box" x="112" y="12" width="96" height="68" rx="3"/>
+<text x="160" y="33" text-anchor="middle">count integer</text>
+<text x="160" y="49" text-anchor="middle">points on</text>
+<text x="160" y="65" text-anchor="middle">each</text>
+<path class="axis" d="M209 46 H218" marker-end="url(#a4)"/>
+<rect class="box" x="220" y="12" width="96" height="68" rx="3"/>
+<text x="268" y="33" text-anchor="middle">divide total</text>
+<text x="268" y="49" text-anchor="middle">by number</text>
+<text x="268" y="65" text-anchor="middle">of curves</text>
+<path class="axis" d="M160 82 V98" marker-end="url(#a4)"/>
+<rect class="box dash" x="42" y="102" width="236" height="40" rx="3"/>
+<text x="160" y="119" text-anchor="middle">average points per curve</text>
+<text x="160" y="135" text-anchor="middle">below 65.8457 for large cutoffs</text>
 </svg>
 <figcaption>66 is a ceiling on the average points per curve, not on any single curve.</figcaption>
 </figure>
