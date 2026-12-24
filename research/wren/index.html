@@ -126,7 +126,7 @@
       <article class="ds-wrap ds-hero wren">
         <span class="ds-kicker">Agent Systems · 2026-10</span>
         <h1 class="ds-h1">Wren: our own Claude Duet</h1>
-        <p>Claude Duet is Anthropic’s assistant that works while you’re away. Wren is our version, built from Claude Code on our own server. Of 16 things Duet promises, Wren matches or beats 10.</p>
+        <p>Claude Duet is Anthropic’s assistant that works while you’re away. Wren is our version, built from Claude Code on our own server. By our own scoring, it matches or beats 10 of the 16 things Duet promises.</p>
         <nav class="wren-toc" aria-label="Contents">
           <a href="#duet">Wren vs. Duet</a>
           <a href="#how">How it works</a>
@@ -153,7 +153,7 @@
             <div class="wren-tile c-part"><b>4</b><strong>Partial</strong>One thread, connectors, approvals, private logins</div>
             <div class="wren-tile c-miss"><b>2</b><strong>Missing</strong>Inbox and calendar, business admin</div>
           </div>
-          <p>We scored Wren ourselves against the <a href="https://claude.com/product/claude-duet" target="_blank" rel="noreferrer">Claude Duet page</a> on 1 November 2026. This is not a benchmark. Duet is more polished and works out of the box. It was waitlist-only that day.</p>
+          <p>We scored Wren ourselves against the <a href="https://claude.com/product/claude-duet" target="_blank" rel="noreferrer">Claude Duet page</a> as read on 1 November 2026. This is not a benchmark. Duet is more polished and works out of the box. It was waitlist-only at the time.</p>
           <details class="wren-details">
             <summary>Compare each claim</summary>
             <div class="wren-cmp" id="cmp" role="table" aria-label="Wren against each claim on Claude Duet’s page">
@@ -215,7 +215,7 @@
         <p>A strong model plans. The cheapest model that passes our tests does the work. Wren checks the result, and a failed job goes to the next model.</p>
         <figure>
           <a href="wren-map.webp" target="_blank" rel="noopener"><img src="wren-map.webp" width="1672" height="941" loading="eager" decoding="async" alt="Infographic of Wren as it was on 1 November 2026. Left: the models and agents it uses. Centre: Wren on a server that is always on, with a message bus, checkpoints, scheduled jobs and shared notes. Right: ways in through Telegram, the Claude apps and ChatGPT, and tools such as brokers, market data, GitHub and site hosting. Bottom: plan, build, check, escalate, then the score against Duet: 4 ahead, 6 at parity, 4 partial, 2 missing."></a>
-          <figcaption>Wren on 1 November 2026, drawn by ChatGPT. <a href="#setup">Setup</a> has the current models.</figcaption>
+          <figcaption>Wren on 1 November 2026, drawn by ChatGPT. We corrected the score on 3 November, and Fable, a Claude model shown as paused, resumed on 10 November. <a href="#setup">Setup</a> has the current models.</figcaption>
         </figure>
 
         <h2 id="access">How to reach Wren</h2>
@@ -372,7 +372,7 @@
             <div role="row"><b role="cell">Search</b><span role="cell">QMD indexes our files and notes, refreshed every six hours.</span></div>
             <div role="row"><b role="cell">Transcripts</b><span role="cell">Raw session logs stay on disk, searchable, for 365 days.</span></div>
             <div role="row"><b role="cell">Backups</b><span role="cell">Code and key work live in private GitHub repos. An encrypted off-site copy of notes and config runs daily. Risky changes get a local snapshot first.</span></div>
-            <div role="row" id="gbrain-note"><b role="cell">Knowledge base</b><span role="cell">We also run <a href="https://github.com/garrytan/gbrain" target="_blank" rel="noreferrer">gbrain</a>, an open-source knowledge-base server.</span></div>
+            <div role="row" id="gbrain-note"><b role="cell">Knowledge base</b><span role="cell">We also run <a href="https://github.com/garrytan/gbrain" target="_blank" rel="noreferrer">gbrain</a>, an open-source knowledge-base server. Nothing depends on it.</span></div>
           </div>
           <details class="wren-details">
             <summary>What others do</summary>
@@ -390,14 +390,14 @@
         <p>Agent Host, our server software, stores each role’s work and memory apart from the model. It is designed so a job can pass from one model to another.</p>
         <figure>
           <a href="agent-host-map.png" target="_blank" rel="noopener"><img src="agent-host-map.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Agent Host design picture. Top: lasting roles such as portfolio, markets, research and building. Middle: Agent Host, with campaigns, checkpoints, a message bus, data, shared memory and permissions. Below: the workers that run the roles, Claude and Codex, with dashed boxes for planned ones. Left: an example in which a role’s work passes from Claude to Codex. Bottom: a roadmap to the same agent on any model."></a>
-          <figcaption>The design, drawn by ChatGPT on 6 December 2026. Claude and Codex run our jobs today. Dashed boxes are planned to plug in the same way.</figcaption>
+          <figcaption>The design, drawn by ChatGPT on 6 December 2026. Claude and Codex run our jobs today. The handoff between them has passed a simulated test but has not run live. Dashed boxes are planned to plug in the same way.</figcaption>
         </figure>
         <details class="wren-details">
           <summary>How a handoff works</summary>
           <p>A record says who owns the job. An adapter talks to the worker. A check proves the handoff. The approach follows OAB, an open project that bridges agent sessions.</p>
           <figure>
             <a href="agent-host-upgrades.svg" target="_blank" rel="noopener"><img src="agent-host-upgrades.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="Diagram of the handoff design. A lasting role has many campaigns. Agent Host holds the campaigns and checkpoints. Assignments name the worker in charge, here Claude, with Codex as validator. Adapters deliver messages, and a delivery record tracks each one until it is acknowledged. If Claude is unavailable, Codex takes over the same role, campaign and checkpoint."></a>
-            <figcaption>The handoff design, drawn by ChatGPT on 6 December 2026. It passes a simulated test. Live handoffs come next.</figcaption>
+            <figcaption>The handoff design, drawn by ChatGPT on 6 December 2026. It passes a simulated test but has not run live.</figcaption>
           </figure>
         </details>
 
