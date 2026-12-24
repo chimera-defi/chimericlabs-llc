@@ -92,7 +92,8 @@ def price_cell(p):
     if not pr:
         return '', ''
     unit = '' if pr.get('currency', 'USD') == 'USD' else f' {esc(pr["currency"])}'
-    return f'${price_value(pr["in"])} in / ${price_value(pr["out"])} out{unit}', f'{basket(p):.6f}'
+    variant = f' ({esc(pr["variant"])})' if pr.get('variant') else ''
+    return f'${price_value(pr["in"])} in / ${price_value(pr["out"])} out{unit}{variant}', f'{basket(p):.6f}'
 
 
 def price_date(p):
@@ -162,7 +163,7 @@ def table_block(kind, sid, title, intro):
 <button type="button" class="chip" data-kind="0" aria-pressed="false">Non-crypto</button>
 </div>
 {project_table(f'{title} with a {esc(price_model())} price: type, cost, features and main risk', shown)}
-<details class="more"><summary>{len(rest)} more {name}, with no listed {esc(price_model())} price</summary>
+<details class="more"><summary>{len(rest)} more {name}, not in the {esc(price_model())} price chart</summary>
 {project_table(f'Other {name}: type, cost, features and main risk', rest)}
 </details>
 </section>"""
@@ -198,7 +199,8 @@ def bar(x, top, cls='bar'):
 def block_answer():
     ps = sorted((p for p in data['projects'] if p.get('price')), key=ratio)
     lo, hi = ps[0], ps[-1]
-    yield f"""<p class="art-lede">For anyone choosing where to buy AI model calls. {esc(lo['name'])} was the cheapest of {len(ps)} services we priced, at {times(ratio(lo))} OpenRouter's rate for {esc(price_model())}. {esc(hi['name'])} was the dearest, at {times(ratio(hi))}.</p>
+    variant = f', for an {esc(hi["price"]["variant"])}' if hi['price'].get('variant') else ''
+    yield f"""<p class="art-lede">For anyone choosing where to buy AI model calls. {esc(lo['name'])} was the cheapest of {len(ps)} services we priced, at {times(ratio(lo))} OpenRouter's rate for {esc(price_model())}. {esc(hi['name'])} was the dearest, at {times(ratio(hi))}{variant}.</p>
 <p>A <b>router</b> puts one API in front of many models and hosts. A <b>provider</b> runs the models.</p>"""
 
 
@@ -221,7 +223,8 @@ def block_chart():
         return cost[0] / cost[1]
     def row(p):
         pr = p['price']
-        kind = '' if p['kind'] == 'router' else ' <span class="note">provider</span>'
+        notes = [n for n in ('provider' if p['kind'] == 'provider' else '', pr.get('variant')) if n]
+        kind = f' <span class="note">{esc(", ".join(notes))}</span>' if notes else ''
         cls = 'bar base' if p['name'] == 'OpenRouter' else 'bar'
         return f'<tr><th scope="row">{esc(p["name"])}{kind}</th><td>{bar(ratio(p), top, cls)}</td><td>{link(pr["src"], rates(pr["in"], pr["out"]))}</td></tr>\n'
     long = sorted((p for p in ps if long_ratio(p) < 1), key=long_ratio)
@@ -230,7 +233,7 @@ def block_chart():
     group = [p for p in ps if (p['price']['in'], p['price']['out']) == common]
     reads = surplus_reads()
     moved = f"""
-<li><b>Offers move:</b> Surplus's output rate went from ${price_value(reads[0][1])} on {short_day(data['catalogUTC'][:10])} to ${price_value(reads[1]['out'])} on {short_day(reads[1]['date'])}. <a href="#matched">Both reads are below</a>.</li>""" if reads else ''
+<li><b>Offers vary:</b> two Surplus pages showed output at ${price_value(reads[0][1])} on {short_day(data['catalogUTC'][:10])} and ${price_value(reads[1]['out'])} on {short_day(reads[1]['date'])}. <a href="#matched">Both reads are below</a>.</li>""" if reads else ''
     yield f"""<section id="prices">
 <h2>What inference costs today</h2>
 <ul>
@@ -310,7 +313,7 @@ def block_matched():
 <thead><tr><th scope="col">Model</th><th scope="col">Multiple of OpenRouter</th><th scope="col">Surplus best</th><th scope="col">OpenRouter list</th></tr></thead>
 <tbody>
 {chart}</tbody></table>
-<p><b>A quote can change within days.</b> {moved}Opus 5.5 barely moved: {dollars(data['earlierOpusUSD'])} on {short_day(data['earlierUTC'][:10])}, then {dollars(opus['offerUSD'])} on {then}.</p>
+<p><b>Quotes differ by page and day.</b> {moved}Opus 5.5 barely moved: {dollars(data['earlierOpusUSD'])} on {short_day(data['earlierUTC'][:10])}, then {dollars(opus['offerUSD'])} on {then}.</p>
 <details><summary>Offers, sellers and median discounts</summary>
 <table class="stage"><caption class="sr">Surplus median discount, offers and sellers per model, {read}</caption>
 <thead><tr><th scope="col">Model</th><th scope="col">Median discount</th><th scope="col">Offers</th><th scope="col">Sellers</th></tr></thead>
@@ -337,7 +340,7 @@ def block_paid():
 <ul>
 <li>The top three buyers made up {esc(str(s['topThreeBuyersPct']))}% of volume.</li>
 <li>No settlement had the same buyer and seller address.</li>
-<li>AntSeed's docs put the ANTS buyer reward pool at about ${s['emissions']['buyerPoolUSD']:,}. Weekly spend is about ${s['emissions']['weeklySpendUSD']:,}.</li>
+<li>AntSeed's docs put the ANTS buyer reward pool at about ${s['emissions']['buyerPoolUSD']:,}, against about ${s['emissions']['weeklySpendUSD']:,} of weekly spend.</li>
 <li>The AntSeed dashboard showed ${s['dashboardUSD']:,} and {s['dashboardSettlements']:,} settlements for the same day.</li>
 <li>We read the logs through Base block {s['block']:,}.</li>
 <li>For scale, Surplus said on {day(t['date'])} that it served about one in {esc(str(t['oneIn']))} tokens worldwide ({100 / t['oneIn']:.2f}%).</li>
@@ -378,7 +381,7 @@ def block_speed():
     slow, fast = (pick(tries, key=lambda a: a['medianSeconds']) for pick in (max, min))
     yield f"""<section id="speed">
 <h2>Speed and correctness</h2>
-<p>All {count_word(len(tries))} models solved the same {esc(str(slow['tried']))} Python problems on the first try. {esc(slow['model'])} took a median {slow['medianSeconds']:.0f} s at {cost(slow)} a try. {esc(fast['model'])} took {fast['medianSeconds']:.1f} s at {cost(fast)}. <a href="../inference-prices/">All {count_word(len(tries))} compared</a>, with {link(data['bench'], 'raw results')}.</p>
+<p>All {count_word(len(tries))} models solved the same {esc(str(slow['tried']))} Python problems on the first try. {esc(slow['model'])} took a median {slow['medianSeconds']:.0f} s at {cost(slow)} a try. {esc(fast['model'])} took {fast['medianSeconds']:.1f} s at {cost(fast)}. Costs are API-price equivalents. <a href="../inference-prices/">All {count_word(len(tries))} compared</a>, with {link(data['bench'], 'raw results')}.</p>
 </section>"""
 
 

@@ -1764,7 +1764,8 @@
     "date": "2026-12-15",
     "time": "20:14",
     "src": "https://www.lyber.ai/",
-    "currency": "USD"
+    "currency": "USD",
+    "variant": "uncensored version"
    },
    "crypto": false,
    "kind": "router",
@@ -2560,7 +2561,7 @@
   },
   {
    "name": "Inference networks",
-   "text": "Nodes sell inference through confidential hardware, validators or signed receipts. Phala signs receipts, and Ritual lets a buyer pick a verifier. None lists a Kimi K3.1 Pro price.",
+   "text": "Nodes sell inference through confidential hardware, validators or signed receipts. Phala signs receipts, and Ritual lets a buyer pick a verifier. Most list no Kimi K3.1 Pro price.",
    "risk": "Proof of hardware, or of a run, does not show which model answered (io.net, Prime Intellect)."
   }
  ],

@@ -112,7 +112,7 @@
 <p class="fl-label">Research · <time datetime="2026-12-14">14 Dec 2026</time> · on behalf of ChimericLabs</p>
 <h1>Inference routers and providers compared</h1>
 <!-- generated:answer -->
-<p class="art-lede">For anyone choosing where to buy AI model calls. Surplus was the cheapest of 18 services we priced, at 0.55× OpenRouter's rate for Kimi K3.1 Pro. Lyber was the dearest, at 2.28×.</p>
+<p class="art-lede">For anyone choosing where to buy AI model calls. Surplus was the cheapest of 18 services we priced, at 0.55× OpenRouter's rate for Kimi K3.1 Pro. Lyber was the dearest, at 2.28×, for an uncensored version.</p>
 <p>A <b>router</b> puts one API in front of many models and hosts. A <b>provider</b> runs the models.</p>
 <!-- /generated:answer -->
 <nav class="art-toc" aria-label="On this page">
@@ -142,7 +142,7 @@
 <ul>
 <li><b>Cheapest:</b> Surplus at 0.55×, OpenCheap at 0.59× and Cheaper Inference at 0.62×.</li>
 <li><b>Long prompts:</b> at ten input tokens per output token, only Surplus (0.55×) and Cheaper Inference (0.70×) beat OpenRouter.</li>
-<li><b>Offers move:</b> Surplus's output rate went from $1.03 on 14 Dec to $4.44 on 15 Dec. <a href="#matched">Both reads are below</a>.</li>
+<li><b>Offers vary:</b> two Surplus pages showed output at $1.03 on 14 Dec and $4.44 on 15 Dec. <a href="#matched">Both reads are below</a>.</li>
 </ul>
 <p>Six services charge the same $2 / $10, which is 1.44× OpenRouter's rate.</p>
 <table class="bars"><caption>Kimi K3.1 Pro price as a multiple of OpenRouter's. Each multiple adds one input rate and one output rate. Read 15 Dec 2026.</caption><thead><tr><th scope="col">Service</th><th scope="col">Multiple of OpenRouter</th><th scope="col">In / out, USD per 1M</th></tr></thead>
@@ -164,7 +164,7 @@
 <tr><th scope="row">Vercel AI Gateway</th><td><span class="bar" style="width:37.9%"></span> 1.44×</td><td><a href="https://llmscape.com/models/moonshotai/kimi-k3.1-pro/">$2 / $10</a></td></tr>
 <tr><th scope="row">Morph <span class="note">provider</span></th><td><span class="bar" style="width:52.1%"></span> 1.98×</td><td><a href="https://www.morphllm.com/pricing.md">$2.50 / $14</a></td></tr>
 <tr><th scope="row">RouterPlus</th><td><span class="bar" style="width:52.1%"></span> 1.98×</td><td><a href="https://llmscape.com/models/moonshotai/kimi-k3.1-pro/">$2.50 / $14</a></td></tr>
-<tr><th scope="row">Lyber</th><td><span class="bar" style="width:60.0%"></span> 2.28×</td><td><a href="https://www.lyber.ai/">$4 / $15</a></td></tr>
+<tr><th scope="row">Lyber <span class="note">uncensored version</span></th><td><span class="bar" style="width:60.0%"></span> 2.28×</td><td><a href="https://www.lyber.ai/">$4 / $15</a></td></tr>
 </tbody></table>
 </section>
 <!-- /generated:chart -->
@@ -185,7 +185,7 @@
 <tr><th scope="row">gemini-4-neon</th><td><span class="bar" style="width:26.6%"></span> 0.60×</td><td>1.80 / 9.00</td><td>3.00 / 15.00</td></tr>
 <tr><th scope="row">qwen4-35b-a3b</th><td><span class="bar" style="width:60.0%"></span> 1.35×</td><td>0.0272 / 0.2</td><td>0.024 / 0.144</td></tr>
 </tbody></table>
-<p><b>A quote can change within days.</b> Kimi K3.1 Pro's best offer was $0.21 / $1.03 on the Surplus market page on 14 Dec. The Surplus model page showed $0.13 / $4.44 on 15 Dec, and the first chart uses that later read. Opus 5.5 barely moved: $1.19 / $5.95 on 12 Dec, then $1.18 / $5.92 on 14 Dec.</p>
+<p><b>Quotes differ by page and day.</b> Kimi K3.1 Pro's best offer was $0.21 / $1.03 on the Surplus market page on 14 Dec. The Surplus model page showed $0.13 / $4.44 on 15 Dec, and the first chart uses that later read. Opus 5.5 barely moved: $1.19 / $5.95 on 12 Dec, then $1.18 / $5.92 on 14 Dec.</p>
 <details><summary>Offers, sellers and median discounts</summary>
 <table class="stage"><caption class="sr">Surplus median discount, offers and sellers per model, 14 Dec 2026</caption>
 <thead><tr><th scope="col">Model</th><th scope="col">Median discount</th><th scope="col">Offers</th><th scope="col">Sellers</th></tr></thead>
@@ -215,7 +215,7 @@
 <tr><th scope="row">Inference hosts</th><td>They run models on their own capacity and bill per token. Together AI lists Kimi K3.1 Pro at $2 in / $10 out, the rate many routers also quote.</td><td>Region limits can change the price (Together). Dedicated capacity can sit idle (Baseten).</td></tr>
 <tr><th scope="row">Direct APIs</th><td>Model makers sell their own models at list price, and pass-through routers repeat it. Anthropic bills input, output, cache reads and cache writes separately. Neither OpenAI nor Anthropic lists Kimi K3.1 Pro.</td><td>A cache write can cost more than it saves on a one-off prompt (Anthropic).</td></tr>
 <tr><th scope="row">Crypto routers and marketplaces</th><td>Buyers pay in USDC, BTC or a native token, usually per call and without a card. Most list no Kimi K3.1 Pro price.</td><td>Sellers can read prompts outside verified enclaves (AntSeed). Offers can vanish before a job runs (Surplus).</td></tr>
-<tr><th scope="row">Inference networks</th><td>Nodes sell inference through confidential hardware, validators or signed receipts. Phala signs receipts, and Ritual lets a buyer pick a verifier. None lists a Kimi K3.1 Pro price.</td><td>Proof of hardware, or of a run, does not show which model answered (io.net, Prime Intellect).</td></tr>
+<tr><th scope="row">Inference networks</th><td>Nodes sell inference through confidential hardware, validators or signed receipts. Phala signs receipts, and Ritual lets a buyer pick a verifier. Most list no Kimi K3.1 Pro price.</td><td>Proof of hardware, or of a run, does not show which model answered (io.net, Prime Intellect).</td></tr>
 </tbody></table>
 </section>
 <!-- /generated:kinds -->
@@ -264,9 +264,9 @@
 <tr data-crypto="1"><th data-v="venice" scope="row">Venice<span class="note">VVV and DIEM · Base</span></th><td data-v="routers and marketplaces">Routers and marketplaces</td><td data-v="12.000000"><b>$2 in / $10 out</b><br>Text by token. Pro costs US$18 a month, Pro Plus US$68 and Max US$200. Web search adds US$0.01 per request. 100 credits cost US$1, and each staked DIEM gives US$1 of API credit a day.</td><td data-v="selected models support encrypted requests and hardware attestation.">Selected models support encrypted requests and hardware attestation.<details><summary>Routing and sources</summary><p><b>How it routes:</b> A hosted chat app and API serve models directly or through partners.</p><p><b>Trust and checks:</b> TEE models publish remote attestation at /api/v1/tee/attestation, and chat history stays on the device.</p><p><b>Next to MeshProof:</b> MeshProof can pin an independent seller.</p><p><b>Sources:</b> <a href="https://docs.venice.ai">docs.venice.ai [1]</a>, <a href="https://venice.ai/pricing">venice.ai [2]</a>, <a href="https://venice.ai/privacy">venice.ai [3]</a>, <a href="https://docs.venice.ai/guides/features/tee-e2ee-models">docs.venice.ai [4]</a>, <a href="https://cdn.venice.ai/lp/diem">cdn.venice.ai</a>, checked 15 Dec 2026.</p><p><b>Price:</b> <a href="https://api.venice.ai/api/v1/models">api.venice.ai</a>, 15 Dec 2026, 20:14.</p></details></td><td data-v="retention terms differ between anonymous and private modes.">Retention terms differ between Anonymous and Private modes.</td></tr>
 <tr data-crypto="0"><th data-v="vercel ai gateway" scope="row">Vercel AI Gateway</th><td data-v="gateways and tools">Gateways and tools</td><td data-v="12.000000"><b>$2 in / $10 out</b><br>Paid usage follows provider list rates with 0% markup. Processing fees may apply.</td><td data-v="attempt histories expose the cost and latency of retries.">Attempt histories expose the cost and latency of retries.<details><summary>Routing and sources</summary><p><b>How it routes:</b> Recent availability and latency drive provider selection. Callers can override provider order and fallback behavior.</p><p><b>Trust and checks:</b> The gateway records each routing attempt, provider, latency and usage.</p><p><b>Next to MeshProof:</b> MeshProof stops failover when payment is signed to avoid paying twice.</p><p><b>Sources:</b> <a href="https://vercel.com/docs/ai-gateway/pricing">vercel.com [1]</a>, <a href="https://vercel.com/docs/ai-gateway/models-and-providers/provider-options">vercel.com [2]</a>, checked 15 Dec 2026.</p><p><b>Price:</b> <a href="https://llmscape.com/models/moonshotai/kimi-k3.1-pro/">llmscape.com</a>, 15 Dec 2026, 20:14.</p></details></td><td data-v="automatic provider changes could invalidate an attestation tied to the initial host.">Automatic provider changes could invalidate an attestation tied to the initial host.</td></tr>
 <tr data-crypto="0"><th data-v="routerplus" scope="row">RouterPlus</th><td data-v="gateway">Gateway</td><td data-v="16.500000"><b>$2.50 in / $14 out</b><br>Token pricing</td><td data-v=""><details><summary>Sources</summary><p><b>Next to MeshProof:</b> MeshProof exposes seller selection.</p><p><b>Sources:</b> <a href="https://routerplus.com">routerplus.com</a>, checked 15 Dec 2026.</p><p><b>Price:</b> <a href="https://llmscape.com/models/moonshotai/kimi-k3.1-pro/">llmscape.com</a>, 15 Dec 2026, 20:14.</p></details></td><td data-v="capacity can vary by route.">Capacity can vary by route.</td></tr>
-<tr data-crypto="0"><th data-v="lyber" scope="row">Lyber</th><td data-v="uncensored model router">Uncensored model router</td><td data-v="19.000000"><b>$4 in / $15 out</b><br>Per 1M tokens: input $0.04 to $4. Plans from $15 for $20 of credit.</td><td data-v="abliterated models behind one openai- and anthropic-compatible api, with zero data retention on eligible routes.">Abliterated models behind one OpenAI- and Anthropic-compatible API, with zero data retention on eligible routes.<details><summary>Routing and sources</summary><p><b>How it routes:</b> Uncensored models through one OpenAI- and Anthropic-compatible API.</p><p><b>Sources:</b> <a href="https://www.lyber.ai/">lyber.ai</a>, <a href="https://x.com/ConejoCapital/status/2129996137079943172">x.com</a>, checked 15 Dec 2026.</p><p><b>Price:</b> <a href="https://www.lyber.ai/">lyber.ai</a>, 15 Dec 2026, 20:14.</p></details></td><td data-v="zero retention is a policy claim; it excludes two listed models and has cache exceptions.">Zero retention is a policy claim; it excludes two listed models and has cache exceptions.</td></tr>
+<tr data-crypto="0"><th data-v="lyber" scope="row">Lyber</th><td data-v="uncensored model router">Uncensored model router</td><td data-v="19.000000"><b>$4 in / $15 out (uncensored version)</b><br>Per 1M tokens: input $0.04 to $4. Plans from $15 for $20 of credit.</td><td data-v="abliterated models behind one openai- and anthropic-compatible api, with zero data retention on eligible routes.">Abliterated models behind one OpenAI- and Anthropic-compatible API, with zero data retention on eligible routes.<details><summary>Routing and sources</summary><p><b>How it routes:</b> Uncensored models through one OpenAI- and Anthropic-compatible API.</p><p><b>Sources:</b> <a href="https://www.lyber.ai/">lyber.ai</a>, <a href="https://x.com/ConejoCapital/status/2129996137079943172">x.com</a>, checked 15 Dec 2026.</p><p><b>Price:</b> <a href="https://www.lyber.ai/">lyber.ai</a>, 15 Dec 2026, 20:14.</p></details></td><td data-v="zero retention is a policy claim; it excludes two listed models and has cache exceptions.">Zero retention is a policy claim; it excludes two listed models and has cache exceptions.</td></tr>
 </tbody></table>
-<details class="more"><summary>59 more inference routers, with no listed Kimi K3.1 Pro price</summary>
+<details class="more"><summary>59 more inference routers, not in the Kimi K3.1 Pro price chart</summary>
 <table class="cmp"><caption class="sr">Other inference routers: type, cost, features and main risk</caption>
 <thead><tr><th scope="col">Project</th><th scope="col">Type</th><th scope="col">What it costs</th><th scope="col">What you get</th><th scope="col">Main risk</th></tr></thead>
 <tbody>
@@ -352,7 +352,7 @@
 <tr data-crypto="0"><th data-v="together ai" scope="row">Together AI</th><td data-v="hosted inference">Hosted inference</td><td data-v="12.000000"><b>$2 in / $10 out</b><br>Cached input costs USD 0.20 per million tokens. US endpoint rates are 1.25 times the listed prices.</td><td data-v="dedicated deployments isolate tenants.">Dedicated deployments isolate tenants.<details><summary>Routing and sources</summary><p><b>How it routes:</b> Serverless calls name a hosted model from the model library.</p><p><b>Next to MeshProof:</b> MeshProof can cap a job.</p><p><b>Sources:</b> <a href="https://www.together.ai/serverless-inference">together.ai [1]</a>, <a href="https://www.together.ai/blog/serverless-ai-inference">together.ai [2]</a>, checked 15 Dec 2026.</p><p><b>Price:</b> <a href="https://llmscape.com/models/moonshotai/kimi-k3.1-pro/">llmscape.com</a>, 15 Dec 2026, 20:14.</p></details></td><td data-v="a regional constraint changes the cost even when the requested model stays the same.">A regional constraint changes the cost even when the requested model stays the same.</td></tr>
 <tr data-crypto="0"><th data-v="morph" scope="row">Morph</th><td data-v="coding inference">Coding inference</td><td data-v="16.500000"><b>$2.50 in / $14 out</b><br>Per 1M tokens: morph-v3-fast $0.80 in, $1.20 out. Free tier of 200 requests a month.</td><td data-v="specialized coding models for edit, search and compaction behind one api.">Specialized coding models for edit, search and compaction behind one API.<details><summary>Routing and sources</summary><p><b>How it routes:</b> Coding models for edit, search and compaction, plus a Model Router that picks the model per prompt.</p><p><b>Next to MeshProof:</b> MeshProof records a declared version.</p><p><b>Sources:</b> <a href="https://morphllm.com">morphllm.com</a>, checked 15 Dec 2026.</p><p><b>Price:</b> <a href="https://www.morphllm.com/pricing.md">morphllm.com</a>, 15 Dec 2026, 20:14.</p></details></td><td data-v=""></td></tr>
 </tbody></table>
-<details class="more"><summary>50 more inference providers, with no listed Kimi K3.1 Pro price</summary>
+<details class="more"><summary>50 more inference providers, not in the Kimi K3.1 Pro price chart</summary>
 <table class="cmp"><caption class="sr">Other inference providers: type, cost, features and main risk</caption>
 <thead><tr><th scope="col">Project</th><th scope="col">Type</th><th scope="col">What it costs</th><th scope="col">What you get</th><th scope="col">Main risk</th></tr></thead>
 <tbody>
@@ -478,7 +478,7 @@
 <ul>
 <li>The top three buyers made up 15.7% of volume.</li>
 <li>No settlement had the same buyer and seller address.</li>
-<li>AntSeed's docs put the ANTS buyer reward pool at about $80,000. Weekly spend is about $62,000.</li>
+<li>AntSeed's docs put the ANTS buyer reward pool at about $80,000, against about $62,000 of weekly spend.</li>
 <li>The AntSeed dashboard showed $18,621 and 20,275 settlements for the same day.</li>
 <li>We read the logs through Base block 68,412,454.</li>
 <li>For scale, Surplus said on 11 Dec 2026 that it served about one in 355 tokens worldwide (0.28%).</li>
@@ -513,7 +513,7 @@
 <!-- generated:speed -->
 <section id="speed">
 <h2>Speed and correctness</h2>
-<p>All three models solved the same 12 Python problems on the first try. SubQ Savant 1.4 took a median 150 s at $0.0043 a try. GPT-6.3 Astra Fast took 9.5 s at $0.0933. <a href="../inference-prices/">All three compared</a>, with <a href="https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results">raw results</a>.</p>
+<p>All three models solved the same 12 Python problems on the first try. SubQ Savant 1.4 took a median 150 s at $0.0043 a try. GPT-6.3 Astra Fast took 9.5 s at $0.0933. Costs are API-price equivalents. <a href="../inference-prices/">All three compared</a>, with <a href="https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results">raw results</a>.</p>
 </section>
 <!-- /generated:speed -->
 
