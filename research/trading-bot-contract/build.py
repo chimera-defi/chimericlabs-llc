@@ -104,7 +104,7 @@ def daily():
 
 
 def daily_table():
-    th = ''.join(f'<th{" class=txt" if i == 0 else ""}>{h}</th>' for i, h in enumerate(('Day', 'All trades', 'Without the one fill', 'Own swaps', 'Other contracts', 'Quote fills')))
+    th = ''.join(f'<th{" class=txt" if i == 0 else ""}>{h}</th>' for i, h in enumerate(('Day', 'All trades', 'Without the one fill', 'Own swaps', 'Other contracts', 'Outside fills')))
     body = ''.join(f'<tr><td class="txt">{r["day"]}</td><td>{k(r["all"])}</td><td>{k(r["all_ex"])}</td><td>{k(r["own"])}</td><td>{k(r["family"])}</td><td>{k(r["outside"])}</td></tr>'
                    for r in D['rows'])
     return f'<table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>'
@@ -113,7 +113,7 @@ def daily_table():
 def split():
     s = D['sets']['all']
     rows = [
-        ('Quote fills and other outside fills', s['outside']['up'], s['outside']['mean']),
+        ('Outside fills', s['outside']['up'], s['outside']['mean']),
         ('Own swaps', s['own']['up'], s['own']['mean']),
         ("The firm's other contracts", s['family']['up'], s['family']['mean']),
     ]
@@ -121,7 +121,7 @@ def split():
     z = (X0 + X1) / 2
     lim = max(abs(v) for _, _, v in rows)
     x = lambda v: z + v / lim * (X1 - X0) / 2
-    o = [f'<line class="zero" x1="{z:.1f}" x2="{z:.1f}" y1="8" y2="196"/>']
+    o = []
     for i, (label, up, v) in enumerate(rows):
         y = 8 + i * 64
         o.append(f'<text class="note" x="{X0}" y="{y + 14}">{escape(label)}</text>')
@@ -130,6 +130,7 @@ def split():
         xa, xb = sorted((z, x(v)))
         cls = 'dpos' if v >= 0 else 'sneg'
         o.append(f'<rect class="{cls}" x="{xa:.1f}" y="{y + 38}" width="{max(xb - xa, .8):.1f}" height="18"/>')
+        o.append(f'<line class="zero" x1="{z:.1f}" x2="{z:.1f}" y1="{y + 34}" y2="{y + 60}"/>')
     o.append(f'<text class="ax" x="{z:.1f}" y="208" text-anchor="middle">$0</text>')
     aria = ('Bar chart: mean daily gain over {} days, after tips and gas, at DefiLlama five-minute prices with the day trend removed. '.format(s['days'])
             + '; '.join(f'{label}: {k(v)} a day, {up} of {s["days"]} days up' for label, up, v in rows))
