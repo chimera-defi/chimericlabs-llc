@@ -47,6 +47,21 @@ h2 { display: flex; align-items: center; gap: var(--space-4); font-size: 1.375re
 h2 a { font-size: .875rem; font-variant-numeric: tabular-nums; min-height: calc(2 * var(--space-8)); min-width: calc(2 * var(--space-8)); display: inline-flex; align-items: center }
 section p + p { margin-top: var(--space-4) }
 .equation { font-size: 1.35rem; letter-spacing: .015em; padding-inline-start: var(--space-6); border-inline-start: solid var(--space-1) var(--color-accent-400) }
+.toc { margin-top: var(--space-6); font-size: .9375rem }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2) }
+.toc li { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: thin solid var(--color-divider); padding-bottom: var(--space-2) }
+.toc a[data-time] { font-variant-numeric: tabular-nums }
+.diagram { position: static; container-type: normal; margin: var(--space-6) 0 0 }
+.diagram svg { display: block; width: 100%; height: auto; font-family: var(--font-body) }
+.diagram text { fill: var(--color-text); font-size: 11px }
+.diagram .grid { stroke: var(--color-divider); stroke-width: .7 }
+.diagram .axis { stroke: var(--color-neutral-500); stroke-width: 1 }
+.diagram .ln { fill: none; stroke: var(--color-accent-300); stroke-width: 1.5 }
+.diagram .pt { fill: var(--color-accent-400) }
+.diagram .box { fill: var(--color-surface); stroke: var(--color-divider); stroke-width: 1 }
+.diagram .dash { fill: none; stroke: var(--color-neutral-500); stroke-dasharray: 4 3 }
+.diagram .muted { fill: var(--color-neutral-500) }
+.diagram figcaption { color: var(--color-neutral-500); font-size: .8125rem; margin-top: var(--space-2) }
 @media (min-width: 52rem) and (min-height: 46rem) {
   figure { position: sticky; top: var(--space-6) }
   video { max-width: 56vh; margin-inline: auto }
@@ -86,7 +101,16 @@ section p + p { margin-top: var(--space-4) }
 <header>
 <span class="ds-kicker">Math film · 1 min 21 s · <time datetime="2026-12-12">12 Dec 2026</time></span>
 <h1 class="ds-h1" id="film">Numbers Are Shadows</h1>
-<p class="ds-lede">Five is prime among the integers. Give the number line a second direction and five splits into a pair of factors. Follow the ant to see how a change of space turns questions about numbers into questions about points.</p>
+<p class="ds-lede">Five is prime among the integers. Give the number line a second direction and five splits into a pair of factors. The takeaway: change the space, and questions about numbers become questions about points you can see.</p>
+<p>A shadow is the lower-dimensional view of a shape, like the cube’s shadow in the film. The title uses the same idea for numbers: read on a wider grid, an ordinary integer casts a shadow made of points. Count those points and its factors appear.</p>
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#why-5">Why 5 splits</a> <a href="#player" data-time="12" aria-label="Play from 12 seconds">0:12</a></li>
+<li><a href="#ant">What the ant sees</a> <a href="#player" data-time="30" aria-label="Play from 30 seconds">0:30</a></li>
+<li><a href="#curve">One equation, two views</a> <a href="#player" data-time="48" aria-label="Play from 48 seconds">0:48</a></li>
+<li><a href="#many">From one curve to many</a> <a href="#player" data-time="60" aria-label="Play from 1 minute">1:00</a></li>
+</ol>
+</nav>
 </header>
 <figure>
 <video id="player" aria-label="Numbers Are Shadows" controls playsinline preload="none" poster="poster.jpg" width="720" height="900" lang="en">
@@ -115,10 +139,30 @@ section p + p { margin-top: var(--space-4) }
 </details>
 </figure>
 <div class="notes">
-<section>
+<section id="why-5">
 <h2><a href="#player" data-time="12" aria-label="Play from 12 seconds">0:12</a>Why 5 splits</h2>
 <p>Start at zero. Take two steps right and one up. Call that spot <i>2 + i</i>, where <i>i² = −1</i>. Reflect it across the number line to get <i>2 − i</i>. Multiply the two and the imaginary parts cancel.</p>
 <p class="equation">(2 + i)(2 − i) = 2² + 1² = 5</p>
+<figure class="diagram">
+<svg viewBox="0 0 320 190" role="img" aria-labelledby="d1t d1d">
+<title id="d1t">The grid points 2 + i and 2 − i</title>
+<desc id="d1d">A square grid with the number line horizontal. The point 2 + i sits two steps right and one up from zero. The point 2 − i is its mirror image below the line.</desc>
+<g class="grid">
+<path d="M44 20 H296 M44 46 H296 M44 72 H296 M44 98 H296 M44 124 H296 M44 150 H296 M44 176 H296"/>
+<path d="M44 20 V176 M74 20 V176 M104 20 V176 M134 20 V176 M164 20 V176 M194 20 V176 M224 20 V176 M254 20 V176 M284 20 V176"/>
+</g>
+<path class="axis" d="M20 98 H300" marker-end="url(#arrow1)"/>
+<defs><marker id="arrow1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path class="pt" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<path class="dash" d="M164 72 V124"/>
+<circle class="pt" cx="164" cy="72" r="4"/>
+<circle class="pt" cx="164" cy="124" r="4"/>
+<text x="172" y="66">2 + i</text>
+<text x="172" y="142">2 − i</text>
+<text class="muted" x="208" y="114">reflect</text>
+<text class="muted" x="260" y="94">number line</text>
+</svg>
+<figcaption>Two grid points that mirror each other. Their product is 5.</figcaption>
+</figure>
 <p>Every integer grid point <i>a + bi</i> gives a sum of squares this way. The point (3, 2) gives 13. Squares leave a remainder of 0 or 1 when divided by 4, so two squares can never add up to 3 or 7. Both stay prime in the <a href="https://kconrad.math.uconn.edu/math5230f12/handouts/Zinotes.pdf#page=32">Gaussian integers (Conrad, 2012, §9)</a>.</p>
 <details>
 <summary>What is the cube’s shadow?</summary>
@@ -129,24 +173,81 @@ section p + p { margin-top: var(--space-4) }
 <p>On x² + y² = 25, four points sit on the axes, five steps from the centre. The other eight come from 3² + 4² = 25. Swap 3 and 4 and choose either sign for each coordinate.</p>
 </details>
 </section>
-<section>
+<section id="ant">
 <h2><a href="#player" data-time="30" aria-label="Play from 30 seconds">0:30</a>What the ant sees</h2>
 <p>On the surface of a doughnut, the ant can walk around the hole or around the tube. Up close, a small patch looks like a piece of the plane. A surface with these local maps is a two-dimensional manifold.</p>
-<p>A flat pattern can also come from a bigger space. <a href="https://pure.tue.nl/ws/files/4344195/597566.pdf#page=3">De&nbsp;Bruijn&nbsp;(1981,&nbsp;p.&nbsp;40)</a> cut through a five-dimensional grid with a plane and projected the centres of the cells it crossed. Those points give the corners of Penrose tiles.</p>
-<p>Order without a repeating unit also appears in <a href="https://doi.org/10.1103/PhysRevLett.53.1951">quasicrystals (Shechtman et al., 1984)</a>. In a different use of higher dimensions, <a href="https://arxiv.org/pdf/1803.08616">Kaluza&nbsp;(1921)</a> proposed a fifth dimension to describe gravity and electromagnetism together.</p>
+<figure class="diagram">
+<svg viewBox="0 0 320 170" role="img" aria-labelledby="d2t d2d">
+<title id="d2t">A doughnut surface and its two directions</title>
+<desc id="d2d">An oval doughnut with a hole. One arrow goes around the hole. Another goes around the tube. A small patch on the surface looks like a flat square.</desc>
+<ellipse class="ln" cx="160" cy="80" rx="104" ry="50"/>
+<ellipse class="ln" cx="160" cy="80" rx="42" ry="18"/>
+<path class="dash" d="M56 80 C56 44 104 30 160 30 C216 30 264 44 264 80 C264 116 216 130 160 130 C104 130 56 116 56 80"/>
+<path class="dash" d="M118 80 C118 58 140 50 160 50 C180 50 202 58 202 80"/>
+<text x="160" y="28" text-anchor="middle" class="muted">around the tube</text>
+<text x="160" y="156" text-anchor="middle" class="muted">around the hole</text>
+<rect class="box" x="244" y="112" width="60" height="34" rx="2"/>
+<text x="274" y="126" text-anchor="middle" font-size="10">patch</text>
+<text x="274" y="139" text-anchor="middle" class="muted" font-size="9">looks flat</text>
+</svg>
+<figcaption>Two ways around the doughnut. A small patch looks flat.</figcaption>
+</figure>
 </section>
-<section>
+<section id="curve">
 <h2><a href="#player" data-time="48" aria-label="Play from 48 seconds">0:48</a>One equation, two views</h2>
 <p class="equation">y² = x³ − 2</p>
 <p>Allow complex coordinates and include the point at infinity. The resulting elliptic curve has the shape of a <a href="https://math.mit.edu/classes/18.783/2023/LectureNotes15.pdf">torus (Sutherland, 2023, Corollary 15.12)</a>. Keep just the real coordinate pairs and you can draw the curve on graph paper. Now the arithmetic question becomes visible. Where does the curve pass through a grid crossing?</p>
+<figure class="diagram">
+<svg viewBox="0 0 320 205" role="img" aria-labelledby="d3t d3d">
+<title id="d3t">The curve y squared equals x cubed minus 2</title>
+<desc id="d3d">Axes with the two branches of the curve opening to the right. It crosses the grid at x equals 3, y equals 5 and at x equals 3, y equals minus 5.</desc>
+<g class="grid">
+<path d="M40 30 H300 M40 60 H300 M40 90 H300 M40 120 H300 M40 150 H300 M40 180 H300"/>
+<path d="M100 10 V195 M160 10 V195 M220 10 V195 M280 10 V195"/>
+</g>
+<path class="axis" d="M24 100 H304 M40 8 V196"/>
+<path class="ln" d="M116 100 L130 86 L160 71 L190 56 L220 40 L250 23"/>
+<path class="ln" d="M116 100 L130 114 L160 129 L190 144 L220 160 L250 177"/>
+<circle class="pt" cx="220" cy="40" r="4"/>
+<circle class="pt" cx="220" cy="160" r="4"/>
+<text x="228" y="38">(3, 5)</text>
+<text x="228" y="176">(3, −5)</text>
+<text class="muted" x="286" y="96">x</text>
+<text class="muted" x="46" y="18">y</text>
+</svg>
+<figcaption>The real points of y² = x³ − 2. The integer grid crossings are (3, 5) and (3, −5).</figcaption>
+</figure>
 <p>At x = 3, we get y² = 27 − 2 = 25. Both 5 and −5 work. Could another grid point lie far off the screen? <a href="https://kconrad.math.uconn.edu/math5230f12/handouts/mordelleqn1.pdf#page=7">Euler’s proof (Conrad, 2012, Theorem 3.4)</a> rules out every other integer pair.</p>
 </section>
-<section>
+<section id="many">
 <h2><a href="#player" data-time="60" aria-label="Play from 1 minute">1:00</a>From one curve to many</h2>
 <p>The film counts five points in the window for y² = x³ + 1 and two for y² = x³ + 2. A window can miss points. For the average we need every integer point, however far out it lies.</p>
 <p><a href="https://link.springer.com/book/10.1007/978-88-7642-520-2">Siegel&nbsp;(1929)</a> proved that each such elliptic curve has only finitely many integer points. Could the average still grow without bound as we include more curves?</p>
 <p><a href="https://arxiv.org/pdf/1412.1047#page=3">Levent&nbsp;Alpoge&nbsp;(2014)</a> sorted elliptic curves over the rationals by height, a measure of the size of their coefficients. For each cutoff, add up the integer points on all curves up to that height and divide by the number of curves.</p>
-<p><strong>The average stays below 66 for all sufficiently large cutoffs.</strong> This gives no ceiling for a single curve.</p>
+<figure class="diagram">
+<svg viewBox="0 0 320 150" role="img" aria-labelledby="d4t d4d">
+<title id="d4t">What the average of 66 counts</title>
+<desc id="d4d">Three boxes in a row: pick a height cutoff and list curves up to it, count integer points on each curve, divide the total by the number of curves. The result is the average points per curve, which stays below 65.8457 for large cutoffs.</desc>
+<rect class="box" x="4" y="16" width="92" height="54" rx="3"/>
+<text x="50" y="38" text-anchor="middle">curves up to</text>
+<text x="50" y="53" text-anchor="middle">a height cutoff</text>
+<path class="axis" d="M100 43 H116" marker-end="url(#a4)"/>
+<defs><marker id="a4" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path class="pt" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<rect class="box" x="120" y="16" width="80" height="54" rx="3"/>
+<text x="160" y="38" text-anchor="middle">count integer</text>
+<text x="160" y="53" text-anchor="middle">points on each</text>
+<path class="axis" d="M204 43 H220" marker-end="url(#a4)"/>
+<rect class="box" x="224" y="16" width="92" height="54" rx="3"/>
+<text x="270" y="38" text-anchor="middle">divide total by</text>
+<text x="270" y="53" text-anchor="middle">number of curves</text>
+<path class="axis" d="M160 74 V96" marker-end="url(#a4)"/>
+<rect class="box dash" x="74" y="102" width="172" height="36" rx="3"/>
+<text x="160" y="117" text-anchor="middle">average points per curve</text>
+<text x="160" y="132" text-anchor="middle">below 65.8457 for large cutoffs</text>
+</svg>
+<figcaption>66 is a ceiling on the average points per curve, not on any single curve.</figcaption>
+</figure>
+<p>In plain words: 66 counts the average number of integer grid points on a curve, across all curves up to a height cutoff. <strong>That average stays below 66 for all sufficiently large cutoffs.</strong> This gives no ceiling for a single curve.</p>
 <details>
 <summary>Which curves enter the average?</summary>
 <p>Use y² = x³ + Ax + B with integer A and B, where 4A³ + 27B² ≠ 0. To count each curve once, exclude models where some prime p has p⁴ dividing A and p⁶ dividing B. Height is the sixth root of max(4|A|³, 27B²).</p>
