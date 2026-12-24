@@ -312,7 +312,7 @@ const drawAnswer = (d) => {
   for (const row of partly) picks.push([`${row.provider}: `, `our readings do not cover the whole window, so its cost is ${landedCostText(row)} a landed build${row.cents_per_landed_build_max ? `, and could be up to ${costText(row.cents_per_landed_build_max)}` : ""}.`]);
   const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best);
   picks.push(["Speed: ", `${lowest.map((row) => `${row.provider} did ${fmt(row.good_jobs_per_running_hour)}`).join(", ")} good jobs per hour of run time.${lowest.includes(fastest)
-    ? "" : ` ${fastest.provider} did the most, ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${goodCostText(fastest)} each`}.`}`]);
+    ? "" : ` Of the providers we keep, ${fastest.provider} did the most, ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${goodCostText(fastest)} each`}.`}`]);
   const free = kept.filter((row) => row.kind === "free");
   if (free.length) picks.push(["Free: ", `${free.map((row) => `${row.provider} (${fmt(row.land_pct, 0)}%)`).join(" and ")} cleared our bar: at least 20% of builds landed.`]);
   document.getElementById("picks").replaceChildren(...picks.map(([label, text]) => {
