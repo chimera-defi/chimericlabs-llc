@@ -266,6 +266,16 @@ class MirrorSanitizer(unittest.TestCase):
             parser.close()
             self.assertNotIn("<img src=x", "".join(parser.output))
 
+    def test_self_closed_plaintext_still_swallows_the_rest_as_text(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            parser.feed('<main><plaintext/><img src=x onerror=alert(1)></plaintext><p>after</p></main>')
+            parser.close()
+            out = "".join(parser.output)
+            self.assertNotIn("<img", out)
+            self.assertNotIn("<p>after</p>", out)
+
     def test_drops_comments_a_browser_closes_early(self):
         from mirror_eth2_articles import ArticleMirror
         with tempfile.TemporaryDirectory() as d:
