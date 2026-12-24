@@ -59,8 +59,10 @@ SKILL_MEMBERS = [
     ("Grok", "chimera-defi/grok-delegate"),
 ]
 
-# Donut label overrides, shared by the building page and the token page so the two cannot differ. The token page's public leak scan refuses the eth2 repo name.
+# The token page's public leak scan refuses the eth2 repo name, so its donut keeps a generic label.
+# The building page names eth2-quickstart to match its card; project_donut.py keeps DONUT_LABELS.
 DONUT_LABELS = {"eth2": "Staking tools"}
+BUILDING_LABELS = {}
 FOLD_BELOW_PCT = 1.5
 OTHER_PUBLIC = ("other-public", "Other public")
 OTHER_PRIVATE = ("other-private", "Other private work")
@@ -151,7 +153,7 @@ def skill_counts(group):
     return [group["repos"].get(repo, 0) for _, repo in SKILL_MEMBERS]
 
 
-def donut_slices(groups, total):
+def donut_slices(groups, total, labels=None):
     """Named and aliased groups above the fold, then Other public, then Other private work."""
     if not total:
         return []
@@ -167,7 +169,8 @@ def donut_slices(groups, total):
             kept.append(g)
     kept += aliased
     kept.sort(key=lambda g: (-g["n"], g["label"]))
-    slices = [dict(g, colour=None, label=DONUT_LABELS.get(g["key"], g["label"])) for g in kept]
+    label_overrides = DONUT_LABELS if labels is None else labels
+    slices = [dict(g, colour=None, label=label_overrides.get(g["key"], g["label"])) for g in kept]
     other_pub = groups[OTHER_PUBLIC[0]]["n"] + folded
     if other_pub:
         slices.append({"key": OTHER_PUBLIC[0], "label": OTHER_PUBLIC[1], "n": other_pub, "colour": "var(--data-effort-medium)"})
@@ -194,7 +197,7 @@ def tenths(slices, total):
     return [t / 10 for t in out]
 
 
-def donut_html(slices, total, data_through, *, compact=False):
+def donut_html(slices, total, data_through, *, compact=False, folded_note=""):
     circles, legend, css = [], [], []
     cum = 0
     pcts = tenths(slices, total)
@@ -217,6 +220,13 @@ def donut_html(slices, total, data_through, *, compact=False):
     top = [f'{html.escape(slices[i]["label"])} {pcts[i]:.1f}%' for i in ranked]
     aria = (f"Commits by project since October 2025, {total:,} in all, merged or not. Largest: "
             f"{', '.join(top) or 'none'}.")
+    private_pct = next((p for s, p in zip(slices, pcts) if s["key"] == OTHER_PRIVATE[0]), 0.0)
+    caption = (f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named in this chart; '
+               f'“Other private work” ({private_pct:.1f}%) is unnamed private repos, including Agent Host '
+               f'and the Questrade UI adapter. “Trading tools” holds the other unnamed private repos. {folded_note}</figcaption>'
+               if compact else
+               f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named; '
+               f'they sit in “Trading tools” or “Other private work”.</figcaption>')
     figure = "\n".join([
         '<figure class="article-chart article-donut">',
         '<h3>Commits by project, merged or not</h3>' if compact else '<h3>Commits by project since October 2025, merged or not</h3>',
@@ -232,7 +242,7 @@ def donut_html(slices, total, data_through, *, compact=False):
         *legend,
         '</ol>',
         '</div>',
-        *([] if compact else [f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named; they sit in “Trading tools” or “Other private work”.</figcaption>']),
+        caption,
         '</figure>',
     ])
     return figure, "\n".join(css)
@@ -333,14 +343,38 @@ def _main():
     projects = [g for g in groups.values() if g["key"] in named_keys or g["aliased"]]
     biggest = max(projects, key=lambda g: g["n"])
     biggest_kind = "project" if biggest["n"] >= groups[OTHER_PRIVATE[0]]["n"] else "named project"
+    months = monthly_series(os.path.join(args.data, "commits_monthly.csv"))
+    slices = donut_slices(groups, total, BUILDING_LABELS)
+    chart_labels = {s["label"] for s in slices}
+    folded_public = sorted(
+        (g for g in groups.values()
+         if g["key"] not in (OTHER_PUBLIC[0], OTHER_PRIVATE[0]) and g["n"]
+         and g["label"] not in chart_labels),
+        key=lambda g: (-g["n"], g["label"]))
+    folded_note = ""
+    if folded_public:
+        items = ", ".join(f"{html.escape(g['label'])} ({g['n']:,})" for g in folded_public)
+        folded_note = f"“Other public” folds in {items} and smaller public repos."
+    donut_figure, donut_css = donut_html(slices, total, data_through, compact=True, folded_note=folded_note)
+    monthly_figure = monthly_html(months, before_ai)
+    last_month = months[-1]
+    month_names = ["January", "February", "March", "April", "May", "June", "July",
+                   "August", "September", "October", "November", "December"]
+    last_month_name = month_names[int(last_month[0][5:]) - 1]
+    top_private = next((s for s in slices if s["key"] == OTHER_PRIVATE[0]), None)
+    private_line = ""
+    if top_private:
+        pct = next(p for s, p in zip(slices, tenths(slices, total)) if s["key"] == OTHER_PRIVATE[0])
+        private_line = (f"<li>The largest slice, {html.escape(top_private['label'])} at {top_private['n']:,} "
+                        f"({pct:.1f}%), is unnamed private repos.</li>")
     hero = "\n".join([
-        f"<li>{total:,} commits since October 2025 across public and private work.</li>",
+        f"<li>{total:,} commits since October 2025 across public and private work: trading research, "
+        f"Ethereum staking tools, wallet data, specs and agent skills.</li>",
+        f"<li>{last_month_name} alone is {last_month[1]:,} of the total ({last_month[2]} of {last_month[3]} days counted). "
+        f"Commits measure activity, not value.</li>",
+        private_line,
         f"<li>{biggest['n']:,} commits from {html.escape(biggest['label'])}, the biggest {biggest_kind}.</li>",
     ])
-    slices = donut_slices(groups, total)
-    donut_figure, donut_css = donut_html(slices, total, data_through, compact=True)
-    months = monthly_series(os.path.join(args.data, "commits_monthly.csv"))
-    monthly_figure = monthly_html(months, before_ai)
     chart_counts = {(s["key"], s["label"], s["n"]) for s in slices}
 
     def meta(g):
@@ -400,18 +434,17 @@ def _main():
          f'The Claude total leaves out {ranges["since"][3] / 1e9:.1f} billion tokens from recovered logs.</p></details>'),
     ])
     method = "\n".join([
-        f"<li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to {html.escape(str(data_through))}. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>",
-        '<li>Private repos are unnamed, under “Trading tools” or “Other private work”.</li>',
-        (f'<li>\n'
-         f'<p>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is {at_nov3:,}.</p>\n'
-         '<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p>\n'
-         '<p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266. The +65 for this site was not traced further. SpecForge went from 345 to 347. Other private work gained 13 commits and Claudefolio gained 2.</p>\n'
-         '</li>'),
-        "<li>Claude tokens come from local session logs in the token usage study. I count each message once and use the higher daily total from the 2026-10-29 audit or the daily ledger.</li>",
-        "<li>I count film and video tokens the same way, using local Claude logs from the film and Ghibli folders.</li>",
-        "<li>For Codex I count each local session’s own use. I leave out history inherited from its parent session.</li>",
-        "<li>Not counted: ChatGPT chat usage, which has no token meter we can read, and small Grok, Devin and Kimi runs.</li>",
-        "<li>This page shows tokens because there is no invoice-backed dollar total yet.</li>",
+        f"<li><strong>What is counted:</strong> every commit on any branch, remote or tag of each git repo on "
+        f"this server, once per commit across clones, from 2025-10-01 to {html.escape(str(data_through))}. "
+        f"Outside authors are left out; merge and pull-request branch commits count. The same sweep feeds "
+        f"the token study.</li>",
+        "<li>Private repos are unnamed and sit under “Trading tools” or “Other private work”.</li>",
+        "<li>Claude tokens come from local session logs, each message counted once, using the higher of the "
+        "2026-10-29 audit or the daily ledger. Film and video tokens use the same method on the film and "
+        "Ghibli logs. For Codex only the session’s own use counts, not history from its parent session.</li>",
+        "<li><strong>Not counted:</strong> ChatGPT chat usage (no readable token meter), small Grok, Devin and "
+        "Kimi runs, and outside authors’ commits.</li>",
+        "<li>Tokens are shown because there is no invoice-backed dollar total yet.</li>",
     ])
 
     root, page = Path(REPO_ROOT), Path(DEFAULT_PAGE)

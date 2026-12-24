@@ -67,6 +67,8 @@
 .article-chart .chart-mobile { display: none; }
 .article-chart .node-title { font-weight: var(--font-heading-weight); }
 details { padding: var(--space-6); border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
+.more-projects { margin-top: var(--space-8); }
+.more-projects summary { cursor: pointer; font-weight: var(--font-heading-weight); }
 details > :not(summary) { margin-top: var(--space-6); }
 .table { width: 100%; table-layout: fixed; }
 .table th, .table td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
@@ -163,10 +165,14 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
           <li><a href="#projects">Projects</a></li>
           <li><a href="#timeline">Timeline</a></li>
           <li><a href="#tokens">AI token use</a></li>
+          <li><a href="#method">How I counted</a></li>
+          <li><a href="#limits">Limits</a></li>
         </ul>
       </nav>
       <ul class="article-list"><!-- gen:hero-bullets -->
-<li>50,190 commits since October 2025 across public and private work.</li>
+<li>50,190 commits since October 2025 across public and private work: trading research, Ethereum staking tools, wallet data, specs and agent skills.</li>
+<li>December alone is 31,701 of the total (24 of 31 days counted). Commits measure activity, not value.</li>
+<li>The largest slice, Other private work at 20,249 (40.3%), is unnamed private repos.</li>
 <li>11,664 commits from Claudefolio, the biggest named project.</li>
 <!-- /gen:hero-bullets --></ul>
       <aside class="article-takeaway">A small group of AI agents has written most of this code since June 2026. I plan and review the work and make the decisions.</aside>
@@ -197,13 +203,14 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <li><i class="swatch slice-bg-4" aria-hidden="true"></i><span>Agent skills</span><span class="donut-n">1,994 · 4.0%</span></li>
 <li><i class="swatch slice-bg-5" aria-hidden="true"></i><span>This site</span><span class="donut-n">1,948 · 3.9%</span></li>
 <li><i class="swatch slice-bg-6" aria-hidden="true"></i><span>DispatchBench</span><span class="donut-n">1,841 · 3.7%</span></li>
-<li><i class="swatch slice-bg-7" aria-hidden="true"></i><span>Staking tools</span><span class="donut-n">1,758 · 3.5%</span></li>
+<li><i class="swatch slice-bg-7" aria-hidden="true"></i><span>eth2-quickstart</span><span class="donut-n">1,758 · 3.5%</span></li>
 <li><i class="swatch slice-bg-8" aria-hidden="true"></i><span>crss</span><span class="donut-n">1,532 · 3.0%</span></li>
 <li><i class="swatch slice-bg-9" aria-hidden="true"></i><span>Experiments monorepo</span><span class="donut-n">1,086 · 2.2%</span></li>
 <li><i class="swatch slice-bg-10" aria-hidden="true"></i><span>Other public</span><span class="donut-n">1,776 · 3.5%</span></li>
 <li><i class="swatch slice-bg-11" aria-hidden="true"></i><span>Other private work</span><span class="donut-n">20,249 · 40.3%</span></li>
 </ol>
 </div>
+<figcaption>Data through 2026-12-24. Private repos are not named in this chart; “Other private work” (40.3%) is unnamed private repos, including Agent Host and the Questrade UI adapter. “Trading tools” holds the other unnamed private repos. “Other public” folds in SharedStake (748), Intelex (517), SpecForge (354) and smaller public repos.</figcaption>
 </figure><!-- /gen:donut -->
       <!-- gen:monthly --><figure class="article-chart article-bars">
 <h3>Monthly commits</h3>
@@ -312,23 +319,16 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 </article>
 <article class="card">
-<h3>Agent Host</h3><p>The server that lets ChatGPT and Claude run tools and long jobs on my machine.</p>
-<div class="article-tags"><span class="tag">Python</span><span class="tag">MCP</span><span class="tag">SQLite</span>
-</div><p class="ds-meta">2026-08-22 → now · private code, counted in other private work</p>
-<div class="article-links"><a href="../claudefolio/#agent-host">How it works →</a>
-</div>
-</article>
-<article class="card">
-<h3>Experiments monorepo</h3><p>Small apps, agent experiments and research notes.</p>
-<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Python</span><span class="tag">Markdown</span>
-</div><!-- gen:card-meta-experiments --><p class="ds-meta">2025-11-24 → 2026-12-23</p><!-- /gen:card-meta-experiments -->
-<div class="article-links"><a href="https://github.com/chimera-defi/Etc-mono-repo" rel="noreferrer">GitHub →</a>
+<h3>Wallet Radar</h3><p>Compares 170 crypto wallets, cards and ramps for developers, with scores you can rerun.</p>
+<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Next.js</span>
+</div><!-- gen:card-meta-walletradar --><p class="ds-meta">2025-11-25 → 2026-12-24</p><!-- /gen:card-meta-walletradar -->
+<div class="article-links"><a href="https://walletradar.org">walletradar.org →</a><a href="https://github.com/chimera-defi/walletradar">GitHub</a>
 </div>
 </article>
 <article class="card">
 <h3>eth2-quickstart</h3><p>One script sets up an Ethereum validator node: 13 clients, MEV and hardening. Agents can drive it through a skill, an MCP server and a JSON CLI.</p>
 <div class="article-tags"><span class="tag">Bash</span><span class="tag">MCP</span>
-</div><!-- gen:card-meta-eth2 --><p class="ds-meta">1,758 commits since Oct 2025 · 2022-08-23 → 2026-12-23</p><!-- /gen:card-meta-eth2 -->
+</div><!-- gen:card-meta-eth2 --><p class="ds-meta">2022-08-23 → 2026-12-23</p><!-- /gen:card-meta-eth2 -->
 <div class="article-links"><a href="https://eth2quickstart.com" rel="noreferrer">Site →</a><a href="https://github.com/chimera-defi/eth2-quickstart" rel="noreferrer">GitHub</a>
 </div>
 </article>
@@ -339,6 +339,38 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <div class="article-links"><a href="../wren/">Read about Wren →</a><a href="https://github.com/chimera-defi/claude-remote-session-skill">GitHub</a>
 </div>
 </article>
+<article class="card">
+<h3>Experiments monorepo</h3><p>Small apps, agent experiments and research notes.</p>
+<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Python</span><span class="tag">Markdown</span>
+</div><!-- gen:card-meta-experiments --><p class="ds-meta">2025-11-24 → 2026-12-23</p><!-- /gen:card-meta-experiments -->
+<div class="article-links"><a href="https://github.com/chimera-defi/Etc-mono-repo" rel="noreferrer">GitHub →</a>
+</div>
+</article>
+<article class="card">
+<h3>Agent skills</h3><p>token-reduce saves tokens on file searches. The delegate skills give Devin, Codex or Grok jobs with clear limits, checks and logs.</p>
+<div class="article-tags"><span class="tag">Bash</span><span class="tag">Python</span>
+</div><!-- gen:card-meta-skills --><p class="ds-meta">2026-03-20 → 2026-12-24</p><details><summary>Commits by skill</summary><p class="ds-meta">token-reduce 782, Devin 158, Kimi 138, skill index 891, Grok 25</p></details><!-- /gen:card-meta-skills -->
+<div class="article-links"><a href="https://github.com/chimera-defi/token-reduce-skill" rel="noreferrer">token-reduce →</a><a href="https://github.com/chimera-defi/delegate-skill" rel="noreferrer">Delegate skills</a>
+</div>
+</article>
+<article class="card">
+<h3>This site</h3><p>Where the lab shows its work.</p>
+<div class="article-tags"><span class="tag">HTML</span><span class="tag">CSS</span>
+</div><!-- gen:card-meta-site --><p class="ds-meta">2026-03-30 → 2026-12-23</p><!-- /gen:card-meta-site -->
+<div class="article-links"><a href="../../">Home →</a>
+</div>
+</article>
+<article class="card">
+<h3>DispatchBench</h3><p>Tests which AI model should do each coding job, and at what cost.</p>
+<div class="article-tags"><span class="tag">Python</span><span class="tag">HTML</span>
+</div><!-- gen:card-meta-dispatchbench --><p class="ds-meta">2026-10-22 → 2026-12-23</p><!-- /gen:card-meta-dispatchbench -->
+<div class="article-links"><a href="../../dispatchbench/">Read the report →</a><a href="https://github.com/chimera-defi/dispatchbench">GitHub</a>
+</div>
+</article>
+</div>
+<details class="more-projects">
+<summary>Smaller projects and private tools (6)</summary>
+<div class="article-grid">
 <article class="card">
 <h3>SharedStake</h3><p>The liquid staking app and contracts. Agents now help keep the old code base current.</p>
 <div class="article-tags"><span class="tag">Vue</span><span class="tag">Solidity</span>
@@ -354,20 +386,6 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 </article>
 <article class="card">
-<h3>Wallet Radar</h3><p>Compares 170 crypto wallets, cards and ramps for developers, with scores you can rerun.</p>
-<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Next.js</span>
-</div><!-- gen:card-meta-walletradar --><p class="ds-meta">2025-11-25 → 2026-12-24</p><!-- /gen:card-meta-walletradar -->
-<div class="article-links"><a href="https://walletradar.org">walletradar.org →</a><a href="https://github.com/chimera-defi/walletradar">GitHub</a>
-</div>
-</article>
-<article class="card">
-<h3>Agent skills</h3><p>token-reduce saves tokens on file searches. The delegate skills give Devin, Codex or Grok jobs with clear limits, checks and logs.</p>
-<div class="article-tags"><span class="tag">Bash</span><span class="tag">Python</span>
-</div><!-- gen:card-meta-skills --><p class="ds-meta">2026-03-20 → 2026-12-24</p><details><summary>Commits by skill</summary><p class="ds-meta">token-reduce 782, Devin 158, Kimi 138, skill index 891, Grok 25</p></details><!-- /gen:card-meta-skills -->
-<div class="article-links"><a href="https://github.com/chimera-defi/token-reduce-skill" rel="noreferrer">token-reduce →</a><a href="https://github.com/chimera-defi/delegate-skill" rel="noreferrer">Delegate skills</a>
-</div>
-</article>
-<article class="card">
 <h3>SpecForge</h3><p>Turns ideas into specs, then checks them before you build. You can review each AI edit as a patch.</p>
 <div class="article-tags"><span class="tag">TypeScript</span>
 </div><!-- gen:card-meta-specforge --><p class="ds-meta">354 commits since Oct 2025 · 2026-04-30 → 2026-12-04</p><!-- /gen:card-meta-specforge -->
@@ -375,10 +393,10 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 </article>
 <article class="card">
-<h3>DispatchBench</h3><p>Tests which AI model should do each coding job, and at what cost.</p>
-<div class="article-tags"><span class="tag">Python</span><span class="tag">HTML</span>
-</div><!-- gen:card-meta-dispatchbench --><p class="ds-meta">2026-10-22 → 2026-12-23</p><!-- /gen:card-meta-dispatchbench -->
-<div class="article-links"><a href="../../dispatchbench/">Read the report →</a><a href="https://github.com/chimera-defi/dispatchbench">GitHub</a>
+<h3>Agent Host</h3><p>The server that lets ChatGPT and Claude run tools and long jobs on my machine.</p>
+<div class="article-tags"><span class="tag">Python</span><span class="tag">MCP</span><span class="tag">SQLite</span>
+</div><p class="ds-meta">2026-08-22 → now · private code, counted in other private work</p>
+<div class="article-links"><a href="../claudefolio/#agent-host">How it works →</a>
 </div>
 </article>
 <article class="card">
@@ -393,13 +411,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <div class="article-tags"><span class="tag">Python</span><span class="tag">Playwright</span>
 </div><p class="ds-meta">2026-09-11 → 2026-10-24 · private code, counted in other private work</p>
 </article>
-<article class="card">
-<h3>This site</h3><p>Where the lab shows its work.</p>
-<div class="article-tags"><span class="tag">HTML</span><span class="tag">CSS</span>
-</div><!-- gen:card-meta-site --><p class="ds-meta">2026-03-30 → 2026-12-23</p><!-- /gen:card-meta-site -->
-<div class="article-links"><a href="../../">Home →</a>
 </div>
-</article>
+</details>
 </div><p class="ds-meta">Also in the workspace: GBrain memory, a few forks and small experiments. <a href="../../portfolio.html">Full list</a></p>
 </section>
 <div class="hr">
@@ -407,7 +420,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <section class="ds-section ds-wrap article-stack" id="timeline">
 <h2 class="ds-title">Timeline</h2>
 <ol class="ds-steps article-timeline">
-<li><time class="ds-when" datetime="2025-11-24">2025-11-24</time><p>— Wallet Radar starts in the experiments monorepo.</p>
+<li><time class="ds-when" datetime="2025-11-25">2025-11-25</time><p>— Wallet Radar starts in the experiments monorepo.</p>
 </li>
 <li><time class="ds-when" datetime="2026-03-20">2026-03-20</time><p>— token-reduce: cheaper file search for agents.</p>
 </li>
@@ -439,6 +452,10 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </li>
 <li><time class="ds-when" datetime="2026-10-28">2026-10-28</time><p>— Token-use audit across local session logs.</p>
 </li>
+<li><time class="ds-when" datetime="2026-11-20">2026-11-20</time><p>— Film and video token tracking starts.</p>
+</li>
+<li><time class="ds-when" datetime="2026-12-24">2026-12-24</time><p>— Data cut for this page.</p>
+</li>
 </ol>
 </section>
 <div class="hr">
@@ -455,27 +472,20 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <p>Claude used 27.0 billion tokens and Codex 4.3 billion in the last 30 days.</p>
 <p>Claude used 6.6 billion and Codex 0.1 billion in the last 7 days.</p>
 <details><summary>What the token totals include</summary><p>All figures are raw tokens, including cache reads. The Claude total leaves out 3.1 billion tokens from recovered logs.</p></details><!-- /gen:tokens -->
-<details>
+<details id="method">
 <summary>How I counted</summary>
 <ul class="article-list">
 <li>AI models read and write in tokens. A token is about three-quarters of a word.</li>
 <!-- gen:method -->
-<li>Commits: every commit on any branch, remote or tag of every git repo on this server, one per commit across clones, from 2025-10-01 to 2026-12-24. Commits by outside authors are left out. Merge commits and pull-request branch commits both count. The same sweep feeds the token study.</li>
-<li>Private repos are unnamed, under “Trading tools” or “Other private work”.</li>
-<li>
-<p>Restated on 2026-11-24. The 3 November page gave 16,792 commits through 3 November. The revised count is 14,149.</p>
-<p>The old sweep read every ref, including 646 backup refs from before the experiments monorepo was rewritten (about 1,210 commits more than its branches hold) and other non-branch refs. SpecForge and one private repo were missing from the server for part of the refresh. Both were restored from an archive and are counted.</p>
-<p>Counting each commit once across clones and branches raised some counts over the same dates. This site went from 201 to 266. The +65 for this site was not traced further. SpecForge went from 345 to 347. Other private work gained 13 commits and Claudefolio gained 2.</p>
-</li>
-<li>Claude tokens come from local session logs in the token usage study. I count each message once and use the higher daily total from the 2026-10-29 audit or the daily ledger.</li>
-<li>I count film and video tokens the same way, using local Claude logs from the film and Ghibli folders.</li>
-<li>For Codex I count each local session’s own use. I leave out history inherited from its parent session.</li>
-<li>Not counted: ChatGPT chat usage, which has no token meter we can read, and small Grok, Devin and Kimi runs.</li>
-<li>This page shows tokens because there is no invoice-backed dollar total yet.</li>
+<li><strong>What is counted:</strong> every commit on any branch, remote or tag of each git repo on this server, once per commit across clones, from 2025-10-01 to 2026-12-24. Outside authors are left out; merge and pull-request branch commits count. The same sweep feeds the token study.</li>
+<li>Private repos are unnamed and sit under “Trading tools” or “Other private work”.</li>
+<li>Claude tokens come from local session logs, each message counted once, using the higher of the 2026-10-29 audit or the daily ledger. Film and video tokens use the same method on the film and Ghibli logs. For Codex only the session’s own use counts, not history from its parent session.</li>
+<li><strong>Not counted:</strong> ChatGPT chat usage (no readable token meter), small Grok, Devin and Kimi runs, and outside authors’ commits.</li>
+<li>Tokens are shown because there is no invoice-backed dollar total yet.</li>
 <!-- /gen:method -->
 </ul>
 </details>
-<details>
+<details id="limits">
 <summary>Limits</summary>
 <ul class="article-list">
 <li>Commit counts include merge commits and agent commits. They measure activity, not value.</li>

@@ -67,6 +67,8 @@
 .article-chart .chart-mobile { display: none; }
 .article-chart .node-title { font-weight: var(--font-heading-weight); }
 details { padding: var(--space-6); border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
+.more-projects { margin-top: var(--space-8); }
+.more-projects summary { cursor: pointer; font-weight: var(--font-heading-weight); }
 details > :not(summary) { margin-top: var(--space-6); }
 .table { width: 100%; table-layout: fixed; }
 .table th, .table td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
@@ -132,6 +134,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
           <li><a href="#projects">Projects</a></li>
           <li><a href="#timeline">Timeline</a></li>
           <li><a href="#tokens">AI token use</a></li>
+          <li><a href="#method">How I counted</a></li>
+          <li><a href="#limits">Limits</a></li>
         </ul>
       </nav>
       <ul class="article-list"><!-- gen:hero-bullets --><!-- /gen:hero-bullets --></ul>
@@ -150,17 +154,10 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 </article>
 <article class="card">
-<h3>Agent Host</h3><p>The server that lets ChatGPT and Claude run tools and long jobs on my machine.</p>
-<div class="article-tags"><span class="tag">Python</span><span class="tag">MCP</span><span class="tag">SQLite</span>
-</div><p class="ds-meta">2026-08-22 → now · private code, counted in other private work</p>
-<div class="article-links"><a href="../claudefolio/#agent-host">How it works →</a>
-</div>
-</article>
-<article class="card">
-<h3>Experiments monorepo</h3><p>Small apps, agent experiments and research notes.</p>
-<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Python</span><span class="tag">Markdown</span>
-</div><!-- gen:card-meta-experiments --><!-- /gen:card-meta-experiments -->
-<div class="article-links"><a href="https://github.com/chimera-defi/Etc-mono-repo" rel="noreferrer">GitHub →</a>
+<h3>Wallet Radar</h3><p>Compares 170 crypto wallets, cards and ramps for developers, with scores you can rerun.</p>
+<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Next.js</span>
+</div><!-- gen:card-meta-walletradar --><!-- /gen:card-meta-walletradar -->
+<div class="article-links"><a href="https://walletradar.org">walletradar.org →</a><a href="https://github.com/chimera-defi/walletradar">GitHub</a>
 </div>
 </article>
 <article class="card">
@@ -178,6 +175,38 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 </article>
 <article class="card">
+<h3>Experiments monorepo</h3><p>Small apps, agent experiments and research notes.</p>
+<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Python</span><span class="tag">Markdown</span>
+</div><!-- gen:card-meta-experiments --><!-- /gen:card-meta-experiments -->
+<div class="article-links"><a href="https://github.com/chimera-defi/Etc-mono-repo" rel="noreferrer">GitHub →</a>
+</div>
+</article>
+<article class="card">
+<h3>Agent skills</h3><p>token-reduce saves tokens on file searches. The delegate skills give Devin, Codex or Grok jobs with clear limits, checks and logs.</p>
+<div class="article-tags"><span class="tag">Bash</span><span class="tag">Python</span>
+</div><!-- gen:card-meta-skills --><!-- /gen:card-meta-skills -->
+<div class="article-links"><a href="https://github.com/chimera-defi/token-reduce-skill" rel="noreferrer">token-reduce →</a><a href="https://github.com/chimera-defi/delegate-skill" rel="noreferrer">Delegate skills</a>
+</div>
+</article>
+<article class="card">
+<h3>This site</h3><p>Where the lab shows its work.</p>
+<div class="article-tags"><span class="tag">HTML</span><span class="tag">CSS</span>
+</div><!-- gen:card-meta-site --><!-- /gen:card-meta-site -->
+<div class="article-links"><a href="../../">Home →</a>
+</div>
+</article>
+<article class="card">
+<h3>DispatchBench</h3><p>Tests which AI model should do each coding job, and at what cost.</p>
+<div class="article-tags"><span class="tag">Python</span><span class="tag">HTML</span>
+</div><!-- gen:card-meta-dispatchbench --><!-- /gen:card-meta-dispatchbench -->
+<div class="article-links"><a href="../../dispatchbench/">Read the report →</a><a href="https://github.com/chimera-defi/dispatchbench">GitHub</a>
+</div>
+</article>
+</div>
+<details class="more-projects">
+<summary>Smaller projects and private tools (6)</summary>
+<div class="article-grid">
+<article class="card">
 <h3>SharedStake</h3><p>The liquid staking app and contracts. Agents now help keep the old code base current.</p>
 <div class="article-tags"><span class="tag">Vue</span><span class="tag">Solidity</span>
 </div><!-- gen:card-meta-sharedstake --><!-- /gen:card-meta-sharedstake -->
@@ -192,20 +221,6 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 </article>
 <article class="card">
-<h3>Wallet Radar</h3><p>Compares 170 crypto wallets, cards and ramps for developers, with scores you can rerun.</p>
-<div class="article-tags"><span class="tag">TypeScript</span><span class="tag">Next.js</span>
-</div><!-- gen:card-meta-walletradar --><!-- /gen:card-meta-walletradar -->
-<div class="article-links"><a href="https://walletradar.org">walletradar.org →</a><a href="https://github.com/chimera-defi/walletradar">GitHub</a>
-</div>
-</article>
-<article class="card">
-<h3>Agent skills</h3><p>token-reduce saves tokens on file searches. The delegate skills give Devin, Codex or Grok jobs with clear limits, checks and logs.</p>
-<div class="article-tags"><span class="tag">Bash</span><span class="tag">Python</span>
-</div><!-- gen:card-meta-skills --><!-- /gen:card-meta-skills -->
-<div class="article-links"><a href="https://github.com/chimera-defi/token-reduce-skill" rel="noreferrer">token-reduce →</a><a href="https://github.com/chimera-defi/delegate-skill" rel="noreferrer">Delegate skills</a>
-</div>
-</article>
-<article class="card">
 <h3>SpecForge</h3><p>Turns ideas into specs, then checks them before you build. You can review each AI edit as a patch.</p>
 <div class="article-tags"><span class="tag">TypeScript</span>
 </div><!-- gen:card-meta-specforge --><!-- /gen:card-meta-specforge -->
@@ -213,10 +228,10 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 </article>
 <article class="card">
-<h3>DispatchBench</h3><p>Tests which AI model should do each coding job, and at what cost.</p>
-<div class="article-tags"><span class="tag">Python</span><span class="tag">HTML</span>
-</div><!-- gen:card-meta-dispatchbench --><!-- /gen:card-meta-dispatchbench -->
-<div class="article-links"><a href="../../dispatchbench/">Read the report →</a><a href="https://github.com/chimera-defi/dispatchbench">GitHub</a>
+<h3>Agent Host</h3><p>The server that lets ChatGPT and Claude run tools and long jobs on my machine.</p>
+<div class="article-tags"><span class="tag">Python</span><span class="tag">MCP</span><span class="tag">SQLite</span>
+</div><p class="ds-meta">2026-08-22 → now · private code, counted in other private work</p>
+<div class="article-links"><a href="../claudefolio/#agent-host">How it works →</a>
 </div>
 </article>
 <article class="card">
@@ -231,13 +246,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <div class="article-tags"><span class="tag">Python</span><span class="tag">Playwright</span>
 </div><p class="ds-meta">2026-09-11 → 2026-10-24 · private code, counted in other private work</p>
 </article>
-<article class="card">
-<h3>This site</h3><p>Where the lab shows its work.</p>
-<div class="article-tags"><span class="tag">HTML</span><span class="tag">CSS</span>
-</div><!-- gen:card-meta-site --><!-- /gen:card-meta-site -->
-<div class="article-links"><a href="../../">Home →</a>
 </div>
-</article>
+</details>
 </div><p class="ds-meta">Also in the workspace: GBrain memory, a few forks and small experiments. <a href="../../portfolio.html">Full list</a></p>
 </section>
 <div class="hr">
@@ -245,7 +255,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <section class="ds-section ds-wrap article-stack" id="timeline">
 <h2 class="ds-title">Timeline</h2>
 <ol class="ds-steps article-timeline">
-<li><time class="ds-when" datetime="2025-11-24">2025-11-24</time><p>— Wallet Radar starts in the experiments monorepo.</p>
+<li><time class="ds-when" datetime="2025-11-25">2025-11-25</time><p>— Wallet Radar starts in the experiments monorepo.</p>
 </li>
 <li><time class="ds-when" datetime="2026-03-20">2026-03-20</time><p>— token-reduce: cheaper file search for agents.</p>
 </li>
@@ -277,6 +287,10 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </li>
 <li><time class="ds-when" datetime="2026-10-28">2026-10-28</time><p>— Token-use audit across local session logs.</p>
 </li>
+<li><time class="ds-when" datetime="2026-11-20">2026-11-20</time><p>— Film and video token tracking starts.</p>
+</li>
+<li><time class="ds-when" datetime="2026-12-24">2026-12-24</time><p>— Data cut for this page.</p>
+</li>
 </ol>
 </section>
 <div class="hr">
@@ -285,14 +299,14 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <h2 class="ds-title">AI token use</h2><p class="ds-lede">Most tokens are cheap re-reads. At list prices, re-reads cost about a twentieth as much as fresh input.</p>
 <p>I pay flat monthly plans, so these numbers measure usage, not billed spend.</p>
 <!-- gen:tokens --><!-- /gen:tokens -->
-<details>
+<details id="method">
 <summary>How I counted</summary>
 <ul class="article-list">
 <li>AI models read and write in tokens. A token is about three-quarters of a word.</li>
 <!-- gen:method --><!-- /gen:method -->
 </ul>
 </details>
-<details>
+<details id="limits">
 <summary>Limits</summary>
 <ul class="article-list">
 <li>Commit counts include merge commits and agent commits. They measure activity, not value.</li>

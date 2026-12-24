@@ -32,7 +32,11 @@ section { border-top: thin solid var(--color-divider) }
 figure { display: grid; gap: var(--space-3); padding: var(--space-8); border-radius: var(--radius-md); background: var(--color-surface) }
 figure p { display: flex; justify-content: space-between }
 figure i { height: var(--space-3); background: var(--color-neutral-500); border-radius: var(--radius-sm) }
-figure i:last-child { background: var(--color-accent); width: 10.385% }
+figure i:last-child { width: 29.75%; background: linear-gradient(90deg, var(--color-accent) 34.9%, color-mix(in srgb, var(--color-accent) 45%, transparent) 34.9%) }
+.quotes caption { text-align: left }
+.quotes .bar { display: block; height: var(--space-2); background: var(--color-accent); border-radius: var(--radius-sm) }
+#quotes p a { white-space: nowrap }
+.contents { padding-bottom: var(--space-4) }
 thead strong { color: var(--color-text); font-weight: var(--font-heading-weight); letter-spacing: normal }
 tr > :is(td, th):not(:first-child) { text-align: right }
 td:not(:first-child) { white-space: nowrap }
@@ -71,36 +75,43 @@ nav a, details a { display: inline-flex; align-items: center; min-height: calc(2
 <div>
 <span class="ds-kicker">Research · 12 Dec 2026</span>
 <h1 class="ds-h1">Inference prices</h1>
-<p class="ds-lede">The lowest Surplus offer beat OpenRouter’s list price on all five models we checked. We have no head-to-head test of answer quality on these routes.</p>
+<p class="ds-lede">The median Surplus offer for Claude Opus 5.5 was 25% below OpenRouter’s list price. The best offer was 70% to 90% below across two reads.</p>
+<p class="ds-lede">At 14:09 UTC, the best offer was cheaper on all five models we checked. We have no head-to-head test of answer quality on these routes.</p>
 </div>
 <figure aria-label="Cost of one million input tokens plus one million output tokens for Claude Opus 5.5">
 <h2 class="card-title">Claude Opus 5.5</h2>
-<p class="ds-muted">1M input + 1M output · USD</p>
-<p>OpenRouter <strong>$24.00</strong></p><i aria-hidden="true"></i>
-<p>Surplus best offer <strong>$2.49</strong></p><i aria-hidden="true"></i>
+<p class="ds-muted">1M input + 1M output · USD · 12 Dec 2026</p>
+<p>OpenRouter list <strong>$24.00</strong></p><i aria-hidden="true"></i>
+<p>Surplus best offer <strong>$2.49 to $7.14</strong></p><i aria-hidden="true"></i>
 </figure>
 </header>
-<section class="ds-split">
+<nav class="ds-row contents" aria-label="On this page">
+<a href="#quotes">Router quotes</a>
+<a href="#subscription">Subscription value</a>
+<a href="#tests">What passed?</a>
+</nav>
+<section class="ds-split" id="quotes">
 <div>
 <h2 class="ds-title">Router quotes</h2>
 <p class="ds-lede">Each pair shows input / output in USD per million tokens. We matched model names at the base rate for uncached text, before fees.</p>
 <p class="ds-lede"><a href="https://openrouter.ai/api/v1/models">OpenRouter list prices</a> and <a href="https://www.surplusintelligence.ai/markets">Surplus best offers</a> as of 12 Dec 2026, 14:09 UTC. We rounded after calculating totals.</p>
 </div>
 <div class="ds-stack">
-<table class="table" aria-label="USD per million input and output tokens">
-<thead><tr><th><strong>Model</strong></th><th><strong>OpenRouter</strong></th><th><strong>Surplus</strong></th></tr></thead>
+<table class="table quotes">
+<caption class="ds-muted">Best Surplus offer at 14:09 UTC, percent below OpenRouter list. Input plus output.</caption>
+<thead><tr><th><strong>Model</strong></th><th><strong>Below</strong></th><th><strong>OpenRouter</strong></th><th><strong>Surplus</strong></th></tr></thead>
 <tbody>
-<tr><td>Claude Opus 5.5</td><td>4 / 20</td><td>0.415 / 2.077</td></tr>
-<tr><td>Claude Sonnet 5.5</td><td>2 / 10</td><td>0.608 / 3.038</td></tr>
-<tr><td>GPT-6.2 Sol</td><td>2 / 10</td><td>0.173 / 0.863</td></tr>
-<tr><td>Gemini 4 Neon</td><td>3 / 15</td><td>1.485 / 7.425</td></tr>
-<tr><td>Gemini 4 Argon</td><td>4 / 20</td><td>1.200 / 6.000</td></tr>
+<tr><td>GPT-6.2 Sol<span class="bar" style="width:91%" aria-hidden="true"></span></td><td>91%</td><td>2 / 10</td><td>0.173 / 0.863</td></tr>
+<tr><td>Claude Opus 5.5<span class="bar" style="width:90%" aria-hidden="true"></span></td><td>90%</td><td>4 / 20</td><td>0.415 / 2.077</td></tr>
+<tr><td>Claude Sonnet 5.5<span class="bar" style="width:70%" aria-hidden="true"></span></td><td>70%</td><td>2 / 10</td><td>0.608 / 3.038</td></tr>
+<tr><td>Gemini 4 Argon<span class="bar" style="width:70%" aria-hidden="true"></span></td><td>70%</td><td>4 / 20</td><td>1.200 / 6.000</td></tr>
+<tr><td>Gemini 4 Neon<span class="bar" style="width:51%" aria-hidden="true"></span></td><td>51%</td><td>3 / 15</td><td>1.485 / 7.425</td></tr>
 </tbody>
 </table>
-<p class="ds-muted">For Opus, Surplus showed a 90% best discount and a 25% median discount. The cheapest offer can change or sell out.</p>
+<p class="ds-muted">The cheapest offer can change or sell out. At 15:14 UTC, the best Opus 5.5 offer was <a href="../routers/#matched">1.19 / 5.95</a>.</p>
 </div>
 </section>
-<section class="ds-split">
+<section class="ds-split" id="subscription">
 <div>
 <h2 class="ds-title">Subscription value</h2>
 <p class="ds-lede">Google AI Pro worked out to about CA$0.50 per million tokens on two DispatchBench runs. Each used seven percentage points of weekly quota on a CA$26.99 monthly plan.</p>
@@ -117,15 +128,16 @@ nav a, details a { display: inline-flex; align-items: center; min-height: calc(2
 <summary>How we valued the quota</summary>
 <p>CA$26.99 × 12 months ÷ 52 weeks × 7% gives about CA$0.436 per run. We divided by the calls or the reported input plus output tokens, counting each field once.</p>
 <p>Neon used 501,776 input and 356,673 output tokens on 25 Nov 2026. Argon used 838,069 input and 36,568 output on 26 Nov. Both ran at medium effort.</p>
-<p>At the 12 Dec quotes, treating all input as uncached, the Neon run would cost US$3.39 on Surplus or US$6.86 on OpenRouter. Argon would cost US$1.23 or US$4.08, respectively.</p>
+<p>At the 12 Dec, 14:09 UTC quotes, treating all input as uncached, the Neon run would cost US$3.39 on Surplus or US$6.86 on OpenRouter. Argon would cost US$1.23 or US$4.08, respectively.</p>
 <p>The account was shared and quota readings vary by about a point. Unused quota raises the effective cost.</p>
 <a href="/dispatchbench/ergo.html#price-sources">DispatchBench quota notes</a>
 </details>
 </div>
 </section>
-<section class="ds-split">
+<section class="ds-split" id="tests">
 <div>
 <h2 class="ds-title">What passed?</h2>
+<p class="ds-lede">Price is only half the choice, so we also checked answers. These runs tested models independently of the two routers.</p>
 <p class="ds-lede">All three models passed the same 12 Python problems on the first attempt. SubQ cost the least per attempt and took the longest. A lower price alone tells us little about correctness or speed.</p>
 </div>
 <div class="ds-stack">
@@ -138,7 +150,7 @@ nav a, details a { display: inline-flex; align-items: center; min-height: calc(2
 </tbody>
 </table>
 <p class="ds-muted"><a href="https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results">DispatchBench</a> mean API cost equivalents for problems 1–12, repeat one. SubQ ran on 3 Dec, Sonnet on 22 Oct and Astra on 12 Dec 2026. Sonnet and Astra used medium effort.</p>
-<p>These runs tested models independently of the two routers. MeshProof is still a local prototype.</p>
+<p>MeshProof is still a local prototype.</p>
 </div>
 </section>
 <nav class="ds-row" aria-label="Related research">

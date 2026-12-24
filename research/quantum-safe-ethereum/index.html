@@ -48,6 +48,23 @@
       #risk + p + table th:last-child { width: 33%; }
     }
     .byline { margin-top: 32px; }
+    .diagram svg { display: block; width: 100%; height: auto; }
+    .diagram text { fill: var(--text); font-family: var(--font); font-size: 12px; }
+    .diagram .muted { fill: var(--muted); }
+    .diagram .node { fill: var(--surface2); stroke: var(--border); stroke-width: 1.2; }
+    .diagram .key { fill: var(--surface2); stroke: var(--blue); stroke-width: 1.5; }
+    .diagram .edge { fill: none; stroke: var(--border); stroke-width: 1.5; }
+    .diagram .path { fill: none; stroke: var(--blue); stroke-width: 2; }
+    .diagram .hot { fill: var(--blue); }
+    .timeline { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .timeline li { position: relative; border-left: 3px solid var(--blue); padding-left: 12px; display: grid; gap: 2px; }
+    .timeline li + li::before { content: "→"; position: absolute; left: -22px; top: 0; color: var(--muted); }
+    .timeline strong { font-size: 1rem; font-weight: 500; }
+    .timeline span { font-size: .82rem; color: var(--muted); }
+    @media (max-width: 520px) {
+      .timeline { grid-template-columns: 1fr; gap: 14px; }
+      .timeline li + li::before { display: none; }
+    }
   </style>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
@@ -72,17 +89,26 @@
 <body>
 <main class="wrap">
   <h1>How Ethereum Plans to Become Quantum Safe</h1>
-  <p class="meta">14 December 2026, updated 18 December · <a href="../../research.html">Research</a></p>
+  <p class="meta">14 December 2026, updated 24 December · <a href="../../research.html">Research</a></p>
+  <p><strong>No migration required yet:</strong> no quantum-safe wallet upgrade is live and there is no migration deadline (24 Dec 2026). A few checks are worth doing now (see <a href="#today">What to do today</a>).</p>
   <p>A powerful enough quantum computer could break Ethereum’s elliptic-curve signatures. Ethereum’s <a href="https://pq.ethereum.org/plan/">post-quantum plan</a> replaces them with signatures built from cryptographic hashes. Even quantum computers have trouble reversing those hashes.</p>
-  <p>The plan uses <strong>leanSPHINCS</strong> for regular wallets and the smaller <strong>leanXMSS</strong> for validators. Under one proposal, STARK proofs would bundle thousands of validator signature checks. For blob data, a hash-based check called <strong>leanDA</strong> would replace KZG.</p>
+  <p>The plan uses <strong>leanSPHINCS</strong> for regular wallets and the smaller <strong>leanXMSS</strong> for validators. For blob data, a hash-based check called <strong>leanDA</strong> would replace KZG. PQ Orbit caps how many validators vote at once and carries signatures directly. The longer-term PQ Gasper design would bundle votes with STARK proofs.</p>
   <p>You would keep your address by switching to smart-wallet code and permanently retiring your old key. The first opt-in features target the Hegotá upgrade in Q1 2027.</p>
-  <p><strong>No migration required yet:</strong> no quantum-safe wallet upgrade is live and there is no migration deadline (18 Dec 2026). A few checks are worth doing now (see <a href="#today">What to do today</a>).</p>
+  <figure class="diagram timeline-fig">
+    <ol class="timeline">
+      <li><strong>Pectra</strong><span>Live since 7 May 2025</span><span>Delegation to wallet code</span></li>
+      <li><strong>Hegotá</strong><span>Q1 2027 target</span><span>Opt-in wallet and permit fixes</span></li>
+      <li><strong>Izar</strong><span>Q1–Q2 2027 target, no date</span><span>PQ Orbit chosen as headliner</span></li>
+    </ol>
+    <figcaption>Upgrade path as of 24 December 2026. On 22 December, several teams called Q1 unrealistic for Izar and late April or early May likelier.</figcaption>
+  </figure>
   <nav class="toc" aria-label="Contents">
     <ol>
       <li><a href="#risk">What could break?</a></li>
       <li><a href="#signatures">Why two signatures?</a></li>
       <li><a href="#votes">One proof for many votes</a></li>
       <li><a href="#wallet">Keeping your address</a></li>
+      <li><a href="#today">What to do today</a></li>
       <li><a href="#dates">What ships when?</a></li>
       <li><a href="#questions">What remains open?</a></li>
       <li><a href="#sources">Sources and credits</a></li>
@@ -90,8 +116,8 @@
   </nav>
 
   <h2 id="risk">What could break?</h2>
-  <p>As of 14 December 2026, no publicly known quantum computer can recover an Ethereum signing key from its public key. Nobody knows when one will. An ordinary wallet key controls an externally owned account (EOA).</p>
-  <table aria-label="Quantum risks and proposed fixes on 14 December 2026">
+  <p>As of 24 December 2026, no publicly known quantum computer can recover an Ethereum signing key from its public key. Nobody knows when one will. An ordinary wallet key controls an externally owned account (EOA).</p>
+  <table aria-label="Quantum risks and proposed fixes on 24 December 2026">
     <thead><tr><th scope="col">What’s exposed</th><th scope="col">What a quantum attacker could do</th><th scope="col">Proposed replacement</th></tr></thead>
     <tbody>
       <tr><th scope="row">Wallet keys (ECDSA)</th><td>Forge a transaction to drain an EOA whose public key is exposed.</td><td>leanSPHINCS and Frame transactions (EIP-8141)</td></tr>
@@ -106,7 +132,7 @@
   <h2 id="signatures">Why two signatures?</h2>
   <p>Shor’s algorithm can solve the curve problem behind today’s signatures. It offers no comparable shortcut for reversing a hash.</p>
   <p>You may hear the wallet signature <strong>leanSPHINCS</strong> pronounced “Lean Sphinx”. It adapts the stateless design of SPHINCS+ using the Keccak hash function. NIST standardized SPHINCS+ as <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf">SLH-DSA</a> in August 2024. Ethereum’s version limits how many times each key can sign.</p>
-  <p>In July 2025, Ethereum researcher Justin Drake introduced <a href="https://blog.ethereum.org/2025/07/31/lean-ethereum">lean Ethereum</a>, including the successor to his Beam Chain proposal. Even the smaller validator signature takes nearly 20 times the space of today’s version.</p>
+  <p>In July 2025, Ethereum researcher Justin Drake introduced <a href="https://blog.ethereum.org/2025/07/31/lean-ethereum">lean Ethereum</a>, including the successor to his Beam Chain proposal. The EIP-8558 draft puts the smaller validator signature at 1,894 bytes, about 20 times today’s 96 bytes. One researcher puts the new validator signatures at about 23 times larger.</p>
   <figure>
     <div class="size"><strong>Wallet · leanSPHINCS</strong><span>5,646 bytes (~87× ECDSA)</span></div>
     <span class="bar" style="width:100%"></span>
@@ -119,20 +145,76 @@
     <figcaption>Post-quantum signatures take about 20× to 87× as much space as today’s. Each bar shows one signature, excluding the public key. Draft parameters from EIP-8141 and Ethereum’s single-tree validator example, read 14 December 2026.</figcaption>
   </figure>
   <p><strong>A validator has a schedule.</strong> Imagine a tree with a one-use signing key at each leaf. Hashing pairs of leaves together, then repeating up the tree, gives one root. A signature includes the path needed to check that its leaf belongs to that root.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 360 220" role="img" aria-labelledby="tree-t tree-d">
+      <title id="tree-t">A tree of one-use signing keys</title>
+      <desc id="tree-d">Four leaf boxes hold one-use keys. Hashing pairs gives two middle boxes, and hashing those gives one root. A highlighted path runs from key 2 up to the root.</desc>
+      <path class="edge" d="M50 166 L90 126 M130 166 L90 126 M90 96 L180 64 M230 166 L270 126 M310 166 L270 126 M270 96 L180 64"/>
+      <path class="path" d="M130 166 L90 126 M90 96 L180 64"/>
+      <circle class="hot" cx="130" cy="166" r="3"/><circle class="hot" cx="90" cy="126" r="3"/><circle class="hot" cx="180" cy="64" r="3"/>
+      <rect class="node" x="128" y="32" width="104" height="32" rx="5"/>
+      <text x="180" y="46" text-anchor="middle">one root</text>
+      <text x="180" y="58" text-anchor="middle" class="muted">one hash</text>
+      <rect class="node" x="62" y="96" width="56" height="30" rx="5"/>
+      <text x="90" y="108" text-anchor="middle">hash</text>
+      <text x="90" y="120" text-anchor="middle" class="muted">pair</text>
+      <rect class="node" x="242" y="96" width="56" height="30" rx="5"/>
+      <text x="270" y="108" text-anchor="middle">hash</text>
+      <text x="270" y="120" text-anchor="middle" class="muted">pair</text>
+      <rect class="key" x="16" y="166" width="68" height="40" rx="5"/>
+      <text x="50" y="184" text-anchor="middle">key 1</text>
+      <text x="50" y="198" text-anchor="middle" class="muted">one use</text>
+      <rect class="key" x="96" y="166" width="68" height="40" rx="5"/>
+      <text x="130" y="184" text-anchor="middle">key 2</text>
+      <text x="130" y="198" text-anchor="middle" class="muted">one use</text>
+      <rect class="key" x="196" y="166" width="68" height="40" rx="5"/>
+      <text x="230" y="184" text-anchor="middle">key 3</text>
+      <text x="230" y="198" text-anchor="middle" class="muted">one use</text>
+      <rect class="key" x="276" y="166" width="68" height="40" rx="5"/>
+      <text x="310" y="184" text-anchor="middle">key 4</text>
+      <text x="310" y="198" text-anchor="middle" class="muted">one use</text>
+    </svg>
+    <figcaption>Four one-use keys under one root. The blue path shows what a signature for key 2 must include.</figcaption>
+  </figure>
   <p>In December’s PQ Gasper draft, each voting period selects a leaf. This makes leanXMSS <strong>stateful</strong>. A validator must remember which leaves it has used. Two machines signing different votes for one period would reuse a one-time key. That can <a href="https://www.rfc-editor.org/rfc/rfc8391.html#section-1">expose enough information to forge another signature</a>. Backup machines must coordinate before taking over.</p>
   <p><strong>A wallet has no schedule.</strong> You might sign on your phone, then restore a backup on a laptop. With <strong>stateless</strong> leanSPHINCS, neither device needs the other’s list of used leaves.</p>
   <p>December’s <a href="https://eips.ethereum.org/EIPS/eip-8141">Frame draft</a> prices one native leanSPHINCS check at <strong>21,200 gas</strong>. A simple ETH transfer today costs <a href="https://ethereum.org/en/developers/docs/gas/">21,000 gas</a>. You’d also pay to carry 5,646 signature bytes and run the transaction.</p>
   <p>The transition spans several upgrades to wallets, validator voting and blob data. <a href="https://eips.ethereum.org/EIPS/eip-8288">EIP-8288</a> proposes sharing one proof across wallet signature checks to spread the cost.</p>
 
   <h2 id="votes">One proof for many votes</h2>
-  <p>Today, validators can combine BLS signatures into one signature. With leanXMSS, each vote brings its own path through a tree. The December 2026 <strong>PQ Gasper</strong> proposal moves the work of checking those paths to aggregators.</p>
+  <p>Today, validators can combine BLS signatures into one signature. With leanXMSS, each vote brings its own path through a tree. The longer-term <strong>PQ Gasper</strong> design moves the work of checking those paths to aggregators.</p>
   <ol>
     <li>Validators send their signed votes to aggregators.</li>
     <li>Aggregators check signatures inside <strong>leanVM</strong>, a small virtual machine designed for fast proofs. Each produces a <strong>STARK</strong>, a compact hash-based proof that the checks passed.</li>
     <li>The block proposer merges the proofs. If the block contains just one aggregate, the proposer can reuse its proof. Other nodes check one proof for the block’s votes.</li>
   </ol>
+  <figure class="diagram">
+    <svg viewBox="0 0 360 250" role="img" aria-labelledby="votes-t votes-d">
+      <title id="votes-t">Votes go to aggregators, then one proof per block</title>
+      <desc id="votes-d">Three validator votes point down to aggregators that check signatures in leanVM and each make a STARK. An arrow leads to one proof per block, which nodes check.</desc>
+      <defs><marker id="arr-q" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path class="hot" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+      <rect class="node" x="12" y="12" width="100" height="32" rx="5"/>
+      <text x="62" y="32" text-anchor="middle">signed vote</text>
+      <rect class="node" x="130" y="12" width="100" height="32" rx="5"/>
+      <text x="180" y="32" text-anchor="middle">signed vote</text>
+      <rect class="node" x="248" y="12" width="100" height="32" rx="5"/>
+      <text x="298" y="32" text-anchor="middle">signed vote</text>
+      <path class="edge" d="M62 44 L150 96" marker-end="url(#arr-q)"/>
+      <path class="edge" d="M180 44 V96" marker-end="url(#arr-q)"/>
+      <path class="edge" d="M298 44 L210 96" marker-end="url(#arr-q)"/>
+      <rect class="node" x="46" y="100" width="268" height="56" rx="6"/>
+      <text x="180" y="120" text-anchor="middle">aggregators check votes in leanVM</text>
+      <text x="180" y="136" text-anchor="middle" class="muted">each makes a STARK proof</text>
+      <text x="180" y="150" text-anchor="middle" class="muted">239.1 KiB proof check: 7.9 ms</text>
+      <path class="edge" d="M180 156 V188" marker-end="url(#arr-q)"/>
+      <rect class="key" x="60" y="192" width="240" height="44" rx="6"/>
+      <text x="180" y="211" text-anchor="middle">one proof per block</text>
+      <text x="180" y="226" text-anchor="middle" class="muted">proposer merges; nodes check once</text>
+    </svg>
+    <figcaption>The PQ Gasper path. PQ Orbit skips proofs: blocks carry the capped validators’ signatures directly.</figcaption>
+  </figure>
   <p>In the <a href="https://github.com/leanEthereum/leanVM">leanVM benchmark</a> read on 14 December 2026, an M4 Max laptop CPU proved 1,300 signature checks in <strong>0.662 seconds</strong>. Checking the 239.1 KiB proof took <strong>7.907 milliseconds</strong>. Neither timing includes sending each signature over the network to an aggregator.</p>
-  <p>The competing <a href="https://pq.ethereum.org/plan/"><strong>PQ Orbit</strong> proposal</a> limits who votes in each epoch. The 11 December draft allows up to 6,144 core seats and 2,048 sampled seats. Nodes could check raw signatures directly without proofs, allowing an earlier switch.</p>
+  <p>On 22 December, developers chose <a href="https://pq.ethereum.org/plan/"><strong>PQ Orbit</strong> (EIP-8558)</a> as the Izar headliner. It limits who votes in each epoch. The 11 December draft allows up to 6,144 core seats and 2,048 sampled seats. Nodes can check raw signatures directly without proofs, allowing an earlier switch.</p>
 
   <h2 id="wallet">Keeping your address</h2>
   <p>Suppose your wallet holds a token that lets you sign a spending permit. You upgrade the wallet. Can somebody with your old key still sign a permit tomorrow?</p>
@@ -145,7 +227,7 @@
   </ol>
   <aside aria-labelledby="today">
     <h3 id="today">What to do today</h3>
-    <p>As of 18 December 2026, there’s no live mainnet upgrade or migration deadline.</p>
+    <p>As of 24 December 2026, there’s no live mainnet upgrade or migration deadline.</p>
     <ul>
       <li><strong>Keep your seed phrase.</strong> The proposed rescue needs a secret that derives your account under a supported method. That’s usually your seed phrase. A raw private key alone won’t work.</li>
       <li><strong>Check who controls the code.</strong> EIP-7702 delegation still lets your old key replace it.</li>
@@ -155,18 +237,18 @@
   </aside>
 
   <h2 id="dates">What ships when?</h2>
-  <table aria-label="Ethereum upgrade status on 18 December 2026">
+  <table aria-label="Ethereum upgrade status on 24 December 2026">
     <thead><tr><th scope="col">Upgrade</th><th scope="col">Target</th><th scope="col">What changes for users and validators</th></tr></thead>
     <tbody>
       <tr><th scope="row">Pectra</th><td>Live since 7 May 2025</td><td>EIP-7702 lets an EOA delegate to wallet code. The old key retains control.</td></tr>
       <tr><th scope="row">Hegotá</th><td>Q1 2027</td><td>Wallets could opt into Frame transactions, with individual signature checks at first. Wallet code could permanently switch off the old key, and migrated accounts could reject its old permit signatures. Validators could register a new public key from their withdrawal address and prove ownership. They’d still vote with BLS.</td></tr>
-      <tr><th scope="row">Izar</th><td>H1 2027 (tentative)</td><td>Validators could switch to leanXMSS and nodes could start checking blobs with leanDA. PQ Orbit could bring the voting switch forward. Neither design has a firm date.</td></tr>
+      <tr><th scope="row">Izar</th><td>Q1–Q2 2027 target, no date set</td><td>Validators could switch to leanXMSS and nodes could start checking blobs with leanDA. PQ Orbit (EIP-8558) was chosen as the Izar headliner on 22 December and brings the voting switch forward. Izar has no firm date; on 22 December, several teams called Q1 unrealistic and late April or early May likelier.</td></tr>
     </tbody>
   </table>
   <p><strong>Hegotá scope, 17 December 2026.</strong> On the <a href="https://eipsinsight.com/calls/acde/251">17 December developer call</a>, developers agreed to schedule both the old-key switch-off (EIP-7851, declined until then) and the permit fix (EIP-8151). They join Frame transactions and validator registration. They declined EIP-8298 for this upgrade. The full specification freeze is targeted for 29 December, and a test network, Hegotá DevNet 1, for 21 December. The <a href="https://eips.ethereum.org/EIPS/eip-8081">fork tracker</a> did not yet show these changes on 18 December.</p>
 
   <h2 id="questions">What remains open?</h2>
-  <p><strong>What if a validator misses registration?</strong> The 3 December PQ Gasper draft would exit that validator at the switch. The choice between Gasper and Orbit remains open.</p>
+  <p><strong>What if a validator misses registration?</strong> The 3 December PQ Gasper draft would exit that validator at the switch. On 22 December, developers chose PQ Orbit (EIP-8558) as the Izar headliner, with LeanVM proofs as a later step.</p>
   <p><strong>Could validator keys need to move first?</strong> On the 17 December call, Justin Drake raised the possibility of upgrading the validator side first if threats to today’s signatures advance faster than expected. Another participant argued against changing the order, and developers did not decide.</p>
   <p><strong>What if the old key breaks first?</strong> In March 2024, Vitalik Buterin <a href="https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901">proposed an emergency fork</a>. Ethereum could roll back blocks after clear mass theft and freeze ordinary EOA transactions.</p>
   <p>Wallets use one-way hashes to derive keys from a seed. Breaking the curve math doesn’t reverse those hashes. A recovered private key alone would fail the rescue proof.</p>
@@ -175,7 +257,7 @@
 
   <section id="sources">
     <h2>Sources and credits</h2>
-    <p>Dates mark publication or proposal creation. Drafts and project pages reflect the versions read on 14 December 2026, and the call notes on 18 December.</p>
+    <p>Dates mark publication or proposal creation. Drafts and project pages reflect the versions read on 14 December 2026, and the call notes on 17 and 22 December.</p>
     <ul>
       <li><a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf">NIST, FIPS 205 (SLH-DSA)</a> · 2024-08-13</li>
       <li><a href="https://www.rfc-editor.org/rfc/rfc8391.html">RFC 8391, XMSS and one-time keys</a> · May 2018</li>
@@ -204,6 +286,7 @@
       <li><a href="https://eips.ethereum.org/EIPS/eip-8081">Ethereum, Hegotá scope tracker, EIP-8081</a> · 2025-11-11</li>
       <li><a href="https://pq.ethereum.org/updates/">Ethereum, December decisions</a> · Read 2026-12-14</li>
       <li><a href="https://eipsinsight.com/calls/acde/251">EIPsInsight, All Core Devs Execution call 251 notes and transcript</a> · 2026-12-17</li>
+      <li><a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736">Ethereum Magicians, All Core Devs Consensus call 194 notes</a> · 2026-12-22</li>
       <li><a href="https://github.com/ethereum/pm/issues/2336">Ethereum, call 251 agenda</a> · 2026-12-17</li>
       <li><a href="https://pq.ethereum.org/plan/">Ethereum, post-quantum roadmap</a> · Read 2026-12-14</li>
     </ul>
