@@ -57,6 +57,8 @@ KIND = {"plan": "plan", "payg": "pay as you go", "trial": "trial credit", "free"
 # Meter windows that cap a plan, and the days of the monthly price each one stands for. Shorter windows
 # (5 hours, a day) only pace the work, so they are left out.
 ALLOWANCE_DAYS = {"pass": 30, "monthly": 30, "weekly7d": 7, "weekly": 7}
+# A week's limit as a share of the month's, where the provider's usage page shows both. Else 7/30.
+WEEK_SHARE = {"commandcode": 0.5}
 RAN_OUT = 0.995
 TYPE_CODE = {"build": "b", "review": "r", "scan": "s", "plan": "p"}
 
@@ -143,6 +145,12 @@ def meter_notes(path):
     return out
 
 
+def month_share(lane, window):
+    """The share of the monthly price that one full allowance of this window stands for."""
+    days = ALLOWANCE_DAYS[window]
+    return WEEK_SHARE.get(lane, days / 30) if days == 7 else days / 30
+
+
 def plan_basis(con, lanes, a, u, even_usd, notes):
     """(USD, basis) for a plan. "used": an allowance ran out, so the window pays for the share of it used here.
     "floor": still running, but used faster than an even spread, so the real cost is higher.
@@ -157,8 +165,9 @@ def plan_basis(con, lanes, a, u, even_usd, notes):
             continue
         metered = True
         share, ran_out = use
-        if ran_out and month * days / 30 * share > cost:
-            cost, basis = month * days / 30 * share, "used"
+        used_usd = month * month_share(lanes[0], window) * share
+        if ran_out and used_usd > cost:
+            cost, basis = used_usd, "used"
         elif basis == "even" and share > HOURS / 24 / days:
             basis = "floor"
     for window, frac, read, start in [] if metered else notes.get(lanes[0], []):
@@ -173,8 +182,9 @@ def plan_basis(con, lanes, a, u, even_usd, notes):
             weigh = (lambda tok: tok) if any(tok for _, tok in rows) else (lambda tok: 1)
             total = sum(weigh(tok) for _, tok in rows)
             share = sum(weigh(tok) for t, tok in rows if a <= t < u) / total if total else 0.0
-            if month * days / 30 * share > cost:
-                cost, basis = month * days / 30 * share, "used"
+            used_usd = month * month_share(lanes[0], window) * share
+            if used_usd > cost:
+                cost, basis = used_usd, "used"
         elif basis == "even" and frac > (read - start) / dt.timedelta(days=days):
             basis = "floor"
     return cost, basis
@@ -304,7 +314,10 @@ def build(con, until, meters=None):
     on = {b: listed([r["provider"] for r in public if r["cost_basis"] == b]) for b in ("used", "even", "floor")}
     plan_notes = ["A plan is a flat price, not a per-job charge, so its cost depends on how long the allowance lasts."]
     if on["used"]:
-        plan_notes.append(f"Ran out: {on['used']}. Our records show the allowance ran out, so the cost is the share of it used in the window. A weekly limit counts as 7/30 of the monthly price. Where we only recorded that it ran out, we split it by tokens.")
+        half = [name for _, name, _, lanes in GROUPS if WEEK_SHARE.get(lanes[0]) == 0.5 and name in on["used"]]
+        week = "A weekly limit counts as 7/30 of the monthly price" + (
+            f", except for {listed(half)}, where a week's limit is half the month's." if half else ".")
+        plan_notes.append(f"Ran out: {on['used']}. Our records show the allowance ran out, so the cost is the share of it used in the window. {week} Where we only recorded that it ran out, we split it by tokens.")
     if on["floor"]:
         plan_notes.append(f"Still running, but used faster than an even spread: {on['floor']}. The cost shown is {days}/30 of the monthly price. The real cost is higher, so it reads \"at least\" and cannot be marked lowest cost.")
     if on["even"]:

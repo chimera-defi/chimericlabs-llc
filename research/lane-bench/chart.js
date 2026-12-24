@@ -34,7 +34,9 @@ const goodCostText = (row) => atLeast(row, row.cents_per_good_job);
 const landedCostText = (row) => row.build_lands ? atLeast(row, row.cents_per_landed_build) : "none landed";
 const typeText = (row) => `${KIND_LABEL[row.kind] ?? row.kind}${row.cost_basis === "even" ? ", if it lasts the month" : ""}`;
 const listed = (rows) => new Intl.ListFormat("en", { type: "conjunction" }).format(rows.map((row) => row.provider)).replace(/, and /, " and ");
-const byLandedCost = (a, b) => (a.cents_per_landed_build ?? Infinity) - (b.cents_per_landed_build ?? Infinity) || 0;
+// Known costs first, then plans with only a lowest possible cost, then providers with none.
+const costRank = (row) => row.cents_per_landed_build === null ? 2 : row.cost_basis === "floor" ? 1 : 0;
+const byLandedCost = (a, b) => costRank(a) - costRank(b) || (a.cents_per_landed_build ?? Infinity) - (b.cents_per_landed_build ?? Infinity) || 0;
 
 const SVG_STYLE = new Set(["fill", "stroke", "font-family"]);
 const svgEl = (tag, attrs, parent) => {

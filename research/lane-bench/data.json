@@ -9,7 +9,7 @@
   "A landed build was merged into the project's main branch.",
   "Good jobs per running hour is good jobs divided by the hours that provider's jobs ran.",
   "A plan is a flat price, not a per-job charge, so its cost depends on how long the allowance lasts.",
-  "Ran out: Vercel, Command Code and OpenDesign. Our records show the allowance ran out, so the cost is the share of it used in the window. A weekly limit counts as 7/30 of the monthly price. Where we only recorded that it ran out, we split it by tokens.",
+  "Ran out: Vercel, Command Code and OpenDesign. Our records show the allowance ran out, so the cost is the share of it used in the window. A weekly limit counts as 7/30 of the monthly price, except for Command Code, where a week's limit is half the month's. Where we only recorded that it ran out, we split it by tokens.",
   "Still running, but used faster than an even spread: Fireworks and OpenCode Go. The cost shown is 2/30 of the monthly price. The real cost is higher, so it reads \"at least\" and cannot be marked lowest cost.",
   "Even spread: Devin. The cost is 2/30 of the monthly price, which assumes the plan lasts the month. We have not shown that it does.",
   "Cost per good job is a provider's whole cost in the window divided by its good jobs. Cost per landed build divides the same cost by landed builds, so it includes reviews and failed jobs.",
@@ -81,17 +81,17 @@
    "jobs": 499,
    "good_jobs": 407,
    "success_pct": 81.6,
-   "cents_per_good_job": 0.419,
+   "cents_per_good_job": 0.897,
    "good_jobs_per_running_hour": 3.6,
    "tokens_per_s": 38,
    "speed_runs": 364,
    "build_briefs": 288,
    "build_lands": 71,
    "land_pct": 24.7,
-   "cents_per_landed_build": 2.4,
+   "cents_per_landed_build": 5.14,
    "cost_basis": "used",
    "verdict": "Keep",
-   "best_value": true
+   "best_value": false
   },
   {
    "provider": "OpenDesign",
@@ -109,7 +109,7 @@
    "cents_per_landed_build": 3.88,
    "cost_basis": "used",
    "verdict": "Keep",
-   "best_value": false
+   "best_value": true
   },
   {
    "provider": "Devin",

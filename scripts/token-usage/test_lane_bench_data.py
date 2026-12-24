@@ -159,6 +159,16 @@ class LaneBench(unittest.TestCase):
         self.assertEqual(fw["cost_basis"], "used")
         self.assertAlmostEqual(fw["cents_per_good_job"], 100 * 8 * 7 / 30 * 12 / 16 / 12, places=2)
 
+    def test_a_week_that_is_half_the_month_costs_half_the_monthly_price(self):
+        self.con.execute("INSERT INTO lane_hist VALUES ('commandcode', ?, 10.0, 'month')", (stamp(START),))
+        for hour in range(10):
+            self.job("commandcode", "review", success=1, hour=hour, tok=(1000, 2000, 300))
+        at = stamp(UNTIL).replace("T", " ")
+        (self.dir / "METERS.md").write_text(f"commandcode weekly=100 reset_weekly={stamp(START + dt.timedelta(days=5))} at={at}\n")
+        rows, notes = self.rows_and_notes()
+        self.assertEqual((rows["Command Code"]["cost_basis"], rows["Command Code"]["cents_per_good_job"]), ("used", 50.0))
+        self.assertIn("except for Command Code, where a week's limit is half the month's.", notes)
+
     def test_meter_note_counts_only_when_it_overlaps_the_window(self):
         for read, basis in ((START - dt.timedelta(days=1), "even"), (UNTIL, "floor")):
             at = stamp(read).replace("T", " ")
