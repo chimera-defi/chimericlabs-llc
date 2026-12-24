@@ -512,7 +512,7 @@
         <tr>
           <td data-label="Layer">Validator signatures</td>
           <td data-label="Today">BLS12-381, combined into one aggregate signature</td>
-          <td data-label="Plan">Hash-based leanXMSS signatures. PQ Gasper (<a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a>) aggregates them with leanVM in one SNARK. PQ Orbit (an Ethlabs proposal; target Q1 2027 per research pass, not an EF-confirmed date) skips aggregation and leanVM and caps the number of large validators attesting each epoch, so fewer attest. The path is not chosen yet</td>
+          <td data-label="Plan">Hash-based leanXMSS signatures. PQ Gasper (<a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a>) aggregates them with leanVM in one SNARK. PQ Orbit (an Ethlabs proposal; target Q1 2027 per research pass, not an EF-confirmed date) skips aggregation and leanVM and caps the number of large validators attesting each epoch, so fewer attest. The Dec 22 core-dev call chose PQ Orbit (<a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>) for Izar</td>
         </tr>
         <tr>
           <td data-label="Layer">Validator registration</td>
@@ -532,7 +532,7 @@
         <tr>
           <td data-label="Layer">Timing</td>
           <td data-label="Today">n/a</td>
-          <td data-label="Plan">Target: H1 2027 for the whole transition. Hegotá, Q1 2027: opt-in post-quantum accounts and frame transactions. Izar, Q1 to Q2 2027: the consensus swap, with the fork not chosen. The published 2029 baseline adds a minimum fallback to keep Ethereum running through Q-day</td>
+          <td data-label="Plan">Target: H1 2027 for the whole transition. Hegotá, Q1 2027: opt-in post-quantum accounts and frame transactions. Izar, Q1 to Q2 2027: the consensus swap, using PQ Orbit. The published 2029 baseline adds a minimum fallback to keep Ethereum running through Q-day</td>
         </tr>
       </tbody>
     </table>
@@ -675,7 +675,7 @@
         <text x="359" y="56" text-anchor="middle" style="fill: var(--fig-amber)" font-size="15" font-weight="700" font-family="monospace">0x01</text>
         <text x="359" y="74" text-anchor="middle" style="fill: var(--fig-muted)" font-size="10" font-family="-apple-system,system-ui,sans-serif">ETH execution address</text>
         <text x="359" y="90" text-anchor="middle" style="fill: var(--fig-muted)" font-size="10" font-family="-apple-system,system-ui,sans-serif">Partial sweeps auto; exits to wallet</text>
-        <text x="359" y="108" text-anchor="middle" style="fill: var(--fig-amber)" font-size="10" font-family="-apple-system,system-ui,sans-serif">needs upgrade before PQ fork</text>
+        <text x="359" y="108" text-anchor="middle" style="fill: var(--fig-amber)" font-size="10" font-family="-apple-system,system-ui,sans-serif">PQ reg: may not carry over</text>
         <!-- Arrow 2 -->
         <line x1="468" y1="80" x2="536" y2="80" style="stroke: var(--fig-line-strong)" stroke-width="1.5" marker-end="url(#arr3)"/>
         <text x="502" y="70" text-anchor="middle" style="fill: var(--fig-muted)" font-size="9" font-family="-apple-system,system-ui,sans-serif">self-consolidate</text>
@@ -685,7 +685,7 @@
         <text x="624" y="56" text-anchor="middle" style="fill: var(--fig-green)" font-size="15" font-weight="700" font-family="monospace">0x02</text>
         <text x="624" y="74" text-anchor="middle" style="fill: var(--fig-muted)" font-size="10" font-family="-apple-system,system-ui,sans-serif">ETH address + compound</text>
         <text x="624" y="90" text-anchor="middle" style="fill: var(--fig-muted)" font-size="10" font-family="-apple-system,system-ui,sans-serif">Max 2,048 ETH, rewards compound</text>
-        <text x="624" y="108" text-anchor="middle" style="fill: var(--fig-green)" font-size="10" font-family="-apple-system,system-ui,sans-serif">PQ reg: 0x02 (0x01 per #5975)</text>
+        <text x="624" y="108" text-anchor="middle" style="fill: var(--fig-green)" font-size="10" font-family="-apple-system,system-ui,sans-serif">PQ reg: 0x01 or 0x02</text>
         <!-- Notes -->
         <text x="360" y="16" text-anchor="middle" style="fill: var(--fig-muted)" font-size="9.5" font-family="-apple-system,system-ui,sans-serif">Both steps are irreversible · BLS signing key unchanged throughout · 0x00 → 0x02 direct not allowed</text>
         <text x="360" y="148" text-anchor="middle" style="fill: var(--fig-muted)" font-size="9.5" font-family="-apple-system,system-ui,sans-serif">0x01 → 0x02 is queued behind other consolidation requests on the network</text>
@@ -695,7 +695,7 @@
 
     <p><strong>0x00</strong> — The credential is a hash of the BLS withdrawal key (a separate BLS12-381 key, generated at setup by staking-deposit-cli). Most 0x00 validators date from before Shapella (April 2023); EIP-8365 (August 2026) notes ~9,200 remained on mainnet. No withdrawals of any kind are processed. Under draft EIP-8530, validators on 0x00 at the migration fork would have no withdrawal address and their funds would be locked. <em>Priority: upgrade these first.</em></p>
     <p><strong>0x01</strong> — Ethereum execution address (secp256k1). Excess balance above 32 ETH sweeps automatically. EIP-8483 lets 0x01 and 0x02 validators register a PQ key; 0x00 cannot. Whether the migration fork carries over registrations still on 0x01 is left to that fork, so 0x02 is the safer choice (EIP text read Dec 24, 2026).</p>
-    <p><strong>0x02</strong> — Introduced by EIP-7251 with the Pectra upgrade (May 2025). Same structure as 0x01, different prefix, raised max effective balance (2,048 ETH), rewards compound. ethereum.org now calls it "the recommended choice for validators today." Prerequisites for PQ key registration under draft EIP-8483.</p>
+    <p><strong>0x02</strong> — Introduced by EIP-7251 with the Pectra upgrade (May 2025). Same structure as 0x01, different prefix, raised max effective balance (2,048 ETH), rewards compound. ethereum.org now calls it "the recommended choice for validators today." Draft EIP-8483 lets it register a PQ key, as it does 0x01.</p>
   </section>
 
   <section id="network">
@@ -855,7 +855,7 @@
     <h2>What it actually costs: solo vs pooled stakers</h2>
 
     <h3>Solo stakers (32 ETH per validator)</h3>
-    <p>You cannot reduce your validator count — you are already at the minimum. Per EIP-8483 text you need 0x02 to register PQ key material, but spec #5975 (merged Dec 8) now accepts 0x01 too — the firm rule is <em>not 0x00</em>. The 0x00→0x01 BLSToExecutionChange is free and has no downtime. If you then go to 0x02: costs gas; rewards pause briefly for a source/target merge (not for a same-validator switch). The key reason to act first on 0x00: EIP-8530 funds-locked risk at the migration fork.</p>
+    <p>You cannot reduce your validator count — you are already at the minimum. EIP-8483 and spec #5975 (merged Dec 8) let 0x01 and 0x02 register PQ key material — the firm rule is <em>not 0x00</em>. The 0x00→0x01 BLSToExecutionChange is free and has no downtime. If you then go to 0x02: costs gas; rewards pause briefly for a source/target merge (not for a same-validator switch). The key reason to act first on 0x00: EIP-8530 funds-locked risk at the migration fork.</p>
 
     <h3>Pooled / institutional stakers (multiple validators)</h3>
     <p>You can consolidate multiple validators into fewer, larger ones — up to 2,048 ETH each. A staker with 64 validators × 32 ETH = 2,048 ETH could merge them into a single 0x02 validator: 63 validators removed from the network's signature load. This directly benefits the whole network's ability to adopt PQ. Doing this sooner reduces the collective problem.</p>
@@ -912,7 +912,7 @@
           <td><a href="https://eips.ethereum.org/EIPS/eip-8483" target="_blank" rel="noopener">EIP-8483</a></td>
           <td>PQ material registration</td>
           <td>2026-11-02</td>
-          <td>Lets validators register post-quantum key material (hash-based) before the migration fork. 0x00 must do BLSToExecutionChange first — it cannot register at all. 0x01 and 0x02 can both register. Whether the migration fork keeps registrations still on 0x01 is not decided. The registration itself opens well before the fork.</td>
+          <td>Lets validators register post-quantum key material (hash-based) before the migration fork. 0x00 must do BLSToExecutionChange first — it cannot register at all. 0x01 and 0x02 can both register. EIP-8483 leaves it to the migration fork whether registrations still on 0x01 carry over. The registration itself opens well before the fork.</td>
         </tr>
         <tr>
           <td><a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a></td>
@@ -941,7 +941,7 @@
         <div class="check-icon">→</div>
         <div>
           <strong>0x01 → 0x02: plan for January.</strong>
-          The Dec 17 and Dec 22 core-dev calls have passed. EIP-8483 now accepts 0x01 and 0x02, but leaves it to the migration fork whether registrations still on 0x01 carry over. A higher max effective balance (8,192 ETH) is being discussed for Izar, the fork after Hegotá. Drake's Dec 3 advocacy: rotate "within weeks, e.g. 8–12 weeks" — his own guidance, not an EF policy directive. EF targets Hegotá on mainnet Q1 2027 (Dec 8 blog). Moving in January keeps you inside Drake's window. Use the Ethereum Staking Launchpad. Costs gas; same-validator switch has no pause; merge (source ≠ target) pauses source rewards during the ~27 h churn wait; irreversible.
+          The Dec 17 and Dec 22 core-dev calls have passed. EIP-8483 now accepts 0x01 and 0x02, but leaves it to the migration fork whether registrations still on 0x01 carry over. The Dec 22 call scheduled <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a> for Izar, the fork after Hegotá; it lets compounding validators raise their maximum balance to 8,192 ETH (<a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">ACDC #194 notes</a>). Drake's Dec 3 advocacy: rotate "within weeks, e.g. 8–12 weeks" — his own guidance, not an EF policy directive. EF targets Hegotá on mainnet Q1 2027 (Dec 8 blog). Moving in January keeps you inside Drake's window. Use the Ethereum Staking Launchpad. Costs gas; same-validator switch has no pause; merge (source ≠ target) pauses source rewards during the ~27 h churn wait; irreversible.
           <strong>Choose the withdrawal address carefully</strong> — it is permanent. If using an EOA, the first transaction from it (the 0x02 switch, any consolidation, any registration) publishes its secp256k1 pubkey for good. A contract wallet (e.g., Safe) with replaceable signers keeps the address fixed while the keys behind it can rotate.
         </div>
       </li>
@@ -1006,7 +1006,7 @@
       <div class="step">
         <div class="step-body">
           <strong>Plan 0x01 → 0x02 in January</strong>
-          <p>The Dec 17 and Dec 22 core-dev calls have passed. EIP-8483 now accepts 0x01 and 0x02, but leaves it to the migration fork whether registrations still on 0x01 carry over. A higher max effective balance (8,192 ETH) is being discussed for Izar, the fork after Hegotá. EF targets Hegotá on mainnet Q1 2027 (Dec 8 blog). Drake's Dec 3 advocacy: rotate "within weeks, e.g. 8–12 weeks" — his guidance, not EF policy. Use the Ethereum Staking Launchpad. Costs gas; same-validator switch has no reward pause; merge (source ≠ target) has a ~27 h source churn wait. Irreversible. Choose the withdrawal address carefully — consider a contract wallet (e.g., Safe) for large balances; the first transaction from an EOA address permanently reveals its secp256k1 pubkey.</p>
+          <p>The Dec 17 and Dec 22 core-dev calls have passed. EIP-8483 now accepts 0x01 and 0x02, but leaves it to the migration fork whether registrations still on 0x01 carry over. The Dec 22 call scheduled <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a> for Izar, the fork after Hegotá; it lets compounding validators raise their maximum balance to 8,192 ETH (<a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">ACDC #194 notes</a>). EF targets Hegotá on mainnet Q1 2027 (Dec 8 blog). Drake's Dec 3 advocacy: rotate "within weeks, e.g. 8–12 weeks" — his guidance, not EF policy. Use the Ethereum Staking Launchpad. Costs gas; same-validator switch has no reward pause; merge (source ≠ target) has a ~27 h source churn wait. Irreversible. Choose the withdrawal address carefully — consider a contract wallet (e.g., Safe) for large balances; the first transaction from an EOA address permanently reveals its secp256k1 pubkey.</p>
         </div>
       </div>
     </div>
@@ -1132,7 +1132,7 @@
     <p>The Ethereum Foundation's post-quantum roadmap targets two upgrades:</p>
 <ul>
 <li><strong>Hegotá fork:</strong> Scheduled for inclusion at ACDC #193 (Dec 10); the EF targets mainnet in Q1 2027 (Dec 8 blog), no exact date is set. Includes <a href="https://eips.ethereum.org/EIPS/eip-8365" target="_blank" rel="noopener noreferrer">draft EIP-8365</a> (blocks new 0x00 deposits) and <a href="https://eips.ethereum.org/EIPS/eip-8483" target="_blank" rel="noopener noreferrer">draft EIP-8483</a> (adds PQ key registration for 0x01/0x02 validators). EF post-quantum roadmap: <a href="https://pq.ethereum.org" target="_blank" rel="noopener noreferrer">pq.ethereum.org</a>.</li>
-<li><strong>Izar fork</strong> (after Hegotá): Includes <a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener noreferrer">draft EIP-8530</a> — replaces BLS12-381 signing keys with leanXMSS + STARKs. No fork date.</li>
+<li><strong>Izar fork</strong> (after Hegotá): Includes <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener noreferrer">draft EIP-8558</a> (PQ Orbit, scheduled Dec 22), which builds on draft EIP-8530 — replaces BLS12-381 signing keys with leanXMSS. No fork date.</li>
 </ul>
 <p>Draft proposal PQ-Orbit proposes a network of 6,144 finality validators as the PQ target — 6,144 × 2,048 ETH ≈ 12.6M ETH, below total staked, so PQ-Orbit targets a committee or subset, not the full validator set. PQ-Orbit uses STARK proofs to replace BLS signature aggregation. This is a draft; exact numbers will evolve.</p>
 <p class="def"><strong>leanXMSS:</strong> a post-quantum signature scheme based on hash functions rather than elliptic curves. Secure against quantum computers, but roughly 23× larger per validator signature than current BLS (per @jchaskin22; individual size increases and native aggregation is lost).</p>
@@ -1140,12 +1140,12 @@
   <section class="scene" id="s10">
     <div class="scene-num">Scene 10 · s10</div>
     <h3>Not 0x00: the PQ rule as currently drafted</h3>
-    <div class="sub">Not 0x00 is the rule today; EIP-8483 text still says 0x02</div>
+    <div class="sub">Not 0x00 is the rule today; EIP-8483 accepts 0x01 and 0x02</div>
     <img src="../validator-keys/frames/s10.jpg" alt="0x00 cannot register a PQ key. Draft EIP-8483 requires 0x02. Spec #5975 also accepts 0x01, but those registrations may not migrate. Registration opens when the contract goes live. The EF targets Hegotá in Q1 2027." class="scene-img" loading="lazy">
     <p>Draft EIP-8483 defines which validators can register a post-quantum key before the Izar fork. The rule is simple: not 0x00.</p>
 <p>EIP-8483 accepts 0x01 and 0x02, but the migration fork may not carry over registrations still on 0x01. The rule today is: not 0x00. Confirmed by <a href="https://github.com/ethereum/consensus-specs/pull/5975" target="_blank" rel="noopener noreferrer">consensus-specs PR #5975</a> (merged Dec 8, 2026), which added 0x01 as an accepted credential type alongside 0x02.</p>
 <p>Under draft EIP-8483 as currently written, validators on 0x00 at the Hegotá fork would be unable to register a PQ key. 0x00 → 0x01 is free, and there is no reason to wait.</p>
-<p>If you are on 0x00, migrating to 0x01 is the action item — it is free, requires no downtime, and removes exposure under the draft as currently written. The count of validators still on 0x00 is not easily visible in one place; check yours on beaconcha.in (validator → Deposits tab). Plan 0x01 → 0x02 for January: it unlocks compounding, and registrations still on 0x01 may not carry over. When the EIP-8483 contract goes live on Hegotá, eligible validators will register their PQ key at that point — the EF targets Hegotá on mainnet in Q1 2027, with no exact date set.</p>
+<p>If you are on 0x00, migrating to 0x01 is the action item — it is free, requires no downtime, and removes exposure under the draft as currently written. The count of validators still on 0x00 is not easily visible in one place; check yours on beaconcha.in (validator → Deposits tab). Plan 0x01 → 0x02 for January: it unlocks compounding, and registrations still on 0x01 may not carry over. The EIP-8483 contract can be deployed well before Hegotá, and registrations can be queued as soon as it is; they are processed once the EIP activates. The EF targets Hegotá on mainnet in Q1 2027, with no exact date set.</p>
   </section>
   <section class="scene" id="s11">
     <div class="scene-num">Scene 11 · s11</div>
@@ -1268,6 +1268,9 @@
       </li>
       <li>
         <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-193-december-10-2026/30538" target="_blank" rel="noopener">ACDC #193 notes (Dec 10, 2026)</a> — advanced EIP-8483 and EIP-8365 to Scheduled for Inclusion in Hegotá; "agreement in principle" on soft-fork mechanism to limit attester slashings in Glamsterdam.
+      </li>
+      <li>
+        <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">ACDC #194 notes (Dec 22, 2026)</a> — scheduled EIP-8558 (PQ Orbit) as the Izar headliner, with a maximum effective balance of 8,192 ETH.
       </li>
       <li>
         <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" target="_blank" rel="noopener">OpenAI + Anthropic joint statement on recent advances in cryptography, Dec 5, 2026</a> (mirror: <a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">anthropic.com</a>) — undisclosed weaknesses in "the underlying mathematics" of some classical cryptography; no specific curve named; no immediate threat declared. BLS12-381 is neither confirmed nor cleared.
