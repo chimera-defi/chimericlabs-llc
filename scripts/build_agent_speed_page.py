@@ -296,8 +296,9 @@ def swing(key):
 def chart(eight):
     """List cost against total time, each relative to low effort in the same batch. Lower left is better."""
     lo, hi = -30, 55
-    x = lambda v: 56 + (min(v, hi) - lo) / (hi - lo) * 292
-    y = lambda v: 312 - (min(v, hi) - lo) / (hi - lo) * 300
+    clamp = lambda v: max(lo, min(v, hi))
+    x = lambda v: 56 + (clamp(v) - lo) / (hi - lo) * 292
+    y = lambda v: 312 - (clamp(v) - lo) / (hi - lo) * 300
     points = [(0.0, 0.0, "low", True)] + [(e["wall"][0], e["cost"][0], k, e["ok"] == e["n"]) for k, e in eight.items() if k in dict((m[0], 1) for m in MARKS)]
     front = frontier(points)
     out = [f'<line class="zero" x1="{x(0):.1f}" x2="{x(0):.1f}" y1="24" y2="312"/><line class="zero" x1="56" x2="348" y1="{y(0):.1f}" y2="{y(0):.1f}"/>']
