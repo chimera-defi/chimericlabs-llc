@@ -766,8 +766,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">12</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">228</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">51</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">229</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">52</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-24">2026-12-24</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -786,6 +786,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, order sheet lane</td>
+<td data-label="What">Plan the 12-28 rotation with 50-day and 200-day averages, 126-day volatility and 126-day beta to the Nasdaq fund on held and proposed names</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Allowed by the launcher ruling of 2026-12-24 14:02 -03, live use with no backtest, score or tuning; some reads came before it. Two sector funds in the data file are neither held nor proposed, so they fall outside the ruling&#x27;s words; their figures are reported as not used. The plan&#x27;s exposure sums also use the 12-22 beta file, whose window overlaps sealed dates. Holdout not spent.</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
 <td data-label="Kind">looked</td>
