@@ -178,7 +178,7 @@ def codemode():
             ("Low effort, all four runs", line(both, both_low, 4)),
             ("Low effort, heavy tasks, all four runs", line(part(both, True), part(both_low, True), 4)),
             ("Low effort, the rest, all four runs (split made afterwards)", line(part(both, False), part(both_low, False), 4)),
-                ("Code Mode without the two extra flags, first run", line(cmr, doc)),
+            ("Code Mode without the two extra flags, first run", line(cmr, doc)),
         ])
     setup = table("What was set", ["Part", "Value"], [(k, [v]) for k, v in (
         ("Agent", "OpenCode 2.6.7 (npm <code>@opencode/cli</code>, Linux x64). Low effort ran on OpenCode 1.19.6."),
