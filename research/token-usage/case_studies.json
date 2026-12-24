@@ -243,7 +243,7 @@
   "facts": [
     {
       "id": "haiku_share",
-      "text": "Haiku's share of Claude raw tokens by week: 2.7% (2026-11-23), 5.2% (2026-11-30), 4.6% (2026-12-07), 3.9% (2026-12-14). Opus raw tokens fell 463% between the last two complete weeks (415,417,869 to 2,337,689,237). Which model a session used is not logged, so the cause is not established.",
+      "text": "Haiku's share of Claude raw tokens by week: 2.7% (2026-11-23), 5.2% (2026-11-30), 4.6% (2026-12-07), 3.9% (2026-12-14). Opus raw tokens rose 463% between the last two complete weeks (415,417,869 to 2,337,689,237). Which model a session used is not logged, so the cause is not established.",
       "numbers": {
         "weeks": [
           {
