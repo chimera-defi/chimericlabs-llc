@@ -78,12 +78,12 @@
 <header class="art-head">
 <p class="fl-label">Illustrated lesson &middot; <time datetime="2026-12-13">13 Dec 2026</time>, updated <time datetime="2026-12-24">24 Dec 2026</time></p>
 <h1>Primes, rad and the abc conjecture, one picture at a time</h1>
-<p class="art-lede" id="answer">For anyone who can multiply. Take the sum 3 + 125 = 128. The primes inside it are 2, 3 and 5, and 2 &times; 3 &times; 5 = 30. That product is the sum&rsquo;s <strong>rad</strong>. A total almost never beats its rad: we checked 136,785,886 sums and <strong>only 234 did, about 1 in 585,000</strong>.</p>
+<p class="art-lede" id="answer">For anyone who can multiply. Take the sum 3 + 125 = 128. The primes inside it are 2, 3 and 5, and 2 &times; 3 &times; 5 = 30. That product is the sum&rsquo;s <strong>rad</strong>. A total almost never beats its rad. We checked all 136,785,886 sums up to 30,000 whose two parts share no prime, and <strong>only 234 did, about 1 in 585,000</strong>.</p>
 </header>
 
 <figure class="gaps">
 <table>
-<caption><strong>Widest gap: 4375 is 20.8 times its rad</strong>The six sums with the biggest total &divide; rad, among all totals up to 30,000. Two small sums are added for scale.</caption>
+<caption><strong>Widest gap: 1 + 4374 = 4375, a total 20.8 times its rad</strong>The six sums with the biggest total &divide; rad in that count. Two small sums are added for scale.</caption>
 <thead><tr><th scope="col">Sum</th><th scope="col">rad</th><th scope="col">Total &divide; rad</th></tr></thead>
 <tbody>
 <tr><th scope="row">1 + 4374 = 4375<div class="bar" aria-hidden="true"><i style="width:100.0%"></i></div></th><td>210</td><td>20.8</td></tr>
@@ -213,7 +213,6 @@
 </details>
 <details><summary>More pictures: sums where rad wins and where c wins</summary>
 <ol class="strip">
-<li><figure class="sc"><img src="w07.jpg" width="600" height="544" loading="lazy" alt="The sum 5 + 8 = 13 beside two bars: a short bar for 13 and a taller bar for 130, with a green check."><figcaption>Usually the other way: 130 beats 13</figcaption></figure></li>
 <li><figure class="sc"><img src="f02.jpg" width="600" height="544" loading="lazy" alt="The sum 5 + 8 = 13 with a tall bar for rad = 2 · 5 · 13 = 130 and a short bar for c = 13."><figcaption>Normally rad is far bigger than c</figcaption></figure></li>
 <li><figure class="sc"><img src="e09.jpg" width="600" height="544" loading="lazy" alt="A short bar for c = 11 beside a long bar for rad = 66, labelled c is far below rad."><figcaption>Here c = 11. rad is 66.</figcaption></figure></li>
 <li><figure class="sc"><img src="e10.jpg" width="600" height="544" loading="lazy" alt="The sum 1 + 8 = 9 with a, b and c above, showing no primes under 1, 2 × 2 × 2 under 8, and 3 × 3 under 9."><figcaption>Another sum: 1 + 8 = 9</figcaption></figure></li>
@@ -266,7 +265,7 @@
 <div>
 <p>So far we divided c by rad. The conjecture measures the gap another way: as a power of rad. 4375 is 210 to the power 1.57, our highest up to 30,000.</p>
 <p>Now pick any power above 1, however close to 1. The conjecture says only finitely many sums get past rad to that power.</p>
-<p>Alp&ouml;ge&rsquo;s posted statement goes further and gives a ceiling, for any whole number n you pick:</p>
+<p>Alp&ouml;ge&rsquo;s claim, still unchecked, goes further and gives a ceiling, for any whole number n you pick:</p>
 <p class="eq">c &le; K &middot; rad(abc)<sup>1 + 1/(n+1)</sup></p>
 </div>
 </div>
@@ -304,7 +303,7 @@
 <ol class="strip">
 <li><figure class="sc"><img src="e15.jpg" width="600" height="544" loading="lazy" alt="The formula c ≤ K · rad to the power 1 + 1/(n+1), tagged CLAIMED, not checked."><figcaption>Claimed: c stays near rad, with slack</figcaption></figure></li>
 <li><figure class="sc"><img src="e16.jpg" width="600" height="544" loading="lazy" alt="Three cards: n = 1 gives power 1.5, n = 9 gives 1.1 and n = 99 gives 1.01, with an arrow down and the note closer to 1, and K grows."><figcaption>The power can sit as near 1 as you like</figcaption></figure></li>
-<li><figure class="sc"><img src="e17.jpg" width="600" height="544" loading="lazy" alt="A tower of three 2s with 12n + 90 on top, labelled K = and Too big to search."><figcaption>K: a number too big to ever use</figcaption></figure></li>
+<li><figure class="sc"><img src="e17.jpg" width="600" height="544" loading="lazy" alt="A tower of three 2s with 12n + 90 on top, labelled K =, over a crossed-out screen and the note no computer could use it."><figcaption>K: a number too big to ever use</figcaption></figure></li>
 </ol>
 </details>
 <details><summary>Try it: turn the dial n</summary>
@@ -319,8 +318,7 @@
 <details id="st3"><summary>More pictures: the claim in short</summary>
 <ol class="strip">
 <li><figure class="sc"><img src="r01.jpg" width="600" height="544" loading="lazy" alt="A recap card for 3 + 125 = 128 showing rad 30 versus c 128 and the line abc claim: c cannot go far past rad."><figcaption>abc, in one line: c can’t go far past rad</figcaption></figure></li>
-<li><figure class="sc"><img src="w08.jpg" width="600" height="544" loading="lazy" alt="The tall 128 bar pushing against a dashed ceiling band under a CLAIMED stamp."><figcaption>The abc claim: big wins run out</figcaption></figure></li>
-<li><figure class="sc"><img src="f07.jpg" width="600" height="544" loading="lazy" alt="A bar for c under a dashed ceiling band labelled rad^(1+tiny) above rad, tagged CLAIMED."><figcaption>Claimed: past a point, big wins stop</figcaption></figure></li>
+<li><figure class="sc"><img src="f07.jpg" width="600" height="544" loading="lazy" alt="A bar for rad under a dashed ceiling band labelled rad^(1+tiny), with c as a dot inside the band, tagged CLAIMED."><figcaption>Claimed: past a point, big wins stop</figcaption></figure></li>
 </ol>
 </details>
 </section>
