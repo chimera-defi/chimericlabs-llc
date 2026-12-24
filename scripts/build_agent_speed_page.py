@@ -5,6 +5,7 @@
 Python 3 standard library only.
 """
 import argparse
+import html
 import json
 import random
 import re
@@ -102,9 +103,122 @@ def against_low(runs, key):
     return 100 * total(AGAIN), 100 * boot[100], 100 * boot[3899]
 
 
+# What the Code Mode with REPL run used. CONFIG is the file the bench wrote, with its local proxy address and dummy key replaced.
+MODEL = "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex"
+CONFIG = {"autoupdate": False, "snapshot": False, "share": "disabled",
+          "provider": {"fireworks": {"npm": "@ai-sdk/openai-compatible",
+                                     "options": {"apiKey": "YOUR_KEY", "baseURL": "https://api.fireworks.ai/inference/v1"},
+                                     "models": {MODEL: {"tool_call": True, "cost": {"input": 0.075, "output": 0.6, "cache_read": 0},
+                                                        "limit": {"context": 1048576, "output": 32000}}}}},
+          "permission": {"edit": "allow", "bash": "allow", "webfetch": "deny", "websearch": "deny", "external_directory": "deny"},
+          "experimental": {"full_codemode": True, "codemode_repl": True, "codemode_shell_timeout": True}}
+BATCH = "Every call is a full model turn; batch everything a decision needs into one script."
+PROMPT = """Fix this bug in the repository in the current directory.
+
+[the bug report]
+
+Change the source so the behaviour is right. You may run the existing tests (python -m pytest). Do not install packages. When done, reply with one short paragraph saying what you changed."""
+COMMANDS = f"""npm install @opencode/cli@2.6.7
+export OPENCODE_DISABLE_AUTOUPDATE=1 OPENCODE_DISABLE_CLAUDE_CODE=1 OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1
+# config:       $XDG_CONFIG_HOME/opencode/opencode.json
+# instructions: $XDG_CONFIG_HOME/opencode/AGENTS.md
+npx opencode run --standalone --auto --format json -m 'fireworks/{MODEL}#low' "$PROMPT\""""
+
+
+def code(text):
+    return f'<pre tabindex="0"><code>{html.escape(text, quote=False)}</code></pre>'
+
+
+def spotlight():
+    """Where Spotlight helped and where it did not: tables, then what they mean."""
+    n, shrink, kept, replay_table = replay()
+    heavy = on_eight("lowspot", ("bench4", "bench7"))
+    fresh = on_eight("lowspot", ("bench7",))
+    spot, today, low = arm("spotall"), arm("base"), arm("low", ("bench4",))
+    every = on_all("lowspot", ("bench4",))
+    jobs = table(
+        "Job level: with Spotlight against the same setup without it. Small: 95% range.",
+        ["Test", "Sample", "List cost", "Total time", "Passed"], [
+            ("Heavy bug fixes, low effort", [f"{len(AGAIN)} tasks, {heavy['runs']} runs", ranged(heavy["cost"]), ranged(heavy["wall"]),
+                                             f'{heavy["ok"]}/{heavy["n"]}, without {heavy["low_ok"]}/{heavy["n"]}']),
+            ("All bug fixes, default effort", [f"{len(spot)} tasks, 1 run", ranged(change(spot, today, "cost")), ranged(change(spot, today, "wall")),
+                                               f"{passed(spot)}, without {passed(today)}"]),
+            ("All bug fixes, low effort", [f"{every['n']} tasks, 1 run", ranged(every["cost"]), ranged(every["wall"]),
+                                           f"{every['ok']}/{every['n']}, without {passed(low)}"]),
+        ])
+    fired = sum(r["spot_calls"] for r in arm("lowspot", ("bench4",)).values())
+    omp, ompspot = arm("omp"), arm("ompspot")
+    cm, cmspot = arm("cm", ("bench5",)), arm("cmspot", ("bench5",))
+    omp_cost, omp_wall = (change(ompspot, omp, k)[0] for k in ("cost", "wall"))
+    cm_cost, cm_wall = (change(cmspot, cm, k)[0] for k in ("cost", "wall"))
+    return f"""{replay_table}
+{jobs}
+<p><strong>Spotlight</strong>, from <a href="https://stencil.so/">Stencil</a>, keeps the most relevant lines of a long output. It did give gains. On {n} saved long outputs it cut {shrink:.0f}% of the characters and kept the needed line in {kept["spotlight_kept"]}. Jobs also came out cheaper and faster on the heavy tasks, and cheaper at default effort.</p>
+<p>Read those two job results as leans: their ranges reach zero or just past it. The heavy tasks were picked partly from the first of the two runs, which flatters it; the second alone read {pct(fresh["cost"][0])} cost and {pct(fresh["wall"][0])} time.</p>
+<p><strong>On all {every['n']} tasks at low effort it showed no gain.</strong> Bug fixes rarely print much: it fired {fired} times in that run.</p>
+<p>Two other pairs are not in the table. With omp at default effort it read {pct(omp_cost)} cost and {pct(omp_wall)} time, passing {passed(ompspot)} against {passed(omp)}. On top of Code Mode, on {len(cmspot)} tasks, jobs were dearer and slower ({pct(cm_cost)} and {pct(cm_wall)}).</p>"""
+
+
+def codemode():
+    """The Code Mode with REPL runs: result, setup, the batching line, how to repeat it."""
+    cmr, low, doc = arm("cmr", REDO), arm("low", REDO), arm("cm2", REDO)
+    both, both_low = summed("cmr", FOUR), summed("low", FOUR)
+    batched, batched_low = summed("lowb", BATCHED), summed("low", BATCHED)
+    part = lambda a, inside: {t: r for t, r in a.items() if (t in AGAIN) == inside}
+    run_wall = [change(arm("cmr", (b,)), arm("low", (b,)), "wall")[0] for b in FOUR]
+
+    def line(a, b, runs=1):
+        ok = [f"{sum(r['ok'] for r in side.values())}/{runs * len(side)}" for side in (a, b)]
+        return [str(len(a)) if runs == 1 else f"{len(a)}, {runs} runs", f"{ok[0]} vs {ok[1]}",
+                ranged(change(a, b, "cost")), ranged(change(a, b, "wall"))]
+
+    gain = table(
+        "Code Mode with REPL and shell timeout, against setups run in the same hour. Rows compare only runs where both ran. Small: 95% range.",
+        ["Against", "Tasks", "Passed", "List cost", "Total time"], [
+            ("Low effort, all four runs", line(both, both_low, 4)),
+            ("Low effort, heavy tasks, all four runs", line(part(both, True), part(both_low, True), 4)),
+            ("Low effort, the rest, all four runs (split made afterwards)", line(part(both, False), part(both_low, False), 4)),
+            ("Low effort with a batching line, three runs", line(batched, batched_low, 3)),
+            ("Code Mode without the two extra flags, first run", line(cmr, doc)),
+        ])
+    setup = table("What was set", ["Part", "Value"], [(k, [v]) for k, v in (
+        ("Agent", "OpenCode 2.6.7 (npm <code>@opencode/cli</code>, Linux x64). Low effort ran on OpenCode 1.19.6."),
+        ("Config keys", "Under <code>experimental</code>: <code>full_codemode</code>, <code>codemode_repl</code>, <code>codemode_shell_timeout</code>, all <code>true</code>."),
+        ("Effort", "<code>#low</code> after the model name; the request carried <code>reasoning_effort: low</code>. On 1.19.6 our proxy added that field."),
+        ("Extra line", f"In the global <code>AGENTS.md</code>: “{BATCH}”"),
+        ("Model", f"DeepSeek V4.1 Flash, <code>{MODEL.rsplit('/', 1)[1]}</code> on Fireworks."),
+        ("Route", "Agent → a metering proxy on the same machine → Fireworks’ OpenAI-compatible API, through <code>@ai-sdk/openai-compatible</code>. At most two calls at once."),
+    )])
+    return f"""{gain}
+{setup}
+<p>Code Mode lets the model write a short program that calls its tools. The separate shell, read and edit tools give way to one <code>execute</code> tool plus a few others. We checked what the agent sent: <code>codemode_repl</code> keeps variables between programs. <code>codemode_shell_timeout</code> gives shell calls a <code>timeout</code> (default 600,000 ms, most 7,200,000) and stops a command that passes it, returning the output so far, instead of letting it run until it exits.</p>
+<p><strong>Not shown cheaper, at most slightly faster.</strong> Across the four runs, time against low effort ranged from {pct(min(run_wall))} to {pct(max(run_wall))}. Code Mode is not made the default.</p>
+<p><strong>A batching line was tested alone.</strong> Low effort with one batching line of its own ran three times: it passed 71/72 against 69/72 for plain low on the same runs, and cost and time were within noise. The gain seen in the first run did not repeat. That line is worded differently from the Code Mode line above. The Code Mode setup also changed the agent version and turned it on, so those effects are not separated. In the first run the two flags together read {pct(change(cmr, doc, "wall")[0])} time against Code Mode without them; we did not test either alone.</p>
+<p><strong>How the gain was measured.</strong> Each setup fixed the same {len(cmr)} bugs, taking turns, two jobs at a time, with a ten-minute limit. Time is the agent’s run, without grading. Cost is the tokens the proxy counted, at list price. Each percentage is one setup’s total over the other’s, minus one; when a row covers several runs, each task’s totals are added first. The 95% range comes from resampling the tasks 4,000 times; it does not cover run-to-run swings. Hidden tests decide a pass.</p>
+<details>
+<summary>Reproduce it</summary>
+<p>Give each job an empty home folder. This is the config our bench wrote, except that the address and key pointed at our proxy. We have not run it straight against Fireworks.</p>
+{code(json.dumps(CONFIG, indent=2))}
+<p><code>AGENTS.md</code> holds one line:</p>
+{code(BATCH)}
+<p>Run from the buggy checkout:</p>
+{code(COMMANDS)}
+<p>The prompt:</p>
+{code(PROMPT)}
+<p>Our bench also put a few helper scripts on these jobs’ <code>PATH</code>. The prompt did not mention them and no transcript used them.</p>
+</details>"""
+
 HEAVY = ("bench8", "bench9")  # two same-hour runs on the 8 tasks
 REST = ("bench10",)  # goose and low, once each, on the other 16
 REDO = ("cm12",)  # reruns after our setup faults were fixed
+FOUR = ("cm12", "hc1", "hc2", "hc3")  # every run where Code Mode with REPL and low both ran
+BATCHED = ("hc1", "hc2", "hc3")  # low with a batching line and plain low both ran
+
+
+def summed(name, batches):
+    """One row per task: totals added over one setup's runs."""
+    runs = [arm(name, (b,)) for b in batches]
+    return {t: {k: sum(run[t][k] for run in runs) for k in ("cost", "wall", "ok")} for t in runs[0]}
 
 
 def paired(name, batches):
@@ -174,7 +288,7 @@ def frontier(points):
 
 def swing(key):
     """Widest gap between low-effort runs of the 8 heavy tasks."""
-    batches = (FULL, ("bench4",), ("bench5",), ("bench6",), ("bench7",), ("bench8",), ("bench9",), ("dsh13",), REDO)
+    batches = (FULL, ("bench4",), ("bench5",), ("bench6",), ("bench7",), ("bench8",), ("bench9",), ("dsh13",), REDO, ("hc1",), ("hc2",), ("hc3",))
     totals = [sum(arm("low", b)[t][key] for t in AGAIN) for b in batches]
     return 100 * (max(totals) / min(totals) - 1)
 
@@ -230,15 +344,15 @@ def build():
     n = len(today)
     assert n == len(low) == 24 and len(off) == 12
     cost, wall = change(low, today, "cost"), change(low, today, "wall")
-    lows = {passed(arm("low", b)) for b in (FULL, ("bench4",), REDO)}
-    assert len(lows) == 1  # the page says each low run passed the same number
+    full_lows = (FULL, ("bench4",), REDO, ("hc1",), ("hc2",), ("hc3",))  # every 24-task run of plain low effort
+    assert all(len(arm("low", b)) == n for b in full_lows)
     assert passed(pi) == passed(omp)
     first = {k: passed(first_jobs(k)) for k in ("base", "oc2", "tr")}
     assert len(set(first.values())) == 1  # the page says these passed as many as default
-    again = [change(arm("low", (b,)), today, k)[0] for k in ("cost", "wall") for b in ("bench4", "cm12")]
-    later_cost, later_wall = sorted(-v for v in again[:2]), sorted(-v for v in again[2:])
+    saved = {k: [-change(arm("low", b), today, k)[0] for b in full_lows] for k in ("cost", "wall")}
+    assert min(saved["cost"]) > 0 and sum(v > 0 for v in saved["wall"]) == 4 and sum(v < 0 for v in saved["wall"]) == 2
     fired = sorted(sum(r["spot_calls"] for r in a.values()) for a in (spot, ompspot))
-    rn, shrink, kept, replay_table = replay()
+    rn = replay()[0]
     off_low = {t: low[t] for t in off}
     off_calls = mean(off, "calls"), mean({t: today[t] for t in off}, "calls"), mean(off_low, "calls")
     off_long = sum(r["wall"] >= 599 for r in off.values())
@@ -251,33 +365,37 @@ def build():
         ("codex", "codex", ("bench8",)), ("dsh", "dsh", ("dsh13",)))}
     every = {"default": on_all("base"), "omplow": on_all("omplow"), "pilow": on_all("pilow", ("bench4",)),
              "lowspot": on_all("lowspot", ("bench4",)), "goose": {"ok": g_ok, "n": g_n, "cost": g_cost, "wall": g_wall}}
-    for key in ("cm2", "cmr", "piaff"):
-        eight[key] = on_eight(key, REDO)
-    every["cm2"], every["cmr"] = on_all("cm2", REDO), on_all("cmr", REDO)
+    for key, batches in (("cm2", REDO), ("cmr", FOUR), ("piaff", REDO)):
+        eight[key] = on_eight(key, batches)
+    both, both_low = summed("cmr", FOUR), summed("low", FOUR)
+    every["cm2"] = on_all("cm2", REDO)
+    every["cmr"] = {"ok": sum(r["ok"] for r in both.values()), "n": len(FOUR) * len(both),
+                    "cost": change(both, both_low, "cost"), "wall": change(both, both_low, "wall")}
+    low_four_ok = sum(r["ok"] for r in both_low.values())
+    words = ("no", "one", "two", "three", "four", "five", "six")
     # Rows a rerun replaced stay in the table but leave the chart.
     figure, front = chart({k: v for k, v in eight.items() if k not in ("cm", "cmspot", "pilow")})
 
-    cmr, base_low = arm("cmr", REDO), arm("low", REDO)
-    faster = sum(cmr[t]["wall"] < base_low[t]["wall"] for t in cmr)
     def row(label, key, verdict):
         """All 24 tasks where the setup ran them, else the 8 heavy ones."""
         tasks, e = (str(n), every[key]) if key in every else (f"{len(AGAIN)} heavy", eight[key])
         return (label, [tasks, *cells(e, False), verdict])
 
-    runs_low = [arm("low", bs) for bs in (FULL, ("bench4",), ("bench5",), ("bench6",), ("bench7",), ("bench8",), ("bench9",), ("dsh13",), REDO)]
+    runs_low = [arm("low", bs) for bs in (FULL, ("bench4",), ("bench5",), ("bench6",), ("bench7",), ("bench8",), ("bench9",), ("dsh13",), REDO, ("hc1",), ("hc2",), ("hc3",))]
     heavy = [tuple(sum(a[t][k] for t in AGAIN) for k in ("cost", "wall")) for a in runs_low]
-    assert heavy[0] == tuple(map(min, zip(*heavy)))  # Method says the first low run was the cheapest and fastest
-    three = [arm("low", bs) for bs in (FULL, ("bench4",), REDO)]
-    runs3 = sum(r["ok"] for a in three for r in a.values()), sum(len(a) for a in three)
+    cheapest, fastest = map(min, zip(*heavy))
+    assert heavy[0][1] == fastest and heavy[0][0] <= 1.02 * cheapest  # as Method says of the first low run
+    four = [arm("low", bs) for bs in full_lows]
+    low_ok = sum(r["ok"] for a in four for r in a.values()), sum(len(a) for a in four)
     tried = [
-        ("<b>Low effort</b>, OpenCode 1.19.6", [str(n), f"{runs3[0]}/{runs3[1]}", "0%", "0%", "Use this."]),
+        ("<b>Low effort</b>, OpenCode 1.19.6", [str(n), f"{low_ok[0]}/{low_ok[1]}", "0%", "0%", "Use this."]),
         row("Default effort", "default", "Dearer and slower."),
         ("Reasoning off", [str(len(off)), f'{passed(off)} <span class="rng">low {passed(off_low)}</span>', ranged(change(off, off_low, "cost")), ranged(change(off, off_low, "wall")), "Broke. Failed half; two runs looped."]),
-        row("OpenCode 2 Code Mode with REPL and shell timeout", "cmr", f"One run. A lead; faster on {faster} of {n}."),
+        row("OpenCode 2 Code Mode with REPL and shell timeout", "cmr", "Not made the default."),
         row("OpenCode 2 Code Mode", "cm2", "No gain."),
         row("goose 1.64.0*", "goose", f"Cheaper on the heavy {len(AGAIN)} ({pct(eight['goose']['cost'][0])}), not clearly here."),
         row("pi*", "pilow", f"Also tied on the heavy {len(AGAIN)} with the header."),
-        row("OpenCode + Spotlight", "lowspot", "No gain."),
+        row("OpenCode + Spotlight", "lowspot", f"No gain on all {n}. <a href=\"#spotlight\">Where it helped</a>."),
         row("omp*", "omplow", "Probably worse."),
         row("Oppi (built on pi)", "oppi", "Unclear."),
         row("pi + Spotlight*", "pispot", "Unclear."),
@@ -286,7 +404,7 @@ def build():
         row("DeepSeek Harness, minimal", "dsh", "Much worse."),
     ]
     table_all = table(
-        "Change against low effort run alongside. Low effort unless said. Passed: the full 24-task runs on 24-task rows (goose: all its runs), every run on 8- and 12-task rows. Small: 95% range.",
+        "Change against low effort run alongside. Low effort unless said. Passed: all runs on 24-task rows (goose: every run), every run on 8- and 12-task rows. Small: 95% range.",
         ["Setup", "Tasks", "Passed", "List cost", "Total time", "Verdict"], tried)
 
     page = f"""<!doctype html>
@@ -317,6 +435,9 @@ def build():
 .rng {{ color: var(--ink-2); font-size: .75rem; white-space: nowrap; }}
 .cmp .rng {{ display: block; }}
 .toc ol {{ columns: 2 16rem; }}
+.art-col pre {{ overflow-x: auto; max-width: 100%; padding: var(--space-3); border: 1px solid var(--line); font-size: .8125rem; line-height: 1.5; }}
+.art-col pre code {{ white-space: pre; font-size: inherit; }}
+.art-col p code, .art-col .cmp code {{ overflow-wrap: anywhere; }}
 .pareto {{ margin: var(--space-4) 0; }}
 .pareto svg {{ display: block; width: 100%; max-width: 520px; height: auto; overflow: visible; }}
 .pareto text {{ fill: var(--ink); font-size: 13px; }}
@@ -366,12 +487,13 @@ def build():
 
 <div class="art-col">
 
-<p class="art-lede">Running coding agents in bulk? Turn reasoning effort down to low. Nothing else we tried has held up.</p>
+<p class="art-lede">Running coding agents in bulk? Turn reasoning effort down to low. Nothing else we tried has clearly beaten it.</p>
 {figure}
 <ul>
-<li><strong>Low effort wins.</strong> Against one default-effort run, three low-effort runs cost {later_cost[0]:.0f}–{abs(cost[0]):.0f}% less and took {later_wall[0]:.0f}–{abs(wall[0]):.0f}% less time. Each passed {passed(low)}; default passed {passed(today)}.</li>
+<li><strong>Low effort wins.</strong> Against one default-effort run, {words[len(full_lows)]} low-effort runs cost {min(saved["cost"]):.0f}–{max(saved["cost"]):.0f}% less. {words[sum(v > 0 for v in saved["wall"])].capitalize()} took {min(v for v in saved["wall"] if v > 0):.0f}–{max(v for v in saved["wall"] if v > 0):.0f}% less time; {words[sum(v < 0 for v in saved["wall"])]} took {min(-v for v in saved["wall"] if v < 0):.0f}–{max(-v for v in saved["wall"] if v < 0):.0f}% more. Low effort passed {low_ok[0]}/{low_ok[1]}; default passed {passed(today)}.</li>
 <li><strong>Don't switch reasoning off.</strong> That passed {passed(off)}, against {passed(off_low)} at low effort.</li>
-<li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was {abs(every["cmr"]["wall"][0]):.0f}% faster at the same cost, in one run.</li>
+<li><strong>Code Mode is not made the default.</strong> With its REPL, a shell timeout and an extra batching line it passed {every["cmr"]["ok"]}/{every["cmr"]["n"]} against {low_four_ok}/{every["cmr"]["n"]} for low effort. Cost was {ranged(every["cmr"]["cost"])} and time {ranged(every["cmr"]["wall"])}: not shown cheaper, at most slightly faster.</li>
+<li><strong>Spotlight gave some gains.</strong> It trimmed long outputs and kept the needed line in all {rn}, and <a href="#spotlight">leaned cheaper on some jobs</a>. On all {n} at low effort, no gain.</li>
 </ul>
 <p class="small">{n} small Python bug fixes, one model (DeepSeek V4.1 Flash). List prices, not bills.</p>
 
@@ -379,7 +501,8 @@ def build():
 <ol>
 <li><a href="#all">Every setup we tried</a></li>
 <li><a href="#effort">Setting reasoning effort</a></li>
-<li><a href="#notes">Code Mode, goose and Spotlight</a></li>
+<li><a href="#spotlight">Spotlight: where it helped</a></li>
+<li><a href="#codemode">Code Mode with REPL: the exact setup</a></li>
 <li><a href="#next">What we do next</a></li>
 <li><a href="#method">Method and limits</a></li>
 <li><a href="#sources">Sources and credits</a></li>
@@ -393,6 +516,7 @@ def build():
 <p class="small">* Our fault: these sent no caching header (Codex: probably), so may do better than shown. The Code Mode rows also change OpenCode 1.19.6 to 2.6.7, so the two effects are not separated.</p>
 <p class="small"><strong>Left out:</strong> a first, partial Code Mode setup (cost {pct(eight["cm"]["cost"][0])}, or {pct(eight["cmspot"]["cost"][0])} with Spotlight). OpenCode 2 alone, and a prompt line for a search helper no agent used, matched default on four tasks. At default effort, pi and omp each passed {passed(pi)}, OpenCode with Spotlight {passed(spot)} and omp with Spotlight {passed(ompspot)}.</p>
 <p class="small"><strong>Not tried:</strong> mini-swe-agent, MiniMax Code and DeepSeek Harness's default profile trail OpenCode on the <a href="https://huggingface.co/spaces/harness-hub/harness-leaderboard">Harness Leaderboard</a> (read 24 December). SoL-Pi, Ante, CodeAF, Dirac and opencode-trim lack independent evidence. Aider is not autonomous. We did not check Stencil's Tern.</p>
+<p><strong>goose</strong> first looked much slower. Our sandbox lacked Werkzeug, so its test suite hung; we use a rerun of those five tasks. Adding three more reruns, picked after seeing results, would read {pct(g_wide_cost[0])} cost and {pct(g_wide_wall[0])} time.</p>
 </section>
 
 <section id="effort">
@@ -401,19 +525,22 @@ def build():
 <p><strong>Check that the setting arrives.</strong> Our first attempt was silently ignored; we caught it by reading the request the agent sent. In OpenCode, set it as a model option.</p>
 </section>
 
-<section id="notes">
-<h2>Code Mode, goose and Spotlight</h2>
-{replay_table}
-<p><strong>Spotlight</strong>, from <a href="https://stencil.so/">Stencil</a>, keeps the most relevant lines of a long output. On uncut saved outputs it cut {shrink:.0f}% of the characters. But bug fixes rarely print that much: it fired {fired[0]} to {fired[1]} times per {n} tasks.</p>
-<p><strong>Code Mode</strong> lets the model write a short program that calls its tools. The version with a REPL and shell timeout saved no time on the heavy {len(AGAIN)} ({pct(eight["cmr"]["wall"][0])}). Both versions also got a prompt line to batch calls; low effort did not.</p>
-<p><strong>goose</strong> first looked much slower. Our sandbox lacked Werkzeug, so its test suite hung; we use a rerun of those five tasks. Adding three more reruns, picked after seeing results, would read {pct(g_wide_cost[0])} cost and {pct(g_wide_wall[0])} time.</p>
+<section id="spotlight">
+<h2>Spotlight: where it helped</h2>
+{spotlight()}
+</section>
+
+<section id="codemode">
+<h2>Code Mode with REPL: the exact setup</h2>
+{codemode()}
 </section>
 
 <section id="next">
 <h2>What we do next</h2>
 <ul>
 <li><strong>Keep OpenCode 1.19.6 at low effort</strong> and watch live success rates.</li>
-<li><strong>Repeat Code Mode with REPL</strong>, and try the batching line alone.</li>
+<li><strong>Keep Code Mode off by default.</strong> Not shown cheaper; at most slightly faster.</li>
+<li><strong>A batching line alone showed no clear gain</strong> in three runs.</li>
 <li><strong>Use harder tasks.</strong> Nearly everything passes these.</li>
 <li><strong>Measure our new cap on long tool output</strong> in live jobs.</li>
 </ul>
@@ -426,7 +553,7 @@ def build():
 <li>Tasks are real, fixed bugs from public Python projects. The agent gets the old code and a bug report; hidden tests decide.</li>
 <li>Model: <a href="https://huggingface.co/deepseek-ai">DeepSeek V4.1 Flash</a> (version 1214) on <a href="https://fireworks.ai/">Fireworks</a> flex, a shared service, so times vary.</li>
 <li>List prices per million tokens: $0.075 new input, $0.60 output, cached input free.</li>
-<li>Default effort ran beside only one low run. On the heavy tasks that run was the cheapest and fastest of {len(runs_low)}, so default's gap is probably overstated.</li>
+<li>Default effort ran beside only one low run. On the heavy tasks that run was the fastest of {len(runs_low)} and within 2% of the cheapest, so default's gap is probably overstated.</li>
 <li>Other setups ran beside a low run, except the pi and goose reruns, which ran just after one.</li>
 <li>The {len(AGAIN)} heavy tasks used the most text in our second full run. That flatters some setups.</li>
 <li>Some tasks had unfair tests or bug reports, and an early checker failed right answers. We fixed both. When every setup fails a task, read the answers.</li>
