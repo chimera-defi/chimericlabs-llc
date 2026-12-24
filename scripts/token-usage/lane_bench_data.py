@@ -2,14 +2,16 @@
 """Lane bench data: 48 hours of swarm telemetry -> research/lane-bench/data.json.
 
 usage: lane_bench_data.py [--out PATH] [--private PATH] [--now 2026-12-22T08:00Z] [--db PATH]
-Reads telemetry.db read-only. --private also writes the full per-provider and per-job object for a
+Reads telemetry.db, and the meter lines in METERS.md beside it, read-only. --private also writes the full per-provider and per-job object for a
 private page; PATH must lie outside the repository. Any failure (unknown lane with 10+ jobs, a plan
 lane without a price covering the window, no database) exits 1 and writes nothing.
 """
 import argparse
 import datetime as dt
 import json
+import math
 import os
+import re
 import sqlite3
 import statistics
 import subprocess
@@ -53,12 +55,20 @@ PRIVATE_ONLY = {"claude-large", "claude-haiku-plan"}  # in the private object on
 KIND_ORDER = ["plan", "pay as you go", "trial credit", "free"]
 KIND = {"plan": "plan", "payg": "pay as you go", "trial": "trial credit", "free": "free",
         "unmetered": "pay as you go"}
+# Meter windows that cap a plan, and the days of the monthly price each one stands for. Shorter windows
+# (5 hours, a day) only pace the work, so they are left out.
+ALLOWANCE_DAYS = {"pass": 30, "monthly": 30, "weekly7d": 7, "weekly": 7}
+# A week's limit as a share of the month's, where the provider's usage page shows both. Else 7/30.
+WEEK_SHARE = {"commandcode": 0.5}
+RAN_OUT = 0.995
+MAX_GAP = dt.timedelta(hours=6)  # readings that stop earlier than this before the window end do not cover it
+READINGS = Path(__file__).resolve().parent / "plan_readings.txt"
 TYPE_CODE = {"build": "b", "review": "r", "scan": "s", "plan": "p"}
 
 
 PUBLIC_ROW_KEYS = ("provider", "kind", "jobs", "good_jobs", "success_pct", "cents_per_good_job",
                    "good_jobs_per_running_hour", "tokens_per_s", "speed_runs", "build_briefs", "build_lands",
-                   "land_pct", "cents_per_landed_build", "verdict", "best_value")
+                   "land_pct", "cents_per_landed_build", "cents_per_landed_build_max", "cost_basis", "verdict", "about_lowest")
 
 
 class Incomplete(Exception):
@@ -96,17 +106,125 @@ def plan_cost(con, lane, a, u, strict):
     return usd, periods
 
 
+def metered_use(readings, a, u):
+    """(share of the allowance used in [a, u), whether the readings cover it to the end) from [(time, used fraction)],
+    or None without a reading in the window. The levels at both ends lie on a line between the readings around them.
+    A reset starts again from zero; a single reading that dips and recovers is a glitch."""
+    pts = [p for i, p in enumerate(readings)
+           if not (0 < i < len(readings) - 1 and p[1] < readings[i - 1][1] <= readings[i + 1][1])]
+    inside = [p for p in pts if a <= p[0] <= u]
+    if not inside:
+        return None
+    before, after = [p for p in pts if p[0] < a], [p for p in pts if p[0] > u]
+    last = inside[0][1]
+    if before and before[-1][1] <= last:
+        (t0, f0), (t1, f1) = before[-1], inside[0]
+        last = f0 + (f1 - f0) * ((a - t0) / (t1 - t0))
+    elif before:
+        last = 0.0
+    used = 0.0
+    for _, frac in inside:
+        used += frac - last if frac >= last else frac
+        last = frac
+    end = inside[-1][0]
+    if after and after[0][1] > last:
+        used += (after[0][1] - last) * ((u - end) / (after[0][0] - end))
+    return used, bool(after) or last >= RAN_OUT or u - end <= MAX_GAP
+
+
+def plan_readings(path, go_log, until):
+    """{(lane, window): [(time, used fraction)]} from the hand-read file and the hourly OpenCode Go log
+    ("12-22 01:00Z", then the 5-hour, weekly and monthly percent, tab separated; it has no year)."""
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        m = re.match(r"(\w+) (\w+)=([\d.]+) at=(\S+) (\S+)$", line)
+        if m:
+            out.setdefault((m[1], m[2]), []).append((parse(f"{m[4]}T{m[5]}"), float(m[3]) / 100))
+    for line in go_log.read_text(encoding="utf-8").splitlines() if go_log.is_file() else []:
+        m = re.match(r"(\d\d-\d\d) (\d\d:\d\dZ)\t[\d.]+\t([\d.]+)\t([\d.]+)\t", line)
+        if m:
+            at = parse(f"{until.year}-{m[1]}T{m[2]}")
+            if at > until + dt.timedelta(days=30):
+                at = parse(f"{until.year - 1}-{m[1]}T{m[2]}")
+            for window, pct in (("weekly", m[3]), ("monthly", m[4])):
+                out.setdefault(("godeepseek", window), []).append((at, float(pct) / 100))
+    return out
+
+
+def meter_notes(path):
+    """{lane: [(window, used fraction, read at, allowance start)]} from the swarm's hand-read meter lines:
+    "lane weekly=40 reset_weekly=2026-01-08T00:00Z at=2026-01-05 12:00Z". No file: no evidence."""
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        at = re.search(r"\bat=(\d{4}-\d\d-\d\d)[ T](\d\d:\d\dZ)", line)
+        if line.startswith("#") or not at:
+            continue
+        read, kv = parse("T".join(at.groups())), dict(re.findall(r"(\w+)=(\S+)", line))
+        for window in ("weekly", "monthly"):
+            if re.fullmatch(r"\d+(\.\d+)?", kv.get(window, "")):
+                reset = re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d", kv.get("reset_" + window, ""))
+                end = parse(reset.group() + "Z") if reset else read
+                out.setdefault(line.split()[0], []).append(
+                    (window, float(kv[window]) / 100, read, end - dt.timedelta(days=ALLOWANCE_DAYS[window])))
+    return out
+
+
+def month_share(lane, window):
+    """The share of the monthly price that one full allowance of this window stands for."""
+    days = ALLOWANCE_DAYS[window]
+    return WEEK_SHARE.get(lane, days / 30) if days == 7 else days / 30
+
+
+def plan_basis(con, lanes, a, u, even_usd, notes, readings):
+    """(USD, basis, most USD) for a plan. "used": the window pays for the share of the allowance used in it.
+    "floor": used faster than an even spread, but the readings do not cover the window, so the real cost is higher;
+    at most a whole allowance. "even": nothing shows faster use. The even spread is the least a plan can cost."""
+    month = even_usd * 720 / HOURS
+    cost, basis, most, metered = even_usd, "even", None, False
+    for window in ALLOWANCE_DAYS:
+        use = metered_use(sorted([(parse(ts), frac) for ts, frac in con.execute(
+            "select ts, used_frac from meter where lane=? and window=? and used_frac is not null", (lanes[0], window))]
+            + readings.get((lanes[0], window), [])), a, u)
+        if use is None:
+            continue
+        metered = True
+        used_usd = month * month_share(lanes[0], window) * use[0]
+        if used_usd > cost:
+            cost, basis = used_usd, "used" if use[1] else "floor"
+            most = None if use[1] else month * month_share(lanes[0], window)
+    for window, frac, read, start in [] if metered else notes.get(lanes[0], []):
+        days = ALLOWANCE_DAYS[window]
+        if read <= a or start >= u:  # a note about another period says nothing about this window
+            continue
+        if frac >= RAN_OUT:  # only the end is known: split the allowance by the tokens (else jobs) that used it
+            rows = [(parse(ts), tok) for ts, tok in con.execute(
+                "select started, coalesce(tok_in_fresh,0)+coalesce(tok_cache_read,0)+coalesce(tok_output,0) from jobs"
+                f" where lane in ({','.join('?' * len(lanes))}) and started>=? and started<?",
+                (*lanes, start.strftime(FMT), read.strftime(FMT)))]
+            weigh = (lambda tok: tok) if any(tok for _, tok in rows) else (lambda tok: 1)
+            total = sum(weigh(tok) for _, tok in rows)
+            share = sum(weigh(tok) for t, tok in rows if a <= t < u) / total if total else 0.0
+            used_usd = month * month_share(lanes[0], window) * share
+            if used_usd > cost:
+                cost, basis, most = used_usd, "used", None
+        elif basis == "even" and frac > (read - start) / dt.timedelta(days=days):
+            basis, most = "floor", month * month_share(lanes[0], window)
+    return cost, basis, most
+
+
 def landed_builds(rows):
     return len({r["brief_id"] for r in rows if r["brief_type"] == "build" and r["landed"] == 1})
 
 
-def group_metrics(con, name, billing, lanes, j, a, u, strict):
+def group_metrics(con, name, billing, lanes, j, a, u, strict, notes, readings):
     """One provider's numbers, in the private object's shape (the reference's semantics). The public row is
     derived from this by public_row()."""
     good = [r for r in j if r["success"] == 1]
     builds = {r["brief_id"] for r in j if r["brief_type"] == "build"}
+    basis = most = None
     if billing == "plan":
         usd, periods = plan_cost(con, lanes[0], a, u, strict)
+        usd, basis, most = plan_basis(con, lanes, a, u, usd, notes, readings)
         costed = j
     elif billing == "unmetered":  # paid, but the cost is not recorded per job: leave it blank, never 0
         usd, periods, costed = 0.0, None, []
@@ -139,6 +257,7 @@ def group_metrics(con, name, billing, lanes, j, a, u, strict):
         "land_pct": round(100 * landed_builds(j) / len(builds), 1) if len(builds) >= MIN_JOBS else None,
         "cost_usd": round(usd, 4) if ok else None, "cost_jobs": len(costed), "cost_good": kg, "cost_landed": kl,
         "cents_per_good_job": cents_good, "cents_per_landed_build": cents_land, "cost_periods": periods,
+        "cost_basis": basis, "cents_per_landed_build_max": round(100 * most / kl, 2) if most and kl else None,
         "tokens_per_good_job": round(sum(r["tok_in_fresh"] + r["tok_cache_read"] + r["tok_output"] for r in kk) / tg)
         if len(kk) >= MIN_JOBS and tg else None,
         "tokens_jobs": len(kk),
@@ -154,7 +273,7 @@ def group_metrics(con, name, billing, lanes, j, a, u, strict):
     }
 
 
-def public_row(name, billing, m, j):
+def public_row(name, billing, m, j, basis, most):
     """The public page's row: the same numbers as the private object, with the public rules
     (free lanes cost 0; speed median over runs above 0 tokens/s, as an integer)."""
     speeds = [r["tps"] for r in j if r["tps"] is not None and r["tps"] > 0]
@@ -169,11 +288,19 @@ def public_row(name, billing, m, j):
         "tokens_per_s": round(statistics.median(speeds)) if len(speeds) >= MIN_SPEED_RUNS else None,
         "speed_runs": len(speeds), "build_briefs": m["build_briefs"], "build_lands": m["landed_builds"],
         "land_pct": m["land_pct"], "cents_per_landed_build": cents_land,
-        "verdict": "Not judged" if m["land_pct"] is None else "Keep" if m["land_pct"] >= 20.0 else "Drop", "best_value": False,
+        "cents_per_landed_build_max": most, "cost_basis": basis,
+        "verdict": "Not judged" if m["land_pct"] is None else "Keep" if m["land_pct"] >= 20.0 else "Drop", "about_lowest": False,
     }
 
 
-def build(con, until):
+def about_lowest(rows):
+    """The cheapest landed build, and every other whose gap to it chance alone could give (95%) for so few landings."""
+    low = min(rows, key=lambda r: (r["cents_per_landed_build"], -r["build_lands"], r["provider"]), default=None)
+    return [r for r in rows if r is low or math.log(r["cents_per_landed_build"] / low["cents_per_landed_build"])
+            < 1.96 * math.sqrt(1 / r["build_lands"] + 1 / low["build_lands"])]
+
+
+def build(con, until, meters=None, readings=None):
     a = until - dt.timedelta(hours=HOURS)
     jobs = [dict(r) for r in con.execute(
         "select * from jobs where started>=? and started<? order by started",
@@ -185,19 +312,16 @@ def build(con, until):
     if too_many:
         raise Incomplete(f"unknown lane mapping with 10+ jobs: {too_many}; add it to GROUPS")
     counts = Counter(r["lane"] for r in jobs)
-    thin = set(unknown)  # the note names only lanes that really had under 10 jobs
-    for pid, _, _, lanes in GROUPS:
-        if pid not in PRIVATE_ONLY and 0 < sum(counts[lane] for lane in lanes) < MIN_JOBS:
-            thin |= {lane for lane in lanes if counts[lane]}
-    excluded = sorted(thin)
     hidden = any(counts[lane] for lane in known - public_lanes)
+    meters = meters or {}
     providers, public, job_rows = [], [], []
     for pid, name, billing, lanes in GROUPS:
         j = [r for r in jobs if r["lane"] in lanes]
         if not j:
             continue
         public_group = len(j) >= MIN_JOBS and pid not in PRIVATE_ONLY
-        m = group_metrics(con, name, billing, lanes, j, a, until, strict=public_group)
+        m = group_metrics(con, name, billing, lanes, j, a, until, strict=public_group, notes=meters, readings=readings or {})
+        basis, most = m.pop("cost_basis"), m.pop("cents_per_landed_build_max")  # the private object keeps its shape
         m["id"] = pid
         providers.append(m)
         for r in j:
@@ -206,24 +330,40 @@ def build(con, until):
                              2 if r["landed"] == 1 and r["brief_type"] == "build" else 1 if r["success"] == 1 else 0,
                              TYPE_CODE.get(r["brief_type"], "o")])
         if public_group:
-            public.append(public_row(name, billing, m, j))
+            public.append(public_row(name, billing, m, j, basis, most))
     if not public:
         raise Incomplete("no provider reached 10 jobs in the window")
     public.sort(key=lambda r: KIND_ORDER.index(r["kind"]))  # stable: plan, pay as you go, trial credit, free
-    candidates = [r for r in public if r["kind"] != "free" and r["verdict"] == "Keep" and r["cents_per_landed_build"] is not None]
-    if candidates:
-        min(candidates, key=lambda r: (r["cents_per_landed_build"], -r["build_lands"], r["provider"]))["best_value"] = True
+    # a floor is not a cost, so a plan that only has one cannot be named the cheapest
+    candidates = [r for r in public if r["kind"] != "free" and r["cost_basis"] != "floor" and r["verdict"] == "Keep" and r["cents_per_landed_build"] is not None]
+    for r in about_lowest(candidates):
+        r["about_lowest"] = True
     as_of = until.strftime("%Y-%m-%d %H:%M UTC")
     days = HOURS // 24
+    on = {b: listed([r["provider"] for r in public if r["cost_basis"] == b]) for b in ("used", "even", "floor")}
+    plan_notes = ["A plan is a flat price, not a per-job charge, so its cost depends on how long the allowance lasts."]
+    if on["used"]:
+        half = [name for _, name, _, lanes in GROUPS if WEEK_SHARE.get(lanes[0]) == 0.5 and name in on["used"]]
+        week = "A weekly limit counts as 7/30 of the monthly price" + (
+            f", except for {listed(half)}, where a week's limit is half the month's." if half else ".")
+        plan_notes.append(f"Charged for the allowance used: {on['used']}. The cost is the monthly price times the share of the allowance used in the window, from the provider's usage readings. If part of the allowance is never used, the real cost is higher. {week} Where we only recorded that a plan ran out, we split it by tokens.")
+    if on["floor"]:
+        plan_notes.append(f"At least: {on['floor']}. It used its allowance faster than an even spread, but our readings do not cover the whole window. The cost shown is the least it can be, and it is never marked among the lowest.")
+    if on["even"]:
+        plan_notes.append(f"Even spread: {on['even']}. The cost is {days}/30 of the monthly price, which assumes the plan lasts the month. We have not shown that it does.")
     notes = [
-        f"Window: {HOURS} hours to {as_of}; jobs are counted from their start time and each build brief once per provider, so retries do not inflate a denominator.",
-        "Good jobs are the swarm's shared success count (a build: a commit or a named report; a review: a VERDICT line). Good jobs per running hour = good jobs divided by the hours those jobs ran.",
-        f"Cost per good job: plan lanes use the plan price in force for {days}/30 of a month divided by good jobs (not a per-job charge); pay-as-you-go and trial lanes use their telemetry cost (reported or estimated); free lanes are 0 and a paid lane whose cost is not metered is blank. Pay-as-you-go and trial cost per good job counts only good jobs with a recorded cost, and cost is blank when under half a lane's jobs have one. Plan prices appear nowhere on the page.",
-        f"Keep or drop is judged on builds only: landed build briefs divided by build briefs, kept at 20% or more. Reviews, scans and plan jobs are not in the denominator. Providers with fewer than {MIN_JOBS} build briefs are not judged.",
-        "Best value is the kept non-free provider with the lowest cost per landed build.",
-        "Savant and SubQ are one group (the SubQ Savant lanes). SubQ is paid, but its per-call cost is not recorded in telemetry, so the group's cost is left blank rather than shown as 0.",
-        "Tokens/s is the median over measured runs and is blank under 10 runs.",
-        f"Lanes with fewer than {MIN_JOBS} jobs in the window ({', '.join(excluded) or 'none'}) and lanes without jobs in the window are left out. No quota, renewal or account details are shown.",
+        f"The window is {HOURS} hours, to {as_of}. Jobs are counted from their start time. Each build counts once per provider, so retries do not lower the landed share.",
+        "A good build leaves a commit or a named report. A good review or scan leaves a written verdict. A good plan job finishes without failing.",
+        "A landed build was merged into the project's main branch.",
+        "Good jobs per running hour is good jobs divided by the hours that provider's jobs ran.",
+        *(plan_notes if any(on.values()) else []),
+        "Cost per good job is a provider's whole cost in the window divided by its good jobs. Cost per landed build divides the same cost by landed builds, so it includes reviews and failed jobs.",
+        "Pay-as-you-go and trial cost is the recorded cost, reported or estimated, and counts only jobs that have one. When under half of a provider's jobs have one, the cost shows as not recorded.",
+        f"Keep or drop is judged on builds only. Reviews, scans and plan jobs do not count. Providers with fewer than {MIN_JOBS} builds are not judged.",
+        "Savant and SubQ are counted as one provider. SubQ is paid, but its cost per call is not recorded, so no cost is shown.",
+        f"Tokens/s is the median over measured runs, and blank under {MIN_SPEED_RUNS} runs.",
+        f"Providers with fewer than {MIN_JOBS} jobs in the window are left out.",
+        "Providers marked about equal have a cost per landed build so close to the lowest that chance could explain the gap, given how few builds landed (95% level).",
     ] + (["Claude plan jobs and Claude API jobs on models larger than Haiku are not shown."] if hidden else [])
     start, end = a.strftime(FMT), until.strftime(FMT)
     pub = {"window": f"{HOURS} hours to {as_of}", "as_of": as_of, "start": start, "end": end,
@@ -234,6 +374,10 @@ def build(con, until):
             "job_fields": ["provider_index", "start_min", "run_min", "state_0failed_1good_2landed", "type_b_r_s_p_o"],
             "providers": providers, "jobs": sorted(job_rows, key=lambda r: (r[1], r[0], str(r)))}
     return pub, priv
+
+
+def listed(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1] if names else ""
 
 
 def write_atomic(path, text):
@@ -290,7 +434,8 @@ def main(argv=None):
         con = sqlite3.connect(f"file:{urllib.parse.quote(str(db.resolve()))}?mode=ro", uri=True, timeout=20)
         con.row_factory = sqlite3.Row
         try:
-            pub, priv = build(con, until)
+            pub, priv = build(con, until, meter_notes(db.with_name("METERS.md")),
+                              plan_readings(READINGS, db.with_name("QUOTA_LOG.tsv"), until))
         finally:
             con.close()
     except Exception as exc:  # any failure: say why, keep the published file, exit 1

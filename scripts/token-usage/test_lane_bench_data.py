@@ -38,6 +38,9 @@ class LaneBench(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
         self.db = self.dir / "telemetry.db"
+        patch = mock.patch.object(lbd, "READINGS", self.dir / "plan_readings.txt")  # not the real readings
+        patch.start()
+        self.addCleanup(patch.stop)
         self.con = sqlite3.connect(self.db)
         self.con.executescript(SCHEMA)
         self.n = 0
@@ -96,6 +99,105 @@ class LaneBench(unittest.TestCase):
         prov = {p["name"]: p for p in json.loads(priv.read_text())["providers"]}
         self.assertIsNone(prov["Savant + SubQ"]["cost_usd"])
 
+    def rows_and_notes(self):
+        out = self.dir / "out.json"
+        self.assertEqual(self.run_main(out=out), 0)
+        data = json.loads(out.read_text())
+        return {r["provider"]: r for r in data["rows"]}, " ".join(data["notes"])
+
+    def judged_builds(self):  # 12 landed builds each, so both paid lanes are judged and compete on cost
+        for hour in range(24, 48, 2):
+            self.job("fireworks", "build", success=1, landed=1, hour=hour)
+            self.job("deepseek", "build", success=1, landed=1, hour=hour, cost=0.10)
+
+    def meter(self, window, *readings):
+        self.con.executemany("INSERT INTO meter VALUES (?, 'fireworks', ?, ?)",
+                             [(stamp(START + dt.timedelta(hours=h)), window, frac) for h, frac in readings])
+        self.con.commit()
+
+    def test_plan_that_ran_out_pays_for_the_share_used(self):
+        # 0.1 at -10 h and 0.3 at +10 h: 0.2 at the start, so 80% of the month was used here, not 2/30
+        self.meter("monthly", (-10, 0.1), (10, 0.3), (15, 0.0), (20, 0.7), (30, 1.0), (40, 1.0))  # one glitch reading
+        rows, notes = self.rows_and_notes()
+        self.assertEqual(rows["Fireworks"]["cost_basis"], "used")
+        self.assertAlmostEqual(rows["Fireworks"]["cents_per_good_job"], 100 * 8 * 0.8 / 12, places=2)
+        self.assertIn("Charged for the allowance used: Fireworks.", notes)
+        self.assertNotIn("Even spread:", notes)
+
+    def test_running_out_changes_the_lowest_cost(self):
+        self.judged_builds()
+        self.assertTrue(self.rows_and_notes()[0]["Fireworks"]["about_lowest"])
+        self.meter("pass", (-1, 0.0), (0, 0.0), (30, 1.0))
+        rows, _ = self.rows_and_notes()
+        self.assertFalse(rows["Fireworks"]["about_lowest"])
+        self.assertTrue(rows["DeepSeek paid (Zen)"]["about_lowest"])
+
+    def test_plan_still_running_pays_for_the_share_its_meter_shows(self):
+        # 0.5 at +40 h and 0.7 at +56 h: 0.6 at the window end
+        self.meter("monthly", (0, 0.0), (40, 0.5), (56, 0.7))
+        fw = self.rows_and_notes()[0]["Fireworks"]
+        self.assertEqual((fw["cost_basis"], fw["cents_per_good_job"]), ("used", round(100 * 8 * 0.6 / 12, 3)))
+
+    def test_readings_that_stop_early_give_a_floor_that_cannot_win(self):
+        self.judged_builds()
+        (self.dir / "plan_readings.txt").write_text(
+            f"# note\nfireworks weekly=0 at={stamp(START).replace('T', ' ')}\n"
+            f"fireworks weekly=55 at={stamp(START + dt.timedelta(hours=36)).replace('T', ' ')}\n")
+        rows, notes = self.rows_and_notes()
+        fw = rows["Fireworks"]
+        self.assertEqual((fw["cost_basis"], fw["about_lowest"]), ("floor", False))
+        self.assertAlmostEqual(fw["cents_per_landed_build"], 100 * 8 * 7 / 30 * 0.55 / fw["build_lands"], places=2)
+        self.assertAlmostEqual(fw["cents_per_landed_build_max"], 100 * 8 * 7 / 30 / fw["build_lands"], places=2)
+        self.assertTrue(rows["DeepSeek paid (Zen)"]["about_lowest"])
+        self.assertIn("At least: Fireworks.", notes)
+
+    def test_hourly_go_log_is_read_without_a_year(self):
+        (self.dir / "QUOTA_LOG.tsv").write_text("12-22 01:00Z\t2\t10\t43\t1.0\n12-24 01:05Z\t0\t98\t86\t1.3\nbad line\n")
+        got = lbd.plan_readings(self.dir / "none", self.dir / "QUOTA_LOG.tsv", dt.datetime(2027, 1, 2))
+        self.assertEqual(got[("godeepseek", "monthly")], [(dt.datetime(2026, 12, 22, 1), 0.43), (dt.datetime(2026, 12, 24, 1, 5), 0.86)])
+
+    def test_costs_within_chance_of_the_lowest_are_about_equal(self):
+        rows = [{"provider": p, "cents_per_landed_build": c, "build_lands": n} for p, c, n in
+                (("A", 3.5, 21), ("B", 4.6, 71), ("C", 17.0, 101))]
+        self.assertEqual([r["provider"] for r in lbd.about_lowest(rows)], ["A", "B"])
+        self.assertEqual(lbd.about_lowest([]), [])
+
+    def test_plan_without_a_run_out_is_named_as_even_spread(self):
+        self.meter("monthly", (0, 0.10), (47, 0.12))
+        rows, notes = self.rows_and_notes()
+        self.assertEqual(rows["Fireworks"]["cost_basis"], "even")
+        self.assertIn("Even spread: Fireworks.", notes)
+
+    def test_plan_empty_before_the_window_never_costs_less_than_the_even_spread(self):
+        self.meter("monthly", (-20, 1.0), (5, 1.0), (40, 1.0))
+        fw = self.rows_and_notes()[0]["Fireworks"]
+        self.assertEqual((fw["cost_basis"], fw["cents_per_good_job"]), ("even", round(100 * 8 * 2 / 30 / 12, 3)))
+
+    def test_weekly_run_out_from_the_meter_notes_is_split_by_tokens(self):
+        for hour in (-30, -20, -10, -5):  # 4 of the week's 16 equal jobs ran before the window
+            self.job("fireworks", "review", success=1, hour=hour, tok=(1000, 2000, 300))
+        reset, read = START + dt.timedelta(days=5), stamp(UNTIL).replace("T", " ")
+        (self.dir / "METERS.md").write_text(f"# note\nfireworks 5h=0 weekly=100.01 reset_weekly={stamp(reset)} at={read}\n")
+        fw = self.rows_and_notes()[0]["Fireworks"]
+        self.assertEqual(fw["cost_basis"], "used")
+        self.assertAlmostEqual(fw["cents_per_good_job"], 100 * 8 * 7 / 30 * 12 / 16 / 12, places=2)
+
+    def test_a_week_that_is_half_the_month_costs_half_the_monthly_price(self):
+        self.con.execute("INSERT INTO lane_hist VALUES ('commandcode', ?, 10.0, 'month')", (stamp(START),))
+        for hour in range(10):
+            self.job("commandcode", "review", success=1, hour=hour, tok=(1000, 2000, 300))
+        at = stamp(UNTIL).replace("T", " ")
+        (self.dir / "METERS.md").write_text(f"commandcode weekly=100 reset_weekly={stamp(START + dt.timedelta(days=5))} at={at}\n")
+        rows, notes = self.rows_and_notes()
+        self.assertEqual((rows["Command Code"]["cost_basis"], rows["Command Code"]["cents_per_good_job"]), ("used", 50.0))
+        self.assertIn("except for Command Code, where a week's limit is half the month's.", notes)
+
+    def test_meter_note_counts_only_when_it_overlaps_the_window(self):
+        for read, basis in ((START - dt.timedelta(days=1), "even"), (UNTIL, "floor")):
+            at = stamp(read).replace("T", " ")
+            (self.dir / "METERS.md").write_text(f"fireworks weekly=98 reset_weekly={stamp(read + dt.timedelta(days=2))} at={at}\n")
+            self.assertEqual(self.rows_and_notes()[0]["Fireworks"]["cost_basis"], basis)
+
     def test_public_file_has_only_public_keys(self):
         out = self.dir / "out.json"
         self.run_main(out=out)
@@ -104,7 +206,7 @@ class LaneBench(unittest.TestCase):
         self.assertEqual(data["end"], "2026-12-22T08:00Z")
         keys = set().union(*(r.keys() for r in data["rows"]))
         self.assertEqual(keys, set(lbd.PUBLIC_ROW_KEYS))
-        text = json.dumps(data["rows"]).lower()  # the notes name "quota" on purpose; the rows must not
+        text = json.dumps(data["rows"]).lower()
         for word in ("api_key", "secret", "monthly_usd", "quota", "session_text", "prompt", "price"):
             self.assertNotIn(word, text, word)
 
@@ -172,7 +274,7 @@ class LaneBench(unittest.TestCase):
         self.assertNotIn("Claude API (larger models)", names)
         notes = " ".join(json.loads(out.read_text())["notes"])
         self.assertNotIn("apiopus", notes)
-        self.assertIn("(hamster, mystery)", notes)
+        self.assertNotIn("mystery", notes)  # the notes never name a lane id
         self.assertIn("models larger than Haiku are not shown", notes)
         self.assertEqual(sorted(names), ["DeepSeek paid (Zen)", "Fireworks", "OpenCode Free"])  # 10+ jobs only
 
