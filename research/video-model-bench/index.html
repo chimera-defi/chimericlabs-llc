@@ -121,6 +121,8 @@ details > * + *, details > * + .chart { margin-top: var(--gap-s); }
 .big{font-size:20px}
 .rank{width:100%}
 @media (min-width:900px){.fit td{white-space:normal}}
+/* A caption wraps to the screen while its wide table scrolls. */
+@media (max-width:640px){.scroll caption{max-width:calc(100vw - 48px)}}
 .rank th,.rank td{white-space:normal;vertical-align:top}
 .rank th:nth-child(2),.rank .sc{width:34%;text-align:left}
 /* A score out of 5 as a bar from zero, so rows compare at a glance. */
@@ -182,7 +184,7 @@ details > * + *, details > * + .chart { margin-top: var(--gap-s); }
 <p class="big"><strong class="key">Pay for Seedance 2.5 at 720p when a face or hand has to change.</strong> Animate everything else in code.</p>
 <ul>
 <li><strong>It fails least.</strong> 5 of its 6 clips were usable. veo3.1-fast, our earlier pick, managed 2 of 6.</li>
-<li><strong>In the blind test, only Seedance made a usable clip of the boy on the train.</strong> Expect re-rolls: at this setting, one of two worked.</li>
+<li><strong>In the blind test, only Seedance made a usable clip of the boy on the train.</strong> Expect re-rolls: at 720p, one of its two 5 s clips worked and its one 8 s clip did not.</li>
 <li><strong>It is not the cheapest.</strong> Gemini Omni cost $0.84 per usable clip, but only 1 of 3 worked.</li>
 </ul>
 <div class="scroll"><table class="table rank"><caption class="meta">Blind test, 25 Nov 2026: 27 clips of three shots. Score is the mean of three AI judges, 1 to 5. A clip is usable if two of them gave it 4 or more.</caption>
@@ -197,7 +199,7 @@ details > * + *, details > * + .chart { margin-top: var(--gap-s); }
 </tbody></table></div>
 <div class="scroll"><table class="table pick"><caption class="meta">When something else fits better. The two cheaper models come from our <a href="#frontier">first test</a> and were not in the blind one.</caption><thead><tr><th scope="col">When you need</th><th scope="col">Use</th><th scope="col" class="num">Price</th><th scope="col">Why</th></tr></thead><tbody>
 <tr><th scope="row">Camera moves, folds, a landing, breathing, a train entering a tunnel</th><td>Code</td><td class="num">$0 a re-render</td><td>Our film did all of these in code. A fix is repeatable; a new clip is another roll.</td></tr>
-<tr><th scope="row">A rigid object moving through depth, like a train leaving a tunnel</th><td>Code over a still picture</td><td class="num">$0.03 for the still</td><td>Three blind reviewers all ranked it first. <a href="#firstlast">See the test</a>.</td></tr>
+<tr><th scope="row">A rigid object moving through depth, like a train leaving a tunnel</th><td>Code over a still picture</td><td class="num">$0.03 for the still</td><td>Three AI reviewers, scoring blind, all ranked it first. <a href="#firstlast">See the test</a>.</td></tr>
 <tr><th scope="row">Lively motion for less</th><td>kling-v3 (std)</td><td class="num">$0.336 per 5 s</td><td>Highest score in the first test, 4.33 of 5.</td></tr>
 <tr><th scope="row">A faithful clip with little motion</th><td>MiniMax-Hailuo-2.3-Fast</td><td class="num">$0.149 per 6 s</td><td>Top marks for identity and clean frames. It returned <code>service_unavailable</code> on 22 Nov.</td></tr>
 </tbody></table></div>
@@ -227,7 +229,6 @@ details > * + *, details > * + .chart { margin-top: var(--gap-s); }
 <details><summary>How the blind test worked</summary>
 <p>Seven models ran three shots from our Ghibli-style films: a still scene, a camera move over reeds, and the boy on the train. Seedance 2.5 and veo3.1-fast ran each shot twice.</p>
 <ul><li>The rule, set before unblinding: a challenger replaces veo3.1-fast only if its mean is at least 0.5 higher, 2 of 3 judges score it above veo on 2 of 3 shots, a full-size look finds no defect veo lacks, and its cost per usable clip is at most 3 times veo's. Seedance 2.5 passed the first three (+0.89; Opus on all three shots, Fable on two) and missed the fourth: at the 25 Nov prices it cost 3.11 times veo's $0.42 per usable clip, so veo stayed our film kit's default, and still was on 29 Nov. At veo's $0.60 price Seedance costs 0.73 times as much, under the limit, if its 25 Nov price still holds. Seedance is this page's pick. <a href="#veo-price">(note 1)</a></li>
-<li>Per usable second the two are close: about $0.26 for Seedance (5 s clips) and $0.23 for veo (8 s clips).</li>
 <li>8 s test on the boy shot: Seedance 2.5 scored 3.33 at $1.74, Gemini Omni 1.2 Flash 3.00 at $0.45.</li>
 <li>What the full-size look found besides the beetle: MiniMax-H3 moved the camera on a locked-off shot, and veo3.1-fast's first boy clip drew a red streak across the eye. No Seedance clip had a defect veo lacked. On the still scene Gemini Omni and wan3.0 held the locked camera; an earlier 480p Seedance boy clip kept a clean, stable face.</li>
 <li>Judges saw 8 still frames from the first 5 s of each clip, or from the full 8 s in the longer test.</li>
@@ -690,7 +691,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <figure class="pic best"><img src="img/cut9-dusk.jpg" width="640" height="360" style="aspect-ratio:640 / 360" loading="lazy" alt="Cut 9 at 36.5 s: at dusk the boy holds his empty palm out of the window over a dark lake"><figcaption><b>veo: the dusk wait</b><span>Cut 9, 36.5 s &middot; take dusk_a</span></figcaption></figure>
 </div>
 <p class="meta">Outlined: a veo take. Stills from the 720p cut on the <a href="../ghibli-claude/">film page</a>.</p>
-<div class="scroll"><table class="table"><caption class="meta">Measured from the cost log. veo3.1-fast was $0.14 per 8 s clip as billed; flare keyframes with reference images were $0.09 to $0.11.</caption><thead><tr><th scope="col">Run</th><th scope="col" class="num">Clips</th><th scope="col" class="num">USD</th><th scope="col">Result</th></tr></thead><tbody>
+<div class="scroll"><table class="table fit"><caption class="meta">Measured from the cost log. veo3.1-fast was $0.14 per 8 s clip as billed; flare keyframes with reference images were $0.09 to $0.11.</caption><thead><tr><th scope="col">Run</th><th scope="col" class="num">Clips</th><th scope="col" class="num">USD</th><th scope="col">Result</th></tr></thead><tbody>
 <tr><th scope="row">Attempt B: ChatGPT keyframes, veo3.1-fast</th><td class="num">13</td><td class="num">$1.82</td><td>Not reused for character shots: a different boy, the camera outside the carriage, a gibberish sign, a stray child, strangers in the tram.</td></tr>
 <tr><th scope="row">Cut 9: 4 flare keyframes</th><td class="num">0</td><td class="num">$0.39</td><td>Built on frames of the code-built cut 8, so the boy and the train match the rest of the film.</td></tr>
 <tr><th scope="row">Cut 9: 5 veo3.1-fast takes</th><td class="num">5</td><td class="num">$0.70</td><td>Used: boy_close, tunnel_b, dusk_a. Rejected: tunnel_a. boy_probe was used until review round 5.</td></tr>
@@ -737,7 +738,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 </details>
 <details id="film"><summary>Film cost</summary>
 <p><strong class="key">$3 to $7 at API prices</strong> is the estimated cost to generate a first cut, roughly an order of magnitude below the token cost of a code cut. The <a href="../ghibli-claude/">Ghibli Claude</a> cuts used code, ChatGPT Instant images, Claude builders and Fable reviews.</p>
-<div class="scroll"><table class="table"><caption class="meta">Cost of each way to make a 42 s cut. Measured where marked, otherwise an estimate from the measured unit prices. Our plans cost $200 a month for Claude and $20 for ChatGPT; video has no plan route through the gateway in our setup (two Google Flow clips on a Plus plan are in the data table).</caption><thead><tr><th scope="col">Way</th><th scope="col">Cost at API prices</th><th scope="col">Effective price on a plan</th><th scope="col">Basis</th></tr></thead><tbody>
+<div class="scroll"><table class="table fit"><caption class="meta">Cost of each way to make a 42 s cut. Measured where marked, otherwise an estimate from the measured unit prices. Our plans cost $200 a month for Claude and $20 for ChatGPT; video has no plan route through the gateway in our setup (two Google Flow clips on a Plus plan are in the data table).</caption><thead><tr><th scope="col">Way</th><th scope="col">Cost at API prices</th><th scope="col">Effective price on a plan</th><th scope="col">Basis</th></tr></thead><tbody>
 <tr><th scope="row">Code-built cut, art from ChatGPT</th><td>Tens of dollars of model tokens per cut</td><td>$0 until a limit: tokens on the $200 Claude plan, art on the $20 ChatGPT plan. Past either limit the work stops. The film took 18.6% of a week&rsquo;s Claude use on our host (<a href="../ghibli-claude/">film page</a>).</td><td>Measured in tokens: about 1.3M builder tokens plus 0.14M Fable planning for the last cut. The one dollar figure we have is $55 to $63 for version 3, and its planner part is an estimate. Art was a $20 plan.</td></tr>
 <tr><th scope="row">Generated, one pass</th><td>About $3.2</td><td>Keyframes could be $0 on the ChatGPT plan until the cap; clips are API only</td><td>Estimate: 13 keyframes at about $0.10 (attempt B measured $0.09 to $0.11 per keyframe with reference images) plus 13 Hailuo clips at $0.149.</td></tr>
 <tr><th scope="row">Generated, with re-rolls</th><td>About $6 to $7</td><td>Keyframes could be $0 on the ChatGPT plan until the cap; clips are API only</td><td>Estimate: two tries per shot. Each re-roll is $0.15 to $0.34 for a clip and is random.</td></tr>
@@ -906,7 +907,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <p class="meta">Boy reaches for the bird</p></div></div>
 </details>
 <details><summary>Clip prices and notes</summary>
-<div class="scroll"><table class="table"><caption class="meta">One run per tested model and start frame. Lengths round to whole seconds.</caption><thead><tr><th scope="col">Model</th><th scope="col" class="num">Price per clip (USD)</th><th scope="col">Length</th><th scope="col">Notes</th></tr></thead><tbody>
+<div class="scroll"><table class="table fit"><caption class="meta">One run per tested model and start frame. Lengths round to whole seconds.</caption><thead><tr><th scope="col">Model</th><th scope="col" class="num">Price per clip (USD)</th><th scope="col">Length</th><th scope="col">Notes</th></tr></thead><tbody>
 <tr><th scope="row">wan2.6-i2v-flash</th><td class="num">0.084</td><td>5 s</td><td>Cheapest; the train changed colour and shape</td></tr>
 <tr><th scope="row">MiniMax-Hailuo-2.3-Fast</th><td class="num">0.149</td><td>6 s</td><td>Most faithful, clean push-in, little motion</td></tr>
 <tr><th scope="row">veo3.1-fast</th><td class="num">0.140 as billed</td><td>8 s</td><td>Natural blink; a thin line artifact across the wolf</td></tr>
