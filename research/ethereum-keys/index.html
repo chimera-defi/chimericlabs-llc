@@ -406,7 +406,7 @@
     <p class="note">Dates from the <a href="https://pq.ethereum.org/plan/" target="_blank" rel="noopener">EF plan</a>, read December 24. On the <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">December 22 developer call</a>, several teams called Q1 unrealistic for Izar. Late April or early May looked likelier.</p>
 
     <h3 id="network">Why larger validators help</h3>
-    <p>New signatures are about 23 times larger, <a href="https://x.com/jchaskin22/status/2131811453548085565" target="_blank" rel="noopener">by one researcher's figure</a>, and hard to combine. So the current draft, <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>, would let only 8,192 validators vote per epoch (6.4 minutes). Of those, 6,144 would count toward finality, chosen by size. These numbers are still under discussion.</p>
+    <p>New validator signatures are about 20 times larger in the EIP-8558 draft (1,894 bytes against 96), or about 23 times larger <a href="https://x.com/jchaskin22/status/2131811453548085565" target="_blank" rel="noopener">by one researcher's figure</a>, and hard to combine. So the current draft, <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>, would let only 8,192 validators vote per epoch (6.4 minutes). Of those, 6,144 would count toward finality, chosen by size. These numbers are still under discussion.</p>
     <table class="grid bars">
       <caption>Stake those 6,144 seats can hold, in ETH</caption>
       <thead><tr><th scope="col">If every seat held</th><th scope="col">Stake behind finality</th></tr></thead>
@@ -439,7 +439,7 @@
         <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8483" target="_blank" rel="noopener">EIP-8483</a></th><td data-label="What it does">Lets 0x01 and 0x02 validators register a post-quantum key. 0x00 cannot.</td><td data-label="Status">Scheduled for Hegotá</td></tr>
         <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8141" target="_blank" rel="noopener">EIP-8141</a></th><td data-label="What it does">Frame transactions: an account can choose its own signature check, such as a hash-based one.</td><td data-label="Status">Scheduled for Hegotá</td></tr>
         <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a></th><td data-label="What it does">Replaces BLS signing keys. 0x00 funds lock. Unregistered validators exit at once, then wait a long time to withdraw.</td><td data-label="Status">Base for Izar</td></tr>
-        <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a></th><td data-label="What it does">PQ Orbit: builds on EIP-8530, caps voters and proposes an 8,192 ETH maximum.</td><td data-label="Status">Scheduled for Izar</td></tr>
+        <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a></th><td data-label="What it does">PQ Orbit: builds on EIP-8530, caps voters and proposes an 8,192 ETH maximum.</td><td data-label="Status">Chosen as Izar headliner on December 22</td></tr>
       </tbody>
     </table>
       <ul class="plain">
