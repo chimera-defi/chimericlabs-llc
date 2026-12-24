@@ -851,6 +851,8 @@ work\tmimofree\t5\t0\t1\t0\t0\t0\t-\t0\t-\t-
             self.assertNotIn("Grok", page)
             self.assertIn("As of 2026-12-17 02:40Z. Ok rate = ok / (ok + timeouts + fails). Rows run from each provider's own first use to now.", page)
             self.assertIn("median of the three lane medians", page)
+            # the caption must not name the run lanes: their ids are also bus sender names (public leak scan)
+            self.assertIn("Savant's median run is the median of the three lane medians, not starts-weighted.", page)
             self.assertIn("whole-lane", page)
             self.assertIn("Sat-Sun 12-12/12-13", page)
             by_name = {r["provider"]: r for r in data["rows"]}
