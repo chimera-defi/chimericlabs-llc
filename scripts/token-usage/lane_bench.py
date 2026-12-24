@@ -121,9 +121,10 @@ def main():
         out_rows.append({"provider": r["provider"], **{k: r[k] for k in KEYS},
                          "window": r["first_use"] if r["provider"] in ("Codex", "Gemini") else None,
                          "prs_merged": r["prs_merged"]})
+    # Never name the run lanes: their ids are also bus sender names, which the public leak scan bans.
     caption = (f"As of {as_of}. Ok rate = ok / (ok + timeouts + fails). "
                "Rows run from each provider's own first use to now. "
-               "Savant's median run is the median of the three lane medians (savant, savantgo, subq), not starts-weighted.")
+               "Savant's median run is the median of the three lane medians, not starts-weighted.")
     notes = [
         "Codex: window 2026-12-12 to 2026-12-14 (out at 19:41Z); tokens and landed commits from daily.csv; calls and PRs are whole-lane delegate_yield totals because the 2026-12-07 and 2026-12-14 weekly rows are mixed.",
         "Gemini: window 2026-12-12 to 2026-12-14 (out ~22:0xZ); tokens not measured; calls, landed commits and PRs from the 2026-12-07 and 2026-12-14 weekly rows; Sat-Sun 12-12/12-13 cannot be separated from the 2026-12-07 week.",
