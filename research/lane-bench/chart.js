@@ -289,8 +289,8 @@ const drawAnswer = (d) => {
   const runner = kept.filter((row) => row !== pick && row.kind !== "free" && row.cents_per_landed_build !== null).sort(byLandedCost)[0];
   if (runner) picks.push(["Runner-up: ", `${runner.provider}, at ${costText(runner.cents_per_good_job)} a good job and ${costText(runner.cents_per_landed_build)} a landed build.`]);
   const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best, pick);
-  picks.push(["Speed: ", `${pick.provider} did ${fmt(pick.good_jobs_per_running_hour)} good jobs per hour of run time. ${fastest === pick
-    ? "None worth keeping was faster." : `The fastest worth keeping was ${fastest.provider}, at ${fmt(fastest.good_jobs_per_running_hour)}. Its cost per good job: ${costText(fastest.cents_per_good_job)}.`}`]);
+  picks.push(["Speed: ", `${pick.provider} did ${fmt(pick.good_jobs_per_running_hour)} good jobs per hour of run time${fastest === pick
+    ? ", the most of any we keep." : `. ${fastest.provider} did ${fmt(fastest.good_jobs_per_running_hour)}, at ${costText(fastest.cents_per_good_job)} each.`}`]);
   const free = kept.filter((row) => row.kind === "free");
   if (free.length) picks.push(["Free: ", `${free.map((row) => `${row.provider} (${fmt(row.land_pct, 0)}%)`).join(" and ")} cleared our bar: at least 20% of builds landed.`]);
   if (pick.kind === "plan") picks.push(["The catch: ", `${pick.provider} is a monthly plan, and these costs assume it lasts the month. Fewer jobs, or running out early, would raise them.`]);
@@ -367,7 +367,6 @@ const drawNotes = (d) => {
     li.textContent = note;
     notes.append(li);
   }
-  for (const node of document.querySelectorAll("[data-window]")) node.textContent = d.window;
   for (const node of document.querySelectorAll("[data-count]")) node.textContent = d.rows.length;
   for (const node of document.querySelectorAll("[data-date]")) {
     const day = new Date(d.end);

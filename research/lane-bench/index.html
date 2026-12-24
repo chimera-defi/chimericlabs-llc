@@ -106,7 +106,6 @@
 <p class="toc-h">On this page</p>
 <ol>
 <li><a href="#chart">Cost against speed</a></li>
-<li><a href="#terms">Good jobs and landed builds</a></li>
 <li><a href="#verdicts">Every provider</a></li>
 <li><a href="#method">Method</a></li>
 </ol>
@@ -128,24 +127,16 @@
 <div id="lane-chart"></div>
 <div id="chart-legend" class="chart-legend" aria-label="Provider type"></div>
 <div id="chart-names" class="chart-names"></div>
-<figcaption class="figcap">Bigger bubbles did more good jobs; the shaded strip is free. Nothing beats the dashed line on both cost and speed. Providers with no recorded cost are only in the table. Window: <span data-window></span>.</figcaption>
+<figcaption class="figcap">Bigger bubbles did more good jobs; the shaded strip is free. Nothing beats the dashed line on both cost and speed. Providers with no recorded cost are only in the table.</figcaption>
 </figure>
-</section>
-
-<section id="terms">
-<h2>Good jobs and landed builds</h2>
-<dl>
-<dt>Good job</dt><dd>A build that left a commit or a named report, or a review that left a written verdict.</dd>
-<dt>Landed build</dt><dd>A build merged into the project’s main branch.</dd>
-</dl>
-<p>Success covers every job type; landed covers builds only. <span id="example"></span></p>
 </section>
 
 <section id="verdicts">
 <h2>Every provider</h2>
+<p>Success covers every job type; landed covers builds only. <span id="example"></span></p>
 <div class="scroll">
 <table class="verdict-table">
-<caption>All <span data-count></span> providers, cheapest landed build first. We keep those that land at least 20% of builds. Best value is the cheapest landed build among the paid ones we keep.</caption>
+<caption>Cheapest landed build first. We keep those that land at least 20% of builds. Best value is the cheapest landed build among the paid ones we keep.</caption>
 <thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Cost per good job</th><th scope="col">Cost per landed build</th><th scope="col">Good jobs per running hour</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Builds landed</th><th scope="col">Landed %</th><th scope="col">Tokens/s</th><th scope="col">Verdict</th></tr></thead>
 <tbody id="verdict-body"></tbody>
 </table>

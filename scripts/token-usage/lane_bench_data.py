@@ -212,9 +212,12 @@ def build(con, until):
     days = HOURS // 24
     notes = [
         f"The window is {HOURS} hours, to {as_of}. Jobs are counted from their start time. Each build counts once per provider, so retries do not lower the landed share.",
+        "A good build leaves a commit or a named report. A good review or scan leaves a written verdict. A good plan job finishes without failing.",
+        "A landed build was merged into the project's main branch.",
         "Good jobs per running hour is good jobs divided by the hours that provider's jobs ran.",
-        f"Plan cost is {days}/30 of the monthly price in force, divided by good jobs. Nobody is billed per job. It assumes the plan lasts the month.",
-        "Pay-as-you-go and trial cost is the recorded cost, reported or estimated. It is divided only by good jobs with a recorded cost. When under half of a provider's jobs have one, the cost shows as not recorded.",
+        f"A plan's cost is {days}/30 of the monthly price in force. It is not a per-job charge, and it assumes the plan lasts the month.",
+        "Cost per good job is a provider's whole cost in the window divided by its good jobs. Cost per landed build divides the same cost by landed builds, so it includes reviews and failed jobs.",
+        "Pay-as-you-go and trial cost is the recorded cost, reported or estimated, and counts only jobs that have one. When under half of a provider's jobs have one, the cost shows as not recorded.",
         f"Keep or drop is judged on builds only. Reviews, scans and plan jobs do not count. Providers with fewer than {MIN_JOBS} builds are not judged.",
         "Savant and SubQ are counted as one provider. SubQ is paid, but its cost per call is not recorded, so no cost is shown.",
         f"Tokens/s is the median over measured runs, and blank under {MIN_SPEED_RUNS} runs.",
