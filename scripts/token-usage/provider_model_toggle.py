@@ -29,6 +29,19 @@ SCRIPT_ID = "provider-model-toggle-script"
 DRAW_NAME = "const drawProviders=()=>{"
 FALLBACK_DRAW_NAME = "const drawProviderTotals=()=>{"
 OUTCOME_MARKER = "\nfunction drawOutcome(){"
+SHARE_WRITE_OLD = ("const writeProviderHash=()=>{if(!window.location)return;const enabled=providerKeys.filter("
+                   "k=>activeProviders.has(k)).join(',');window.location.hash=enabled?'#p='+enabled:'#p=';};")
+SHARE_WRITE_NEW = ("const writeProviderHash=()=>{if(!window.location)return;const q=chartState();const next='#hero'"
+                   "+(q?'?'+q:'');if(window.location.hash!==next){if(window.history&&window.history.replaceState)"
+                   "window.history.replaceState(null,'',next);else window.location.hash=next;}};")
+SHARE_CHART_LANES = " if(selectedLanes.size<4)p.set('lanes',[...selectedLanes].sort().join('.')||'none');\n"
+SHARE_CHART_PROVIDERS = (" const providersOn=providerKeys.filter(k=>activeProviders.has(k));"
+                         "if(providersOn.length<providerKeys.length)p.set('p',providersOn.join('.')||'none');\n")
+SHARE_APPLY_LANES = (" selectedLanes.clear();document.querySelectorAll('[data-lane-filter]').forEach(e=>{const i=Number("
+                     "e.dataset.laneFilter),on=keep.has(i);e.checked=on;if(on)selectedLanes.add(i)});\n")
+SHARE_APPLY_PROVIDERS = (" const pAsked=p.has('p')?(p.get('p')==='none'?[]:p.get('p').split('.').filter("
+                         "k=>providerKeys.includes(k))):providerKeys;\n activeProviders.clear();for(const item of pAsked)"
+                         "activeProviders.add(item);applyProviderChips();\n")
 
 STYLE = """<style id="provider-model-chips-css">
 #model-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0 0}
@@ -314,6 +327,25 @@ def strip_previous(page):
     return page.replace(FALLBACK_DRAW_NAME, DRAW_NAME, 1)
 
 
+def share_filter_edits(page):
+    if SHARE_WRITE_NEW not in page:
+        if SHARE_WRITE_OLD in page:
+            page = page.replace(SHARE_WRITE_OLD, SHARE_WRITE_NEW, 1)
+        else:
+            print("provider_model_toggle: writeProviderHash line not recognised; left as is", file=sys.stderr)
+    if "p.set('p',providersOn" not in page:
+        if SHARE_CHART_LANES in page:
+            page = page.replace(SHARE_CHART_LANES, SHARE_CHART_LANES + SHARE_CHART_PROVIDERS, 1)
+        else:
+            print("provider_model_toggle: chartState lanes line not found; provider p= link left as is", file=sys.stderr)
+    if "const pAsked=p.has('p')" not in page:
+        if SHARE_APPLY_LANES in page:
+            page = page.replace(SHARE_APPLY_LANES, SHARE_APPLY_LANES + SHARE_APPLY_PROVIDERS, 1)
+        else:
+            print("provider_model_toggle: applyShared lanes line not found; provider restore left as is", file=sys.stderr)
+    return page
+
+
 def inject(page, data, delegate=None, delegate_weeks=None):
     page = strip_previous(page)
     meta = model_meta(data, delegate, delegate_weeks)
@@ -357,6 +389,7 @@ def main():
     delegate = read_delegate_models(csv_path)
     delegate_weeks = read_delegate_weeks(csv_path)
     page, count = inject(page, data, delegate, delegate_weeks)
+    page = share_filter_edits(page)
     write_text(html_path, page)
     print(f"provider_model_toggle: {count} model chips -> {html_path}")
 

@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -114,6 +115,17 @@ class LaneBench(unittest.TestCase):
         in_repo = lbd.REPO / "research" / "lane-bench" / "should-not-exist.json"
         self.assertEqual(self.run_main("--private", str(in_repo), out=self.dir / "x.json"), 1)
         self.assertFalse(in_repo.exists())
+
+    def test_repo_roots_starts_with_the_checkout(self):
+        self.assertEqual(lbd.repo_roots()[0], lbd.REPO)
+
+    def test_private_refuses_a_path_in_any_repo_worktree(self):
+        other = self.dir / "worktree"
+        other.mkdir()
+        with mock.patch.object(lbd, "repo_roots", return_value=[lbd.REPO, other]):
+            self.assertEqual(self.run_main("--private", str(other / "leak.json"), out=self.dir / "x.json"), 1)
+            self.assertFalse((other / "leak.json").exists())
+            self.assertEqual(self.run_main("--private", str(self.dir / "private.json")), 0)
 
     def test_unknown_lane_with_ten_jobs_keeps_published_file(self):
         out = self.dir / "out.json"

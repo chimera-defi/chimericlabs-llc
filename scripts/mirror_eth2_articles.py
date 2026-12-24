@@ -259,7 +259,7 @@ class ArticleMirror(HTMLParser):
         cleaned = clean_tag(ATTRIBUTE.sub(outside_quotes, raw_tag))
         # A browser can read the following markup as raw text (<style/>), so no attribute may hold a closing tag.
         self.output.append(cleaned[:1] + cleaned[1:].replace("<", "&lt;"))
-        if tag in ("title", "textarea", "xmp", "iframe", "noembed", "noframes"):
+        if tag in ("title", "textarea", "xmp", "iframe", "noembed", "noframes", "plaintext"):
             self.raw_text = tag
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
@@ -286,7 +286,7 @@ class ArticleMirror(HTMLParser):
                     self.skipping = None
             return
         if self.raw_text:
-            if tag == self.raw_text:
+            if tag == self.raw_text and tag != "plaintext":  # plaintext runs to end of file; its end tag is text
                 self.output.append(f"</{tag}>")
                 self.raw_text = None
             else:

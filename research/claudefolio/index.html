@@ -765,10 +765,10 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <h2 class="ds-title">Sealed-data requests and reads</h2>
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
-<div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">10</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">212</p></div>
+<div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">11</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">214</p></div>
 <div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">39</p></div>
-<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-23">2026-12-23</time></p></div>
+<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-24">2026-12-24</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
 <details>
@@ -786,6 +786,24 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">asked</td>
+<td data-label="Who">Claude, research owner</td>
+<td data-label="What">Warm up the core rule&#x27;s 200-day average from sealed closes so a gold paper arm&#x27;s forward kill check can be computed</td>
+<td data-label="Data seen">no</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">Not taken 2026-12-24: the swarm job stopped before reading and the owner kept it blocked. Signal warm-up included; only the operator&#x27;s own word changes this. Kill check is due at 126 forward sessions.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-23">2026-12-23</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, builder lane</td>
+<td data-label="What">Test two fund stock-picking rules on members known at the time, through 2024</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. While checking coverage, membership filings dated in the sealed period were loaded and company names from them printed. Company fact and price files holding sealed rows were loaded and cut before use. No sealed-period return or score was computed or seen. Holdout not spent.</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-23">2026-12-23</time></th>
 <td data-label="Kind">looked</td>
@@ -866,6 +884,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <td data-label="Data seen">yes</td>
 <td data-label="Use">research</td>
 <td data-label="Outcome">No ask. Filtering the file printed report dates and the top ten names of its latest report to the terminal (metadata and names only; no prices or weights used). The signal and returns use only filings dated on or before 2024-12-31; later rows are excluded in code.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Devin independent review</td>
+<td data-label="What">Recheck cash-flow and share-count screens on point-in-time S&amp;P members outside the Nasdaq-100 using the same company-facts archive</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. The review rerun opened the archive one member at a time and cut rows at the filed-date boundary in memory before use. No value from the sealed window was stored, printed or scored; holdout not spent.</td>
 </tr>
 <tr>
 <th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
