@@ -106,7 +106,7 @@ def regions(d, deepseek):
                 ("DeepSeek", f"{day(ds_from)} to {day(ds_to)} {ds_to[:4]}", big(ds_total), 100 * ds_total / top, "deepseek")]),
             f"<p>Of the three, {recent[0][0]} used the most in the last seven full days: {big(recent[0][1])}. "
             f"{recent[1][0]} used {big(recent[1][1])} and {recent[2][0]} {big(recent[2][1])}.</p>",
-            '<p>Smaller providers are on the <a href="data.html#hero">data page</a>.</p>'),
+            '<p>Some other providers are on the <a href="data.html#hero">data page</a>.</p>'),
         "what-kind": finding(f"What kind: {reread:.1f}% is old context, read again",
             bars("Claude raw tokens by kind, on days with full records",
                  [(name, note, f"{kinds[k]:.1f}%", kinds[k]) for k, name, note in KINDS]),
@@ -143,6 +143,7 @@ def regions(d, deepseek):
             "<li>Most Claude logs from before 7 September were deleted, so the Claude total is a minimum.</li>",
             "<li>Some DeepSeek jobs recorded no tokens, so its total is a minimum too.</li>",
             "<li>Fireworks jobs that did not name their model are counted as DeepSeek.</li>",
+            "<li>Some newer models from other providers are not counted yet, on this page or the data page.</li>",
             "<li>Web chats and machines without logs are not counted.</li>",
             f"<li>The weighted shares come from one audited week, {audit_week}. They do not change with the daily data.</li>",
             "<li>Codex has no published weights, so only its raw tokens are shown.</li>",
