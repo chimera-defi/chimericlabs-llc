@@ -96,10 +96,10 @@
 
 <section id="answer">
 <div class="scroll"><table class="cmp">
-<caption>Today's setup against each single change and two stacks (n=24 tasks, one run each, same session)</caption>
+<caption>The old setup against each single change and two stacks (n=24 tasks, one run each, same trial)</caption>
 <thead><tr><th scope="col">Setup</th><th scope="col">Passed</th><th scope="col">List cost per task</th><th scope="col">Cost change</th><th scope="col">Median time per task</th><th scope="col">Total time change</th></tr></thead>
 <tbody>
-<tr><th scope="row">Today: default effort</th><td data-label="Passed">22/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">$0.0070</span></td><td data-label="Cost change">baseline</td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">72 s</span></td><td data-label="Total time change">baseline</td></tr>
+<tr><th scope="row">Before: default effort</th><td data-label="Passed">22/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">$0.0070</span></td><td data-label="Cost change">baseline</td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="val">72 s</span></td><td data-label="Total time change">baseline</td></tr>
 <tr><th scope="row">Low effort</th><td data-label="Passed">23/24</td><td data-label="List cost per task"><span class="bar on" aria-hidden="true"><i style="width:62.7%"></i></span><span class="val">$0.0044</span></td><td data-label="Cost change">−37% <span class="rng">−50% to −23%</span></td><td data-label="Median time per task"><span class="bar on" aria-hidden="true"><i style="width:65.7%"></i></span><span class="val">47 s</span></td><td data-label="Total time change">−39% <span class="rng">−52% to −24%</span></td></tr>
 <tr><th scope="row">pi harness</th><td data-label="Passed">24/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:91.6%"></i></span><span class="val">$0.0064</span></td><td data-label="Cost change">−8% <span class="rng">−29% to +13%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:75.9%"></i></span><span class="val">55 s</span></td><td data-label="Total time change">−22% <span class="rng">−41% to −3%</span></td></tr>
 <tr><th scope="row">omp harness</th><td data-label="Passed">24/24</td><td data-label="List cost per task"><span class="bar" aria-hidden="true"><i style="width:92.3%"></i></span><span class="val">$0.0064</span></td><td data-label="Cost change">−8% <span class="rng">−26% to +15%</span></td><td data-label="Median time per task"><span class="bar" aria-hidden="true"><i style="width:88.2%"></i></span><span class="val">64 s</span></td><td data-label="Total time change">0% <span class="rng">−35% to +45%</span></td></tr>
@@ -131,7 +131,7 @@
 <h2>How we tested</h2>
 <p>Our swarm is a queue of coding agents that pick up small jobs. We wanted each job faster and cheaper, without failing more.</p>
 <p>Each task is a real, fixed bug from a public Python project. The agent gets the old code and a bug report. Hidden tests decide pass or fail.</p>
-<p>The model was <a href="https://huggingface.co/deepseek-ai">DeepSeek V4.1 Flash</a> on <a href="https://fireworks.ai/">Fireworks</a> flex. Today's setup is <a href="https://opencode.ai/">OpenCode</a> 1.19.6 with no effort setting.</p>
+<p>The model was <a href="https://huggingface.co/deepseek-ai">DeepSeek V4.1 Flash</a> on <a href="https://fireworks.ai/">Fireworks</a> flex. Our setup before this test was <a href="https://opencode.ai/">OpenCode</a> 1.19.6 with no effort setting.</p>
 </section>
 
 <section id="effort">
@@ -208,7 +208,7 @@
 
 <section id="repeat">
 <h2>Round two: no add-on clearly held</h2>
-<p>We reran the best candidates on 8 tasks, the ones that used the most text.</p>
+<p>We reran the best candidates on 8 tasks, the ones that used the most text in the second full run.</p>
 <p>We also tried OpenCode 2's Code Mode. There the model writes a short program that calls its tools.</p>
 <div class="scroll"><table class="cmp">
 <caption>Each setup against low effort alone, on the same 8 tasks</caption>
@@ -242,7 +242,7 @@
 <li><strong>Telling the agent to use a search helper.</strong> We added the advice to its instructions. It never called the helper, on 4 tasks.</li>
 <li><strong>Spotlight in bug fixes.</strong> Too few long outputs to matter.</li>
 <li><strong>Code Mode in bug fixes.</strong> No saving on list cost.</li>
-<li><strong>Chasing a higher pass rate.</strong> Today's setup already passed 22/24. These tasks are too easy to show a gain.</li>
+<li><strong>Chasing a higher pass rate.</strong> The old setup already passed 22/24. These tasks are too easy to show a gain.</li>
 </ul>
 </section>
 
@@ -271,7 +271,7 @@
 <li><strong>Check the request on the wire</strong> after every config change.</li>
 <li><strong>Repeat pi and Spotlight on more jobs.</strong> pi reads much less.</li>
 <li><strong>Use harder tasks</strong> (larger projects, fixes across files) to compare pass rates.</li>
-<li><strong>Cap long tool output.</strong> A replay of two days of jobs says up to 7–14% of prompt tokens.</li>
+<li><strong>Cap long tool output.</strong> A replay of two days of jobs puts the best case at 7–14% of prompt tokens.</li>
 <li><strong>Trim old output in long jobs.</strong> 59% of our prompt tokens come after a job's 40th step.</li>
 <li><strong>Start jobs with less setup text.</strong> Some open with 9k tokens, others with 21k.</li>
 </ul>

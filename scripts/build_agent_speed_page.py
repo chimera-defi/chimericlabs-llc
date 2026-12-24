@@ -176,8 +176,8 @@ def build():
     fired = sorted(sum(r["spot_calls"] for r in a.values()) for a in (spot, ompspot))
     rn, shrink, kept, replay_table = replay()
 
-    headline = setups(f"Today's setup against each single change and two stacks (n={n} tasks, one run each, same session)",
-                      [("Today: default effort", today), ("Low effort", low), ("pi harness", pi), ("omp harness", omp),
+    headline = setups(f"The old setup against each single change and two stacks (n={n} tasks, one run each, same trial)",
+                      [("Before: default effort", today), ("Low effort", low), ("pi harness", pi), ("omp harness", omp),
                        ("omp + low effort", omplow), ("OpenCode + Spotlight", spot), ("omp + Spotlight", ompspot)], today, {"Low effort"})
     effort = setups(f"Reasoning off, on the {len(off)} tasks it ran",
                     [("Default effort", off_base), ("Low effort", {t: low[t] for t in off}), ("Reasoning off", off)],
@@ -296,7 +296,7 @@ def build():
 <h2>How we tested</h2>
 <p>Our swarm is a queue of coding agents that pick up small jobs. We wanted each job faster and cheaper, without failing more.</p>
 <p>Each task is a real, fixed bug from a public Python project. The agent gets the old code and a bug report. Hidden tests decide pass or fail.</p>
-<p>The model was <a href="https://huggingface.co/deepseek-ai">DeepSeek V4.1 Flash</a> on <a href="https://fireworks.ai/">Fireworks</a> flex. Today's setup is <a href="https://opencode.ai/">OpenCode</a> 1.19.6 with no effort setting.</p>
+<p>The model was <a href="https://huggingface.co/deepseek-ai">DeepSeek V4.1 Flash</a> on <a href="https://fireworks.ai/">Fireworks</a> flex. Our setup before this test was <a href="https://opencode.ai/">OpenCode</a> 1.19.6 with no effort setting.</p>
 </section>
 
 <section id="effort">
@@ -341,7 +341,7 @@ def build():
 
 <section id="repeat">
 <h2>Round two: no add-on clearly held</h2>
-<p>We reran the best candidates on {len(AGAIN)} tasks, the ones that used the most text.</p>
+<p>We reran the best candidates on {len(AGAIN)} tasks, the ones that used the most text in the second full run.</p>
 <p>We also tried OpenCode 2's Code Mode. There the model writes a short program that calls its tools.</p>
 {again}
 <p>Read it with the noise in mind. Low effort alone moved between runs on these tasks:</p>
@@ -362,7 +362,7 @@ def build():
 <li><strong>Telling the agent to use a search helper.</strong> We added the advice to its instructions. It never called the helper, on {len(first_jobs("tr"))} tasks.</li>
 <li><strong>Spotlight in bug fixes.</strong> Too few long outputs to matter.</li>
 <li><strong>Code Mode in bug fixes.</strong> No saving on list cost.</li>
-<li><strong>Chasing a higher pass rate.</strong> Today's setup already passed {passed(today)}. These tasks are too easy to show a gain.</li>
+<li><strong>Chasing a higher pass rate.</strong> The old setup already passed {passed(today)}. These tasks are too easy to show a gain.</li>
 </ul>
 </section>
 
@@ -382,7 +382,7 @@ def build():
 <li><strong>Check the request on the wire</strong> after every config change.</li>
 <li><strong>Repeat pi and Spotlight on more jobs.</strong> pi reads much less.</li>
 <li><strong>Use harder tasks</strong> (larger projects, fixes across files) to compare pass rates.</li>
-<li><strong>Cap long tool output.</strong> A replay of two days of jobs says up to 7–14% of prompt tokens.</li>
+<li><strong>Cap long tool output.</strong> A replay of two days of jobs puts the best case at 7–14% of prompt tokens.</li>
 <li><strong>Trim old output in long jobs.</strong> 59% of our prompt tokens come after a job's 40th step.</li>
 <li><strong>Start jobs with less setup text.</strong> Some open with 9k tokens, others with 21k.</li>
 </ul>
