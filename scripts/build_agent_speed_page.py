@@ -181,7 +181,7 @@ def codemode():
     return f"""{gain}
 {setup}
 <p>Code Mode lets the model write a short program that calls its tools. The separate shell, read and edit tools give way to one <code>execute</code> tool plus a few others. We checked what the agent sent: <code>codemode_repl</code> keeps variables between programs. <code>codemode_shell_timeout</code> gives shell calls a <code>timeout</code> (default 600,000 ms, most 7,200,000) and stops a command that passes it, instead of leaving it in the background.</p>
-<p><strong>The batching line is a confound.</strong> Low effort did not get it, and we have not tested it alone. Code Mode without the two flags had the same line and was not faster than low, but that does not clear it. The agent version and Code Mode itself changed too.</p>
+<p><strong>The batching line is a confound.</strong> Low effort did not get it, and we have not tested it alone. Code Mode without the two flags had the same line and was not faster than low, but that does not clear it. The agent version and Code Mode itself changed too. The two flags together read {pct(change(cmr, doc, "wall")[0])} time against Code Mode without them; we did not test either alone.</p>
 <p><strong>How the gain was measured.</strong> Each setup fixed the same {len(cmr)} bugs, taking turns, two jobs at a time, with a ten-minute limit. Time is the agent’s run, without grading. Cost is the tokens the proxy counted, at list price. Each percentage is one setup’s total over the other’s, minus one. The 95% range comes from resampling the tasks 4,000 times; it does not cover run-to-run swings. Hidden tests decide a pass.</p>
 <details>
 <summary>Reproduce it</summary>
@@ -372,7 +372,7 @@ def build():
         row("OpenCode 2 Code Mode", "cm2", "No gain."),
         row("goose 1.64.0*", "goose", f"Cheaper on the heavy {len(AGAIN)} ({pct(eight['goose']['cost'][0])}), not clearly here."),
         row("pi*", "pilow", f"Also tied on the heavy {len(AGAIN)} with the header."),
-        row("OpenCode + Spotlight", "lowspot", f"No gain on all {n}. <a href=\"#spotlight\">Gains elsewhere</a>."),
+        row("OpenCode + Spotlight", "lowspot", f"No gain on all {n}. <a href=\"#spotlight\">Where it helped</a>."),
         row("omp*", "omplow", "Probably worse."),
         row("Oppi (built on pi)", "oppi", "Unclear."),
         row("pi + Spotlight*", "pispot", "Unclear."),
@@ -469,8 +469,8 @@ def build():
 <ul>
 <li><strong>Low effort wins.</strong> Against one default-effort run, three low-effort runs cost {later_cost[0]:.0f}–{abs(cost[0]):.0f}% less and took {later_wall[0]:.0f}–{abs(wall[0]):.0f}% less time. Each passed {passed(low)}; default passed {passed(today)}.</li>
 <li><strong>Don't switch reasoning off.</strong> That passed {passed(off)}, against {passed(off_low)} at low effort.</li>
-<li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was {abs(every["cmr"]["wall"][0]):.0f}% faster at the same cost, in one run.</li>
-<li><strong>Spotlight gave some gains.</strong> It trims long output without losing the needed line, and <a href="#spotlight">leaned cheaper on some jobs</a>. On all {n} at low effort, no gain.</li>
+<li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was {abs(every["cmr"]["wall"][0]):.0f}% faster at about the same cost, in one run.</li>
+<li><strong>Spotlight gave some gains.</strong> It trimmed long outputs and kept the needed line in all {rn}, and <a href="#spotlight">leaned cheaper on some jobs</a>. On all {n} at low effort, no gain.</li>
 </ul>
 <p class="small">{n} small Python bug fixes, one model (DeepSeek V4.1 Flash). List prices, not bills.</p>
 

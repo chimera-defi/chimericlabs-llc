@@ -102,8 +102,8 @@
 <ul>
 <li><strong>Low effort wins.</strong> Against one default-effort run, three low-effort runs cost 29–37% less and took 11–39% less time. Each passed 23/24; default passed 22/24.</li>
 <li><strong>Don't switch reasoning off.</strong> That passed 6/12, against 12/12 at low effort.</li>
-<li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was 17% faster at the same cost, in one run.</li>
-<li><strong>Spotlight gave some gains.</strong> It trims long output without losing the needed line, and <a href="#spotlight">leaned cheaper on some jobs</a>. On all 24 at low effort, no gain.</li>
+<li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was 17% faster at about the same cost, in one run.</li>
+<li><strong>Spotlight gave some gains.</strong> It trimmed long outputs and kept the needed line in all 19, and <a href="#spotlight">leaned cheaper on some jobs</a>. On all 24 at low effort, no gain.</li>
 </ul>
 <p class="small">24 small Python bug fixes, one model (DeepSeek V4.1 Flash). List prices, not bills.</p>
 
@@ -133,7 +133,7 @@
 <tr><th scope="row">OpenCode 2 Code Mode</th><td data-label="Tasks">24</td><td data-label="Passed">23/24</td><td data-label="List cost">+2% <span class="rng">−12% to +17%</span></td><td data-label="Total time">+3% <span class="rng">−12% to +18%</span></td><td data-label="Verdict">No gain.</td></tr>
 <tr><th scope="row">goose 1.64.0*</th><td data-label="Tasks">24</td><td data-label="Passed">39/40</td><td data-label="List cost">−8% <span class="rng">−28% to +25%</span></td><td data-label="Total time">−1% <span class="rng">−19% to +22%</span></td><td data-label="Verdict">Cheaper on the heavy 8 (−17%), not clearly here.</td></tr>
 <tr><th scope="row">pi*</th><td data-label="Tasks">24</td><td data-label="Passed">24/24</td><td data-label="List cost">+2% <span class="rng">−18% to +26%</span></td><td data-label="Total time">−17% <span class="rng">−38% to +13%</span></td><td data-label="Verdict">Also tied on the heavy 8 with the header.</td></tr>
-<tr><th scope="row">OpenCode + Spotlight</th><td data-label="Tasks">24</td><td data-label="Passed">22/24</td><td data-label="List cost">−3% <span class="rng">−18% to +19%</span></td><td data-label="Total time">−4% <span class="rng">−24% to +26%</span></td><td data-label="Verdict">No gain on all 24. <a href="#spotlight">Gains elsewhere</a>.</td></tr>
+<tr><th scope="row">OpenCode + Spotlight</th><td data-label="Tasks">24</td><td data-label="Passed">22/24</td><td data-label="List cost">−3% <span class="rng">−18% to +19%</span></td><td data-label="Total time">−4% <span class="rng">−24% to +26%</span></td><td data-label="Verdict">No gain on all 24. <a href="#spotlight">Where it helped</a>.</td></tr>
 <tr><th scope="row">omp*</th><td data-label="Tasks">24</td><td data-label="Passed">22/24</td><td data-label="List cost">+26% <span class="rng">0% to +55%</span></td><td data-label="Total time">+44% <span class="rng">−7% to +103%</span></td><td data-label="Verdict">Probably worse.</td></tr>
 <tr><th scope="row">Oppi (built on pi)</th><td data-label="Tasks">8 heavy</td><td data-label="Passed">16/16</td><td data-label="List cost">−11% <span class="rng">−26% to +7%</span></td><td data-label="Total time">−5% <span class="rng">−21% to +12%</span></td><td data-label="Verdict">Unclear.</td></tr>
 <tr><th scope="row">pi + Spotlight*</th><td data-label="Tasks">8 heavy</td><td data-label="Passed">8/8</td><td data-label="List cost">−5% <span class="rng">−19% to +6%</span></td><td data-label="Total time">−14% <span class="rng">−31% to +9%</span></td><td data-label="Verdict">Unclear.</td></tr>
@@ -204,7 +204,7 @@
 </tbody>
 </table></div>
 <p>Code Mode lets the model write a short program that calls its tools. The separate shell, read and edit tools give way to one <code>execute</code> tool plus a few others. We checked what the agent sent: <code>codemode_repl</code> keeps variables between programs. <code>codemode_shell_timeout</code> gives shell calls a <code>timeout</code> (default 600,000 ms, most 7,200,000) and stops a command that passes it, instead of leaving it in the background.</p>
-<p><strong>The batching line is a confound.</strong> Low effort did not get it, and we have not tested it alone. Code Mode without the two flags had the same line and was not faster than low, but that does not clear it. The agent version and Code Mode itself changed too.</p>
+<p><strong>The batching line is a confound.</strong> Low effort did not get it, and we have not tested it alone. Code Mode without the two flags had the same line and was not faster than low, but that does not clear it. The agent version and Code Mode itself changed too. The two flags together read −20% time against Code Mode without them; we did not test either alone.</p>
 <p><strong>How the gain was measured.</strong> Each setup fixed the same 24 bugs, taking turns, two jobs at a time, with a ten-minute limit. Time is the agent’s run, without grading. Cost is the tokens the proxy counted, at list price. Each percentage is one setup’s total over the other’s, minus one. The 95% range comes from resampling the tasks 4,000 times; it does not cover run-to-run swings. Hidden tests decide a pass.</p>
 <details>
 <summary>Reproduce it</summary>
