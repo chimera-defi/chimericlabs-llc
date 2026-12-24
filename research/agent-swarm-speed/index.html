@@ -26,6 +26,9 @@
 .rng { color: var(--ink-2); font-size: .75rem; white-space: nowrap; }
 .cmp .rng { display: block; }
 .toc ol { columns: 2 16rem; }
+.art-col pre { overflow-x: auto; max-width: 100%; padding: var(--space-3); border: 1px solid var(--line); font-size: .8125rem; line-height: 1.5; }
+.art-col pre code { white-space: pre; font-size: inherit; }
+.art-col p code, .art-col .cmp code { overflow-wrap: anywhere; }
 .pareto { margin: var(--space-4) 0; }
 .pareto svg { display: block; width: 100%; max-width: 520px; height: auto; overflow: visible; }
 .pareto text { fill: var(--ink); font-size: 13px; }
@@ -66,7 +69,6 @@
 <link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-speed/", "description": "We tested reasoning effort, agent harnesses and output trimming on 24 real bug fixes. In one run, low effort cut list cost 37% and time 39%.", "inLanguage": "en", "headline": "Making a coding-agent swarm faster and cheaper", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 </head>
 <body>
 <a class="skip" href="#article">Skip to content</a>
@@ -95,12 +97,13 @@
 
 <div class="art-col">
 
-<p class="art-lede">Running coding agents in bulk? Turn reasoning effort down to low. Nothing else we tried has held up.</p>
+<p class="art-lede">Running coding agents in bulk? Turn reasoning effort down to low. Nothing else we tried has clearly beaten it.</p>
 <figure class="pareto"><svg viewBox="0 0 360 352" role="img" aria-label="Scatter chart of list cost against total time on 8 bug fixes, relative to low effort. The best points that passed everything, fastest first: pi + Spotlight, goose."><line class="zero" x1="159.1" x2="159.1" y1="24" y2="312"/><line class="zero" x1="56" x2="348" y1="206.1" y2="206.1"/><text class="tick" x="73.2" y="328" text-anchor="middle">−25%</text><text class="tick" x="51" y="298.4" text-anchor="end">−25%</text><text class="tick" x="159.1" y="328" text-anchor="middle">0%</text><text class="tick" x="51" y="210.1" text-anchor="end">0%</text><text class="tick" x="244.9" y="328" text-anchor="middle">+25%</text><text class="tick" x="51" y="121.9" text-anchor="end">+25%</text><text class="tick" x="330.8" y="328" text-anchor="middle">+50%</text><text class="tick" x="51" y="33.6" text-anchor="end">+50%</text><text class="tick" x="202" y="346" text-anchor="middle">total time against low →</text><text class="tick" transform="translate(11 162) rotate(-90)" text-anchor="middle">list cost against low →</text><text class="better" x="348" y="306" text-anchor="end">↙ lower left is better</text><polyline class="front" points="111.6,225.4 137.6,266.2"/><g class="pt base "><title>low effort, the baseline</title><rect x="154.1" y="201.1" width="10" height="10"/><text x="150.1" y="201.1" text-anchor="end">low effort</text></g><g class="pt "><title>default effort: passed 8/8, cost +49%, time +48%</title><circle cx="323.7" cy="31.8" r="5"/><text x="314.7" y="35.8" text-anchor="end">default effort</text></g><g class="pt "><title>omp: passed 8/8, cost +42%, time +97%</title><circle cx="348.0" cy="58.1" r="5"/><text x="339.0" y="74.1" text-anchor="end">omp: +97% time →</text></g><g class="pt failed"><title>Spotlight: passed 15/16, cost −21%, time −24%</title><circle cx="77.1" cy="281.0" r="5"/><text x="86.1" y="293.0" text-anchor="start">Spotlight</text></g><g class="pt on "><title>pi + Spotlight: passed 8/8, cost −5%, time −14%</title><circle cx="111.6" cy="225.4" r="5"/><text x="103.6" y="238.4" text-anchor="end">pi + Spotlight</text></g><g class="pt "><title>pi code mode: passed 8/8, cost +19%, time 0%</title><circle cx="160.2" cy="140.4" r="5"/><text x="169.2" y="137.4" text-anchor="start">pi code mode</text></g><g class="pt on "><title>goose: passed 16/16, cost −17%, time −6%</title><circle cx="137.6" cy="266.2" r="5"/><text x="146.6" y="274.2" text-anchor="start">goose</text></g><g class="pt "><title>Oppi: passed 16/16, cost −11%, time −5%</title><circle cx="141.2" cy="244.8" r="5"/><text x="150.2" y="245.8" text-anchor="start">Oppi</text></g><g class="pt "><title>Codex: passed 8/8, cost +26%, time +24%</title><circle cx="240.3" cy="113.9" r="5"/><text x="249.3" y="117.9" text-anchor="start">Codex</text></g><g class="pt failed"><title>DeepSeek Harness: passed 7/8, cost +149%, time +184%</title><circle cx="348.0" cy="12.0" r="5"/><text x="339.0" y="16.0" text-anchor="end">DeepSeek Harness: off the chart ↗</text></g><g class="pt "><title>Code Mode: passed 8/8, cost +10%, time +8%</title><circle cx="187.1" cy="172.0" r="5"/><text x="196.1" y="173.0" text-anchor="start">Code Mode</text></g><g class="pt "><title>Code Mode + REPL: passed 8/8, cost +6%, time 0%</title><circle cx="158.3" cy="184.0" r="5"/><text x="167.3" y="190.0" text-anchor="start">Code Mode + REPL</text></g><g class="pt "><title>pi: passed 8/8, cost 0%, time +3%</title><circle cx="169.4" cy="206.3" r="5"/><text x="178.4" y="210.3" text-anchor="start">pi</text></g></svg><figcaption><b>Nothing clearly beats low effort.</b> goose’s saving did not hold on all 24 tasks. Each dot is one setup on 8 heavy bug fixes. Hollow dots failed some; the dashed line joins the best others, neither a proven win. Low effort alone varied by up to 45% in cost and 70% in time between runs, so close dots tie.</figcaption></figure>
 <ul>
 <li><strong>Low effort wins.</strong> Against one default-effort run, three low-effort runs cost 29–37% less and took 11–39% less time. Each passed 23/24; default passed 22/24.</li>
 <li><strong>Don't switch reasoning off.</strong> That passed 6/12, against 12/12 at low effort.</li>
 <li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was 17% faster at the same cost, in one run.</li>
+<li><strong>Spotlight gave some gains.</strong> It trims long output without losing the needed line, and <a href="#spotlight">leaned cheaper on some jobs</a>. On all 24 at low effort, no gain.</li>
 </ul>
 <p class="small">24 small Python bug fixes, one model (DeepSeek V4.1 Flash). List prices, not bills.</p>
 
@@ -108,7 +111,8 @@
 <ol>
 <li><a href="#all">Every setup we tried</a></li>
 <li><a href="#effort">Setting reasoning effort</a></li>
-<li><a href="#notes">Code Mode, goose and Spotlight</a></li>
+<li><a href="#spotlight">Spotlight: where it helped</a></li>
+<li><a href="#codemode">Code Mode with REPL: the exact setup</a></li>
 <li><a href="#next">What we do next</a></li>
 <li><a href="#method">Method and limits</a></li>
 <li><a href="#sources">Sources and credits</a></li>
@@ -129,7 +133,7 @@
 <tr><th scope="row">OpenCode 2 Code Mode</th><td data-label="Tasks">24</td><td data-label="Passed">23/24</td><td data-label="List cost">+2% <span class="rng">−12% to +17%</span></td><td data-label="Total time">+3% <span class="rng">−12% to +18%</span></td><td data-label="Verdict">No gain.</td></tr>
 <tr><th scope="row">goose 1.64.0*</th><td data-label="Tasks">24</td><td data-label="Passed">39/40</td><td data-label="List cost">−8% <span class="rng">−28% to +25%</span></td><td data-label="Total time">−1% <span class="rng">−19% to +22%</span></td><td data-label="Verdict">Cheaper on the heavy 8 (−17%), not clearly here.</td></tr>
 <tr><th scope="row">pi*</th><td data-label="Tasks">24</td><td data-label="Passed">24/24</td><td data-label="List cost">+2% <span class="rng">−18% to +26%</span></td><td data-label="Total time">−17% <span class="rng">−38% to +13%</span></td><td data-label="Verdict">Also tied on the heavy 8 with the header.</td></tr>
-<tr><th scope="row">OpenCode + Spotlight</th><td data-label="Tasks">24</td><td data-label="Passed">22/24</td><td data-label="List cost">−3% <span class="rng">−18% to +19%</span></td><td data-label="Total time">−4% <span class="rng">−24% to +26%</span></td><td data-label="Verdict">No gain.</td></tr>
+<tr><th scope="row">OpenCode + Spotlight</th><td data-label="Tasks">24</td><td data-label="Passed">22/24</td><td data-label="List cost">−3% <span class="rng">−18% to +19%</span></td><td data-label="Total time">−4% <span class="rng">−24% to +26%</span></td><td data-label="Verdict">No gain on all 24. <a href="#spotlight">Gains elsewhere</a>.</td></tr>
 <tr><th scope="row">omp*</th><td data-label="Tasks">24</td><td data-label="Passed">22/24</td><td data-label="List cost">+26% <span class="rng">0% to +55%</span></td><td data-label="Total time">+44% <span class="rng">−7% to +103%</span></td><td data-label="Verdict">Probably worse.</td></tr>
 <tr><th scope="row">Oppi (built on pi)</th><td data-label="Tasks">8 heavy</td><td data-label="Passed">16/16</td><td data-label="List cost">−11% <span class="rng">−26% to +7%</span></td><td data-label="Total time">−5% <span class="rng">−21% to +12%</span></td><td data-label="Verdict">Unclear.</td></tr>
 <tr><th scope="row">pi + Spotlight*</th><td data-label="Tasks">8 heavy</td><td data-label="Passed">8/8</td><td data-label="List cost">−5% <span class="rng">−19% to +6%</span></td><td data-label="Total time">−14% <span class="rng">−31% to +9%</span></td><td data-label="Verdict">Unclear.</td></tr>
@@ -141,6 +145,7 @@
 <p class="small">* Our fault: these sent no caching header (Codex: probably), so may do better than shown. The Code Mode rows also change OpenCode 1.19.6 to 2.6.7, so the two effects are not separated.</p>
 <p class="small"><strong>Left out:</strong> a first, partial Code Mode setup (cost +15%, or +36% with Spotlight). OpenCode 2 alone, and a prompt line for a search helper no agent used, matched default on four tasks. At default effort, pi and omp each passed 24/24, OpenCode with Spotlight 24/24 and omp with Spotlight 23/24.</p>
 <p class="small"><strong>Not tried:</strong> mini-swe-agent, MiniMax Code and DeepSeek Harness's default profile trail OpenCode on the <a href="https://huggingface.co/spaces/harness-hub/harness-leaderboard">Harness Leaderboard</a> (read 24 December). SoL-Pi, Ante, CodeAF, Dirac and opencode-trim lack independent evidence. Aider is not autonomous. We did not check Stencil's Tern.</p>
+<p><strong>goose</strong> first looked much slower. Our sandbox lacked Werkzeug, so its test suite hung; we use a rerun of those five tasks. Adding three more reruns, picked after seeing results, would read −24% cost and −19% time.</p>
 </section>
 
 <section id="effort">
@@ -149,8 +154,8 @@
 <p><strong>Check that the setting arrives.</strong> Our first attempt was silently ignored; we caught it by reading the request the agent sent. In OpenCode, set it as a model option.</p>
 </section>
 
-<section id="notes">
-<h2>Code Mode, goose and Spotlight</h2>
+<section id="spotlight">
+<h2>Spotlight: where it helped</h2>
 <div class="scroll"><table class="cmp">
 <caption>Long outputs that kept the needed line (n=19, same size budget)</caption>
 <thead><tr><th scope="col">Cut method</th><th scope="col">Needed line kept</th></tr></thead>
@@ -160,9 +165,106 @@
 <tr><th scope="row">First and last lines</th><td data-label="Needed line kept"><span class="bar" aria-hidden="true"><i style="width:21.1%"></i></span><span class="val">4/19</span></td></tr>
 </tbody>
 </table></div>
-<p><strong>Spotlight</strong>, from <a href="https://stencil.so/">Stencil</a>, keeps the most relevant lines of a long output. On uncut saved outputs it cut 91% of the characters. But bug fixes rarely print that much: it fired 26 to 75 times per 24 tasks.</p>
-<p><strong>Code Mode</strong> lets the model write a short program that calls its tools. The version with a REPL and shell timeout saved no time on the heavy 8 (0%). Both versions also got a prompt line to batch calls; low effort did not.</p>
-<p><strong>goose</strong> first looked much slower. Our sandbox lacked Werkzeug, so its test suite hung; we use a rerun of those five tasks. Adding three more reruns, picked after seeing results, would read −24% cost and −19% time.</p>
+<div class="scroll"><table class="cmp">
+<caption>Job level: with Spotlight against the same setup without it. Small: 95% range.</caption>
+<thead><tr><th scope="col">Test</th><th scope="col">Sample</th><th scope="col">List cost</th><th scope="col">Total time</th><th scope="col">Passed</th></tr></thead>
+<tbody>
+<tr><th scope="row">Heavy bug fixes, low effort</th><td data-label="Sample">8 tasks, 2 runs</td><td data-label="List cost">−21% <span class="rng">−38% to +2%</span></td><td data-label="Total time">−24% <span class="rng">−41% to +4%</span></td><td data-label="Passed">15/16, without 16/16</td></tr>
+<tr><th scope="row">All bug fixes, default effort</th><td data-label="Sample">24 tasks, 1 run</td><td data-label="List cost">−16% <span class="rng">−34% to 0%</span></td><td data-label="Total time">−5% <span class="rng">−29% to +20%</span></td><td data-label="Passed">24/24, without 22/24</td></tr>
+<tr><th scope="row">All bug fixes, low effort</th><td data-label="Sample">24 tasks, 1 run</td><td data-label="List cost">−3% <span class="rng">−18% to +19%</span></td><td data-label="Total time">−4% <span class="rng">−24% to +26%</span></td><td data-label="Passed">22/24, without 23/24</td></tr>
+</tbody>
+</table></div>
+<p><strong>Spotlight</strong>, from <a href="https://stencil.so/">Stencil</a>, keeps the most relevant lines of a long output. It did give gains. On 19 saved long outputs it cut 91% of the characters and kept the needed line in 19. Jobs also came out cheaper and faster on the heavy tasks, and cheaper at default effort.</p>
+<p>Read those two job results as leans: their ranges reach zero or just past it. The heavy tasks were picked partly from the first of the two runs, which flatters it; the second alone read −18% cost and −19% time.</p>
+<p><strong>On all 24 tasks at low effort it showed no gain.</strong> Bug fixes rarely print much: it fired 34 times in that run.</p>
+</section>
+
+<section id="codemode">
+<h2>Code Mode with REPL: the exact setup</h2>
+<div class="scroll"><table class="cmp">
+<caption>Code Mode with REPL and shell timeout, one run, against setups run in the same hour. Small: 95% range.</caption>
+<thead><tr><th scope="col">Against</th><th scope="col">Tasks</th><th scope="col">Passed</th><th scope="col">List cost</th><th scope="col">Total time</th></tr></thead>
+<tbody>
+<tr><th scope="row">Low effort, all</th><td data-label="Tasks">24</td><td data-label="Passed">23/24 vs 23/24</td><td data-label="List cost">0% <span class="rng">−16% to +21%</span></td><td data-label="Total time">−17% <span class="rng">−33% to −2%</span></td></tr>
+<tr><th scope="row">Low effort, heavy tasks</th><td data-label="Tasks">8</td><td data-label="Passed">8/8 vs 8/8</td><td data-label="List cost">+6% <span class="rng">−15% to +40%</span></td><td data-label="Total time">0% <span class="rng">−26% to +21%</span></td></tr>
+<tr><th scope="row">Low effort, the rest (split made afterwards)</th><td data-label="Tasks">16</td><td data-label="Passed">15/16 vs 15/16</td><td data-label="List cost">−7% <span class="rng">−27% to +17%</span></td><td data-label="Total time">−33% <span class="rng">−47% to −15%</span></td></tr>
+<tr><th scope="row">Code Mode without the two extra flags</th><td data-label="Tasks">24</td><td data-label="Passed">23/24 vs 23/24</td><td data-label="List cost">−1% <span class="rng">−21% to +26%</span></td><td data-label="Total time">−20% <span class="rng">−34% to −6%</span></td></tr>
+</tbody>
+</table></div>
+<div class="scroll"><table class="cmp">
+<caption>What was set</caption>
+<thead><tr><th scope="col">Part</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><th scope="row">Agent</th><td data-label="Value">OpenCode 2.6.7 (npm <code>@opencode/cli</code>, Linux x64). Low effort ran on OpenCode 1.19.6.</td></tr>
+<tr><th scope="row">Config keys</th><td data-label="Value">Under <code>experimental</code>: <code>full_codemode</code>, <code>codemode_repl</code>, <code>codemode_shell_timeout</code>, all <code>true</code>.</td></tr>
+<tr><th scope="row">Effort</th><td data-label="Value"><code>#low</code> after the model name; the request carried <code>reasoning_effort: low</code>. On 1.19.6 our proxy added that field.</td></tr>
+<tr><th scope="row">Extra line</th><td data-label="Value">In the global <code>AGENTS.md</code>: “Every call is a full model turn; batch everything a decision needs into one script.”</td></tr>
+<tr><th scope="row">Model</th><td data-label="Value">DeepSeek V4.1 Flash, <code>deepseek-v4p1-flash-1214-flex</code> on Fireworks.</td></tr>
+<tr><th scope="row">Route</th><td data-label="Value">Agent → a metering proxy on the same machine → Fireworks’ OpenAI-compatible API, through <code>@ai-sdk/openai-compatible</code>. At most two calls at once.</td></tr>
+</tbody>
+</table></div>
+<p>Code Mode lets the model write a short program that calls its tools. The separate shell, read and edit tools give way to one <code>execute</code> tool plus a few others. We checked what the agent sent: <code>codemode_repl</code> keeps variables between programs. <code>codemode_shell_timeout</code> gives shell calls a <code>timeout</code> (default 600,000 ms, most 7,200,000) and stops a command that passes it, instead of leaving it in the background.</p>
+<p><strong>The batching line is a confound.</strong> Low effort did not get it, and we have not tested it alone. Code Mode without the two flags had the same line and was not faster than low, but that does not clear it. The agent version and Code Mode itself changed too.</p>
+<p><strong>How the gain was measured.</strong> Each setup fixed the same 24 bugs, taking turns, two jobs at a time, with a ten-minute limit. Time is the agent’s run, without grading. Cost is the tokens the proxy counted, at list price. Each percentage is one setup’s total over the other’s, minus one. The 95% range comes from resampling the tasks 4,000 times; it does not cover run-to-run swings. Hidden tests decide a pass.</p>
+<details>
+<summary>Reproduce it</summary>
+<p>Give each job an empty home folder. This is the config our bench wrote, except that the address and key pointed at our proxy. We have not run it straight against Fireworks.</p>
+<pre tabindex="0"><code>{
+  "autoupdate": false,
+  "snapshot": false,
+  "share": "disabled",
+  "provider": {
+    "fireworks": {
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "apiKey": "YOUR_KEY",
+        "baseURL": "https://api.fireworks.ai/inference/v1"
+      },
+      "models": {
+        "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex": {
+          "tool_call": true,
+          "cost": {
+            "input": 0.075,
+            "output": 0.6,
+            "cache_read": 0
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 32000
+          }
+        }
+      }
+    }
+  },
+  "permission": {
+    "edit": "allow",
+    "bash": "allow",
+    "webfetch": "deny",
+    "websearch": "deny",
+    "external_directory": "deny"
+  },
+  "experimental": {
+    "full_codemode": true,
+    "codemode_repl": true,
+    "codemode_shell_timeout": true
+  }
+}</code></pre>
+<p><code>AGENTS.md</code> holds one line:</p>
+<pre tabindex="0"><code>Every call is a full model turn; batch everything a decision needs into one script.</code></pre>
+<p>Run from the buggy checkout:</p>
+<pre tabindex="0"><code>npm install @opencode/cli@2.6.7
+export OPENCODE_DISABLE_AUTOUPDATE=1 OPENCODE_DISABLE_CLAUDE_CODE=1 OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1
+# config:       $XDG_CONFIG_HOME/opencode/opencode.json
+# instructions: $XDG_CONFIG_HOME/opencode/AGENTS.md
+npx opencode run --standalone --auto --format json -m 'fireworks/accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex#low' "$PROMPT"</code></pre>
+<p>The prompt:</p>
+<pre tabindex="0"><code>Fix this bug in the repository in the current directory.
+
+[the bug report]
+
+Change the source so the behaviour is right. You may run the existing tests (python -m pytest). Do not install packages. When done, reply with one short paragraph saying what you changed.</code></pre>
+<p>Our bench also put a few helper scripts on these jobs’ <code>PATH</code>. The prompt did not mention them and no transcript used them.</p>
+</details>
 </section>
 
 <section id="next">

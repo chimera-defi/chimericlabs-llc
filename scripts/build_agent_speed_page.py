@@ -5,6 +5,7 @@
 Python 3 standard library only.
 """
 import argparse
+import html
 import json
 import random
 import re
@@ -100,6 +101,100 @@ def against_low(runs, key):
     total = lambda s: sum(a[t] for t in s) / sum(b[t] for t in s) - 1
     boot = sorted(total(rng.choices(AGAIN, k=len(AGAIN))) for _ in range(4000))
     return 100 * total(AGAIN), 100 * boot[100], 100 * boot[3899]
+
+
+# What the Code Mode with REPL run used. CONFIG is the file the bench wrote, with its local proxy address and dummy key replaced.
+MODEL = "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex"
+CONFIG = {"autoupdate": False, "snapshot": False, "share": "disabled",
+          "provider": {"fireworks": {"npm": "@ai-sdk/openai-compatible",
+                                     "options": {"apiKey": "YOUR_KEY", "baseURL": "https://api.fireworks.ai/inference/v1"},
+                                     "models": {MODEL: {"tool_call": True, "cost": {"input": 0.075, "output": 0.6, "cache_read": 0},
+                                                        "limit": {"context": 1048576, "output": 32000}}}}},
+          "permission": {"edit": "allow", "bash": "allow", "webfetch": "deny", "websearch": "deny", "external_directory": "deny"},
+          "experimental": {"full_codemode": True, "codemode_repl": True, "codemode_shell_timeout": True}}
+BATCH = "Every call is a full model turn; batch everything a decision needs into one script."
+PROMPT = """Fix this bug in the repository in the current directory.
+
+[the bug report]
+
+Change the source so the behaviour is right. You may run the existing tests (python -m pytest). Do not install packages. When done, reply with one short paragraph saying what you changed."""
+COMMANDS = f"""npm install @opencode/cli@2.6.7
+export OPENCODE_DISABLE_AUTOUPDATE=1 OPENCODE_DISABLE_CLAUDE_CODE=1 OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1
+# config:       $XDG_CONFIG_HOME/opencode/opencode.json
+# instructions: $XDG_CONFIG_HOME/opencode/AGENTS.md
+npx opencode run --standalone --auto --format json -m 'fireworks/{MODEL}#low' "$PROMPT\""""
+
+
+def code(text):
+    return f'<pre tabindex="0"><code>{html.escape(text, quote=False)}</code></pre>'
+
+
+def spotlight():
+    """Where Spotlight helped and where it did not: tables, then what they mean."""
+    n, shrink, kept, replay_table = replay()
+    heavy = on_eight("lowspot", ("bench4", "bench7"))
+    fresh = on_eight("lowspot", ("bench7",))
+    spot, today, low = arm("spotall"), arm("base"), arm("low", ("bench4",))
+    every = on_all("lowspot", ("bench4",))
+    jobs = table(
+        "Job level: with Spotlight against the same setup without it. Small: 95% range.",
+        ["Test", "Sample", "List cost", "Total time", "Passed"], [
+            ("Heavy bug fixes, low effort", [f"{len(AGAIN)} tasks, {heavy['runs']} runs", ranged(heavy["cost"]), ranged(heavy["wall"]),
+                                             f'{heavy["ok"]}/{heavy["n"]}, without {heavy["low_ok"]}/{heavy["n"]}']),
+            ("All bug fixes, default effort", [f"{len(spot)} tasks, 1 run", ranged(change(spot, today, "cost")), ranged(change(spot, today, "wall")),
+                                               f"{passed(spot)}, without {passed(today)}"]),
+            ("All bug fixes, low effort", [f"{every['n']} tasks, 1 run", ranged(every["cost"]), ranged(every["wall"]),
+                                           f"{every['ok']}/{every['n']}, without {passed(low)}"]),
+        ])
+    fired = sum(r["spot_calls"] for r in arm("lowspot", ("bench4",)).values())
+    return f"""{replay_table}
+{jobs}
+<p><strong>Spotlight</strong>, from <a href="https://stencil.so/">Stencil</a>, keeps the most relevant lines of a long output. It did give gains. On {n} saved long outputs it cut {shrink:.0f}% of the characters and kept the needed line in {kept["spotlight_kept"]}. Jobs also came out cheaper and faster on the heavy tasks, and cheaper at default effort.</p>
+<p>Read those two job results as leans: their ranges reach zero or just past it. The heavy tasks were picked partly from the first of the two runs, which flatters it; the second alone read {pct(fresh["cost"][0])} cost and {pct(fresh["wall"][0])} time.</p>
+<p><strong>On all {every['n']} tasks at low effort it showed no gain.</strong> Bug fixes rarely print much: it fired {fired} times in that run.</p>"""
+
+
+def codemode():
+    """The Code Mode with REPL run: result, setup, the confound, how to repeat it."""
+    cmr, low, doc = arm("cmr", REDO), arm("low", REDO), arm("cm2", REDO)
+    part = lambda a, inside: {t: r for t, r in a.items() if (t in AGAIN) == inside}
+
+    def line(a, b):
+        return [str(len(a)), f"{passed(a)} vs {passed(b)}", ranged(change(a, b, "cost")), ranged(change(a, b, "wall"))]
+
+    gain = table(
+        "Code Mode with REPL and shell timeout, one run, against setups run in the same hour. Small: 95% range.",
+        ["Against", "Tasks", "Passed", "List cost", "Total time"], [
+            ("Low effort, all", line(cmr, low)),
+            ("Low effort, heavy tasks", line(part(cmr, True), part(low, True))),
+            ("Low effort, the rest (split made afterwards)", line(part(cmr, False), part(low, False))),
+            ("Code Mode without the two extra flags", line(cmr, doc)),
+        ])
+    setup = table("What was set", ["Part", "Value"], [(k, [v]) for k, v in (
+        ("Agent", "OpenCode 2.6.7 (npm <code>@opencode/cli</code>, Linux x64). Low effort ran on OpenCode 1.19.6."),
+        ("Config keys", "Under <code>experimental</code>: <code>full_codemode</code>, <code>codemode_repl</code>, <code>codemode_shell_timeout</code>, all <code>true</code>."),
+        ("Effort", "<code>#low</code> after the model name; the request carried <code>reasoning_effort: low</code>. On 1.19.6 our proxy added that field."),
+        ("Extra line", f"In the global <code>AGENTS.md</code>: “{BATCH}”"),
+        ("Model", f"DeepSeek V4.1 Flash, <code>{MODEL.rsplit('/', 1)[1]}</code> on Fireworks."),
+        ("Route", "Agent → a metering proxy on the same machine → Fireworks’ OpenAI-compatible API, through <code>@ai-sdk/openai-compatible</code>. At most two calls at once."),
+    )])
+    return f"""{gain}
+{setup}
+<p>Code Mode lets the model write a short program that calls its tools. The separate shell, read and edit tools give way to one <code>execute</code> tool plus a few others. We checked what the agent sent: <code>codemode_repl</code> keeps variables between programs. <code>codemode_shell_timeout</code> gives shell calls a <code>timeout</code> (default 600,000 ms, most 7,200,000) and stops a command that passes it, instead of leaving it in the background.</p>
+<p><strong>The batching line is a confound.</strong> Low effort did not get it, and we have not tested it alone. Code Mode without the two flags had the same line and was not faster than low, but that does not clear it. The agent version and Code Mode itself changed too.</p>
+<p><strong>How the gain was measured.</strong> Each setup fixed the same {len(cmr)} bugs, taking turns, two jobs at a time, with a ten-minute limit. Time is the agent’s run, without grading. Cost is the tokens the proxy counted, at list price. Each percentage is one setup’s total over the other’s, minus one. The 95% range comes from resampling the tasks 4,000 times; it does not cover run-to-run swings. Hidden tests decide a pass.</p>
+<details>
+<summary>Reproduce it</summary>
+<p>Give each job an empty home folder. This is the config our bench wrote, except that the address and key pointed at our proxy. We have not run it straight against Fireworks.</p>
+{code(json.dumps(CONFIG, indent=2))}
+<p><code>AGENTS.md</code> holds one line:</p>
+{code(BATCH)}
+<p>Run from the buggy checkout:</p>
+{code(COMMANDS)}
+<p>The prompt:</p>
+{code(PROMPT)}
+<p>Our bench also put a few helper scripts on these jobs’ <code>PATH</code>. The prompt did not mention them and no transcript used them.</p>
+</details>"""
 
 
 HEAVY = ("bench8", "bench9")  # two same-hour runs on the 8 tasks
@@ -238,7 +333,7 @@ def build():
     again = [change(arm("low", (b,)), today, k)[0] for k in ("cost", "wall") for b in ("bench4", "cm12")]
     later_cost, later_wall = sorted(-v for v in again[:2]), sorted(-v for v in again[2:])
     fired = sorted(sum(r["spot_calls"] for r in a.values()) for a in (spot, ompspot))
-    rn, shrink, kept, replay_table = replay()
+    rn = replay()[0]
     off_low = {t: low[t] for t in off}
     off_calls = mean(off, "calls"), mean({t: today[t] for t in off}, "calls"), mean(off_low, "calls")
     off_long = sum(r["wall"] >= 599 for r in off.values())
@@ -277,7 +372,7 @@ def build():
         row("OpenCode 2 Code Mode", "cm2", "No gain."),
         row("goose 1.64.0*", "goose", f"Cheaper on the heavy {len(AGAIN)} ({pct(eight['goose']['cost'][0])}), not clearly here."),
         row("pi*", "pilow", f"Also tied on the heavy {len(AGAIN)} with the header."),
-        row("OpenCode + Spotlight", "lowspot", "No gain."),
+        row("OpenCode + Spotlight", "lowspot", f"No gain on all {n}. <a href=\"#spotlight\">Gains elsewhere</a>."),
         row("omp*", "omplow", "Probably worse."),
         row("Oppi (built on pi)", "oppi", "Unclear."),
         row("pi + Spotlight*", "pispot", "Unclear."),
@@ -317,6 +412,9 @@ def build():
 .rng {{ color: var(--ink-2); font-size: .75rem; white-space: nowrap; }}
 .cmp .rng {{ display: block; }}
 .toc ol {{ columns: 2 16rem; }}
+.art-col pre {{ overflow-x: auto; max-width: 100%; padding: var(--space-3); border: 1px solid var(--line); font-size: .8125rem; line-height: 1.5; }}
+.art-col pre code {{ white-space: pre; font-size: inherit; }}
+.art-col p code, .art-col .cmp code {{ overflow-wrap: anywhere; }}
 .pareto {{ margin: var(--space-4) 0; }}
 .pareto svg {{ display: block; width: 100%; max-width: 520px; height: auto; overflow: visible; }}
 .pareto text {{ fill: var(--ink); font-size: 13px; }}
@@ -366,12 +464,13 @@ def build():
 
 <div class="art-col">
 
-<p class="art-lede">Running coding agents in bulk? Turn reasoning effort down to low. Nothing else we tried has held up.</p>
+<p class="art-lede">Running coding agents in bulk? Turn reasoning effort down to low. Nothing else we tried has clearly beaten it.</p>
 {figure}
 <ul>
 <li><strong>Low effort wins.</strong> Against one default-effort run, three low-effort runs cost {later_cost[0]:.0f}–{abs(cost[0]):.0f}% less and took {later_wall[0]:.0f}–{abs(wall[0]):.0f}% less time. Each passed {passed(low)}; default passed {passed(today)}.</li>
 <li><strong>Don't switch reasoning off.</strong> That passed {passed(off)}, against {passed(off_low)} at low effort.</li>
 <li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was {abs(every["cmr"]["wall"][0]):.0f}% faster at the same cost, in one run.</li>
+<li><strong>Spotlight gave some gains.</strong> It trims long output without losing the needed line, and <a href="#spotlight">leaned cheaper on some jobs</a>. On all {n} at low effort, no gain.</li>
 </ul>
 <p class="small">{n} small Python bug fixes, one model (DeepSeek V4.1 Flash). List prices, not bills.</p>
 
@@ -379,7 +478,8 @@ def build():
 <ol>
 <li><a href="#all">Every setup we tried</a></li>
 <li><a href="#effort">Setting reasoning effort</a></li>
-<li><a href="#notes">Code Mode, goose and Spotlight</a></li>
+<li><a href="#spotlight">Spotlight: where it helped</a></li>
+<li><a href="#codemode">Code Mode with REPL: the exact setup</a></li>
 <li><a href="#next">What we do next</a></li>
 <li><a href="#method">Method and limits</a></li>
 <li><a href="#sources">Sources and credits</a></li>
@@ -393,6 +493,7 @@ def build():
 <p class="small">* Our fault: these sent no caching header (Codex: probably), so may do better than shown. The Code Mode rows also change OpenCode 1.19.6 to 2.6.7, so the two effects are not separated.</p>
 <p class="small"><strong>Left out:</strong> a first, partial Code Mode setup (cost {pct(eight["cm"]["cost"][0])}, or {pct(eight["cmspot"]["cost"][0])} with Spotlight). OpenCode 2 alone, and a prompt line for a search helper no agent used, matched default on four tasks. At default effort, pi and omp each passed {passed(pi)}, OpenCode with Spotlight {passed(spot)} and omp with Spotlight {passed(ompspot)}.</p>
 <p class="small"><strong>Not tried:</strong> mini-swe-agent, MiniMax Code and DeepSeek Harness's default profile trail OpenCode on the <a href="https://huggingface.co/spaces/harness-hub/harness-leaderboard">Harness Leaderboard</a> (read 24 December). SoL-Pi, Ante, CodeAF, Dirac and opencode-trim lack independent evidence. Aider is not autonomous. We did not check Stencil's Tern.</p>
+<p><strong>goose</strong> first looked much slower. Our sandbox lacked Werkzeug, so its test suite hung; we use a rerun of those five tasks. Adding three more reruns, picked after seeing results, would read {pct(g_wide_cost[0])} cost and {pct(g_wide_wall[0])} time.</p>
 </section>
 
 <section id="effort">
@@ -401,12 +502,14 @@ def build():
 <p><strong>Check that the setting arrives.</strong> Our first attempt was silently ignored; we caught it by reading the request the agent sent. In OpenCode, set it as a model option.</p>
 </section>
 
-<section id="notes">
-<h2>Code Mode, goose and Spotlight</h2>
-{replay_table}
-<p><strong>Spotlight</strong>, from <a href="https://stencil.so/">Stencil</a>, keeps the most relevant lines of a long output. On uncut saved outputs it cut {shrink:.0f}% of the characters. But bug fixes rarely print that much: it fired {fired[0]} to {fired[1]} times per {n} tasks.</p>
-<p><strong>Code Mode</strong> lets the model write a short program that calls its tools. The version with a REPL and shell timeout saved no time on the heavy {len(AGAIN)} ({pct(eight["cmr"]["wall"][0])}). Both versions also got a prompt line to batch calls; low effort did not.</p>
-<p><strong>goose</strong> first looked much slower. Our sandbox lacked Werkzeug, so its test suite hung; we use a rerun of those five tasks. Adding three more reruns, picked after seeing results, would read {pct(g_wide_cost[0])} cost and {pct(g_wide_wall[0])} time.</p>
+<section id="spotlight">
+<h2>Spotlight: where it helped</h2>
+{spotlight()}
+</section>
+
+<section id="codemode">
+<h2>Code Mode with REPL: the exact setup</h2>
+{codemode()}
 </section>
 
 <section id="next">
