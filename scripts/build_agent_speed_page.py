@@ -154,7 +154,7 @@ MARKS = (
     ("omplow", "omp", -9, 16, "end"),
     ("lowspot", "Spotlight", 9, 12, "start"),
     ("pispot", "pi + Spotlight", -8, 13, "end"),
-    ("cm2", "Code Mode", 0, -9, "middle"),
+    ("cm2", "Code Mode", 9, 1, "start"),
     ("cmr", "Code Mode + REPL", 9, 6, "start"),
     ("piaff", "pi", 9, 4, "start"),
     ("picm", "pi code mode", 9, -3, "start"),
@@ -186,7 +186,7 @@ def chart(eight):
     y = lambda v: 312 - (min(v, hi) - lo) / (hi - lo) * 300
     points = [(0.0, 0.0, "low", True)] + [(e["wall"][0], e["cost"][0], k, e["ok"] == e["n"]) for k, e in eight.items() if k in dict((m[0], 1) for m in MARKS)]
     front = frontier(points)
-    out = [f'<line class="zero" x1="{x(0):.1f}" x2="{x(0):.1f}" y1="12" y2="312"/><line class="zero" x1="56" x2="348" y1="{y(0):.1f}" y2="{y(0):.1f}"/>']
+    out = [f'<line class="zero" x1="{x(0):.1f}" x2="{x(0):.1f}" y1="24" y2="312"/><line class="zero" x1="56" x2="348" y1="{y(0):.1f}" y2="{y(0):.1f}"/>']
     for v in (-25, 0, 25, 50):
         out.append(f'<text class="tick" x="{x(v):.1f}" y="328" text-anchor="middle">{pct(v)}</text><text class="tick" x="51" y="{y(v) + 4:.1f}" text-anchor="end">{pct(v)}</text>')
     out.append('<text class="tick" x="202" y="346" text-anchor="middle">total time against low →</text>'
@@ -286,7 +286,7 @@ def build():
         row("DeepSeek Harness, minimal", "dsh", "Much worse."),
     ]
     table_all = table(
-        "Change against low effort run alongside. Low effort unless said. Passed: the full 24-task runs on 24-task rows (goose: all its runs), every run on 8-task rows. Small: 95% range.",
+        "Change against low effort run alongside. Low effort unless said. Passed: the full 24-task runs on 24-task rows (goose: all its runs), every run on 8- and 12-task rows. Small: 95% range.",
         ["Setup", "Tasks", "Passed", "List cost", "Total time", "Verdict"], tried)
 
     page = f"""<!doctype html>
