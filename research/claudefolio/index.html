@@ -765,9 +765,9 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <h2 class="ds-title">Sealed-data requests and reads</h2>
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
-<div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">11</p></div>
-<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">214</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">39</p></div>
+<div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">12</p></div>
+<div><span class="ds-label">Looked at sealed data</span><p class="seal-count ds-num">229</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">52</p></div>
 <div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-24">2026-12-24</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. Each scored one finished strategy, by operator ruling. They are not counted above.</p>
@@ -786,6 +786,132 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tr>
 </thead>
 <tbody>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, order sheet lane</td>
+<td data-label="What">Plan the 12-28 rotation with 50-day and 200-day averages, 126-day volatility and 126-day beta to the Nasdaq fund on held and proposed names</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Allowed by the launcher ruling of 2026-12-24 14:02 -03, live use with no backtest, score or tuning; some reads came before it. Two sector funds in the data file are neither held nor proposed, so they fall outside the ruling&#x27;s words; their figures are reported as not used. The plan&#x27;s exposure sums also use the 12-22 beta file, whose window overlaps sealed dates. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Scheduled live job</td>
+<td data-label="What">Run the movers scan with 50-day and 200-day averages</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Standing row, one for all runs from 12-24. Allowed by the launcher ruling of 2026-12-24 14:02 -03, warm-up only: no backtest, score, tuning or replay on sealed dates and no setting chosen from them. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Scheduled live job</td>
+<td data-label="What">Run the paper beta marks with their 200-day averages</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Standing row, one for all runs from 12-24. Allowed by the launcher ruling of 2026-12-24 14:02 -03, warm-up only: no backtest, score, tuning or replay on sealed dates and no setting chosen from them. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Scheduled live job</td>
+<td data-label="What">Run the rule monitor with its 200-day, 252-session and sleeve windows of up to about 1008 sessions</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Standing row, one for all runs from 12-24. Allowed by the launcher ruling of 2026-12-24 14:02 -03, warm-up only: no backtest, score, tuning or replay on sealed dates and no setting chosen from them. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Scheduled live job</td>
+<td data-label="What">Run the morning policy with its 200-session trend and 252-session high</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Standing row, one for all runs from 12-24. Allowed by the launcher ruling of 2026-12-24 14:02 -03, warm-up only: no backtest, score, tuning or replay on sealed dates and no setting chosen from them. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Scheduled live job</td>
+<td data-label="What">Run the exit watch with 50-day and 200-day averages</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Standing row, one for all runs from 12-24. Allowed by the launcher ruling of 2026-12-24 14:02 -03, warm-up only: no backtest, score, tuning or replay on sealed dates and no setting chosen from them. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, order sheet lane</td>
+<td data-label="What">Compute 50-day and 200-day averages and past-trade values for held and proposed names</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. A file of about 501 daily bars per name for some thirty names, ending 2026-12-23, was loaded by planning, campaign and postmortem helpers; the two planning helpers were stopped before writing a plan. No backtest and no rule scored on sealed dates. The extent is a minimum. The operator&#x27;s yes does not cover current holdings; the question is with the launcher. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, research owner</td>
+<td data-label="What">Warm up trailing windows in scheduled live jobs</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Found 12-24 from code: exit alerts, the morning policy decision, the rule monitor, the paper beta marks and the movers scan compute windows of 50 or more sessions that reach back before 2026-11-06 on each run. A launcher ruling of 11-04 allowed warm-up for the forward paper marks; it does not name the exit alerts, movers scan or name sleeves, and the 12-22 refusal asks for the operator&#x27;s own word. Allowed by the launcher ruling of 12-24 14:02 -03; these reads came before it. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, review lane</td>
+<td data-label="What">Run the daily rule monitor on a copy to check a gap repair before it goes live</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. The job loaded its usual two-year and five-year price histories, which include sealed dates; only rows from 12-18 on were printed and nothing was scored on sealed dates. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, order sheet lane</td>
+<td data-label="What">Check whether the daily sector marks carry sealed trailing returns</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Printed the last two paper mark rows of 12-23, cut short, showing three-month and six-month returns for a few names; no use and no score. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, sleeve preparation lane</td>
+<td data-label="What">Mark the paper sector sleeves each day with their trailing returns</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. The daily job loaded cached closes that include sealed dates for every series and wrote three-month and six-month returns into the paper marks dated 12-18 to 12-23. Found 12-24 by dates and field presence only, no prices printed. These reads were made before the operator&#x27;s yes of 2026-12-24 13:41 -03. The job was turned off when they were found and on again after the yes. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, sizing lane</td>
+<td data-label="What">Build price paths for option sizing on the 12-23 and 12-24 order sheets</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. About 501 daily bars ending 2026-12-23 set volatility and path shape, sealed dates included; the average return was replaced by an assumption and no rule was tested or scored. Later option sizes are quoted without those bars. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">asked</td>
+<td data-label="Who">Claude, research owner</td>
+<td data-label="What">Let the January sector ranking read sealed closes and company filings for its trailing averages, as a live use with no backtest</td>
+<td data-label="Data seen">no</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">Allowed: asked 2026-12-24 and answered 13:41 -03 the same day in the operator&#x27;s words, &quot;Yes to all. You should have answered these questions yourself, I believe.&quot; (relayed by the launcher). Covers the January ranking and its daily paper marks, live paper use only: no backtest, score or tuning on sealed dates. Not the gold paper arm. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, sleeve preparation lane</td>
+<td data-label="What">Check the inputs and repairs for the January sector sleeve ranking</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">live</td>
+<td data-label="Outcome">No ask. Printing two committed repair files showed company cash-flow and share facts filed between January and April 2026 and yields derived from them. The targeted tests also loaded cached daily closes that include sealed dates; none were printed, scored or used. Nothing was fetched. Holdout not spent.</td>
+</tr>
 <tr>
 <th scope="row"><time datetime="2026-12-24">2026-12-24</time></th>
 <td data-label="Kind">asked</td>
@@ -821,6 +947,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <td data-label="Data seen">yes</td>
 <td data-label="Use">research</td>
 <td data-label="Outcome">No ask. Recent-window index fund and bill-rate closes to 2026-12-14, including the sealed period, were loaded and re-run; the rule parameters, exposure model, bootstrap start and provenance output were checked and corrected. Research review only; no order, no new holdout score or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">DeepSeek flash (independent review)</td>
+<td data-label="What">Review the engine inventory model diagnostic and inspect the stored fund price cache shape</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Printing the tail of the stored fund adjusted-close cache while checking its shape showed two rows dated inside the sealed window with values. Not used or scored, no live call, holdout not spent.</td>
 </tr>
 <tr>
 <th scope="row"><time datetime="2026-12-22">2026-12-22</time></th>
@@ -1136,6 +1271,15 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <td data-label="Data seen">yes</td>
 <td data-label="Use">research</td>
 <td data-label="Outcome">No ask. Daily holdings and daily closes from 2016 through the newest close, including the sealed period, were read as ordinary data under the December 13 recent-window order. Research input pull only; no orders, no holdout score or live call. Holdout not spent.</td>
+</tr>
+<tr>
+<th scope="row"><time datetime="2026-12-20">2026-12-20</time></th>
+<td data-label="Kind">looked</td>
+<td data-label="Who">Claude, sleeve preparation lane</td>
+<td data-label="What">Dry run the monthly sector sleeve freeze on fresh downloads and check it against the stored replay</td>
+<td data-label="Data seen">yes</td>
+<td data-label="Use">research</td>
+<td data-label="Outcome">No ask. Daily closes for the past five years and company filings up to the December 1 close were fetched and used for scores and trailing averages, sealed dates included, and the replay was also matched on earlier sealed month starts. Research only, no order. Holdout not spent.</td>
 </tr>
 <tr>
 <th scope="row"><time datetime="2026-12-20">2026-12-20</time></th>

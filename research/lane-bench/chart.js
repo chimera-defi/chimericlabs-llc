@@ -25,7 +25,18 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const fmt = (value, digits = 1) => value === null || value === undefined
   ? ""
   : Number(value).toLocaleString("en-US", { maximumFractionDigits: digits });
-const costText = (value) => value === null ? "not stated" : value === 0 ? "free" : `${fmt(value, 2)}¢`;
+// Three significant digits, so 0.068 and 187.81 cents both read well everywhere on the page.
+const costText = (value) => value === null ? "not recorded" : value === 0 ? "free"
+  : `${value.toLocaleString("en-US", { maximumSignificantDigits: 3 })}¢`;
+// A plan whose readings do not cover the window has only a lowest possible cost.
+const atLeast = (row, value) => row.cost_basis === "floor" && value ? `at least ${costText(value)}` : costText(value);
+const goodCostText = (row) => atLeast(row, row.cents_per_good_job);
+const landedCostText = (row) => row.build_lands ? atLeast(row, row.cents_per_landed_build) : "none landed";
+const typeText = (row) => `${KIND_LABEL[row.kind] ?? row.kind}${row.cost_basis === "even" ? ", if it lasts the month" : ""}`;
+const listed = (rows) => new Intl.ListFormat("en", { type: "conjunction" }).format(rows.map((row) => row.provider)).replace(/, and /, " and ");
+// Known costs first, then plans with only a lowest possible cost, then providers with none.
+const costRank = (row) => row.cents_per_landed_build === null ? 2 : row.cost_basis === "floor" ? 1 : 0;
+const byLandedCost = (a, b) => costRank(a) - costRank(b) || (a.cents_per_landed_build ?? Infinity) - (b.cents_per_landed_build ?? Infinity) || 0;
 
 const SVG_STYLE = new Set(["fill", "stroke", "font-family"]);
 const svgEl = (tag, attrs, parent) => {
@@ -126,7 +137,7 @@ const drawChart = (d) => {
     width,
     height,
     role: "img",
-    "aria-label": `Bubble chart of ${shown.length} providers. Horizontal axis: cents per good job, log scale, cheapest left, with free providers in a strip at the far left. Vertical axis: ${METRIC[metric].axis}. Bubble area is good jobs. The dashed line marks providers nothing beats on cost and this speed.`
+    "aria-label": `Bubble chart of ${shown.length} providers. Horizontal axis: cents per good job, log scale, cheapest left, with free providers in a strip at the far left. Vertical axis: ${METRIC[metric].axis}. Bubble area is good jobs. The dashed line marks providers with a known cost that nothing beats on cost and this speed. A dashed outline means the real cost is higher.`
   }, host);
   svg.style.width = `${width}px`;
 
@@ -167,7 +178,9 @@ const drawChart = (d) => {
     "font-size": "12", "font-family": "var(--f-mono)"
   }, svg).textContent = "cents per good job (log scale)";
 
-  const frontier = shown.filter((point) => !shown.some((other) =>
+  // A floor is not a known cost, so those plans neither join the line nor beat anyone on it.
+  const costed = shown.filter((row) => row.cost_basis !== "floor");
+  const frontier = costed.filter((point) => !costed.some((other) =>
     other !== point
     && other.cents_per_good_job <= point.cents_per_good_job
     && valueOf(other) >= valueOf(point)
@@ -183,11 +196,11 @@ const drawChart = (d) => {
   }
 
   const tipFor = (row) => [
-    `${row.provider} · ${KIND_LABEL[row.kind] ?? row.kind}`,
+    `${row.provider} · ${typeText(row)}`,
     `Good jobs: ${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)} (${fmt(row.success_pct, 0)}%)`,
     `Builds landed: ${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)} (${fmt(row.land_pct, 0)}%)`,
-    `Cost per good job: ${costText(row.cents_per_good_job)}`,
-    `Cost per landed build: ${costText(row.cents_per_landed_build)}`,
+    `Cost per good job: ${goodCostText(row)}`,
+    `Cost per landed build: ${landedCostText(row)}`,
     `Good jobs per running hour: ${fmt(row.good_jobs_per_running_hour)}`,
     `Tokens/s: ${row.tokens_per_s === null ? "not measured" : fmt(row.tokens_per_s, 0)}`
   ].join("\n");
@@ -201,6 +214,7 @@ const drawChart = (d) => {
       tabindex: "0", role: "img", "aria-label": tipFor(item.row).replace(/\n/g, ". "),
       "data-tip": tipFor(item.row)
     }, svg);
+    if (item.row.cost_basis === "floor") circle.setAttribute("stroke-dasharray", "3 3");
     circle.style.cursor = "pointer";
   }
 
@@ -271,18 +285,58 @@ const drawChart = (d) => {
   lastWidth = width;
 };
 
+const dayCount = (d) => Math.round((new Date(d.end) - new Date(d.start)) / 864e5);
+
+// The answer comes from the data, because data.json is rebuilt daily and the pick can change.
+const drawAnswer = (d) => {
+  // Several providers when the gap between them is within chance: then no single one is named.
+  const lowest = d.rows.filter((row) => row.about_lowest).sort(byLandedCost);
+  if (!lowest.length) return;
+  const kept = d.rows.filter((row) => row.verdict === "Keep");
+  const strong = (text) => Object.assign(document.createElement("strong"), { textContent: text });
+  const plansOn = (basis) => d.rows.filter((row) => row.cost_basis === basis);
+  const range = (key) => {
+    const [low, high] = [Math.min, Math.max].map((pick) => costText(pick(...lowest.map((row) => row[key]))));
+    return low === high ? low : `${low} to ${high}`;
+  };
+  const even = lowest.filter((row) => row.cost_basis === "even");
+  document.getElementById("answer").replaceChildren(
+    `For anyone choosing a model provider for coding agents: over the ${d.window}, `, strong(listed(lowest)),
+    ` had the cheapest landed builds of the paid providers we keep and could price${lowest.length > 1 ? ". They are about equal: the gaps are too small to rank them" : ""}. A landed build, one we merged, cost `,
+    strong(range("cents_per_landed_build")), ". A good job, one that left usable work, cost ", strong(range("cents_per_good_job")),
+    `.${even.length ? ` For ${listed(even)}, that holds only if the plan lasts the month.` : ""}`);
+
+  const picks = [];
+  const metered = plansOn("used"), partly = plansOn("floor");
+  if (metered.length) picks.push(["Flat plans: ", `${listed(metered)} are each charged for the allowance they used, not for ${dayCount(d)} days of a month.`]);
+  for (const row of partly) picks.push([`${row.provider}: `, `our readings do not cover the whole window, so its cost is ${landedCostText(row)} a landed build${row.cents_per_landed_build_max ? `, and could be up to ${costText(row.cents_per_landed_build_max)}` : ""}.`]);
+  const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best);
+  picks.push(["Speed: ", `${lowest.map((row) => `${row.provider} did ${fmt(row.good_jobs_per_running_hour)}`).join(", ")} good jobs per hour of run time.${lowest.includes(fastest)
+    ? "" : ` ${fastest.provider} did the most, ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${goodCostText(fastest)} each`}.`}`]);
+  const free = kept.filter((row) => row.kind === "free");
+  if (free.length) picks.push(["Free: ", `${free.map((row) => `${row.provider} (${fmt(row.land_pct, 0)}%)`).join(" and ")} cleared our bar: at least 20% of builds landed.`]);
+  document.getElementById("picks").replaceChildren(...picks.map(([label, text]) => {
+    const item = document.createElement("li");
+    item.append(strong(label), text);
+    return item;
+  }));
+
+  const example = lowest[0];
+  document.getElementById("example").textContent = `So ${example.provider} shows ${fmt(example.success_pct, 0)}% success (${fmt(example.good_jobs, 0)} of ${fmt(example.jobs, 0)} jobs) but ${fmt(example.land_pct, 0)}% landed (${fmt(example.build_lands, 0)} of ${fmt(example.build_briefs, 0)} builds).`;
+};
+
 const drawTable = (d) => {
   tbody.replaceChildren();
   const columns = [
-    { label: "Type", value: (row) => KIND_LABEL[row.kind] ?? row.kind },
-    { label: "Good jobs", value: (row) => fmt(row.good_jobs, 0), num: true },
-    { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
-    { label: "Cost per good job (cents)", value: (row) => costText(row.cents_per_good_job), num: true },
+    { label: "Type", value: typeText },
+    { label: "Cost per good job", value: goodCostText, num: true },
+    { label: "Cost per landed build", value: landedCostText, num: true },
     { label: "Good jobs per running hour", value: (row) => fmt(row.good_jobs_per_running_hour), num: true },
-    { label: "Tokens/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true },
-    { label: "Build briefs", value: (row) => fmt(row.build_briefs, 0), num: true },
-    { label: "Landed", value: (row) => fmt(row.build_lands, 0), num: true },
-    { label: "Land%", value: (row) => row.land_pct === null ? "" : `${fmt(row.land_pct, 0)}%`, num: true }
+    { label: "Good jobs", value: (row) => `${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)}`, num: true },
+    { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
+    { label: "Builds landed", value: (row) => `${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)}`, num: true },
+    { label: "Landed %", value: (row) => row.land_pct === null ? "" : `${fmt(row.land_pct, 0)}%`, num: true },
+    { label: "Tokens/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true }
   ];
   const group = (label) => {
     const tr = document.createElement("tr");
@@ -313,19 +367,19 @@ const drawTable = (d) => {
     const strong = document.createElement("strong");
     strong.textContent = item.verdict;
     verdict.append(strong);
-    if (item.best_value) {
+    if (item.about_lowest) {
       const badge = document.createElement("span");
       badge.className = "best";
-      badge.textContent = "Best value";
+      badge.textContent = d.rows.filter((entry) => entry.about_lowest).length > 1 ? "About equal lowest" : "Lowest cost";
       verdict.append(" ", badge);
     }
     tr.append(verdict);
     tbody.append(tr);
   };
   group("Paid providers");
-  for (const item of d.rows.filter((entry) => entry.kind !== "free")) row(item);
+  for (const item of d.rows.filter((entry) => entry.kind !== "free").sort(byLandedCost)) row(item);
   group("Free providers");
-  for (const item of d.rows.filter((entry) => entry.kind === "free")) row(item);
+  for (const item of d.rows.filter((entry) => entry.kind === "free").sort(byLandedCost)) row(item);
 };
 
 const drawNotes = (d) => {
@@ -335,9 +389,7 @@ const drawNotes = (d) => {
     li.textContent = note;
     notes.append(li);
   }
-  for (const node of document.querySelectorAll("[data-window]")) node.textContent = d.window;
   for (const node of document.querySelectorAll("[data-count]")) node.textContent = d.rows.length;
-  for (const node of document.querySelectorAll("[data-span]")) node.textContent = d.window.split(" to ")[0];
   for (const node of document.querySelectorAll("[data-date]")) {
     const day = new Date(d.end);
     if (Number.isNaN(day.valueOf())) continue;
@@ -402,6 +454,7 @@ fetch(new URL("data.json", import.meta.url))
   })
   .then((loaded) => {
     data = loaded;
+    drawAnswer(data);
     drawChart(data);
     drawTable(data);
     drawNotes(data);
