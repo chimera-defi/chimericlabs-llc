@@ -594,13 +594,13 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <text x="0" y="541" class="chart-small" text-anchor="start" >move files in and out, resumably</text>
 <rect x="0" y="560" width="376" height="17" class="data-1" />
 <text x="384" y="574" class="" text-anchor="start" >4</text>
-<text x="0" y="584" class="chart-small" text-anchor="start" >0</text>
-<text x="188" y="584" class="chart-small" text-anchor="middle" >2</text>
-<text x="376" y="584" class="chart-small" text-anchor="middle" >4</text>
-<text x="564" y="584" class="chart-small" text-anchor="middle" >6</text>
-<text x="752" y="584" class="chart-small" text-anchor="middle" >8</text>
-<text x="940" y="584" class="chart-small" text-anchor="middle" >10</text>
-<text x="0" y="610" class="" text-anchor="start" >tools (count)</text>
+<text x="0" y="600" class="chart-small" text-anchor="start" >0</text>
+<text x="188" y="600" class="chart-small" text-anchor="middle" >2</text>
+<text x="376" y="600" class="chart-small" text-anchor="middle" >4</text>
+<text x="564" y="600" class="chart-small" text-anchor="middle" >6</text>
+<text x="752" y="600" class="chart-small" text-anchor="middle" >8</text>
+<text x="940" y="600" class="chart-small" text-anchor="middle" >10</text>
+<text x="0" y="624" class="" text-anchor="start" >tools (count)</text>
 </svg>
 <svg class="chart-mobile" viewBox="0 0 350 950" role="img" aria-label="Tool counts by group. Host and sessions: 10 for health, telemetry, session control and admin. Research records: 7 for alerts and typed notes. Portfolio data: 6 to validate, store and read snapshots and refresh the private dashboard. Tasks: 5 to start, check, list, message and stop long jobs. Messages: 4 for the coordination bus. Workspace and memory: 4 to search and read code and notes. Files: 4 for resumable transfers." xmlns="http://www.w3.org/2000/svg">
 <text x="0" y="28" class="" text-anchor="start" >Host and sessions</text>
@@ -653,7 +653,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <section class="ds-section ds-wrap article-stack" id="fleet">
 <h2 class="ds-title">The agent fleet</h2>
 <p class="ds-lede">Claude Opus makes the calls. Each job goes to the cheapest model that passes our tests, and most of the work goes to models that cost less than Opus.</p>
-<p>This fleet table is as of 2 November 2026. Since then, Codex gpt-6.1-terra was last used on 12 December 2026 and Claude Opus 5.6 first appears on 21 December 2026, per the <a href="../token-usage/data.html#model-weeks">token-usage data</a>.</p>
+<p>This fleet table is as of 2 November 2026. Since then, Codex gpt-6.1-terra was last used on 12 December 2026 and Claude Opus 5.6 first appears on 21 December 2026, per the <a href="../token-usage/data.html#model-weeks">token-usage data</a>. In the seven days to 23 December, DeepSeek used 19.8B tokens and Claude 6.6B.</p>
 <figure class="article-chart">
 <div class="ds-diagram">
 <svg class="chart-desktop" viewBox="0 0 1100 292" role="img" aria-label="Operator to Claude Opus, branching to Codex, Sonnet and Haiku. Opus connects through the coordination bus to ChatGPT." xmlns="http://www.w3.org/2000/svg">
@@ -822,7 +822,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <details>
 <summary>How the requests and reads were handled</summary>
 <ul class="article-list">
-<li>The launcher agent alone said yes once. It allowed sealed prices to warm up a live signal without scoring it.</li>
+<li>The launcher agent alone said yes twice, on 4 November and 24 December. Both times it allowed sealed prices to warm up live signals, with no scoring.</li>
 <li>Most other requests were denied or withdrawn. A strategy must pass the earlier test before another request.</li>
 <li>The first ask came with the agent&#x27;s own advice: say yes.</li>
 <li>Of the first two asks, one session reported it never read the data. An audit of the other found no test used it. Neither had a strategy that passed the earlier test.</li>
