@@ -149,7 +149,8 @@ def routing_aliases(path=None):
     def add_name(name, *keys):
         if not isinstance(name, str): return
         label = _clean_name(name)
-        if not label: return
+        # The API lanes share the bare vendor trailer "Claude"; aliasing their ids to it would merge every Claude version.
+        if not label or label.lower() == "claude": return
         for k in (label, *keys):
             if isinstance(k, str) and k.strip(): out.setdefault(k.strip().lower(), label)
     for cfg in lanes.values():
@@ -709,7 +710,7 @@ def main():
     json.dump({"lanes": ranked, "weekly": weekly, "total": total_row, "rv": rv, "unattributed": unattributed,
                "unattributed_weekly": unattributed_weekly}, jbuf, indent=1); jbuf.write("\n")
     write_text(out_json, jbuf.getvalue())
-    heads = ["Rank", "Lane", "Model", "Calls", "Runs", "Tokens", "Cost", "Commits produced", "Landed", "Lines added", "Test/format only", "Quality landed", "PRs merged", "No-commit runs", "Share runs with commit", "Share branches landed", "Tokens per landed commit", "Tokens per merged PR", "Flag"]
+    heads = ["Rank", "Lane", "Model", "Calls", "Runs", "Tokens", "Cost", "Commits produced", "Landed", "Lines added", "Test/format only", "Quality landed", "PRs merged", "No-commit runs", "Share runs with commit", "Share branches landed", "Tokens per quality-landed commit", "Tokens per merged PR", "Flag"]
     def cells(r, week=False):
         base = [r["lane"], r["model"] or "n/a", r["week"]] if week else [r["rank"] if r["rank"] is not None else "n/a", r["lane"], r["model"] or "n/a"]
         return base + [fmt(r["calls"]), fmt(r["runs"]), fmt(r["tokens"], "tokens"), fmt(r["cost_usd"], "usd"), fmt(r["commits_produced"]),
@@ -718,11 +719,11 @@ def main():
                        fmt(r["tokens_per_landed_commit"]), fmt(r["tokens_per_merged_pr"]), r["flag"] or "n/a"]
     ranked_rows = [cells(r) for r in ranked] + [cells(total_row)]; wheads = ["Lane", "Model", "Week"] + heads[3:]; wrows = [cells(r, True) for r in weekly]
     chart = [r for r in ranked if r["tokens_per_landed_commit"] is not None]; mx = max((r["tokens_per_landed_commit"] for r in chart), default=0) or 1
-    svg = ['<svg id="delegate-yield-chart" viewBox="0 0 760 %d" role="img" aria-label="Tokens per landed commit by lane"><title>Tokens per landed commit by lane</title>' % (len(chart) * 28 + 8)]
+    svg = ['<svg id="delegate-yield-chart" viewBox="0 0 760 %d" role="img" aria-label="Tokens per quality-landed commit by lane"><title>Tokens per quality-landed commit by lane</title>' % (len(chart) * 28 + 8)]
     def label(r): return r["lane"] + (f" \u00b7 {r['model']}" if r["model"] else "")
     for i, r in enumerate(chart):
         y, w = 4 + i * 28, max(1, int(560 * r["tokens_per_landed_commit"] / mx)); lab = html.escape(label(r), quote=True)
-        svg.append('<text x="0" y="%d" font-size="12" fill="currentColor">%s</text><rect x="170" y="%d" width="%d" height="16" fill="var(--data-claude)"><title>%s: %s tokens per landed commit</title></rect><text x="%d" y="%d" font-size="12" fill="currentColor">%s</text>' % (y + 12, lab, y, w, lab, f"{r['tokens_per_landed_commit']:,}", 176 + w, y + 12, f"{r['tokens_per_landed_commit']:,}"))
+        svg.append('<text x="0" y="%d" font-size="12" fill="currentColor">%s</text><rect x="170" y="%d" width="%d" height="16" fill="var(--data-claude)"><title>%s: %s tokens per quality-landed commit</title></rect><text x="%d" y="%d" font-size="12" fill="currentColor">%s</text>' % (y + 12, lab, y, w, lab, f"{r['tokens_per_landed_commit']:,}", 176 + w, y + 12, f"{r['tokens_per_landed_commit']:,}"))
     svg.append("</svg>")
     parts = ['<h3 id="delegate-yield-title">Delegate yield by lane</h3>', table(heads, ranked_rows, "delegate-yield"), "".join(svg),
             '<h3>Delegate yield by week</h3>', table(wheads, wrows, "delegate-yield-weekly"),
