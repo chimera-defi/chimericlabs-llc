@@ -215,7 +215,7 @@
         <p>A strong model plans. The cheapest model that passes our tests does the work. Wren checks the result, and a failed job goes to the next model.</p>
         <figure>
           <a href="wren-map.webp" target="_blank" rel="noopener"><img src="wren-map.webp" width="1672" height="941" loading="eager" decoding="async" alt="Infographic of Wren as it was on 1 November 2026. Left: the models and agents it uses. Centre: Wren on a server that is always on, with a message bus, checkpoints, scheduled jobs and shared notes. Right: ways in through Telegram, the Claude apps and ChatGPT, and tools such as brokers, market data, GitHub and site hosting. Bottom: plan, build, check, escalate, then the score against Duet: 4 ahead, 6 at parity, 4 partial, 2 missing."></a>
-          <figcaption>Wren on 1 November 2026, drawn by ChatGPT. We corrected the score on 3 November, and Fable, a Claude model shown as paused, resumed on 10 November. <a href="#setup">Setup</a> has the current models.</figcaption>
+          <figcaption>Wren on 1 November 2026, drawn by ChatGPT. We corrected the score on 3 November, and Fable, a Claude model shown as paused, resumed on 10 November. <a href="#setup">Setup</a> lists what each model does.</figcaption>
         </figure>
 
         <h2 id="access">How to reach Wren</h2>
@@ -276,7 +276,7 @@
 
         <h2 id="setup">Wren’s setup</h2>
         <figure id="wren-glance">
-          <div class="wren-map" role="group" aria-label="Wren’s current setup: models and agents, the server, and ways in">
+          <div class="wren-map" role="group" aria-label="Wren’s setup: models and agents, the server, and ways in">
               <div class="wren-col in">
                 <span class="ds-kicker">Models and agents</span>
                 <div class="wren-box">Claude<small>Opus plans and checks. Haiku, the small model, reads. Fable advises.</small></div>
@@ -390,7 +390,7 @@
         <p>Agent Host, our server software, stores each role’s work and memory apart from the model. It is designed so a job can pass from one model to another.</p>
         <figure>
           <a href="agent-host-map.png" target="_blank" rel="noopener"><img src="agent-host-map.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Agent Host design picture. Top: lasting roles such as portfolio, markets, research and building. Middle: Agent Host, with campaigns, checkpoints, a message bus, data, shared memory and permissions. Below: the workers that run the roles, Claude and Codex, with dashed boxes for planned ones. Left: an example in which a role’s work passes from Claude to Codex. Bottom: a roadmap to the same agent on any model."></a>
-          <figcaption>The design, drawn by ChatGPT on 6 December 2026. Claude and Codex run our jobs today. The handoff between them has passed a simulated test but has not run live. Dashed boxes are planned to plug in the same way.</figcaption>
+          <figcaption>The design, drawn by ChatGPT on 6 December 2026. Claude and Codex run our jobs today. The handoff between them has passed a simulated test but has not run live. The dashed connections are not live yet.</figcaption>
         </figure>
         <details class="wren-details">
           <summary>How a handoff works</summary>
