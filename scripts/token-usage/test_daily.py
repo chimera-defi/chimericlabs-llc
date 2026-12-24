@@ -490,6 +490,16 @@ class DelegateYield(unittest.TestCase):
                 self.assertEqual(delegate_yield.attribution_of_text(mid), ("SubQ", model))
                 self.assertEqual(delegate_yield.attribution_of_coauthors(mid + " <noreply@subq.ai>"), ("SubQ", model))
 
+    def test_bare_claude_trailer_keeps_model_versions_apart(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "routing.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"lanes": {name: {"model": "claudeapi/" + mid, "trailer": "Claude <noreply@anthropic.com>"}
+                                     for name, mid in (("apiopus", "claude-opus-5-6"), ("apihaiku", "claude-haiku-5-5"))}}, fh)
+            with mock.patch.dict(os.environ, {"SWARM_ROUTING": path}):
+                self.assertEqual(delegate_yield.model_of_id("claude-opus-5-6"), "Claude Opus 5.6")
+                self.assertEqual(delegate_yield.model_of_id("claudeapi/claude-haiku-5-5"), "Claude Haiku 5.5")
+
     def test_routing_trailer_by_model_supplies_canonical_spellings(self):
         with tempfile.TemporaryDirectory() as t:
             path = os.path.join(t, "routing.json")
@@ -762,17 +772,17 @@ class DelegateYield(unittest.TestCase):
 
 
 class LaneBench(unittest.TestCase):
-    TSV = """kind\tlane\tstarts\tok\ttimeouts\tfails\tquota\tdone_pct\tcommit_pct\tlanded\tmedian_s\tp90_s
-rv\tdeepseek\t99\t1\t1\t1\t0\t33\t-\t-\t1\t1
-work\tdeepseek\t10\t8\t1\t1\t0\t80\t80\t4\t600\t900
-work\tdevin\t10\t2\t0\t8\t0\t20\t50\t1\t120\t200
-work\tsavant\t10\t6\t1\t1\t0\t75\t50\t2\t300\t400
-work\tsavantgo\t10\t4\t2\t1\t0\t57\t50\t1\t600\t700
-work\tsubq\t10\t5\t3\t1\t0\t56\t50\t1\t900\t1000
-work\tgrok\t10\t0\t0\t0\t10\t-\t-\t0\t-\t-
-work\tfree\t10\t0\t5\t0\t0\t0\t-\t0\t-\t-
-work\thy4free\t5\t0\t2\t0\t0\t0\t-\t0\t-\t-
-work\tmimofree\t5\t0\t1\t0\t0\t0\t-\t0\t-\t-
+    TSV = """kind\tlane\tstarts\tsuccess\tnochange_pct\ttimeouts\tfails\tquota\tdone_pct\tcommit_pct\tlanded\tmedian_s\tp90_s
+rv\tdeepseek\t99\t1\t0\t1\t1\t0\t33\t-\t-\t1\t1
+work\tdeepseek\t10\t8\t0\t1\t1\t0\t80\t80\t4\t600\t900
+work\tdevin\t10\t2\t0\t0\t8\t0\t20\t50\t1\t120\t200
+work\tsavant\t10\t6\t0\t1\t1\t0\t75\t50\t2\t300\t400
+work\tsavantgo\t10\t4\t0\t2\t1\t0\t57\t50\t1\t600\t700
+work\tsubq\t10\t5\t0\t3\t1\t0\t56\t50\t1\t900\t1000
+work\tgrok\t10\t0\t0\t0\t0\t10\t-\t-\t0\t-\t-
+work\tfree\t10\t0\t0\t5\t0\t0\t0\t-\t0\t-\t-
+work\thy4free\t5\t0\t0\t2\t0\t0\t0\t-\t0\t-\t-
+work\tmimofree\t5\t0\t0\t1\t0\t0\t0\t-\t0\t-\t-
 """
     FIELDS = ["lane", "model", "week", "calls", "runs", "tokens", "cost_usd", "commits_produced",
               "commits_landed", "test_or_format_only", "quality_landed", "prs_merged", "no_commit_runs",
@@ -831,6 +841,14 @@ work\tmimofree\t5\t0\t1\t0\t0\t0\t-\t0\t-\t-
         with mock.patch.object(lane_bench.sys, "argv", ["lane_bench.py", tsv, dy, daily, out_html, out_json]):
             lane_bench.main()
         return open(out_html, encoding="utf-8").read(), json.load(open(out_json, encoding="utf-8"))
+
+    def test_missing_success_column_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as t:
+            tsv = os.path.join(t, "LANE_BENCH.tsv")
+            with open(tsv, "w", encoding="utf-8") as fh:
+                fh.write(self.TSV.replace("\tsuccess\t", "\tok\t", 1))
+            with self.assertRaisesRegex(ValueError, "lacks success"):
+                lane_bench.read_work(tsv)
 
     def test_provider_rows_savant_merge_na_and_zero_output(self):
         pages = []

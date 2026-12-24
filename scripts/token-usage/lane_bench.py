@@ -28,13 +28,17 @@ def as_of_for(tsv_path):
 def read_work(path):
     out = {}
     with check_input(path).open(newline="", encoding="utf-8") as fh:
-        for r in csv.DictReader(fh, delimiter="\t"):
+        reader = csv.DictReader(fh, delimiter="\t")
+        # A renamed column must stop the build: read as 0 it published every ok rate as 0.0%.
+        missing = [c for c in ("kind", "lane", "starts", "success", "timeouts", "fails", "median_s") if c not in (reader.fieldnames or [])]
+        if missing: raise ValueError(f"{path} lacks {', '.join(missing)}")
+        for r in reader:
             if (r.get("kind") or "").strip() != "work": continue
             lane = (r.get("lane") or "").strip()
             def iv(k):
                 try: return int(float((r.get(k) or "0").strip()))
                 except ValueError: return 0
-            out[lane] = {"starts": iv("starts"), "ok": iv("ok"), "timeouts": iv("timeouts"),
+            out[lane] = {"starts": iv("starts"), "ok": iv("success"), "timeouts": iv("timeouts"),
                          "fails": iv("fails"), "median_s": num(r.get("median_s"))}
     return out
 

@@ -35,6 +35,10 @@ def check(label, value, expected):
     if value != expected: raise ValueError(f'{label}: expected {expected}, got {value}')
 
 
+def moved(old, new):
+    return f"{'rose' if new > old else 'fell'} {abs(new-old)/old*100:.0f}%"
+
+
 def study(id, title, story, setup, happened, number, lesson, sources, caveat, numbers):
     return dict(id=id, title=title, story=story, setup=setup, happened=happened, number=number, lesson=lesson, sources=sources, caveat=caveat, numbers=numbers)
 
@@ -116,7 +120,7 @@ def main():
     keys = sorted(weeks)[-4:]; check('complete weeks available',len(keys),4)
     shares = [dict(week_start=k,haiku_pct=round(100*weeks[k]['haiku']/sum(weeks[k].values()),2)) for k in keys]
     old,new = weeks[keys[-2]]['opus'],weeks[keys[-1]]['opus']; delta = new-old
-    facts = [dict(id='haiku_share',text="Haiku's share of Claude raw tokens by week: "+', '.join(f"{v['haiku_pct']:.1f}% ({v['week_start']})" for v in shares)+f'. Opus raw tokens fell {abs(delta)/old*100:.0f}% between the last two complete weeks ({old:,} to {new:,}). Which model a session used is not logged, so the cause is not established.',numbers=dict(weeks=shares,opus_previous=old,opus_latest=new,opus_change=delta),sources=['Handoff claude_model_weekly.csv'])]
+    facts = [dict(id='haiku_share',text="Haiku's share of Claude raw tokens by week: "+', '.join(f"{v['haiku_pct']:.1f}% ({v['week_start']})" for v in shares)+f'. Opus raw tokens {moved(old, new)} between the last two complete weeks ({old:,} to {new:,}). Which model a session used is not logged, so the cause is not established.',numbers=dict(weeks=shares,opus_previous=old,opus_latest=new,opus_change=delta),sources=['Handoff claude_model_weekly.csv'])]
     last = json.loads(check_input(H/'last7.json').read_text()); cr = round(last['claude']['cache_read']/last['claude']['output'],1); xr = round(last['codex']['cached_input']/last['codex']['output'],1)
     facts.append(dict(id='ratio',text=f"In {last['window']}, Claude read {cr:.0f} cached tokens for each token it wrote; Codex read {xr:.0f}.",numbers=dict(claude_ratio=cr,codex_ratio=xr,window=last['window']),sources=['Handoff last7.json']))
     sources = list(dict.fromkeys(s for item in studies+facts for s in item['sources']))
@@ -136,5 +140,6 @@ def main():
     for f in doc['facts']: print(f['id']+': '+f['text'])
 
 
-try: main()
-except (OSError, ValueError, KeyError, ZeroDivisionError, json.JSONDecodeError) as e: sys.exit(f'case_studies: {e}')
+if __name__ == '__main__':
+    try: main()
+    except (OSError, ValueError, KeyError, ZeroDivisionError, json.JSONDecodeError) as e: sys.exit(f'case_studies: {e}')
