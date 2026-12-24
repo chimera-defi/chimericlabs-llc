@@ -181,7 +181,7 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 
 1. **If 0x00: upgrade to 0x01 now.** Free. No downtime. The only class with a "funds locked" outcome.
 
-2. **Plan 0x01 → 0x02 in January.** Wait for the Dec 17/22 core-dev calls, then act. EF targets Hegotá Q1 2027. Queue math: 48–95 days at the network cap — early movers pay less.
+2. **Plan 0x01 → 0x02 in January.** EF targets Hegotá Q1 2027. Queue math: 48–95 days at the network cap — early movers pay less.
 
 3. **Check first.** beaconcha.in or one curl command. No keys, no signing, no transactions.
 
@@ -201,7 +201,7 @@ Subtext: "32 bytes. Says where your ETH goes. Has a type: 0x00, 0x01, or 0x02."
 - Drake caveats ("speculative best guesses", "do not panic") must appear on screen, not just in VO
 - EF Dec 6 post is BN254-only: scene 1 and scene 3 both say so plainly
 - Queue math in scene 5: "2 requests/block, 687k validators, 48–95 days" — from confirmed EIP-7251 and chain data, Dec 13
-- Spec #5975 (Dec 8): 0x01 may be sufficient for PQ registration — firm rule is "not 0x00"; final Hegotá scope at ACDC Dec 17 and Dec 22
+- Spec #5975 (Dec 8): 0x01 is accepted for PQ registration (EIP-8483 followed Dec 14) — firm rule is "not 0x00"; whether 0x01 registrations carry over is left to the migration fork
 - EF targets Hegotá Q1 2027; Glamsterdam Jan 26, 2027
 - Preston Van Loon framing (scene 6): consolidation adoption was low due to real costs (brief outage, no rewards during merge); PQ threat is the new incentive. Source: @preston_vanloon X Dec 12 2026.
 - Break-even math (consolidation vs PQ overhead): at 23× PQ sig size (jchaskin22), 23-to-1 consolidation roughly cancels the per-ETH penalty; 64-to-1 max (EIP-7251: 2,048÷32) leaves PQ 2.8× lighter per ETH than today's BLS. (Arithmetic: 64/23≈2.8; break-even k≈23.)
