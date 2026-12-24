@@ -261,7 +261,7 @@
       <thead><tr><th scope="col">Risk</th><th scope="col">What it means</th><th scope="col">What helps</th></tr></thead>
       <tbody>
         <tr><th scope="row">The address is permanent</th><td data-label="What it means">You set it when you leave 0x00. The switch to 0x02 <a href="https://ethereum.github.io/consensus-specs/specs/electra/beacon-chain/" target="_blank" rel="noopener">keeps the same address</a>. Whoever controls it can take the stake.</td><td data-label="What helps">On 0x00, consider a contract wallet such as Safe. Its signers can be replaced while the address stays.</td></tr>
-        <tr><th scope="row">The first transaction reveals a key</th><td data-label="What it means">The switch, a merge and a registration all come from the withdrawal address. For a single-key wallet, that publishes the key.</td><td data-label="What helps">Near or above $10M, prefer a contract wallet.</td></tr>
+        <tr><th scope="row">The first transaction reveals a key</th><td data-label="What it means">The switch, a merge and a registration all come from the withdrawal address. For a single-key wallet, that publishes the key.</td><td data-label="What helps">On 0x00, pick a contract wallet, above all for stakes near $10M or more. On 0x01 the address is already fixed.</td></tr>
         <tr><th scope="row">One larger target</th><td data-label="What it means">A single validator can hold 2,048 ETH instead of 32.</td><td data-label="What helps">Secure the address to match.</td></tr>
         <tr><th scope="row">Less flexible exits</th><td data-label="What it means">After a merge you cannot exit one 32 ETH slice on its own.</td><td data-label="What helps">Merge only what you would exit together.</td></tr>
         <tr><th scope="row">A pause, for merges only</th><td data-label="What it means">The merged-in validator exits. Its balance waits about 27 hours.</td><td data-label="What helps">Switching one validator has no pause.</td></tr>
@@ -328,7 +328,7 @@
         <tr><th scope="row"><a href="https://x.com/drakefjustin/status/2128545577956782355" target="_blank" rel="noopener">Justin Drake</a>, EF<small>Dec 3</small></th><td data-label="What they said">AI found a better classical attack on elliptic curves</td><td data-label="Covers">Accounts, validators and BN254</td><td data-label="Backing">His own "speculative best guesses". No runtime published.</td></tr>
         <tr><th scope="row"><a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" target="_blank" rel="noopener">OpenAI and Anthropic</a><small>Dec 5</small></th><td data-label="What they said">Undisclosed weaknesses in the mathematics of some classical cryptography</td><td data-label="Covers">No curve named</td><td data-label="Backing">Joint statement. No immediate threat declared.</td></tr>
         <tr><th scope="row"><a href="https://blog.ethereum.org/2026/12/06/bn254-security-warning" target="_blank" rel="noopener">Ethereum Foundation</a><small>Dec 6</small></th><td data-label="What they said">BN254 "should now be treated as insecure"</td><td data-label="Covers">Privacy tools such as Tornado Cash, some L2 proofs. Not ordinary wallets.</td><td data-label="Backing">Published advisory</td></tr>
-        <tr><th scope="row"><a href="https://x.com/VitalikButerin/status/2129619575419617493" target="_blank" rel="noopener">Vitalik Buterin</a><small>Dec 6</small></th><td data-label="What they said">Validator keys are "maybe within nation-state reach"</td><td data-label="Covers">Elliptic curves in general</td><td data-label="Backing">"Whisper networks", not first-hand</td></tr>
+        <tr><th scope="row"><a href="https://x.com/VitalikButerin/status/2129619575419617493" target="_blank" rel="noopener">Vitalik Buterin</a><small>Dec 6</small></th><td data-label="What they said">Validator keys are "maybe within nation-state reach"</td><td data-label="Covers">BLS12-381, the validator curve</td><td data-label="Backing">"Whisper networks", not first-hand</td></tr>
         <tr><th scope="row"><a href="https://x.com/P3b7_/status/2129627514158956732" target="_blank" rel="noopener">Charles Guillemet</a>, Ledger<small>Dec 6</small></th><td data-label="What they said">"Don't panic, don't trust, verify"</td><td data-label="Covers">The BN254 estimate</td><td data-label="Backing">169 attack estimates submitted to CurveSmash, none accepted</td></tr>
       </tbody>
     </table>
@@ -405,7 +405,7 @@
     <p class="note">Dates from the <a href="https://pq.ethereum.org/plan/" target="_blank" rel="noopener">EF plan</a>, read December 24. On the <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">December 22 developer call</a>, several teams called Q1 unrealistic for Izar. Late April or early May looked likelier.</p>
 
     <h3 id="network">Why larger validators help</h3>
-    <p>New signatures are about 23 times larger and hard to combine. So Izar lets only 8,192 validators vote per epoch (6.4 minutes). Of those, 6,144 count toward finality, mostly the largest.</p>
+    <p>New signatures are about 23 times larger and hard to combine. So the current draft, <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>, would let only 8,192 validators vote per epoch (6.4 minutes). Of those, 6,144 would count toward finality, chosen by size. These numbers are still under discussion.</p>
     <table class="grid bars">
       <caption>Stake those 6,144 seats can hold, in ETH</caption>
       <thead><tr><th scope="col">If every seat held</th><th scope="col">Stake behind finality</th></tr></thead>
@@ -559,7 +559,7 @@
         <tr><th scope="row"><span id="s06">6</span></th><td data-label="The film says">0x02 is a prerequisite for post-quantum keys, and switching pauses rewards</td><td data-label="Now">0x01 can register too. Switching one validator does not pause rewards.</td></tr>
         <tr><th scope="row"><span id="s08">8</span></th><td data-label="The film says">900,000 validators at 3 KB each would need 2.7 GB per slot</td><td data-label="Now">About 22,000 vote per slot, at 2.2 KB each. That is roughly 49 MB.</td></tr>
         <tr><th scope="row"><span id="s09">9</span></th><td data-label="The film says">PQ Orbit combines votes with STARK proofs</td><td data-label="Now">PQ Orbit drops the proofs and caps the voters.</td></tr>
-        <tr><th scope="row"><span id="s10">10</span>, 11</th><td data-label="The film says">No fork date</td><td data-label="Now">The EF targets Q1 2027 for Hegotá. Izar has no set date.</td></tr>
+        <tr><th scope="row"><span id="s10">10</span>, <span id="s11">11</span></th><td data-label="The film says">No fork date</td><td data-label="Now">The EF targets Q1 2027 for Hegotá. Izar has no set date.</td></tr>
       </tbody>
     </table>
     <details>
@@ -571,7 +571,6 @@
       <figure class="still" id="s04"><img src="../validator-keys/frames/s04.jpg" alt="Withdrawal prefixes. 0x00 stores a BLS key hash. 0x01 sends rewards above 32 ETH to an execution address, with automatic sweeps since April 2023. 0x02 compounds rewards up to 2,048 ETH." width="854" height="412" loading="lazy"><figcaption>The prefixes are labels, not keys.</figcaption></figure>
       <figure class="still" id="s05"><img src="../validator-keys/frames/s05.jpg" alt="Flow diagram: 0x00 card → BLSToExecutionChange message box (signed by withdrawal key) → 0x01 card; 'Validator stays active throughout — no exit, no queue' in green, 'NO EXIT' pill, 'One-way. Cannot be undone.'" width="854" height="412" loading="lazy"><figcaption>0x00 to 0x01 takes one message and no exit.</figcaption></figure>
       <figure class="still" id="s07"><img src="../validator-keys/frames/s07.jpg" alt="Justin Drake’s Dec 3 X post describes a claimed classical attack. Vitalik estimated ~78 bits for BN254. Drake’s ~85 bits is a conditional example for secp256k1. No public break of BLS12-381 was known in December 2026." width="854" height="412" loading="lazy"><figcaption>What Drake said on December 3.</figcaption></figure>
-      <figure class="still" id="s11"><img src="../validator-keys/frames/s11.jpg" alt="Check the Deposits tab on beaconcha.in. Move 0x00 to 0x01 now for free without exiting. Plan 0x01 to 0x02 for January. The switch costs gas and is irreversible. The EF targets Hegotá in Q1 2027. The transition fork has no date." width="854" height="412" loading="lazy"><figcaption>Check, move, plan.</figcaption></figure>
       <p id="s12">The narration script is available as <a href="../../validator-keys-film-script.md">plain text</a>. The film's sources are listed below.</p>
     </details>
   </section>
