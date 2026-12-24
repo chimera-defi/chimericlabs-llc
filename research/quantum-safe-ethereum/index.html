@@ -49,7 +49,7 @@
     }
     .byline { margin-top: 32px; }
     .diagram svg { display: block; width: 100%; height: auto; }
-    .diagram text { fill: var(--text); font-family: var(--font); font-size: 11px; }
+    .diagram text { fill: var(--text); font-family: var(--font); font-size: 12px; }
     .diagram .muted { fill: var(--muted); }
     .diagram .node { fill: var(--surface2); stroke: var(--border); stroke-width: 1.2; }
     .diagram .key { fill: var(--surface2); stroke: var(--blue); stroke-width: 1.5; }
@@ -145,7 +145,7 @@
     <figcaption>Post-quantum signatures take about 20× to 87× as much space as today’s. Each bar shows one signature, excluding the public key. Draft parameters from EIP-8141 and Ethereum’s single-tree validator example, read 14 December 2026.</figcaption>
   </figure>
   <p><strong>A validator has a schedule.</strong> Imagine a tree with a one-use signing key at each leaf. Hashing pairs of leaves together, then repeating up the tree, gives one root. A signature includes the path needed to check that its leaf belongs to that root.</p>
-  <figure>
+  <figure class="diagram">
     <svg viewBox="0 0 360 220" role="img" aria-labelledby="tree-t tree-d">
       <title id="tree-t">A tree of one-use signing keys</title>
       <desc id="tree-d">Four leaf boxes hold one-use keys. Hashing pairs gives two middle boxes, and hashing those gives one root. A highlighted path runs from key 2 up to the root.</desc>
@@ -188,7 +188,7 @@
     <li>Aggregators check signatures inside <strong>leanVM</strong>, a small virtual machine designed for fast proofs. Each produces a <strong>STARK</strong>, a compact hash-based proof that the checks passed.</li>
     <li>The block proposer merges the proofs. If the block contains just one aggregate, the proposer can reuse its proof. Other nodes check one proof for the block’s votes.</li>
   </ol>
-  <figure>
+  <figure class="diagram">
     <svg viewBox="0 0 360 250" role="img" aria-labelledby="votes-t votes-d">
       <title id="votes-t">Votes go to aggregators, then one proof per block</title>
       <desc id="votes-d">Three validator votes point down to aggregators that check signatures in leanVM and each make a STARK. An arrow leads to one proof per block, which nodes check.</desc>
@@ -207,7 +207,7 @@
       <text x="180" y="136" text-anchor="middle" class="muted">each makes a STARK proof</text>
       <text x="180" y="150" text-anchor="middle" class="muted">239.1 KiB proof check: 7.9 ms</text>
       <path class="edge" d="M180 156 V188" marker-end="url(#arr-q)"/>
-      <rect class="key" x="80" y="192" width="200" height="44" rx="6"/>
+      <rect class="key" x="60" y="192" width="240" height="44" rx="6"/>
       <text x="180" y="211" text-anchor="middle">one proof per block</text>
       <text x="180" y="226" text-anchor="middle" class="muted">proposer merges; nodes check once</text>
     </svg>
