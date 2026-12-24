@@ -550,28 +550,22 @@
 </div>
 <!-- /share:bar -->
 
-      <p class="cap">89-second animated explainer · ChimericLabs · 2026-12-13</p>
+      <p class="cap">89-second animated explainer · ChimericLabs · 2026-12-13, updated 2026-12-24</p>
     </div>
-    <p>The film dates from December 13. Where it differs, this page is current:</p>
-    <table class="grid ">
-      <caption>What has changed since the film</caption>
-      <thead><tr><th scope="col">Scene</th><th scope="col">The film says</th><th scope="col">Now</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><span id="s06">6</span></th><td data-label="The film says">0x02 is a prerequisite for post-quantum keys, and switching pauses rewards</td><td data-label="Now">0x01 can register too. Switching one validator does not pause rewards.</td></tr>
-        <tr><th scope="row"><span id="s08">8</span></th><td data-label="The film says">900,000 validators at 3 KB each would need 2.7 GB per slot</td><td data-label="Now">About 22,000 vote per slot, at 2.2 KB each. That is roughly 49 MB.</td></tr>
-        <tr><th scope="row"><span id="s09">9</span></th><td data-label="The film says">PQ Orbit combines votes with STARK proofs</td><td data-label="Now">PQ Orbit drops the proofs and caps the voters.</td></tr>
-        <tr><th scope="row"><span id="s10">10</span>, <span id="s11">11</span></th><td data-label="The film says">No fork date</td><td data-label="Now">The EF targets Q1 2027 for Hegotá. Izar has no set date.</td></tr>
-      </tbody>
-    </table>
+
     <details>
-      <summary>Stills from the film's other scenes</summary>
-      <p>Most were redrawn on December 14 to correct the film.</p>
+      <summary>Stills from the film</summary>
       <figure class="still" id="s01"><img src="../validator-keys/frames/s01.jpg" alt="Title card: 'YOUR VALIDATOR KEYS' with three coloured tags — 0x00 in coral, 0x01 in blue, 0x02 in green, and tagline 'What they really are — and what to do'" width="854" height="412" loading="lazy"><figcaption>Your validator has two key systems. The withdrawal credential is the one you can upgrade.</figcaption></figure>
       <figure class="still" id="s02"><img src="../validator-keys/frames/s02.jpg" alt="The secant through P and Q meets the curve again at R′. Reflecting R′ gives P+Q. Computing k·G is easy. Recovering k with Pollard’s rho takes roughly √n steps for a group of order n." width="854" height="412" loading="lazy"><figcaption>Easy forward, hard to reverse.</figcaption></figure>
       <figure class="still" id="s03"><img src="../validator-keys/frames/s03.jpg" alt="BN254 serves ZK proofs, BLS12-381 signs validator messages and secp256k1 signs EOA transactions. Vitalik described BLS12-381 as “maybe within nation-state reach”. The BN254 warning does not affect EOA keys." width="854" height="412" loading="lazy"><figcaption>Three curves, three jobs.</figcaption></figure>
       <figure class="still" id="s04"><img src="../validator-keys/frames/s04.jpg" alt="Withdrawal prefixes. 0x00 stores a BLS key hash. 0x01 sends rewards above 32 ETH to an execution address, with automatic sweeps since April 2023. 0x02 compounds rewards up to 2,048 ETH." width="854" height="412" loading="lazy"><figcaption>The prefixes are labels, not keys.</figcaption></figure>
-      <figure class="still" id="s05"><img src="../validator-keys/frames/s05.jpg" alt="Flow diagram: 0x00 card → BLSToExecutionChange message box (signed by withdrawal key) → 0x01 card; 'Validator stays active throughout — no exit, no queue' in green, 'NO EXIT' pill, 'One-way. Cannot be undone.'" width="854" height="412" loading="lazy"><figcaption>0x00 to 0x01 takes one message and no exit.</figcaption></figure>
+      <figure class="still" id="s05"><img src="../validator-keys/frames/s05.jpg" alt="Flow diagram: 0x00 card → BLSToExecutionChange message box (signed by withdrawal key) → 0x01 card; 'Validator stays active throughout — no exit' in green, 'NO EXIT' pill, 'One-way. Cannot be undone.'" width="854" height="412" loading="lazy"><figcaption>0x00 to 0x01 takes one message and no exit.</figcaption></figure>
+      <figure class="still" id="s06"><img src="../validator-keys/frames/s06.jpg" alt="0x01 to 0x02 through a consolidation request: no exit, no reward pause, up to 2 requests per block. Draft EIP-8483 accepts 0x01 and 0x02 for post-quantum keys." width="854" height="412" loading="lazy"><figcaption>0x01 can register a post-quantum key too.</figcaption></figure>
       <figure class="still" id="s07"><img src="../validator-keys/frames/s07.jpg" alt="Justin Drake’s Dec 3 X post describes a claimed classical attack. Vitalik estimated ~78 bits for BN254. Drake’s ~85 bits is a conditional example for secp256k1. No public break of BLS12-381 was known in December 2026." width="854" height="412" loading="lazy"><figcaption>What Drake said on December 3.</figcaption></figure>
+      <figure class="still" id="s08"><img src="../validator-keys/frames/s08.jpg" alt="Today about 715k validators sign with BLS. With leanXMSS, about 22k attestations of about 2.2 KB each make roughly 49 MB per slot." width="854" height="412" loading="lazy"><figcaption>Larger signatures are the aggregation problem.</figcaption></figure>
+      <figure class="still" id="s09"><img src="../validator-keys/frames/s09.jpg" alt="Ethereum's plan: leanXMSS hash-based signatures, draft EIP-8530 for the move in the Izar fork, and PQ Orbit (EIP-8558), which caps voters and drops STARK proofs." width="854" height="412" loading="lazy"><figcaption>PQ Orbit caps the voters and drops the proofs.</figcaption></figure>
+      <figure class="still" id="s10"><img src="../validator-keys/frames/s10.jpg" alt="Who can register a post-quantum key: 0x00 cannot, 0x01 and 0x02 can under draft EIP-8483. The EF targets Hegotá for Q1 2027; Izar has no set date." width="854" height="412" loading="lazy"><figcaption>Who can register at Hegotá.</figcaption></figure>
+      <figure class="still" id="s11"><img src="../validator-keys/frames/s11.jpg" alt="Three steps: check your prefix, move 0x00 to 0x01 now, plan 0x01 to 0x02 for January." width="854" height="412" loading="lazy"><figcaption>What to do, read-only first.</figcaption></figure>
       <p id="s12">The narration script is available as <a href="../../validator-keys-film-script.md">plain text</a>. The film's sources are listed below.</p>
     </details>
   </section>
