@@ -53,7 +53,7 @@ Note: `https://fonts.googleapis.com` and `https://fonts.gstatic.com` are `<link 
 | research/sha256-search-cost/index.html:11 | https://fonts.gstatic.com | 404 |  |
 | research/sha256/index.html:10 | https://fonts.googleapis.com | 404 |  |
 | research/sha256/index.html:11 | https://fonts.gstatic.com | 404 |  |
-| research/trading-bot-contract/index.html:10 | https://fonts.googleapis.com | 404 |  |
-| research/trading-bot-contract/index.html:11 | https://fonts.gstatic.com | 404 |  |
+| research/trading-bot-contract/index.html:15 | https://fonts.googleapis.com | 404 |  |
+| research/trading-bot-contract/index.html:16 | https://fonts.gstatic.com | 404 |  |
 | research/trading-bot-contract/page.src.html:20 | https://fonts.googleapis.com | 404 |  |
 | research/trading-bot-contract/page.src.html:21 | https://fonts.gstatic.com | 404 |  |
