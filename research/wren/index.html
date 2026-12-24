@@ -86,6 +86,7 @@
         .wren-map .wren-arrow { display: none; }
       }
     
+    main > .share { width: min(48rem, 100% - 2.5rem); margin-inline: auto; }
   </style>
 <script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/wren/", "description": "How we built Wren, our own Claude Duet: Claude Code on a server, reachable from a phone or ChatGPT, handing work to cheaper models and other agents.", "inLanguage": "en", "headline": "Wren: our own Claude Duet", "image": "https://chimericlabs.xyz/assets/cards/research-wren.jpg?v=577f296f", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <!-- share:meta -->
@@ -124,7 +125,7 @@
   </header>
   <main>
       <article class="ds-wrap ds-hero wren">
-        <span class="ds-kicker">Agent Systems · 2026-10</span>
+        <span class="ds-kicker">Agent Systems · 2026-10 · updated 2026-12-25</span>
         <h1 class="ds-h1">Wren: our own Claude Duet</h1>
         <p>Claude Duet is Anthropic’s assistant that works while you’re away. Wren is our version, built from Claude Code on our own server. By our own scoring, it matches or beats 10 of the 16 things Duet promises.</p>
         <nav class="wren-toc" aria-label="Contents">
@@ -250,10 +251,10 @@
         <h2 id="cost">What it costs (USD)</h2>
         <div class="wren-tiles wren-costs" role="group" aria-label="Estimated costs at API list prices">
           <div class="wren-tile"><b>$1,200–1,400</b>Our heavy week. Roughly $5,000–6,000 a month.</div>
-          <div class="wren-tile"><b>$110–220 a month</b>Light use on Duet’s scale.</div>
+          <div class="wren-tile"><b>$110–220 a month</b>Light use: a daily brief, a few errands and one or two long jobs a day.</div>
           <div class="wren-tile"><b>About four cents</b>One brief.</div>
         </div>
-        <p>These are estimates at API list prices. We priced the heavy week on 26 October 2026. Wren runs on Claude Max, Codex and ChatGPT plans we already have. Duet shares Pro, Max and Ultra limits.</p>
+        <p>These are estimates at API list prices. We priced the heavy week on 26 October 2026. Wren runs on Claude Max, Codex and ChatGPT plans we already have. Duet’s use counts against your Pro, Max or Ultra limits.</p>
         <details class="wren-details">
           <summary>Usage assumptions and API prices</summary>
           <p>Most of the heavy week is Opus re-reading long context across many sessions. A light day means a daily brief, a few errands and one or two long jobs.</p>
