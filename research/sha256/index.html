@@ -17,7 +17,7 @@
 <style>
 /* This page only: the pictures and the demo. Colours come from Field Lab tokens. */
 .figs { display: grid; align-items: start; gap: var(--space-4); margin-top: var(--space-6); }
-@media (min-width: 960px) { .figs { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); } }
+@media (min-width: 960px) { .figs { grid-template-columns: repeat(2, 1fr); gap: var(--space-5); } }
 .fig { display: flex; flex-direction: column; }
 .fig h2 { font-size: 1.25rem; }
 .fig .figcap { padding-top: var(--space-4); }
@@ -40,9 +40,6 @@
 .bar.cpp { background: var(--chart-4); }
 .which { margin: var(--space-4) 0 0; padding-left: var(--space-5); }
 .which li { margin-top: var(--space-2); }
-.cost-go { margin-top: var(--space-5); }
-.cost-go h3 { margin-top: 0; }
-.cost-go .fl-btn { text-decoration: none; }
 .bar.patched { background: var(--chart-1); }
 /* Step list drawn as cards, bit strips, instruction counts and bars. */
 .flow { counter-reset: flow; margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); }
@@ -162,7 +159,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 
 <article class="art" id="article">
 <header class="art-head">
-<p class="fl-label">Explainer · <time datetime="2026-11-15">15 Nov 2026</time> · 19 min read</p>
+<p class="fl-label">Explainer · <time datetime="2026-11-15">15 Nov 2026</time> · 16 min read</p>
 <h1>We made our SHA-256 miner about 42 times faster</h1>
 <p class="art-lede">The miner went from about 2.6 million guesses a second in C++ to about 109 million in Rust with our patch.</p>
 <nav aria-label="On this page" id="steps">
@@ -195,37 +192,27 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 
 <div class="figs">
 <div class="fl-card fig">
-<h2>Eight guesses per operation</h2>
-<div role="img" aria-label="Eight consecutive guesses, gensys:0 to gensys:7, one per lane, processed together by one AVX2 operation">
+<h2>Eight guesses at once</h2>
+<p class="figcap">A lane is one 32-bit slot. One AVX2 instruction works on eight lanes, one guess each.</p>
+<div role="img" aria-label="Eight consecutive guesses, gensys:0 to gensys:7, one per lane, processed together by one AVX2 instruction">
 <div class="lanes"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-<div class="op">One AVX2 operation across eight 32-bit lanes</div>
+<div class="op">One AVX2 instruction across eight lanes</div>
 </div>
 <p class="figcap">Each square is one guess, <code>gensys:0</code> to <code>gensys:7</code>. The library we started from already did this. See <a href="#s3">step 3</a>.</p>
 </div>
 
 <div class="fl-card fig">
 <h2>Keep 32 bits: a cheap filter</h2>
+<p class="figcap">Our patch returns only the first 32 bits of each hash, so the miner can reject most guesses before a full check.</p>
 <div class="steps" role="img" aria-label="Three steps: compute the first 32 bits, reject most guesses, fully verify the survivors">
 <div class="step">Compute the first 32 bits<small>of each digest</small></div><span class="arrow" aria-hidden="true">↓</span>
 <div class="step">Reject most guesses<small>the filter</small></div><span class="arrow" aria-hidden="true">↓</span>
 <div class="step rare">Fully verify survivors<small>a full hash, the whole prefix</small></div>
 </div>
-<p class="figcap">See <a href="#s4">step 4</a> for what the filter checks.</p>
-</div>
-
-<div class="fl-card fig">
-<h2>Our patch alone: about 1.5 times faster</h2>
-<ul class="bars" aria-label="Median MH/s of three paired runs: stock 71.55, patched 108.61">
-<li><b>Stock</b><div class="track" aria-hidden="true"><div class="bar stock" style="--w:59.6%"></div></div><span class="val">71.55</span></li>
-<li><b>Patched</b><div class="track" aria-hidden="true"><div class="bar patched" style="--w:90.5%"></div></div><span class="val">108.61</span></li>
-</ul>
-<p class="figcap"><strong>1.52 times</strong> in three paired 10 s runs. The patched rate is the median on the same build as above, measured in a separate test. Axis 0 to 120 MH/s. See <a href="#s5">step 5</a>.</p>
+<p class="figcap">See <a href="#s4">step 4</a> for what the filter checks and <a href="#s5">step 5</a> for the patch-only test.</p>
 </div>
 </div>
-
 <div class="art-col">
-<div class="callout"><p>These were short tests on one busy, shared AVX2 computer without SHA-NI, not a controlled benchmark. The C++ miner uses OpenSSL, which can use SHA-NI on other chips and may narrow the gap. The patch gives no gain when the library selects SHA-NI or AVX-512.</p></div>
-
 <div class="callout" id="prefix-note"><p>The miner takes 1 to 10 Base64 characters or 1 to 16 hex characters. Our phrase is “gensys” and our prefix is “gensy”, five characters. See the <a href="#ruler">filter ruler</a> and <a href="#cost">search cost</a>.</p></div>
 
 <section id="s1" aria-labelledby="h1">
@@ -426,6 +413,15 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <section id="s5" aria-labelledby="h5">
 <p class="fl-label">Step 5 of 5 · 4 min</p>
 <h2 id="h5">Paired tests</h2>
+<div class="scroll"><table>
+<caption>Medians, six pinned threads on one i7-8700. MH/s = millions of hashes per second.</caption>
+<thead><tr><th scope="col">Test</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Ratio</th></tr></thead>
+<tbody>
+<tr><th scope="row">Test 1: C++ to Rust + patch</th><td>2.62 MH/s, C++</td><td>109.1 MH/s, Rust + patch</td><td>41.6 times</td></tr>
+<tr><th scope="row">Test 2: the patch alone</th><td>71.55 MH/s, stock</td><td>108.61 MH/s, patched</td><td>1.52 times</td></tr>
+</tbody>
+</table></div>
+<p class="small">Test 1 compares the C++ draft with Rust carrying our patch. Test 2 compares stock and patched Rust on the same build. Full runs are below.</p>
 <h3>Test 1: C++ and Rust</h3>
 <details><summary>Build, timing and individual runs</summary>
 <p><span class="fl-pill fl-pill--shipped">Measured</span> We built the C++ miner as it is in the repo (<code>g++ -O2</code>, linked to OpenSSL) and the Rust miner with our patch, on the same computer. We ran four pairs, alternating which went first, each pinned to six cores. The C++ program has no time limit and no choice of prefix, so we let each run last 11 seconds and read its own progress line at 10 seconds. The Rust miner ran for 10 seconds on a prefix that can never match.<sup><a href="#fn16" id="r16">[16]</a></sup></p>
@@ -502,7 +498,8 @@ pair3 pos2 patched MH/s=106.90 | mid: load1=5.63 running=9 MHz0-5=3900 pkgC=77 |
 end 2026-11-14T01:11:24+01:00</pre>
 </details>
 <div class="callout">
-<p><strong>Limits of the tests.</strong> Neither test measured sustained performance or shows what to expect on other processors. The repo gives no C++ build flags, so we chose ours. Different compiler settings could change its rate.</p>
+<p><strong>Limits of the tests.</strong> These were short tests on one busy, shared AVX2 computer without SHA-NI, not a controlled benchmark. The C++ miner uses OpenSSL, which can use SHA-NI on other chips and may narrow the gap. The patch gives no gain when the library selects SHA-NI or AVX-512.</p>
+<p>Neither test measured sustained performance or shows what to expect on other processors. The repo gives no C++ build flags, so we chose ours. Different compiler settings could change its rate.</p>
 <p>In the patch test, CPU frequency was not held fixed and 1-minute load rose from 2.3 to 5.7. Part of the first pair’s 1.33 is noise. The stock build includes the miner’s own running counter. We did not profile the patch, so we cannot say how much each change contributed to the measured gain.</p>
 </div>
 <p class="nextstep">Next: <a href="https://github.com/chimera-defi/simple-sha256-miner" rel="noopener noreferrer">open the miner’s README</a> and run this yourself:</p>
@@ -510,79 +507,10 @@ end 2026-11-14T01:11:24+01:00</pre>
 </section>
 
 <section id="cost" aria-labelledby="hc">
-<p class="fl-label">After step 5 · 3 min</p>
+<p class="fl-label">After step 5</p>
 <h2 id="hc">How hard is the search?</h2>
-<p>Time depends on guesses needed and guesses per second. These three pictures come from <a href="../sha256-search-cost/">What it costs to find a SHA-256 prefix</a>.</p>
-<h3>Guess, hash, compare, repeat</h3>
-<p>See <a href="#s1">step 1</a> for real guesses.</p>
-<figure class="pic">
-<svg viewBox="0 0 320 150" role="img" aria-labelledby="f1t f1d">
-<title id="f1t">Four guesses, one match</title>
-<desc id="f1d">Four columns. Each shows a guess, gensys:0 to gensys:3, with an arrow down to its result. The first three results read no match. The fourth reads match.</desc>
-<g>
-<rect class="box" x="4" y="8" width="72" height="30" rx="2"/><text class="t" x="40" y="27" text-anchor="middle">gensys:0</text>
-<path class="ln" d="M40 38 V70"/><path class="arr" d="M40 76 L35 68 H45 Z"/>
-<rect class="miss dash" x="4" y="80" width="72" height="30" rx="2"/><text class="t" x="40" y="99" text-anchor="middle">✗ no match</text>
-</g><g>
-<rect class="box" x="84" y="8" width="72" height="30" rx="2"/><text class="t" x="120" y="27" text-anchor="middle">gensys:1</text>
-<path class="ln" d="M120 38 V70"/><path class="arr" d="M120 76 L115 68 H125 Z"/>
-<rect class="miss dash" x="84" y="80" width="72" height="30" rx="2"/><text class="t" x="120" y="99" text-anchor="middle">✗ no match</text>
-</g><g>
-<rect class="box" x="164" y="8" width="72" height="30" rx="2"/><text class="t" x="200" y="27" text-anchor="middle">gensys:2</text>
-<path class="ln" d="M200 38 V70"/><path class="arr" d="M200 76 L195 68 H205 Z"/>
-<rect class="miss dash" x="164" y="80" width="72" height="30" rx="2"/><text class="t" x="200" y="99" text-anchor="middle">✗ no match</text>
-</g><g>
-<rect class="box" x="244" y="8" width="72" height="30" rx="2"/><text class="t" x="280" y="27" text-anchor="middle">gensys:3</text>
-<path class="ln" d="M280 38 V70"/><path class="arr" d="M280 76 L275 68 H285 Z"/>
-<rect class="hit" x="244" y="80" width="72" height="30" rx="2"/><text class="hit-t" x="280" y="99" text-anchor="middle">✓ match</text>
-</g>
-<text class="t2" x="160" y="137" text-anchor="middle">hash each guess, compare the start, keep or drop</text>
-</svg>
-<figcaption>Made-up run: nonce 3 is not a real match. A real one: prefix <code>gensy</code> with ignore-case was found at nonce 60,237,861 (<a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/README.md#L25">v2/README.md</a>).</figcaption>
-</figure>
-<h3>Guesses per character</h3>
-<figure class="pic">
-<svg viewBox="0 0 320 190" role="img" aria-labelledby="f2t f2d">
-<title id="f2t">Work added by one more prefix character</title>
-<desc id="f2d">One more character multiplies the expected guesses by 64 for an exact character, by 32 for a letter when case is ignored, and by 64 for a digit, plus or slash even when case is ignored.</desc>
-<rect class="plate" x="4" y="6" width="312" height="30" rx="2"/><text class="plate-t" x="160" y="26" text-anchor="middle">One more character in the prefix</text>
-<path class="ln" d="M160 36 V50"/><path class="arr" d="M160 56 L155 48 H165 Z"/>
-<rect class="box" x="4" y="60" width="312" height="36" rx="2"/><text class="tb" x="14" y="76" >× 64</text><text class="t" x="14" y="90">exact case: any character</text>
-<rect class="hit" x="4" y="104" width="312" height="36" rx="2"/><text class="hit-t" x="14" y="120">× 32</text><text class="hit-t" x="14" y="134" style="font-weight:500">ignore case: a letter (A and a both count)</text>
-<rect class="box dash" x="4" y="148" width="312" height="36" rx="2"/><text class="tb" x="14" y="164">× 64</text><text class="t" x="14" y="178">ignore case: a digit, + or /</text>
-</svg>
-<figcaption>Ignore-case is a Base64 option only. Hex prefixes are lowercase and cost 16 times per character.</figcaption>
-</figure>
-<div class="callout cost-go">
-<h3>Work out the time for your own prefix</h3>
-<p>Six letters with ignore-case take about 10 seconds. Ten exact characters take centuries.</p>
-<p><a class="fl-btn fl-btn--primary" href="../sha256-search-cost/#try">Open the search cost calculator</a></p>
-</div>
-<h3>Why memory stays small</h3>
-<p>Memory stays small because the miner keeps only finished ranges.</p>
-<figure class="pic">
-<svg viewBox="0 0 320 210" role="img" aria-labelledby="f3t f3d">
-<title id="f3t">Threads, chunks and the record of finished ranges</title>
-<desc id="f3d">Three thread boxes, labelled thread 1, thread 2 and thread N, each take one chunk of 262,144 nonces. Misses are discarded. Only finished chunks flow down into a journal of finished ranges, with a checkpoint every 30 seconds.</desc>
-<rect class="box" x="4" y="6" width="96" height="30" rx="2"/><text class="t" x="52" y="25" text-anchor="middle">thread 1</text>
-<rect class="box" x="112" y="6" width="96" height="30" rx="2"/><text class="t" x="160" y="25" text-anchor="middle">thread 2</text>
-<rect class="box" x="220" y="6" width="96" height="30" rx="2"/><text class="t" x="268" y="25" text-anchor="middle">thread N</text>
-<path class="ln" d="M52 36 V52 M160 36 V52 M268 36 V52"/><path class="arr" d="M52 58 L47 50 H57 Z M160 58 L155 50 H165 Z M268 58 L263 50 H273 Z"/>
-<rect class="miss dash" x="4" y="62" width="312" height="44" rx="2"/>
-<text class="tb" x="160" y="82" text-anchor="middle">one chunk each: 262,144 nonces</text>
-<text class="t2" x="160" y="98" text-anchor="middle">hash, compare, drop every miss</text>
-<path class="ln" d="M160 106 V126"/><path class="arr" d="M160 132 L155 124 H165 Z"/>
-<text class="t2" x="170" y="123">finished chunks only</text>
-<rect class="hit" x="4" y="136" width="312" height="62" rx="2"/>
-<text class="hit-t" x="160" y="158" text-anchor="middle">journal of finished ranges</text>
-<text class="hit-t" x="160" y="176" text-anchor="middle" style="font-weight:500">neighbouring ranges merge into one</text>
-<text class="hit-t" x="160" y="191" text-anchor="middle" style="font-weight:500">checkpoint every 30 s</text>
-</svg>
-<figcaption>Only the bottom box is kept, and a chunk that was cut short or holds a hit is not recorded.</figcaption>
-</figure>
-<p>The full article also has the formula, the limit on nonces, and how a stopped run resumes.</p>
+<p>Time depends on guesses needed and guesses per second. The pictures, the formula and a calculator for your own prefix are in <a href="../sha256-search-cost/">What it costs to find a SHA-256 prefix</a>.</p>
 </section>
-
 <section id="words" aria-labelledby="hw">
 <h2 id="hw">Words used on this page</h2>
 <details><summary>Word list, 10 terms</summary>
@@ -611,6 +539,7 @@ end 2026-11-14T01:11:24+01:00</pre>
 </details>
 <p class="small">Miner code: <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L91-L112" rel="noopener noreferrer"><code>target()</code></a> checks the prefix length and turns the prefix into bits. <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L146-L152" rel="noopener noreferrer"><code>head_filter()</code></a> builds the 32-bit mask. <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L134-L141" rel="noopener noreferrer"><code>prefix_matches()</code></a> is the full check.</p>
 <p class="small">The <a href="https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html" rel="noopener noreferrer">Intel Intrinsics Guide</a> lists the AVX2 instructions. The miner runs the <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L324-L325" rel="noopener noreferrer">filter and full check together</a>.</p>
+<details><summary>Notes (16)</summary>
 <ol class="refs">
 <li id="fn1">The miner’s documentation: a guess is <code>phrase:number</code>, the test is on the start of the Base64 digest, and it is not Bitcoin mining.</li>
 <li id="fn2">We recomputed the hit and miss passes for this page, as step 1 says. The counter is from <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/main/docs/bench-hillclimb1-20261114.txt" rel="noopener noreferrer">docs/bench-hillclimb1-20261114.txt</a>. The <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/main/v2/README.md" rel="noopener noreferrer">v2 README</a> shows the run used <code>--ignore-case</code>. The averages are 32<sup>5</sup> = 33,554,432 and 64<sup>5</sup> = 1,073,741,824.</li>
@@ -629,6 +558,7 @@ end 2026-11-14T01:11:24+01:00</pre>
 <li id="fn15">The miner’s <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L95-L102" rel="noopener noreferrer"><code>target()</code></a> allows 1 to 10 Base64 characters at 6 bits, or 1 to 16 hex characters at 4 bits. The README says the same under “Limits”. The 16-fold step per hex character is 2<sup>4</sup>, worked out from that.</li>
 <li id="fn16">The miner’s log for the C++-against-Rust test, <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/main/docs/bench-cpp-vs-rust-20261115.txt" rel="noopener noreferrer">docs/bench-cpp-vs-rust-20261115.txt</a>: method, both programs’ hashes, the script and the raw log. The Rust miner is the repo’s v2 at commit <a href="https://github.com/chimera-defi/simple-sha256-miner/tree/61d8588bc25cc3347467e51fedaa17cf4de14fe5" rel="noopener noreferrer">61d8588</a>, which builds against our fork of the library carrying the patch. The 71.55 in the card at the top is the stock median from test 2.</li>
 </ol>
+</details>
 </section>
 
 <p class="small endnote">These short tests on one computer are not a benchmark of your machine.</p>
