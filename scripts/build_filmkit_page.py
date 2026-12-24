@@ -69,17 +69,33 @@ def card(f):
 
 
 def grouped_body(films, groups):
+    if not isinstance(groups, list):
+        sys.exit("films.json: groups must be a list")
     by_id = {f["id"]: f for f in films}
-    seen, toc, parts = [], [], []
+    seen, toc, parts, gids = [], [], [], set()
     for g in groups:
+        if not isinstance(g, dict):
+            sys.exit("films.json: each group must be an object")
         gid, gtitle = g.get("id"), g.get("title")
         if not isinstance(gid, str) or not gid.strip() or not isinstance(gtitle, str) or not gtitle.strip():
             sys.exit("films.json: each group needs a non-empty id and title")
-        gfilms = [by_id.get(fid) for fid in g.get("films", [])]
+        if gid in gids or gid == "credits" or gid in by_id:
+            sys.exit(f"films.json: group id {gid} collides with another anchor")
+        gids.add(gid)
+        for key in ("blurb", "style"):
+            if key in g and not isinstance(g[key], str):
+                sys.exit(f"films.json: group {gid} field {key} must be a string")
+        labels = g.get("labels") or {}
+        if not isinstance(labels, dict) or any(not isinstance(k, str) or not isinstance(v, str)
+                                               for k, v in labels.items()):
+            sys.exit(f"films.json: group {gid} labels must map film ids to strings")
+        raw_films = g.get("films")
+        if not isinstance(raw_films, list) or any(not isinstance(fid, str) for fid in raw_films):
+            sys.exit(f"films.json: group {gid} films must be a list of film ids")
+        gfilms = [by_id.get(fid) for fid in raw_films]
         if any(f is None for f in gfilms):
             sys.exit(f"films.json: group {gid} names an unknown film")
         seen.extend(f["id"] for f in gfilms)
-        labels = g.get("labels") or {}
         items = "".join(f'<li><a href="#{attr(f["id"])}">{txt(labels.get(f["id"]) or f.get("toc") or f["title"])}</a></li>'
                         for f in gfilms)
         toc.append(f'<li class="toc-group"><a href="#{attr(gid)}">{txt(gtitle)}</a><ol>{items}</ol></li>')
