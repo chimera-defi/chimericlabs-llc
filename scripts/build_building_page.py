@@ -375,7 +375,6 @@ def _main():
     raw = lambda t: t["fresh_input"] + t["output"] + t["cache_write"] + t["cache_read"]
     film_all, film_kit, film_ghibli = (raw(film["overall"]) / 1e9, raw(film["groups"]["film"]) / 1e9,
                                        raw(film["groups"]["ghibli"]) / 1e9)
-    film_7 = sum(raw(v) for d, v in film["days"].items() if "2026-11-24" <= d <= "2026-11-30") / 1e9
     since_claude, since_codex = window("since")
     d30_claude, d30_codex = window("30")
     d7_claude, d7_codex = window("7")
@@ -396,8 +395,7 @@ def _main():
         '</div>',
         f'<p>Claude and Codex cover {SAME_WINDOW_START} to {html.escape(str(tok["updated"]))}. The last day is partial.</p>',
         f'<p>Claude used {d30_claude:.1f} billion tokens and Codex {d30_codex:.1f} billion in the last 30 days.</p>',
-        (f'<p>Claude used {d7_claude:.1f} billion and Codex {d7_codex:.1f} billion in the last 7 days. '
-         f'Film and video took {film_7:.2f} billion of Claude’s tokens.</p>'),
+        f'<p>Claude used {d7_claude:.1f} billion and Codex {d7_codex:.1f} billion in the last 7 days.</p>',
         ('<details><summary>What the token totals include</summary><p>All figures are raw tokens, including cache reads. '
          f'The Claude total leaves out {ranges["since"][3] / 1e9:.1f} billion tokens from recovered logs.</p></details>'),
     ])

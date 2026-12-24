@@ -169,7 +169,7 @@ def public_row(name, billing, m, j):
         "tokens_per_s": round(statistics.median(speeds)) if len(speeds) >= MIN_SPEED_RUNS else None,
         "speed_runs": len(speeds), "build_briefs": m["build_briefs"], "build_lands": m["landed_builds"],
         "land_pct": m["land_pct"], "cents_per_landed_build": cents_land,
-        "verdict": "Keep" if (m["land_pct"] or 0) >= 20.0 else "Drop", "best_value": False,
+        "verdict": "Not judged" if m["land_pct"] is None else "Keep" if m["land_pct"] >= 20.0 else "Drop", "best_value": False,
     }
 
 
@@ -219,7 +219,7 @@ def build(con, until):
         f"Window: {HOURS} hours to {as_of}; jobs are counted from their start time and each build brief once per provider, so retries do not inflate a denominator.",
         "Good jobs are the swarm's shared success count (a build: a commit or a named report; a review: a VERDICT line). Good jobs per running hour = good jobs divided by the hours those jobs ran.",
         f"Cost per good job: plan lanes use the plan price in force for {days}/30 of a month divided by good jobs (not a per-job charge); pay-as-you-go and trial lanes use their telemetry cost (reported or estimated); free lanes are 0 and a paid lane whose cost is not metered is blank. Pay-as-you-go and trial cost per good job counts only good jobs with a recorded cost, and cost is blank when under half a lane's jobs have one. Plan prices appear nowhere on the page.",
-        "Keep or drop is judged on builds only: landed build briefs divided by build briefs, kept at 20% or more. Reviews, scans and plan jobs are not in the denominator.",
+        f"Keep or drop is judged on builds only: landed build briefs divided by build briefs, kept at 20% or more. Reviews, scans and plan jobs are not in the denominator. Providers with fewer than {MIN_JOBS} build briefs are not judged.",
         "Best value is the kept non-free provider with the lowest cost per landed build.",
         "Savant and SubQ are one group (the SubQ Savant lanes). SubQ is paid, but its per-call cost is not recorded in telemetry, so the group's cost is left blank rather than shown as 0.",
         "Tokens/s is the median over measured runs and is blank under 10 runs.",
