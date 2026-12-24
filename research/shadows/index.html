@@ -54,6 +54,7 @@ section p + p { margin-top: var(--space-4) }
 .diagram { position: static; container-type: normal; margin: var(--space-6) 0 0 }
 .diagram svg { display: block; width: 100%; height: auto; font-family: var(--font-body) }
 .diagram text { fill: var(--color-text); font-size: 13px }
+.diagram .tight text { font-size: 10.5px }
 .diagram .grid { stroke: var(--color-divider); stroke-width: .7 }
 .diagram .axis { stroke: var(--color-neutral-500); stroke-width: 1 }
 .diagram .ln { fill: none; stroke: var(--color-accent-300); stroke-width: 1.5 }
@@ -159,7 +160,7 @@ section p + p { margin-top: var(--space-4) }
 <text x="172" y="66">2 + i</text>
 <text x="172" y="142">2 − i</text>
 <text class="muted" x="208" y="114">reflect</text>
-<text class="muted" x="260" y="94">number line</text>
+<text class="muted" x="314" y="94" text-anchor="end">number line</text>
 </svg>
 <figcaption>Two grid points that mirror each other. Their product is 5.</figcaption>
 </figure>
@@ -202,7 +203,7 @@ section p + p { margin-top: var(--space-4) }
 <title id="d3t">The curve y squared equals x cubed minus 2</title>
 <desc id="d3d">Axes with the two branches of the curve opening to the right. It crosses the grid at x equals 3, y equals 5 and at x equals 3, y equals minus 5.</desc>
 <g class="grid">
-<path d="M40 30 H300 M40 60 H300 M40 90 H300 M40 120 H300 M40 150 H300 M40 180 H300"/>
+<path d="M40 16 H300 M40 28 H300 M40 40 H300 M40 52 H300 M40 64 H300 M40 76 H300 M40 88 H300 M40 112 H300 M40 124 H300 M40 136 H300 M40 148 H300 M40 160 H300 M40 172 H300 M40 184 H300"/>
 <path d="M100 10 V195 M160 10 V195 M220 10 V195 M280 10 V195"/>
 </g>
 <path class="axis" d="M24 100 H304 M40 8 V196"/>
@@ -225,7 +226,7 @@ section p + p { margin-top: var(--space-4) }
 <p><a href="https://link.springer.com/book/10.1007/978-88-7642-520-2">Siegel&nbsp;(1929)</a> proved that each such elliptic curve has only finitely many integer points. Could the average still grow without bound as we include more curves?</p>
 <p><a href="https://arxiv.org/pdf/1412.1047#page=3">Levent&nbsp;Alpoge&nbsp;(2014)</a> sorted elliptic curves over the rationals by height, a measure of the size of their coefficients. For each cutoff, add up the integer points on all curves up to that height and divide by the number of curves.</p>
 <figure class="diagram">
-<svg viewBox="0 0 320 150" role="img" aria-labelledby="d4t d4d">
+<svg class="tight" viewBox="0 0 320 150" role="img" aria-labelledby="d4t d4d">
 <title id="d4t">What the average of 66 counts</title>
 <desc id="d4d">Three boxes in a row: pick a height cutoff and list curves up to it, count integer points on each curve, divide the total by the number of curves. The result is the average points per curve, which stays below 65.8457 for large cutoffs.</desc>
 <rect class="box" x="4" y="16" width="92" height="54" rx="3"/>
