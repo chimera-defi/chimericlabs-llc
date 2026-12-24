@@ -38,6 +38,9 @@ class LaneBench(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
         self.db = self.dir / "telemetry.db"
+        patch = mock.patch.object(lbd, "READINGS", self.dir / "plan_readings.txt")  # not the real readings
+        patch.start()
+        self.addCleanup(patch.stop)
         self.con = sqlite3.connect(self.db)
         self.con.executescript(SCHEMA)
         self.n = 0
@@ -118,26 +121,46 @@ class LaneBench(unittest.TestCase):
         rows, notes = self.rows_and_notes()
         self.assertEqual(rows["Fireworks"]["cost_basis"], "used")
         self.assertAlmostEqual(rows["Fireworks"]["cents_per_good_job"], 100 * 8 * 0.8 / 12, places=2)
-        self.assertIn("Ran out: Fireworks.", notes)
+        self.assertIn("Charged for the allowance used: Fireworks.", notes)
         self.assertNotIn("Even spread:", notes)
 
     def test_running_out_changes_the_lowest_cost(self):
         self.judged_builds()
-        self.assertTrue(self.rows_and_notes()[0]["Fireworks"]["best_value"])
+        self.assertTrue(self.rows_and_notes()[0]["Fireworks"]["about_lowest"])
         self.meter("pass", (-1, 0.0), (0, 0.0), (30, 1.0))
         rows, _ = self.rows_and_notes()
-        self.assertFalse(rows["Fireworks"]["best_value"])
-        self.assertTrue(rows["DeepSeek paid (Zen)"]["best_value"])
+        self.assertFalse(rows["Fireworks"]["about_lowest"])
+        self.assertTrue(rows["DeepSeek paid (Zen)"]["about_lowest"])
 
-    def test_plan_used_fast_but_not_out_is_a_floor_and_cannot_win(self):
+    def test_plan_still_running_pays_for_the_share_its_meter_shows(self):
+        # 0.5 at +40 h and 0.7 at +56 h: 0.6 at the window end
+        self.meter("monthly", (0, 0.0), (40, 0.5), (56, 0.7))
+        fw = self.rows_and_notes()[0]["Fireworks"]
+        self.assertEqual((fw["cost_basis"], fw["cents_per_good_job"]), ("used", round(100 * 8 * 0.6 / 12, 3)))
+
+    def test_readings_that_stop_early_give_a_floor_that_cannot_win(self):
         self.judged_builds()
-        self.meter("monthly", (0, 0.0), (47, 0.5))
+        (self.dir / "plan_readings.txt").write_text(
+            f"# note\nfireworks weekly=0 at={stamp(START).replace('T', ' ')}\n"
+            f"fireworks weekly=55 at={stamp(START + dt.timedelta(hours=36)).replace('T', ' ')}\n")
         rows, notes = self.rows_and_notes()
-        self.assertEqual(rows["Fireworks"]["cost_basis"], "floor")
-        self.assertAlmostEqual(rows["Fireworks"]["cents_per_good_job"], round(100 * 8 * 2 / 30 / 24, 3), places=3)
-        self.assertLess(rows["Fireworks"]["cents_per_landed_build"], rows["DeepSeek paid (Zen)"]["cents_per_landed_build"])
-        self.assertTrue(rows["DeepSeek paid (Zen)"]["best_value"])
-        self.assertIn("faster than an even spread: Fireworks.", notes)
+        fw = rows["Fireworks"]
+        self.assertEqual((fw["cost_basis"], fw["about_lowest"]), ("floor", False))
+        self.assertAlmostEqual(fw["cents_per_landed_build"], 100 * 8 * 7 / 30 * 0.55 / fw["build_lands"], places=2)
+        self.assertAlmostEqual(fw["cents_per_landed_build_max"], 100 * 8 * 7 / 30 / fw["build_lands"], places=2)
+        self.assertTrue(rows["DeepSeek paid (Zen)"]["about_lowest"])
+        self.assertIn("At least: Fireworks.", notes)
+
+    def test_hourly_go_log_is_read_without_a_year(self):
+        (self.dir / "QUOTA_LOG.tsv").write_text("12-22 01:00Z\t2\t10\t43\t1.0\n12-24 01:05Z\t0\t98\t86\t1.3\nbad line\n")
+        got = lbd.plan_readings(self.dir / "none", self.dir / "QUOTA_LOG.tsv", dt.datetime(2027, 1, 2))
+        self.assertEqual(got[("godeepseek", "monthly")], [(dt.datetime(2026, 12, 22, 1), 0.43), (dt.datetime(2026, 12, 24, 1, 5), 0.86)])
+
+    def test_costs_within_chance_of_the_lowest_are_about_equal(self):
+        rows = [{"provider": p, "cents_per_landed_build": c, "build_lands": n} for p, c, n in
+                (("A", 3.5, 21), ("B", 4.6, 71), ("C", 17.0, 101))]
+        self.assertEqual([r["provider"] for r in lbd.about_lowest(rows)], ["A", "B"])
+        self.assertEqual(lbd.about_lowest([]), [])
 
     def test_plan_without_a_run_out_is_named_as_even_spread(self):
         self.meter("monthly", (0, 0.10), (47, 0.12))

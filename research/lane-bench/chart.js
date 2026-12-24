@@ -28,7 +28,7 @@ const fmt = (value, digits = 1) => value === null || value === undefined
 // Three significant digits, so 0.068 and 187.81 cents both read well everywhere on the page.
 const costText = (value) => value === null ? "not recorded" : value === 0 ? "free"
   : `${value.toLocaleString("en-US", { maximumSignificantDigits: 3 })}¢`;
-// A plan still running but used faster than its price assumes has only a lowest possible cost.
+// A plan whose readings do not cover the window has only a lowest possible cost.
 const atLeast = (row, value) => row.cost_basis === "floor" && value ? `at least ${costText(value)}` : costText(value);
 const goodCostText = (row) => atLeast(row, row.cents_per_good_job);
 const landedCostText = (row) => row.build_lands ? atLeast(row, row.cents_per_landed_build) : "none landed";
@@ -289,25 +289,30 @@ const dayCount = (d) => Math.round((new Date(d.end) - new Date(d.start)) / 864e5
 
 // The answer comes from the data, because data.json is rebuilt daily and the pick can change.
 const drawAnswer = (d) => {
-  const pick = d.rows.find((row) => row.best_value);
-  if (!pick) return;
+  // Several providers when the gap between them is within chance: then no single one is named.
+  const lowest = d.rows.filter((row) => row.about_lowest).sort(byLandedCost);
+  if (!lowest.length) return;
   const kept = d.rows.filter((row) => row.verdict === "Keep");
   const strong = (text) => Object.assign(document.createElement("strong"), { textContent: text });
   const plansOn = (basis) => d.rows.filter((row) => row.cost_basis === basis);
+  const range = (key) => {
+    const [low, high] = [Math.min, Math.max].map((pick) => costText(pick(...lowest.map((row) => row[key]))));
+    return low === high ? low : `${low} to ${high}`;
+  };
+  const even = lowest.filter((row) => row.cost_basis === "even");
   document.getElementById("answer").replaceChildren(
-    `For anyone choosing a model provider for coding agents: over the ${d.window}, `, strong(pick.provider),
-    ` had the cheapest landed builds of the paid providers we keep and could price${pick.cost_basis === "even" ? ", if its plan lasts the month" : ""}. A good job, one that left usable work, cost `,
-    strong(costText(pick.cents_per_good_job)), ". A landed build, one we merged, cost ", strong(costText(pick.cents_per_landed_build)), ".");
+    `For anyone choosing a model provider for coding agents: over the ${d.window}, `, strong(listed(lowest)),
+    ` had the cheapest landed builds of the paid providers we keep and could price${lowest.length > 1 ? ". They are about equal: the gaps are too small to rank them" : ""}. A landed build, one we merged, cost `,
+    strong(range("cents_per_landed_build")), ". A good job, one that left usable work, cost ", strong(range("cents_per_good_job")),
+    `.${even.length ? ` For ${listed(even)}, that holds only if the plan lasts the month.` : ""}`);
 
   const picks = [];
-  const ranOut = plansOn("used"), running = plansOn("floor");
-  if (ranOut.length) picks.push(["Plans that ran out: ", `${listed(ranOut)}. Each is charged for the allowance it used, not for ${dayCount(d)} days of a month.`]);
-  if (running.length) picks.push(["Plans used fast: ", `${listed(running)} had not run out, but used the allowance faster than an even spread over the month. Their real cost is higher than the figure shown, so they cannot be named cheapest.`]);
-  const runner = kept.filter((row) => row !== pick && row.kind !== "free" && row.cost_basis !== "floor" && row.cents_per_landed_build !== null).sort(byLandedCost)[0];
-  if (runner) picks.push(["Runner-up: ", `${runner.provider}, at ${costText(runner.cents_per_good_job)} a good job and ${costText(runner.cents_per_landed_build)} a landed build${runner.cost_basis === "even" ? ", if its plan lasts the month" : ""}.`]);
-  const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best, pick);
-  picks.push(["Speed: ", `${pick.provider} did ${fmt(pick.good_jobs_per_running_hour)} good jobs per hour of run time${fastest === pick
-    ? ", the most of any we keep." : `. ${fastest.provider} did ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${goodCostText(fastest)} each`}.`}`]);
+  const metered = plansOn("used"), partly = plansOn("floor");
+  if (metered.length) picks.push(["Flat plans: ", `${listed(metered)} are each charged for the allowance they used, not for ${dayCount(d)} days of a month.`]);
+  for (const row of partly) picks.push([`${row.provider}: `, `our readings do not cover the whole window, so its cost is ${landedCostText(row)} a landed build${row.cents_per_landed_build_max ? `, and could be up to ${costText(row.cents_per_landed_build_max)}` : ""}.`]);
+  const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best);
+  picks.push(["Speed: ", `${lowest.map((row) => `${row.provider} did ${fmt(row.good_jobs_per_running_hour)}`).join(", ")} good jobs per hour of run time.${lowest.includes(fastest)
+    ? "" : ` ${fastest.provider} did the most, ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${goodCostText(fastest)} each`}.`}`]);
   const free = kept.filter((row) => row.kind === "free");
   if (free.length) picks.push(["Free: ", `${free.map((row) => `${row.provider} (${fmt(row.land_pct, 0)}%)`).join(" and ")} cleared our bar: at least 20% of builds landed.`]);
   document.getElementById("picks").replaceChildren(...picks.map(([label, text]) => {
@@ -316,7 +321,8 @@ const drawAnswer = (d) => {
     return item;
   }));
 
-  document.getElementById("example").textContent = `So ${pick.provider} shows ${fmt(pick.success_pct, 0)}% success (${fmt(pick.good_jobs, 0)} of ${fmt(pick.jobs, 0)} jobs) but ${fmt(pick.land_pct, 0)}% landed (${fmt(pick.build_lands, 0)} of ${fmt(pick.build_briefs, 0)} builds).`;
+  const example = lowest[0];
+  document.getElementById("example").textContent = `So ${example.provider} shows ${fmt(example.success_pct, 0)}% success (${fmt(example.good_jobs, 0)} of ${fmt(example.jobs, 0)} jobs) but ${fmt(example.land_pct, 0)}% landed (${fmt(example.build_lands, 0)} of ${fmt(example.build_briefs, 0)} builds).`;
 };
 
 const drawTable = (d) => {
@@ -361,10 +367,10 @@ const drawTable = (d) => {
     const strong = document.createElement("strong");
     strong.textContent = item.verdict;
     verdict.append(strong);
-    if (item.best_value) {
+    if (item.about_lowest) {
       const badge = document.createElement("span");
       badge.className = "best";
-      badge.textContent = "Lowest cost";
+      badge.textContent = d.rows.filter((entry) => entry.about_lowest).length > 1 ? "About equal lowest" : "Lowest cost";
       verdict.append(" ", badge);
     }
     tr.append(verdict);

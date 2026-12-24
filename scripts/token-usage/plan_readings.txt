@@ -1,0 +1,8 @@
+# Percent of a plan's allowance used, read by hand from the provider's own usage page, for plans with no
+# meter in telemetry.db. One line per reading: lane window=percent at=time. Percentages only.
+commandcode weekly=35 at=2026-12-22 00:38Z
+commandcode weekly=100 at=2026-12-23 07:39Z
+opendesign weekly=61 at=2026-12-22 00:41Z
+opendesign weekly=100 at=2026-12-23 13:03Z
+devin weekly=0 at=2026-12-22 00:43Z
+devin weekly=55 at=2026-12-23 13:04Z
