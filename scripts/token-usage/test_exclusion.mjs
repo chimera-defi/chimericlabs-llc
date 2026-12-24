@@ -3,7 +3,7 @@
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-const html=readFileSync(new URL('../../research/token-usage/index.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../../research/token-usage/data.html',import.meta.url),'utf8');
 const grab=re=>{const m=re.exec(html);assert(m,'missing '+re);return m[0]};
 const code=[
  grab(/const spikeCommitDay=.*\n/),

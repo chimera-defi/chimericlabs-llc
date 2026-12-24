@@ -112,7 +112,7 @@ def check_or_apply(apply):
         raise ValueError("sitemap.xml has no </urlset> to append entries before")
     articles, errors, studio = [], [], {}
     for path in [ROOT / "index.html", ROOT / "research.html", ROOT / "portfolio.html", *paths]:
-        # Token usage is generated elsewhere. Only check its URL in the sitemap.
+        # Token usage is rebuilt nightly by scripts/token-usage/front_page.py. Only check its URL in the sitemap.
         if path == ROOT / "research/token-usage/index.html":
             articles.append(Metadata(HEAD_END.split(read(path), maxsplit=1)[0]).link())  # listed in llms.txt, no ld block
             continue

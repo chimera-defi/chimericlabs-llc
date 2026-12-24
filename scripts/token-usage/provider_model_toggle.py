@@ -378,7 +378,7 @@ def inject(page, data, delegate=None, delegate_weeks=None):
 
 
 def main():
-    html_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "research", "token-usage", "index.html")
+    html_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "research", "token-usage", "data.html")
     data_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "research", "token-usage", "data.json")
     csv_path = sys.argv[3] if len(sys.argv) > 3 else os.path.join(ROOT, "research", "token-usage", "delegate_yield.csv")
     sibling_csv = os.path.join(os.path.dirname(os.path.abspath(data_path)), "delegate_yield.csv")
