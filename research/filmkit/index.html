@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FilmKit films</title>
-<meta name="description" content="Twenty-seven short films made in code with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.">
+<meta name="description" content="Twenty-seven short films made with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/filmkit/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,12 +20,20 @@
 .film.tall { max-width: 480px; }
 .art footer { margin-top: var(--space-6); }
 .film-card h2 { margin-bottom: var(--space-1); }
+.film-group { margin-top: var(--space-7, 3rem); }
+.film-group-h { margin-bottom: var(--space-2); }
+.film-group-note, .film-group-style { max-width: 65ch; }
+.film-group-style { color: var(--ink-2); }
+.art-toc > ol { flex-direction: column; }
+.art-toc .toc-group { margin-top: var(--space-2); max-width: 100%; }
+.art-toc .toc-group > a { font-weight: 700; color: var(--ink); }
+.art-toc .toc-group ol { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; padding-left: var(--space-3); border-left: 2px solid var(--line); }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/filmkit/", "description": "Twenty-seven short films made in code with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.", "inLanguage": "en", "headline": "FilmKit films", "image": "https://chimericlabs.xyz/assets/cards/research-filmkit.jpg?v=b5fc2927", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/filmkit/", "description": "Twenty-seven short films made with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.", "inLanguage": "en", "headline": "FilmKit films", "image": "https://chimericlabs.xyz/assets/cards/research-filmkit.jpg?v=b5fc2927", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="FilmKit films">
-<meta property="og:description" content="Short films made in code with FilmKit, each with how it was made.">
+<meta property="og:description" content="Twenty-seven short films made with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/filmkit/">
 <meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-filmkit.jpg?v=b5fc2927">
@@ -34,7 +42,7 @@
 <meta property="og:image:alt" content="FilmKit films">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FilmKit films">
-<meta name="twitter:description" content="Short films made in code with FilmKit, each with how it was made.">
+<meta name="twitter:description" content="Twenty-seven short films made with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted…">
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-filmkit.jpg?v=b5fc2927">
 <meta name="twitter:image:alt" content="FilmKit films">
 <link rel="stylesheet" href="../../assets/share.css">
@@ -63,12 +71,15 @@
 <header class="art-head">
 <p class="fl-label">Demos &middot; <time datetime="2026-12-05">5 Dec 2026</time>, updated <time datetime="2026-12-14">14 Dec 2026</time></p>
 <h1>FilmKit films</h1>
-<nav class="art-toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><!-- gen:toc --><li><a href="#whale-above-the-clouds">Whale above the clouds</a></li><li><a href="#skull-crack">Claymation: the skull-crack joke</a></li><li><a href="#lantern-thief">The Lantern Thief</a></li><li><a href="#shrek-mug">Shrek Mug, Shrek Mug, Shrek Mug</a></li><li><a href="#do-not-ignore-this">Do Not Ignore This</a></li><li><a href="#stage-presence">Stage Presence</a></li><li><a href="#third-boat">The Third Boat</a></li><li><a href="#clean-sweep">Clean Sweep</a></li><li><a href="#tools-v2">Everything in FilmKit</a></li><li><a href="#instant-showcase">One Idea. A Thousand Worlds.</a></li><li><a href="#abc-claim">A Master Key for Number Theory?</a></li><li><a href="#abc-intro">A Master Key for Number Theory? Part 0: Why Care?</a></li><li><a href="#abc-teaser">A Master Key for Number Theory? Part 1: Teaser</a></li><li><a href="#abc-explainer">A Master Key for Number Theory? Part 2: The Idea, Drawn</a></li><li><a href="#abc-p3">A Master Key for Number Theory? Part 3: Our Count</a></li><li><a href="#abc-p4">A Master Key for Number Theory? Part 4: More Kinds of Numbers</a></li><li><a href="#abc-p7">A Master Key for Number Theory? Part 7: What Others Say</a></li><li><a href="#abc-p8">The 1 + 4374 = 4375 Triple</a></li><li><a href="#math-0999">Why 0.999... = 1</a></li><li><a href="#math-primes">How prime factorisation works</a></li><li><a href="#math-monty">Why switching doubles your chance of winning</a></li><li><a href="#twelve-countries">SealDrop: Demo Journey</a></li><li><a href="#spirit-train">The Spirit Train</a></li><li><a href="#neon-1">Claude v Neon</a></li><li><a href="#neon-2">Two empires, one rulebook</a></li><li><a href="#neon-3">Three empires, one armada</a></li><li><a href="#ghibli">Ghibli Claude</a></li><li><a href="#credits">Credits</a></li><!-- /gen:toc --></ol></nav>
-<p class="art-lede"><!-- gen:count -->27<!-- /gen:count --> short films, made in code. <a href="https://github.com/chimera-defi/filmkit">FilmKit</a> is on GitHub; its newest tagged version is <a href="https://github.com/chimera-defi/filmkit/releases/tag/v0.10.0">v0.10.0</a> (26 Nov 2026).</p>
+<nav class="art-toc" aria-label="On this page"><p class="toc-h">On this page</p><ol><!-- gen:toc --><li class="toc-group"><a href="#stories">Stories</a><ol><li><a href="#whale-above-the-clouds">Whale above the clouds</a></li><li><a href="#skull-crack">Claymation: the skull-crack joke</a></li><li><a href="#lantern-thief">The Lantern Thief</a></li><li><a href="#shrek-mug">Shrek Mug, Shrek Mug, Shrek Mug</a></li><li><a href="#do-not-ignore-this">Do Not Ignore This</a></li><li><a href="#stage-presence">Stage Presence</a></li><li><a href="#third-boat">The Third Boat</a></li><li><a href="#clean-sweep">Clean Sweep</a></li><li><a href="#spirit-train">The Spirit Train</a></li><li><a href="#ghibli">Ghibli Claude</a></li></ol></li><li class="toc-group"><a href="#maths">Maths explainers</a><ol><li><a href="#abc-claim">Overview</a></li><li><a href="#abc-intro">Part 0: Why Care?</a></li><li><a href="#abc-teaser">Part 1: Teaser</a></li><li><a href="#abc-explainer">Part 2: The Idea, Drawn</a></li><li><a href="#abc-p3">Part 3: Our Count</a></li><li><a href="#abc-p4">Part 4: More Kinds of Numbers</a></li><li><a href="#abc-p7">Part 7: What Others Say</a></li><li><a href="#abc-p8">The 1 + 4374 = 4375 Triple</a></li><li><a href="#math-0999">Why 0.999... = 1</a></li><li><a href="#math-primes">How prime factorisation works</a></li><li><a href="#math-monty">Why switching doubles your chance of winning</a></li></ol></li><li class="toc-group"><a href="#demos">Demos</a><ol><li><a href="#tools-v2">Everything in FilmKit</a></li><li><a href="#instant-showcase">One Idea. A Thousand Worlds.</a></li><li><a href="#twelve-countries">SealDrop: Demo Journey</a></li></ol></li><li class="toc-group"><a href="#claude-v-neon">Claude v Neon</a><ol><li><a href="#neon-1">Claude v Neon</a></li><li><a href="#neon-2">Two empires, one rulebook</a></li><li><a href="#neon-3">Three empires, one armada</a></li></ol></li><li class="toc-group"><a href="#credits">Credits</a></li><!-- /gen:toc --></ol></nav>
+<p class="art-lede"><!-- gen:count -->27<!-- /gen:count --> short films made with FilmKit, a set of tools for building short films in code. It is for developers and artists who want to draw, animate and score video from code. <a href="https://github.com/chimera-defi/filmkit">FilmKit</a> is on GitHub; its newest tagged version is <a href="https://github.com/chimera-defi/filmkit/releases/tag/v0.10.0">v0.10.0</a> (26 Nov 2026).</p>
 <p>ChimericLabs owns and publishes this collection of FilmKit demos.</p>
 <p><a href="stickers/">Antseed sticker entry: ten stickers, five models &rarr;</a></p>
 </header>
 <!-- gen:films -->
+<section class="film-group" id="stories">
+<h2 class="film-group-h">Stories</h2>
+<p class="film-group-style">Some frames are drawn in code; some use generated images or clips.</p>
 <section class="film-card">
 <h2 id="whale-above-the-clouds">Whale above the clouds</h2>
 <p class="small">18 s, 16:9.</p>
@@ -187,35 +198,40 @@
 <p>Stills and motion clips are generated and shot like live-action film; the drone, scan HUD, consoles, eyes, news frame and every sound are made in code.</p>
 </section>
 <section class="film-card">
-<h2 id="tools-v2">Everything in FilmKit</h2>
-<p class="small">43.9 s, 16:9.</p>
-<video class="film" width="1280" height="720" controls preload="none" playsinline poster="tools-v2-poster.jpg"><source src="tools-v2.mp4" type="video/mp4"></video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share Everything in FilmKit">
+<h2 id="spirit-train">The Spirit Train</h2>
+<p class="small">48 s, 16:9.</p>
+<video class="film" width="1280" height="720" controls preload="none" playsinline poster="spirit-train-poster.jpg"><source src="spirit-train.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share The Spirit Train">
 <span class="share-h">Share</span>
-<a href="../../watch/research-filmkit/tools-v2/">Video page</a>
-<a href="https://x.com/intent/post?text=Everything%20in%20FilmKit&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-filmkit%2Ftools-v2%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-filmkit/tools-v2/" hidden>Copy link</button>
+<a href="../../watch/research-filmkit/spirit-train/">Video page</a>
+<a href="https://x.com/intent/post?text=The%20Spirit%20Train&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-filmkit%2Fspirit-train%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-filmkit/spirit-train/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
 
-<p class="figcap">Stickers slap onto a steel wall: it opens on the FilmKit sticker, then sixteen outside tools, our new tricks, skills, three agents and twelve film styles, each section with a beat and speeding up inside, then 29 looks of one mug in a burst.</p>
-<p>Every sticker is drawn in canvas, and the camera snaps to each slap; the sound is synthesised. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/tools_v2">How it was made</a>.</p>
+<p class="figcap">A girl on a bike and a white spirit wolf race a little red train past a lake town, and at dusk her paper bird flies back to her.</p>
+<p>Thirteen shots, every pixel drawn with FilmKit&rsquo;s canvas compositor; the score and effects are synthesised. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/astra62">How it was made</a>.</p>
 </section>
 <section class="film-card">
-<h2 id="instant-showcase">One Idea. A Thousand Worlds.</h2>
-<p class="small">54 s, 16:9.</p>
-<video class="film" width="1280" height="720" controls preload="none" playsinline poster="instant-showcase-poster.jpg"><source src="instant-showcase.mp4" type="video/mp4"></video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share One Idea. A Thousand Worlds.">
+<h2 id="ghibli">Ghibli Claude</h2>
+<p class="small">43.8 s, 16:9.</p>
+<video class="film" width="1280" height="720" controls preload="none" playsinline poster="../ghibli-claude/cut18-poster.jpg"><source src="../ghibli-claude/cut18-720p.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Ghibli Claude">
 <span class="share-h">Share</span>
-<a href="../../watch/research-filmkit/instant-showcase/">Video page</a>
-<a href="https://x.com/intent/post?text=One%20Idea.%20A%20Thousand%20Worlds.&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-filmkit%2Finstant-showcase%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-filmkit/instant-showcase/" hidden>Copy link</button>
+<a href="../../watch/research-filmkit/cut18-720p/">Video page</a>
+<a href="https://x.com/intent/post?text=Ghibli%20Claude&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-filmkit%2Fcut18-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-filmkit/cut18-720p/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
 
-<p class="figcap">A hand-painted robot carries one amber light through eight small worlds: research, maps and charts, a block chain, a hash miner, a meadow and a three-part chimera, each hand-off a brush wipe out of the light.</p>
-<p>Every frame is painted in canvas code and the score is synthesised. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/instant_showcase">How it was made</a>.</p>
+<p class="figcap">A Ghibli-style film with a giant white wolf: generated art and clips, with the train drawn in code.</p>
+<p><a href="../ghibli-claude/">Every cut and how it was built</a>.</p>
 </section>
+</section>
+<section class="film-group" id="maths">
+<h2 class="film-group-h">Maths explainers</h2>
+<p class="film-group-note">Short, plain-words maths films. The Master Key series has an overview, Parts 0 to 4 and Part 7, plus The 1 + 4374 = 4375 Triple; Parts 5 and 6 are not on this page.</p>
+<p class="film-group-style">Most use flat sticker cards on brushed steel, built and scored in code; Part 0 has a paper-and-marker look.</p>
 <section class="film-card">
 <h2 id="abc-claim">A Master Key for Number Theory?</h2>
 <p class="small">75 s, 4:5.</p>
@@ -229,7 +245,7 @@
 <!-- /share:bar -->
 
 <p class="figcap">Two vibemathlab pages on a claimed proof of the abc conjecture, turned into 23 quick sticker scenes: the claim, the sum a + b = c, what it would unlock, and what is still unchecked.</p>
-<p>Flat sticker cards on brushed steel, one idea per beat; claims are labelled as claims, and the film ends on what is not yet public. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_claim">How it was made</a>.</p>
+<p>One idea per beat; claims are labelled as claims, and the film ends on what is not yet public. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_claim">How it was made</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="abc-intro">A Master Key for Number Theory? Part 0: Why Care?</h2>
@@ -244,7 +260,7 @@
 <!-- /share:bar -->
 
 <p class="figcap">A 46 second, no-maths introduction to the claimed abc proof: one sum, 3 + 125 = 128, counted in primes; what the claim says; four old puzzles it would give new routes to; and what has not been checked.</p>
-<p>Paper and marker look; every claim is labelled as claimed or would. Part 0 of a series; the teaser is Part 1. <a href="https://chimericlabs.xyz/research/abc/">The abc claim in seven steps</a>.</p>
+<p>Every claim is labelled as claimed or would; the teaser is Part 1. <a href="https://chimericlabs.xyz/research/abc/">The abc claim in seven steps</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="abc-teaser">A Master Key for Number Theory? Part 1: Teaser</h2>
@@ -259,7 +275,7 @@
 <!-- /share:bar -->
 
 <p class="figcap">A 40 second teaser on a claimed proof of the abc conjecture: the date, the 41 Lean files that end in sorry, and the proofs that are promised but not yet public.</p>
-<p>Flat sticker cards on brushed steel; every claim is labelled as claimed. Part 1 of a series; Part 2 explains abc in plain drawings. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
+<p>Every claim is labelled as claimed; Part 2 explains abc in plain drawings. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="abc-explainer">A Master Key for Number Theory? Part 2: The Idea, Drawn</h2>
@@ -274,7 +290,7 @@
 <!-- /share:bar -->
 
 <p class="figcap">A plain-words explainer of the claimed abc proof, one drawing per idea: what a prime is, what rad is, why a + b = c with big powers is the puzzle, and what a bound would change.</p>
-<p>Flat sticker cards on brushed steel; the worked numbers are 2 + 9 = 11 from the source page, plus our own 1 + 8 = 9 and 1 + 80 = 81. Claims are labelled as claimed or would; the film ends on what is not yet checked. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
+<p>The worked numbers are 2 + 9 = 11 from the source page, plus our own 1 + 8 = 9 and 1 + 80 = 81. Claims are labelled as claimed or would; the film ends on what is not yet checked. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="abc-p3">A Master Key for Number Theory? Part 3: Our Count</h2>
@@ -289,7 +305,7 @@
 <!-- /share:bar -->
 
 <p class="figcap">We counted 136,785,886 sums a + b = c with 0 &lt; a &lt; b, no shared prime factor and c at most 30,000. Only 234 had c bigger than rad.</p>
-<p>Our own count. The claim that big wins stop past a point is labelled claimed, not independently checked. Part 3 of a series. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
+<p>Our own count. The claim that big wins stop past a point is labelled claimed, not independently checked. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="abc-p4">A Master Key for Number Theory? Part 4: More Kinds of Numbers</h2>
@@ -304,7 +320,7 @@
 <!-- /share:bar -->
 
 <p class="figcap">The claim reaches past whole numbers: i times i = -1, numbers like 2 + 3i, primes that split (5 = (2+i)(2-i)) and a size called height.</p>
-<p>The arithmetic is checked; that abc holds in these systems is labelled claimed. Part 4 of a series. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
+<p>The arithmetic is checked; that abc holds in these systems is labelled claimed. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="abc-p7">A Master Key for Number Theory? Part 7: What Others Say</h2>
@@ -319,7 +335,7 @@
 <!-- /share:bar -->
 
 <p class="figcap">Who agrees so far: 41 Lean files that end in sorry, news sites with no paper, a reaction that is not a check, and what a real check would take.</p>
-<p>Every statement is attributed to the person or outlet that made it; outside checks: none yet. Part 7 of a series. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
+<p>Every statement is attributed to the person or outlet that made it; outside checks: none yet. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series">How it was made</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="abc-p8">The 1 + 4374 = 4375 Triple</h2>
@@ -349,7 +365,7 @@
 <!-- /share:bar -->
 
 <p class="figcap">Two short proofs that 0.999... and 1 are the exact same number: multiply by 10 and subtract, or look for any number that fits between them.</p>
-<p>Flat sticker cards on brushed steel, built and scored in code. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/math_0999">How it was made</a>.</p>
+<p><a href="https://github.com/chimera-defi/filmkit/tree/main/examples/math_0999">How it was made</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="math-primes">How prime factorisation works</h2>
@@ -364,7 +380,7 @@
 <!-- /share:bar -->
 
 <p class="figcap">Every whole number greater than 1 has a unique prime factorisation, apart from order. For example, 60 = 2 &times; 2 &times; 3 &times; 5.</p>
-<p>A quick on-ramp to the <a href="/research/abc/">abc conjecture explainer</a>; flat sticker cards on brushed steel, built and scored in code. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/math_primes">How it was made</a>.</p>
+<p>A quick on-ramp to the <a href="/research/abc/">abc conjecture explainer</a>. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/math_primes">How it was made</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="math-monty">Why switching doubles your chance of winning</h2>
@@ -379,7 +395,41 @@
 <!-- /share:bar -->
 
 <p class="figcap">In the three-door Monty Hall game, the host knows where the prize is, always reveals a goat and offers a switch. Staying wins with probability 1/3. Switching wins with probability 2/3.</p>
-<p>Checked by exact enumeration and 100,000 simulated trials for both 3 doors and 100 doors; flat sticker cards on brushed steel, built and scored in code. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/math_monty">How it was made</a>.</p>
+<p>Checked by exact enumeration and 100,000 simulated trials for both 3 doors and 100 doors. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/math_monty">How it was made</a>.</p>
+</section>
+</section>
+<section class="film-group" id="demos">
+<h2 class="film-group-h">Demos</h2>
+<p class="film-group-style">Drawn in canvas code with synthesised sound; SealDrop adds halftone-painted cut-outs.</p>
+<section class="film-card">
+<h2 id="tools-v2">Everything in FilmKit</h2>
+<p class="small">43.9 s, 16:9.</p>
+<video class="film" width="1280" height="720" controls preload="none" playsinline poster="tools-v2-poster.jpg"><source src="tools-v2.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Everything in FilmKit">
+<span class="share-h">Share</span>
+<a href="../../watch/research-filmkit/tools-v2/">Video page</a>
+<a href="https://x.com/intent/post?text=Everything%20in%20FilmKit&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-filmkit%2Ftools-v2%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-filmkit/tools-v2/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
+<p class="figcap">Stickers slap onto a steel wall: it opens on the FilmKit sticker, then sixteen outside tools, our new tricks, skills, three agents and twelve film styles, each section with a beat and speeding up inside, then 29 looks of one mug in a burst.</p>
+<p>The camera snaps to each slap. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/tools_v2">How it was made</a>.</p>
+</section>
+<section class="film-card">
+<h2 id="instant-showcase">One Idea. A Thousand Worlds.</h2>
+<p class="small">54 s, 16:9.</p>
+<video class="film" width="1280" height="720" controls preload="none" playsinline poster="instant-showcase-poster.jpg"><source src="instant-showcase.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share One Idea. A Thousand Worlds.">
+<span class="share-h">Share</span>
+<a href="../../watch/research-filmkit/instant-showcase/">Video page</a>
+<a href="https://x.com/intent/post?text=One%20Idea.%20A%20Thousand%20Worlds.&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-filmkit%2Finstant-showcase%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-filmkit/instant-showcase/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
+<p class="figcap">A hand-painted robot carries one amber light through eight small worlds: research, maps and charts, a block chain, a hash miner, a meadow and a three-part chimera, each hand-off a brush wipe out of the light.</p>
+<p><a href="https://github.com/chimera-defi/filmkit/tree/main/examples/instant_showcase">How it was made</a>.</p>
 </section>
 <section class="film-card">
 <h2 id="twelve-countries">SealDrop: Demo Journey</h2>
@@ -394,23 +444,11 @@
 <!-- /share:bar -->
 
 <p class="figcap">A red route runs across a paper map, and each country leaves one painted object behind: a diner mug, a maple tin, a sweater, a pair of clogs, a tuk-tuk, a bottle of baijiu. Then every object lands at once.</p>
-<p>The map, camera and score are drawn and synthesised in code; the objects are halftone-painted cut-outs.</p>
 </section>
-<section class="film-card">
-<h2 id="spirit-train">The Spirit Train</h2>
-<p class="small">48 s, 16:9.</p>
-<video class="film" width="1280" height="720" controls preload="none" playsinline poster="spirit-train-poster.jpg"><source src="spirit-train.mp4" type="video/mp4"></video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share The Spirit Train">
-<span class="share-h">Share</span>
-<a href="../../watch/research-filmkit/spirit-train/">Video page</a>
-<a href="https://x.com/intent/post?text=The%20Spirit%20Train&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-filmkit%2Fspirit-train%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-filmkit/spirit-train/" hidden>Copy link</button>
-</div>
-<!-- /share:bar -->
-
-<p class="figcap">A girl on a bike and a white spirit wolf race a little red train past a lake town, and at dusk her paper bird flies back to her.</p>
-<p>Thirteen shots, every pixel drawn with FilmKit&rsquo;s canvas compositor; the score and effects are synthesised. <a href="https://github.com/chimera-defi/filmkit/tree/main/examples/astra62">How it was made</a>.</p>
 </section>
+<section class="film-group" id="claude-v-neon">
+<h2 class="film-group-h">Claude v Neon</h2>
+<p class="film-group-style">Three parts, told in typed captions on an invented map.</p>
 <section class="film-card">
 <h2 id="neon-1">Claude v Neon</h2>
 <p class="small">Part 1. 57.3 s, 16:9.</p>
@@ -456,20 +494,6 @@
 <p class="figcap">The day the peace is made official, an armada rings Neon; after every promise a cannon fires and a counter falls from 12 Operators to 3.</p>
 <p><a href="../claude-v-neon-film/">Short cut for phones and the Spanish version</a>.</p>
 </section>
-<section class="film-card">
-<h2 id="ghibli">Ghibli Claude</h2>
-<p class="small">43.8 s, 16:9.</p>
-<video class="film" width="1280" height="720" controls preload="none" playsinline poster="../ghibli-claude/cut18-poster.jpg"><source src="../ghibli-claude/cut18-720p.mp4" type="video/mp4"></video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share Ghibli Claude">
-<span class="share-h">Share</span>
-<a href="../../watch/research-filmkit/cut18-720p/">Video page</a>
-<a href="https://x.com/intent/post?text=Ghibli%20Claude&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-filmkit%2Fcut18-720p%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-filmkit/cut18-720p/" hidden>Copy link</button>
-</div>
-<!-- /share:bar -->
-
-<p class="figcap">A Ghibli-style film with a giant white wolf: generated art and clips, with the train drawn in code.</p>
-<p><a href="../ghibli-claude/">Every cut and how it was built</a>.</p>
 </section>
 <footer>
 <h2 id="credits">Credits</h2>
@@ -481,25 +505,18 @@
 <p class="small">Stage Presence: Flat-cartoon art animated with Google Flow (Veo 3.1); cut, grade and music, Claude Sonnet 5.5; review, Claude Fable 5.2 and Claude Opus 5.5.</p>
 <p class="small">The Third Boat: Story and direction, Claude Opus 5.5 as Iris; every shot, the sound and the render, Gemini 4 Neon (High).</p>
 <p class="small">Clean Sweep: Story, direction, edit and sound, Claude Opus 5.5 as Iris; code shots, GPT-6.1 Terra (Codex) and Claude Opus 5.5; stills, GPT Image 2; motion, Kling 3, Seedance 2.5 and MiniMax Hailuo 2.3; voices, Kokoro; review, GPT-6.1 Sol.</p>
+<p class="small">The Spirit Train: Built by GPT-6.2 Astra (OpenAI Codex) in one call; brief, direction and checks, Claude Opus 5.5.</p>
+<p class="small">Ghibli Claude: Original film and idea, GPT-6.2 Astra, shared by @reach_vb on X; code, builds and reviews, Claude (Sonnet 5.5, Opus 5.5, Haiku 5.5, Fable 5.2); cut 18 code fixes, Gemini Neon; its two boy takes, Seedance 2.5.</p>
+<p class="small">Master Key overview, Parts 1 and 2: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code.</p>
+<p class="small">Master Key Part 0: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction and scenes, Claude Sonnet 5.5 as Iris; sound made in code.</p>
+<p class="small">Master Key Parts 3, 4 and 7, and The 1 + 4374 = 4375 Triple: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code.</p>
+<p class="small">0.999..., prime factorisation and Monty Hall: Scenes and sound, Gemini 4 Neon; made in code.</p>
 <p class="small">Everything in FilmKit: Direction and code, Claude Sonnet 5.5 as Iris; mug art, GPT Image 2; sound synthesised in code.</p>
 <p class="small">One Idea. A Thousand Worlds.: Story and storyboard, ChatGPT Instant; direction, code and sound, Claude Sonnet 5.5 as Iris.</p>
-<p class="small">A Master Key for Number Theory?: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code.</p>
-<p class="small">A Master Key for Number Theory? Part 0: Why Care?: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction and scenes, Claude Sonnet 5.5 as Iris; sound made in code.</p>
-<p class="small">A Master Key for Number Theory? Part 1: Teaser: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code.</p>
-<p class="small">A Master Key for Number Theory? Part 2: The Idea, Drawn: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code.</p>
-<p class="small">A Master Key for Number Theory? Part 3: Our Count: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code.</p>
-<p class="small">A Master Key for Number Theory? Part 4: More Kinds of Numbers: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code.</p>
-<p class="small">A Master Key for Number Theory? Part 7: What Others Say: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code.</p>
-<p class="small">The 1 + 4374 = 4375 Triple: Source pages, <a href="https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code.</p>
-<p class="small">Why 0.999... = 1: Scenes and sound, Gemini 4 Neon; made in code.</p>
-<p class="small">How prime factorisation works: Scenes and sound, Gemini 4 Neon; made in code.</p>
-<p class="small">Why switching doubles your chance of winning: Scenes and sound, Gemini 4 Neon; made in code.</p>
 <p class="small">SealDrop: Demo Journey: Painted objects, GPT Image 2; direction, code and sound, Claude Sonnet 5.5 as Iris.</p>
-<p class="small">The Spirit Train: Built by GPT-6.2 Astra (OpenAI Codex) in one call; brief, direction and checks, Claude Opus 5.5.</p>
 <p class="small">Claude v Neon: Story, map and music, Claude Fable 5.2.</p>
 <p class="small">Two empires, one rulebook: Story, map and music, Claude Fable 5.2; Claude Opus 5.5 read the files.</p>
 <p class="small">Three empires, one armada: Story, map and music, Claude Opus 5.5; boats and cannon fire, Grok.</p>
-<p class="small">Ghibli Claude: Original film and idea, GPT-6.2 Astra, shared by @reach_vb on X; code, builds and reviews, Claude (Sonnet 5.5, Opus 5.5, Haiku 5.5, Fable 5.2); cut 18 code fixes, Gemini Neon; its two boy takes, Seedance 2.5.</p>
 <p class="small">Not affiliated with or endorsed by any person or company named or shown.</p>
 <p class="small">On behalf of ChimericLabs.</p>
 </footer>

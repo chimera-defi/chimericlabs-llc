@@ -3,7 +3,7 @@
 usage: build.py [--strict]     (run from anywhere; --strict fails if a bare number sits in the source text)
 Tokens in page.src.html:
   {{path|fmt}}   a value in data.json. fmt: k signed dollars (+$28k), ku unsigned ($28k), m dollars in millions ($24.1M), n integer with commas, s as is
-  {{chart:daily}} {{table:daily}} {{chart:curve}} {{table:curve}}   figures drawn from data.json
+  {{chart:daily}} {{table:daily}} {{chart:split}} {{chart:curve}} {{table:curve}}   figures drawn from data.json
 A missing path, an unknown token or a leftover {{ fails the build, so a number cannot be typed by hand and go stale."""
 import ast, io, json, re, sys, tokenize
 from html import escape
@@ -110,6 +110,33 @@ def daily_table():
     return f'<table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>'
 
 
+def split():
+    s = D['sets']['all']
+    rows = [
+        ('Quote fills and other outside fills', s['outside']['up'], s['outside']['mean']),
+        ('Own swaps', s['own']['up'], s['own']['mean']),
+        ("The firm's other contracts", s['family']['up'], s['family']['mean']),
+    ]
+    X0, X1 = 24, 376
+    z = (X0 + X1) / 2
+    lim = max(abs(v) for _, _, v in rows)
+    x = lambda v: z + v / lim * (X1 - X0) / 2
+    o = [f'<line class="zero" x1="{z:.1f}" x2="{z:.1f}" y1="8" y2="196"/>']
+    for i, (label, up, v) in enumerate(rows):
+        y = 8 + i * 64
+        o.append(f'<text class="note" x="{X0}" y="{y + 14}">{escape(label)}</text>')
+        o.append(f'<text class="ax" x="{X0}" y="{y + 30}">{up} of {s["days"]} days up</text>')
+        o.append(f'<text class="note" x="{X1}" y="{y + 30}" text-anchor="end">{k(v)} a day</text>')
+        xa, xb = sorted((z, x(v)))
+        cls = 'dpos' if v >= 0 else 'sneg'
+        o.append(f'<rect class="{cls}" x="{xa:.1f}" y="{y + 38}" width="{max(xb - xa, .8):.1f}" height="18"/>')
+    o.append(f'<text class="ax" x="{z:.1f}" y="208" text-anchor="middle">$0</text>')
+    aria = ('Bar chart: mean daily gain over {} days, after tips and gas, at DefiLlama five-minute prices with the day trend removed. '.format(s['days'])
+            + '; '.join(f'{label}: {k(v)} a day, {up} of {s["days"]} days up' for label, up, v in rows))
+    return (f'<svg class="chart" viewBox="0 0 400 216" role="img" aria-label="{escape(aria)}"><defs><pattern id="hatch-s" width="6" height="6" patternUnits="userSpaceOnUse" '
+            f'patternTransform="rotate(45)"><line class="hl" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>' + ''.join(o) + '</svg>')
+
+
 def curve():
     c = D['studied_day']['curves']
     X0, X1 = 90, 380
@@ -139,7 +166,7 @@ def curve_table():
     return f'<table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>'
 
 
-BLOCKS = {'chart:daily': daily, 'table:daily': daily_table, 'chart:curve': curve, 'table:curve': curve_table}
+BLOCKS = {'chart:daily': daily, 'table:daily': daily_table, 'chart:split': split, 'chart:curve': curve, 'table:curve': curve_table}
 
 def need(expr):
     """Evaluate a substituted need expression: literals, boolean and comparison operators only."""

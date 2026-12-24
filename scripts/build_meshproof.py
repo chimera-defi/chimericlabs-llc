@@ -256,12 +256,12 @@ def block_gas():
     m = data['mesh']
     n = esc(str(m['batchSize']))
     gas = [(GAS.get(k, k.title()), x, y) for k, (x, y) in m['gas'].items()]
-    rows = ''.join(f'<tr><th scope="row">{esc(k)}</th><td>{x:,}</td><td>{y:,}</td><td><span class="bar" style="width:{100 * x / y:.1f}%"></span> {100 * x / y:.2f}%</td></tr>\n' for k, x, y in gas)
+    rows = ''.join(f'<tr><th scope="row">{esc(k)}</th><td><span class="bar" style="width:{100 * x / y:.1f}%"></span> {100 * x / y:.2f}%</td></tr>\n' for k, x, y in gas)
     lo, hi = min(100 * x / y for _, x, y in gas), max(100 * x / y for _, x, y in gas)
     yield f"""<section id="gas">
 <h2>Batching cuts settlement gas</h2>
 <p>Redeeming {n} vouchers in one batch uses {lo:.0f}% to {hi:.0f}% of the gas of {n} single claims. Gas from local test-chain receipts, {day(m['date'])}.</p>
-<div class="scroll"><table class="bars"><caption class="sr">Gas for one batch of {n} against {n} single claims</caption><thead><tr><th scope="col">Method</th><th scope="col">Batch of {n}, gas</th><th scope="col">{n} singles, gas</th><th scope="col">Batch, % of singles</th></tr></thead>
+<div class="scroll"><table class="bars"><caption class="sr">Gas for one batch of {n} as a share of {n} single claims</caption><thead><tr><th scope="col">Method</th><th scope="col">Batch gas, % of {n} single claims</th></tr></thead>
 <tbody>
 {rows}</tbody></table></div>
 </section>"""
