@@ -267,7 +267,7 @@
         <ul class="wren-list">
           <li><b>Agent Host owns the state.</b> That means campaigns, checkpoints, the message bus with acknowledgements, typed data, permissions and observability.</li>
           <li><b>Claude and Codex are the verified workers.</b> Sessions of both run our jobs today.</li>
-          <li><b>Devin and Neon work today.</b> We call Devin through the delegate skill for browser, UI and sandbox jobs. We call Neon, a Gemini model, through agy for advice and plan checks. The bridge now has a command adapter for both, not yet run live.</li>
+          <li><b>Devin works today; Neon is paused (as of 24 December 2026).</b> We call Devin through the delegate skill for browser, UI and sandbox jobs. We called Neon, a Gemini model, through agy for advice and plan checks. The bridge now has a command adapter for both, not yet run live.</li>
         </ul>
         <h3>Handing a job to another worker</h3>
         <p>This part follows OAB, an open project that bridges agent sessions. It needs three parts. A record says who owns the job. An adapter talks to the worker. A check proves the handoff.</p>
@@ -376,7 +376,7 @@
                 <span class="ds-kicker">Models and agents</span>
                 <div class="wren-box">Claude · Opus · Fable<small>Opus plans and checks. Fable advises or reviews once per milestone.</small></div>
                 <div class="wren-box">Codex · Haiku<small>Codex builds and reviews (gpt-6.3-astra). Haiku does scans and reads.</small></div>
-                <div class="wren-box">Neon · Devin<small>Neon, through agy, advises and checks plans. Devin runs browser, UI and sandbox jobs.</small></div>
+                <div class="wren-box">Neon · Devin<small>Neon, through agy, is paused. Devin runs browser, UI and sandbox jobs.</small></div>
                 <div class="wren-box">Grok · ChatGPT<small>Grok is a fallback for small builds and never reviews. ChatGPT is called in per job.</small></div>
               </div>
               <div class="wren-arrow" aria-hidden="true">→</div>
@@ -434,7 +434,7 @@
           <div class="wren-route" role="group" aria-label="Model routing flow">
             <div class="wren-box">Opus plans<small>and checks</small></div>
             <div class="wren-route-arrow" aria-hidden="true">↓</div>
-            <div class="wren-box">Cheapest passing model builds<small>Codex builds. Neon via agy advises and checks plans. Gemini via agy takes bounded builds. Devin takes browser, UI and sandbox jobs. Haiku does scans and reads. Grok is a fallback for small builds.</small></div>
+            <div class="wren-box">Cheapest passing model builds<small>Codex builds. Devin takes browser, UI and sandbox jobs. Haiku does scans and reads. Grok is a fallback for small builds.</small></div>
             <div class="wren-route-arrow" aria-hidden="true">↓</div>
             <div class="wren-box">Check: re-run the test</div>
             <div class="wren-route-arrow" aria-hidden="true">↓</div>
@@ -442,7 +442,7 @@
           </div>
           <p>Codex gpt-6.3-astra does the final review. If Codex is blocked, an independent Claude model reviews and the PR names it. Grok never reviews.</p>
           <ul class="wren-sub">
-            <li>Without Codex, builds go to Gemini via agy, then Grok or Devin, then Haiku.</li>
+            <li>Without Codex, builds go to Grok or Devin, then Haiku.</li>
             <li>We paused Fable on 28 October 2026 and resumed it on 10 November. It now gives one advice or review per milestone.</li>
           </ul>
           <p><a href="#setup">Server and tools</a></p>
@@ -491,7 +491,7 @@
         Devin: "Cognition's coding agent. Runs browser, UI and sandbox jobs through the delegate skill.",
         Grok: "xAI's model. A fallback for small builds. It never reviews.",
         Fable: "A Claude model. Paused 28 October 2026, resumed 10 November. Gives one advice or review per milestone.",
-        Neon: "A Gemini model, used through the agy command. Advises and checks plans.",
+        Neon: "A Gemini model, used through the agy command. Paused as of 24 December 2026.",
         ChatGPT: "OpenAI's chat assistant. Reached through a connector, or our Chrome when it lags. A human accepts orders here.",
         takopi: "Telegram bridge for Codex, Claude Code and other agent CLIs.",
         gbrain: "Open-source knowledge-base server we also run. Its health check fails, so nothing depends on it.",

@@ -196,9 +196,10 @@ def block_chart():
     top = max(ratio(p) for p in ps)
     bars = ''.join(f'<tr><th scope="row">{esc(p["name"])}</th><td><span class="bar" style="width:{80 * ratio(p) / top:.1f}%"></span> {ratio(p):.2f}×</td><td>${money(basket(p))} USD</td><td>{day(p["price"]["date"])}</td></tr>\n' for p in ps)
     stamp = max(p['price']['date'] for p in ps)
+    listed = sum('llmscape.com' in p['price']['src'] for p in ps)
     yield f"""<section id="prices">
 <h2>What inference costs today</h2>
-<p>In-plus-out price for {esc(data['matched']['label'])}, in USD per 1M tokens, as a multiple of OpenRouter's. Rates as listed by each router, read {day(stamp)}.</p>
+<p>In-plus-out price for {esc(data['matched']['label'])}, in USD per 1M tokens, as a multiple of OpenRouter's. Rates read {day(stamp)}: {listed} of {len(ps)} from the LLMSCAPE directory, the rest from each router.</p>
 <div class="scroll"><table class="bars"><caption class="sr">In-plus-out price in USD per 1M tokens as a multiple of OpenRouter</caption><thead><tr><th scope="col">Router</th><th scope="col">Multiple of OpenRouter</th><th scope="col">In+out, USD/1M</th><th scope="col">Read</th></tr></thead>
 <tbody>
 {bars}</tbody></table></div>
@@ -260,7 +261,7 @@ def block_matched():
     was = data['earlierOpusUSD']
     yield f"""<section id="matched">
 <h2>Discounts on the Surplus market</h2>
-<p>The best Surplus offer is below the OpenRouter list price, in and out, for {below} of {len(rows)} models. The lower price in each pair is bold. Opus 5.5 was offered at {usd(was[0])} / {usd(was[1])} on {day(data['earlierUTC'][:10])} and {usd(opus['offerUSD'][0])} / {usd(opus['offerUSD'][1])} now.</p>
+<p>The best Surplus offer is below the OpenRouter list price, in and out, for {below} of {len(rows)} models. The lower price in each pair is bold. Opus 5.5 was offered at {usd(was[0])} / {usd(was[1])} on {day(data['earlierUTC'][:10])} at {esc(data['earlierUTC'][11:])} UTC and {usd(opus['offerUSD'][0])} / {usd(opus['offerUSD'][1])} on {day(data['catalogUTC'][:10])}.</p>
 <div class="scroll"><table class="stage"><caption class="sr">OpenRouter list price and best Surplus offer per model, USD per 1M input / output tokens, as of {day(data['catalogUTC'][:10])}</caption>
 <thead><tr><th scope="col">Model</th><th scope="col">OpenRouter list, USD/1M</th><th scope="col">Surplus best, USD/1M</th><th scope="col">Surplus median discount</th><th scope="col">Offers</th></tr></thead>
 <tbody>
