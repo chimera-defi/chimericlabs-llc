@@ -74,18 +74,18 @@
 <h1>MeshProof: pay-per-job AI inference</h1>
 <p class="art-lede">MeshProof is a peer-to-peer market for AI answers, built for Base. A buyer pays per job in USDC, and each voucher names the request and the model it pays for. It runs end to end on a local chain and on forks of Base, Base Sepolia, OP Mainnet and Arbitrum One. Next: live deployment on Base.</p>
 <div class="stats" role="list">
-<div class="stat" role="listitem"><b>4</b><span>contracts built</span></div>
-<div class="stat" role="listitem"><b>3%</b><span>redemption fee</span></div>
-<div class="stat" role="listitem"><b>100</b><span>USDC provider stake</span></div>
-<div class="stat" role="listitem"><b>100</b><span>vouchers trigger a batch redeem</span></div>
+<div class="stat" role="listitem"><b>20–42%</b><span>batch gas vs single claims</span></div>
+<div class="stat" role="listitem"><b>4 of 4</b><span>chains passed both checks</span></div>
+<div class="stat" role="listitem"><b>50%</b><span>max slash of provider stake</span></div>
+<div class="stat" role="listitem"><b>$0.17</b><span>max MESH per $1 of fee</span></div>
 </div>
 <nav aria-label="On this page">
 <ol class="jump">
 <li><a href="#how">How a job works</a></li>
+<li><a href="#gas">Batching cuts settlement gas</a></li>
 <li><a href="#built">What is built</a></li>
 <li><a href="#checks">What MeshProof checks</a></li>
 <li><a href="#forks">Tested on four chains</a></li>
-<li><a href="#gas">Batching cuts settlement gas</a></li>
 <li><a href="#token">Token options</a></li>
 <li><a href="#next">What we build next</a></li>
 <li><a href="#sources">Sources and credits</a></li>
@@ -117,9 +117,22 @@
 <li>The router asks for a price and picks the cheapest active provider by default. <code>:fast</code> picks the lowest latency, and <code>provider@model</code> picks a provider by name.</li>
 <li>The router sends the prompt with a signed voucher and gets back the answer and its hash. If a provider fails with a retryable error and the request did not name a provider, the router tries one more.</li>
 <li>The router signs with a session key the buyer's wallet allows: good for 1,000 vouchers over 30 days, with a cap per voucher. Each API key can carry its own budget.</li>
-<li>On redeem, the contract credits the provider's earnings minus the 3% fee.</li>
+<li>On redeem, the contract credits the provider's earnings minus the <b>3%</b> fee.</li>
 </ul>
 </section>
+
+<!-- generated:gas -->
+<section id="gas">
+<h2>Batching cuts settlement gas</h2>
+<p>Redeeming 100 vouchers in one batch uses 20% to 42% of the gas of 100 single claims. Gas from local test-chain receipts, 3 Dec 2026.</p>
+<div class="scroll"><table class="bars"><caption class="sr">Gas for one batch of 100 as a share of 100 single claims</caption><thead><tr><th scope="col">Method</th><th scope="col">Batch gas, % of 100 single claims</th></tr></thead>
+<tbody>
+<tr><th scope="row">Escrow batch claim</th><td><span class="bar" style="width:31.0%"></span> 30.96%</td></tr>
+<tr><th scope="row">Voucher batch, sequential nonces</th><td><span class="bar" style="width:19.6%"></span> 19.56%</td></tr>
+<tr><th scope="row">Voucher batch, random nonces</th><td><span class="bar" style="width:42.0%"></span> 42.05%</td></tr>
+</tbody></table></div>
+</section>
+<!-- /generated:gas -->
 
 <section id="built">
 <h2>What is built</h2>
@@ -127,13 +140,15 @@
 <caption class="sr">Built parts, what each does and the test evidence</caption>
 <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Evidence</th></tr></thead>
 <tbody>
-<tr><td><span class="chip-s ok">Built</span> Four contracts: token, registry, channels, rewards</td><td>Holds USDC channels, provider stakes and MESH rewards</td><td>787 lines of Solidity; 115 tests pass</td></tr>
-<tr><td><span class="chip-s ok">Built</span> SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>168 tests pass, including a local-chain and peer-to-peer run</td></tr>
-<tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets OpenAI-compatible clients buy jobs; the demo site shows a job end to end with two providers running a mock echo model</td><td>69 tests pass</td></tr>
-<tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>With a store configured, keeps vouchers on disk until they are redeemed</td><td>Built 3 Dec 2026</td></tr>
+<tr><td><span class="chip-s ok">Built</span> Four contracts: token, registry, channels, rewards</td><td>Holds USDC channels, provider stakes and MESH rewards</td><td>Built</td></tr>
+<tr><td><span class="chip-s ok">Built</span> SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>Built</td></tr>
+<tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets OpenAI-compatible clients buy jobs; the demo site shows a job end to end with two providers running a mock echo model</td><td>Built</td></tr>
+<tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>With a store configured, keeps vouchers on disk until they are redeemed</td><td>Built</td></tr>
 <tr><td><span class="chip-s ok">Passed</span> The same flow on forks of four chains</td><td>Runs the buyer and provider flow against a copy of each live chain; a separate contract test uses the real USDC contract</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
 </tbody></table></div>
-<p class="note">Test counts from a clean run of the mesh-proof repository at commit ab2f236, 14 Dec 2026.</p>
+<details><summary>Test counts and run details</summary>
+<p>From a clean run of the mesh-proof repository at commit ab2f236, 14 Dec 2026: 115 contract tests, 168 SDK tests and 69 gateway tests pass. The contracts are 787 lines of Solidity, and the SDK run includes a local-chain and peer-to-peer run.</p>
+</details>
 </section>
 
 <section id="checks">
@@ -148,7 +163,7 @@
 
 <section id="forks">
 <h2>Tested on four chains</h2>
-<p>On 5 Dec 2026 we ran MeshProof on local forks of four live chains, with test keys only. The 12-step browser check clicks through the whole buyer and provider flow with a mock USDC. A separate contract test uses the real chain id and real USDC: it deposits, redeems 3 vouchers, lets the provider withdraw, then lets the buyer withdraw after 2 days.</p>
+<p>On 5 Dec 2026 we ran MeshProof on local forks of four live chains, with test keys only. Both checks passed on all four chains: Base, Base Sepolia, OP Mainnet and Arbitrum One.</p>
 <figure class="pic">
 <svg viewBox="0 0 320 150" role="img" aria-labelledby="f1t f1d">
 <title id="f1t">Fork, then two checks</title>
@@ -161,53 +176,42 @@
 </svg>
 <figcaption>Both checks ran on each of the four forks.</figcaption>
 </figure>
-<div class="scroll"><table class="stage">
-<caption class="sr">Fork test results by chain</caption>
-<thead><tr><th scope="col">Chain</th><th scope="col">12-step browser check</th><th scope="col">Real-USDC check</th></tr></thead>
-<tbody>
-<tr><th scope="row">Base</th><td><span class="chip-s ok">Pass</span> 12 of 12, 0 console errors</td><td><span class="chip-s ok">Pass</span></td></tr>
-<tr><th scope="row">Base Sepolia</th><td><span class="chip-s ok">Pass</span> 12 of 12, 0 console errors</td><td><span class="chip-s ok">Pass</span></td></tr>
-<tr><th scope="row">OP Mainnet</th><td><span class="chip-s ok">Pass</span> 12 of 12, 0 console errors</td><td><span class="chip-s ok">Pass</span></td></tr>
-<tr><th scope="row">Arbitrum One</th><td><span class="chip-s ok">Pass</span> 3 of 3 runs</td><td><span class="chip-s ok">Pass</span></td></tr>
-</tbody></table></div>
+<details><summary>Fork run details</summary>
+<p>The 12-step browser check clicks through the whole buyer and provider flow with a mock USDC. A separate contract test uses the real chain id and real USDC: it deposits, redeems 3 vouchers, lets the provider withdraw, then lets the buyer withdraw after 2 days.</p>
 <ul>
+<li>The browser check passed 12 of 12 with 0 console errors on three chains and 3 of 3 runs on Arbitrum One.</li>
 <li>The browser check keeps chain id 31337 and clears the smart-wallet code that some well-known test accounts carry on these chains.</li>
 <li>An Arbitrum fork runs with a one-second block time so its blocks keep coming; all four chains were rerun on the final code.</li>
 <li>Design rule from the forks: a receipt signer is an account with no code. A buyer whose account was upgraded with EIP-7702 can pay only if the account its code points to supports ERC-1271 signature checks.</li>
 </ul>
+</details>
 </section>
-
-<!-- generated:gas -->
-<section id="gas">
-<h2>Batching cuts settlement gas</h2>
-<p>Redeeming 100 vouchers in one batch uses 20% to 42% of the gas of 100 single claims. Gas from local test-chain receipts, 3 Dec 2026.</p>
-<div class="scroll"><table class="bars"><caption class="sr">Gas for one batch of 100 against 100 single claims</caption><thead><tr><th scope="col">Method</th><th scope="col">Batch of 100, gas</th><th scope="col">100 singles, gas</th><th scope="col">Batch, % of singles</th></tr></thead>
-<tbody>
-<tr><th scope="row">Escrow batch claim</th><td>1,936,356</td><td>6,254,092</td><td><span class="bar" style="width:31.0%"></span> 30.96%</td></tr>
-<tr><th scope="row">Voucher batch, sequential nonces</th><td>1,266,380</td><td>6,472,984</td><td><span class="bar" style="width:19.6%"></span> 19.56%</td></tr>
-<tr><th scope="row">Voucher batch, random nonces</th><td>3,433,124</td><td>8,164,528</td><td><span class="bar" style="width:42.0%"></span> 42.05%</td></tr>
-</tbody></table></div>
-</section>
-<!-- /generated:gas -->
 
 <section id="token">
 <h2>Token options</h2>
 <p>MESH is designed, not yet issued. The design notes of 6 Dec 2026 weigh four ways to issue it and recommend D, in two stages.</p>
 <div class="scroll"><table class="stage">
-<caption class="sr">Four MESH token options and how each works</caption>
-<thead><tr><th scope="col">Option</th><th scope="col">How it works</th></tr></thead>
+<caption class="sr">Four MESH token options and the recommendation</caption>
+<thead><tr><th scope="col">Option</th><th scope="col">In one line</th></tr></thead>
 <tbody>
-<tr><th scope="row">A. Earn and burn</th><td>The 3% fee splits three ways: 1% router, 1% treasury, 1% burn. Providers earn 1 MESH per $1 of fee, weighted by quality score; the rate halves at 50M, 75M and so on, toward a 100M cap.</td></tr>
-<tr><th scope="row">B. Venice-style credit</th><td>2% of volume funds a credit pool. Locking MESH earns up to $1 a day of credit; if volume falls, the pool covers less.</td></tr>
-<tr><th scope="row">C. Fixed emission</th><td>480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which reserves up to 1,000 MESH a week and mints it when providers claim.</td></tr>
-<tr><th scope="row"><span class="chip-s ok">D. A plus a rebate</span></th><td>Stage 1 is option A: buyers and the bond stay in USDC and MESH is only earned. Stage 2, once MESH trades: a buyer who locks MESH gets 0.5% of its spend back in USDC, on up to $1 a week of spend per locked MESH. Rewards count fees after rebates.</td></tr>
+<tr><th scope="row">A. Earn and burn</th><td>A share of the fee goes back to providers as MESH; the rest funds the router, treasury and a burn.</td></tr>
+<tr><th scope="row">B. Venice-style credit</th><td>Locking MESH earns daily credit from a pool funded by volume.</td></tr>
+<tr><th scope="row">C. Fixed emission</th><td>A fixed weekly MESH emission that halves over time, with a 10 USDC seller stake.</td></tr>
+<tr><th scope="row"><span class="chip-s ok">D. A plus a rebate</span></th><td><b>Recommended.</b> Stage 1 is option A. Stage 2, once MESH trades, gives buyers who lock MESH a 0.5% USDC rebate on spend.</td></tr>
 </tbody></table></div>
+<p>D keeps the <b>3%</b> fee taken from the provider's payout. Stage 1 keeps buyers and the bond in USDC; MESH is only earned until stage 2.</p>
+<details><summary>Option details and fee comparisons</summary>
 <ul>
+<li>A: The 3% fee splits three ways: 1% router, 1% treasury, 1% burn. Providers earn 1 MESH per $1 of fee, weighted by quality score; the rate halves at 50M, 75M and so on, toward a 100M cap.</li>
+<li>B: 2% of volume funds a credit pool. Locking MESH earns up to $1 a day of credit; if volume falls, the pool covers less.</li>
+<li>C: 480,769 MESH a week, halving every 104 weeks, with a 10 USDC seller stake. Closest in shape to today's contract, which reserves up to 1,000 MESH a week and mints it when providers claim.</li>
+<li>D: Stage 2 rebates 0.5% of spend in USDC for buyers who lock MESH, on up to $1 a week of spend per locked MESH. Rewards count fees after rebates.</li>
 <li>D's cut is 3%, taken from the provider's payout. AntSeed takes 4% at settlement; OpenRouter charges buyers 5.5% on card top-ups ($0.80 minimum) and 5% on crypto.</li>
 <li>Under D, each $1 of fee earns MESH worth at most $0.17, so once MESH trades, farming loses money at any price. In B and C, rewards can exceed fees.</li>
 <li>Under D, providers bond one week of their own volume in USDC, at least $100; AntSeed sellers post 10 USDC.</li>
 <li>The local deployment caps supply at 100M MESH, sets the minimum stake at 100 USDC and limits a slash to 50%.</li>
 </ul>
+</details>
 </section>
 
 </div>
@@ -243,7 +247,6 @@
 <li>OpenRouter fees: <a href="https://openrouter.ai/docs/faq" rel="noopener">openrouter.ai/docs/faq</a>, read 8 Dec 2026.</li>
 <li>Venice DIEM: <a href="https://docs.venice.ai/overview/vvv-diem" rel="noopener">docs.venice.ai/overview/vvv-diem</a>, read 8 Dec 2026.</li>
 <li>AntSeed: its public documentation and repository, commit 1ba0667 of 5 Dec 2026.</li>
-<li>SubQ Savant 1.4: our <a href="../inference-prices/">DispatchBench run</a>, 12 of 12 problems at $0.0043 per attempt, run 3 Dec 2026.</li>
 <li><a href="data.json">Download the data</a> (JSON).</li>
 </ul>
 </section>
