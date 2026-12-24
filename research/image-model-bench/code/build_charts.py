@@ -1,4 +1,4 @@
-"""Builds the six bench charts (inline SVG with hover tooltips) and models.json/csv.
+"""Builds the charts for both bench pages (inline SVG with hover tooltips) and models.json/csv.
 Run: python3 build_charts.py  -> writes charts.fragment.txt here (image charts), ../../video-model-bench/code/charts.fragment.txt (video charts),
 and models.json, models.csv here (image and video rows in one file, the format film-kit reads)."""
 import json, csv, html, io, os, sys
@@ -62,41 +62,45 @@ def frontier2(pts, xk, yk, ylog):
     # both lower-is-better (cost vs seconds): keep points no other point beats on both
     return {p['model'] for p in pts if not any(q is not p and q[xk] <= p[xk] and q[yk] <= p[yk] and (q[xk] < p[xk] or q[yk] < p[yk]) for q in pts)}
 
-def chart(pts, cid, xlab, ylab, xt, ylo, yhi, title, desc, xk='cost', yk='quality', xf=lambda t: f'${t:g}', ylog=False, yt=None):
-    W, H, L, Rr, T, B = 900, 540, 70, 24, 24, 64
+PLAIN = {'emotion_faces': 'faces', 'text_free': 'no stray text', 'edge_alpha': 'clean edges'}  # reader-facing names for the score columns
+
+def chart(pts, cid, xlab, ylab, xt, ylo, yhi, title, desc, xk='cost', yk='quality', xf=lambda t: f'${t:g}', ylog=False, yt=None, size=(900, 540, 70), cls='', near=15, radii=(9, 7)):
+    (W, H, L), Rr, T, B = size, 24, 24, 64
     xs = [p[xk] for p in pts]; lo, hi = min(xs) * .8, max(xs) * 1.25
     X = lambda v: L + (math.log(v) - math.log(lo)) / (math.log(hi) - math.log(lo)) * (W - L - Rr)
     Y = (lambda v: T + (math.log(yhi) - math.log(v)) / (math.log(yhi) - math.log(ylo)) * (H - T - B)) if ylog else (lambda v: T + (yhi - v) / (yhi - ylo) * (H - T - B))
     fr = frontier2(pts, xk, yk, ylog)
-    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="{cid}t {cid}d" id="{cid}"><title id="{cid}t">{html.escape(title)}</title><desc id="{cid}d">{html.escape(desc)}</desc>']
+    o = [f'<svg{cls} viewBox="0 0 {W} {H}" role="img" aria-labelledby="{cid}t {cid}d" id="{cid}"><title id="{cid}t">{html.escape(title)}</title><desc id="{cid}d">{html.escape(desc)}</desc>']
     yvals = yt or [ylo + .5 * i for i in range(int((yhi - ylo) / .5) + 1)]
     for v in yvals:
         o.append(f'<line class="pg" x1="{L}" x2="{W-Rr}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/><text class="pa2" x="{L-10}" y="{Y(v)+5:.1f}" text-anchor="end">{xf(v) if ylog else format(v, "g")}</text>')
     for t in xt:
         o.append(f'<line class="pg" x1="{X(t):.1f}" x2="{X(t):.1f}" y1="{T}" y2="{H-B}"/><text class="pa2" x="{X(t):.1f}" y="{H-B+22}" text-anchor="middle">{xf(t)}</text>')
-    o.append(f'<text class="pa2" x="{(L+W-Rr)/2}" y="{H-12}" text-anchor="middle">{xlab}</text><text class="pa2" transform="translate(18 {(T+H-B)/2}) rotate(-90)" text-anchor="middle">{ylab}</text>')
+    o.append(f'<text class="pa2" x="{(L+W-Rr)/2}" y="{H-12}" text-anchor="middle">{xlab}</text><text class="pa2" transform="translate({13 if cls else 18} {(T+H-B)/2}) rotate(-90)" text-anchor="middle">{ylab}</text>')
     fp = sorted([p for p in pts if p['model'] in fr], key=lambda p: p[xk])
     # nudge points that would overlap
     pos = {}
     for p in pts:
         x, y = X(p[xk]), Y(p[yk])
-        while any(abs(x - a) < 15 and abs(y - b) < 15 for a, b in pos.values()): x += 15
+        while any(abs(x - a) < near and abs(y - b) < near for a, b in pos.values()): x += near
         pos[p['model']] = (x, y)
     o.append('<polyline class="pf" points="' + ' '.join(f'{pos[p["model"]][0]:.1f},{pos[p["model"]][1]:.1f}' for p in fp) + '"/>')
     placed = [(pos[p['model']][0]-11, pos[p['model']][1]-11, pos[p['model']][0]+11, pos[p['model']][1]+11) for p in pts]
     for p in sorted(pts, key=lambda p: p['model'] not in fr):
         x, y = pos[p['model']]; on = p['model'] in fr
-        tip = f"{p['model']}\n${p['cost']:.4f} {p['unit']}\n{p['secs']:g} s median to finish ({p['secs_n']} runs)\n" + ('quality unscored' if p.get('unscored') else f"quality {p['quality']:.2f} of 5\n" + ', '.join(f'{k} {v}' for k, v in p['detail'].items()))
-        if p.get('pass3'): tip += f"\nrepeat runs {p['pass3']['repeat_runs']}, cine/pair {p['pass3']['cine_pair']}"
+        tip = p.get('tip') or f"{p['model']}\n${p['cost']:.4f} {p['unit']}\n{p['secs']:g} s median to finish ({p['secs_n']} runs)\n" + ('quality unscored' if p.get('unscored') else f"quality {p['quality']:.2f} of 5\n" + ', '.join(f'{PLAIN.get(k, k)} {v}' for k, v in p['detail'].items()))
+        if p.get('pass3'):
+            tip += '\nfirst and second run: ' + ', '.join(f'{a} then {b}' for a, b in p['pass3']['repeat_runs'])
+            tip += ''.join(f'\n{k} {v}' for k, v in zip(('wide wolf plate', 'same character'), p['pass3']['cine_pair']))
         if p.get('note'): tip += '\n' + p['note']
-        tip += '\n' + ('on the frontier' if on else 'beaten on this chart')
-        o.append(f'<circle class="{"pb" if on else "pd"}" cx="{x:.1f}" cy="{y:.1f}" r="{9 if on else 7}" tabindex="0" data-model="{html.escape(p["model"])}" data-family="{family(p["model"])}" data-x="{p[xk]:g}" data-y="{p[yk]:g}" data-tip="{html.escape(tip)}" aria-label="{html.escape(tip.replace(chr(10), ", "))}"/>')
-        name = p['model'].replace('gpt-image-', 'gpt-img-') + (' (unscored)' if p.get('unscored') else '')
+        if not p.get('tip'): tip += '\n' + ('on the frontier' if on else 'beaten on this chart')
+        o.append(f'<circle class="{"pb" if on else "pd"}" cx="{x:.1f}" cy="{y:.1f}" r="{radii[not on]}" tabindex="0" data-model="{html.escape(p["model"])}" data-family="{family(p["model"])}" data-x="{p[xk]:g}" data-y="{p[yk]:g}" data-tip="{html.escape(tip)}" aria-label="{html.escape(tip.replace(chr(10), ", "))}"/>')
+        name = p.get('label') or p['model'].replace('gpt-image-', 'gpt-img-') + (' (unscored)' if p.get('unscored') else '')
         w = 7.2 * len(name)
-        for dx, dy, anc in [(14, 5, 'start'), (-14, 5, 'end'), (0, -16, 'middle'), (0, 28, 'middle'), (14, -14, 'start'), (-14, 22, 'end'), (14, 22, 'start'), (-14, -14, 'end')]:
+        for dx, dy, anc in [(14, 5, 'start'), (-14, 5, 'end'), (0, -16, 'middle'), (0, 28, 'middle'), (14, -14, 'start'), (-14, 22, 'end'), (14, 22, 'start'), (-14, -14, 'end')] + ([(14, -6, 'start')] if cls else []):
             lx = x + dx; x0 = lx if anc == 'start' else lx - w if anc == 'end' else lx - w / 2
             box = (x0, y + dy - 12, x0 + w, y + dy + 4)
-            if x0 < 4 or x0 + w > W - 4 or box[1] < 2: continue
+            if x0 < (L if cls else 4) or x0 + w > W - 4 or box[1] < 2: continue
             if any(not (box[2] < b[0] or box[0] > b[2] or box[3] < b[1] or box[1] > b[3]) for b in placed): continue
             placed.append(box); o.append(f'<text class="{"pl" if on else "pl2"}" data-model="{html.escape(p["model"])}" x="{lx:.1f}" y="{y+dy:.1f}" text-anchor="{anc}">{html.escape(name)}</text>'); break
     o.append('</svg>')
@@ -118,6 +122,13 @@ vsq, n3 = chart(vid, 'cvs', 'Median seconds to finish (log scale)', 'Quality (me
                 'Quality against seconds per clip', 'Video models: median generation time against quality.', xk='secs', xf=sec_t)
 vsc, n4 = chart(vid, 'cvc', 'Median seconds to finish (log scale)', 'Cost per second of video', [50, 70, 100, 150, 200], .015, .2,
                 'Cost against seconds per clip', 'Video models: cost per second of video against generation time. Lower left is better.', xk='secs', yk='cost', xf=lambda t: f'{t:g}', ylog=True, yt=[.02, .05, .1, .2])
-write_text(os.path.join(here, 'charts.fragment.txt'), f'<!--image {nf}-->\n{ic}\n<!--image speed-->\n{isq}\n<!--image cost speed-->\n{isc}\n')
+# second test (25 Nov): score against API cost per usable image, drawn wide and narrow so phone text stays readable
+RC = [dict(model=m['model'], label=m['label'], cost=m['usd_per_usable'], quality=m['score'],
+           tip=f"{m['model']}\nscore {m['score']:.2f} of 5\n{m['usable']} of {m['images']} images usable\n${m['usd_per_usable']:.4f} per usable image")
+      for m in json.load(check_input(os.path.join(here, 'recheck.json')).open())['models'] if m['usd_per_usable']]
+rc = [chart(RC, cid, 'API cost per usable image (log scale)', 'Average score (1 to 5)', ticks, 2.5, 4.5, 'Average score against API cost per usable image',
+            'Second test. Highest score first: ' + ', '.join(f"{p['model']} {p['quality']:.2f} at ${p['cost']:.4f}" for p in RC) + '.', size=size, cls=f' class="{cls}"', near=near, radii=(8, 6))[0]
+      for cid, cls, size, ticks, near in (('cr', 'wide', (900, 480, 70), [.01, .03, .1, .3, 1], 15), ('crn', 'narrow', (320, 590, 50), [.01, .1, 1], 5))]
+write_text(os.path.join(here, 'charts.fragment.txt'), f'<!--image {nf}-->\n{ic}\n<!--image speed-->\n{isq}\n<!--image cost speed-->\n{isc}\n<!--second test, wide then narrow-->\n{rc[0]}\n{rc[1]}\n')
 write_text(os.path.join(vhere, 'charts.fragment.txt'), f'<!--video {nv}-->\n{vc}\n<!--video speed-->\n{vsq}\n<!--video cost speed-->\n{vsc}\n')
 print('image frontier', nf, 'video frontier', nv)

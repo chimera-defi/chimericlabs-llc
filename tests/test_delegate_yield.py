@@ -162,6 +162,11 @@ class DelegateYieldPass(unittest.TestCase):
             self.assertIn('<svg id="delegate-yield-chart"', page)
             self.assertIn("That is n/a of runs.", page)
             self.assertNotIn("That is 0% of runs.", page)
+            # the figure divides by quality-landed commits, so the label must not say "landed"
+            self.assertIn("<th>Tokens per quality-landed commit</th>", page)
+            self.assertIn("tokens per quality-landed commit</title>", page)
+            self.assertNotIn("okens per landed commit", page)
+
     def test_known_lane_pr_with_head_on_main_skips_commit_fetch(self):
         with tempfile.TemporaryDirectory() as t:
             commits, handoff, home = (os.path.join(t, n) for n in ("commits.csv", "handoff", "home"))

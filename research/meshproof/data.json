@@ -545,7 +545,7 @@
    "name": "Together AI",
    "group": "Hosted inference",
    "token": "",
-   "fee": "Kimi K3.1 Pro costs USD 2.00 per million input tokens, USD 0.20 for cached input and USD 10.00 for output. US endpoint rates are 1.25 times those prices.",
+   "fee": "Cached input costs USD 0.20 per million tokens. US endpoint rates are 1.25 times the listed prices.",
    "benefit": "Dedicated deployments isolate tenants.",
    "sources": [
     "https://www.together.ai/serverless-inference",
@@ -1764,7 +1764,8 @@
     "date": "2026-12-15",
     "time": "20:14",
     "src": "https://www.lyber.ai/",
-    "currency": "USD"
+    "currency": "USD",
+    "variant": "uncensored version"
    },
    "crypto": false,
    "kind": "router",
@@ -2540,23 +2541,28 @@
  "classes": [
   {
    "name": "Routers and gateways",
-   "text": "One key reaches many models. Most add a platform fee to provider rates: OpenRouter takes 5.5% on card top-ups, Requesty 5% and Cloudflare 5%. Helicone, Vercel and Hugging Face pass provider rates through at 0%. The recorded risks are a fallback to a host with different data handling (Cloudflare) and a policy name that cannot show which providers were eligible (Requesty)."
+   "text": "One key reaches many models. Most add a fee to provider rates: OpenRouter 5.5% on card top-ups, Requesty 5%, Cloudflare 5%. Helicone, Vercel and Hugging Face add 0%.",
+   "risk": "A fallback can move you to a host that handles data differently (Cloudflare). A policy name may not show which providers were eligible (Requesty). Supply can be second-hand (Gatewayz)."
   },
   {
    "name": "Inference hosts",
-   "text": "These sellers run models on their own capacity and bill per token. Together AI lists Kimi K3.1 Pro at USD 2.00 in and 10.00 out, the rate many routers also quote. The recorded risks are regional constraints that change the price (Together) and dedicated capacity that sits idle (Baseten)."
+   "text": "They run models on their own capacity and bill per token. Together AI lists Kimi K3.1 Pro at $2 in / $10 out, the rate many routers also quote.",
+   "risk": "Region limits can change the price (Together). Dedicated capacity can sit idle (Baseten)."
   },
   {
    "name": "Direct APIs",
-   "text": "Model makers sell their own models at list price, and pass-through routers repeat those rates. Neither OpenAI nor Anthropic lists Kimi K3.1 Pro. Anthropic bills input, output and cache reads and writes separately, and a cache write can cost more than it saves on a one-off prompt."
+   "text": "Model makers sell their own models at list price, and pass-through routers repeat it. Anthropic bills input, output, cache reads and cache writes separately. Neither OpenAI nor Anthropic lists Kimi K3.1 Pro.",
+   "risk": "A cache write can cost more than it saves on a one-off prompt (Anthropic)."
   },
   {
    "name": "Crypto routers and marketplaces",
-   "text": "Buyers pay in USDC, BTC or a native token, usually per call and without a card. This is MeshProof's direct field. Most rows list no price. The recorded risks are sellers who can read prompts outside verified enclaves (AntSeed), offers that vanish before a job runs (Surplus) and second-hand supply (Gatewayz)."
+   "text": "Buyers pay in USDC, BTC or a native token, usually per call and without a card. Most list no Kimi K3.1 Pro price.",
+   "risk": "Sellers can read prompts outside verified enclaves (AntSeed). Offers can vanish before a job runs (Surplus)."
   },
   {
    "name": "Inference networks",
-   "text": "Node networks sell inference through confidential hardware, validators or signed receipts. None lists a matched price. Phala offers signed receipts from confidential hardware, and Ritual lets a buyer pick a verifier. The shared limit is that proof of hardware or of a run does not show which model produced an answer (io.net, Prime Intellect)."
+   "text": "Nodes sell inference through confidential hardware, validators or signed receipts. Phala signs receipts, and Ritual lets a buyer pick a verifier. Most list no Kimi K3.1 Pro price.",
+   "risk": "Proof of hardware, or of a run, does not show which model answered (io.net, Prime Intellect)."
   }
  ],
  "tracked": [
