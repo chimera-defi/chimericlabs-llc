@@ -2527,7 +2527,7 @@
    "medianSeconds": 150.21382303640712
   },
   {
-   "model": "Sonnet 5.5",
+   "model": "Claude Sonnet 5.5",
    "date": "2026-10-22",
    "tried": 12,
    "passed": 12,
