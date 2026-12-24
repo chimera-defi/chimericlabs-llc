@@ -48,8 +48,10 @@ META = re.compile(r"""<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.IGNORECASE | re
 
 
 def attrs(tag):
-    return {m.group(1).lower(): unesc(next(g for g in m.groups()[1:] if g is not None))
-            for m in ATTRS.finditer(tag)}
+    out = {}
+    for m in ATTRS.finditer(tag):  # a browser keeps the first of duplicate attributes
+        out.setdefault(m.group(1).lower(), unesc(next(g for g in m.groups()[1:] if g is not None)))
+    return out
 
 
 def attr(tag, name):

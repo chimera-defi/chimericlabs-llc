@@ -108,6 +108,15 @@ class ShareOutput(unittest.TestCase):
         finally:
             d.cleanup()
 
+    def test_duplicate_video_attributes_use_the_first_like_a_browser(self):
+        videos = share.videos(
+            '<h2 id="clip">Clip</h2><video aria-label="Clip" poster="first.png" poster="second.png">'
+            '<source src="film.mp4" type="video/mp4"></video>')
+        self.assertEqual(videos[0]["poster"], "first.png")
+        tag = '<meta property="og:title" property="x" content="bad">'
+        self.assertEqual(share.attrs(tag)["property"], "og:title")
+        self.assertTrue(share._share_meta_tag(tag))
+
     def test_watch_page_keeps_only_google_fonts_and_local_head_links(self):
         d = tempfile.TemporaryDirectory()
         root = pathlib.Path(d.name) / "site"
@@ -256,6 +265,16 @@ class MirrorSanitizer(unittest.TestCase):
                 parser.feed(f'<{tag}/><img title="</{tag}><img src=x onerror=alert(1)>">')
             parser.close()
             self.assertNotIn("<img src=x", "".join(parser.output))
+
+    def test_self_closed_plaintext_still_swallows_the_rest_as_text(self):
+        from mirror_eth2_articles import ArticleMirror
+        with tempfile.TemporaryDirectory() as d:
+            parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+            parser.feed('<main><plaintext/><img src=x onerror=alert(1)></plaintext><p>after</p></main>')
+            parser.close()
+            out = "".join(parser.output)
+            self.assertNotIn("<img", out)
+            self.assertNotIn("<p>after</p>", out)
 
     def test_drops_comments_a_browser_closes_early(self):
         from mirror_eth2_articles import ArticleMirror
