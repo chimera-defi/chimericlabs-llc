@@ -282,7 +282,7 @@ MARKS = (
 def frontier(points):
     """The full-pass points that no other full-pass point beats on both time and cost, fastest first."""
     full = [(w, c, k) for w, c, k, ok in points if ok]
-    keep = [p for p in full if not any(q != p and q[0] <= p[0] and q[1] <= p[1] for q in full)]
+    keep = [p for p in full if not any(q[0] <= p[0] and q[1] <= p[1] and (q[0] < p[0] or q[1] < p[1]) for q in full)]
     return sorted(keep)
 
 
