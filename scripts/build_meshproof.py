@@ -462,21 +462,25 @@ def check_checklist():
             if name in seen:
                 gone.append(f'duplicate {key}.{field}: {name!r}')
             seen.add(name)
+    root = repo.resolve()
     routers_path = repo / 'research/routers/index.html'
     if routers_path.is_file():
-        routers_text = routers_path.read_text()
-        refs = {
-            'matched.source': (data.get('matched') or {}).get('source'),
-            'settlements.source': (data.get('settlements') or {}).get('source'),
-            'traffic.source': (data.get('traffic') or {}).get('source'),
-        }
-        gone += [f'{key} {url!r} is not linked from the routers page'
-                 for key, url in refs.items() if isinstance(url, str) and url not in routers_text]
+        routers_resolved = routers_path.resolve()
+        if not routers_resolved.is_relative_to(root):
+            gone.append('research/routers/index.html is outside the repo')
+        else:
+            routers_text = routers_resolved.read_text()
+            refs = {
+                'matched.source': (data.get('matched') or {}).get('source'),
+                'settlements.source': (data.get('settlements') or {}).get('source'),
+                'traffic.source': (data.get('traffic') or {}).get('source'),
+            }
+            gone += [f'{key} {url!r} is not linked from the routers page'
+                     for key, url in refs.items() if isinstance(url, str) and url not in routers_text]
     # Commented-out content no longer counts towards the page minimums.
     pages = lst.get('pages') or {}
     if str(page.relative_to(repo)) not in pages:
         gone.append('checklist.json needs pages with the MeshProof page')
-    root = repo.resolve()
     for rel, want in pages.items():
         path = (repo / rel).resolve()
         if not path.is_relative_to(root):

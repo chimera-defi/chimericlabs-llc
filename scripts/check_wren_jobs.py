@@ -15,6 +15,8 @@ import re
 import subprocess
 import sys
 
+from safe_write import check_input
+
 PAGE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "research", "wren", "jobs", "index.html")
 
 # cron script basename -> name on the page, where the two differ
@@ -48,7 +50,8 @@ def host_jobs():
 
 
 def page_jobs(path):
-    html = open(path, encoding="utf-8").read()
+    with check_input(path).open(encoding="utf-8") as fh:
+        html = fh.read()
     names = re.findall(r"<code>([\w.-]+)</code>", html)
     groups = re.findall(r"<h2[^>]*>([^<(]+)\((\d+)\)</h2>(.*?)(?=<h2|</article>)", html, re.S)
     bad = [f"{g.strip()}: heading says {n}, lists {len(re.findall('<code>', body))}" for g, n, body in groups if "crypto" not in g.lower() and int(n) != len(re.findall("<code>", body))]
@@ -60,7 +63,7 @@ def main():
     try:
         host = host_jobs()
         page, bad_groups, crypto_n = page_jobs(PAGE)
-    except (OSError, subprocess.SubprocessError, UnicodeDecodeError) as error:
+    except (OSError, ValueError, subprocess.SubprocessError, UnicodeDecodeError) as error:
         sys.exit(f"check_wren_jobs: {error}")
     crypto = {j for j in host if "crypto" in j.lower()}
     if crypto_n != len(crypto):
