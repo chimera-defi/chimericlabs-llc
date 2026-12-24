@@ -1,123 +1,123 @@
 {
  "carried": [],
- "data_through": "2026-12-23",
+ "data_through": "2026-12-24",
  "projects": [
   {
-   "commits_all_refs": 19497,
-   "commits_landed": 7264,
+   "commits_all_refs": 20249,
+   "commits_landed": 8731,
    "first": "2021-05-10",
    "label": "Other private work",
-   "last": "2026-12-23",
+   "last": "2026-12-24",
    "repos": {}
   },
   {
-   "commits_all_refs": 11567,
-   "commits_landed": 8353,
+   "commits_all_refs": 11664,
+   "commits_landed": 8467,
    "first": "2026-06-12",
    "label": "Claudefolio",
-   "last": "2026-12-23",
+   "last": "2026-12-24",
    "repos": {}
   },
   {
-   "commits_all_refs": 5190,
-   "commits_landed": 689,
+   "commits_all_refs": 3349,
+   "commits_landed": 701,
    "first": "2025-11-25",
    "label": "Wallet Radar",
-   "last": "2026-12-23",
+   "last": "2026-12-24",
    "repos": {
-    "chimera-defi/walletradar": 5190
+    "chimera-defi/walletradar": 3349
    }
   },
   {
-   "commits_all_refs": 2884,
-   "commits_landed": 1438,
+   "commits_all_refs": 2993,
+   "commits_landed": 1496,
    "first": "2026-08-22",
    "label": "Trading tools",
-   "last": "2026-12-22",
+   "last": "2026-12-23",
    "repos": {}
   },
   {
-   "commits_all_refs": 2154,
-   "commits_landed": 1066,
+   "commits_all_refs": 1994,
+   "commits_landed": 795,
+   "first": "2026-03-20",
+   "label": "Agent skills",
+   "last": "2026-12-24",
+   "repos": {
+    "chimera-defi/delegate-skill": 891,
+    "chimera-defi/devin-delegate": 158,
+    "chimera-defi/grok-delegate": 25,
+    "chimera-defi/kimi-delegate-skill": 138,
+    "chimera-defi/token-reduce-skill": 782
+   }
+  },
+  {
+   "commits_all_refs": 1948,
+   "commits_landed": 1085,
    "first": "2026-03-30",
    "label": "This site",
    "last": "2026-12-23",
    "repos": {
-    "chimera-defi/chimericlabs-llc": 2154
+    "chimera-defi/chimericlabs-llc": 1948
    }
   },
   {
-   "commits_all_refs": 1864,
-   "commits_landed": 759,
-   "first": "2026-03-20",
-   "label": "Agent skills",
-   "last": "2026-12-23",
-   "repos": {
-    "chimera-defi/delegate-skill": 779,
-    "chimera-defi/devin-delegate": 158,
-    "chimera-defi/grok-delegate": 25,
-    "chimera-defi/kimi-delegate-skill": 136,
-    "chimera-defi/token-reduce-skill": 766
-   }
-  },
-  {
-   "commits_all_refs": 1780,
-   "commits_landed": 726,
+   "commits_all_refs": 1841,
+   "commits_landed": 764,
    "first": "2026-10-22",
    "label": "DispatchBench",
    "last": "2026-12-23",
    "repos": {
-    "chimera-defi/dispatchbench": 1780
+    "chimera-defi/dispatchbench": 1841
    }
   },
   {
-   "commits_all_refs": 1710,
-   "commits_landed": 661,
-   "first": "2026-06-08",
-   "label": "crss",
-   "last": "2026-12-23",
-   "repos": {
-    "chimera-defi/claude-remote-session-skill": 1710
-   }
-  },
-  {
-   "commits_all_refs": 1652,
-   "commits_landed": 360,
+   "commits_all_refs": 1758,
+   "commits_landed": 380,
    "first": "2022-08-23",
    "label": "eth2-quickstart",
-   "last": "2026-12-22",
+   "last": "2026-12-23",
    "repos": {
-    "chimera-defi/eth2-quickstart": 1652
+    "chimera-defi/eth2-quickstart": 1758
    }
   },
   {
-   "commits_all_refs": 1057,
-   "commits_landed": 471,
+   "commits_all_refs": 1532,
+   "commits_landed": 708,
+   "first": "2026-06-08",
+   "label": "crss",
+   "last": "2026-12-24",
+   "repos": {
+    "chimera-defi/claude-remote-session-skill": 1532
+   }
+  },
+  {
+   "commits_all_refs": 1086,
+   "commits_landed": 478,
    "first": "2025-11-24",
    "label": "Experiments monorepo",
-   "last": "2026-12-22",
+   "last": "2026-12-23",
    "repos": {
-    "chimera-defi/Etc-mono-repo": 1057
+    "chimera-defi/Etc-mono-repo": 1086
    }
   },
   {
-   "commits_all_refs": 713,
+   "commits_all_refs": 748,
    "commits_landed": 162,
    "first": "2021-05-04",
    "label": "SharedStake",
-   "last": "2026-12-22",
+   "last": "2026-12-23",
    "repos": {
-    "SharedStake/SharedStake-ui": 713
+    "SharedStake/SharedStake-ui": 748
    }
   },
   {
-   "commits_all_refs": 511,
+   "commits_all_refs": 517,
    "commits_landed": 344,
    "first": "2026-04-03",
    "label": "Intelex",
-   "last": "2026-12-14",
+   "last": "2026-12-23",
    "repos": {
-    "chimera-defi/ethglobal-cannes-2026-intelligence-exchange": 511
+    "chimera-defi/ethglobal-cannes-2026-intelligence-exchange": 517
    }
   },
   {
