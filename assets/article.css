@@ -79,7 +79,7 @@ body { margin: 0; min-height: 100vh; }
 
 /* Form controls inside an article. */
 .art label { display: block; margin: 0 0 var(--space-1); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.art input[type=text] { width: 100%; min-height: 44px; padding: 0 var(--space-3); font: 1rem var(--f-body); color: var(--ink); background: var(--bg); border: 1.5px solid var(--ink); border-radius: var(--radius-sm); }
+.art input[type=text] { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--space-3); font: 1rem var(--f-body); color: var(--ink); background: var(--bg); border: 1.5px solid var(--ink); border-radius: var(--radius-sm); }
 .art .fl-btn { min-height: 44px; padding: 0 var(--space-4); font-size: .9375rem; }
 .art .fl-btn[aria-pressed=true] { background: var(--ink); color: var(--bg); }
 .art .fl-btn:disabled { text-decoration: none; }
