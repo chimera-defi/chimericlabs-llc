@@ -91,6 +91,7 @@
 <li>It passed 23/24 bug fixes, against 22/24 before.</li>
 <li>Switching reasoning off broke the agents.</li>
 <li>Nothing added on top of low effort held up as a clear gain.</li>
+<li>Another harness, goose, looked cheaper on 8 tasks. The saving did not hold on all 24.</li>
 </ul>
 <p class="small">24 small Python bug fixes, one run each. List prices, not bills.</p>
 
@@ -119,6 +120,7 @@
 <li><a href="#spotlight">Spotlight</a></li>
 <li><a href="#combos">Combinations</a></li>
 <li><a href="#repeat">Round two: repeats</a></li>
+<li><a href="#others">Round three: goose</a></li>
 <li><a href="#nowork">What did not work</a></li>
 <li><a href="#checker">Our checker was wrong</a></li>
 <li><a href="#next">What we do next</a></li>
@@ -235,6 +237,33 @@
 <p>OpenCode 2 switches Code Mode on with the flag <code>full_codemode</code>. We checked the model's tool list to confirm it.</p>
 </section>
 
+<section id="others">
+<h2>Round three: goose's saving did not hold</h2>
+<p>We tried more harnesses at low effort: <a href="https://github.com/aaif-goose/goose">goose</a>, <a href="https://github.com/huggingface/oppi">Oppi</a> and <a href="https://github.com/openai/codex">Codex CLI</a>. We did not run <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>.</p>
+<div class="scroll"><table class="cmp">
+<caption>Other harnesses at low effort, on the same 8 tasks, against OpenCode 1.19.6 at low</caption>
+<thead><tr><th scope="col">Harness</th><th scope="col">Runs</th><th scope="col">Passed</th><th scope="col">Low passed</th><th scope="col">List cost change</th><th scope="col">Total time change</th></tr></thead>
+<tbody>
+<tr><th scope="row">goose 1.64.0</th><td data-label="Runs">2</td><td data-label="Passed">16/16</td><td data-label="Low passed">16/16</td><td data-label="List cost change">−17% <span class="rng">−26% to −9%</span></td><td data-label="Total time change">−6% <span class="rng">−19% to +6%</span></td></tr>
+<tr><th scope="row">Oppi on pi</th><td data-label="Runs">2</td><td data-label="Passed">16/16</td><td data-label="Low passed">16/16</td><td data-label="List cost change">−11% <span class="rng">−26% to +8%</span></td><td data-label="Total time change">−5% <span class="rng">−21% to +13%</span></td></tr>
+<tr><th scope="row">Codex CLI 0.180.0</th><td data-label="Runs">1</td><td data-label="Passed">8/8</td><td data-label="Low passed">8/8</td><td data-label="List cost change">+26% <span class="rng">0% to +65%</span></td><td data-label="Total time change">+24% <span class="rng">−1% to +50%</span></td></tr>
+</tbody>
+</table></div>
+<p>goose looked like a winner: cost −17% with every task passed, twice over. So we ran it on the other 16 tasks too.</p>
+<div class="scroll"><table class="cmp">
+<caption>goose against OpenCode 1.19.6, both at low effort. Passes count runs: the 8 heavy tasks ran twice.</caption>
+<thead><tr><th scope="col">Tasks</th><th scope="col">Passed</th><th scope="col">Low passed</th><th scope="col">List cost change</th><th scope="col">Total time change</th></tr></thead>
+<tbody>
+<tr><th scope="row">All 24 tasks</th><td data-label="Passed">32/32</td><td data-label="Low passed">31/32</td><td data-label="List cost change">−5% <span class="rng">−25% to +29%</span></td><td data-label="Total time change">+41% <span class="rng">−2% to +116%</span></td></tr>
+<tr><th scope="row">The 8 heavy tasks</th><td data-label="Passed">16/16</td><td data-label="Low passed">16/16</td><td data-label="List cost change">−17% <span class="rng">−26% to −9%</span></td><td data-label="Total time change">−6% <span class="rng">−19% to +6%</span></td></tr>
+<tr><th scope="row">The other 16</th><td data-label="Passed">16/16</td><td data-label="Low passed">15/16</td><td data-label="List cost change">+13% <span class="rng">−34% to +90%</span></td><td data-label="Total time change">+124% <span class="rng">+11% to +285%</span></td></tr>
+</tbody>
+</table></div>
+<p>On all 24, the cost range crosses 0% and goose was not faster. We stay on OpenCode 1.19.6 at low effort.</p>
+<p>Nearly all the extra time came from three Werkzeug tasks. goose ran the whole test suite, which hung until goose's command time limit.</p>
+<p>Without those three, on 21 tasks, cost changed −6% and time +3%.</p>
+</section>
+
 <section id="nowork">
 <h2>What did not work</h2>
 <ul>
@@ -242,6 +271,7 @@
 <li><strong>Telling the agent to use a search helper.</strong> We added the advice to its instructions. It never called the helper, on 4 tasks.</li>
 <li><strong>Spotlight in bug fixes.</strong> Too few long outputs to matter.</li>
 <li><strong>Code Mode in bug fixes.</strong> No saving on list cost.</li>
+<li><strong>Switching harness to goose.</strong> Across all 24 tasks, total time changed +41% and the cost saving was unclear.</li>
 <li><strong>Chasing a higher pass rate.</strong> The old setup already passed 22/24. These tasks are too easy to show a gain.</li>
 </ul>
 </section>
@@ -267,7 +297,7 @@
 <section id="next">
 <h2>What we do next</h2>
 <ul>
-<li><strong>Keep low effort on</strong>, and watch the pass rate on live jobs.</li>
+<li><strong>Stay on OpenCode 1.19.6 with low effort on</strong>, and watch the pass rate on live jobs.</li>
 <li><strong>Check the request on the wire</strong> after every config change.</li>
 <li><strong>Repeat pi and Spotlight on more jobs.</strong> pi reads much less.</li>
 <li><strong>Use harder tasks</strong> (larger projects, fixes across files) to compare pass rates.</li>
@@ -283,7 +313,8 @@
 <summary>Method and limits</summary>
 <ul>
 <li>One model, small-to-medium Python bug fixes. Another model or language may differ.</li>
-<li>Round one ran each task once per setup. Round two repeated 8 tasks and paired each run with low effort from its batch.</li>
+<li>Round one ran each task once per setup. Rounds two and three paired each run with low effort from its batch.</li>
+<li>In round three, the 8 heavy tasks are averaged over their two runs before joining the other 16, which ran once.</li>
 <li>Cost uses list prices of $0.075 per million new input tokens and $0.60 per million output tokens. Cached input is counted as free. It is not a bill.</li>
 <li>Time depends on a shared service, so compare setups only within one table.</li>
 <li>Passes sit near the top of the scale, so small differences in success would not show.</li>
@@ -296,7 +327,7 @@
 <section id="sources">
 <h2>Sources and credits</h2>
 <ul>
-<li>Agents: <a href="https://opencode.ai/">OpenCode</a>, <a href="https://github.com/earendil-works/pi">pi</a>, <a href="https://github.com/can1357/oh-my-pi">omp</a>.</li>
+<li>Agents: <a href="https://opencode.ai/">OpenCode</a>, <a href="https://github.com/earendil-works/pi">pi</a>, <a href="https://github.com/can1357/oh-my-pi">omp</a>, <a href="https://github.com/aaif-goose/goose">goose</a>, <a href="https://github.com/huggingface/oppi">Oppi</a>, <a href="https://github.com/openai/codex">Codex CLI</a>.</li>
 <li>Line ranking: <a href="https://stencil.so/">Spotlight by Stencil</a>.</li>
 <li>Model and serving: <a href="https://huggingface.co/deepseek-ai">DeepSeek</a>, <a href="https://fireworks.ai/">Fireworks</a>.</li>
 <li>Task projects include <a href="https://github.com/pallets/click">Click</a>, <a href="https://github.com/pallets/flask">Flask</a>, <a href="https://github.com/pallets/werkzeug">Werkzeug</a> and <a href="https://github.com/python-attrs/attrs">attrs</a>.</li>

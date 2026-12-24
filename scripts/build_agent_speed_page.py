@@ -160,6 +160,49 @@ def round_two():
                   ["Setup", "Runs", "Passed", "List cost change", "Total time change"], rows))
 
 
+HEAVY = ("bench8", "bench9")  # two same-hour runs on the 8 tasks
+REST = ("bench10",)  # goose and low, once each, on the other 16
+
+
+def paired(name, batches):
+    """One (setup, low) pair of rows per task: totals averaged over the batches that ran the setup, plus each run."""
+    runs = [(arm(name, (b,)), arm("low", (b,))) for b in batches]
+    runs = [(a, low) for a, low in runs if a]
+    mine, lows = {}, {}
+    for t in runs[0][0]:
+        for out, i in ((mine, 0), (lows, 1)):
+            out[t] = {k: sum(run[i][t][k] for run in runs) / len(runs) for k in ("cost", "wall")}
+    both = [sum(run[i][t]["ok"] for run in runs for t in run[0]) for i in (0, 1)]
+    return mine, lows, len(runs), both, sum(len(run[0]) for run in runs)
+
+
+def round_three():
+    eight = []
+    for name, key in (("goose 1.64.0", "goose"), ("Oppi on pi", "oppi"), ("Codex CLI 0.180.0", "codex")):
+        mine, lows, k, (ok, low_ok), total = paired(key, HEAVY)
+        eight.append((name, [str(k), f"{ok}/{total}", f"{low_ok}/{total}",
+                             ranged(change(mine, lows, "cost")), ranged(change(mine, lows, "wall"))]))
+    heavy, rest = paired("goose", HEAVY), paired("goose", REST)
+    assert set(heavy[0]) == set(AGAIN) and len(rest[0]) == 16
+    every = {**heavy[0], **rest[0]}, {**heavy[1], **rest[1]}
+    whole = []
+    results = {}
+    for name, a, low, ok, low_ok, total in (
+            ("All 24 tasks", *every, heavy[3][0] + rest[3][0], heavy[3][1] + rest[3][1], heavy[4] + rest[4]),
+            ("The 8 heavy tasks", heavy[0], heavy[1], *heavy[3], heavy[4]),
+            ("The other 16", rest[0], rest[1], *rest[3], rest[4])):
+        results[name] = change(a, low, "cost"), change(a, low, "wall"), f"{ok}/{total}", f"{low_ok}/{total}"
+        whole.append((name, [f"{ok}/{total}", f"{low_ok}/{total}", ranged(results[name][0]), ranged(results[name][1])]))
+    slow = [t for t in rest[0] if t.startswith("werkzeug") and rest[0][t]["wall"] > 2 * rest[1][t]["wall"]]
+    assert len(slow) == 3
+    without = [{t: r for t, r in side.items() if t not in slow} for side in every]
+    heads = ["Passed", "Low passed", "List cost change", "Total time change"]
+    return (results, len(without[0]), change(*without, "cost")[0], change(*without, "wall")[0],
+            table(f"Other harnesses at low effort, on the same {len(AGAIN)} tasks, against OpenCode 1.19.6 at low",
+                  ["Harness", "Runs", *heads], eight),
+            table("goose against OpenCode 1.19.6, both at low effort. Passes count runs: the 8 heavy tasks ran twice.", ["Tasks", *heads], whole))
+
+
 def build():
     today, low = arm("base"), arm("low")
     pi, omp, omplow, ompspot, spot, off = (arm(n) for n in ("pi", "omp", "omplow", "ompspot", "spotall", "noreason"))
@@ -190,6 +233,8 @@ def build():
                      f"{(mean(a, 'input') + mean(a, 'cached')) / 1000:.0f}k", a is pi)])
          for name, a in (("OpenCode 1.19.6", today), ("omp", omp), ("pi", pi))])
     swing, spot_cost, spot_wall, again = round_two()
+    goose, n_rest, rest_cost, rest_wall, others, goose_table = round_three()
+    g_all, g_heavy = goose["All 24 tasks"], goose["The 8 heavy tasks"]
     oc2_n = len(first_jobs("oc2"))
     jobs = [dict(zip(DATA["checker_columns"], r)) for r in DATA["checker"]]
     n_jobs = len({r["job"] for r in jobs})
@@ -268,6 +313,7 @@ def build():
 <li>It passed {passed(low)} bug fixes, against {passed(today)} before.</li>
 <li>Switching reasoning off broke the agents.</li>
 <li>Nothing added on top of low effort held up as a clear gain.</li>
+<li>Another harness, goose, looked cheaper on {len(AGAIN)} tasks. The saving did not hold on all {n}.</li>
 </ul>
 <p class="small">{n} small Python bug fixes, one run each. List prices, not bills.</p>
 
@@ -284,6 +330,7 @@ def build():
 <li><a href="#spotlight">Spotlight</a></li>
 <li><a href="#combos">Combinations</a></li>
 <li><a href="#repeat">Round two: repeats</a></li>
+<li><a href="#others">Round three: goose</a></li>
 <li><a href="#nowork">What did not work</a></li>
 <li><a href="#checker">Our checker was wrong</a></li>
 <li><a href="#next">What we do next</a></li>
@@ -355,6 +402,17 @@ def build():
 <p>OpenCode 2 switches Code Mode on with the flag <code>full_codemode</code>. We checked the model's tool list to confirm it.</p>
 </section>
 
+<section id="others">
+<h2>Round three: goose's saving did not hold</h2>
+<p>We tried more harnesses at low effort: <a href="https://github.com/aaif-goose/goose">goose</a>, <a href="https://github.com/huggingface/oppi">Oppi</a> and <a href="https://github.com/openai/codex">Codex CLI</a>. We did not run <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>.</p>
+{others}
+<p>goose looked like a winner: cost {pct(g_heavy[0][0])} with every task passed, twice over. So we ran it on the other 16 tasks too.</p>
+{goose_table}
+<p>On all {n}, the cost range crosses 0% and goose was not faster. We stay on OpenCode 1.19.6 at low effort.</p>
+<p>Nearly all the extra time came from three Werkzeug tasks. goose ran the whole test suite, which hung until goose's command time limit.</p>
+<p>Without those three, on {n_rest} tasks, cost changed {pct(rest_cost)} and time {pct(rest_wall)}.</p>
+</section>
+
 <section id="nowork">
 <h2>What did not work</h2>
 <ul>
@@ -362,6 +420,7 @@ def build():
 <li><strong>Telling the agent to use a search helper.</strong> We added the advice to its instructions. It never called the helper, on {len(first_jobs("tr"))} tasks.</li>
 <li><strong>Spotlight in bug fixes.</strong> Too few long outputs to matter.</li>
 <li><strong>Code Mode in bug fixes.</strong> No saving on list cost.</li>
+<li><strong>Switching harness to goose.</strong> Across all {n} tasks, total time changed {pct(g_all[1][0])} and the cost saving was unclear.</li>
 <li><strong>Chasing a higher pass rate.</strong> The old setup already passed {passed(today)}. These tasks are too easy to show a gain.</li>
 </ul>
 </section>
@@ -378,7 +437,7 @@ def build():
 <section id="next">
 <h2>What we do next</h2>
 <ul>
-<li><strong>Keep low effort on</strong>, and watch the pass rate on live jobs.</li>
+<li><strong>Stay on OpenCode 1.19.6 with low effort on</strong>, and watch the pass rate on live jobs.</li>
 <li><strong>Check the request on the wire</strong> after every config change.</li>
 <li><strong>Repeat pi and Spotlight on more jobs.</strong> pi reads much less.</li>
 <li><strong>Use harder tasks</strong> (larger projects, fixes across files) to compare pass rates.</li>
@@ -394,7 +453,8 @@ def build():
 <summary>Method and limits</summary>
 <ul>
 <li>One model, small-to-medium Python bug fixes. Another model or language may differ.</li>
-<li>Round one ran each task once per setup. Round two repeated {len(AGAIN)} tasks and paired each run with low effort from its batch.</li>
+<li>Round one ran each task once per setup. Rounds two and three paired each run with low effort from its batch.</li>
+<li>In round three, the {len(AGAIN)} heavy tasks are averaged over their two runs before joining the other 16, which ran once.</li>
 <li>Cost uses list prices of $0.075 per million new input tokens and $0.60 per million output tokens. Cached input is counted as free. It is not a bill.</li>
 <li>Time depends on a shared service, so compare setups only within one table.</li>
 <li>Passes sit near the top of the scale, so small differences in success would not show.</li>
@@ -407,7 +467,7 @@ def build():
 <section id="sources">
 <h2>Sources and credits</h2>
 <ul>
-<li>Agents: <a href="https://opencode.ai/">OpenCode</a>, <a href="https://github.com/earendil-works/pi">pi</a>, <a href="https://github.com/can1357/oh-my-pi">omp</a>.</li>
+<li>Agents: <a href="https://opencode.ai/">OpenCode</a>, <a href="https://github.com/earendil-works/pi">pi</a>, <a href="https://github.com/can1357/oh-my-pi">omp</a>, <a href="https://github.com/aaif-goose/goose">goose</a>, <a href="https://github.com/huggingface/oppi">Oppi</a>, <a href="https://github.com/openai/codex">Codex CLI</a>.</li>
 <li>Line ranking: <a href="https://stencil.so/">Spotlight by Stencil</a>.</li>
 <li>Model and serving: <a href="https://huggingface.co/deepseek-ai">DeepSeek</a>, <a href="https://fireworks.ai/">Fireworks</a>.</li>
 <li>Task projects include <a href="https://github.com/pallets/click">Click</a>, <a href="https://github.com/pallets/flask">Flask</a>, <a href="https://github.com/pallets/werkzeug">Werkzeug</a> and <a href="https://github.com/python-attrs/attrs">attrs</a>.</li>
