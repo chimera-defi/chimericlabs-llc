@@ -108,6 +108,15 @@ class ShareOutput(unittest.TestCase):
         finally:
             d.cleanup()
 
+    def test_duplicate_video_attributes_use_the_first_like_a_browser(self):
+        videos = share.videos(
+            '<h2 id="clip">Clip</h2><video aria-label="Clip" poster="first.png" poster="second.png">'
+            '<source src="film.mp4" type="video/mp4"></video>')
+        self.assertEqual(videos[0]["poster"], "first.png")
+        tag = '<meta property="og:title" property="x" content="bad">'
+        self.assertEqual(share.attrs(tag)["property"], "og:title")
+        self.assertTrue(share._share_meta_tag(tag))
+
     def test_watch_page_keeps_only_google_fonts_and_local_head_links(self):
         d = tempfile.TemporaryDirectory()
         root = pathlib.Path(d.name) / "site"
