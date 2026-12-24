@@ -200,7 +200,7 @@
     <div class="alert a-red"><p><strong>Beware of scams.</strong> Nobody working on this upgrade will ask for your keys. Never click a link in a message telling you to migrate or register.</p></div>
     <details id="check">
       <summary>Check from the command line, and where to find your keys</summary>
-      <p>Use the validator index (a plain integer, such as <code>423851</code>) or the BLS public key (96 hex characters after 0x). Both are in your keystores or staking notes. Replace <code>INDEX</code> below.</p>
+      <p>Use the validator index (a plain integer, such as <code>423851</code>) or the BLS public key (96 hex characters after 0x). Look in your keystores or staking notes. Replace <code>INDEX</code> below.</p>
       <pre><code>curl -s "https://lodestar-mainnet.chainsafe.io/eth/v1/beacon/states/head/validators/INDEX" \
   | python3 -m json.tool | grep withdrawal_credentials</code></pre>
       <p>The message that moves 0x00 to 0x01 is called <code>BLSToExecutionChange</code>. It needs your mnemonic or the BLS withdrawal key made by <code>staking-deposit-cli</code>. Use only the official site or an air-gapped offline tool.</p>
@@ -212,7 +212,7 @@
         <li><strong>All of them switching would take 48 days at the cap,</strong> or about 95 days at the target rate. Both figures are our arithmetic, at about 7,200 blocks a day.</li>
         <li><strong>The fee rises with demand.</strong> It was 606 wei on Dec 13 and climbs when requests exceed the target.</li>
         <li><strong>A 0x01 registration may not count.</strong> EIP-8483 accepts 0x01 and 0x02. It leaves open whether the fork carries over validators still on 0x01.</li>
-        <li><strong>It fits Justin Drake's window.</strong> On Dec 3 he urged custodians and operators to rotate keys "within weeks, e.g. 8–12 weeks". That is his advice, not EF policy. He sees no immediate action below $10M.</li>
+        <li><strong>It fits Justin Drake's window.</strong> On Dec 3 he urged custodians and operators to rotate keys "within weeks, e.g. 8–12 weeks". That is his advice, not EF policy. He says holdings under $10M need no immediate action.</li>
       </ul>
     </details>
   </section>
@@ -261,7 +261,7 @@
       <thead><tr><th scope="col">Risk</th><th scope="col">What it means</th><th scope="col">What helps</th></tr></thead>
       <tbody>
         <tr><th scope="row">The address is permanent</th><td data-label="What it means">You set it when you leave 0x00. The switch to 0x02 <a href="https://ethereum.github.io/consensus-specs/specs/electra/beacon-chain/" target="_blank" rel="noopener">keeps the same address</a>. Whoever controls it can take the stake.</td><td data-label="What helps">On 0x00, consider a contract wallet such as Safe. Its signers can be replaced while the address stays.</td></tr>
-        <tr><th scope="row">The first transaction reveals a key</th><td data-label="What it means">The switch, a merge and a registration all come from the withdrawal address. For a single-key wallet, that publishes the key.</td><td data-label="What helps">On 0x00, pick a contract wallet, above all for stakes near $10M or more. On 0x01 the address is already fixed.</td></tr>
+        <tr><th scope="row">The first transaction reveals the public key</th><td data-label="What it means">The switch, a merge and a registration all come from the withdrawal address. For a single-key wallet, that publishes its public key for good.</td><td data-label="What helps">On 0x00, pick a contract wallet, above all for stakes near $10M or more. On 0x01 the address is already fixed.</td></tr>
         <tr><th scope="row">One larger target</th><td data-label="What it means">A single validator can hold 2,048 ETH instead of 32.</td><td data-label="What helps">Secure the address to match.</td></tr>
         <tr><th scope="row">Less flexible exits</th><td data-label="What it means">After a merge you cannot exit one 32 ETH slice on its own.</td><td data-label="What helps">Merge only what you would exit together.</td></tr>
         <tr><th scope="row">A pause, for merges only</th><td data-label="What it means">The merged-in validator exits. Its balance waits about 27 hours.</td><td data-label="What helps">Switching one validator has no pause.</td></tr>
@@ -271,7 +271,7 @@
       <summary>What it costs: one validator or many</summary>
       <p><strong>One validator, 32 ETH.</strong> Moving off 0x00 is free. Switching to 0x02 costs gas, and the validator keeps earning while the request waits its turn.</p>
       <p><strong>Many validators.</strong> You can merge up to 2,048 ETH into one. For example, 64 validators of 32 ETH become one, so 63 fewer. Each merge costs gas and pauses the source's rewards. The target keeps earning.</p>
-      <p>Preston Van Loon, who leads the Prysm client, says that pause is why few merged before. <a href="https://x.com/preston_vanloon/status/2131861316612637039" target="_blank" rel="noopener">"Now the incentive is PQ threat."</a></p>
+      <p>Preston Van Loon, who leads the Prysm client, says the time it took and that pause kept people from merging before. <a href="https://x.com/preston_vanloon/status/2131861316612637039" target="_blank" rel="noopener">"Now the incentive is PQ threat."</a></p>
     </details>
   </section>
 
@@ -405,7 +405,7 @@
     <p class="note">Dates from the <a href="https://pq.ethereum.org/plan/" target="_blank" rel="noopener">EF plan</a>, read December 24. On the <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">December 22 developer call</a>, several teams called Q1 unrealistic for Izar. Late April or early May looked likelier.</p>
 
     <h3 id="network">Why larger validators help</h3>
-    <p>New signatures are about 23 times larger and hard to combine. So the current draft, <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>, would let only 8,192 validators vote per epoch (6.4 minutes). Of those, 6,144 would count toward finality, chosen by size. These numbers are still under discussion.</p>
+    <p>New signatures are about 23 times larger and hard to combine, <a href="https://x.com/jchaskin22/status/2131811453548085565" target="_blank" rel="noopener">by one researcher's figure</a>. So the current draft, <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>, would let only 8,192 validators vote per epoch (6.4 minutes). Of those, 6,144 would count toward finality, chosen by size. These numbers are still under discussion.</p>
     <table class="grid bars">
       <caption>Stake those 6,144 seats can hold, in ETH</caption>
       <thead><tr><th scope="col">If every seat held</th><th scope="col">Stake behind finality</th></tr></thead>
@@ -421,10 +421,10 @@
       <summary>The signature arithmetic</summary>
       <ul class="plain">
         <li><strong>Today.</strong> BLS signatures on the same message combine into one of 96 bytes, however many validators sign.</li>
-        <li><strong>After.</strong> The new scheme, leanXMSS, has no built-in way to combine. If all ~715,000 validators voted, each slot would carry about 22,000 signatures of 2.2 KB. That is roughly 49 MB.</li>
+        <li><strong>After.</strong> The new scheme, leanXMSS, has no built-in way to combine. If all ~715,000 validators voted, each slot would carry about 22,000 signatures of 2.2 KB. That is roughly 49 MB. The 2.2 KB is 23 × 96 bytes. EIP-8558 gives 1,894 bytes, which is about 20 times.</li>
         <li><strong>The interim fix.</strong> PQ Orbit (<a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>) caps voters at 6,144 core seats plus 2,048 drawn at random. Blocks carry the signatures directly.</li>
         <li><strong>The longer-term fix.</strong> PQ Gasper (<a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a>) combines them with a proof system called leanVM. It is not ready.</li>
-        <li><strong>What merging saves.</strong> At 23 times the size, merging 23 validators into one breaks even. Merging 64 leaves 2.8 times fewer signature bytes (64 ÷ 23).</li>
+        <li><strong>What merging saves.</strong> At 23 times the size, merging 23 validators into one breaks even. Merging 64 leaves 2.8 times fewer signature bytes (64 ÷ 23). Both compare with today's BLS signatures before they are combined.</li>
         <li><strong>The seat totals.</strong> 6,144 × 32 is about 0.2 million ETH, our arithmetic. The two larger totals are in EIP-8558.</li>
       </ul>
     </details>
@@ -462,7 +462,7 @@
         <tr><th scope="row">"AI has broken the encryption"</th><td data-label="What is true">Unproven. Drake says AI found a better attack, but nothing is published.</td></tr>
         <tr><th scope="row">"Quantum breaks every key"</th><td data-label="What is true">Hashes hold up. The best known attack, <a href="https://arxiv.org/abs/quant-ph/9605043" target="_blank" rel="noopener">Grover's</a>, cuts a 256-bit hash to 2<sup>128</sup> steps. For a 160-bit address hash it is 2<sup>80</sup>. Both are derived.</td></tr>
         <tr><th scope="row">"Old transactions can be read or rewritten"</th><td data-label="What is true">Nothing on chain is encrypted. Rewriting history needs control of most validators. The EF says past transactions <a href="https://pq.ethereum.org/for-you/" target="_blank" rel="noopener">are not threatened</a>.</td></tr>
-        <tr><th scope="row">"My address leaks my key"</th><td data-label="What is true">No. The address is a hash. The key appears with the first transaction.</td></tr>
+        <tr><th scope="row">"My address leaks my key"</th><td data-label="What is true">No. The address is a hash. The public key appears with the first transaction.</td></tr>
       </tbody>
     </table>
     </details>
