@@ -9,73 +9,73 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-12-23",
+ "data_through": "2026-12-24",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 11567,
-   "pct": 22.6
+   "n": 11664,
+   "pct": 23.2
   },
   {
    "colour": "var(--data-2)",
    "label": "Wallet Radar",
-   "n": 5190,
-   "pct": 10.2
+   "n": 3349,
+   "pct": 6.7
   },
   {
    "colour": "var(--data-3)",
    "label": "Trading tools",
-   "n": 2884,
-   "pct": 5.6
+   "n": 2993,
+   "pct": 6.0
   },
   {
    "colour": "var(--data-4)",
-   "label": "This site",
-   "n": 2154,
-   "pct": 4.2
+   "label": "Agent skills",
+   "n": 1994,
+   "pct": 4.0
   },
   {
    "colour": "var(--data-5)",
-   "label": "Agent skills",
-   "n": 1864,
-   "pct": 3.7
+   "label": "This site",
+   "n": 1948,
+   "pct": 3.9
   },
   {
    "colour": "var(--data-6)",
    "label": "DispatchBench",
-   "n": 1780,
-   "pct": 3.5
+   "n": 1841,
+   "pct": 3.7
   },
   {
    "colour": "var(--data-7)",
-   "label": "crss",
-   "n": 1710,
-   "pct": 3.3
+   "label": "Staking tools",
+   "n": 1758,
+   "pct": 3.5
   },
   {
    "colour": "var(--data-8)",
-   "label": "Staking tools",
-   "n": 1652,
-   "pct": 3.2
+   "label": "crss",
+   "n": 1532,
+   "pct": 3.0
   },
   {
    "colour": "var(--data-9)",
    "label": "Experiments monorepo",
-   "n": 1057,
-   "pct": 2.1
+   "n": 1086,
+   "pct": 2.2
   },
   {
    "colour": "var(--data-effort-medium)",
    "label": "Other public",
-   "n": 1735,
-   "pct": 3.4
+   "n": 1776,
+   "pct": 3.5
   },
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 19497,
-   "pct": 38.2
+   "n": 20249,
+   "pct": 40.3
   }
  ],
  "months": [
@@ -137,7 +137,7 @@
    "days": 31,
    "days_in_month": 31,
    "month": "2026-07",
-   "n": 1389
+   "n": 1390
   },
   {
    "days": 31,
@@ -161,14 +161,14 @@
    "days": 30,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4771
+   "n": 4773
   },
   {
-   "days": 23,
+   "days": 24,
    "days_in_month": 31,
    "month": "2026-12",
-   "n": 32604
+   "n": 31701
   }
  ],
- "total": 51090
+ "total": 50190
 }
