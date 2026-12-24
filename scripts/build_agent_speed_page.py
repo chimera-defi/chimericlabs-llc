@@ -147,29 +147,41 @@ def spotlight():
                                            f"{every['ok']}/{every['n']}, without {passed(low)}"]),
         ])
     fired = sum(r["spot_calls"] for r in arm("lowspot", ("bench4",)).values())
+    omp, ompspot = arm("omp"), arm("ompspot")
+    cm, cmspot = arm("cm", ("bench5",)), arm("cmspot", ("bench5",))
+    omp_cost, omp_wall = (change(ompspot, omp, k)[0] for k in ("cost", "wall"))
+    cm_cost, cm_wall = (change(cmspot, cm, k)[0] for k in ("cost", "wall"))
     return f"""{replay_table}
 {jobs}
 <p><strong>Spotlight</strong>, from <a href="https://stencil.so/">Stencil</a>, keeps the most relevant lines of a long output. It did give gains. On {n} saved long outputs it cut {shrink:.0f}% of the characters and kept the needed line in {kept["spotlight_kept"]}. Jobs also came out cheaper and faster on the heavy tasks, and cheaper at default effort.</p>
 <p>Read those two job results as leans: their ranges reach zero or just past it. The heavy tasks were picked partly from the first of the two runs, which flatters it; the second alone read {pct(fresh["cost"][0])} cost and {pct(fresh["wall"][0])} time.</p>
-<p><strong>On all {every['n']} tasks at low effort it showed no gain.</strong> Bug fixes rarely print much: it fired {fired} times in that run.</p>"""
+<p><strong>On all {every['n']} tasks at low effort it showed no gain.</strong> Bug fixes rarely print much: it fired {fired} times in that run.</p>
+<p>Two other pairs are not in the table. With omp at default effort it read {pct(omp_cost)} cost and {pct(omp_wall)} time, passing {passed(ompspot)} against {passed(omp)}. On top of Code Mode, on {len(cmspot)} tasks, jobs were dearer and slower ({pct(cm_cost)} and {pct(cm_wall)}).</p>"""
 
 
 def codemode():
-    """The Code Mode with REPL run: result, setup, the confound, how to repeat it."""
+    """The Code Mode with REPL runs: result, setup, the batching line, how to repeat it."""
     cmr, low, doc = arm("cmr", REDO), arm("low", REDO), arm("cm2", REDO)
+    both, both_low = summed("cmr", TWICE), summed("low", TWICE)
     part = lambda a, inside: {t: r for t, r in a.items() if (t in AGAIN) == inside}
 
-    def line(a, b):
-        return [str(len(a)), f"{passed(a)} vs {passed(b)}", ranged(change(a, b, "cost")), ranged(change(a, b, "wall"))]
+    def line(a, b, runs=1):
+        ok = [f"{sum(r['ok'] for r in side.values())}/{runs * len(side)}" for side in (a, b)]
+        return [str(len(a)) if runs == 1 else f"{len(a)}, {runs} runs", f"{ok[0]} vs {ok[1]}",
+                ranged(change(a, b, "cost")), ranged(change(a, b, "wall"))]
 
     gain = table(
-        "Code Mode with REPL and shell timeout, one run, against setups run in the same hour. Small: 95% range.",
+        "Code Mode with REPL and shell timeout, against setups run in the same hour. Small: 95% range.",
         ["Against", "Tasks", "Passed", "List cost", "Total time"], [
-            ("Low effort, all", line(cmr, low)),
-            ("Low effort, heavy tasks", line(part(cmr, True), part(low, True))),
-            ("Low effort, the rest (split made afterwards)", line(part(cmr, False), part(low, False))),
-            ("Code Mode without the two extra flags", line(cmr, doc)),
+            ("Low effort, first run", line(cmr, low)),
+            ("Low effort, second run", line(arm("cmr", ("hc1",)), arm("low", ("hc1",)))),
+            ("Low effort, both runs", line(both, both_low, 2)),
+            ("Low effort, heavy tasks, both runs", line(part(both, True), part(both_low, True), 2)),
+            ("Low effort, the rest, both runs (split made afterwards)", line(part(both, False), part(both_low, False), 2)),
+            ("Code Mode without the two extra flags, first run", line(cmr, doc)),
         ])
+    again = arm("lowb", ("hc1",)), arm("low", ("hc1",))
+    again_cost, again_wall = change(*again, "cost"), change(*again, "wall")
     setup = table("What was set", ["Part", "Value"], [(k, [v]) for k, v in (
         ("Agent", "OpenCode 2.6.7 (npm <code>@opencode/cli</code>, Linux x64). Low effort ran on OpenCode 1.19.6."),
         ("Config keys", "Under <code>experimental</code>: <code>full_codemode</code>, <code>codemode_repl</code>, <code>codemode_shell_timeout</code>, all <code>true</code>."),
@@ -180,9 +192,10 @@ def codemode():
     )])
     return f"""{gain}
 {setup}
-<p>Code Mode lets the model write a short program that calls its tools. The separate shell, read and edit tools give way to one <code>execute</code> tool plus a few others. We checked what the agent sent: <code>codemode_repl</code> keeps variables between programs. <code>codemode_shell_timeout</code> gives shell calls a <code>timeout</code> (default 600,000 ms, most 7,200,000) and stops a command that passes it, instead of leaving it in the background.</p>
-<p><strong>The batching line is a confound.</strong> Low effort did not get it, and we have not tested it alone. Code Mode without the two flags had the same line and was not faster than low, but that does not clear it. The agent version and Code Mode itself changed too. The two flags together read {pct(change(cmr, doc, "wall")[0])} time against Code Mode without them; we did not test either alone.</p>
-<p><strong>How the gain was measured.</strong> Each setup fixed the same {len(cmr)} bugs, taking turns, two jobs at a time, with a ten-minute limit. Time is the agent’s run, without grading. Cost is the tokens the proxy counted, at list price. Each percentage is one setup’s total over the other’s, minus one. The 95% range comes from resampling the tasks 4,000 times; it does not cover run-to-run swings. Hidden tests decide a pass.</p>
+<p>Code Mode lets the model write a short program that calls its tools. The separate shell, read and edit tools give way to one <code>execute</code> tool plus a few others. We checked what the agent sent: <code>codemode_repl</code> keeps variables between programs. <code>codemode_shell_timeout</code> gives shell calls a <code>timeout</code> (default 600,000 ms, most 7,200,000) and stops a command that passes it, returning the output so far, instead of letting it run until it exits.</p>
+<p><strong>The gain did not repeat.</strong> The first run read {pct(change(cmr, low, "wall")[0])} time, the second {pct(change(arm("cmr", ("hc1",)), arm("low", ("hc1",)), "wall")[0])}.</p>
+<p><strong>The batching line is a confound.</strong> Low effort did not get it. Code Mode without the two flags had the same line and was not faster than low, but that does not clear it. In the second run, low effort with a batching line of our own, worded differently, read {pct(again_cost[0])} cost ({pct(again_cost[1])} to {pct(again_cost[2])}) and {pct(again_wall[0])} time ({pct(again_wall[1])} to {pct(again_wall[2])}) against plain low, and passed {passed(again[0])} against {passed(again[1])}. The exact line above has not been tested alone. The agent version and Code Mode itself changed too. In the first run the two flags together read {pct(change(cmr, doc, "wall")[0])} time against Code Mode without them; we did not test either alone.</p>
+<p><strong>How the gain was measured.</strong> Each setup fixed the same {len(cmr)} bugs, taking turns, two jobs at a time, with a ten-minute limit. Time is the agent’s run, without grading. Cost is the tokens the proxy counted, at list price. Each percentage is one setup’s total over the other’s, minus one; with two runs, each task’s totals are added first. The 95% range comes from resampling the tasks 4,000 times; it does not cover run-to-run swings. Hidden tests decide a pass.</p>
 <details>
 <summary>Reproduce it</summary>
 <p>Give each job an empty home folder. This is the config our bench wrote, except that the address and key pointed at our proxy. We have not run it straight against Fireworks.</p>
@@ -200,6 +213,13 @@ def codemode():
 HEAVY = ("bench8", "bench9")  # two same-hour runs on the 8 tasks
 REST = ("bench10",)  # goose and low, once each, on the other 16
 REDO = ("cm12",)  # reruns after our setup faults were fixed
+TWICE = ("cm12", "hc1")  # Code Mode with REPL and low: the first run and the repeat
+
+
+def summed(name, batches):
+    """One row per task: totals added over one setup's runs."""
+    runs = [arm(name, (b,)) for b in batches]
+    return {t: {k: sum(run[t][k] for run in runs) for k in ("cost", "wall", "ok")} for t in runs[0]}
 
 
 def paired(name, batches):
@@ -269,7 +289,7 @@ def frontier(points):
 
 def swing(key):
     """Widest gap between low-effort runs of the 8 heavy tasks."""
-    batches = (FULL, ("bench4",), ("bench5",), ("bench6",), ("bench7",), ("bench8",), ("bench9",), ("dsh13",), REDO)
+    batches = (FULL, ("bench4",), ("bench5",), ("bench6",), ("bench7",), ("bench8",), ("bench9",), ("dsh13",), REDO, ("hc1",))
     totals = [sum(arm("low", b)[t][key] for t in AGAIN) for b in batches]
     return 100 * (max(totals) / min(totals) - 1)
 
@@ -325,13 +345,14 @@ def build():
     n = len(today)
     assert n == len(low) == 24 and len(off) == 12
     cost, wall = change(low, today, "cost"), change(low, today, "wall")
-    lows = {passed(arm("low", b)) for b in (FULL, ("bench4",), REDO)}
+    full_lows = (FULL, ("bench4",), REDO, ("hc1",))  # every 24-task run of plain low effort
+    lows = {passed(arm("low", b)) for b in full_lows}
     assert len(lows) == 1  # the page says each low run passed the same number
     assert passed(pi) == passed(omp)
     first = {k: passed(first_jobs(k)) for k in ("base", "oc2", "tr")}
     assert len(set(first.values())) == 1  # the page says these passed as many as default
-    again = [change(arm("low", (b,)), today, k)[0] for k in ("cost", "wall") for b in ("bench4", "cm12")]
-    later_cost, later_wall = sorted(-v for v in again[:2]), sorted(-v for v in again[2:])
+    saved = {k: [-change(arm("low", b), today, k)[0] for b in full_lows] for k in ("cost", "wall")}
+    assert min(saved["cost"]) > 0 and min(saved["wall"][:3]) > 0 > saved["wall"][3]  # as the first bullet says
     fired = sorted(sum(r["spot_calls"] for r in a.values()) for a in (spot, ompspot))
     rn = replay()[0]
     off_low = {t: low[t] for t in off}
@@ -346,29 +367,32 @@ def build():
         ("codex", "codex", ("bench8",)), ("dsh", "dsh", ("dsh13",)))}
     every = {"default": on_all("base"), "omplow": on_all("omplow"), "pilow": on_all("pilow", ("bench4",)),
              "lowspot": on_all("lowspot", ("bench4",)), "goose": {"ok": g_ok, "n": g_n, "cost": g_cost, "wall": g_wall}}
-    for key in ("cm2", "cmr", "piaff"):
-        eight[key] = on_eight(key, REDO)
-    every["cm2"], every["cmr"] = on_all("cm2", REDO), on_all("cmr", REDO)
+    for key, batches in (("cm2", REDO), ("cmr", TWICE), ("piaff", REDO)):
+        eight[key] = on_eight(key, batches)
+    both, both_low = summed("cmr", TWICE), summed("low", TWICE)
+    every["cm2"] = on_all("cm2", REDO)
+    every["cmr"] = {"ok": sum(r["ok"] for r in both.values()), "n": len(TWICE) * len(both),
+                    "cost": change(both, both_low, "cost"), "wall": change(both, both_low, "wall")}
+    cmr_wall = [-change(arm("cmr", (b,)), arm("low", (b,)), "wall")[0] for b in TWICE]
     # Rows a rerun replaced stay in the table but leave the chart.
     figure, front = chart({k: v for k, v in eight.items() if k not in ("cm", "cmspot", "pilow")})
 
-    cmr, base_low = arm("cmr", REDO), arm("low", REDO)
-    faster = sum(cmr[t]["wall"] < base_low[t]["wall"] for t in cmr)
     def row(label, key, verdict):
         """All 24 tasks where the setup ran them, else the 8 heavy ones."""
         tasks, e = (str(n), every[key]) if key in every else (f"{len(AGAIN)} heavy", eight[key])
         return (label, [tasks, *cells(e, False), verdict])
 
-    runs_low = [arm("low", bs) for bs in (FULL, ("bench4",), ("bench5",), ("bench6",), ("bench7",), ("bench8",), ("bench9",), ("dsh13",), REDO)]
+    runs_low = [arm("low", bs) for bs in (FULL, ("bench4",), ("bench5",), ("bench6",), ("bench7",), ("bench8",), ("bench9",), ("dsh13",), REDO, ("hc1",))]
     heavy = [tuple(sum(a[t][k] for t in AGAIN) for k in ("cost", "wall")) for a in runs_low]
-    assert heavy[0] == tuple(map(min, zip(*heavy)))  # Method says the first low run was the cheapest and fastest
-    three = [arm("low", bs) for bs in (FULL, ("bench4",), REDO)]
-    runs3 = sum(r["ok"] for a in three for r in a.values()), sum(len(a) for a in three)
+    cheapest, fastest = map(min, zip(*heavy))
+    assert heavy[0][1] == fastest and heavy[0][0] <= 1.02 * cheapest  # as Method says of the first low run
+    four = [arm("low", bs) for bs in full_lows]
+    low_ok = sum(r["ok"] for a in four for r in a.values()), sum(len(a) for a in four)
     tried = [
-        ("<b>Low effort</b>, OpenCode 1.19.6", [str(n), f"{runs3[0]}/{runs3[1]}", "0%", "0%", "Use this."]),
+        ("<b>Low effort</b>, OpenCode 1.19.6", [str(n), f"{low_ok[0]}/{low_ok[1]}", "0%", "0%", "Use this."]),
         row("Default effort", "default", "Dearer and slower."),
         ("Reasoning off", [str(len(off)), f'{passed(off)} <span class="rng">low {passed(off_low)}</span>', ranged(change(off, off_low, "cost")), ranged(change(off, off_low, "wall")), "Broke. Failed half; two runs looped."]),
-        row("OpenCode 2 Code Mode with REPL and shell timeout", "cmr", f"One run. A lead; faster on {faster} of {n}."),
+        row("OpenCode 2 Code Mode with REPL and shell timeout", "cmr", f"Two runs: {cmr_wall[0]:.0f}% faster, then {cmr_wall[1]:.0f}%. Not shown."),
         row("OpenCode 2 Code Mode", "cm2", "No gain."),
         row("goose 1.64.0*", "goose", f"Cheaper on the heavy {len(AGAIN)} ({pct(eight['goose']['cost'][0])}), not clearly here."),
         row("pi*", "pilow", f"Also tied on the heavy {len(AGAIN)} with the header."),
@@ -467,9 +491,9 @@ def build():
 <p class="art-lede">Running coding agents in bulk? Turn reasoning effort down to low. Nothing else we tried has clearly beaten it.</p>
 {figure}
 <ul>
-<li><strong>Low effort wins.</strong> Against one default-effort run, three low-effort runs cost {later_cost[0]:.0f}–{abs(cost[0]):.0f}% less and took {later_wall[0]:.0f}–{abs(wall[0]):.0f}% less time. Each passed {passed(low)}; default passed {passed(today)}.</li>
+<li><strong>Low effort wins.</strong> Against one default-effort run, four low-effort runs cost {min(saved["cost"]):.0f}–{max(saved["cost"]):.0f}% less. Three took {min(saved["wall"][:3]):.0f}–{max(saved["wall"][:3]):.0f}% less time; the latest took {-saved["wall"][3]:.0f}% more. Each passed {passed(low)}; default passed {passed(today)}.</li>
 <li><strong>Don't switch reasoning off.</strong> That passed {passed(off)}, against {passed(off_low)} at low effort.</li>
-<li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was {abs(every["cmr"]["wall"][0]):.0f}% faster at about the same cost, in one run.</li>
+<li><strong>One lead did not repeat.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was {cmr_wall[0]:.0f}% faster at about the same cost in one run, and {cmr_wall[1]:.0f}% faster in the next.</li>
 <li><strong>Spotlight gave some gains.</strong> It trimmed long outputs and kept the needed line in all {rn}, and <a href="#spotlight">leaned cheaper on some jobs</a>. On all {n} at low effort, no gain.</li>
 </ul>
 <p class="small">{n} small Python bug fixes, one model (DeepSeek V4.1 Flash). List prices, not bills.</p>
@@ -516,7 +540,7 @@ def build():
 <h2>What we do next</h2>
 <ul>
 <li><strong>Keep OpenCode 1.19.6 at low effort</strong> and watch live success rates.</li>
-<li><strong>Repeat Code Mode with REPL</strong>, and try the batching line alone.</li>
+<li><strong>Test a batching line again.</strong> One run of it alone leaned cheaper and faster, within noise.</li>
 <li><strong>Use harder tasks.</strong> Nearly everything passes these.</li>
 <li><strong>Measure our new cap on long tool output</strong> in live jobs.</li>
 </ul>
@@ -529,7 +553,7 @@ def build():
 <li>Tasks are real, fixed bugs from public Python projects. The agent gets the old code and a bug report; hidden tests decide.</li>
 <li>Model: <a href="https://huggingface.co/deepseek-ai">DeepSeek V4.1 Flash</a> (version 1214) on <a href="https://fireworks.ai/">Fireworks</a> flex, a shared service, so times vary.</li>
 <li>List prices per million tokens: $0.075 new input, $0.60 output, cached input free.</li>
-<li>Default effort ran beside only one low run. On the heavy tasks that run was the cheapest and fastest of {len(runs_low)}, so default's gap is probably overstated.</li>
+<li>Default effort ran beside only one low run. On the heavy tasks that run was the fastest of {len(runs_low)} and within 2% of the cheapest, so default's gap is probably overstated.</li>
 <li>Other setups ran beside a low run, except the pi and goose reruns, which ran just after one.</li>
 <li>The {len(AGAIN)} heavy tasks used the most text in our second full run. That flatters some setups.</li>
 <li>Some tasks had unfair tests or bug reports, and an early checker failed right answers. We fixed both. When every setup fails a task, read the answers.</li>
