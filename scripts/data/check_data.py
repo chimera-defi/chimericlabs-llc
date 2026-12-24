@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import read_rows as rd  # noqa: E402
+from safe_write import check_input, read_rows as rd  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 D, TU = REPO / 'research/data', REPO / 'research/token-usage'
 bad = []
@@ -23,7 +23,7 @@ def utc(value):
     return t.replace(tzinfo=dt.UTC) if t.tzinfo is None else t.astimezone(dt.UTC)
 
 def _run():
-    with open(D / 'meta.json') as f:
+    with check_input(D / 'meta.json').open() as f:
         meta = json.load(f)
     for name in ('tokens', 'advisor', 'weekly_limit'):  # commits section is checked by its own export
         s = meta.get(name) or {}
@@ -74,7 +74,7 @@ def _run():
             if after[d] < v * 0.99 and not stated(d) and d != max(before): fail(f'{fname}: {d} fell {v} -> {after[d]} with no "restated" changelog entry')
 
     # 3. pages agree with the data: every data-exact count on the token page's last-7-days block must come from the series
-    page = (TU / 'index.html').read_text()
+    page = check_input(TU / 'index.html').read_text()
     m = re.search(r'last7-values">Fresh input \+ output, with advisor · Claude <span[^>]*data-exact="(\d+)"', page)
     if not m: fail('token page 7-day Claude figure not found (label changed? update this check)')
     else:
