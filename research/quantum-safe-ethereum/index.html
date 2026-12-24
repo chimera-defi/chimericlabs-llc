@@ -92,7 +92,7 @@
   <p class="meta">14 December 2026, updated 24 December · <a href="../../research.html">Research</a></p>
   <p><strong>No migration required yet:</strong> no quantum-safe wallet upgrade is live and there is no migration deadline (24 Dec 2026). A few checks are worth doing now (see <a href="#today">What to do today</a>).</p>
   <p>A powerful enough quantum computer could break Ethereum’s elliptic-curve signatures. Ethereum’s <a href="https://pq.ethereum.org/plan/">post-quantum plan</a> replaces them with signatures built from cryptographic hashes. Even quantum computers have trouble reversing those hashes.</p>
-  <p>The plan uses <strong>leanSPHINCS</strong> for regular wallets and the smaller <strong>leanXMSS</strong> for validators. For blob data, a hash-based check called <strong>leanDA</strong> would replace KZG. PQ Orbit caps how many validators vote at once and carries signatures directly. The longer-term PQ Gasper design would bundle votes with STARK proofs.</p>
+  <p>Wallets and validators would each get a new hash-based signature, and rollup data would get a hash-based check in place of today’s.</p>
   <p>You would keep your address by switching to smart-wallet code and permanently retiring your old key. The first opt-in features target the Hegotá upgrade in Q1 2027.</p>
   <figure class="diagram timeline-fig">
     <ol class="timeline">
