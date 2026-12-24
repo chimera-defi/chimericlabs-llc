@@ -58,6 +58,7 @@
     .bar.ok { background: var(--green); }
     .bar.mute { background: var(--muted); }
     .bars th[scope="row"] { width: 38%; }
+    .plain-t :is(th, td) { white-space: nowrap; padding-right: 4px; }
     /* Prefix path */
     .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin: 20px 0; }
     figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; text-align: center; }
@@ -405,7 +406,7 @@
     <p class="note">Dates from the <a href="https://pq.ethereum.org/plan/" target="_blank" rel="noopener">EF plan</a>, read December 24. On the <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">December 22 developer call</a>, several teams called Q1 unrealistic for Izar. Late April or early May looked likelier.</p>
 
     <h3 id="network">Why larger validators help</h3>
-    <p>New signatures are about 23 times larger and hard to combine, <a href="https://x.com/jchaskin22/status/2131811453548085565" target="_blank" rel="noopener">by one researcher's figure</a>. So the current draft, <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>, would let only 8,192 validators vote per epoch (6.4 minutes). Of those, 6,144 would count toward finality, chosen by size. These numbers are still under discussion.</p>
+    <p>New signatures are about 23 times larger, <a href="https://x.com/jchaskin22/status/2131811453548085565" target="_blank" rel="noopener">by one researcher's figure</a>, and hard to combine. So the current draft, <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>, would let only 8,192 validators vote per epoch (6.4 minutes). Of those, 6,144 would count toward finality, chosen by size. These numbers are still under discussion.</p>
     <table class="grid bars">
       <caption>Stake those 6,144 seats can hold, in ETH</caption>
       <thead><tr><th scope="col">If every seat held</th><th scope="col">Stake behind finality</th></tr></thead>
