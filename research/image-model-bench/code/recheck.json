@@ -1,0 +1,17 @@
+{
+ "note": "Second test, 25 Nov 2026: 12 models, eight film tasks, three blind judges, scores 1 to 5. These are the published table rows; the judges' raw sheets are not in this folder. usd_per_usable is API spend divided by usable images. ChatGPT Instant runs on a plan, so it has no API cost and is not charted.",
+ "models": [
+  {"model":"gpt-image-2","label":"gpt-image-2","score":4.43,"usable":16,"images":16,"price":"$0.0085","usd_per_usable":0.0085},
+  {"model":"gpt-image-2.6-flare","label":"gpt-image-2.6-flare","score":3.89,"usable":11,"images":16,"price":"$0.0209 to $0.1030","usd_per_usable":0.0542},
+  {"model":"gemini-nano-banana-2.1-ext","label":"nano-banana-2.1-ext","score":3.56,"usable":6,"images":9,"price":"$0.0120","usd_per_usable":0.018},
+  {"model":"seedream-5-0-pro","label":"seedream-5-0-pro","score":3.54,"usable":5,"images":9,"price":"$0.0360 to $0.0384","usd_per_usable":0.0653},
+  {"model":"gemini-nano-banana-2.1","label":"nano-banana-2.1","score":3.44,"usable":10,"images":16,"price":"$0.0334 to $0.0349","usd_per_usable":0.0538},
+  {"model":"flux-3-image","label":"flux-3-image","score":3.33,"usable":4,"images":9,"price":"$0.0384","usd_per_usable":0.0864},
+  {"model":"seedream-5-5","label":"seedream-5-5","score":3.3,"usable":4,"images":9,"price":"$0.0344 to $0.0408","usd_per_usable":0.079},
+  {"model":"grok-imagine-image-2.0","label":"grok-imagine","score":3.29,"usable":3,"images":8,"price":"$0.0560 to $0.0640","usd_per_usable":0.152},
+  {"model":"gemini-3.1-flash-image-preview","label":"gemini-3.1-flash","score":2.92,"usable":2,"images":8,"price":"$0.0120","usd_per_usable":0.048},
+  {"model":"gemini-3-pro-image-preview","label":"gemini-3-pro","score":2.78,"usable":3,"images":9,"price":"$0.0200","usd_per_usable":0.06},
+  {"model":"flux-2-max","label":"flux-2-max","score":2.71,"usable":1,"images":8,"price":"$0.1280","usd_per_usable":1.024},
+  {"model":"ChatGPT Instant","score":3.96,"usable":8,"images":8,"price":"plan only","usd_per_usable":null}
+ ]
+}

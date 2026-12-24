@@ -31,10 +31,11 @@ Key: set `APIMART_API_KEY`; `bench.py` falls back to `~/secrets/apimart_api_key`
 | `scores.json` | every quality score (0 to 5) with notes; pass 4 and 5 reasons in `pass4_note` and `pass5_note` |
 | `table.md` | pass 1 table: ok of 3, average seconds, average USD per image |
 | `table2.md` | pass 2 table with the style, emotion, text-free and alpha scores |
-| `build_charts.py` | builds the six charts on both bench pages and writes `models.json` and `models.csv` |
+| `recheck.json` | the published rows of the second test (25 Nov 2026): score, usable images, price and API cost per usable image. The judges' raw sheets are not kept here |
+| `build_charts.py` | builds the charts on both bench pages and writes `models.json` and `models.csv` |
 | `models.json` | every scored model, image and video rows, as used by the charts |
 | `models.csv` | the same rows: kind, model, USD per unit, unit, quality 0 to 5, median seconds, runs timed, detail |
-| `charts.fragment.txt` | the three image charts as SVG, pasted into the page |
+| `charts.fragment.txt` | the image charts as SVG, pasted into the page: three for the first test, then the second test's chart drawn wide and narrow |
 | `../chart-toggle.js` | the chart explorer script on both bench pages |
 
 Rebuild the charts after any new run: `python3 build_charts.py`. The video data is in `../../video-model-bench/code/`.
@@ -76,7 +77,7 @@ The key is allowlisted on IPv4 only; bench.py forces IPv4.
 Run the scripts next to `bench.py`, with the key in `APIMART_API_KEY` (or `~/secrets/apimart_api_key`).
 
 ## Charts and the video split (2026-11-22)
-`build_charts.py` builds all six charts: the three image charts go to `charts.fragment.txt` here, the three video charts to `../../video-model-bench/code/charts.fragment.txt`. It reads the video runs and scores from `../../video-model-bench/code/` (`video_results.json`, `video_scores.json`) and writes one `models.json` / `models.csv` with image and video rows. Each dot carries `data-model`, `data-family`, `data-x` and `data-y` for the page explorer (`../chart-toggle.js`, shared by both bench pages).
+`build_charts.py` builds all the charts: the image charts go to `charts.fragment.txt` here, the three video charts to `../../video-model-bench/code/charts.fragment.txt`. It reads the video runs and scores from `../../video-model-bench/code/` (`video_results.json`, `video_scores.json`) and writes one `models.json` / `models.csv` with image and video rows. Each dot carries `data-model`, `data-family`, `data-x` and `data-y` for the page explorer (`../chart-toggle.js`, shared by both bench pages).
 The video test, clips and prompts live in [../../video-model-bench/code/](../../video-model-bench/code/README.md).
 
 ## Pass 4 (2026-11-22)
