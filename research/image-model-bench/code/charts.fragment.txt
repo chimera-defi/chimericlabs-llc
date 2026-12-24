@@ -496,12 +496,12 @@ $0.0538 per usable image" aria-label="gemini-nano-banana-2.1, score 3.44 of 5, 1
 score 3.33 of 5
 4 of 9 images usable
 $0.0864 per usable image" aria-label="flux-3-image, score 3.33 of 5, 4 of 9 images usable, $0.0864 per usable image"/>
-<text class="pl2" data-model="flux-3-image" x="447.2" y="258.3" text-anchor="end">flux-3-image</text>
-<circle class="pd" cx="477.4" cy="259.2" r="6" tabindex="0" data-model="seedream-5-5" data-family="bytedance" data-x="0.079" data-y="3.3" data-tip="seedream-5-5
+<text class="pl2" data-model="flux-3-image" x="461.2" y="283.3" text-anchor="middle">flux-3-image</text>
+<circle class="pd" cx="447.4" cy="259.2" r="6" tabindex="0" data-model="seedream-5-5" data-family="bytedance" data-x="0.079" data-y="3.3" data-tip="seedream-5-5
 score 3.30 of 5
 4 of 9 images usable
 $0.0790 per usable image" aria-label="seedream-5-5, score 3.30 of 5, 4 of 9 images usable, $0.0790 per usable image"/>
-<text class="pl2" data-model="seedream-5-5" x="477.4" y="287.2" text-anchor="middle">seedream-5-5</text>
+<text class="pl2" data-model="seedream-5-5" x="433.4" y="264.2" text-anchor="end">seedream-5-5</text>
 <circle class="pd" cx="548.1" cy="261.2" r="6" tabindex="0" data-model="grok-imagine-image-2.0" data-family="other" data-x="0.152" data-y="3.29" data-tip="grok-imagine-image-2.0
 score 3.29 of 5
 3 of 8 images usable

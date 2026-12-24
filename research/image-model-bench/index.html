@@ -30,6 +30,7 @@
 .toc a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 14px; color: var(--color-text); text-decoration: none; }
 .toc a:hover { color: var(--color-accent-300); }
 .toc a.on { color: var(--color-accent-300); }
+@media (max-width: 640px) { .toc { position: static; } .toc ol { flex-wrap: wrap; overflow: visible; mask-image: none; white-space: normal; padding-right: 0; } }
 .lead { font-size: 19px; }
 .bench .sec > ul:not(.glist) { padding-left: var(--space-6); display: grid; gap: var(--space-2); max-width: 72ch; }
 .bench strong { font-weight: 600; }
@@ -168,17 +169,11 @@ details > * + * { margin-top: var(--gap-s); }
 <section class="sec" id="verdict" aria-labelledby="h-verdict">
 <h2 id="h-verdict">gpt-image-2 led our film test</h2>
 <p class="lead">It scored <strong class="key">4.43 of 5</strong>, the best of 12 models, at $0.0085 an image. All 16 of its images were usable. It was already our film kit’s default, and we have not switched.</p>
-<ul>
-<li><strong>gpt-image-2.6-flare led our first test</strong>, at about three times the price ($0.0265). Called flare below, it was our pick there for faces, backgrounds and cut-out props, and we have not changed that. Pay for it when a face must look frightened, a cut-out must come back transparent, or speed matters: it took 13.2 s against 22.8 s. Edits that send film frames as references cost up to $0.11.</li>
-<li><strong>The cheapest is flux-3-image-klein</strong>, at $0.0072. Its faces read well, but it paints a white backdrop where you asked for a transparent one.</li>
-<li><strong>Already paying for ChatGPT?</strong> ChatGPT Instant scored 3.96 and adds no cost until the plan’s daily cap.</li>
-</ul>
-<p class="meta">Three AI judges scored unlabelled images from 1 to 5. An image is usable if at least two of the three gave it 4 or more. Samples are small: 8 to 16 images a model. flux-3-image-klein ran only in our <a href="#frontier">first test</a>, where one reviewer gave it 3.75.</p>
 </section>
 
 <section class="sec" id="cost-score" aria-labelledby="h-cost-score">
 <h2 id="h-cost-score">Cost and score</h2>
-<p>No API model in this test was cheaper than gpt-image-2 or scored higher. Flare costs about six times as much per usable image, because its price is higher and 5 of its 16 images were not usable.</p>
+<p>No API model in this test was cheaper than gpt-image-2 or scored higher. gpt-image-2.6-flare costs about six times as much per usable image, because its price is higher and 5 of its 16 images were not usable.</p>
 <figure class="chart" id="f-cr">
 <svg class="wide" viewBox="0 0 900 480" role="img" aria-labelledby="crt crd" id="cr"><title id="crt">Average score against API cost per usable image</title><desc id="crd">Second test. Highest score first: gpt-image-2 4.43 at $0.0085, gpt-image-2.6-flare 3.89 at $0.0542, gemini-nano-banana-2.1-ext 3.56 at $0.0180, seedream-5-0-pro 3.54 at $0.0653, gemini-nano-banana-2.1 3.44 at $0.0538, flux-3-image 3.33 at $0.0864, seedream-5-5 3.30 at $0.0790, grok-imagine-image-2.0 3.29 at $0.1520, gemini-3.1-flash-image-preview 2.92 at $0.0480, gemini-3-pro-image-preview 2.78 at $0.0600, flux-2-max 2.71 at $1.0240.</desc>
 <line class="pg" x1="70" x2="876" y1="416.0" y2="416.0"/><text class="pa2" x="60" y="421.0" text-anchor="end">2.5</text>
@@ -222,12 +217,12 @@ $0.0538 per usable image" aria-label="gemini-nano-banana-2.1, score 3.44 of 5, 1
 score 3.33 of 5
 4 of 9 images usable
 $0.0864 per usable image" aria-label="flux-3-image, score 3.33 of 5, 4 of 9 images usable, $0.0864 per usable image"/>
-<text class="pl2" data-model="flux-3-image" x="447.2" y="258.3" text-anchor="end">flux-3-image</text>
-<circle class="pd" cx="477.4" cy="259.2" r="6" tabindex="0" data-model="seedream-5-5" data-family="bytedance" data-x="0.079" data-y="3.3" data-tip="seedream-5-5
+<text class="pl2" data-model="flux-3-image" x="461.2" y="283.3" text-anchor="middle">flux-3-image</text>
+<circle class="pd" cx="447.4" cy="259.2" r="6" tabindex="0" data-model="seedream-5-5" data-family="bytedance" data-x="0.079" data-y="3.3" data-tip="seedream-5-5
 score 3.30 of 5
 4 of 9 images usable
 $0.0790 per usable image" aria-label="seedream-5-5, score 3.30 of 5, 4 of 9 images usable, $0.0790 per usable image"/>
-<text class="pl2" data-model="seedream-5-5" x="477.4" y="287.2" text-anchor="middle">seedream-5-5</text>
+<text class="pl2" data-model="seedream-5-5" x="433.4" y="264.2" text-anchor="end">seedream-5-5</text>
 <circle class="pd" cx="548.1" cy="261.2" r="6" tabindex="0" data-model="grok-imagine-image-2.0" data-family="other" data-x="0.152" data-y="3.29" data-tip="grok-imagine-image-2.0
 score 3.29 of 5
 3 of 8 images usable
@@ -318,6 +313,12 @@ $1.0240 per usable image" aria-label="flux-2-max, score 2.71 of 5, 1 of 8 images
 </svg>
 <figcaption>Up and left is better. Cost per usable image is what we spent divided by the images that passed. Second test, 25 Nov 2026. ChatGPT Instant is not plotted because it runs on a plan.</figcaption>
 </figure>
+<ul>
+<li><strong>Pay for gpt-image-2.6-flare</strong> ($0.0265, about three times the price) when a face must look frightened, a character must repeat, or speed matters: it took 13.2 s against 22.8 s. Called flare below. Edits that send film frames as references cost up to $0.11.</li>
+<li><strong>The cheapest is flux-3-image-klein</strong>, at $0.0072. Its faces read well, but it paints a white backdrop where you asked for a transparent one.</li>
+<li><strong>Already paying for ChatGPT?</strong> ChatGPT Instant scored 3.96 and adds no cost until the plan’s daily cap.</li>
+</ul>
+<p class="meta">Three AI judges scored unlabelled images from 1 to 5. An image is usable if at least two of the three gave it 4 or more. Samples are small: 8 to 16 images a model. flux-3-image-klein ran only in our <a href="#frontier">first test</a>, where one reviewer gave it 3.75.</p>
 </section>
 
 <section class="sec" id="winners" aria-labelledby="h-winners">
