@@ -1,4 +1,4 @@
-{"live":{"note": "live build jobs, not a controlled test, read 2026-12-24", "cached_change": -53, "time_change": -37, "n_low": 42, "n_before": 299, "success_low": 86, "success_before": 87},
+{
 "run_columns":["batch", "task", "arm", "ok", "cost", "wall", "input", "cached", "output", "calls", "spot_calls"],
 "runs":[
 ["bench1","click-051bb0f","oc2",1,0.002541,30.2,17204,92152,2085,10,0],
