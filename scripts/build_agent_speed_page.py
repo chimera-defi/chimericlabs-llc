@@ -213,7 +213,7 @@ def chart(eight):
     summary = ("Scatter chart of list cost against total time on 8 bug fixes, relative to low effort. "
                "The best points that passed everything, fastest first: " + ", ".join(names) + ".")
     return (f'<figure class="pareto"><svg viewBox="0 0 360 352" role="img" aria-label="{summary}">' + "".join(out) + "</svg>"
-            f'<figcaption><b>Nothing clearly beats low effort.</b> Each dot is one setup on {len(AGAIN)} heavy bug fixes. '
+            f'<figcaption><b>Nothing clearly beats low effort.</b> goose’s saving did not hold on all 24 tasks. Each dot is one setup on {len(AGAIN)} heavy bug fixes. '
             "Hollow dots failed some; the dashed line joins the best others, neither a proven win. "
             f"Low effort alone varied by up to {swing('cost'):.0f}% in cost and {swing('wall'):.0f}% in time between runs, so close dots tie.</figcaption></figure>"), front
 
@@ -273,7 +273,7 @@ def build():
         ("<b>Low effort</b>, OpenCode 1.19.6", [str(n), f"{runs3[0]}/{runs3[1]}", "0%", "0%", "Use this."]),
         row("Default effort", "default", "Dearer and slower."),
         ("Reasoning off", [str(len(off)), f'{passed(off)} <span class="rng">low {passed(off_low)}</span>', ranged(change(off, off_low, "cost")), ranged(change(off, off_low, "wall")), "Broke. Failed half; two runs looped."]),
-        row("OpenCode 2 Code Mode with REPL", "cmr", f"One run. A lead; faster on {faster} of {n}."),
+        row("OpenCode 2 Code Mode with REPL and shell timeout", "cmr", f"One run. A lead; faster on {faster} of {n}."),
         row("OpenCode 2 Code Mode", "cm2", "No gain."),
         row("goose 1.64.0*", "goose", f"Cheaper on the heavy {len(AGAIN)} ({pct(eight['goose']['cost'][0])}), not clearly here."),
         row("pi*", "pilow", f"Also tied on the heavy {len(AGAIN)} with the header."),
@@ -286,7 +286,7 @@ def build():
         row("DeepSeek Harness, minimal", "dsh", "Much worse."),
     ]
     table_all = table(
-        "Change against low effort run alongside. Low effort unless said. Passed counts every run. Small: 95% range.",
+        "Change against low effort run alongside. Low effort unless said. Passed: the full 24-task runs on 24-task rows (goose: all its runs), every run on 8-task rows. Small: 95% range.",
         ["Setup", "Tasks", "Passed", "List cost", "Total time", "Verdict"], tried)
 
     page = f"""<!doctype html>
@@ -371,7 +371,7 @@ def build():
 <ul>
 <li><strong>Low effort wins.</strong> Against one default-effort run, three low-effort runs cost {later_cost[0]:.0f}–{abs(cost[0]):.0f}% less and took {later_wall[0]:.0f}–{abs(wall[0]):.0f}% less time. Each passed {passed(low)}; default passed {passed(today)}.</li>
 <li><strong>Don't switch reasoning off.</strong> That passed {passed(off)}, against {passed(off_low)} at low effort.</li>
-<li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL plus an extra “batch your calls” line was {abs(every["cmr"]["wall"][0]):.0f}% faster at the same cost, in one run.</li>
+<li><strong>One lead.</strong> OpenCode 2's Code Mode with its REPL, a shell timeout and an extra “batch your calls” line was {abs(every["cmr"]["wall"][0]):.0f}% faster at the same cost, in one run.</li>
 </ul>
 <p class="small">{n} small Python bug fixes, one model (DeepSeek V4.1 Flash). List prices, not bills.</p>
 
@@ -391,7 +391,7 @@ def build():
 <p>A harness is the program around the model: its tools, prompts and file reading.</p>
 {table_all}
 <p class="small">* Our fault: these sent no caching header (Codex: probably), so may do better than shown. The Code Mode rows also change OpenCode 1.19.6 to 2.6.7, so the two effects are not separated.</p>
-<p class="small"><strong>Left out:</strong> a first, partial Code Mode setup (cost {pct(eight["cm"]["cost"][0])}, or {pct(eight["cmspot"]["cost"][0])} with Spotlight). OpenCode 2 alone, and a prompt line for a search helper no agent used, matched default on four tasks. At default effort, pi and omp each passed {passed(pi)}.</p>
+<p class="small"><strong>Left out:</strong> a first, partial Code Mode setup (cost {pct(eight["cm"]["cost"][0])}, or {pct(eight["cmspot"]["cost"][0])} with Spotlight). OpenCode 2 alone, and a prompt line for a search helper no agent used, matched default on four tasks. At default effort, pi and omp each passed {passed(pi)}, OpenCode with Spotlight {passed(spot)} and omp with Spotlight {passed(ompspot)}.</p>
 <p class="small"><strong>Not tried:</strong> mini-swe-agent, MiniMax Code and DeepSeek Harness's default profile trail OpenCode on the <a href="https://huggingface.co/spaces/harness-hub/harness-leaderboard">Harness Leaderboard</a> (read 24 December). SoL-Pi, Ante, CodeAF, Dirac and opencode-trim lack independent evidence. Aider is not autonomous. We did not check Stencil's Tern.</p>
 </section>
 
@@ -404,8 +404,8 @@ def build():
 <section id="notes">
 <h2>Code Mode, goose and Spotlight</h2>
 {replay_table}
-<p><strong>Spotlight</strong>, from <a href="https://stencil.so/">Stencil</a>, keeps the most relevant lines of a long output. On uncut saved outputs it cut {shrink:.0f}% of the characters (87% against what OpenCode’s output cap, as we assumed it, would already pass on). But bug fixes rarely print that much: it fired {fired[0]} to {fired[1]} times per {n} tasks.</p>
-<p><strong>Code Mode</strong> lets the model write a short program that calls its tools. The REPL version saved no time on the heavy {len(AGAIN)} ({pct(eight["cmr"]["wall"][0])}). Both versions also got a prompt line to batch calls; low effort did not.</p>
+<p><strong>Spotlight</strong>, from <a href="https://stencil.so/">Stencil</a>, keeps the most relevant lines of a long output. On uncut saved outputs it cut {shrink:.0f}% of the characters. But bug fixes rarely print that much: it fired {fired[0]} to {fired[1]} times per {n} tasks.</p>
+<p><strong>Code Mode</strong> lets the model write a short program that calls its tools. The version with a REPL and shell timeout saved no time on the heavy {len(AGAIN)} ({pct(eight["cmr"]["wall"][0])}). Both versions also got a prompt line to batch calls; low effort did not.</p>
 <p><strong>goose</strong> first looked much slower. Our sandbox lacked Werkzeug, so its test suite hung; we use a rerun of those five tasks. Adding three more reruns, picked after seeing results, would read {pct(g_wide_cost[0])} cost and {pct(g_wide_wall[0])} time.</p>
 </section>
 
@@ -424,14 +424,14 @@ def build():
 <summary>Method and limits</summary>
 <ul>
 <li>Tasks are real, fixed bugs from public Python projects. The agent gets the old code and a bug report; hidden tests decide.</li>
-<li>Model: <a href="https://huggingface.co/deepseek-ai">DeepSeek V4.1 Flash</a> on <a href="https://fireworks.ai/">Fireworks</a> flex, a shared service, so times vary.</li>
+<li>Model: <a href="https://huggingface.co/deepseek-ai">DeepSeek V4.1 Flash</a> (version 1214) on <a href="https://fireworks.ai/">Fireworks</a> flex, a shared service, so times vary.</li>
 <li>List prices per million tokens: $0.075 new input, $0.60 output, cached input free.</li>
 <li>Default effort ran beside only one low run. On the heavy tasks that run was the cheapest and fastest of {len(runs_low)}, so default's gap is probably overstated.</li>
 <li>Other setups ran beside a low run, except the pi and goose reruns, which ran just after one.</li>
 <li>The {len(AGAIN)} heavy tasks used the most text in our second full run. That flatters some setups.</li>
 <li>Some tasks had unfair tests or bug reports, and an early checker failed right answers. We fixed both. When every setup fails a task, read the answers.</li>
 <li>DeepSeek Harness ran without log upload, package inventory or one thinking field Fireworks rejects. Three runs hit the time limit.</li>
-<li>Spotlight test: {rn} grep, cat and git log outputs. One agent wrote every goal and needed line. Only public code was sent.</li>
+<li>Spotlight test: {rn} grep, cat, git log and file-list outputs. One agent wrote every goal and needed line. Only public code was sent.</li>
 <li>Until the reruns, the sandbox lacked the projects' packages, for every setup.</li>
 <li><a href="data.json">Every run we count, as data</a>, and the <a href="https://github.com/chimera-defi/chimericlabs-llc/blob/main/scripts/build_agent_speed_page.py">script that computes this page</a>. One run was discarded because two tests shared its folder.</li>
 </ul>
