@@ -512,7 +512,7 @@
         <tr>
           <td data-label="Layer">Validator signatures</td>
           <td data-label="Today">BLS12-381, combined into one aggregate signature</td>
-          <td data-label="Plan">Hash-based leanXMSS signatures. PQ Gasper (<a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a>) aggregates them with leanVM in one SNARK. PQ Orbit (an Ethlabs proposal; target Q1 2027 per research pass, not an EF-confirmed date) skips aggregation and leanVM and caps the number of large validators attesting each epoch, so fewer attest. The Dec 22 core-dev call chose PQ Orbit (<a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>) for Izar</td>
+          <td data-label="Plan">Hash-based leanXMSS signatures. PQ Gasper (<a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a>) aggregates them with leanVM in one SNARK. PQ Orbit (an Ethlabs proposal; target Q1 2027 per research pass, not an EF-confirmed date) skips aggregation and leanVM and caps attesters at 8,192 per epoch: up to 6,144 mostly large validators, plus 2,048 drawn at random from the rest. The Dec 22 core-dev call chose PQ Orbit (<a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>) for Izar</td>
         </tr>
         <tr>
           <td data-label="Layer">Validator registration</td>
@@ -918,7 +918,7 @@
           <td><a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a></td>
           <td>PQ consensus signatures</td>
           <td>2026-12-03</td>
-          <td>The actual fork: BLS replaced by XMSS (hash-based) + STARKs. Removes BLS-signed credential changes. Validators on 0x00 at fork = no withdrawal address (funds locked). Unregistered validators exit at the fork, bypass the normal exit queue, but then wait an extended delay before becoming withdrawable.</td>
+          <td>The base draft for the fork: BLS replaced by XMSS (hash-based) + STARK proofs. PQ Orbit (draft EIP-8558) builds on it and removes the attestation proofs. Removes BLS-signed credential changes. Validators on 0x00 at fork = no withdrawal address (funds locked). Unregistered validators exit at the fork, bypass the normal exit queue, but then wait an extended delay before becoming withdrawable.</td>
         </tr>
       </tbody>
     </table>
@@ -1034,7 +1034,7 @@
       <p class="cap">89-second animated explainer · ChimericLabs · 2026-12-13</p>
     </div>
     <p>Twelve annotated stills, one per scene. Nine were redrawn on 14 Dec 2026 to match this page, so they differ from the video. The narration script is also available as <a href="../../validator-keys-film-script.md">plain text</a>.</p>
-    <p><em>Corrections, 14 and 24 Dec 2026:</em> The video predates these corrections; where it differs, the text on this page governs. It gives no date for Hegotá, but the EF targets Q1 2027. Draft EIP-8483 now accepts 0x01 and 0x02 for PQ key registration, but 0x01 registrations may not carry over. Plan the switch to 0x02 for January. Switching a single validator does not pause rewards. In the video, scene 8 (54 s) counts every validator in one slot. About 22,000 attestations at 2.2 KB each would total roughly 49 MB per slot. Stills 9 and 10 below also predate Dec 24: PQ Orbit does not use STARK proofs, and EIP-8483 no longer requires 0x02.</p>
+    <p><em>Corrections, 14 and 24 Dec 2026:</em> The video predates these corrections; where it differs, the text on this page governs. It gives no date for Hegotá, but the EF targets Q1 2027. Draft EIP-8483 now accepts 0x01 and 0x02 for PQ key registration, but 0x01 registrations may not carry over. Plan the switch to 0x02 for January. Switching a single validator does not pause rewards. In the video, scene 8 (54 s) counts every validator in one slot. About 22,000 attestations at 2.2 KB each would total roughly 49 MB per slot. Stills 8, 9 and 10 below also predate Dec 24: PQ signing does not require consolidation first, PQ Orbit does not use STARK proofs, and EIP-8483 no longer requires 0x02.</p>
     <p>Vitalik estimated ~78 bits for BN254. Guillemet questioned how that estimate accounts for memory costs. Drake gave ~85 bits as a conditional example for secp256k1. He did not report a measured drop from 128 bits. Neither figure describes BLS12-381. Drake’s own Dec 3 X post is the primary source. The EF’s Dec 6 post was the BN254 security warning.</p>
   <section class="scene" id="s01">
     <div class="scene-num">Scene 01 · s01</div>
