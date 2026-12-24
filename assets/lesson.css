@@ -61,6 +61,7 @@ a.skip, a.site-brand, .art-crumb a { min-height: 44px; display: inline-flex; ali
 .lesson :is(.stack, .ex) thead th { text-transform: none; }
 .lesson :is(.stack, .ex) tbody th { font-weight: 700; }
 .lesson .stack :is(th, td) { font-size: .9375rem; line-height: 1.5; }
+.lesson .stack th a { white-space: nowrap; }
 .lesson .ex .small { display: block; font-weight: 400; }
 .lesson .ex td:has(> .bar) { width: 45%; }
 .lesson :is(.stack, .ex) .y { color: var(--chart-3); }
@@ -73,5 +74,6 @@ a.skip, a.site-brand, .art-crumb a { min-height: 44px; display: inline-flex; ali
   .lesson .stack :is(tbody, tr, th, td, caption) { display: block; }
   .lesson .stack tr { padding: var(--space-2) 0; border-top: 1px solid var(--line); }
   .lesson .stack tbody :is(th, td) { padding: var(--space-1) 0; border: 0; }
+  .lesson .stack th a { display: inline-flex; align-items: center; min-height: 44px; }
   .lesson .stack td::before { content: attr(data-l); display: block; font: 600 .75rem var(--f-mono); color: var(--ink-2); }
 }
