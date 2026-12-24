@@ -221,8 +221,8 @@ def donut_html(slices, total, data_through, *, compact=False, folded_note=""):
     aria = (f"Commits by project since October 2025, {total:,} in all, merged or not. Largest: "
             f"{', '.join(top) or 'none'}.")
     private_pct = next((p for s, p in zip(slices, pcts) if s["key"] == OTHER_PRIVATE[0]), 0.0)
-    caption = (f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named; '
-               f'“Other private work” ({private_pct:.1f}%) is unnamed private repos, including Agent Host, Wren '
+    caption = (f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named in this chart; '
+               f'“Other private work” ({private_pct:.1f}%) is unnamed private repos, including Agent Host '
                f'and the Questrade UI adapter. “Trading tools” holds the other unnamed private repos. {folded_note}</figcaption>'
                if compact else
                f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named; '
