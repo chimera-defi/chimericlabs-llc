@@ -28,7 +28,12 @@ const fmt = (value, digits = 1) => value === null || value === undefined
 // Three significant digits, so 0.068 and 187.81 cents both read well everywhere on the page.
 const costText = (value) => value === null ? "not recorded" : value === 0 ? "free"
   : `${value.toLocaleString("en-US", { maximumSignificantDigits: 3 })}¢`;
-const landedCostText = (row) => row.build_lands ? costText(row.cents_per_landed_build) : "none landed";
+// A plan still running but used faster than its price assumes has only a lowest possible cost.
+const atLeast = (row, value) => row.cost_basis === "floor" && value ? `at least ${costText(value)}` : costText(value);
+const goodCostText = (row) => atLeast(row, row.cents_per_good_job);
+const landedCostText = (row) => row.build_lands ? atLeast(row, row.cents_per_landed_build) : "none landed";
+const typeText = (row) => `${KIND_LABEL[row.kind] ?? row.kind}${row.cost_basis === "even" ? ", if it lasts the month" : ""}`;
+const listed = (rows) => new Intl.ListFormat("en", { type: "conjunction" }).format(rows.map((row) => row.provider)).replace(/, and /, " and ");
 const byLandedCost = (a, b) => (a.cents_per_landed_build ?? Infinity) - (b.cents_per_landed_build ?? Infinity) || 0;
 
 const SVG_STYLE = new Set(["fill", "stroke", "font-family"]);
@@ -130,7 +135,7 @@ const drawChart = (d) => {
     width,
     height,
     role: "img",
-    "aria-label": `Bubble chart of ${shown.length} providers. Horizontal axis: cents per good job, log scale, cheapest left, with free providers in a strip at the far left. Vertical axis: ${METRIC[metric].axis}. Bubble area is good jobs. The dashed line marks providers nothing beats on cost and this speed.`
+    "aria-label": `Bubble chart of ${shown.length} providers. Horizontal axis: cents per good job, log scale, cheapest left, with free providers in a strip at the far left. Vertical axis: ${METRIC[metric].axis}. Bubble area is good jobs. The dashed line marks providers with a known cost that nothing beats on cost and this speed. A dashed outline means the real cost is higher.`
   }, host);
   svg.style.width = `${width}px`;
 
@@ -171,7 +176,9 @@ const drawChart = (d) => {
     "font-size": "12", "font-family": "var(--f-mono)"
   }, svg).textContent = "cents per good job (log scale)";
 
-  const frontier = shown.filter((point) => !shown.some((other) =>
+  // A floor is not a known cost, so those plans neither join the line nor beat anyone on it.
+  const costed = shown.filter((row) => row.cost_basis !== "floor");
+  const frontier = costed.filter((point) => !costed.some((other) =>
     other !== point
     && other.cents_per_good_job <= point.cents_per_good_job
     && valueOf(other) >= valueOf(point)
@@ -187,10 +194,10 @@ const drawChart = (d) => {
   }
 
   const tipFor = (row) => [
-    `${row.provider} · ${KIND_LABEL[row.kind] ?? row.kind}`,
+    `${row.provider} · ${typeText(row)}`,
     `Good jobs: ${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)} (${fmt(row.success_pct, 0)}%)`,
     `Builds landed: ${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)} (${fmt(row.land_pct, 0)}%)`,
-    `Cost per good job: ${costText(row.cents_per_good_job)}`,
+    `Cost per good job: ${goodCostText(row)}`,
     `Cost per landed build: ${landedCostText(row)}`,
     `Good jobs per running hour: ${fmt(row.good_jobs_per_running_hour)}`,
     `Tokens/s: ${row.tokens_per_s === null ? "not measured" : fmt(row.tokens_per_s, 0)}`
@@ -205,6 +212,7 @@ const drawChart = (d) => {
       tabindex: "0", role: "img", "aria-label": tipFor(item.row).replace(/\n/g, ". "),
       "data-tip": tipFor(item.row)
     }, svg);
+    if (item.row.cost_basis === "floor") circle.setAttribute("stroke-dasharray", "3 3");
     circle.style.cursor = "pointer";
   }
 
@@ -275,25 +283,29 @@ const drawChart = (d) => {
   lastWidth = width;
 };
 
+const dayCount = (d) => Math.round((new Date(d.end) - new Date(d.start)) / 864e5);
+
 // The answer comes from the data, because data.json is rebuilt daily and the pick can change.
 const drawAnswer = (d) => {
   const pick = d.rows.find((row) => row.best_value);
   if (!pick) return;
   const kept = d.rows.filter((row) => row.verdict === "Keep");
   const strong = (text) => Object.assign(document.createElement("strong"), { textContent: text });
-  const plans = d.rows.some((row) => row.kind === "plan");
+  const plansOn = (basis) => d.rows.filter((row) => row.cost_basis === basis);
   document.getElementById("answer").replaceChildren(
     `For anyone choosing a model provider for coding agents: over the ${d.window}, `, strong(pick.provider),
-    ` had the cheapest landed builds of the paid providers we keep and could price${plans ? ", if a plan's price is spread evenly over the month" : ""}. On that basis a good job, one that left usable work, cost `,
+    ` had the cheapest landed builds of the paid providers we keep and could price${pick.cost_basis === "even" ? ", if its plan lasts the month" : ""}. A good job, one that left usable work, cost `,
     strong(costText(pick.cents_per_good_job)), ". A landed build, one we merged, cost ", strong(costText(pick.cents_per_landed_build)), ".");
 
   const picks = [];
-  if (plans) picks.push(["The catch: ", "a plan only costs that little if it lasts the month. Heavy use like ours has emptied a month's allowance in days, which makes the real cost several times higher and can change this order."]);
-  const runner = kept.filter((row) => row !== pick && row.kind !== "free" && row.cents_per_landed_build !== null).sort(byLandedCost)[0];
-  if (runner) picks.push(["Runner-up: ", `${runner.provider}, at ${costText(runner.cents_per_good_job)} a good job and ${costText(runner.cents_per_landed_build)} a landed build.`]);
+  const ranOut = plansOn("used"), running = plansOn("floor");
+  if (ranOut.length) picks.push(["Plans that ran out: ", `${listed(ranOut)}. Each is charged for the allowance it used, not for ${dayCount(d)} days of a month.`]);
+  if (running.length) picks.push(["Plans used fast: ", `${listed(running)} had not run out, but used the allowance faster than an even spread over the month. Their real cost is higher than the figure shown, so they cannot be named cheapest.`]);
+  const runner = kept.filter((row) => row !== pick && row.kind !== "free" && row.cost_basis !== "floor" && row.cents_per_landed_build !== null).sort(byLandedCost)[0];
+  if (runner) picks.push(["Runner-up: ", `${runner.provider}, at ${costText(runner.cents_per_good_job)} a good job and ${costText(runner.cents_per_landed_build)} a landed build${runner.cost_basis === "even" ? ", if its plan lasts the month" : ""}.`]);
   const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best, pick);
   picks.push(["Speed: ", `${pick.provider} did ${fmt(pick.good_jobs_per_running_hour)} good jobs per hour of run time${fastest === pick
-    ? ", the most of any we keep." : `. ${fastest.provider} did ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${costText(fastest.cents_per_good_job)} each`}.`}`]);
+    ? ", the most of any we keep." : `. ${fastest.provider} did ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${goodCostText(fastest)} each`}.`}`]);
   const free = kept.filter((row) => row.kind === "free");
   if (free.length) picks.push(["Free: ", `${free.map((row) => `${row.provider} (${fmt(row.land_pct, 0)}%)`).join(" and ")} cleared our bar: at least 20% of builds landed.`]);
   document.getElementById("picks").replaceChildren(...picks.map(([label, text]) => {
@@ -308,8 +320,8 @@ const drawAnswer = (d) => {
 const drawTable = (d) => {
   tbody.replaceChildren();
   const columns = [
-    { label: "Type", value: (row) => KIND_LABEL[row.kind] ?? row.kind },
-    { label: "Cost per good job", value: (row) => costText(row.cents_per_good_job), num: true },
+    { label: "Type", value: typeText },
+    { label: "Cost per good job", value: goodCostText, num: true },
     { label: "Cost per landed build", value: landedCostText, num: true },
     { label: "Good jobs per running hour", value: (row) => fmt(row.good_jobs_per_running_hour), num: true },
     { label: "Good jobs", value: (row) => `${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)}`, num: true },
