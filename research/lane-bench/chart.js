@@ -28,6 +28,7 @@ const fmt = (value, digits = 1) => value === null || value === undefined
 // Three significant digits, so 0.068 and 187.81 cents both read well everywhere on the page.
 const costText = (value) => value === null ? "not recorded" : value === 0 ? "free"
   : `${value.toLocaleString("en-US", { maximumSignificantDigits: 3 })}¢`;
+const landedCostText = (row) => row.build_lands ? costText(row.cents_per_landed_build) : "none landed";
 const byLandedCost = (a, b) => (a.cents_per_landed_build ?? Infinity) - (b.cents_per_landed_build ?? Infinity) || 0;
 
 const SVG_STYLE = new Set(["fill", "stroke", "font-family"]);
@@ -190,7 +191,7 @@ const drawChart = (d) => {
     `Good jobs: ${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)} (${fmt(row.success_pct, 0)}%)`,
     `Builds landed: ${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)} (${fmt(row.land_pct, 0)}%)`,
     `Cost per good job: ${costText(row.cents_per_good_job)}`,
-    `Cost per landed build: ${costText(row.cents_per_landed_build)}`,
+    `Cost per landed build: ${landedCostText(row)}`,
     `Good jobs per running hour: ${fmt(row.good_jobs_per_running_hour)}`,
     `Tokens/s: ${row.tokens_per_s === null ? "not measured" : fmt(row.tokens_per_s, 0)}`
   ].join("\n");
@@ -280,20 +281,21 @@ const drawAnswer = (d) => {
   if (!pick) return;
   const kept = d.rows.filter((row) => row.verdict === "Keep");
   const strong = (text) => Object.assign(document.createElement("strong"), { textContent: text });
+  const plans = d.rows.some((row) => row.kind === "plan");
   document.getElementById("answer").replaceChildren(
-    "For anyone choosing a model provider for coding agents: ", strong(pick.provider),
-    ` was the best value over these ${d.window.split(" to ")[0]}, among the paid providers we could price. A good job, one that left usable work, cost `,
+    `For anyone choosing a model provider for coding agents: over the ${d.window}, `, strong(pick.provider),
+    ` had the cheapest landed builds of the paid providers we keep and could price${plans ? ", if a plan's price is spread evenly over the month" : ""}. On that basis a good job, one that left usable work, cost `,
     strong(costText(pick.cents_per_good_job)), ". A landed build, one we merged, cost ", strong(costText(pick.cents_per_landed_build)), ".");
 
   const picks = [];
+  if (plans) picks.push(["The catch: ", "a plan only costs that little if it lasts the month. Heavy use like ours has emptied a month's allowance in days, which makes the real cost several times higher and can change this order."]);
   const runner = kept.filter((row) => row !== pick && row.kind !== "free" && row.cents_per_landed_build !== null).sort(byLandedCost)[0];
   if (runner) picks.push(["Runner-up: ", `${runner.provider}, at ${costText(runner.cents_per_good_job)} a good job and ${costText(runner.cents_per_landed_build)} a landed build.`]);
   const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best, pick);
   picks.push(["Speed: ", `${pick.provider} did ${fmt(pick.good_jobs_per_running_hour)} good jobs per hour of run time${fastest === pick
-    ? ", the most of any we keep." : `. ${fastest.provider} did ${fmt(fastest.good_jobs_per_running_hour)}, at ${costText(fastest.cents_per_good_job)} each.`}`]);
+    ? ", the most of any we keep." : `. ${fastest.provider} did ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${costText(fastest.cents_per_good_job)} each`}.`}`]);
   const free = kept.filter((row) => row.kind === "free");
   if (free.length) picks.push(["Free: ", `${free.map((row) => `${row.provider} (${fmt(row.land_pct, 0)}%)`).join(" and ")} cleared our bar: at least 20% of builds landed.`]);
-  if (pick.kind === "plan") picks.push(["The catch: ", `${pick.provider} is a monthly plan, and these costs assume it lasts the month. Fewer jobs, or running out early, would raise them.`]);
   document.getElementById("picks").replaceChildren(...picks.map(([label, text]) => {
     const item = document.createElement("li");
     item.append(strong(label), text);
@@ -308,7 +310,7 @@ const drawTable = (d) => {
   const columns = [
     { label: "Type", value: (row) => KIND_LABEL[row.kind] ?? row.kind },
     { label: "Cost per good job", value: (row) => costText(row.cents_per_good_job), num: true },
-    { label: "Cost per landed build", value: (row) => costText(row.cents_per_landed_build), num: true },
+    { label: "Cost per landed build", value: landedCostText, num: true },
     { label: "Good jobs per running hour", value: (row) => fmt(row.good_jobs_per_running_hour), num: true },
     { label: "Good jobs", value: (row) => `${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)}`, num: true },
     { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
@@ -348,7 +350,7 @@ const drawTable = (d) => {
     if (item.best_value) {
       const badge = document.createElement("span");
       badge.className = "best";
-      badge.textContent = "Best value";
+      badge.textContent = "Lowest cost";
       verdict.append(" ", badge);
     }
     tr.append(verdict);

@@ -37,7 +37,7 @@
 .verdict-table tr.group-row th { padding: var(--space-4) 0 var(--space-1); border-bottom: 1px solid var(--ink); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-align: left; }
 .verdict-table .best { display: inline-block; margin-left: 2px; padding: 0 6px; border: 1px solid var(--accent-ink); border-radius: 999px; color: var(--accent-ink); font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 /* Eleven columns do not fit the article column, so the table runs wider on a desktop. */
-@media (min-width: 900px) { #verdicts { width: min(76rem, calc(100vw - 80px)); } .verdict-table td.verdict { min-width: 11rem; } .verdict-table td:not(.num) { text-align: left; } }
+@media (min-width: 900px) { #verdicts { width: min(76rem, calc(100vw - 80px)); } .verdict-table td.verdict { min-width: 11rem; } .verdict-table td:not(.num), .verdict-table thead th:nth-child(2), .verdict-table thead th:last-child { text-align: left; } }
 @media (max-width: 640px) {
   .verdict-table tr.group-row { padding: var(--space-4) 0 0; border-top: 0; }
   .verdict-table tr.group-row th { display: block; }
@@ -136,7 +136,7 @@
 <p>Success covers every job type; landed covers builds only. <span id="example"></span></p>
 <div class="scroll">
 <table class="verdict-table">
-<caption>Cheapest landed build first. We keep those that land at least 20% of builds. Best value is the cheapest landed build among the paid ones we keep.</caption>
+<caption>Cheapest landed build first. We keep those that land at least 20% of builds. Lowest cost marks the cheapest landed build among the paid ones we keep, if plans last the month.</caption>
 <thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Cost per good job</th><th scope="col">Cost per landed build</th><th scope="col">Good jobs per running hour</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Builds landed</th><th scope="col">Landed %</th><th scope="col">Tokens/s</th><th scope="col">Verdict</th></tr></thead>
 <tbody id="verdict-body"></tbody>
 </table>

@@ -215,7 +215,7 @@ def build(con, until):
         "A good build leaves a commit or a named report. A good review or scan leaves a written verdict. A good plan job finishes without failing.",
         "A landed build was merged into the project's main branch.",
         "Good jobs per running hour is good jobs divided by the hours that provider's jobs ran.",
-        f"A plan's cost is {days}/30 of the monthly price in force. It is not a per-job charge, and it assumes the plan lasts the month.",
+        f"A plan's cost is {days}/30 of the monthly price in force. It is not a per-job charge, and it assumes the plan lasts the month. A plan that runs out early really costs more.",
         "Cost per good job is a provider's whole cost in the window divided by its good jobs. Cost per landed build divides the same cost by landed builds, so it includes reviews and failed jobs.",
         "Pay-as-you-go and trial cost is the recorded cost, reported or estimated, and counts only jobs that have one. When under half of a provider's jobs have one, the cost shows as not recorded.",
         f"Keep or drop is judged on builds only. Reviews, scans and plan jobs do not count. Providers with fewer than {MIN_JOBS} builds are not judged.",
