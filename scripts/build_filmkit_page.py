@@ -68,13 +68,54 @@ def card(f):
             f'<p class="figcap">{f["line"]}</p>\n{note}</section>\n')
 
 
+def grouped_body(films, groups):
+    by_id = {f["id"]: f for f in films}
+    seen, toc, parts = [], [], []
+    for g in groups:
+        gid, gtitle = g.get("id"), g.get("title")
+        if not isinstance(gid, str) or not gid.strip() or not isinstance(gtitle, str) or not gtitle.strip():
+            sys.exit("films.json: each group needs a non-empty id and title")
+        gfilms = [by_id.get(fid) for fid in g.get("films", [])]
+        if any(f is None for f in gfilms):
+            sys.exit(f"films.json: group {gid} names an unknown film")
+        seen.extend(f["id"] for f in gfilms)
+        labels = g.get("labels") or {}
+        items = "".join(f'<li><a href="#{attr(f["id"])}">{txt(labels.get(f["id"]) or f.get("toc") or f["title"])}</a></li>'
+                        for f in gfilms)
+        toc.append(f'<li class="toc-group"><a href="#{attr(gid)}">{txt(gtitle)}</a><ol>{items}</ol></li>')
+        intro = ""
+        if g.get("blurb"):
+            intro += f'<p class="film-group-note">{txt(g["blurb"])}</p>\n'
+        if g.get("style"):
+            intro += f'<p class="film-group-style">{txt(g["style"])}</p>\n'
+        parts.append(f'<section class="film-group" id="{attr(gid)}">\n'
+                     f'<h2 class="film-group-h">{txt(gtitle)}</h2>\n{intro}'
+                     + "".join(card(f) for f in gfilms) + "</section>\n")
+    if sorted(seen) != sorted(f["id"] for f in films):
+        sys.exit("films.json: groups must list each film exactly once")
+    toc.append('<li class="toc-group"><a href="#credits">Credits</a></li>')
+    return "".join(toc), "\n" + "".join(parts)
+
+
 def build(text, data):
     films = data["films"]
-    toc = "".join(f'<li><a href="#{attr(f["id"])}">{txt(f["title"])}</a></li>' for f in films) + '<li><a href="#credits">Credits</a></li>'
-    credits = "".join(f'<p class="small">{txt(f["title"])}: {f["credits"]}</p>\n' for f in films)
-    body = ("\n" + "".join(card(f) for f in films) + '<footer>\n<h2 id="credits">Credits</h2>\n' + credits
-            + '<p class="small">Not affiliated with or endorsed by any person or company named or shown.</p>\n'
-            + '<p class="small">On behalf of ChimericLabs.</p>\n</footer>\n')
+    if data.get("groups"):
+        toc, body = grouped_body(films, data["groups"])
+    else:
+        toc = "".join(f'<li><a href="#{attr(f["id"])}">{txt(f["title"])}</a></li>' for f in films) + '<li><a href="#credits">Credits</a></li>'
+        body = "\n" + "".join(card(f) for f in films)
+    creds = data.get("credits")
+    if creds:
+        if not isinstance(creds, list) or any(
+                not isinstance(c, dict) or not isinstance(c.get("label"), str)
+                or not isinstance(c.get("text"), str) for c in creds):
+            sys.exit("films.json: credits must be a list of label and text strings")
+        credits = "".join(f'<p class="small">{txt(c["label"])}: {c["text"]}</p>\n' for c in creds)
+    else:
+        credits = "".join(f'<p class="small">{txt(f["title"])}: {f["credits"]}</p>\n' for f in films)
+    body += ('<footer>\n<h2 id="credits">Credits</h2>\n' + credits
+             + '<p class="small">Not affiliated with or endorsed by any person or company named or shown.</p>\n'
+             + '<p class="small">On behalf of ChimericLabs.</p>\n</footer>\n')
     text = fill(text, "toc", toc)
     text = fill(text, "count", WORDS[len(films)].capitalize() if len(films) < len(WORDS) else str(len(films)))
     text = fill(text, "films", body)
@@ -107,7 +148,7 @@ def main():
         for key in ("seconds", "w", "h"):
             if isinstance(f[key], bool) or not isinstance(f[key], (int, float)) or f[key] <= 0:
                 sys.exit(f"films.json: film {fid} field {key} must be a positive number")
-        for key in ("kicker", "note"):
+        for key in ("kicker", "note", "toc"):
             if key in f and not isinstance(f[key], str):
                 sys.exit(f"films.json: film {fid} field {key} must be a string")
         if "link" in f and not (isinstance(f["link"], (list, tuple)) and len(f["link"]) == 2
