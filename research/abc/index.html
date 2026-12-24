@@ -155,8 +155,8 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <tr><th scope="row">Are the statements public?</th><td><span class="chip done">Yes</span></td><td>41 files, posted 7 December.</td></tr>
 <tr><th scope="row">Are the proofs public?</th><td><span class="chip done">Yes</span></td><td>Posted 14 December. A <a href="https://math.mit.edu/~drew/abc-lean/">shorter rewrite</a> followed on 18 December.</td></tr>
 <tr><th scope="row">Did an outsider check them?</th><td><span class="chip done">Passed</span></td><td>All 41, by computer, <a href="https://www.scientificamerican.com/article/anthropics-game-changing-math-results-verified-by-independent-mathematician/">finished 14 December</a>.</td></tr>
-<tr><th scope="row">Do the statements match the famous problems?</th><td><span class="chip">Open</span></td><td>The computer check does not settle this.</td></tr>
-<tr><th scope="row">Is there a paper or peer review?</th><td><span class="chip">None found</span></td><td>We looked for both and found neither.</td></tr>
+<tr><th scope="row">Do the statements match the famous problems?</th><td><span class="chip">Open</span></td><td>The computer check does not settle this. There is <a href="#where">partial support for abc itself</a>.</td></tr>
+<tr><th scope="row">Is there a paper or peer review?</th><td><span class="chip">None found</span></td><td>We found neither for this proof.</td></tr>
 </tbody></table></div>
 <p class="hero-actions"><a class="primary" href="#claim">Start the seven steps</a><a href="https://x.com/intent/post?text=Did%20Claude%20prove%20the%20abc%20conjecture%3F%20The%20proof%20passed%20a%20computer%20check%20at%20MIT.%20It%20has%20not%20been%20peer%20reviewed.&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fabc%2F" target="_blank" rel="noopener noreferrer">Share on X</a></p>
 <p class="hero-src">Want it slower? Three illustrated lessons go one picture at a time: <a href="claim/">the claim</a>, <a href="pillars/">the pillars</a> and <a href="primes/">primes and radicals</a>. They were written before the proofs came out.</p>
@@ -204,7 +204,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <details class="more"><summary>How the check was done, and why some people objected</summary>
 <ul>
 <li><strong>Size.</strong> The proofs run to 14,579,190 lines of Lean, with many files counted more than once.</li>
-<li><strong>Result.</strong> <a href="https://math.mit.edu/~drew/alpoge-anon-claude/">All 448 checks passed</a>. So did all 50 full replays of a proof with everything it relies on.</li>
+<li><strong>Result.</strong> <a href="https://math.mit.edu/~drew/alpoge-anon-claude/">All 448 checks passed</a>. So did all 50 full replays of a proof with everything it relies on. On the first run Lean itself accepted every proof, but some of the extra checkers stopped early on some files. Twelve edits, none changing a statement, got every checker through.</li>
 <li><strong>Assumptions.</strong> The proofs rest only on Lean&rsquo;s three standard axioms, the basic rules it takes for granted.</li>
 <li><strong>Objection.</strong> The first release had scrambled names, which made it hard to read. <a href="https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/">Quanta reports wide criticism</a> of that. Sutherland understood it was done to avoid leaking details of Anthropic&rsquo;s internal model. He posted a readable edition on 16 December.</li>
 <li><strong>Shorter version.</strong> Luke Sernau&rsquo;s <a href="https://math.mit.edu/~drew/abc-lean/">rewrite</a> is 558,981 lines, and it passes too. Of the 41 statements, 40 were shown to follow from it.</li>
@@ -222,7 +222,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <p>Many old puzzles ask how large the answers to an equation can get. The claim sets a limit for four of them:</p>
 <ul>
 <li><strong>Fermat&rsquo;s Last Theorem:</strong> a second proof for large powers.</li>
-<li><strong>Mordell:</strong> how large the fraction points on a curve with holes can be.</li>
+<li><strong>Mordell:</strong> how large the fraction points on a curve with two or more holes can be.</li>
 <li><strong>Roth:</strong> how close a fraction can get to a number like &radic;2.</li>
 <li><strong>Skolem:</strong> whether a sequence made by a rule ever hits zero.</li>
 </ul>
@@ -356,7 +356,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </section>
 
 <section class="step" id="more" data-step="8">
-<details class="sd"><summary><span class="fl-label">Step 8 of 8</span><h2>Go deeper: eleven more films</h2></summary>
+<details class="sd"><summary><span class="fl-label">Step 8 of 8 &middot; optional</span><h2>Go deeper: eleven more films</h2></summary>
 <p>Each film stands alone. They were made before the MIT check was published, so their status lines are out of date.</p>
 <details class="fgroup" id="films-abc"><summary><h3>Understand abc better: 3 films</h3></summary>
 <h4>Sums that break the pattern <span class="part">Part 3</span></h4>
@@ -410,7 +410,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <!-- /share:bar -->
 </div>
 <h4 id="film-szpiro">Elliptic curves and Szpiro&rsquo;s conjecture <span class="part">Chapter A</span></h4>
-<p>Every sum a + b = c can be turned into an elliptic curve, a looping curve with its own arithmetic. The curve&rsquo;s size tracks c, and the primes where it breaks down track rad. Szpiro&rsquo;s conjecture limits the first by the second.</p>
+<p>Every sum a + b = c can be turned into an elliptic curve, a looping curve with its own arithmetic. The curve&rsquo;s size tracks a &times; b &times; c, and the primes where it breaks down track rad. Szpiro&rsquo;s conjecture limits the first by the second.</p>
 <div class="clip">
 <video controls playsinline preload="none" poster="abc-ch-szpiro-poster.jpg" width="720" height="900" aria-label="Chapter A: Elliptic curves and Szpiro's conjecture"><source src="abc-ch-szpiro.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Chapter A: Elliptic curves and Szpiro&#x27;s conjecture">
@@ -446,7 +446,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <!-- /share:bar -->
 </div>
 <h4 id="film-lfunc">The Riemann hypothesis for bigger number systems <span class="part">Chapter D</span></h4>
-<p>The Riemann hypothesis says where one function&rsquo;s zeros sit. November&rsquo;s proof covered it and a close family, the Dirichlet L-functions. December&rsquo;s statement covers every number field. The film also shows why encryption is untouched.</p>
+<p>The Riemann hypothesis says where one function&rsquo;s zeros sit. Alpöge&rsquo;s separate November proof covered it and a close family, the Dirichlet L-functions. December&rsquo;s statement covers every number field. The film also shows why encryption is untouched.</p>
 <div class="clip">
 <video controls playsinline preload="none" poster="abc-ch-lfunc-poster.jpg" width="720" height="900" aria-label="Chapter D: L-functions, ERH, Artin and Dedekind"><source src="abc-ch-lfunc.mp4" type="video/mp4"></video>
 <!-- share:bar video --><div class="share" role="group" aria-label="Share Chapter D: L-functions, ERH, Artin and Dedekind">
@@ -521,7 +521,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 <h2>What would settle it</h2>
 <p>Two things are left, and both need people.</p>
 <ul>
-<li><strong>Confirm the statements.</strong> Someone has to confirm that each one says what the famous conjecture says. That is harder here, because they <a href="https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/">rely on a lot of new code</a> rather than Lean&rsquo;s shared library. Michael Rubinstein at Waterloo has written all 41 in ordinary maths.</li>
+<li><strong>Confirm the statements.</strong> Someone has to confirm that each one says what the famous conjecture says. That is harder here, because they <a href="https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/">rely on a lot of new code</a> rather than Lean&rsquo;s shared library. Michael Rubinstein at Waterloo has written all 41 in ordinary maths. Sutherland also <a href="https://math.mit.edu/~drew/alpoge-anon-claude/release/bridges/">showed in Lean</a> that two of them, abc and the Riemann hypothesis for number fields, imply versions written separately by the Formal Conjectures project.</li>
 <li><strong>Understand the proof.</strong> Number theorists still need to weigh the new definition that Alpöge says unlocked everything.</li>
 </ul>
 <p>Quanta reported on 17 December that mathematicians seem on their way to accepting the results.</p>
@@ -537,7 +537,7 @@ a.skip, a.site-brand, .art-crumb a, #sources-top li a { min-height: 44px; displa
 </section>
 
 <section class="extra" id="sources-top"><details class="sd"><summary><span class="fl-label">Where this comes from</span><h2 id="sources">Sources and credits</h2></summary>
-<p>We found no paper and no arXiv preprint as of 24 December 2026. What the files say comes from reading them, plus the Vibe Math Lab articles.</p>
+<p>We found no paper and no arXiv preprint for Alpöge&rsquo;s proof as of 24 December 2026. What the files say comes from reading them, plus the Vibe Math Lab articles.</p>
 <ul class="srcs">
 <li><span class="fl-label">Primary</span> <a href="https://x.com/__alpoge__/status/2130080183470411888">Levent Alpöge, post on X, 7 December 2026</a><br><span class="small">The announcement: he and an unnamed colleague list the results claimed, starting with abc.</span></li>
 <li><span class="fl-label">Primary</span> <a href="https://alpo.ge/statements_only.tar.gz">statements_only.tar.gz, posted 7 December 2026</a><br><span class="small">The 41 statement files, 7,424 lines. We opened them; each ends in <code>sorry</code>.</span></li>
