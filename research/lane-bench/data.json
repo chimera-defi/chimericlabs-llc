@@ -4,14 +4,14 @@
  "start": "2026-12-22T01:00Z",
  "end": "2026-12-24T01:00Z",
  "notes": [
-  "Window: 48 hours to 2026-12-24 01:00 UTC; jobs are counted from their start time and each build brief once per provider, so retries do not inflate a denominator.",
-  "Good jobs are the swarm's shared success count (a build: a commit or a named report; a review: a VERDICT line). Good jobs per running hour = good jobs divided by the hours those jobs ran.",
-  "Cost per good job: plan lanes use the plan price in force for 2/30 of a month divided by good jobs (not a per-job charge); pay-as-you-go and trial lanes use their telemetry cost (reported or estimated); free lanes are 0 and a paid lane whose cost is not metered is blank. Pay-as-you-go and trial cost per good job counts only good jobs with a recorded cost, and cost is blank when under half a lane's jobs have one. Plan prices appear nowhere on the page.",
-  "Keep or drop is judged on builds only: landed build briefs divided by build briefs, kept at 20% or more. Reviews, scans and plan jobs are not in the denominator. Providers with fewer than 10 build briefs are not judged.",
-  "Best value is the kept non-free provider with the lowest cost per landed build.",
-  "Savant and SubQ are one group (the SubQ Savant lanes). SubQ is paid, but its per-call cost is not recorded in telemetry, so the group's cost is left blank rather than shown as 0.",
-  "Tokens/s is the median over measured runs and is blank under 10 runs.",
-  "Lanes with fewer than 10 jobs in the window (hy4free, omp, primepaid) and lanes without jobs in the window are left out. No quota, renewal or account details are shown.",
+  "The window is 48 hours, to 2026-12-24 01:00 UTC. Jobs are counted from their start time. Each build counts once per provider, so retries do not lower the landed share.",
+  "Good jobs per running hour is good jobs divided by the hours that provider's jobs ran.",
+  "Plan cost is 2/30 of the monthly price in force, divided by good jobs. Nobody is billed per job. It assumes the plan lasts the month.",
+  "Pay-as-you-go and trial cost is the recorded cost, reported or estimated. It is divided only by good jobs with a recorded cost. When under half of a provider's jobs have one, the cost shows as not recorded.",
+  "Keep or drop is judged on builds only. Reviews, scans and plan jobs do not count. Providers with fewer than 10 builds are not judged.",
+  "Savant and SubQ are counted as one provider. SubQ is paid, but its cost per call is not recorded, so no cost is shown.",
+  "Tokens/s is the median over measured runs, and blank under 10 runs.",
+  "Providers with fewer than 10 jobs in the window are left out.",
   "Claude plan jobs and Claude API jobs on models larger than Haiku are not shown."
  ],
  "rows": [

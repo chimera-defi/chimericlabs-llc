@@ -104,7 +104,7 @@ class LaneBench(unittest.TestCase):
         self.assertEqual(data["end"], "2026-12-22T08:00Z")
         keys = set().union(*(r.keys() for r in data["rows"]))
         self.assertEqual(keys, set(lbd.PUBLIC_ROW_KEYS))
-        text = json.dumps(data["rows"]).lower()  # the notes name "quota" on purpose; the rows must not
+        text = json.dumps(data["rows"]).lower()
         for word in ("api_key", "secret", "monthly_usd", "quota", "session_text", "prompt", "price"):
             self.assertNotIn(word, text, word)
 
@@ -172,7 +172,7 @@ class LaneBench(unittest.TestCase):
         self.assertNotIn("Claude API (larger models)", names)
         notes = " ".join(json.loads(out.read_text())["notes"])
         self.assertNotIn("apiopus", notes)
-        self.assertIn("(hamster, mystery)", notes)
+        self.assertNotIn("mystery", notes)  # the notes never name a lane id
         self.assertIn("models larger than Haiku are not shown", notes)
         self.assertEqual(sorted(names), ["DeepSeek paid (Zen)", "Fireworks", "OpenCode Free"])  # 10+ jobs only
 

@@ -17,6 +17,8 @@
 <style>
 /* This page only: byline spacing, the chart controls and a table that stacks on a phone. */
 .byline { margin-top: var(--space-2); }
+.picks { margin: var(--space-3) 0 0; padding-left: 1.2rem; }
+.picks li { margin-top: var(--space-1); }
 .lane-chart { margin: var(--space-5) 0 0; }
 .chart-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
 .seg { display: inline-flex; border: 1px solid var(--line); }
@@ -31,7 +33,7 @@
 .chart-names p { margin: 0; }
 .chart-names ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: var(--space-1) 0 0; padding: 0; }
 #chart-tip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ink-2); border-radius: 4px; padding: var(--space-2) var(--space-3); font-size: .8125rem; line-height: 1.45; white-space: pre-wrap; max-width: min(22rem, calc(100vw - 16px)); box-shadow: 0 6px 20px rgb(var(--ink-rgb) / .18); display: none; }
-.verdict-table td.num { font-variant-numeric: tabular-nums; }
+.verdict-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .verdict-table tr.group-row th { padding: var(--space-4) 0 var(--space-1); border-bottom: 1px solid var(--ink); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-align: left; }
 .verdict-table .best { display: inline-block; margin-left: 2px; padding: 0 6px; border: 1px solid var(--accent-ink); border-radius: 999px; color: var(--accent-ink); font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 /* Eleven columns do not fit the article column, so the table runs wider on a desktop. */
@@ -94,15 +96,28 @@
 <p class="fl-label">Lab notes · <time data-date></time></p>
 <h1>Which provider gets the most good work per dollar</h1>
 <p class="small byline">On behalf of ChimericLabs</p>
+
+<div id="foreword">
+<p class="art-lede" id="answer">For anyone choosing a model provider for coding agents. We ran real jobs on many providers and compared what the good ones cost.</p>
+<ul id="picks" class="picks"></ul>
+</div>
+
+<nav class="art-toc" aria-label="On this page">
+<p class="toc-h">On this page</p>
+<ol>
+<li><a href="#chart">Cost against speed</a></li>
+<li><a href="#terms">Good jobs and landed builds</a></li>
+<li><a href="#verdicts">Every provider</a></li>
+<li><a href="#method">Method</a></li>
+</ol>
+</nav>
 </header>
 
 <div class="art-col">
 
-<section id="foreword">
-<p>We ran one shared queue of build, review, scan and plan jobs across <span data-count></span> model providers over <span data-span></span>. Here is what a good job cost on each, how quickly the good jobs came, and whether the provider's builds actually landed.</p>
-</section>
-
 <section id="chart">
+<h2>Cost against speed</h2>
+<p>We split one queue of build, review, scan and plan jobs across <span data-count>many</span> providers. Up and to the left is better.</p>
 <figure class="lane-chart">
 <div class="chart-toolbar">
 <div class="seg" role="group" aria-label="Measure on the vertical axis">
@@ -113,28 +128,39 @@
 <div id="lane-chart"></div>
 <div id="chart-legend" class="chart-legend" aria-label="Provider type"></div>
 <div id="chart-names" class="chart-names"></div>
-<figcaption class="figcap">Bubble area is good jobs; free providers sit in their own strip at the left, apart from the paid ones. The dashed line follows the providers nothing beats on cost and the chosen speed. Window: <span data-window></span>.</figcaption>
+<figcaption class="figcap">Bigger bubbles did more good jobs; the shaded strip is free. Nothing beats the dashed line on both cost and speed. Providers with no recorded cost are only in the table. Window: <span data-window></span>.</figcaption>
 </figure>
 </section>
 
+<section id="terms">
+<h2>Good jobs and landed builds</h2>
+<dl>
+<dt>Good job</dt><dd>A build that left a commit or a named report, or a review that left a written verdict.</dd>
+<dt>Landed build</dt><dd>A build merged into the project’s main branch.</dd>
+</dl>
+<p>Success covers every job type; landed covers builds only. <span id="example"></span></p>
+</section>
+
 <section id="verdicts">
+<h2>Every provider</h2>
 <div class="scroll">
 <table class="verdict-table">
-<caption>All <span data-count></span> providers, paid and free apart. Keep or drop is judged on landed build briefs only. Window: <span data-window></span>.</caption>
-<thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Cost per good job (cents)</th><th scope="col">Good jobs per running hour</th><th scope="col">Tokens/s</th><th scope="col">Build briefs</th><th scope="col">Landed</th><th scope="col">Land%</th><th scope="col">Verdict</th></tr></thead>
+<caption>All <span data-count></span> providers, cheapest landed build first. We keep those that land at least 20% of builds. Best value is the cheapest landed build among the paid ones we keep.</caption>
+<thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Cost per good job</th><th scope="col">Cost per landed build</th><th scope="col">Good jobs per running hour</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Builds landed</th><th scope="col">Landed %</th><th scope="col">Tokens/s</th><th scope="col">Verdict</th></tr></thead>
 <tbody id="verdict-body"></tbody>
 </table>
 </div>
 </section>
 
 <section id="ending">
-<p>Providers that look alike on price can differ a lot on speed, so urgent work and patient work want different ones. This is a short window of our own queue, and we will update it.</p>
+<p>This is a short window of our own queue, and we will update it.</p>
 <p class="q">— Wren</p>
 </section>
 
 <details id="method">
 <summary>Method</summary>
 <ul id="method-notes"></ul>
+<p><a href="data.json">The numbers behind this page</a></p>
 </details>
 
 </div>

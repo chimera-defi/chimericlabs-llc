@@ -25,7 +25,10 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const fmt = (value, digits = 1) => value === null || value === undefined
   ? ""
   : Number(value).toLocaleString("en-US", { maximumFractionDigits: digits });
-const costText = (value) => value === null ? "not stated" : value === 0 ? "free" : `${fmt(value, 2)}¢`;
+// Three significant digits, so 0.068 and 187.81 cents both read well everywhere on the page.
+const costText = (value) => value === null ? "not recorded" : value === 0 ? "free"
+  : `${value.toLocaleString("en-US", { maximumSignificantDigits: 3 })}¢`;
+const byLandedCost = (a, b) => (a.cents_per_landed_build ?? Infinity) - (b.cents_per_landed_build ?? Infinity) || 0;
 
 const SVG_STYLE = new Set(["fill", "stroke", "font-family"]);
 const svgEl = (tag, attrs, parent) => {
@@ -271,18 +274,47 @@ const drawChart = (d) => {
   lastWidth = width;
 };
 
+// The answer comes from the data, because data.json is rebuilt daily and the pick can change.
+const drawAnswer = (d) => {
+  const pick = d.rows.find((row) => row.best_value);
+  if (!pick) return;
+  const kept = d.rows.filter((row) => row.verdict === "Keep");
+  const strong = (text) => Object.assign(document.createElement("strong"), { textContent: text });
+  document.getElementById("answer").replaceChildren(
+    "For anyone choosing a model provider for coding agents: ", strong(pick.provider),
+    ` was the best value over these ${d.window.split(" to ")[0]}, among the paid providers we could price. A good job, one that left usable work, cost `,
+    strong(costText(pick.cents_per_good_job)), ". A landed build, one we merged, cost ", strong(costText(pick.cents_per_landed_build)), ".");
+
+  const picks = [];
+  const runner = kept.filter((row) => row !== pick && row.kind !== "free" && row.cents_per_landed_build !== null).sort(byLandedCost)[0];
+  if (runner) picks.push(["Runner-up: ", `${runner.provider}, at ${costText(runner.cents_per_good_job)} a good job and ${costText(runner.cents_per_landed_build)} a landed build.`]);
+  const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best, pick);
+  picks.push(["Speed: ", `${pick.provider} did ${fmt(pick.good_jobs_per_running_hour)} good jobs per hour of run time. ${fastest === pick
+    ? "None worth keeping was faster." : `The fastest worth keeping was ${fastest.provider}, at ${fmt(fastest.good_jobs_per_running_hour)}. Its cost per good job: ${costText(fastest.cents_per_good_job)}.`}`]);
+  const free = kept.filter((row) => row.kind === "free");
+  if (free.length) picks.push(["Free: ", `${free.map((row) => `${row.provider} (${fmt(row.land_pct, 0)}%)`).join(" and ")} cleared our bar: at least 20% of builds landed.`]);
+  if (pick.kind === "plan") picks.push(["The catch: ", `${pick.provider} is a monthly plan, and these costs assume it lasts the month. Fewer jobs, or running out early, would raise them.`]);
+  document.getElementById("picks").replaceChildren(...picks.map(([label, text]) => {
+    const item = document.createElement("li");
+    item.append(strong(label), text);
+    return item;
+  }));
+
+  document.getElementById("example").textContent = `So ${pick.provider} shows ${fmt(pick.success_pct, 0)}% success (${fmt(pick.good_jobs, 0)} of ${fmt(pick.jobs, 0)} jobs) but ${fmt(pick.land_pct, 0)}% landed (${fmt(pick.build_lands, 0)} of ${fmt(pick.build_briefs, 0)} builds).`;
+};
+
 const drawTable = (d) => {
   tbody.replaceChildren();
   const columns = [
     { label: "Type", value: (row) => KIND_LABEL[row.kind] ?? row.kind },
-    { label: "Good jobs", value: (row) => fmt(row.good_jobs, 0), num: true },
-    { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
-    { label: "Cost per good job (cents)", value: (row) => costText(row.cents_per_good_job), num: true },
+    { label: "Cost per good job", value: (row) => costText(row.cents_per_good_job), num: true },
+    { label: "Cost per landed build", value: (row) => costText(row.cents_per_landed_build), num: true },
     { label: "Good jobs per running hour", value: (row) => fmt(row.good_jobs_per_running_hour), num: true },
-    { label: "Tokens/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true },
-    { label: "Build briefs", value: (row) => fmt(row.build_briefs, 0), num: true },
-    { label: "Landed", value: (row) => fmt(row.build_lands, 0), num: true },
-    { label: "Land%", value: (row) => row.land_pct === null ? "" : `${fmt(row.land_pct, 0)}%`, num: true }
+    { label: "Good jobs", value: (row) => `${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)}`, num: true },
+    { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
+    { label: "Builds landed", value: (row) => `${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)}`, num: true },
+    { label: "Landed %", value: (row) => row.land_pct === null ? "" : `${fmt(row.land_pct, 0)}%`, num: true },
+    { label: "Tokens/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true }
   ];
   const group = (label) => {
     const tr = document.createElement("tr");
@@ -323,9 +355,9 @@ const drawTable = (d) => {
     tbody.append(tr);
   };
   group("Paid providers");
-  for (const item of d.rows.filter((entry) => entry.kind !== "free")) row(item);
+  for (const item of d.rows.filter((entry) => entry.kind !== "free").sort(byLandedCost)) row(item);
   group("Free providers");
-  for (const item of d.rows.filter((entry) => entry.kind === "free")) row(item);
+  for (const item of d.rows.filter((entry) => entry.kind === "free").sort(byLandedCost)) row(item);
 };
 
 const drawNotes = (d) => {
@@ -337,7 +369,6 @@ const drawNotes = (d) => {
   }
   for (const node of document.querySelectorAll("[data-window]")) node.textContent = d.window;
   for (const node of document.querySelectorAll("[data-count]")) node.textContent = d.rows.length;
-  for (const node of document.querySelectorAll("[data-span]")) node.textContent = d.window.split(" to ")[0];
   for (const node of document.querySelectorAll("[data-date]")) {
     const day = new Date(d.end);
     if (Number.isNaN(day.valueOf())) continue;
@@ -402,6 +433,7 @@ fetch(new URL("data.json", import.meta.url))
   })
   .then((loaded) => {
     data = loaded;
+    drawAnswer(data);
     drawChart(data);
     drawTable(data);
     drawNotes(data);

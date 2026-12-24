@@ -185,11 +185,6 @@ def build(con, until):
     if too_many:
         raise Incomplete(f"unknown lane mapping with 10+ jobs: {too_many}; add it to GROUPS")
     counts = Counter(r["lane"] for r in jobs)
-    thin = set(unknown)  # the note names only lanes that really had under 10 jobs
-    for pid, _, _, lanes in GROUPS:
-        if pid not in PRIVATE_ONLY and 0 < sum(counts[lane] for lane in lanes) < MIN_JOBS:
-            thin |= {lane for lane in lanes if counts[lane]}
-    excluded = sorted(thin)
     hidden = any(counts[lane] for lane in known - public_lanes)
     providers, public, job_rows = [], [], []
     for pid, name, billing, lanes in GROUPS:
@@ -216,14 +211,14 @@ def build(con, until):
     as_of = until.strftime("%Y-%m-%d %H:%M UTC")
     days = HOURS // 24
     notes = [
-        f"Window: {HOURS} hours to {as_of}; jobs are counted from their start time and each build brief once per provider, so retries do not inflate a denominator.",
-        "Good jobs are the swarm's shared success count (a build: a commit or a named report; a review: a VERDICT line). Good jobs per running hour = good jobs divided by the hours those jobs ran.",
-        f"Cost per good job: plan lanes use the plan price in force for {days}/30 of a month divided by good jobs (not a per-job charge); pay-as-you-go and trial lanes use their telemetry cost (reported or estimated); free lanes are 0 and a paid lane whose cost is not metered is blank. Pay-as-you-go and trial cost per good job counts only good jobs with a recorded cost, and cost is blank when under half a lane's jobs have one. Plan prices appear nowhere on the page.",
-        f"Keep or drop is judged on builds only: landed build briefs divided by build briefs, kept at 20% or more. Reviews, scans and plan jobs are not in the denominator. Providers with fewer than {MIN_JOBS} build briefs are not judged.",
-        "Best value is the kept non-free provider with the lowest cost per landed build.",
-        "Savant and SubQ are one group (the SubQ Savant lanes). SubQ is paid, but its per-call cost is not recorded in telemetry, so the group's cost is left blank rather than shown as 0.",
-        "Tokens/s is the median over measured runs and is blank under 10 runs.",
-        f"Lanes with fewer than {MIN_JOBS} jobs in the window ({', '.join(excluded) or 'none'}) and lanes without jobs in the window are left out. No quota, renewal or account details are shown.",
+        f"The window is {HOURS} hours, to {as_of}. Jobs are counted from their start time. Each build counts once per provider, so retries do not lower the landed share.",
+        "Good jobs per running hour is good jobs divided by the hours that provider's jobs ran.",
+        f"Plan cost is {days}/30 of the monthly price in force, divided by good jobs. Nobody is billed per job. It assumes the plan lasts the month.",
+        "Pay-as-you-go and trial cost is the recorded cost, reported or estimated. It is divided only by good jobs with a recorded cost. When under half of a provider's jobs have one, the cost shows as not recorded.",
+        f"Keep or drop is judged on builds only. Reviews, scans and plan jobs do not count. Providers with fewer than {MIN_JOBS} builds are not judged.",
+        "Savant and SubQ are counted as one provider. SubQ is paid, but its cost per call is not recorded, so no cost is shown.",
+        f"Tokens/s is the median over measured runs, and blank under {MIN_SPEED_RUNS} runs.",
+        f"Providers with fewer than {MIN_JOBS} jobs in the window are left out.",
     ] + (["Claude plan jobs and Claude API jobs on models larger than Haiku are not shown."] if hidden else [])
     start, end = a.strftime(FMT), until.strftime(FMT)
     pub = {"window": f"{HOURS} hours to {as_of}", "as_of": as_of, "start": start, "end": end,
