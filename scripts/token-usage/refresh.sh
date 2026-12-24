@@ -89,7 +89,7 @@ else
 fi
 ( cd "$PAGE" && python3 -I build_v5.py && python3 -I build_v5.py --public && python3 -I check_v5.py && python3 -I public_leak_scan.py )
 echo "== $(date +%T) 6/6 copy into repo and run the repo's own check"
-cp --remove-destination "$PAGE/public/index.html" "$REPO/research/token-usage/index.html"
+cp --remove-destination "$PAGE/public/index.html" "$REPO/research/token-usage/data.html"   # every chart and table; front_page.py below writes the short index.html
 python3 -I "$REPO/scripts/share.py" apply "$REPO" >/dev/null   # the generator page has no share tags or bar; Deploy Pages fails without them
 cp --remove-destination "$PAGE/public/data.json" "$REPO/research/token-usage/data.json"
 echo "== $(date +%T) 6b traffic block into data.json (paused consumer masked: its name never ships), snippet copy"
@@ -111,10 +111,11 @@ PY
 if grep -qiE 'kepler|crypto' "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/section10-snippet.html"; then echo "LEAK: paused-consumer or crypto name in traffic output"; exit 1; fi
 # reconcile the daily non-additive series with the totals the build just wrote, then publish them
 python3 -I "$REPO/scripts/token-usage/nonadditive_daily.py" "$PAGE/handoff" "$REPO/research/token-usage/nonadditive_daily.json" "$REPO/research/token-usage/data.json"
-python3 -I "$REPO/scripts/token-usage/provider_model_toggle.py" "$REPO/research/token-usage/index.html" "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/delegate_yield.csv"
+python3 -I "$REPO/scripts/token-usage/provider_model_toggle.py" "$REPO/research/token-usage/data.html" "$REPO/research/token-usage/data.json" "$REPO/research/token-usage/delegate_yield.csv"
 ( cd "$REPO" && node scripts/check-tokens.mjs )
 echo "== $(date +%T) 6c/6 daily table into the repo, then validate it against data.json (one commit definition)"
 cp --remove-destination "$PAGE/handoff/daily.csv" "$PAGE/handoff/monthly.csv" "$REPO/research/token-usage/"
+python3 -I "$REPO/scripts/token-usage/front_page.py"   # after data.json and daily.csv are final: every number on index.html comes from them
 python3 -I "$REPO/scripts/token-usage/validate_daily.py" "$REPO/research/token-usage/daily.csv" "$REPO/research/token-usage/data.json"
 echo "== $(date +%T) 7 research/data/: export token series and check shared data"
 python3 -I "$REPO/scripts/data/export.py" "$PAGE/handoff"

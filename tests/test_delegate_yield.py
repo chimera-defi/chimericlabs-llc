@@ -64,6 +64,32 @@ class DelegateYieldPass(unittest.TestCase):
             a = acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]
             self.assertEqual((a["produced"], a["landed"], a["quality"]), (1, 1, 1))
 
+    def test_deepseek_counts_every_provider_and_cloud_box_once(self):
+        flash = ("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-21")
+        ts = int(datetime.datetime(2026, 12, 21, 12, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+        with tempfile.TemporaryDirectory() as t:
+            host, queue = os.path.join(t, "opencode.db"), os.path.join(t, "telemetry.db")
+            con = sqlite3.connect(host)
+            con.execute("create table session(id text, model text, time_created integer, tokens_input integer, tokens_output integer, "
+                        "tokens_reasoning integer, tokens_cache_read integer, tokens_cache_write integer, cost real)")
+            for i, (prov, mid) in enumerate([
+                    ("opencode-go", "deepseek-v4.1-flash"), ("opencode", "deepseek-v4.1-flash"), ("vercel", "deepseek/deepseek-v4.1-flash"),
+                    ("fireworks", "accounts/fireworks/models/deepseek-v4p1-flash"), ("antseed", "deepseek-v4-1-flash"), ("fireworks", "auto"),
+                    ("flyrouter", "deepseek-v4.1-flash-1214-free"), ("opencode", "nemotron-3.5-lightning-free")]):
+                con.execute("insert into session values(?,?,?,10,0,0,0,0,0)", (f"ses_{i}", json.dumps({"providerID": prov, "id": mid}), ts))
+            con.commit(); con.close()
+            con = sqlite3.connect(queue)
+            con.execute("create table jobs(model text, started text, ended text, where_run text, session_ids text, tok_in_fresh integer, "
+                        "tok_output integer, tok_reasoning integer, tok_cache_read integer, tok_cache_write integer, cost_usd real)")
+            for where, sid in (("box", None), ("box", "ses_0"), ("host", "ses_1"), ("host", None)):  # only the first is not in the host database
+                con.execute("insert into jobs values('fireworks/auto','2026-12-21T01:00:00Z',null,?,?,1,2,3,4,5,null)", (where, sid))
+            con.commit(); con.close()
+            acc = defaultdict(delegate_yield.blank)
+            delegate_yield.opencode_tokens(acc, host, by_model=True)
+            delegate_yield.box_tokens(acc, queue, host, by_model=True)
+        self.assertEqual({k: v["tokens"] for k, v in acc.items()}, {flash: 6 * 10 + 15, ("DeepSeek free", "DeepSeek V4.1 Flash Free", "2026-12-21"): 10})
+        self.assertEqual(delegate_yield.attribution_of_coauthors("Fireworks Auto"), flash[:2])  # its commits land on the row its tokens do
+
     def test_model_names_canonicalize(self):
         self.assertEqual(delegate_yield.model_of_id("subq-savant"), "SubQ Savant")
         self.assertEqual(delegate_yield.model_of_id("SubQ Savant 1.5 Free"), "SubQ Savant 1.5")

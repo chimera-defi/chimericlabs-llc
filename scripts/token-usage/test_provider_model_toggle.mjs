@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const html=readFileSync(new URL('../../research/token-usage/index.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../../research/token-usage/data.html',import.meta.url),'utf8');
 const drawMatch=/(const MODEL_SHARES=[\s\S]*?\nconst drawProviders=\(\)=>\{[\s\S]*?\n\};)\nfunction drawOutcome/.exec(html);
 assert(drawMatch,'model-aware provider drawer missing');
 const listenerMatch=/<script id="provider-model-toggle-script">([\s\S]*?)<\/script>/.exec(html);

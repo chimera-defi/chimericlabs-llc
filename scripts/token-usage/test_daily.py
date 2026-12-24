@@ -139,6 +139,7 @@ class Daily(unittest.TestCase):
         self.t = tempfile.mkdtemp()
         env = mock.patch.dict(os.environ, {
             "TOKEN_USAGE_OPENCODE_DB": os.path.join(self.t, "missing-opencode.db"),
+            "SWARM_TELEMETRY_DB": os.path.join(self.t, "missing-telemetry.db"),
             "TOKEN_USAGE_DEVIN_DB": os.path.join(self.t, "missing-devin.db"),
         })
         env.start()

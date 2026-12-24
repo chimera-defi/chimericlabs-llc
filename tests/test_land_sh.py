@@ -46,7 +46,8 @@ class LandSh(unittest.TestCase):
             "  delete-leak) printf 'keep\\n' > research/data/hetzner-notes.txt ;;\n"
             "esac\n")
         for name in ("scripts/token-usage/restate_drops.py", "scripts/data/check_data.py",
-                     "scripts/build_building_page.py", "scripts/share.py"):
+                     "scripts/build_building_page.py", "scripts/share.py",
+                     "scripts/token-usage/front_page.py"):
             (repo / name).write_text("#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n")
         if leak_file:
             (repo / "research/data/hetzner-notes.txt").write_text("hetzner\nkeep\n")

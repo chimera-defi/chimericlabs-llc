@@ -1,6 +1,9 @@
 # Token usage page
 
-`index.html` and `data.json` here are generated. Do not hand-edit them.
+`index.html`, `data.html` and `data.json` here are generated. Do not hand-edit them.
+
+- `index.html`: the short page. `scripts/token-usage/front_page.py` fills `page.src.html` with numbers from `data.json` and `daily.csv`. It stops when the data no longer supports the lead sentence.
+- `data.html`: every chart and table, from the private generator below. Links to old sections and shared charts on `index.html` forward here.
 
 ## Refresh
 
@@ -21,10 +24,10 @@ Stages (labels as the script prints them; stage 2, the commit and lines-of-code 
 - **4c** Lane bench: `lane_bench_data.py` reads `telemetry.db` read-only in the swarm folder and atomically rewrites `research/lane-bench/data.json` with public aggregates only. A failure warns and leaves the published file unchanged; it never stops the token page refresh.
 - **4d** Events: `events.py` derives the model markers from the raw files into one `events.csv` the chart reads.
 - **5/6** `build_v5.py` (private and `--public`), then `fable_callers.py` (weekly; skipped while its output is under 6 days old), then both builds again. The first build writes the MCP totals the traffic step reads; the second embeds its output. Then `check_v5.py` and `public_leak_scan.py`.
-- **6/6** Copy the public page and data here.
+- **6/6** Copy the public page here as `data.html`, and its data.
 - **6b** Traffic into `data.json`: `fable_callers.py` reads the bus database and Claude/Codex logs read-only and adds `traffic` (bus senders and recipients, who started each Fable run and by what path, Opus 5.5 comparison, coverage dates). Aggregates only; no session names or prompts. About 40 s. One paused consumer is renamed "Another consumer" and its own block is dropped, so its name never ships.
 - **6c/6** Copy `daily.csv` and `monthly.csv` here, then run `validate_daily.py` to check the daily table against `data.json` (and `monthly.csv` as the exact sum of its daily rows).
-- **6d** `provider_model_toggle.py` adds model chips to the existing provider chart, using weekly shares from `data.json` and `delegate_yield.csv`. Models without token data are omitted; unknown portions stay unsplit. The refresh reapplies the generator after copying the page.
+- **6d** `front_page.py` writes `index.html` once `daily.csv` is in place. Before it, `provider_model_toggle.py` adds model chips to the provider chart on `data.html`, using weekly shares from `data.json` and `delegate_yield.csv`. Models without token data are omitted; unknown portions stay unsplit. The refresh reapplies the generator after copying the page.
 - **7** Export the token series into `research/data/` with `export.py`, restate commit-count drops, and run `check_data.py --fresh`.
 - **8** Tool-error families for the weekly self-improve pass, written outside the repo and never published; a failure does not stop the refresh.
 
@@ -42,7 +45,7 @@ The cutoff is the current UTC day. The build stops with "Stale daily input" if a
 
 The public page carries the sibling-page shell (top bar, nav, kicker, footer, meta, canonical), defined in `site_shell.py`. The leak scan exempts those exact strings only. The all-branch commit count in the cross-reference to the building page is the sum of `commits_since_2025-10_total` in `handoff/commits_by_project.csv`.
 
-To change page copy, edit `build_v5.py` and the matching `check_v5.py` assertion, then refresh.
+To change the short page, edit `page.src.html` or `front_page.py` and run it. To change `data.html`, edit `build_v5.py` and the matching `check_v5.py` assertion, then refresh.
 
 ## Things to know
 
@@ -53,4 +56,4 @@ To change page copy, edit `build_v5.py` and the matching `check_v5.py` assertion
 
 ## Share link
 
-The Tokens Over Time chart has a **Share** button. It copies this page's URL with `#hero?...`, which restores the chart state: range, granularity, metric, cumulative, event markers, measurement, lanes and overlay. Defaults are left out, and an unknown value falls back to the default. The link holds no personal data.
+The Tokens Over Time chart has a **Share** button. It copies the `data.html` URL with `#hero?...`, which restores the chart state: range, granularity, metric, cumulative, event markers, measurement, lanes and overlay. Defaults are left out, and an unknown value falls back to the default. The link holds no personal data.

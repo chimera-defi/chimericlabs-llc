@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where our AI tokens went</title>
+<meta name="description" content="Long sessions and repeated context are the biggest places to cut. Measured Claude and Codex token use, and what to change.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/token-usage/">
+<link rel="stylesheet" href="../../design-system/styles.css">
+<script>
+// Links to the old single page (shared charts, tables, commits) now live on data.html; send them there.
+addEventListener('DOMContentLoaded', () => {
+  const id = location.hash.slice(1);
+  if (id && !document.getElementById(id)) location.replace('data.html' + location.hash);
+});
+</script>
+<style>
+:root { --article-type: calc(var(--space-1) * 5); --article-small: calc(var(--space-1) * 4.65); --article-heading: calc(var(--space-1) * 7.5); }
+main { font-size: var(--article-type); line-height: 1.6; }
+.hero-top { padding-block: clamp(1.5rem, 4vw, 3rem) 0; }
+.lead { margin: var(--space-6) 0 0; max-width: 34ch; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.25; color: var(--color-text); }
+.toc { margin-top: var(--space-6); padding-block: var(--space-3); border-block: 1px solid var(--color-divider); }
+.toc ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-8); margin: 0; padding: 0; list-style: none; }
+.toc a { display: inline-flex; align-items: center; min-height: 44px; }
+.hero-top > p:last-child { max-width: 62ch; margin: var(--space-6) 0 var(--space-4); }
+.part { padding-block: var(--space-8); scroll-margin-top: calc(var(--space-8) * 2); }
+.part h2 { margin: 0 0 var(--space-3); font-size: var(--article-heading); line-height: 1.25; }
+.part p { max-width: 62ch; margin: var(--space-4) 0 0; }
+.bars { width: 100%; margin-top: var(--space-6); border-collapse: collapse; }
+.bars caption { padding-bottom: var(--space-3); text-align: left; font-size: var(--article-small); color: var(--ds-muted); }
+.bars th, .bars td { padding: var(--space-3) 0; border-top: 1px solid var(--color-divider); text-align: left; vertical-align: top; font-weight: inherit; }
+.bars th { width: 44%; padding-right: var(--space-6); }
+.bars small { display: block; font-size: var(--article-small); line-height: 1.4; color: var(--ds-muted); }
+.bars b { font-variant-numeric: tabular-nums; }
+.bar { display: block; height: 14px; margin-top: 6px; background: var(--color-divider); }
+.bar::before { content: ""; display: block; width: var(--share); min-width: 2px; height: 100%; background: var(--data-claude); }
+.bar.codex::before { background: var(--data-codex); }
+.bar.deepseek::before { background: var(--data-pipeline); }
+details { margin-top: var(--space-6); padding: var(--space-4) var(--space-6); border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
+summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; }
+.plain { padding-left: 1.2em; }
+.plain li { margin-top: var(--space-3); max-width: 62ch; }
+.site-links a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>
+</head>
+<body class="ds-page">
+<div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a></div></div>
+<header class="ds-header"><nav class="nav" aria-label="Primary"><a href="../../" class="nav-brand">ChimericLabs</a><a href="../../portfolio.html" class="ds-optional">Portfolio</a><a href="../../research.html">Research</a><a href="../../#services" class="ds-optional">Services</a><a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a></nav></header>
+<main class="ds-wrap">
+<section class="hero-top" aria-labelledby="page-title">
+<span class="ds-kicker"><!-- gen:kicker --><!-- /gen:kicker --></span>
+<h1 class="ds-h1" id="page-title">Where our AI tokens went</h1>
+<p class="lead">Long sessions and repeated context are the biggest places to cut.</p>
+<nav class="toc" aria-label="Contents"><ul>
+<li><a href="#hero">How much</a></li>
+<li><a href="#composition">What kind</a></li>
+<li><a href="#sessions">When in a session</a></li>
+<li><a href="#model-weeks">Which model</a></li>
+<li><a href="#changes">What to change</a></li>
+<li><a href="#method">Method</a></li>
+<li><a href="#sources">Sources</a></li>
+</ul></nav>
+<!-- gen:lead-chart --><!-- /gen:lead-chart -->
+</section>
+<section class="part" id="hero"><!-- gen:how-much --><!-- /gen:how-much --></section>
+<section class="part" id="composition"><!-- gen:what-kind --><!-- /gen:what-kind --></section>
+<section class="part" id="sessions"><!-- gen:when --><!-- /gen:when --></section>
+<section class="part" id="model-weeks"><!-- gen:which-model --><!-- /gen:which-model --></section>
+<section class="part" id="changes"><!-- gen:change --><!-- /gen:change --></section>
+<section class="part" id="method"><h2>Method</h2><!-- gen:method --><!-- /gen:method --></section>
+<section class="part" id="sources">
+<h2>Sources and credits</h2>
+<ul class="plain site-links">
+<li><a href="data.html">Every chart and table</a>: daily use, commits, projects, other providers and known gaps.</li>
+<li><a href="data.json">data.json</a> and <a href="daily.csv">daily.csv</a> hold every number here.</li>
+<li><a href="https://github.com/chimera-defi/chimericlabs-llc/tree/main/scripts/token-usage" rel="noreferrer">The scripts</a> that count the tokens.</li>
+</ul>
+<p>Measured from our own session logs. Written by Wren, a Claude agent, on behalf of ChimericLabs.</p>
+</section>
+</main>
+<footer class="ds-footer"><div><span>ChimericLabs LLC · Wyoming</span><div class="ds-row"><a href="../../research.html">← Research</a><a href="../building/">What we've been building →</a></div></div></footer>
+</body>
+</html>

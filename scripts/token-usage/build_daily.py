@@ -186,6 +186,7 @@ def local_delegate_tokens():
     """Per-day tokens from the opencode and Devin databases, by token column."""
     acc = defaultdict(delegate_yield.blank)
     delegate_yield.opencode_tokens(acc, opencode_db_path(), bucket=lambda d: d)
+    delegate_yield.box_tokens(acc, delegate_yield.telemetry_db(), opencode_db_path(), bucket=lambda d: d)
     delegate_yield.devin_tokens(acc, devin_db_path(), bucket=lambda d: d)
     out = defaultdict(int)
     for (lane, day), a in acc.items():

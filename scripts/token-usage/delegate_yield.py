@@ -58,6 +58,7 @@ def _sqlite_rows(path, sql):
         try: return con.execute(sql).fetchall()
         finally: con.close()
     except sqlite3.DatabaseError: return []
+def telemetry_db(): return os.environ.get("SWARM_TELEMETRY_DB") or os.path.join(SWARM, "telemetry.db")
 def _utc_day(value):
     s = str(value or "").strip()
     if not s: return ""
@@ -96,9 +97,14 @@ def _write_json(path, obj):
     try: write_text(path, json.dumps(obj))
     except Exception: pass
 def _d(v): return {} if v is None else v
+# Many providers serve DeepSeek V4.1 Flash, each with its own spelling. Fireworks jobs run it too and sign their commits "Fireworks Auto".
+DEEPSEEK_FLASH = re.compile(r"deepseek[ -]v?4[.p-]1[ -]flash|\bfireworks[ /]auto\b", re.I)
+def deepseek_model(text):
+    if not DEEPSEEK_FLASH.search(text or ""): return None
+    return "DeepSeek V4.1 Flash Free" if re.search(r"\bfree\b", text, re.I) else "DeepSeek V4.1 Flash"
 def lane_of_text(text):
     t = (text or "").lower()
-    for pat, lane in ((r"hy4", "HY4 free"), (r"mimo", "MiMo free"), (r"deepseek[^,|]*free", "DeepSeek free"), (r"subq|savant", "SubQ"), (r"deepseek|opencode", "DeepSeek"), (r"devin", "Devin"), (r"grok", "Grok"),
+    for pat, lane in ((r"hy4", "HY4 free"), (r"mimo", "MiMo free"), (r"deepseek[^,|]*free", "DeepSeek free"), (r"subq|savant", "SubQ"), (r"deepseek|opencode|fireworks[ /]auto", "DeepSeek"), (r"devin", "Devin"), (r"grok", "Grok"),
                       (r"gemini|hydrogen|neon|antigravity|google", "Gemini"), (r"haiku", "Claude Haiku"), (r"fable", "Claude Fable"),
                       (r"opus", "Claude Opus"), (r"sonnet", "Claude Sonnet"), (r"gpt|codex|astra|openai", "Codex")):
         if re.search(pat, t): return lane
@@ -186,6 +192,7 @@ def model_of_id(mid):
     m = re.sub(r"\s+", " ", (mid or "").strip())
     if not m: return ""
     if m == "<synthetic>": return m
+    if deepseek_model(m): return deepseek_model(m)
     routing = routing_aliases()
     if m.lower() in routing: return routing[m.lower()]
     key = m.rsplit("/", 1)[-1].lower()
@@ -218,7 +225,7 @@ def _model_from_name(name):
     n = _clean_name(name)
     if not n: return None
     key = n.lower()
-    return routing_aliases().get(key) or MODEL_LABELS.get(key) or model_of_id(n)
+    return deepseek_model(n) or routing_aliases().get(key) or MODEL_LABELS.get(key) or model_of_id(n)
 
 def _attribution(name):
     model = _model_from_name(name)
@@ -316,6 +323,23 @@ def swarm_commits(status, sha_lane, sha_model=None):
     for sha, lane, model, i in pending:
         for h in logs[i] or [sha]:
             sha_lane[h[:12]] = lane; sha_model[h[:12]] = model
+def opencode_lane(model_id):
+    """Lane of a provider/model id. Every provider counts: the page credits DeepSeek with commits from all of them."""
+    ds = deepseek_model(model_id)
+    if ds: return "DeepSeek free" if ds.endswith("Free") else "DeepSeek"
+    mid = model_id.rsplit("/", 1)[-1]
+    return "HY4 free" if mid == "hy4-flash-free" else "MiMo free" if mid == "mimo-v2.6-flash-free" else "SubQ" if mid.startswith("subq-savant") else None
+def box_tokens(acc, db_path, host_db, bucket=week_of, by_model=False):
+    """Queue jobs that ran on cloud boxes: their sessions never reach this host's opencode database, so read the queue's own counts."""
+    on_host = {sid for (sid,) in _sqlite_rows(host_db, "select id from session")}
+    for model, t0, ti, to, tr, cr, cw, cost, sids in _sqlite_rows(db_path,
+            "select model, coalesce(started, ended), tok_in_fresh, tok_output, tok_reasoning, tok_cache_read, tok_cache_write, cost_usd, session_ids from jobs where where_run='box'"):
+        lane, d = opencode_lane(model or ""), _utc_day(t0)
+        if not lane or d < START or on_host & set((sids or "").split(",")): continue
+        a = acc[_token_key(lane, model_of_id(model), d, by_model, bucket)]; add(a, "calls", 1)
+        tok = sum(int(x or 0) for x in (ti, to, tr, cr, cw))
+        if tok: add(a, "tokens", tok); a["tokens_known"] = True
+        if cost is not None: add(a, "cost", cost)
 def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
     if not os.path.isfile(db_path): return
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
@@ -324,9 +348,8 @@ def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
                 "select model, time_created, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write, cost from session"):
             try: m = json.loads(model or "{}")
             except Exception: continue
-            mid, prov = m.get("id", ""), m.get("providerID", "")
-            lane = ("DeepSeek" if mid == "deepseek-v4.1-flash" and prov == "opencode-go" else "DeepSeek free" if mid == "deepseek-v4.1-flash-free" else
-                    "HY4 free" if mid == "hy4-flash-free" else "MiMo free" if mid == "mimo-v2.6-flash-free" else "SubQ" if mid.startswith("subq-savant") else None)
+            mid = f'{m.get("providerID", "")}/{m.get("id", "")}'
+            lane = opencode_lane(mid)
             if not lane: continue
             d = datetime.datetime.fromtimestamp((t0 or 0) / 1000, datetime.timezone.utc).date().isoformat()
             if d < START: continue
@@ -675,7 +698,9 @@ def main():
     id_lane, branch_lane, sha_lane = {}, {}, {}
     id_model, branch_model, sha_model = {}, {}, {}
     swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model, branch_model, sha_model); swarm_commits(status, sha_lane, sha_model)
-    opencode_tokens(acc, os.path.join(HOME, ".local/share/opencode/opencode.db"), by_model=True)
+    host_db = os.path.join(HOME, ".local/share/opencode/opencode.db")
+    opencode_tokens(acc, host_db, by_model=True)
+    box_tokens(acc, telemetry_db(), host_db, by_model=True)
     devin_tokens(acc, os.path.join(HOME, ".local/share/devin/cli/sessions.db"), by_model=True)
     daily_token_files(acc, handoff, by_model=True)
     prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_model, id_model, branch_model)

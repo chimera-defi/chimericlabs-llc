@@ -74,7 +74,7 @@ def _run():
             if after[d] < v * 0.99 and not stated(d) and d != max(before): fail(f'{fname}: {d} fell {v} -> {after[d]} with no "restated" changelog entry')
 
     # 3. pages agree with the data: every data-exact count on the token page's last-7-days block must come from the series
-    page = check_input(TU / 'index.html').read_text()
+    page = check_input(TU / 'data.html').read_text()
     m = re.search(r'last7-values">Fresh input \+ output, with advisor · Claude <span[^>]*data-exact="(\d+)"', page)
     if not m: fail('token page 7-day Claude figure not found (label changed? update this check)')
     else:
