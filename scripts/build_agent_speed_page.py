@@ -431,7 +431,7 @@ def build():
 <p>It tells the model how long to think before acting. With it off, a task took {off_calls[0]:.0f} model calls instead of {off_calls[1]:.0f}, and {off_long} hit the ten-minute limit.</p>
 <p><strong>Check that the setting arrives.</strong> Our first way of setting low effort was silently ignored: no error, default behaviour.</p>
 <p>We caught it by reading the request the agent sent. In OpenCode, passing it as a model option works.</p>
-<p><strong>Live jobs, not a controlled test.</strong> Successful build jobs at low effort re-sent {abs(live["cached_change"]):.0f}% fewer cached tokens and ran {abs(live["time_change"]):.0f}% less time than before ({live["n_low"]} jobs against {live["n_before"]}; the job mix may differ). Success, leaving out scan jobs, was {live["success_low"]}% against {live["success_before"]}%.</p>
+<p><strong>Live jobs, not a controlled test.</strong> Successful build jobs that moved to low effort and the Flex tier together re-sent {abs(live["cached_change"]):.0f}% fewer cached tokens and ran {abs(live["time_change"]):.0f}% less time than before ({live["n_low"]} jobs against {live["n_before"]}; the job mix may differ). Success, leaving out scan jobs, was {live["success_low"]}% against {live["success_before"]}%.</p>
 </section>
 
 <section id="notes">
