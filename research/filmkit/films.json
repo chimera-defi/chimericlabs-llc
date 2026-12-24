@@ -188,7 +188,7 @@
       "mp4": "abc-teaser.mp4",
       "poster": "abc-teaser-poster.jpg",
       "w": 720, "h": 900, "seconds": 40.0, "aspect": "4:5",
-      "line": "A 40 second teaser on a claimed proof of the abc conjecture: the date, the 41 Lean files that end in sorry, and the proofs that are promised but not yet public.",
+      "line": "A 40 second teaser on the claimed proof of the abc conjecture, made when it was announced: 41 files in Lean, a proof-checking language, posted before their proofs.",
       "note": "Every claim is labelled as claimed; Part 2 explains abc in plain drawings.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
@@ -232,8 +232,8 @@
       "mp4": "abc-p7.mp4",
       "poster": "abc-p7-poster.jpg",
       "w": 720, "h": 900, "seconds": 45, "aspect": "4:5",
-      "line": "Who agrees so far: 41 Lean files that end in sorry, news sites with no paper, a reaction that is not a check, and what a real check would take.",
-      "note": "Every statement is attributed to the person or outlet that made it; outside checks: none yet.",
+      "line": "Who agreed in the first week: 41 Lean files still without proofs, news sites with no paper, a reaction that is not a check, and what a real check would take.",
+      "note": "Every statement is attributed to the person or outlet that made it.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
     },
