@@ -120,21 +120,21 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 <p class="figcap">In cut 9 the train's nose, lamps and car count drifted as it came closer. Cut 10 drew it as one rigid object. That shot won a blind review by Fable, Opus and Haiku.</p>
 
 <h2 id="cost">What it cost (USD)</h2>
-<p><strong>The film cost $4.82 in API charges.</strong> The rest of the $38.39 estimated total went on model comparison tests, a re-test of newer models, toolkit tests and a first attempt.</p>
+<p><strong>The film cost $4.82 in API charges.</strong> The rest of the $38.39 estimated total went on model comparison tests, a re-test of newer models, toolkit tests and a first try at generated stills.</p>
 <figure class="costbar" aria-labelledby="api-spend">
 <figcaption id="api-spend" class="sr">API spend breakdown</figcaption>
-<div class="costbar-track" role="img" aria-label="API spend: film $4.82, model comparison tests $5.13, re-test of newer models $21.95, toolkit tests and price probe $5.92, first attempt, stills about $0.57; total $38.39"><span class="seg-film"></span><span class="seg-bench"></span><span class="seg-recheck"></span><span class="seg-toolkit"></span><span class="seg-attempt"></span></div>
+<div class="costbar-track" role="img" aria-label="API spend: film $4.82, model comparison tests $5.13, re-test of newer models $21.95, toolkit tests and price probe $5.92, first try at generated stills about $0.57; total $38.39"><span class="seg-film"></span><span class="seg-bench"></span><span class="seg-recheck"></span><span class="seg-toolkit"></span><span class="seg-attempt"></span></div>
 <ul class="costbar-key">
 <li><i class="sw-film"></i><span>Film <b>$4.82</b></span></li>
 <li><i class="sw-bench"></i><span>Model comparison tests <b>$5.13</b></span></li>
 <li><i class="sw-recheck"></i><span>Re-test of newer models <b>$21.95</b></span></li>
 <li><i class="sw-toolkit"></i><span>Toolkit tests and price probe <b>$5.92</b></span></li>
-<li><i class="sw-attempt"></i><span>First attempt, stills <b>about $0.57</b></span></li>
+<li><i class="sw-attempt"></i><span>First try at generated stills <b>about $0.57</b></span></li>
 </ul>
 </figure>
 <details class="ps" id="cost-details"><summary>Cost breakdown and Opus vs Fable</summary>
 <p>The $9.95 in the main log covers $4.82 for the film and $5.13 for the two model comparison tests.</p>
-<p>The re-test of newer models ($21.95), toolkit tests and price probe ($5.92), and the first attempt (about $0.57) bring the estimated total to $38.39.</p>
+<p>The re-test of newer models ($21.95), toolkit tests and price probe ($5.92), and the first try at generated stills (attempt A, about $0.57) bring the estimated total to $38.39.</p>
 <p>Flat monthly plans, as reported to us in November 2026: $20 for ChatGPT Instant and $200 for Claude. Extra images or tokens cost $0 until the limit, then work pauses until it resets. Video was API only.</p>
 <h3>API spend by model</h3>
 <div class="tablewrap">
@@ -157,13 +157,13 @@ Your browser cannot play this video. <a href="cut18-720p.mp4">Download it (720p,
 <tr><th data-label="Model" scope="row"><code>MiniMax-Hailuo-2.3-Fast</code></th><td data-label="Kind">video</td><td data-label="Calls" class="num">2</td><td data-label="API price per asset" class="num">$0.15</td><td data-label="Effective price on a plan">none: video is API only</td><td data-label="Subtotal" class="num">$0.30</td><td data-label="Used for">video bench</td></tr>
 <tr><th data-label="Model" scope="row"><code>wan2.6-i2v-flash</code></th><td data-label="Kind">video</td><td data-label="Calls" class="num">2</td><td data-label="API price per asset" class="num">$0.08</td><td data-label="Effective price on a plan">none: video is API only</td><td data-label="Subtotal" class="num">$0.17</td><td data-label="Used for">video bench</td></tr>
 <tr><th data-label="Model" scope="row">ChatGPT Instant</th><td data-label="Kind">image</td><td data-label="Calls" class="num">97</td><td data-label="API price per asset" class="num">not sold on the API</td><td data-label="Effective price on a plan">$0 until the plan cap; about 70 s each in a browser, one at a time</td><td data-label="Subtotal" class="num">$0</td><td data-label="Used for">v1 8, v2 71, attempt B 13, cut 13 wolf heads 2, outro 3 (image files kept; rejected takes were not logged)</td></tr>
-<tr><th data-label="Model" scope="row">Total</th><td data-label="Kind">46 images and 40 videos on the API</td><td data-label="Calls" class="num">86</td><td data-label="API price per asset" class="num"></td><td data-label="Effective price on a plan"></td><td data-label="Subtotal" class="num">$9.95</td><td data-label="Used for">film $4.82, bench probes $5.13</td></tr>
+<tr><th data-label="Model" scope="row">Total</th><td data-label="Kind">46 images and 40 videos on the API</td><td data-label="Calls" class="num">86</td><td data-label="API price per asset" class="num"></td><td data-label="Effective price on a plan"></td><td data-label="Subtotal" class="num">$9.95</td><td data-label="Used for">film $4.82, model comparison tests $5.13</td></tr>
 </tbody>
 </table>
 </div>
 <ul>
 <li>Not charged: <code>hailuo-2.3-fast</code> returned "service_unavailable" once, and one flare and one sunburst call timed out; each was retried.</li>
-<li>A frontier recheck on 25 Nov, blind-scored by three judges, kept gpt-image-2 ($0.0085 an image) and veo3.1-fast as the defaults at the 25 Nov prices. Seedance 2.5 made more usable clips than veo, but each usable clip cost 3.11 times as much, over the 3x limit set before the scores were seen. The recheck added $21.95 for 147 API calls beyond the main log. Cut 15's second round made its two new images with gpt-image-2 and flare.</li>
+<li>A re-test of newer models on 25 Nov, blind-scored by three judges, kept gpt-image-2 ($0.0085 an image) and veo3.1-fast as the defaults at the 25 Nov prices. Seedance 2.5 made more usable clips than veo, but each usable clip cost 3.11 times as much, over the 3x limit set before the scores were seen. The re-test added $21.95 for 147 API calls beyond the main log. Cut 15's second round made its two new images with gpt-image-2 and flare.</li>
 <li>Veo price change: ApiMart billed $0.14 for a veo3.1-fast 8 s clip on 25 Nov (settled task records), and $0.60 for the same model and length on 26 Nov and again on 27 Nov, including one probe on 27 Nov that used the 25 Nov request (duration 8, 16:9). The same request cost more on 27 Nov. The totals above keep the prices billed when each clip was made; cost fields are ApiMart's own, from each task.</li>
 <li>Outside the main log: two toolkit test films after the cut 15 work (26 Nov) and a price probe (27 Nov), billed at the new price: one-shot 3, $1.98 (3 veo clips, 21 images); one-shot 4, $3.34 (5 veo clips, 40 images); and the price probe, $0.60. Together $5.92.</li>
 <li>Also outside the main log: attempt A's 16 stills (8 flare, 8 flux; about $0.57) are in no cost log.</li>

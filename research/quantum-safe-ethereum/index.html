@@ -98,7 +98,7 @@
     <ol class="timeline">
       <li><strong>Pectra</strong><span>Live since 7 May 2025</span><span>Delegation to wallet code</span></li>
       <li><strong>Hegotá</strong><span>Q1 2027 target</span><span>Opt-in wallet and permit fixes</span></li>
-      <li><strong>Izar</strong><span>Q1–Q2 2027 target, no date</span><span>PQ Orbit chosen as headliner</span></li>
+      <li><strong>Izar</strong><span>Q1–Q2 2027 target, no date</span><span>Headliner: PQ Orbit, which caps how many validators vote</span></li>
     </ol>
     <figcaption>Upgrade path as of 24 December 2026. On 22 December, several teams called Q1 unrealistic for Izar and late April or early May likelier.</figcaption>
   </figure>
@@ -176,7 +176,7 @@
     </svg>
     <figcaption>Four one-use keys under one root. The blue path shows what a signature for key 2 must include.</figcaption>
   </figure>
-  <p>In December’s PQ Gasper draft, each voting period selects a leaf. This makes leanXMSS <strong>stateful</strong>. A validator must remember which leaves it has used. Two machines signing different votes for one period would reuse a one-time key. That can <a href="https://www.rfc-editor.org/rfc/rfc8391.html#section-1">expose enough information to forge another signature</a>. Backup machines must coordinate before taking over.</p>
+  <p>In December’s draft of PQ Gasper, the longer-term design for validator votes, each voting period selects a leaf. This makes leanXMSS <strong>stateful</strong>. A validator must remember which leaves it has used. Two machines signing different votes for one period would reuse a one-time key. That can <a href="https://www.rfc-editor.org/rfc/rfc8391.html#section-1">expose enough information to forge another signature</a>. Backup machines must coordinate before taking over.</p>
   <p><strong>A wallet has no schedule.</strong> You might sign on your phone, then restore a backup on a laptop. With <strong>stateless</strong> leanSPHINCS, neither device needs the other’s list of used leaves.</p>
   <p>December’s <a href="https://eips.ethereum.org/EIPS/eip-8141">Frame draft</a> prices one native leanSPHINCS check at <strong>21,200 gas</strong>. A simple ETH transfer today costs <a href="https://ethereum.org/en/developers/docs/gas/">21,000 gas</a>. You’d also pay to carry 5,646 signature bytes and run the transaction.</p>
   <p>The transition spans several upgrades to wallets, validator voting and blob data. <a href="https://eips.ethereum.org/EIPS/eip-8288">EIP-8288</a> proposes sharing one proof across wallet signature checks to spread the cost.</p>
