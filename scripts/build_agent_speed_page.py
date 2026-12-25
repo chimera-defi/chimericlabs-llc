@@ -428,7 +428,8 @@ def main():
     if not inside_root(root, out):
         sys.exit("research/agent-swarm-speed/index.html: refusing to read or write outside the repo")
     try:
-        old = check_input(out).read_text(encoding="utf-8")
+        check_input(out)
+        old = out.read_text(encoding="utf-8") if args.check else ""
     except (OSError, ValueError) as error:
         sys.exit(f"research/agent-swarm-speed/index.html: {error}")
     new = build()
