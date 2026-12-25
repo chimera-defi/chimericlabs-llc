@@ -494,6 +494,25 @@ class LocalFileBoundaries(unittest.TestCase):
             finally:
                 outside.unlink(missing_ok=True)
 
+    def test_agent_speed_builder_does_not_write_through_symlink_outside_repo(self):
+        import build_agent_speed_page as bs
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = pathlib.Path(d).parent / (pathlib.Path(d).name + "-speed.html")
+            try:
+                outside.write_text("ORIGINAL")
+                (root / "research" / "agent-swarm-speed").mkdir(parents=True)
+                (root / "research" / "agent-swarm-speed" / "index.html").symlink_to(outside)
+                with mock.patch.object(bs, "DIR", root / "research" / "agent-swarm-speed"), \
+                        mock.patch.object(bs, "build", return_value="NEW"), \
+                        mock.patch.object(sys, "argv", ["build_agent_speed_page.py"]):
+                    with self.assertRaises(SystemExit):
+                        bs.main()
+                self.assertEqual(outside.read_text(), "ORIGINAL")
+            finally:
+                outside.unlink(missing_ok=True)
+
     def test_filmkit_builder_does_not_write_through_symlink_outside_repo(self):
         import build_filmkit_page as bf
         from unittest import mock
