@@ -28,14 +28,8 @@ class Metadata(HTMLParser):
         self.in_title = False
         self.meta = {}
         self.url = ""
-        self.redirect = False
         self.feed(head)
     def handle_starttag(self, tag, attrs):
-        if tag == "meta":
-            self.redirect |= any(
-                name.lower() == "http-equiv" and (value or "").strip().lower() == "refresh"
-                for name, value in attrs
-            )
         attrs = dict(attrs)
         if tag == "title":
             self.in_title = True
@@ -120,7 +114,7 @@ def check_or_apply(apply):
         head, tail = HEAD_END.split(source, maxsplit=1)
         meta = Metadata(head)
         # Redirect stubs have no article metadata, but their routes belong in the sitemap.
-        if meta.redirect:
+        if has_meta_refresh(head):
             continue
         if path.parent != ROOT:
             kind = "Article"
