@@ -242,7 +242,7 @@ def build():
     cmr = {"ok": sum(r["ok"] for r in both.values()), "n": len(FOUR) * n, "cost": change(both, both_low, "cost"), "wall": change(both, both_low, "wall")}
     cmr_low_ok = sum(r["ok"] for r in both_low.values())
     row = lambda name, e: (name, f'{e["ok"]}/{e["n"]} passed', e["cost"], e["wall"])
-    setups = versus(f"All {n} bug fixes, against low effort on OpenCode. Minus is cheaper or faster. Small figures give the 95% range.", [
+    setups = versus(f"All {n} bug fixes, against low effort on OpenCode. Minus is cheaper or faster. Small print gives the 95% range.", [
             ("goose*", f"{g_ok}/{g_n} passed", g_cost, g_wall),
             row("OpenCode 2, Code Mode with REPL", cmr),
             row("OpenCode + Spotlight", spot),
@@ -257,7 +257,7 @@ def build():
     trimmed = 100 * (1 - sum(r["chars_after"] for r in rows) / sum(r["chars"] for r in rows))
     kept = {k: sum(r[k] for r in rows) for k in ("spotlight_kept", "keyword_kept", "head_tail_kept")}
     spotall, heavy = arm("spotall"), eight["lowspot"]
-    trimming = versus("With Spotlight against the same setup without it. Small figures give the 95% range.", [
+    trimming = versus("With Spotlight against the same setup without it. Small print gives the 95% range.", [
         (f"{len(AGAIN)} heaviest, low effort", f'{heavy["ok"]}/{heavy["n"]} passed, {heavy["low_ok"]}/{heavy["n"]} without', heavy["cost"], heavy["wall"]),
         (f"All {n}, default effort", f"{passed(spotall)} passed, {passed(today)} without", change(spotall, today, "cost"), change(spotall, today, "wall")),
         (f"All {n}, low effort", f'{spot["ok"]}/{n} passed, {passed(arm("low", ("bench4",)))} without', spot["cost"], spot["wall"])])
@@ -354,7 +354,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 {more}
 </details>
 <p>Small gaps mean little here. On the heaviest tasks, our dearest low-effort run cost {swing('cost'):.0f}% more than our cheapest.</p>
-<p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. The chart shows pi rerun with the header on the 8 heaviest tasks, where it tied low effort.</small></p>
+<p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. In the chart, pi is a rerun with the header on the 8 heaviest tasks, where it tied low effort.</small></p>
 <p><b>Code Mode with REPL</b> ran four times. It was {-cmr["cost"][0]:.0f}% cheaper, within the noise. It was {-cmr["wall"][0]:.0f}% faster, at the edge of the noise.</p>
 </section>
 <section class="part" id="output"><h2>Long output: trim it, but expect little on small jobs</h2>
