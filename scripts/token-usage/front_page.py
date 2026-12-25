@@ -93,6 +93,8 @@ def weekly_totals(path, claude_from="0000"):
         rows = list(csv.DictReader(f))
     weeks = {}
     gaps = set()
+    days = {}
+    unmeasured = {}
     last_date = None
     for r in rows:
         date = datetime.date.fromisoformat(r["date"])
@@ -102,6 +104,11 @@ def weekly_totals(path, claude_from="0000"):
         for key, _, col in WEEK_COLUMNS:
             w[key] += int(float(r.get(col) or 0))
         w["others"] += sum(int(float(r.get(col) or 0)) for col in OTHER_COLUMNS)
+        days[monday] = days.get(monday, 0) + 1
+        u = unmeasured.setdefault(monday, {"claude": 0, "codex": 0})
+        for key, status in (("claude", "claude_token_status"), ("codex", "codex_token_status")):
+            if r.get(status) == "unmeasured":
+                u[key] += 1
         if r.get("claude_token_status") == "unmeasured" or r.get("codex_token_status") == "unmeasured":
             gaps.add(monday)
     first = min(w for w, v in weeks.items() if sum(v.values()) > 0)
@@ -110,7 +117,8 @@ def weekly_totals(path, claude_from="0000"):
     monday = first
     while monday <= last:
         v = weeks[monday]
-        out.append({"week": monday.isoformat(), **v, "gap": monday in gaps})
+        out.append({"week": monday.isoformat(), **v, "gap": monday in gaps,
+                    "unmeasured": {k: unmeasured[monday][k] == days[monday] for k in ("claude", "codex")}})
         monday += datetime.timedelta(days=7)
     early = sum(int(float(r.get("tokens_claude") or 0)) for r in rows if r["date"] < claude_from)
     return {"weeks": out, "last_date": last_date.isoformat(), "claude_early": early,
@@ -152,10 +160,12 @@ def weekly_chart(data, claude_from):
     out.append('</div>')
     out.append('<ul class="weekly-legend">' + "".join(
         f'<li><i style="background:{css}"></i>{name}</li>' for name, _, css in providers) + '</ul>')
+    partial = last_date.weekday() != 6
     caption = ("Each bar is one week, Monday to Sunday, stacked by provider; "
-               f"the last week is partial (to {day(last_date.isoformat())}).")
+               + (f"the last week is partial (to {day(last_date.isoformat())})." if partial
+                  else f"the last week ends {day(last_date.isoformat())}."))
     if data["gaps"]:
-        caption += " Empty stretches mean that provider's logs are missing."
+        caption += " Empty stretches mean Claude or Codex logs are missing."
     if data["claude_early"]:
         caption += (f" Claude days before {day(claude_from)} are recovered records "
                     f"({big(data['claude_early'])}) and are not in the totals below.")
@@ -163,15 +173,21 @@ def weekly_chart(data, claude_from):
     out.append('<details class="week-table"><summary>Weekly values</summary><table><thead><tr>'
                '<th scope="col">Week</th>' + "".join(f'<th scope="col">{name}</th>' for name, _, _ in providers)
                + '<th scope="col">Total</th></tr></thead><tbody>')
-    partial = last_date.weekday() != 6
     for w in weeks:
         total = sum(w[k] for _, k, _ in providers)
         label = day(w["week"]) + (f" {w['week'][:4]}" if w["week"] == weeks[0]["week"] else "")
         if partial and w["week"] == weeks[-1]["week"]:
             label += " (partial)"
-        out.append(f'<tr><th scope="row">{html.escape(label)}</th>' + "".join(
-            f'<td>{big(w[k]) if w[k] else 0}</td>' for _, k, _ in providers)
-            + f'<td>{big(total)}</td></tr>')
+        cells = []
+        for _, k, _ in providers:
+            if w[k]:
+                cells.append(f'<td>{big(w[k])}</td>')
+            elif w.get("unmeasured", {}).get(k):
+                cells.append('<td>–</td>')
+            else:
+                cells.append('<td>0</td>')
+        out.append(f'<tr><th scope="row">{html.escape(label)}</th>' + "".join(cells)
+                   + f'<td>{big(total)}</td></tr>')
     out.append('</tbody></table></details></div>')
     return "\n".join(out)
 
