@@ -125,7 +125,7 @@ const drawProviders=()=>{
  for(const item of PROVIDERS){if(activeProviders.has(item[0])&&!emitted.has(item[0]))parts.push(`<g data-provider="${item[0]}" data-empty="true"></g>`);}
  for(const index of [...new Set([0,Math.floor((keys.length-1)/2),keys.length-1])]){
   const x=L+index*slot+slot/2;
-  parts.push(`<text class="x-tick" x="${x}" y="${H-6}" text-anchor="middle">${shortDate(keys[index])}</text>`);
+  parts.push(`<text class="x-tick" x="${index===keys.length-1?W-R:x}" y="${H-6}" text-anchor="${index===keys.length-1?'end':'middle'}">${shortDate(keys[index])}</text>`);
  }
  chart.innerHTML=parts.join('');
 };
