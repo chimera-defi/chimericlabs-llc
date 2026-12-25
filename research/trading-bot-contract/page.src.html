@@ -190,6 +190,7 @@ nav.toc ol.jump { list-style: none; }
 .nums { margin-top: var(--space-3); }
 .nums summary { font-size: .875rem; }
 </style>
+<link rel="stylesheet" href="../../assets/code-font.css">
 </head>
 <body>
 <a class="skip" href="#article">Skip to content</a>
@@ -574,13 +575,13 @@ nav.toc ol.jump { list-style: none; }
 <p>Curve and <a href="https://docs.uniswap.org/contracts/v2/overview">Uniswap V2</a> swaps follow the same gates (<a href="#fn2">note 2</a>). Many swap functions have a version that takes a deadline (<code>…DL</code>).</p>
 <p>A tip goes only to a listed <a href="https://ethereum.org/en/roadmap/pbs/">block builder</a>. It is paid to <code>block.coinbase</code>, so the swap must land in a block that builder built. The bot does not check whether the tip arrived (<a href="#fn3">note 3</a>).</p>
 <details><summary>The minimum check and the tip</summary>
-<pre class="sol"><code><span class="tok-type">uint256</span> amountOut = <span class="tok-type">uint256</span>(amount0 &gt; <span class="tok-num">0</span> ? -amount1 : -amount0);
+<pre class="code-hl sol"><code><span class="tok-type">uint256</span> amountOut = <span class="tok-type">uint256</span>(amount0 &gt; <span class="tok-num">0</span> ? -amount1 : -amount0);
 <span class="tok-kw">require</span>(amountOut &gt;= minOut, <span class="tok-str">"S13"</span>);
 <span class="tok-fn">_tip</span>(tip);</code></pre>
 <p class="figcap">Bot.sol, lines 564–566. <a href="https://eth.blockscout.com/address/0x51C72848c68a965f66FA7a88855F9f7784502a7F?tab=contract">Full source on Blockscout</a></p>
 </details>
 <details><summary>The V3 callback pays the pool</summary>
-<pre class="sol"><code><span class="tok-kw">function</span> <span class="tok-fn">uniswapV3SwapCallback</span>(<span class="tok-type">int256</span> amount0Delta, <span class="tok-type">int256</span> amount1Delta, <span class="tok-type">bytes</span> <span class="tok-kw">memory</span> data)
+<pre class="code-hl sol"><code><span class="tok-kw">function</span> <span class="tok-fn">uniswapV3SwapCallback</span>(<span class="tok-type">int256</span> amount0Delta, <span class="tok-type">int256</span> amount1Delta, <span class="tok-type">bytes</span> <span class="tok-kw">memory</span> data)
     <span class="tok-kw">external</span>
     <span class="tok-fn">onlyV3Pool</span>(msg.sender)
 {
@@ -594,7 +595,7 @@ nav.toc ol.jump { list-style: none; }
 <p class="figcap">Bot.sol, lines 647–657. <a href="https://eth.blockscout.com/address/0x51C72848c68a965f66FA7a88855F9f7784502a7F?tab=contract">Full source on Blockscout</a></p>
 </details>
 <details><summary>The builder tip</summary>
-<pre class="sol"><code><span class="tok-kw">require</span>(_approvedCoinbaseAddresses[block.coinbase], <span class="tok-str">"H17"</span>);
+<pre class="code-hl sol"><code><span class="tok-kw">require</span>(_approvedCoinbaseAddresses[block.coinbase], <span class="tok-str">"H17"</span>);
 block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="tok-num">0</span>}(<span class="tok-str">""</span>); <span class="tok-com">// result ignored, as deployed</span></code></pre>
 <p class="figcap">Bot.sol, lines 685–686. <a href="https://eth.blockscout.com/address/0x51C72848c68a965f66FA7a88855F9f7784502a7F?tab=contract">Full source on Blockscout</a></p>
 </details>
@@ -617,7 +618,7 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 <p>The question in the second path is a standard one, called <a href="https://eips.ethereum.org/EIPS/eip-1271">EIP-1271</a>. Only callers on the list may ask it. Revoking the signer also withdraws it from both venues (lines 333–337).</p>
 <p>Tokens then leave through allowances. <a href="#s4">The exits section</a> covers those.</p>
 <details><summary>The signature check</summary>
-<pre class="sol"><code><span class="tok-kw">function</span> <span class="tok-fn">isValidSignature</span>(<span class="tok-type">bytes32</span> hash, <span class="tok-type">bytes</span> <span class="tok-kw">memory</span> signature) <span class="tok-kw">external</span> <span class="tok-kw">view</span> whenActive <span class="tok-kw">returns</span> (<span class="tok-type">bytes4</span>) {
+<pre class="code-hl sol"><code><span class="tok-kw">function</span> <span class="tok-fn">isValidSignature</span>(<span class="tok-type">bytes32</span> hash, <span class="tok-type">bytes</span> <span class="tok-kw">memory</span> signature) <span class="tok-kw">external</span> <span class="tok-kw">view</span> whenActive <span class="tok-kw">returns</span> (<span class="tok-type">bytes4</span>) {
     <span class="tok-kw">require</span>(_approvedRfqCallers_1CiVF7[msg.sender], <span class="tok-str">"H19"</span>);
     <span class="tok-kw">return</span> <span class="tok-fn">_validateSignature</span>(hash, signature);
 }</code></pre>
@@ -641,7 +642,7 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 <p>On 14 Nov 2026 the bot was on. It had 10 approved spenders. Among them were Uniswap's <a href="https://docs.uniswap.org/contracts/permit2/overview">Permit2</a>, the <a href="https://1inch.io/">1inch</a> router and <a href="https://bebop.xyz/">Bebop</a>'s settlement contract. It tracked 161 approved tokens. In all, 613 allowances were above zero.</p>
 <p>Only the people who run it have a reason to call it. It has no deposit function and no user balances. Tokens sent to it by mistake can't be pulled back by the sender. A call to a function it lacks succeeds and does nothing.</p>
 <details><summary>The payout function's gates</summary>
-<pre class="sol"><code><span class="tok-kw">function</span> <span class="tok-fn">transferTo</span>(<span class="tok-type">IERC20</span>[] <span class="tok-kw">memory</span> tokens, <span class="tok-type">uint256</span>[] <span class="tok-kw">memory</span> amounts, <span class="tok-type">address</span>[] <span class="tok-kw">memory</span> to)
+<pre class="code-hl sol"><code><span class="tok-kw">function</span> <span class="tok-fn">transferTo</span>(<span class="tok-type">IERC20</span>[] <span class="tok-kw">memory</span> tokens, <span class="tok-type">uint256</span>[] <span class="tok-kw">memory</span> amounts, <span class="tok-type">address</span>[] <span class="tok-kw">memory</span> to)
     <span class="tok-kw">external</span>
     whenActive
     onlyTransferer
@@ -665,7 +666,7 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 <p>Pool callbacks don't check the switch. A failed zeroing is only logged. The allowance stays open. The token still drops off the bot's list (lines 416–426).</p>
 <p>On that day, stopping it would emit 614 logs. That fits in one block (<a href="#fn5">note 5</a>).</p>
 <details><summary>The stop function</summary>
-<pre class="sol"><code><span class="tok-kw">function</span> <span class="tok-fn">killContract</span>() <span class="tok-kw">external</span> {
+<pre class="code-hl sol"><code><span class="tok-kw">function</span> <span class="tok-fn">killContract</span>() <span class="tok-kw">external</span> {
     <span class="tok-kw">require</span>(
         _operators[msg.sender] || _wethHandlers_9mt4lD[msg.sender] || _transferers_3TlnxV[msg.sender]
             || msg.sender == multiSigOwner,
@@ -688,7 +689,7 @@ block.coinbase.<span class="tok-fn">call</span>{value: tip, gas: <span class="to
 <li><strong>A stored timelock does nothing here.</strong> A one-day delay is set at deploy. It is only read back. This contract never enforces it. See lines 128, 176, 362.</li>
 </ol>
 <details><summary>The Curve payment</summary>
-<pre class="sol"><code><span class="tok-kw">function</span> <span class="tok-fn">curveSwapCallback1337</span>(<span class="tok-type">address</span> sender, <span class="tok-type">address</span> receiver, <span class="tok-type">address</span> coin, <span class="tok-type">uint256</span> dx, <span class="tok-type">uint256</span> dy)
+<pre class="code-hl sol"><code><span class="tok-kw">function</span> <span class="tok-fn">curveSwapCallback1337</span>(<span class="tok-type">address</span> sender, <span class="tok-type">address</span> receiver, <span class="tok-type">address</span> coin, <span class="tok-type">uint256</span> dx, <span class="tok-type">uint256</span> dy)
     <span class="tok-kw">external</span>
     <span class="tok-fn">onlyCurvePool</span>(msg.sender)
 {

@@ -137,6 +137,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <meta name="twitter:image:alt" content="We made our SHA-256 miner about 42 times faster">
 <link rel="stylesheet" href="../../assets/share.css">
 <link rel="stylesheet" href="../../assets/disclose.css">
+<link rel="stylesheet" href="../../assets/code-font.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
 </head>
@@ -238,7 +239,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 </ul>
 <details><summary>Verify the example</summary>
 <p>We checked both guesses with Python and OpenSSL.</p>
-<pre class="code" aria-label="Shell command"><span class="tok-fn">printf</span> %s <span class="tok-str">'gensys:60237861'</span> | <span class="tok-fn">openssl</span> dgst <span class="tok-kw">-sha256</span> <span class="tok-kw">-binary</span> | <span class="tok-fn">base64</span></pre>
+<pre class="code-hl code" aria-label="Shell command"><span class="tok-fn">printf</span> %s <span class="tok-str">'gensys:60237861'</span> | <span class="tok-fn">openssl</span> dgst <span class="tok-kw">-sha256</span> <span class="tok-kw">-binary</span> | <span class="tok-fn">base64</span></pre>
 </details>
 <p>The search ignored case and found this hit at counter 60,237,861. Five letters take about 34 million guesses on average that way, and about a billion in exact case.<sup><a href="#fn2" id="r2">[2]</a></sup></p>
 
@@ -376,7 +377,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <p>The patch returns the first 32 bits of each digest. The stock call returns all 32 bytes, and the miner reads the first 4. Both run the same 64 rounds across eight guesses at a time.<sup><a href="#fn9" id="r9">[9]</a></sup></p>
 <p>The filter rejects most guesses. The miner re-hashes each survivor and checks the whole prefix before reporting a hit.</p>
 <details><summary>Filter code</summary>
-<pre class="code" aria-label="Rust excerpt from the miner"><span class="tok-com">// head_filter(), lines 147, 149 and 150: keep at most the top 32 bits</span>
+<pre class="code-hl code" aria-label="Rust excerpt from the miner"><span class="tok-com">// head_filter(), lines 147, 149 and 150: keep at most the top 32 bits</span>
 <span class="tok-kw">let</span> m = bits.<span class="tok-fn">min</span>(<span class="tok-num">32</span>);
 <span class="tok-kw">let</span> mask = <span class="tok-type">u32</span>::<span class="tok-num">MAX</span> &lt;&lt; (<span class="tok-num">32</span> - m);
 <span class="tok-kw">let</span> expected = ((exact_target &gt;&gt; (bits - m)) <span class="tok-kw">as</span> <span class="tok-type">u32</span>) &lt;&lt; (<span class="tok-num">32</span> - m);
@@ -504,7 +505,7 @@ end 2026-11-14T01:11:24+01:00</pre>
 <p>In the patch test, CPU frequency was not held fixed and 1-minute load rose from 2.3 to 5.7. Part of the first pair’s 1.33 is noise. The stock build includes the miner’s own running counter. We did not profile the patch, so we cannot say how much each change contributed to the measured gain.</p>
 </div>
 <p class="nextstep">Next: <a href="https://github.com/chimera-defi/simple-sha256-miner" rel="noopener noreferrer">open the miner’s README</a> and run this yourself:</p>
-<pre class="code" aria-label="Shell command"><span class="tok-fn">vanity-miner</span> <span class="tok-kw">--prefix</span> gensy <span class="tok-kw">--ignore-case</span></pre>
+<pre class="code-hl code" aria-label="Shell command"><span class="tok-fn">vanity-miner</span> <span class="tok-kw">--prefix</span> gensy <span class="tok-kw">--ignore-case</span></pre>
 </section>
 
 <section id="cost" aria-labelledby="hc">
