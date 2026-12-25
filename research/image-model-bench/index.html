@@ -94,6 +94,8 @@ details > * + * { margin-top: var(--gap-s); }
 @media (max-width:640px){.chart .wide{display:none}.chart .narrow{display:block}#f-cr{padding-inline:var(--space-2)}.all12 th,.all12 td{padding-inline:var(--space-1);font-size:13px}.all12 thead th{font-size:12px;letter-spacing:0;text-transform:none}#recheck .all12 :is(thead th,.price){white-space:normal}}
 .ex-plot{overflow-x:auto}
 .ex-plot svg{min-width:560px}
+/* phones scroll the chart sideways so SVG text stays above 10px */
+@media (max-width:640px){.chart:has(>svg:not([class])){overflow-x:auto}.chart>svg:not([class]),.ex-plot svg{width:780px;max-width:none}}
 .chart{scroll-margin-top:calc(var(--space-8) * 5)}
 .see{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4) var(--gap-m);font-size:14px}
 .see ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-1) var(--gap-m)}
