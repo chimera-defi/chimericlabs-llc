@@ -85,7 +85,98 @@ def deepseek_days(path):
         return {r["date"]: int(r["tokens_deepseek"]) for r in csv.DictReader(f) if int(r["tokens_deepseek"] or 0)}
 
 
-def regions(d, deepseek, others=0):
+WEEK_COLUMNS = [("claude", "Claude", "tokens_claude"), ("codex", "Codex", "tokens_codex"),
+                ("deepseek", "DeepSeek", "tokens_deepseek")]
+def weekly_totals(path, claude_from="0000"):
+    """Weekly Monday-start sums from daily.csv, from the first week with tokens to the last row."""
+    with check_input(path).open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    weeks = {}
+    gaps = set()
+    last_date = None
+    for r in rows:
+        date = datetime.date.fromisoformat(r["date"])
+        last_date = date if last_date is None else max(last_date, date)
+        monday = date - datetime.timedelta(days=date.weekday())
+        w = weeks.setdefault(monday, dict.fromkeys([k for k, _, _ in WEEK_COLUMNS] + ["others"], 0))
+        for key, _, col in WEEK_COLUMNS:
+            w[key] += int(float(r.get(col) or 0))
+        w["others"] += sum(int(float(r.get(col) or 0)) for col in OTHER_COLUMNS)
+        if r.get("claude_token_status") == "unmeasured" or r.get("codex_token_status") == "unmeasured":
+            gaps.add(monday)
+    first = min(w for w, v in weeks.items() if sum(v.values()) > 0)
+    last = last_date - datetime.timedelta(days=last_date.weekday())
+    out = []
+    monday = first
+    while monday <= last:
+        v = weeks[monday]
+        out.append({"week": monday.isoformat(), **v, "gap": monday in gaps})
+        monday += datetime.timedelta(days=7)
+    early = sum(int(float(r.get("tokens_claude") or 0)) for r in rows if r["date"] < claude_from)
+    return {"weeks": out, "last_date": last_date.isoformat(), "claude_early": early,
+            "gaps": any(w["gap"] for w in out)}
+
+
+def weekly_chart(data, claude_from):
+    """Static CSS stacked bars, one per Monday-start week, with a details table of the values."""
+    weeks = data["weeks"]
+    last_date = datetime.date.fromisoformat(data["last_date"])
+    max_total = max(sum(w[k] for k, _, _ in WEEK_COLUMNS) + w["others"] for w in weeks) or 1
+    raw_b = max_total / 1e9
+    step = 10 if raw_b > 20 else 5 if raw_b > 8 else 2 if raw_b > 3 else 1
+    top = max(step, int(-(-raw_b // step)) * step)
+    ticks = list(range(top, -1, -step))
+    rows = len(ticks) - 1
+    providers = [(name, key, css) for (key, name, _), css in zip(
+        WEEK_COLUMNS, ("var(--data-claude)", "var(--data-codex)", "var(--data-pipeline)"))]
+    providers.append(("Others", "others", "var(--ds-muted)"))
+    out = ['<div class="week-chart">',
+           f'<div class="wc-grid" style="--rows:{rows}">',
+           '<div class="wc-y" aria-hidden="true">' + "".join(
+               f'<span>{f"{t:g}B" if t else "0"}</span>' for t in ticks) + '</div>',
+           '<div class="wc-plot"><div class="wc-bars" role="img" aria-label="Weekly tokens by provider, stacked">']
+    for w in weeks:
+        tip = f"Week of {day(w['week'])} {w['week'][:4]}: " + ", ".join(
+            f"{name} {big(w[k]) if w[k] else 0}" for name, k, _ in providers)
+        segs = []
+        for name, key, css in providers:
+            if w[key]:
+                pct = 100 * w[key] / (top * 1e9)
+                segs.append(f'<span style="height:{pct:.3f}%;background:{css}" aria-hidden="true"></span>')
+        out.append(f'<div class="wc-col" title="{html.escape(tip)}">' + "".join(segs) + '</div>')
+    out.append('</div></div>')
+    first_month = datetime.date.fromisoformat(weeks[0]["week"])
+    last_month = datetime.date.fromisoformat(weeks[-1]["week"])
+    out.append(f'<div></div><div class="wc-x" aria-hidden="true"><span>{first_month:%b %Y}</span>'
+               f'<span>{last_month:%b %Y}</span></div>')
+    out.append('</div>')
+    out.append('<ul class="weekly-legend">' + "".join(
+        f'<li><i style="background:{css}"></i>{name}</li>' for name, _, css in providers) + '</ul>')
+    caption = ("Each bar is one week, Monday to Sunday, stacked by provider; "
+               f"the last week is partial (to {day(last_date.isoformat())}).")
+    if data["gaps"]:
+        caption += " Empty stretches mean that provider's logs are missing."
+    if data["claude_early"]:
+        caption += (f" Claude days before {day(claude_from)} are recovered records "
+                    f"({big(data['claude_early'])}) and are not in the totals below.")
+    out.append(f'<p class="wc-caption">{html.escape(caption)}</p>')
+    out.append('<details class="week-table"><summary>Weekly values</summary><table><thead><tr>'
+               '<th scope="col">Week</th>' + "".join(f'<th scope="col">{name}</th>' for name, _, _ in providers)
+               + '<th scope="col">Total</th></tr></thead><tbody>')
+    partial = last_date.weekday() != 6
+    for w in weeks:
+        total = sum(w[k] for _, k, _ in providers)
+        label = day(w["week"]) + (f" {w['week'][:4]}" if w["week"] == weeks[0]["week"] else "")
+        if partial and w["week"] == weeks[-1]["week"]:
+            label += " (partial)"
+        out.append(f'<tr><th scope="row">{html.escape(label)}</th>' + "".join(
+            f'<td>{big(w[k]) if w[k] else 0}</td>' for _, k, _ in providers)
+            + f'<td>{big(total)}</td></tr>')
+    out.append('</tbody></table></details></div>')
+    return "\n".join(out)
+
+
+def regions(d, deepseek, others=0, weekly=None):
     ledger, audit, week7 = d["claude_ledger_composition"], d["audit"], d["last7"]
     claude, codex = d["composition"]["claude"]["total"], d["composition"]["codex"]["total"]
     reread = 100 * ledger["cache_read"] / ledger["total"]
@@ -132,6 +223,8 @@ def regions(d, deepseek, others=0):
             ("After a session's second hour", weighted, f"{late['percent']:.1f}%", late["percent"]),
             ("Subagents, the helpers a session starts", weighted, f"{sub:.1f}%", sub)]),
         "how-much": finding(f"How much: at least {big(combined)} tokens",
+            weekly_chart(weekly or weekly_totals(PAGE.with_name("daily.csv"), d["claude_measured"]["from"]),
+                         d["claude_measured"]["from"]),
             bars("Raw tokens in our own logs; each bar is a share of the all-provider total", [
                 ("Claude", f"{day(d['claude_measured']['from'])} to {day(through)} {year}", big(claude), 100 * claude / combined),
                 ("Codex", f"{day(d['coverage']['token_start'])} to {day(d['coverage']['corrected_codex_through'])} {year}", big(codex), 100 * codex / combined, "codex"),
@@ -188,9 +281,9 @@ def regions(d, deepseek, others=0):
     }
 
 
-def build(data, deepseek, others=0):
+def build(data, deepseek, others=0, weekly=None):
     text = check_input(PAGE.with_name("page.src.html")).read_text(encoding="utf-8")
-    for name, body in regions(data, deepseek, others).items():
+    for name, body in regions(data, deepseek, others, weekly).items():
         text = fill(text, name, body)
     title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
     info = {"title": title, "desc": share.meta(text, "description"), "type": "article"}
@@ -205,7 +298,9 @@ def main():
     ap.add_argument("--page", type=Path, default=PAGE)
     ap.add_argument("--check", action="store_true", help="fail if the page differs from what the data gives")
     args = ap.parse_args()
-    text = build(json.loads(check_input(args.data).read_text(encoding="utf-8")), deepseek_days(args.daily), other_tokens(args.daily))
+    data = json.loads(check_input(args.data).read_text(encoding="utf-8"))
+    text = build(data, deepseek_days(args.daily), other_tokens(args.daily),
+                 weekly_totals(args.daily, data["claude_measured"]["from"]))
     if args.check:
         if not same(check_input(args.page).read_text(encoding="utf-8"), text):
             sys.exit("token-usage front page does not match its data: run scripts/token-usage/front_page.py")
