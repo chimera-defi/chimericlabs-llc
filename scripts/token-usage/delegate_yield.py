@@ -242,12 +242,6 @@ def attribution_of_text(text):
     n = _clean_name(text)
     return _attribution(n) if n else (None, None)
 
-def lane_of_coauthors(text):
-    return attribution_of_coauthors(text)[0]
-
-def model_of_coauthors(text):
-    return attribution_of_coauthors(text)[1]
-
 def classify_commit(r):
     parts = {c: int(r.get("added_" + c) or 0) + int(r.get("removed_" + c) or 0) for c in ("src", "test", "doc", "cfg", "other", "noise")}
     if parts["test"] and not any(parts[c] for c in ("src", "doc", "cfg", "other", "noise")): return "test"
