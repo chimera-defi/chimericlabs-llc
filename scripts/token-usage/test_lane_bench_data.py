@@ -42,6 +42,7 @@ class LaneBench(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
         self.con = sqlite3.connect(self.db)
+        self.con.execute("PRAGMA synchronous=OFF")
         self.con.executescript(SCHEMA)
         self.n = 0
         # fireworks: a plan at 8 USD/month for the whole window (2/30 month = 0.5333 USD)

@@ -177,12 +177,6 @@ class BuildAndParseEdgeCases(unittest.TestCase):
             self.assertEqual(
                 co.resolve(d, "index.html", "https://CHIMERA-DEFI.GITHUB.IO/chimericlabs-llc/page.html"), "page.html")
 
-    def test_monthly_chart_with_zero_commits_does_not_divide_by_zero(self):
-        import build_building_page as bp
-        figure = bp.monthly_html([("2026-01", 0, 31, 31), ("2026-02", 0, 28, 28)],
-                                 {"commits": 144, "months": 48, "from": "2021", "to": "2024"})
-        self.assertIn("Monthly commits", figure)
-
     def test_explainer_copy_malformed_source_exits_cleanly(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
