@@ -22,7 +22,7 @@ from urllib.parse import quote, urlsplit
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from check_orphans import inside_root, is_page  # noqa: E402
-from safe_write import refuse_symlinked_parent  # noqa: E402
+from safe_write import _mode, refuse_symlinked_parent  # noqa: E402
 
 SITE = "https://chimericlabs.xyz"
 SKIP = {".git", ".github", ".claude", "scripts", "skills", "docs", "copy", "node_modules", "_site"}
@@ -125,15 +125,6 @@ def clean_tag(tag):
     return m[1] + TAG_ATTR.sub(fix, m[2]) + m[3]
 
 
-def _file_mode(path):
-    try:
-        if os.path.islink(path):
-            return 0o644
-        return os.stat(path).st_mode & 0o777
-    except OSError:
-        return 0o644
-
-
 def _atomic_write(dst, suffix, save):
     refuse_symlinked_parent(dst)
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -143,7 +134,7 @@ def _atomic_write(dst, suffix, save):
     tmp = pathlib.Path(tmp)
     try:
         save(tmp)
-        os.chmod(tmp, _file_mode(dst))
+        os.chmod(tmp, _mode(dst))
         os.replace(tmp, dst)
     except BaseException:
         tmp.unlink(missing_ok=True)
