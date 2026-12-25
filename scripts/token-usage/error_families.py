@@ -3,7 +3,7 @@ import collections, csv, io, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from transcript_lines import map_files  # noqa: E402
+from transcript_lines import lines, map_files, transcripts  # noqa: E402
 from safe_write import is_inside, write_text  # noqa: E402
 
 TAG_RE = re.compile(r'</?tool_use_error>')
@@ -32,34 +32,33 @@ def normalise(content):
 def parse(path):
     """Return Counter of (date, tool, family) for one Claude Code transcript."""
     counts, tools = collections.Counter(), {}
-    with open(path, errors='replace') as fh:
-        for ln in fh:
-            # Cheap substring prefilter skips lines without tool calls or errors.
-            if '"tool_use"' not in ln and '"is_error"' not in ln:
+    for ln in lines(path):
+        # Cheap substring prefilter skips lines without tool calls or errors.
+        if b'"tool_use"' not in ln and b'"is_error"' not in ln:
+            continue
+        try:
+            rec = json.loads(ln.decode('utf8', 'replace'))
+        except Exception:
+            continue
+        msg = rec.get('message') if isinstance(rec, dict) else None
+        blocks = msg.get('content') if isinstance(msg, dict) else None
+        if not isinstance(blocks, list):
+            continue
+        day = str(rec.get('timestamp') or '')[:10]
+        for b in blocks:
+            if not isinstance(b, dict):
                 continue
-            try:
-                rec = json.loads(ln)
-            except Exception:
-                continue
-            msg = rec.get('message') if isinstance(rec, dict) else None
-            blocks = msg.get('content') if isinstance(msg, dict) else None
-            if not isinstance(blocks, list):
-                continue
-            day = str(rec.get('timestamp') or '')[:10]
-            for b in blocks:
-                if not isinstance(b, dict):
-                    continue
-                if b.get('type') == 'tool_use' and b.get('id'):
-                    tools[b['id']] = b.get('name') or 'unknown'
-                elif b.get('type') == 'tool_result' and b.get('is_error') is True:
-                    counts[(day, tools.get(b.get('tool_use_id'), 'unknown'), normalise(b.get('content')))] += 1
+            if b.get('type') == 'tool_use' and b.get('id'):
+                tools[b['id']] = b.get('name') or 'unknown'
+            elif b.get('type') == 'tool_result' and b.get('is_error') is True:
+                counts[(day, tools.get(b.get('tool_use_id'), 'unknown'), normalise(b.get('content')))] += 1
     return counts
 
 
 def main():
     out = sys.argv[1]
     root = os.path.expanduser(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects'))
-    paths = sorted(p for p in (os.path.join(d, fn) for d, _, fns in os.walk(root) for fn in fns if fn.endswith('.jsonl')) if is_inside(root, p))
+    paths = [p for p in transcripts(root) if is_inside(root, p)]
     total = collections.Counter()
     for c in map_files('error_families', paths, parse):
         if c:

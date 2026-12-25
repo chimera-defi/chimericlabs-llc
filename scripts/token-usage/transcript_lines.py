@@ -18,6 +18,12 @@ def map_files(name, paths, parse, jobs=8):
     return cached(name, paths, parse, jobs)
 
 
+def transcripts(root):
+    """Every transcript under root, sorted; a file that exists both plain and compressed counts once, as the plain one."""
+    found = {os.path.join(d, fn) for d, _, fns in os.walk(root) for fn in fns if fn.endswith(('.jsonl', '.jsonl.zst'))}
+    return sorted(p for p in found if not (p.endswith('.zst') and p[:-4] in found))
+
+
 def lines(path):
     with open(path, 'rb') as source:
         if path.endswith('.zst'):
