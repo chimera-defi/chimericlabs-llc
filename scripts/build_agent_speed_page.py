@@ -178,7 +178,6 @@ def codemode():
             ("Low effort, all four runs", line(both, both_low, 4)),
             ("Low effort, heavy tasks, all four runs", line(part(both, True), part(both_low, True), 4)),
             ("Low effort, the rest, all four runs (split made afterwards)", line(part(both, False), part(both_low, False), 4)),
-            ("Low effort with a batching line, three runs", line(batched, batched_low, 3)),
             ("Code Mode without the two extra flags, first run", line(cmr, doc)),
         ])
     setup = table("What was set", ["Part", "Value"], [(k, [v]) for k, v in (
@@ -193,7 +192,7 @@ def codemode():
 {setup}
 <p>Code Mode lets the model write a short program that calls its tools. The separate shell, read and edit tools give way to one <code>execute</code> tool plus a few others. We checked what the agent sent: <code>codemode_repl</code> keeps variables between programs. <code>codemode_shell_timeout</code> gives shell calls a <code>timeout</code> (default 600,000 ms, most 7,200,000) and stops a command that passes it, returning the output so far, instead of letting it run until it exits.</p>
 <p><strong>Not shown cheaper, at most slightly faster.</strong> Across the four runs, time against low effort ranged from {pct(min(run_wall))} to {pct(max(run_wall))}. Code Mode is not made the default.</p>
-<p><strong>A batching line was tested alone.</strong> Low effort with one batching line of its own ran three times: it passed 71/72 against 69/72 for plain low on the same runs, and cost and time were within noise. The gain seen in the first run did not repeat. That line is worded differently from the Code Mode line above. The Code Mode setup also changed the agent version and turned it on, so those effects are not separated. In the first run the two flags together read {pct(change(cmr, doc, "wall")[0])} time against Code Mode without them; we did not test either alone.</p>
+<p><strong>A batching line was tested alone.</strong> Low effort with one batching line of its own ran three times: it passed 71/72 against 69/72 for plain low on the same runs, and cost ({pct(change(batched, batched_low, "cost")[0])}) and time ({pct(change(batched, batched_low, "wall")[0])}) were within noise. The gain seen in the first run did not repeat. That line is worded differently from the Code Mode line above. The Code Mode setup also changed the agent version and turned it on, so those effects are not separated. In the first run the two flags together read {pct(change(cmr, doc, "wall")[0])} time against Code Mode without them; we did not test either alone.</p>
 <p><strong>How the gain was measured.</strong> Each setup fixed the same {len(cmr)} bugs, taking turns, two jobs at a time, with a ten-minute limit. Time is the agent’s run, without grading. Cost is the tokens the proxy counted, at list price. Each percentage is one setup’s total over the other’s, minus one; when a row covers several runs, each task’s totals are added first. The 95% range comes from resampling the tasks 4,000 times; it does not cover run-to-run swings. Hidden tests decide a pass.</p>
 <details>
 <summary>Reproduce it</summary>
@@ -329,7 +328,7 @@ def chart(eight):
                "The best points that passed everything, fastest first: " + ", ".join(names) + ".")
     return (f'<figure class="pareto"><svg viewBox="0 0 360 352" role="img" aria-label="{summary}">' + "".join(out) + "</svg>"
             f'<figcaption><b>Nothing clearly beats low effort.</b> goose’s saving did not hold on all 24 tasks. Each dot is one setup on {len(AGAIN)} heavy bug fixes. '
-            "Hollow dots failed some; the dashed line joins the best others, neither a proven win. "
+            "Hollow dots failed some; the dashed line joins the three best others, none a proven win. "
             f"Low effort alone varied by up to {swing('cost'):.0f}% in cost and {swing('wall'):.0f}% in time between runs, so close dots tie.</figcaption></figure>"), front
 
 
