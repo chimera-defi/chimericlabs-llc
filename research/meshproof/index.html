@@ -125,11 +125,11 @@
 <section id="gas">
 <h2>Batching cuts settlement gas</h2>
 <p>Redeeming 100 vouchers in one batch uses 20% to 42% of the gas of 100 single claims. Gas from local test-chain receipts, 3 Dec 2026.</p>
-<div class="scroll"><table class="bars"><caption class="sr">Gas for one batch of 100 as a share of 100 single claims</caption><thead><tr><th scope="col">Method</th><th scope="col">Batch gas, % of 100 single claims</th></tr></thead>
+<div class="scroll"><table class="bars"><caption class="sr">Gas for one batch of 100 against 100 single claims</caption><thead><tr><th scope="col">Method</th><th scope="col">Batch of 100, gas</th><th scope="col">100 singles, gas</th><th scope="col">Batch, % of singles</th></tr></thead>
 <tbody>
-<tr><th scope="row">Escrow batch claim</th><td><span class="bar" style="width:31.0%"></span> 30.96%</td></tr>
-<tr><th scope="row">Voucher batch, sequential nonces</th><td><span class="bar" style="width:19.6%"></span> 19.56%</td></tr>
-<tr><th scope="row">Voucher batch, random nonces</th><td><span class="bar" style="width:42.0%"></span> 42.05%</td></tr>
+<tr><th scope="row">Escrow batch claim</th><td>1,936,356</td><td>6,254,092</td><td><span class="bar" style="width:31.0%"></span> 30.96%</td></tr>
+<tr><th scope="row">Voucher batch, sequential nonces</th><td>1,266,380</td><td>6,472,984</td><td><span class="bar" style="width:19.6%"></span> 19.56%</td></tr>
+<tr><th scope="row">Voucher batch, random nonces</th><td>3,433,124</td><td>8,164,528</td><td><span class="bar" style="width:42.0%"></span> 42.05%</td></tr>
 </tbody></table></div>
 </section>
 <!-- /generated:gas -->
@@ -247,6 +247,7 @@
 <li>OpenRouter fees: <a href="https://openrouter.ai/docs/faq" rel="noopener">openrouter.ai/docs/faq</a>, read 8 Dec 2026.</li>
 <li>Venice DIEM: <a href="https://docs.venice.ai/overview/vvv-diem" rel="noopener">docs.venice.ai/overview/vvv-diem</a>, read 8 Dec 2026.</li>
 <li>AntSeed: its public documentation and repository, commit 1ba0667 of 5 Dec 2026.</li>
+<li>SubQ Savant 1.4: our <a href="../inference-prices/">DispatchBench run</a>, 12 of 12 problems at $0.0043 per attempt, run 3 Dec 2026.</li>
 <li><a href="data.json">Download the data</a> (JSON).</li>
 </ul>
 </section>
