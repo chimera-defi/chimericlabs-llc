@@ -831,5 +831,10 @@
 [18,"ripgrep",15644,3500,1,1,1],
 [20,"ripgrep",6846,3804,1,1,0]
 ],
-"cap":{"tool_calls":9439,"cut_calls":359,"tokens_removed":1154568,"new_input_tokens":18009195,"extra_input_per_cut":[1100,1900]}
+"cap":{"tool_calls":9439,"cut_calls":359,"tokens_removed":1154568,"new_input_tokens":18009195,"extra_input_per_cut":[1100,1900]},
+"harder":{"tasks":12,"runs":[
+{"low":{"ok":10,"cost":0.28},"repl":{"ok":9,"cost":0.28}},
+{"low":{"ok":11,"cost":0.31},"repl":{"ok":10,"cost":0.31}}
+]},
+"batch":{"with":{"jobs":48,"success_pct":94},"without":{"jobs":54,"success_pct":94}}
 }
