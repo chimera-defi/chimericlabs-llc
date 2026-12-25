@@ -77,17 +77,17 @@ jobs:
         with:
           path: _site
 
-      - name: Wait for the artifact to be listed
-        # Observed 2026-11-25: Deploy reported 'Found 0 artifact(s)' about 1 s after the 353 MB artifact was finalized, and the artifact was listed afterwards. A pause is the minimal workaround (a poll would need actions: read).
-        run: sleep 45
-
   deploy:
     needs: [tests, build]
     environment:
       name: github-pages
     runs-on: ubuntu-latest
     steps:
+      # One script is enough here; a full checkout takes about 25 s.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/check_live_pages.sh
+          sparse-checkout-cone-mode: false
 
       - uses: actions/download-artifact@v4
         with:
@@ -95,11 +95,25 @@ jobs:
 
       - name: Deploy
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
         with:
           # The artifact is ~980 MB; file sync took over the 10 min default on 12-13 (three failed deploys).
           timeout: 1800000
 
+      # Observed 2026-11-25: 'Found 0 artifact(s)' about 1 s after the upload; the artifact was listed a little later.
+      # Starting this job takes longer than that, so wait only if it happens.
+      - name: Wait for the artifact to be listed
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+
+      - name: Deploy again
+        id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1800000
+
       - name: Every page is served with content
         # 12-13: a deploy reported success after a 5 s file sync and served 42 pages as 0 bytes.
-        run: SITE_HASHES=page-hashes.txt bash scripts/check_live_pages.sh _site "${{ steps.deployment.outputs.page_url }}"
+        run: SITE_HASHES=page-hashes.txt bash scripts/check_live_pages.sh _site "${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}"
