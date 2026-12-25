@@ -8,7 +8,8 @@ THREE.ColorManagement.enabled = false;
 const q = new URLSearchParams(location.search), film = q.get('film') === '1', msg = document.getElementById('msg');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
 const mixv = (a, b, k) => a.map((x, i) => lerp(x, b[i], k)), rad = Math.PI / 180;
-if (!document.createElement('canvas').getContext('webgl2')) { msg.textContent = 'This scene needs WebGL2, which this browser does not offer.'; throw new Error('no webgl2'); }
+if (!document.createElement('canvas').getContext('webgl2')) msg.textContent = 'This scene needs WebGL2, which this browser does not offer.';
+else {
 await new Promise(r => setTimeout(r, 30));          // let the loading line paint before the bake
 
 const canvas = document.getElementById('out');
@@ -373,4 +374,5 @@ function startLive() {
   };
   import('./ui.js').then(({ mountUI }) => { mountUI(live); ui.hidden = false; });
   msg.remove(); window.ready = true; raf = requestAnimationFrame(loop);
+}
 }
