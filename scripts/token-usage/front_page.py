@@ -124,13 +124,15 @@ def regions(d, deepseek, others=0):
     return {
         "kicker": f"Lab notes · Data to {day(through)} {year}",
         "lead-chart": f"<p><b>{big(combined)} tokens</b> across all providers, to {day(through)} {year}. "
-        '<a href="#hero">By provider and project</a>.</p>\n' + seal_line() + "\n" + bars("Share of Claude tokens. The three overlap, so they do not add up to 100%.", [
+        '<a href="#hero">By provider and project</a>.</p>\n' + seal_line() + "\n"
+        + "<p>Raw means every token counts once. Weighted means each token counts by its estimated relative price."
+          " A session is one chat with an agent; subagents are the helpers it starts.</p>\n"
+        + bars("Share of Claude tokens. The three overlap, so they do not add up to 100%.", [
             ("Re-reading earlier context", f"Raw tokens, to {day(through)} {year}", f"{reread:.1f}%", reread),
             ("After a session's second hour", weighted, f"{late['percent']:.1f}%", late["percent"]),
-            ("Subagents, the helpers a session starts", weighted, f"{sub:.1f}%", sub)])
-        + "\n<p>Raw means every token counts once. Weighted means each token counts by its estimated relative price.</p>",
+            ("Subagents, the helpers a session starts", weighted, f"{sub:.1f}%", sub)]),
         "how-much": finding(f"How much: at least {big(combined)} tokens",
-            bars("Raw tokens in our own logs", [
+            bars("Raw tokens in our own logs; each bar is a share of the all-provider total", [
                 ("Claude", f"{day(d['claude_measured']['from'])} to {day(through)} {year}", big(claude), 100 * claude / combined),
                 ("Codex", f"{day(d['coverage']['token_start'])} to {day(d['coverage']['corrected_codex_through'])} {year}", big(codex), 100 * codex / combined, "codex"),
                 ("DeepSeek", f"{day(ds_from)} to {day(ds_to)} {ds_to[:4]}", big(ds_total), 100 * ds_total / combined, "deepseek"),
@@ -152,7 +154,7 @@ def regions(d, deepseek, others=0):
                 ("After hour two", "", f"{late['percent']:.1f}%", late["percent"])]),
             f"<p>Only {late['sessions_over_2h']} of {late['sessions']} sessions ran past two hours.</p>",
             bars(f"{weighted}, by who used them", [
-                ("Main session", "", f"{100 - sub:.1f}%", 100 - sub), ("Subagents", "", f"{sub:.1f}%", sub)])),
+                ("Main session", "the top-level chat", f"{100 - sub:.1f}%", 100 - sub), ("Subagents", "", f"{sub:.1f}%", sub)])),
         "which-model": finding(f"Which model: {models[0][0]} used the most, at {models[0][1]:.0f}%",
             bars(f"Claude raw tokens by model, week of {day(week['week_start'])} {week['week_start'][:4]}",
                  [(name, "", f"{s:.1f}%", s) for name, s in models]),
