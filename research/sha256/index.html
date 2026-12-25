@@ -172,7 +172,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <li><a href="#s4">The 32-bit filter</a> · 4 min</li>
 <li><a href="#s5">Paired tests</a> · 4 min</li>
 </ol>
-<p class="small"><a href="#cost">How hard is the search?</a> · <a href="#hr">Sources and notes</a> · <a href="#words">Words used on this page</a></p>
+<p class="small"><a href="#which">Which step gave what</a> · <a href="#eight-guesses">Eight guesses at once</a> · <a href="#keep-32">Keep 32 bits: a cheap filter</a> · <a href="#cost">How hard is the search?</a> · <a href="#hr">Sources and notes</a> · <a href="#words">Words used on this page</a></p>
 </nav>
 </header>
 
@@ -193,7 +193,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 
 <div class="figs">
 <div class="fl-card fig">
-<h2>Eight guesses at once</h2>
+<h2 id="eight-guesses">Eight guesses at once</h2>
 <p class="figcap">A lane is one 32-bit slot. One AVX2 instruction works on eight lanes, one guess each.</p>
 <div role="img" aria-label="Eight consecutive guesses, gensys:0 to gensys:7, one per lane, processed together by one AVX2 instruction">
 <div class="lanes"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
@@ -203,7 +203,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 </div>
 
 <div class="fl-card fig">
-<h2>Keep 32 bits: a cheap filter</h2>
+<h2 id="keep-32">Keep 32 bits: a cheap filter</h2>
 <p class="figcap">Our patch returns only the first 32 bits of each hash, so the miner can reject most guesses before a full check.</p>
 <div class="steps" role="img" aria-label="Three steps: compute the first 32 bits, reject most guesses, fully verify the survivors">
 <div class="step">Compute the first 32 bits<small>of each digest</small></div><span class="arrow" aria-hidden="true">↓</span>
