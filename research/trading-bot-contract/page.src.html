@@ -87,7 +87,7 @@
 .art td.txt, .art th.txt { text-align: left; }
 .art .scroll table:not(.bt) { min-width: 34rem; }
 .art .scroll td code { overflow-wrap: normal; white-space: nowrap; }
-@media (max-width: 640px) { .art .scroll table:not(.bt) { min-width: 0; } .art .scroll table.bt { width: 100%; } .art .scroll td code { white-space: normal; overflow-wrap: normal; font-size: .55rem; } }
+@media (max-width: 640px) { .art .scroll table:not(.bt) { min-width: 0; } .art .scroll table.bt { width: 100%; } .art .scroll td code { white-space: normal; overflow-wrap: anywhere; font-size: .75rem; } }
 .art h3.sub { margin-top: var(--space-6); }
 /* Markout bars: one shape for every markout table. Losses sit left of the zero rule and are hatched, so the sign never rests on colour. */
 .bt td .bar { position: relative; display: block; height: .625rem; margin-top: var(--space-1); background: var(--surface-2); }
@@ -126,7 +126,7 @@
 .fn th, .fn td { padding-inline: var(--space-2); font-size: .875rem; }
 .art .scroll .fn td code { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .fn thead { display: none; } .fn tr { display: block; border: 1px solid var(--line); border-radius: 8px; padding: var(--space-2) var(--space-3); margin-top: var(--space-3); } .fn td, .fn th { display: block; border: 0; padding: var(--space-1) 0; text-align: left; } .fn td::before { content: attr(data-label) ": "; color: var(--ink-2); font-size: .75rem; } }
-@media (max-width: 640px) { .art .scroll table:not(.fa):not(.fn) { min-width: 0; display: block; width: 100%; } .art .scroll table:not(.fa):not(.fn) thead { display: none; } .art .scroll table:not(.fa):not(.fn) tbody { display: block; width: 100%; } .art .scroll table:not(.fa):not(.fn) tr { display: block; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: var(--space-2) var(--space-3); margin-top: var(--space-3); box-sizing: border-box; } .art .scroll table:not(.fa):not(.fn) td, .art .scroll table:not(.fa):not(.fn) th { display: block; width: 100%; border: 0; padding: var(--space-1) 0; text-align: left; box-sizing: border-box; } .art .scroll table:not(.fa):not(.fn) td::before { content: attr(data-label) ": "; color: var(--ink-2); font-size: .75rem; } }
+@media (max-width: 640px) { .art .scroll table:not(.fa):not(.fn) { min-width: 0; display: block; width: 100%; } .art .scroll table:not(.fa):not(.fn) caption { display: block; width: 100%; } .art .scroll table:not(.fa):not(.fn) thead { display: none; } .art .scroll table:not(.fa):not(.fn) tbody { display: block; width: 100%; } .art .scroll table:not(.fa):not(.fn) tr { display: block; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: var(--space-2) var(--space-3); margin-top: var(--space-3); box-sizing: border-box; } .art .scroll table:not(.fa):not(.fn) td, .art .scroll table:not(.fa):not(.fn) th { display: block; width: 100%; border: 0; padding: var(--space-1) 0; text-align: left; box-sizing: border-box; } .art .scroll table:not(.fa):not(.fn) td::before { content: attr(data-label) ": "; color: var(--ink-2); font-size: .75rem; } }
 /* Trade flow: who calls whom; shaded boxes are the gates, as in the numbered steps. */
 .chain ul { display: grid; gap: 1.5rem; margin: 0 0 var(--space-4); padding: 0; list-style: none; }
 .chain li { position: relative; padding: var(--space-2) var(--space-3); font-size: .9375rem; line-height: 1.4; text-align: center; border: 1.5px solid var(--ink); background: var(--bg); }
