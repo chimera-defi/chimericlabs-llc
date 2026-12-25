@@ -30,9 +30,8 @@ SKIP_FILES = {  # iframe fragments (*.card.html) are skipped too
     "page.src.html", "section10-snippet.html"}
 CARD_W, CARD_H = 1200, 600  # 2:1, the ratio X documents for summary_large_image
 BUNDLED = 'type="__bundler/template"'
-# abc films whose status cards predate the 14 Dec proofs; their watch pages carry STALE_NOTICE.
-STALE_FILMS = {f"abc-{n}" for n in ("claim", "teaser", "intro", "explainer", "p0b", "p2-open", "p3", "p5", "p6", "p7",
-                                    "p8", "ch-roth", "ch-szpiro", "ch-vojta", "ch-lfunc")}
+# Films whose status cards are out of date (none now); their watch pages carry STALE_NOTICE.
+STALE_FILMS = set()
 STALE_NOTICE = ("Update, 24 Dec 2026: the status cards in this film are out of date. The proofs were posted on 14 December "
                 "and all 41 passed a computer check. Whether each statement matches the famous problem is still open. "
                 "We found no peer review.")

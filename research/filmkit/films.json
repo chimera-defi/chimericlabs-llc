@@ -10,7 +10,6 @@
     {
       "id": "maths",
       "title": "Maths explainers",
-      "notice": "Update, 24 Dec 2026: the status cards in the Master Key films other than Part 4 are out of date. The proofs were posted on 14 December and all 41 passed a computer check. Whether each statement matches the famous problem is still open. We found no peer review.",
       "blurb": "Short, plain-words maths films. The Master Key series has an overview, Parts 0 to 4 and Part 7, plus The 1 + 4374 = 4375 Triple; Parts 5 and 6 are not on this page.",
       "style": "Most use flat sticker cards on brushed steel, built and scored in code; Part 0 has a paper-and-marker look.",
       "labels": {
@@ -233,7 +232,7 @@
       "mp4": "abc-p7.mp4",
       "poster": "abc-p7-poster.jpg",
       "w": 720, "h": 900, "seconds": 45, "aspect": "4:5",
-      "line": "Who agreed in the first week: 41 Lean files still without proofs, news sites with no paper, a reaction that is not a check, and what a real check would take.",
+      "line": "Who agreed in the first week: proofs posted on 14 December, no paper or peer review found by us, a reaction that is not a check, and what a real check would take.",
       "note": "Every statement is attributed to the person or outlet that made it.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
