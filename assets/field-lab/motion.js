@@ -7,7 +7,7 @@ const cv = document.querySelector('.site-band canvas');
 if (cv) {
   const cx = cv.getContext('2d');
   const token = (name) => getComputedStyle(root).getPropertyValue(name).trim();
-  let ps, W, H, col, last = 0, raf = 0, timer;
+  let ps, W, H, col, last = 0, raf = 0, timer, paused = false;
 
   const size = () => {
     const dpr = Math.min(devicePixelRatio, 2), r = cv.getBoundingClientRect();
@@ -43,15 +43,30 @@ if (cv) {
     draw(t); raf = requestAnimationFrame(step);
   };
 
+  // The control exists only with the canvas: without JS there is no motion to pause.
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.className = 'band-motion';
+  control.hidden = reduce.matches;
+  control.setAttribute('aria-label', 'Pause motion');
+  cv.parentElement.append(control);
+
   size(); draw(0);
   addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { size(); draw(performance.now()); }, 150); });
   let visible = false;
   const sync = () => {
     cancelAnimationFrame(raf);
-    if (!visible || document.hidden || reduce.matches) return;
+    control.hidden = reduce.matches;
+    if (!visible || document.hidden || reduce.matches || paused) return;
     last = performance.now();
     raf = requestAnimationFrame(step);
   };
+  control.addEventListener('click', () => {
+    paused = !paused;
+    control.classList.toggle('paused', paused);
+    control.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion');
+    sync();
+  });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();

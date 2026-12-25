@@ -9,7 +9,8 @@ const source = readFileSync(new URL('../assets/field-lab/motion.js', import.meta
 function load({reduced = false, hidden = false, width = 400, height = 200, canvas = true} = {}) {
   const handlers = {window: new Map(), document: new Map(), reduce: [], observer: null};
   const timers = new Map(), frames = new Map();
-  let nextId = 1, now = 1000, rect = {width, height}, drawn = 0, transforms = 0;
+  let nextId = 1, now = 1000, rect = {width, height}, drawn = 0, transforms = 0, control;
+  const parent = {append(el) { control = el; }};
   const cx = {
     fillStyle: '', strokeStyle: '', globalAlpha: 1,
     setTransform() { transforms++; },
@@ -18,7 +19,7 @@ function load({reduced = false, hidden = false, width = 400, height = 200, canva
     strokeRect() {},
   };
   const cv = canvas ? {
-    width: 0, height: 0, parentElement: {},
+    width: 0, height: 0, parentElement: parent,
     getContext: () => cx,
     getBoundingClientRect: () => ({...rect}),
   } : null;
@@ -29,6 +30,17 @@ function load({reduced = false, hidden = false, width = 400, height = 200, canva
   const document = {
     documentElement: {}, hidden,
     querySelector: (sel) => (sel === '.site-band canvas' ? cv : null),
+    createElement: () => {
+      const el = {
+        type: '', className: '', hidden: false, attrs: {}, events: {}, classes: new Set(),
+        setAttribute(name, value) { el.attrs[name] = String(value); },
+        getAttribute(name) { return el.attrs[name]; },
+        addEventListener(type, fn) { el.events[type] = fn; },
+        click() { el.events.click(); },
+        classList: {toggle(name, on) { el.classes[on ? 'add' : 'delete'](name); }},
+      };
+      return el;
+    },
     addEventListener(type, fn) { handlers.document.set(type, fn); },
   };
   const ctx = {
@@ -52,6 +64,7 @@ function load({reduced = false, hidden = false, width = 400, height = 200, canva
   vm.runInContext(source, ctx);
   return {
     handlers,
+    control: () => control ?? null,
     get drawn() { return drawn; },
     get transforms() { return transforms; },
     canvasWidth: () => cv.width,
@@ -73,10 +86,13 @@ assert.equal(m.canvasWidth(), 800, 'canvas backing store uses devicePixelRatio')
 assert.equal(m.canvasHeight(), 400);
 assert.equal(m.transforms, 1);
 assert.equal(m.drawn, 1, 'static frame draws immediately');
+assert.equal(m.control().hidden, true, 'reduced motion hides the pause control');
 assert.equal(m.pendingFrames(), 0, 'no animation starts before the section is observed');
 m.observer(true);
 assert.equal(m.pendingFrames(), 0, 'reduced motion stays static when visible');
 m.setReduced(false);
+assert.equal(m.control().hidden, false, 'the pause control appears when motion is allowed');
+assert.equal(m.control().getAttribute('aria-label'), 'Pause motion');
 assert.equal(m.pendingFrames(), 1, 'leaving reduced motion starts animation when visible');
 m.frame(1016);
 assert.equal(m.drawn, 2, 'animation redraws on each frame');
@@ -91,6 +107,12 @@ assert.equal(m.pendingFrames(), 0, 'hidden tab pauses animation');
 m.setHidden(false);
 m.visibility();
 assert.equal(m.pendingFrames(), 1, 'visible tab resumes animation');
+m.control().click();
+assert.equal(m.pendingFrames(), 0, 'the pause control stops animation');
+assert.equal(m.control().getAttribute('aria-label'), 'Play motion');
+m.control().click();
+assert.equal(m.pendingFrames(), 1, 'the play control resumes animation');
+assert.equal(m.control().getAttribute('aria-label'), 'Pause motion');
 m.setRect(500, 300);
 m.resize();
 assert.equal(m.canvasWidth(), 800, 'resize is debounced');
