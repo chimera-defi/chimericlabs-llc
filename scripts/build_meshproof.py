@@ -440,10 +440,12 @@ def synced(text):
     if 'models on the Surplus market' in text:
         model = (data.get('matched') or {}).get('label')
         if isinstance(model, str):
-            n = len(data.get('prices') or []) + len(data.get('crossovers') or [])
-            words = count_word(n)
+            listed = (data.get('prices') or []) + (data.get('crossovers') or [])
+            # The matched model is usually one of the listed ones: count only the rest, or the sentence adds one.
+            counted = any(x.get('model') and x['model'] in model for x in listed)
+            words = count_word(len(listed) - counted) + (' other' if counted else '')
             display = esc(model.split(' (')[0])
-            text = re.sub(r'prices for .*? and (?:\w+|\d+) models on the Surplus market',
+            text = re.sub(r'prices for .*? and (?:\w+|\d+)(?: other)? models on the Surplus market',
                           lambda m: f'prices for {display} and {words} models on the Surplus market', text)
     if 'kinds of seller' in text:
         kinds = count_word(len(data.get('classes') or []), True)

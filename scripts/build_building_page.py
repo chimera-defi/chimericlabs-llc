@@ -454,6 +454,8 @@ def _main():
     text = check_input(SOURCE_PAGE).read_text(encoding="utf-8")
     text = fill(text, "kicker", f"Lab notes · Data through {html.escape(str(data_through))}")
     text = fill(text, "hero-bullets", "\n" + hero + "\n")
+    cut = html.escape(str(data_through))
+    text = fill(text, "data-cut", f'<time class="ds-when" datetime="{cut}">{cut}</time>')
     text = fill(text, "donut", donut_figure)
     text = fill(text, "donut-css", "\n" + donut_css + "\n")
     text = fill(text, "monthly", monthly_figure)
