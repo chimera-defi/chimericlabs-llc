@@ -136,7 +136,7 @@ def regions(d, deepseek, others=0):
                 ("DeepSeek", f"{day(ds_from)} to {day(ds_to)} {ds_to[:4]}", big(ds_total), 100 * ds_total / combined, "deepseek"),
                 *([("Others", "Devin, SubQ and free models", big(others), 100 * others / combined, "other")] if others else []),
                 ("All providers", "", big(combined), 100, "all")]),
-            f"<p>Of the three, {recent[0][0]} used the most in the last seven full days: {big(recent[0][1])}. "
+            f"<p>Of Claude, Codex and DeepSeek, {recent[0][0]} used the most in the last seven full days: {big(recent[0][1])}. "
             f"{recent[1][0]} used {big(recent[1][1])} and {recent[2][0]} {big(recent[2][1])}.</p>",
             '<p>The <a href="data.html#hero">data page</a> splits the others out by provider.</p>',
             bars(f"Claude raw tokens by project: {big(in_logs)} that the daily ledger can split",
