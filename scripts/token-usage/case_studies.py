@@ -127,7 +127,8 @@ def main():
     doc = dict(schema='token-usage-case-studies-v1',data_through=through,studies=studies,facts=facts,sources=sources)
     write_text(OUT/'case_studies.json', json.dumps(doc,indent=2)+'\n')
     doc = json.loads((OUT/'case_studies.json').read_text()); esc = html.escape
-    parts = ['<section class="chart-card" id="case-study">','<h2>Case studies</h2>']
+    # the file is also served on its own: without this a phone lays it out 980px wide
+    parts = ['<meta name="viewport" content="width=device-width,initial-scale=1">','<section class="chart-card" id="case-study">','<h2>Case studies</h2>']
     for s in doc['studies']:
         parts += ['<article class="case">',f"<h3>{esc(s['title'])}</h3>",f"<p class=\"story\">{esc(s['story'])}</p>"]
         # the story line stays visible; the rest folds away so the page stays short
