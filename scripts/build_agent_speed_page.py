@@ -343,41 +343,43 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 {bars("List cost per 1,000 bug fixes", [
     ("Default effort", "One run", f"${base_cost:.2f}", 100, False),
     ("Low effort", f"Average of six runs, ${min(cost):.2f} to ${max(cost):.2f}", f"${avg(cost):.2f}", 100 * avg(cost) / base_cost, True)])}
-<p>We gave agents the same {n} real Python bugs. Hidden tests decided whether each fix worked.</p>
+<p>We gave agents the same {n} real Python bugs. Hidden tests decided each fix.</p>
 </section>
 <section class="part" id="effort"><h2>Low effort: {spread(saved["cost"])} cheaper</h2>
 {bars("Average time per bug fix", [
     ("Default effort", "One run", f"{base_wall:.0f} s", 100 * base_wall / max(base_wall, avg(wall)), False),
     ("Low effort", f"Average of six runs, {min(wall):.0f} to {max(wall):.0f} s", f"{avg(wall):.0f} s", 100 * avg(wall) / max(base_wall, avg(wall)), True)])}
-<p>Effort sets how long the model thinks before it acts. All six low-effort runs cost less than the default run.</p>
+<p>Effort sets how long the model thinks before it acts.</p>
+<p>All six low-effort runs cost less than the default run.</p>
 <p>Four were faster, by {spread(faster)}. Two were slower, by {spread(slower)}.</p>
-<p>Quality held. Low effort passed {low_ok} of {len(lows) * n} attempts, and default passed {sum(r["ok"] for r in today.values())} of {n}.</p>
-<p>Do not turn reasoning off. That passed {sum(r["ok"] for r in off.values())} of {len(off)}. Low effort passed all {len(off_low)} of the same tasks.</p>
+<p>Quality held. Low effort passed {low_ok} of {len(lows) * n} attempts. Default passed {sum(r["ok"] for r in today.values())} of {n}.</p>
+<p>Do not turn reasoning off. It passed {sum(r["ok"] for r in off.values())} of {len(off)}. Low effort passed all {len(off_low)} of the same tasks.</p>
 </section>
 <section class="part" id="setups"><h2>Other agents: none clearly beat low effort</h2>
-<p>Our baseline is the OpenCode agent at low effort. We ran the same bugs with other agents and add-ons, and compared each with it. Code Mode lets the model write short programs that call its tools. Spotlight, from Stencil, trims long command output.</p>
+<p>Baseline: OpenCode at low effort. Each setup ran the same bugs beside it. Code Mode lets the model write programs that call tools. <a href="https://stencil.so/">Spotlight</a>, from Stencil, trims long output.</p>
 {figure}
 {setups}
 <details><summary>Five more setups, tried on the {len(AGAIN)} heaviest only</summary>
 {more}
 </details>
-<p>Small gaps mean little here. On the heaviest tasks, our dearest low-effort run cost {swing('cost'):.0f}% more than our cheapest.</p>
+<p>Small gaps mean little. Across low-effort runs on the heaviest tasks, cost varied {swing('cost'):.0f}%.</p>
 <p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. In the chart, pi is a rerun with the header on the 8 heaviest tasks, where it tied low effort.</small></p>
-<p><b>Code Mode with REPL</b> ran four times. It was {-cmr["cost"][0]:.0f}% cheaper, within the noise. It was {-cmr["wall"][0]:.0f}% faster, at the edge of the noise.</p>
+<p><b>Code Mode with REPL</b> ran four times. It was {-cmr["cost"][0]:.0f}% cheaper, within noise. It was {-cmr["wall"][0]:.0f}% faster, at the edge of noise.</p>
 </section>
 <section class="part" id="harder"><h2>Harder test: verdict unchanged</h2>
-<p>We took {harder["tasks"]} harder fixes from our own tools and ran each twice. Low effort passed {hard_ok("low")} of {hard_n}. Code Mode with REPL passed {hard_ok("repl")} of {hard_n}.</p>
-<p>List cost was about the same. Low effort and REPL cost ${hd[0]["low"]["cost"]:.2f} each in run 1, and ${hd[1]["low"]["cost"]:.2f} each in run 2.</p>
+<p>We ran {harder["tasks"]} harder fixes from our own tools, each twice.</p>
+<p>Low effort passed {hard_ok("low")} of {hard_n}. Code Mode with REPL passed {hard_ok("repl")} of {hard_n}.</p>
+<p>List cost was about the same. Low effort and REPL each cost ${hd[0]["low"]["cost"]:.2f} in run 1 and ${hd[1]["low"]["cost"]:.2f} in run 2.</p>
 </section>
 <section class="part" id="output"><h2>Long output: trim it, but expect little on small jobs</h2>
 {bars(f"Long outputs that still held the needed line after trimming, out of {rn}", [
     ("Spotlight", "Ranks lines by relevance", f"{kept['spotlight_kept']}", 100 * kept["spotlight_kept"] / rn, True),
     ("Keyword match", "Same size limit", f"{kept['keyword_kept']}", 100 * kept["keyword_kept"] / rn, False),
     ("First and last lines", "Same size limit", f"{kept['head_tail_kept']}", 100 * kept["head_tail_kept"] / rn, False)])}
-<p><a href="https://stencil.so/">Spotlight</a>, from Stencil, cut {trimmed:.0f}% of the text in these samples. Whole jobs gained less.</p>
+<p><a href="https://stencil.so/">Spotlight</a> cut {trimmed:.0f}% of the text in these samples. Whole jobs gained less.</p>
 {trimming}
-<p>The heaviest tasks leaned cheaper and faster, but both ranges include no saving. Across all {n} at low effort, we saw no clear gain.</p>
-<p>A plain size cap is simpler. We capped shell output at 16 kB in our own live jobs. It shortened about {cap_cut:.0f}% of tool results. We estimate {cap_saved} fewer new input tokens, at about the same cost.</p>
+<p>On the heaviest tasks, both ranges include no saving. Across all {n} at low effort, we saw no clear gain.</p>
+<p>A plain size cap is simpler. We capped shell output at 16 kB in live jobs. It shortened about {cap_cut:.0f}% of tool results. We estimate {cap_saved} fewer new input tokens, at about the same cost.</p>
 </section>
 <section class="part" id="do"><h2>What to do</h2>
 <ul class="plain">
@@ -387,7 +389,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <li><b>Cap shell output</b> to save tokens. Do not expect a smaller bill at these prices.</li>
 <li><b>Consider Spotlight only for jobs with long output.</b> It sends that output to Stencil, so check that you may share it.</li>
 </ul>
-<p>Live jobs as of 25 Dec 2026: a one-line “batch your tool calls” instruction made no visible difference. Job success was {batch["with"]["success_pct"]}% with it ({batch["with"]["jobs"]} jobs) and {batch["without"]["success_pct"]}% without ({batch["without"]["jobs"]} jobs). We saw no token saving.</p>
+<p>A one-line “batch your tool calls” instruction made no visible difference in live jobs. Success was {batch["with"]["success_pct"]}% with it ({batch["with"]["jobs"]} jobs) and {batch["without"]["success_pct"]}% without ({batch["without"]["jobs"]} jobs). We saw no token saving.</p>
 <details><summary>Low effort in OpenCode 1.19.6</summary>
 <p>Add this to your model’s entry in <code>opencode.json</code>, with your own provider and model names.</p>
 <pre tabindex="0"><code>{snippet}</code></pre>
@@ -401,12 +403,12 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <li>The 95% ranges come from resampling tasks. They do not cover swings between runs.</li>
 </ul></details>
 <details><summary>What could shift the results</summary><ul class="plain">
-<li>These are small Python fixes on one model. On 12 harder fixes the verdict held.</li>
-<li>Default effort ran once. The low-effort runs were spread over the day, so the time gap is less certain than the cost gap.</li>
+<li>Small Python fixes on one model. The harder test held the verdict.</li>
+<li>Default effort ran once. Low-effort runs were spread over the day, so time is less certain than cost.</li>
 <li>We picked the {len(AGAIN)} heaviest tasks from one low-effort run. That flatters setups compared with that run, Spotlight included.</li>
 <li>Code Mode with REPL used OpenCode 2.6.7, a shell timeout and one added instruction. Low effort used 1.19.6. We cannot separate those effects.</li>
 <li>goose’s first Werkzeug runs hung because our test machine lacked a package. We use the reruns.</li>
-<li>The output cap’s token saving is an estimate from about 13 hours of live jobs, not a side-by-side test. It allows for agents running a command again.</li>
+<li>The output cap estimate comes from about 13 hours of live jobs, not a side-by-side test. It allows for reruns.</li>
 </ul></details>
 </section>
 <section class="part" id="sources"><h2>Sources and credits</h2>
