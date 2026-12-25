@@ -87,7 +87,7 @@ def deepseek_days(path):
 
 WEEK_COLUMNS = [("claude", "Claude", "tokens_claude"), ("codex", "Codex", "tokens_codex"),
                 ("deepseek", "DeepSeek", "tokens_deepseek")]
-def weekly_totals(path):
+def weekly_totals(path, claude_from="0000"):
     """Weekly Monday-start sums from daily.csv, from the first week with tokens to the last row."""
     with check_input(path).open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -112,11 +112,12 @@ def weekly_totals(path):
         v = weeks[monday]
         out.append({"week": monday.isoformat(), **v, "gap": monday in gaps})
         monday += datetime.timedelta(days=7)
-    return {"weeks": out, "last_date": last_date.isoformat(),
+    early = sum(int(float(r.get("tokens_claude") or 0)) for r in rows if r["date"] < claude_from)
+    return {"weeks": out, "last_date": last_date.isoformat(), "claude_early": early,
             "gaps": any(w["gap"] for w in out)}
 
 
-def weekly_chart(data, page_totals):
+def weekly_chart(data, claude_from):
     """Static CSS stacked bars, one per Monday-start week, with a details table of the values."""
     weeks = data["weeks"]
     last_date = datetime.date.fromisoformat(data["last_date"])
@@ -136,7 +137,7 @@ def weekly_chart(data, page_totals):
            '<div class="wc-plot"><div class="wc-bars" role="img" aria-label="Weekly tokens by provider, stacked">']
     for w in weeks:
         tip = f"Week of {day(w['week'])} {w['week'][:4]}: " + ", ".join(
-            f"{name} {big(w[k])}" for name, k, _ in providers)
+            f"{name} {big(w[k]) if w[k] else 0}" for name, k, _ in providers)
         segs = []
         for name, key, css in providers:
             if w[key]:
@@ -155,12 +156,9 @@ def weekly_chart(data, page_totals):
                f"the last week is partial (to {day(last_date.isoformat())}).")
     if data["gaps"]:
         caption += " Empty stretches mean that provider's logs are missing."
-    sums = [(name, sum(w[k] for w in weeks), page_totals[name]) for name, k, _ in providers]
-    diff = [(name, a, b) for name, a, b in sums if abs(a - b) >= 1e8]
-    if diff:
-        caption += " " + " ".join(
-            f"{name} bars sum to {big(a)}, {big(abs(a - b))} {'more' if a > b else 'less'} than the {big(b)} page total."
-            for name, a, b in diff)
+    if data["claude_early"]:
+        caption += (f" Claude days before {day(claude_from)} are recovered records "
+                    f"({big(data['claude_early'])}) and are not in the totals below.")
     out.append(f'<p class="wc-caption">{html.escape(caption)}</p>')
     out.append('<details class="week-table"><summary>Weekly values</summary><table><thead><tr>'
                '<th scope="col">Week</th>' + "".join(f'<th scope="col">{name}</th>' for name, _, _ in providers)
@@ -172,7 +170,7 @@ def weekly_chart(data, page_totals):
         if partial and w["week"] == weeks[-1]["week"]:
             label += " (partial)"
         out.append(f'<tr><th scope="row">{html.escape(label)}</th>' + "".join(
-            f'<td>{big(w[k])}</td>' if w[k] else '<td>0</td>' for _, k, _ in providers)
+            f'<td>{big(w[k]) if w[k] else 0}</td>' for _, k, _ in providers)
             + f'<td>{big(total)}</td></tr>')
     out.append('</tbody></table></details></div>')
     return "\n".join(out)
@@ -225,8 +223,8 @@ def regions(d, deepseek, others=0, weekly=None):
             ("After a session's second hour", weighted, f"{late['percent']:.1f}%", late["percent"]),
             ("Subagents, the helpers a session starts", weighted, f"{sub:.1f}%", sub)]),
         "how-much": finding(f"How much: at least {big(combined)} tokens",
-            weekly_chart(weekly or weekly_totals(PAGE.with_name("daily.csv")),
-                         {"Claude": claude, "Codex": codex, "DeepSeek": ds_total, "Others": others}),
+            weekly_chart(weekly or weekly_totals(PAGE.with_name("daily.csv"), d["claude_measured"]["from"]),
+                         d["claude_measured"]["from"]),
             bars("Raw tokens in our own logs; each bar is a share of the all-provider total", [
                 ("Claude", f"{day(d['claude_measured']['from'])} to {day(through)} {year}", big(claude), 100 * claude / combined),
                 ("Codex", f"{day(d['coverage']['token_start'])} to {day(d['coverage']['corrected_codex_through'])} {year}", big(codex), 100 * codex / combined, "codex"),
@@ -300,8 +298,9 @@ def main():
     ap.add_argument("--page", type=Path, default=PAGE)
     ap.add_argument("--check", action="store_true", help="fail if the page differs from what the data gives")
     args = ap.parse_args()
-    text = build(json.loads(check_input(args.data).read_text(encoding="utf-8")), deepseek_days(args.daily),
-                 other_tokens(args.daily), weekly_totals(args.daily))
+    data = json.loads(check_input(args.data).read_text(encoding="utf-8"))
+    text = build(data, deepseek_days(args.daily), other_tokens(args.daily),
+                 weekly_totals(args.daily, data["claude_measured"]["from"]))
     if args.check:
         if not same(check_input(args.page).read_text(encoding="utf-8"), text):
             sys.exit("token-usage front page does not match its data: run scripts/token-usage/front_page.py")

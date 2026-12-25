@@ -76,16 +76,17 @@ class TokenFrontPage(unittest.TestCase):
             int(float(r[c] or 0)) for r in rows for c in front_page.OTHER_COLUMNS)
 
     def test_weekly_chart_is_static_with_legend_table_and_mismatch_caption(self):
-        weekly = front_page.weekly_totals(PAGE.with_name("daily.csv"))
+        weekly = front_page.weekly_totals(PAGE.with_name("daily.csv"), "2026-07-10")
         html = front_page.regions(DATA, DEEPSEEK, OTHERS, weekly)["how-much"]
         assert html.index("<h2>") < html.index("week-chart") < html.index('class="bars"')
-        assert "Claude bars sum to" in html and "page total" in html
+        assert "are recovered records" in html and "not in the totals below" in html
         assert "last week is partial" in html and "logs are missing" in html
         assert "<details class=\"week-table\"><summary>Weekly values</summary>" in html
         assert "var(--data-claude)" in html and "var(--data-pipeline)" in html and "var(--ds-muted)" in html
         assert "<script" not in html and "canvas" not in html.lower()
         assert all(date.fromisoformat(w["week"]).weekday() == 0 for w in weekly["weeks"])
-        assert weekly["weeks"][-1]["week"] == "2026-12-21"
+        last = date.fromisoformat(weekly["last_date"])
+        assert 0 <= (last - date.fromisoformat(weekly["weeks"][-1]["week"])).days < 7
 
     def test_weekly_gap_sentence_is_omitted_when_there_are_no_gaps(self):
         weekly = front_page.weekly_totals(PAGE.with_name("daily.csv"))
