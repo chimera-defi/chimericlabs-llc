@@ -409,10 +409,10 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual(delegate_yield.attribution_of_text("claude-sonnet-4@20250514")[0], "Claude Sonnet")
 
     def test_lane_from_coauthors_and_author(self):
-        self.assertEqual(delegate_yield.lane_of_coauthors("DeepSeek V4.1 Flash"), "DeepSeek")
-        self.assertEqual(delegate_yield.lane_of_coauthors("Claude Sonnet 5.5|Gemini 4 Neon"), "Claude Sonnet")
-        self.assertEqual(delegate_yield.lane_of_coauthors("Chimera|GPT-5 Codex"), "Codex")
-        self.assertIsNone(delegate_yield.lane_of_coauthors("Chimera|Claude"))
+        self.assertEqual(delegate_yield.attribution_of_coauthors("DeepSeek V4.1 Flash")[0], "DeepSeek")
+        self.assertEqual(delegate_yield.attribution_of_coauthors("Claude Sonnet 5.5|Gemini 4 Neon")[0], "Claude Sonnet")
+        self.assertEqual(delegate_yield.attribution_of_coauthors("Chimera|GPT-5 Codex")[0], "Codex")
+        self.assertIsNone(delegate_yield.attribution_of_coauthors("Chimera|Claude")[0])
         self.assertEqual(delegate_yield.lane_of_text("Devin SWE 1.6"), "Devin")
     def test_rv_verdict_with_pipe_reason_counts_but_template_does_not(self):
         with tempfile.TemporaryDirectory() as t, mock.patch.object(delegate_yield, "SWARM", t):
@@ -449,15 +449,13 @@ class DelegateYield(unittest.TestCase):
         for trailer, lane, model in cases:
             with self.subTest(trailer=trailer):
                 self.assertEqual(delegate_yield.attribution_of_coauthors(trailer), (lane, model))
-                self.assertEqual(delegate_yield.lane_of_coauthors(trailer), lane)
-                self.assertEqual(delegate_yield.model_of_coauthors(trailer), model)
         # old real spellings still parse, and same-version aliases collapse onto the canonical version
         self.assertEqual(delegate_yield.attribution_of_coauthors("deepseek-v4.1-flash <noreply@opencode.ai>"),
                          ("DeepSeek", "DeepSeek V4.1 Flash"))
         self.assertEqual(delegate_yield.attribution_of_coauthors("Codex gpt-6.3-astra <noreply@openai.com>"),
                          ("Codex", "GPT-6.3 Astra"))
-        self.assertEqual(delegate_yield.model_of_coauthors("SubQ Savant 1.4 Free"), "SubQ Savant 1.4")
-        self.assertEqual(delegate_yield.model_of_coauthors("Devin <devin@cli.devin.ai>"), "Devin")
+        self.assertEqual(delegate_yield.attribution_of_coauthors("SubQ Savant 1.4 Free"), ("SubQ", "SubQ Savant 1.4"))
+        self.assertEqual(delegate_yield.attribution_of_coauthors("Devin <devin@cli.devin.ai>"), ("Devin", "Devin"))
         self.assertEqual(delegate_yield.attribution_of_coauthors("opencode-go/deepseek-v4.1-flash <noreply@opencode.ai>"),
                          ("DeepSeek", "DeepSeek V4.1 Flash"))
         self.assertEqual(delegate_yield.receipt_model(["", "devin", "t", "ok", "commits=1 sha=abc dirty=0 model=swe-2-1-max", "1s", "x.log"]),

@@ -335,7 +335,6 @@ def _main():
         tok = json.load(fh)
     with check_input(os.path.join(args.data, "commits_daily.csv")).open(encoding="utf-8", newline="") as fh:
         daily = list(csv.DictReader(fh))
-    at_nov3 = sum(int(r["commits_all_refs"]) for r in daily if r["date"] <= "2026-11-03")
     landed = sum(int(r["commits_landed"]) for r in daily)
     ranges = tok["range_summaries"]
     data_through = pj["data_through"]
