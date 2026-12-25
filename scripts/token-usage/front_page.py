@@ -117,7 +117,7 @@ def regions(d, deepseek, others=0):
     ds_total, ds_from, ds_to = sum(deepseek.values()), min(deepseek), max(deepseek)
     combined = claude + codex + ds_total + others
     projects = sorted(d["who"]["project"], key=lambda p: (p[0].startswith("Other projects"), -p[1]))
-    widest, in_logs = max(n for _, n in projects), sum(n for _, n in projects)
+    in_logs = sum(n for _, n in projects)
     recent = sorted([("Claude", week7["claude"]["raw"]), ("Codex", week7["codex"]["total_own"]),
                      ("DeepSeek", sum(n for date, n in deepseek.items() if week7["start"] <= date <= week7["end"]))],
                     key=lambda r: -r[1])
@@ -140,7 +140,7 @@ def regions(d, deepseek, others=0):
             f"{recent[1][0]} used {big(recent[1][1])} and {recent[2][0]} {big(recent[2][1])}.</p>",
             '<p>The <a href="data.html#hero">data page</a> splits the others out by provider.</p>',
             bars(f"Claude raw tokens by project: {big(in_logs)} that the daily ledger can split",
-                 [(name, "", big(n), 100 * n / widest) for name, n in projects]),
+                 [(name, "", big(n), 100 * n / in_logs) for name, n in projects]),
             '<p>Only Claude logs record a project. <a href="data.html">The data page</a> also counts commits by project.</p>'),
         "what-kind": finding(f"What kind: {reread:.1f}% is old context, read again",
             bars("Claude raw tokens by kind, on days with full records",
