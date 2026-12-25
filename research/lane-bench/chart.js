@@ -198,7 +198,7 @@ const drawChart = (d) => {
   const tipFor = (row) => [
     `${row.provider} · ${typeText(row)}`,
     `Good jobs: ${fmt(row.good_jobs, 0)} of ${fmt(row.jobs, 0)} (${fmt(row.success_pct, 0)}%)`,
-    `Builds landed: ${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)} (${fmt(row.land_pct, 0)}%)`,
+    `Builds landed: ${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)}${row.land_pct === null ? "" : ` (${fmt(row.land_pct, 0)}%)`}`,
     `Cost per good job: ${goodCostText(row)}`,
     `Cost per landed build: ${landedCostText(row)}`,
     `Good jobs per running hour: ${fmt(row.good_jobs_per_running_hour)}`,
