@@ -104,8 +104,10 @@ def daily():
 
 
 def daily_table():
-    th = ''.join(f'<th{" class=txt" if i == 0 else ""}>{h}</th>' for i, h in enumerate(('Day', 'All trades', 'Without the one fill', 'Own swaps', 'Other contracts', 'Outside fills')))
-    body = ''.join(f'<tr><td class="txt">{r["day"]}</td><td>{k(r["all"])}</td><td>{k(r["all_ex"])}</td><td>{k(r["own"])}</td><td>{k(r["family"])}</td><td>{k(r["outside"])}</td></tr>'
+    hs = ('Day', 'All trades', 'Without the one fill', 'Own swaps', 'Other contracts', 'Outside fills')
+    th = ''.join(f'<th{" class=txt" if i == 0 else ""}>{h}</th>' for i, h in enumerate(hs))
+    body = ''.join('<tr>' + ''.join(f'<td{" class=txt" if j == 0 else ""} data-label="{hs[j]}">{c}</td>' for j, c in enumerate(
+        (r["day"], k(r["all"]), k(r["all_ex"]), k(r["own"]), k(r["family"]), k(r["outside"])))) + '</tr>'
                    for r in D['rows'])
     return f'<table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>'
 
@@ -161,8 +163,10 @@ def curve():
 
 
 def curve_table():
-    th = ''.join(f'<th{" class=txt" if i in (0, 2) else ""}>{h}</th>' for i, h in enumerate(('Minutes after', 'After tips and gas', '95% range', 'Its own swaps, after tips and gas', 'With the trend')))
-    body = ''.join(f'<tr><td class="txt">{p["min"]}</td><td>{k(p["all"])}</td><td class="txt">{k(p["lo"])} to {k(p["hi"])}</td><td>{k(p["own"])}</td><td>{k(p["with_trend"])}</td></tr>'
+    hs = ('Minutes after', 'After tips and gas', '95% range', 'Its own swaps, after tips and gas', 'With the trend')
+    th = ''.join(f'<th{" class=txt" if i in (0, 2) else ""}>{h}</th>' for i, h in enumerate(hs))
+    body = ''.join('<tr>' + ''.join(f'<td{" class=txt" if j in (0, 2) else ""} data-label="{hs[j]}">{c}</td>' for j, c in enumerate(
+        (p["min"], k(p["all"]), f'{k(p["lo"])} to {k(p["hi"])}', k(p["own"]), k(p["with_trend"])))) + '</tr>'
                    for p in D['studied_day']['curves'])
     return f'<table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>'
 
