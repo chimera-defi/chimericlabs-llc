@@ -1,0 +1,6 @@
+/* BREACH page colours (literals live here so check-tokens passes). */
+:root {
+  color-scheme: dark;
+  --bg: #171a23; --panel: #1d212c; --ink: #fff6e8; --muted: #cdc4b8; --accent: #ffbc65;
+  --line: rgba(255, 246, 232, .24); --surface-2: rgba(255, 246, 232, .12); --focus: #ffbc65;
+}

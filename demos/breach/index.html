@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BREACH: ride a hoverboard onto a whale</title>
+<meta name="description" content="A free browser game. Ride a hoverboard down a mountain, steer through the gates, then jump onto a whale as it rises through the clouds.">
+<link rel="canonical" href="https://chimericlabs.xyz/demos/breach/">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="tokens/breach.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 500 16px/1.5 system-ui, sans-serif; }
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  header { position: relative; z-index: 1; flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: var(--panel); font-size: 14px; }
+  header > a, summary { display: inline-flex; align-items: center; min-height: 44px; }
+  summary { cursor: pointer; }
+  #about > div { position: absolute; right: 0; top: 100%; width: min(420px, 100%); max-height: calc(100dvh - 44px); overflow: auto;
+    padding: 20px; background: var(--panel); border: 1px solid var(--line); }
+  h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.25; }
+  p { margin: 0 0 12px; }
+  footer { margin-top: 12px; color: var(--muted); }
+  iframe { flex: 1; width: 100%; min-height: 0; border: 0; display: block; }
+</style>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="BREACH: ride a hoverboard onto a whale">
+<meta property="og:description" content="A free browser game. Ride a hoverboard down a mountain, steer through the gates, then jump onto a whale as it rises through the clouds.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/demos/breach/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/demos-breach.jpg?v=1a1f1824">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="BREACH: ride a hoverboard onto a whale">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BREACH: ride a hoverboard onto a whale">
+<meta name="twitter:description" content="A free browser game. Ride a hoverboard down a mountain, steer through the gates, then jump onto a whale as it rises through the clouds.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/demos-breach.jpg?v=1a1f1824">
+<meta name="twitter:image:alt" content="BREACH: ride a hoverboard onto a whale">
+<link rel="stylesheet" href="../../assets/share.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+</head>
+<body>
+<header>
+  <a href="../../research.html">&larr; Research and demos</a>
+  <details id="about">
+    <summary>About</summary>
+    <div>
+      <h1>BREACH: ride a hoverboard onto a whale</h1>
+      <p>Steer with A and D, the arrow keys or a drag. Press Space or tap Jump when the prompt lights up, and you land on the whale.</p>
+      <p>There are four courses, and points unlock outfits. Your progress is saved in this browser.</p>
+      <p>Prefer clouds to gates? <a href="../whale-cloud/">Ride the other whale</a>.</p>
+      <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=BREACH%3A%20ride%20a%20hoverboard%20onto%20a%20whale&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fdemos%2Fbreach%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/demos/breach/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<footer>ChimericLabs &middot; game built with OpenAI Codex &middot; three.js (MIT), rock textures by Poly Haven (CC0), face mesh from MediaPipe (Apache 2.0)</footer>
+    </div>
+  </details>
+</header>
+<iframe id="game" src="game.card.html" title="BREACH game" allow="autoplay; fullscreen; gamepad"></iframe>
+<script>
+  // The game listens for keys inside its own frame, so hand it the keyboard once it loads.
+  const game = document.getElementById("game"), about = document.getElementById("about");
+  const focusGame = () => { if (!about.open) game.contentWindow.focus(); };
+  game.addEventListener("load", focusGame);
+  about.addEventListener("toggle", focusGame);
+  addEventListener("blur", () => { if (document.activeElement === game) about.open = false; });
+  addEventListener("keydown", e => { if (e.key === "Escape") about.open = false; });
+</script>
+</body>
+</html>
