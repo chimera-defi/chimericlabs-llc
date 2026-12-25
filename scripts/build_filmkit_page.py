@@ -82,7 +82,7 @@ def grouped_body(films, groups):
         if gid in gids or gid == "credits" or gid in by_id:
             sys.exit(f"films.json: group id {gid} collides with another anchor")
         gids.add(gid)
-        for key in ("blurb", "style"):
+        for key in ("notice", "blurb", "style"):
             if key in g and not isinstance(g[key], str):
                 sys.exit(f"films.json: group {gid} field {key} must be a string")
         labels = g.get("labels") or {}
@@ -100,6 +100,8 @@ def grouped_body(films, groups):
                         for f in gfilms)
         toc.append(f'<li class="toc-group"><a href="#{attr(gid)}">{txt(gtitle)}</a><ol>{items}</ol></li>')
         intro = ""
+        if g.get("notice"):
+            intro += f'<p class="film-group-note"><strong>{txt(g["notice"])}</strong></p>\n'
         if g.get("blurb"):
             intro += f'<p class="film-group-note">{txt(g["blurb"])}</p>\n'
         if g.get("style"):
@@ -135,8 +137,10 @@ def build(text, data):
     text = fill(text, "toc", toc)
     text = fill(text, "count", WORDS[len(films)].capitalize() if len(films) < len(WORDS) else str(len(films)))
     text = fill(text, "films", body)
-    return re.sub(r'(<meta name="description" content=")[^"]*(">)',
-                  lambda m: m.group(1) + attr(data["description"]) + m.group(2), text, count=1)
+    for tag in ('name="description"', 'property="og:description"'):  # share.py reads og:description first
+        text = re.sub(rf'(<meta {tag} content=")[^"]*(">)',
+                      lambda m: m.group(1) + attr(data["description"]) + m.group(2), text, count=1)
+    return text
 
 
 def main():

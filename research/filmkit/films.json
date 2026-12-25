@@ -1,5 +1,5 @@
 {
-  "description": "Twenty-seven short films made with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through eight worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.",
+  "description": "Twenty-seven short films made with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through six worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.",
   "groups": [
     {
       "id": "stories",
@@ -10,6 +10,7 @@
     {
       "id": "maths",
       "title": "Maths explainers",
+      "notice": "Update, 24 Dec 2026: the status cards in the Master Key films other than Part 4 are out of date. The proofs were posted on 14 December and all 41 passed a computer check. Whether each statement matches the famous problem is still open. We found no peer review.",
       "blurb": "Short, plain-words maths films. The Master Key series has an overview, Parts 0 to 4 and Part 7, plus The 1 + 4374 = 4375 Triple; Parts 5 and 6 are not on this page.",
       "style": "Most use flat sticker cards on brushed steel, built and scored in code; Part 0 has a paper-and-marker look.",
       "labels": {
@@ -155,7 +156,7 @@
       "mp4": "instant-showcase.mp4",
       "poster": "instant-showcase-poster.jpg",
       "w": 1280, "h": 720, "seconds": 54.0, "aspect": "16:9",
-      "line": "A hand-painted robot carries one amber light through eight small worlds: research, maps and charts, a block chain, a hash miner, a meadow and a three-part chimera, each hand-off a brush wipe out of the light.",
+      "line": "A hand-painted robot carries one amber light through six small worlds: research, maps and charts, a block chain, a hash miner, a meadow and a three-part chimera, each hand-off a brush wipe out of the light.",
       "note": "",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/instant_showcase", "How it was made"],
       "credits": "Story and storyboard, ChatGPT Instant; direction, code and sound, Claude Sonnet 5.5 as Iris."
@@ -211,7 +212,7 @@
       "poster": "abc-p3-poster.jpg",
       "w": 720, "h": 900, "seconds": 60, "aspect": "4:5",
       "line": "We counted 136,785,886 sums a + b = c with 0 &lt; a &lt; b, no shared prime factor and c at most 30,000. Only 234 had c bigger than rad.",
-      "note": "Our own count. The claim that big wins stop past a point is labelled claimed, not independently checked.",
+      "note": "Our own count. The film labels the claim that big wins stop past a point as claimed; the proofs have since passed a computer check.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
     },
@@ -244,7 +245,7 @@
       "poster": "abc-p8-poster.jpg",
       "w": 720, "h": 900, "seconds": 40, "aspect": "4:5",
       "line": "In 234 of the 136,785,886 sums in our count, c beat rad. The largest ratio came from 1 + 4374 = 4375, where c is about 20.8 times rad.",
-      "note": "Our own count up to c = 30,000, labelled ours next to the claim, which is labelled not yet checked. Can be watched alone or after Part 3.",
+      "note": "Our own count up to c = 30,000, labelled ours next to the claim. Can be watched alone or after Part 3.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
     },
@@ -254,7 +255,7 @@
       "mp4": "math-0999.mp4",
       "poster": "math-0999-poster.jpg",
       "w": 720, "h": 900, "seconds": 30.0, "aspect": "4:5",
-      "line": "Two short proofs that 0.999... and 1 are the exact same number: multiply by 10 and subtract, or look for any number that fits between them.",
+      "line": "Two short proofs that 0.999... and 1 are the exact same number: add three thirds, or look for a number that fits between them.",
       "note": "",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/math_0999", "How it was made"],
       "credits": "Scenes and sound, Gemini 4 Neon; made in code."
@@ -287,7 +288,7 @@
       "mp4": "twelve-countries.mp4",
       "poster": "twelve-countries-poster.jpg",
       "w": 1080, "h": 1350, "seconds": 47.7, "aspect": "4:5",
-      "line": "A red route runs across a paper map, and each country leaves one painted object behind: a diner mug, a maple tin, a sweater, a pair of clogs, a tuk-tuk, a bottle of baijiu. Then every object lands at once.",
+      "line": "A red route runs across a paper map, and each country leaves three painted objects behind. Along the way: a diner mug, a maple tin, a sweater, a pair of clogs, a tuk-tuk, a bottle of baijiu. Then every object lands at once.",
       "note": "",
       "credits": "Painted objects, GPT Image 2; direction, code and sound, Claude Sonnet 5.5 as Iris."
     },
