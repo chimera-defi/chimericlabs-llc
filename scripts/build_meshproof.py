@@ -359,7 +359,6 @@ def block_paid():
 </tbody></table>
 <ul>
 <li>The logs cover blocks {ss['fromBlock']:,} to {s['block']:,}, so their totals are lower.</li>
-<li>Prices ran {esc(str(ss['priceMultiple'][0]))}–{esc(str(ss['priceMultiple'][1]))}× that day's base rates. We estimated them from log fields.</li>
 <li>Some Claude offers quoted {esc(ss['claudeOfferPct'])} of list.</li>
 <li>It advertised a {esc(str(ss['yieldPct']))}% return in SEED.</li>
 </ul>
@@ -381,9 +380,10 @@ def block_speed():
     tries = data['attempts']
     cost = lambda a: f'${a["totalUSD"] / a["tried"]:.4f}'
     slow, fast = (pick(tries, key=lambda a: a['medianSeconds']) for pick in (max, min))
+    rest = ''.join(f' {esc(a["model"])} took {a["medianSeconds"]:.1f} s at {cost(a)}.' for a in tries if a not in (slow, fast))
     yield f"""<section id="speed">
 <h2>Speed and correctness</h2>
-<p>All {count_word(len(tries))} models solved the same {esc(str(slow['tried']))} Python problems on the first try. {esc(slow['model'])} took a median {slow['medianSeconds']:.0f} s at {cost(slow)} a try. {esc(fast['model'])} took {fast['medianSeconds']:.1f} s at {cost(fast)}. Costs are API-price equivalents. <a href="../inference-prices/">All {count_word(len(tries))} compared</a>, with {link(data['bench'], 'raw results')}.</p>
+<p>All {count_word(len(tries))} models solved the same {esc(str(slow['tried']))} Python problems on the first try. {esc(slow['model'])} took a median {slow['medianSeconds']:.0f} s at {cost(slow)} a try. {esc(fast['model'])} took {fast['medianSeconds']:.1f} s at {cost(fast)}.{rest} Costs are API-price equivalents. <a href="../inference-prices/">All {count_word(len(tries))} compared</a>, with {link(data['bench'], 'raw results')}.</p>
 </section>"""
 
 

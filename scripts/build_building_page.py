@@ -256,11 +256,13 @@ def monthly_html(months, before_ai):
         sys.exit("monthly chart needs at least two full months of commits")
     base = before_ai["commits"] / before_ai["months"]
     left, right, top, bottom, w, h = 52, 56, 12, 28, 420, 220
-    top_n = max(1000, -(-max(n for _, n, _, _ in months) // 1000) * 1000)
+    peak = max(n for _, n, _, _ in months)
+    step = next(s for s in (1000, 2000, 5000, 10000, 20000, 50000) if peak / s <= 7)
+    top_n = max(step, -(-peak // step) * step)
     slot = (w - left - right) / len(months)
     y = lambda v: top + (h - top - bottom) * (1 - v / top_n)
     parts = []
-    for t in range(0, top_n + 1, 1000):
+    for t in range(0, top_n + 1, step):
         parts.append(f'<line class="bars-grid" x1="{left}" x2="{w - right}" y1="{y(t):.1f}" y2="{y(t):.1f}"></line>')
         parts.append(f'<text x="{left - 6}" y="{y(t) + 4:.1f}" text-anchor="end" class="chart-small">{t:,}</text>')
     for i, (m, n, got, full) in enumerate(months):
@@ -332,7 +334,9 @@ def _main():
     with check_input(TOKENS).open(encoding="utf-8") as fh:
         tok = json.load(fh)
     with check_input(os.path.join(args.data, "commits_daily.csv")).open(encoding="utf-8", newline="") as fh:
-        at_nov3 = sum(int(r["commits_all_refs"]) for r in csv.DictReader(fh) if r["date"] <= "2026-11-03")
+        daily = list(csv.DictReader(fh))
+    at_nov3 = sum(int(r["commits_all_refs"]) for r in daily if r["date"] <= "2026-11-03")
+    landed = sum(int(r["commits_landed"]) for r in daily)
     ranges = tok["range_summaries"]
     data_through = pj["data_through"]
     carried = {c["label"]: c for c in pj.get("carried", [])}
@@ -368,7 +372,7 @@ def _main():
         private_line = (f"<li>The largest slice, {html.escape(top_private['label'])} at {top_private['n']:,} "
                         f"({pct:.1f}%), is unnamed private repos.</li>")
     hero = "\n".join([
-        f"<li>{total:,} commits since October 2025 across public and private work: trading research, "
+        f"<li>{total:,} commits since October 2025, merged or not ({landed:,} landed on main), across public and private work: trading research, "
         f"Ethereum staking tools, wallet data, specs and agent skills.</li>",
         f"<li>{last_month_name} alone is {last_month[1]:,} of the total ({last_month[2]} of {last_month[3]} days counted). "
         f"Commits measure activity, not value.</li>",

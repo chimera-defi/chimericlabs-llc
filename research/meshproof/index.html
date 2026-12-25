@@ -74,10 +74,10 @@
 <h1>MeshProof: pay-per-job AI inference</h1>
 <p class="art-lede">MeshProof is a peer-to-peer market for AI answers, built for Base. A buyer pays per job in USDC, and each voucher names the request and the model it pays for. It runs end to end on a local chain and on forks of Base, Base Sepolia, OP Mainnet and Arbitrum One. Next: live deployment on Base.</p>
 <div class="stats" role="list">
-<div class="stat" role="listitem"><b>20–42%</b><span>batch gas vs single claims</span></div>
+<div class="stat" role="listitem"><b>20–42%</b><span>batch gas, as a share of single claims</span></div>
 <div class="stat" role="listitem"><b>4 of 4</b><span>chains passed both checks</span></div>
 <div class="stat" role="listitem"><b>50%</b><span>max slash of provider stake</span></div>
-<div class="stat" role="listitem"><b>$0.17</b><span>max MESH per $1 of fee</span></div>
+<div class="stat" role="listitem"><b>$0.17</b><span>proposed cap on MESH value per $1 of fee</span></div>
 </div>
 <nav aria-label="On this page">
 <ol class="jump">
@@ -140,10 +140,10 @@
 <caption class="sr">Built parts, what each does and the test evidence</caption>
 <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Evidence</th></tr></thead>
 <tbody>
-<tr><td><span class="chip-s ok">Built</span> Four contracts: token, registry, channels, rewards</td><td>Holds USDC channels, provider stakes and MESH rewards</td><td>Built</td></tr>
-<tr><td><span class="chip-s ok">Built</span> SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>Built</td></tr>
-<tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets OpenAI-compatible clients buy jobs; the demo site shows a job end to end with two providers running a mock echo model</td><td>Built</td></tr>
-<tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>With a store configured, keeps vouchers on disk until they are redeemed</td><td>Built</td></tr>
+<tr><td><span class="chip-s ok">Built</span> Four contracts: token, registry, channels, rewards</td><td>Holds USDC channels, provider stakes and MESH rewards</td><td>115 contract tests pass</td></tr>
+<tr><td><span class="chip-s ok">Built</span> SDK: vouchers, batching, libp2p discovery, x402 HTTP payments</td><td>Signs and batches vouchers, finds providers peer to peer, takes x402 payments</td><td>168 SDK tests pass</td></tr>
+<tr><td><span class="chip-s ok">Built</span> OpenAI-compatible gateway and demo site</td><td>Lets OpenAI-compatible clients buy jobs; the demo site shows a job end to end with two providers running a mock echo model</td><td>69 gateway tests pass</td></tr>
+<tr><td><span class="chip-s ok">Built</span> Durable voucher queue</td><td>With a store configured, keeps vouchers on disk until they are redeemed</td><td>Covered in the SDK and gateway tests</td></tr>
 <tr><td><span class="chip-s ok">Passed</span> The same flow on forks of four chains</td><td>Runs the buyer and provider flow against a copy of each live chain; a separate contract test uses the real USDC contract</td><td><a href="#forks">Fork tests</a>, 5 Dec 2026</td></tr>
 </tbody></table></div>
 <details><summary>Test counts and run details</summary>
