@@ -265,6 +265,10 @@ def build():
         (f"All {n}, default effort", f"{passed(spotall)} passed, {passed(today)} without", change(spotall, today, "cost"), change(spotall, today, "wall")),
         (f"All {n}, low effort", f'{spot["ok"]}/{n} passed, {passed(arm("low", ("bench4",)))} without', spot["cost"], spot["wall"])])
     cap_saved, cap_cut = output_cap()
+    harder, batch = DATA["harder"], DATA["batch"]
+    hd = harder["runs"]
+    hard_ok = lambda who: sum(r[who]["ok"] for r in hd)
+    hard_n = harder["tasks"] * len(hd)
     snippet = json.dumps({"provider": {"your-provider": {"models": {"your-model": {"options": {"reasoningEffort": "low"}}}}}}, indent=2)
 
     return f"""<!doctype html>
@@ -324,12 +328,13 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <header class="ds-header"><nav class="nav" aria-label="Primary"><a href="../../" class="nav-brand">ChimericLabs</a><a href="../../portfolio.html" class="ds-optional">Portfolio</a><a href="../../research.html">Research</a><a href="../../#services" class="ds-optional">Services</a><a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a></nav></header>
 <main class="ds-wrap">
 <section class="hero-top" aria-labelledby="page-title">
-<span class="ds-kicker">Lab notes · <time datetime="2026-12-24">24 Dec 2026</time></span>
+<span class="ds-kicker">Lab notes · <time datetime="2026-12-25">25 Dec 2026</time></span>
 <h1 class="ds-h1" id="page-title">Making a coding-agent swarm faster and cheaper</h1>
 <p class="lead">Turn reasoning effort down to low. Nothing else we tried clearly beat it.</p>
 <nav class="toc" aria-label="Contents"><ul>
 <li><a href="#effort">Low effort</a></li>
 <li><a href="#setups">Other agents</a></li>
+<li><a href="#harder">Harder test</a></li>
 <li><a href="#output">Long output</a></li>
 <li><a href="#do">What to do</a></li>
 <li><a href="#method">Method</a></li>
@@ -360,6 +365,10 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. In the chart, pi is a rerun with the header on the 8 heaviest tasks, where it tied low effort.</small></p>
 <p><b>Code Mode with REPL</b> ran four times. It was {-cmr["cost"][0]:.0f}% cheaper, within the noise. It was {-cmr["wall"][0]:.0f}% faster, at the edge of the noise.</p>
 </section>
+<section class="part" id="harder"><h2>Harder test: verdict unchanged</h2>
+<p>We took {harder["tasks"]} harder fixes from our own tools and ran each twice. Low effort passed {hard_ok("low")} of {hard_n}. Code Mode with REPL passed {hard_ok("repl")} of {hard_n}.</p>
+<p>List cost was about the same. Low effort and REPL cost ${hd[0]["low"]["cost"]:.2f} each in run 1, and ${hd[1]["low"]["cost"]:.2f} each in run 2.</p>
+</section>
 <section class="part" id="output"><h2>Long output: trim it, but expect little on small jobs</h2>
 {bars(f"Long outputs that still held the needed line after trimming, out of {rn}", [
     ("Spotlight", "Ranks lines by relevance", f"{kept['spotlight_kept']}", 100 * kept["spotlight_kept"] / rn, True),
@@ -378,6 +387,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <li><b>Cap shell output</b> to save tokens. Do not expect a smaller bill at these prices.</li>
 <li><b>Consider Spotlight only for jobs with long output.</b> It sends that output to Stencil, so check that you may share it.</li>
 </ul>
+<p>Live jobs as of 25 Dec 2026: a one-line “batch your tool calls” instruction made no visible difference. Job success was {batch["with"]["success_pct"]}% with it ({batch["with"]["jobs"]} jobs) and {batch["without"]["success_pct"]}% without ({batch["without"]["jobs"]} jobs). We saw no token saving.</p>
 <details><summary>Low effort in OpenCode 1.19.6</summary>
 <p>Add this to your model’s entry in <code>opencode.json</code>, with your own provider and model names.</p>
 <pre tabindex="0"><code>{snippet}</code></pre>
@@ -391,7 +401,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <li>The 95% ranges come from resampling tasks. They do not cover swings between runs.</li>
 </ul></details>
 <details><summary>What could shift the results</summary><ul class="plain">
-<li>These are small Python fixes on one model. Harder work may differ.</li>
+<li>These are small Python fixes on one model. On 12 harder fixes the verdict held.</li>
 <li>Default effort ran once. The low-effort runs were spread over the day, so the time gap is less certain than the cost gap.</li>
 <li>We picked the {len(AGAIN)} heaviest tasks from one low-effort run. That flatters setups compared with that run, Spotlight included.</li>
 <li>Code Mode with REPL used OpenCode 2.6.7, a shell timeout and one added instruction. Low effort used 1.19.6. We cannot separate those effects.</li>
