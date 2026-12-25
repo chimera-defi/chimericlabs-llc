@@ -52,13 +52,40 @@ def finding(heading, *body):
     return f"<h2>{html.escape(heading)}</h2>\n" + "\n".join(body)
 
 
+SEAL_PAGE = ROOT / "research/claudefolio/index.html"
+SEAL_LINE = re.compile(r'<p class="seal-line">.*?</p>', re.S)
+OTHER_COLUMNS = ("tokens_devin", "tokens_gemini", "tokens_grok", "tokens_subq", "tokens_free", "tokens_other")
+
+
+def other_tokens(path):
+    """Tokens of the providers that have no row of their own on this page."""
+    with check_input(path).open(encoding="utf-8", newline="") as f:
+        return sum(int(float(r.get(c) or 0)) for r in csv.DictReader(f) for c in OTHER_COLUMNS)
+
+
+def seal_line():
+    """The counter the Claudefolio page shows. It is synced apart from this build, so the check below skips this line."""
+    page = check_input(SEAL_PAGE).read_text(encoding="utf-8")
+    block = page[page.index("<!-- seal-ledger:start"):page.index("<!-- seal-ledger:end")]
+    counts = dict(re.findall(r'<span class="ds-label">([^<]+)</span><p class="seal-count ds-num">([^<]+)</p>', block))
+    looks = int(counts["Allowed reads"]) + int(counts["Reads without approval"])
+    return ('<p class="seal-line">Agents looked at Claudefolio\'s sealed test data '
+            f'<b>{looks}</b> times, {int(counts["Reads without approval"])} of them without approval and '
+            f'{int(counts["Used in a live call"])} used in a live call. '
+            '<a href="../claudefolio/">See the seal ledger</a>.</p>')
+
+
+def same(page, built):
+    return SEAL_LINE.sub("", page) == SEAL_LINE.sub("", built)
+
+
 def deepseek_days(path):
     """{date: tokens} for the days on which DeepSeek jobs recorded tokens (free models have their own column)."""
     with check_input(path).open(encoding="utf-8", newline="") as f:
         return {r["date"]: int(r["tokens_deepseek"]) for r in csv.DictReader(f) if int(r["tokens_deepseek"] or 0)}
 
 
-def regions(d, deepseek):
+def regions(d, deepseek, others=0):
     ledger, audit, week7 = d["claude_ledger_composition"], d["audit"], d["last7"]
     claude, codex = d["composition"]["claude"]["total"], d["composition"]["codex"]["total"]
     reread = 100 * ledger["cache_read"] / ledger["total"]
@@ -88,25 +115,33 @@ def regions(d, deepseek):
                      ("Trim the prompts sent on every call", "Fixed prompts, sent again each call", fixed),
                      ("Cap shell output", "Shell results, read again on later calls", shell)], key=lambda a: -a[2])
     ds_total, ds_from, ds_to = sum(deepseek.values()), min(deepseek), max(deepseek)
-    top = max(claude, codex, ds_total)
+    combined = claude + codex + ds_total + others
+    projects = sorted(d["who"]["project"], key=lambda p: (p[0].startswith("Other projects"), -p[1]))
+    in_logs = sum(n for _, n in projects)
     recent = sorted([("Claude", week7["claude"]["raw"]), ("Codex", week7["codex"]["total_own"]),
                      ("DeepSeek", sum(n for date, n in deepseek.items() if week7["start"] <= date <= week7["end"]))],
                     key=lambda r: -r[1])
     return {
         "kicker": f"Lab notes · Data to {day(through)} {year}",
-        "lead-chart": bars("Share of Claude tokens. The three overlap, so they do not add up to 100%.", [
+        "lead-chart": f"<p><b>{big(combined)} tokens</b> across all providers, to {day(through)} {year}. "
+        '<a href="#hero">By provider and project</a>.</p>\n' + seal_line() + "\n" + bars("Share of Claude tokens. The three overlap, so they do not add up to 100%.", [
             ("Re-reading earlier context", f"Raw tokens, to {day(through)} {year}", f"{reread:.1f}%", reread),
             ("After a session's second hour", weighted, f"{late['percent']:.1f}%", late["percent"]),
             ("Subagents, the helpers a session starts", weighted, f"{sub:.1f}%", sub)])
         + "\n<p>Raw means every token counts once. Weighted means each token counts by its estimated relative price.</p>",
-        "how-much": finding(f"How much: at least {big(claude)} Claude tokens",
+        "how-much": finding(f"How much: at least {big(combined)} tokens",
             bars("Raw tokens in our own logs", [
-                ("Claude", f"{day(d['claude_measured']['from'])} to {day(through)} {year}", big(claude), 100 * claude / top),
-                ("Codex", f"{day(d['coverage']['token_start'])} to {day(d['coverage']['corrected_codex_through'])} {year}", big(codex), 100 * codex / top, "codex"),
-                ("DeepSeek", f"{day(ds_from)} to {day(ds_to)} {ds_to[:4]}", big(ds_total), 100 * ds_total / top, "deepseek")]),
-            f"<p>Of the three, {recent[0][0]} used the most in the last seven full days: {big(recent[0][1])}. "
+                ("Claude", f"{day(d['claude_measured']['from'])} to {day(through)} {year}", big(claude), 100 * claude / combined),
+                ("Codex", f"{day(d['coverage']['token_start'])} to {day(d['coverage']['corrected_codex_through'])} {year}", big(codex), 100 * codex / combined, "codex"),
+                ("DeepSeek", f"{day(ds_from)} to {day(ds_to)} {ds_to[:4]}", big(ds_total), 100 * ds_total / combined, "deepseek"),
+                *([("Others", "Devin, SubQ and free models", big(others), 100 * others / combined, "other")] if others else []),
+                ("All providers", "", big(combined), 100, "all")]),
+            f"<p>Of Claude, Codex and DeepSeek, {recent[0][0]} used the most in the last seven full days: {big(recent[0][1])}. "
             f"{recent[1][0]} used {big(recent[1][1])} and {recent[2][0]} {big(recent[2][1])}.</p>",
-            '<p>Some other providers are on the <a href="data.html#hero">data page</a>.</p>'),
+            '<p>The <a href="data.html#hero">data page</a> splits the others out by provider.</p>',
+            bars(f"Claude raw tokens by project: {big(in_logs)} that the daily ledger can split",
+                 [(name, "", big(n), 100 * n / in_logs) for name, n in projects]),
+            '<p>Only Claude logs record a project. <a href="data.html">The data page</a> also counts commits by project.</p>'),
         "what-kind": finding(f"What kind: {reread:.1f}% is old context, read again",
             bars("Claude raw tokens by kind, on days with full records",
                  [(name, note, f"{kinds[k]:.1f}%", kinds[k]) for k, name, note in KINDS]),
@@ -137,7 +172,7 @@ def regions(d, deepseek):
             "<details><summary>Why the full tables show three Claude totals</summary><ul class=\"plain\">",
             f"<li>{big(claude)} is the total used here. Each day takes the higher of two counts: a one-off audit or the daily ledger.</li>",
             f"<li>{big(ledger['total'])} is the ledger alone. It splits every token by kind, so the kind shares use it.</li>",
-            f"<li>{big(claude + recovered)} is the daily chart. It adds {big(recovered)} recovered from older logs.</li>",
+            f"<li>{big(claude + recovered)} is the daily chart. It adds {big(recovered)} recovered from older logs. The all-provider total leaves those out.</li>",
             "</ul></details>",
             "<details><summary>What is missing</summary><ul class=\"plain\">",
             "<li>Most Claude logs from before 7 September were deleted, so the Claude total is a minimum.</li>",
@@ -151,9 +186,9 @@ def regions(d, deepseek):
     }
 
 
-def build(data, deepseek):
+def build(data, deepseek, others=0):
     text = check_input(PAGE.with_name("page.src.html")).read_text(encoding="utf-8")
-    for name, body in regions(data, deepseek).items():
+    for name, body in regions(data, deepseek, others).items():
         text = fill(text, name, body)
     title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
     info = {"title": title, "desc": share.meta(text, "description"), "type": "article"}
@@ -168,9 +203,9 @@ def main():
     ap.add_argument("--page", type=Path, default=PAGE)
     ap.add_argument("--check", action="store_true", help="fail if the page differs from what the data gives")
     args = ap.parse_args()
-    text = build(json.loads(check_input(args.data).read_text(encoding="utf-8")), deepseek_days(args.daily))
+    text = build(json.loads(check_input(args.data).read_text(encoding="utf-8")), deepseek_days(args.daily), other_tokens(args.daily))
     if args.check:
-        if check_input(args.page).read_text(encoding="utf-8") != text:
+        if not same(check_input(args.page).read_text(encoding="utf-8"), text):
             sys.exit("token-usage front page does not match its data: run scripts/token-usage/front_page.py")
         print("ok: token-usage front page matches its data")
         return
