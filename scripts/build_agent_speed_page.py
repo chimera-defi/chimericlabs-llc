@@ -240,7 +240,6 @@ def build():
     pi, omp, cm2, spot = on_all("pilow", ("bench4",)), on_all("omplow"), on_all("cm2", REDO), on_all("lowspot", ("bench4",))
     both, both_low = summed("cmr", FOUR), summed("low", FOUR)
     cmr = {"ok": sum(r["ok"] for r in both.values()), "n": len(FOUR) * n, "cost": change(both, both_low, "cost"), "wall": change(both, both_low, "wall")}
-    cmr_low_ok = sum(r["ok"] for r in both_low.values())
     row = lambda name, e: (name, f'{e["ok"]}/{e["n"]} passed', e["cost"], e["wall"])
     setups = versus(f"All {n} bug fixes, against low effort on OpenCode. Minus is cheaper or faster. Small print gives the 95% range.", [
             ("goose*", f"{g_ok}/{g_n} passed", g_cost, g_wall),

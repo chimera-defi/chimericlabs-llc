@@ -46,7 +46,6 @@ MODEL_LABELS = {
     "swe-1-6-slow": "Devin SWE 1.6 Slow",
     "swe-2-flash-medium": "Devin SWE 2 Flash Medium",
 }
-MODEL_ALIASES = MODEL_ID_LABELS = MODEL_LABELS
 FORMAT_RX = re.compile(r"^(?:style(?:\([^)]*\))?!?:\s|(?:reformat|format(?:ting)?|whitespace)\b)|\b(?:reformat|formatting|whitespace)[ -]*(?:only|cleanup|clean-up|pass)\b", re.I)
 def rows(path):
     with check_input(path).open(encoding="utf-8", newline="") as fh: return list(csv.DictReader(fh))
