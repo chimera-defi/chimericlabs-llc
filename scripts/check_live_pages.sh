@@ -11,13 +11,14 @@ jobs=${CHECK_JOBS:-8}
 
 # curl prints "000 0" itself when the request fails.
 export site base bust
+hashes=${SITE_HASHES:-}; export hashes
 fetch() { curl -sS -o "$2" -m 30 -w '%{http_code} %{size_download}' "$base/${1// /%20}?v=$bust" 2>/dev/null; }
 check_one() {  # prints a failure as "code size<TAB>path" or "STALE<TAB>path" (paths may hold spaces)
   local page=$1 tmp code size
   tmp=$(mktemp) || { printf '000 0\t%s\n' "$page"; return; }
   read -r code size < <(fetch "$page" "$tmp")
   if [ "$code" != 200 ] || [ "${size:-0}" -eq 0 ]; then printf '%s %s\t%s\n' "$code" "$size" "$page"
-  elif [ "$(sha256sum <"$tmp")" != "$(sha256sum <"$site/$page")" ]; then printf 'STALE\t%s\n' "$page"; fi
+  elif [ "$(sha256sum <"$tmp" | cut -d' ' -f1)" != "$(if [ -n "$hashes" ]; then awk -v p="$page" 'substr($0,67)==p {print substr($0,1,64); exit}' "$hashes"; else sha256sum <"$site/$page" | cut -d' ' -f1; fi)" ]; then printf 'STALE\t%s\n' "$page"; fi
   rm -f "$tmp"
 }
 export -f fetch check_one
@@ -34,8 +35,12 @@ check() {  # prints failures in page order, $jobs requests at a time; a fan-out 
   return 0
 }
 
-if [ ! -d "$site" ]; then echo "check_live_pages: site dir $site does not exist" >&2; exit 1; fi
-mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
+if [ -n "$hashes" ]; then
+  mapfile -t pages < <(awk '{print substr($0,67)}' "$hashes" | sort)
+else
+  if [ ! -d "$site" ]; then echo "check_live_pages: site dir $site does not exist" >&2; exit 1; fi
+  mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
+fi
 if [ ${#pages[@]} -eq 0 ]; then echo "check_live_pages: no .html pages in $site" >&2; exit 1; fi
 mapfile -t bad < <(check "${pages[@]}")
 # Two batch retries 20 s apart, in case the CDN is still catching up.

@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    # Paths the site copy leaves out. scripts/ is not listed: share.py and the mirror write published pages.
+    paths-ignore: ['.claude/**', 'skills/**', 'copy/**', 'CLAUDE.md', 'AGENTS.md', 'README.md', '.gitignore', '**/page.src.html', '**/build.py']
   workflow_dispatch:
   schedule:
     - cron: '17 6 * * *'
@@ -21,43 +23,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: MeshProof comparison matches its dataset
-        run: python3 scripts/build_meshproof.py --check
-
-      - name: Building page numbers match research/data
-        run: python3 scripts/build_building_page.py --check
-
-      - name: FilmKit page matches films.json
-        run: python3 scripts/build_filmkit_page.py --check
-
-      - name: Portfolio inventory snapshot matches homepage count
-        run: python3 scripts/portfolio_inventory.py --check
-
-      - name: Portfolio inventory survives GitHub API failures
-        run: node scripts/test_portfolio.mjs
-      - name: Token-usage commit exclusion is one rule
-        run: node scripts/token-usage/test_exclusion.mjs
-      - name: Field Lab motion respects reduced motion, visibility and viewport
-        run: node scripts/test_motion.mjs
-
-      - name: Share script unit tests
-        run: |
-          sudo apt-get install -y -qq python3-pil
-          python3 -I scripts/test_share.py
-
-      - name: Site script regression tests
-        run: python3 -m unittest discover -s tests -p 'test_*.py'
-
-      - name: Pages carry share tags, a share bar and a page per video
-        run: python3 scripts/share.py check .
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
 
       - name: Prepare site artifact
         run: |
@@ -75,18 +53,24 @@ jobs:
       - name: Mirror eth2-quickstart articles
         run: python3 scripts/mirror_eth2_articles.py --out _site/research/eth2
 
-      - name: Page numbers agree with research/data
-        run: python3 scripts/data/check_data.py
-
       - name: Share tags, share bars and video pages
         # Also covers the mirrored eth2 articles and DispatchBench, which only exist in _site.
         run: |
-          python3 scripts/share.py cards _site
-          python3 scripts/share.py apply _site
-          python3 scripts/share.py check _site
+          uvx --with pillow python scripts/share.py cards _site
+          uvx --with pillow python scripts/share.py apply _site
+          uvx --with pillow python scripts/share.py check _site
 
       - name: Every page is linked from the home page
         run: python3 scripts/check_orphans.py _site
+
+      - name: Record page hashes
+        run: cd _site && find . -name '*.html' -printf '%P\0' | sort -z | xargs -0 sha256sum > ../page-hashes.txt
+
+      - name: Upload page hashes
+        uses: actions/upload-artifact@v4
+        with:
+          name: page-hashes
+          path: page-hashes.txt
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
@@ -97,6 +81,18 @@ jobs:
         # Observed 2026-11-25: Deploy reported 'Found 0 artifact(s)' about 1 s after the 353 MB artifact was finalized, and the artifact was listed afterwards. A pause is the minimal workaround (a poll would need actions: read).
         run: sleep 45
 
+  deploy:
+    needs: [tests, build]
+    environment:
+      name: github-pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: page-hashes
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
@@ -106,4 +102,4 @@ jobs:
 
       - name: Every page is served with content
         # 12-13: a deploy reported success after a 5 s file sync and served 42 pages as 0 bytes.
-        run: bash scripts/check_live_pages.sh _site "${{ steps.deployment.outputs.page_url }}"
+        run: SITE_HASHES=page-hashes.txt bash scripts/check_live_pages.sh _site "${{ steps.deployment.outputs.page_url }}"

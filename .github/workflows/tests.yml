@@ -2,12 +2,17 @@ name: Tests
 
 on:
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -18,6 +23,8 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
 
       - name: Python tests
         run: uvx --with pytest --with pillow python -m pytest -q -p no:cacheprovider tests scripts
@@ -27,6 +34,9 @@ jobs:
 
       - name: Token-usage commit exclusion is one rule
         run: node scripts/token-usage/test_exclusion.mjs
+
+      - name: Field Lab motion respects reduced motion, visibility and viewport
+        run: node scripts/test_motion.mjs
 
       - name: MeshProof comparison matches its dataset
         run: python3 scripts/build_meshproof.py --check
