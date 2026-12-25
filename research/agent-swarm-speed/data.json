@@ -830,4 +830,6 @@
 [17,"ripgrep",95879,4019,1,1,1],
 [18,"ripgrep",15644,3500,1,1,1],
 [20,"ripgrep",6846,3804,1,1,0]
-]}
+],
+"cap":{"tool_calls":9439,"cut_calls":359,"tokens_removed":1154568,"new_input_tokens":18009195,"extra_input_per_cut":[1100,1900]}
+}

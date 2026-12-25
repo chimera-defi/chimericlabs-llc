@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,8 +36,9 @@ class TokenFrontPage(unittest.TestCase):
 
     def test_deepseek_total_and_last_seven_days(self):
         end = DATA["last7"]["end"]
-        text = front_page.regions(DATA, {"2026-12-15": 2_000_000_000, end: 9_000_000_000, "2026-12-24": 500_000_000})["how-much"]
-        assert "<small>15 Dec to 24 Dec 2026</small></th><td><b>11.5B</b>" in text
+        after = date.fromisoformat(end) + timedelta(days=1)  # the data refresh moves the window daily
+        text = front_page.regions(DATA, {"2026-12-15": 2_000_000_000, end: 9_000_000_000, after.isoformat(): 500_000_000})["how-much"]
+        assert f"<small>15 Dec to {after.day} Dec 2026</small></th><td><b>11.5B</b>" in text
         assert "Of the three, DeepSeek used the most in the last seven full days: 9.0B." in text  # only the day inside the window
         assert "Of the three, Claude used the most" in front_page.regions(DATA, {end: 1})["how-much"]
 
