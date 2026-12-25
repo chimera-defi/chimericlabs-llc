@@ -97,7 +97,7 @@ def chart(pts, cid, xlab, ylab, xt, ylo, yhi, title, desc, xk='cost', yk='qualit
         o.append(f'<circle class="{"pb" if on else "pd"}" cx="{x:.1f}" cy="{y:.1f}" r="{radii[not on]}" tabindex="0" data-model="{html.escape(p["model"])}" data-family="{family(p["model"])}" data-x="{p[xk]:g}" data-y="{p[yk]:g}" data-tip="{html.escape(tip)}" aria-label="{html.escape(tip.replace(chr(10), ", "))}"/>')
         name = p.get('label') or p['model'].replace('gpt-image-', 'gpt-img-') + (' (unscored)' if p.get('unscored') else '')
         w = 7.2 * len(name)
-        for dx, dy, anc in [(14, 5, 'start'), (-14, 5, 'end'), (0, -16, 'middle'), (0, 28, 'middle'), (14, -14, 'start'), (-14, 22, 'end'), (14, 22, 'start'), (-14, -14, 'end')] + ([(14, -6, 'start')] if cls else []):
+        for dx, dy, anc in [(14, 5, 'start'), (-14, 5, 'end'), (0, -16, 'middle'), (0, 28, 'middle'), (14, -14, 'start'), (-14, 22, 'end'), (14, 22, 'start'), (-14, -14, 'end')] + ([(14, -6, 'start'), (0, 30, 'middle')] if cls else []):
             lx = x + dx; x0 = lx if anc == 'start' else lx - w if anc == 'end' else lx - w / 2
             box = (x0, y + dy - 12, x0 + w, y + dy + 4)
             if x0 < (L if cls else 4) or x0 + w > W - 4 or box[1] < 2: continue
@@ -128,7 +128,7 @@ RC = [dict(model=m['model'], label=m['label'], cost=m['usd_per_usable'], quality
       for m in json.load(check_input(os.path.join(here, 'recheck.json')).open())['models'] if m['usd_per_usable']]
 rc = [chart(RC, cid, 'API cost per usable image (log scale)', 'Average score (1 to 5)', ticks, 2.5, 4.5, 'Average score against API cost per usable image',
             'Second test. Highest score first: ' + ', '.join(f"{p['model']} {p['quality']:.2f} at ${p['cost']:.4f}" for p in RC) + '.', size=size, cls=f' class="{cls}"', near=near, radii=(8, 6))[0]
-      for cid, cls, size, ticks, near in (('cr', 'wide', (900, 480, 70), [.01, .03, .1, .3, 1], 15), ('crn', 'narrow', (320, 590, 50), [.01, .1, 1], 5))]
+      for cid, cls, size, ticks, near in (('cr', 'wide', (900, 480, 70), [.01, .03, .1, .3, 1], 12), ('crn', 'narrow', (320, 590, 50), [.01, .1, 1], 5))]
 write_text(os.path.join(here, 'charts.fragment.txt'), f'<!--image {nf}-->\n{ic}\n<!--image speed-->\n{isq}\n<!--image cost speed-->\n{isc}\n<!--second test, wide then narrow-->\n{rc[0]}\n{rc[1]}\n')
 write_text(os.path.join(vhere, 'charts.fragment.txt'), f'<!--video {nv}-->\n{vc}\n<!--video speed-->\n{vsq}\n<!--video cost speed-->\n{vsc}\n')
 print('image frontier', nf, 'video frontier', nv)
