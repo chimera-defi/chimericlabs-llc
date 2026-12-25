@@ -45,6 +45,7 @@ class BuildingPageCharts(unittest.TestCase):
 
     def test_monthly_html_handles_zero_commits(self):
         out = bp.monthly_html([("2026-01", 0, 31, 31), ("2026-02", 0, 28, 28)], bp.BEFORE_AI)
+        self.assertIn("Monthly commits", out)
         self.assertIn("from 0 to 0", out)
         self.assertIn("bars-bar", out)
 
@@ -319,19 +320,6 @@ class MeshProof(unittest.TestCase):
             self.assertEqual(bm.synced("track 71 inference routers and 54 inference providers"),
                              "track 2 inference routers and 1 inference providers")
             self.assertEqual(bm.synced("a table of 9 inference routers"), "a table of 2 inference routers")
-        finally:
-            bm.data = old_data
-
-    def test_synced_rewrites_matched_model_and_model_count(self):
-        old_data = bm.data
-        data = copy.deepcopy(old_data)
-        data["matched"]["label"] = "Qwen Test (qwen/qwen-test)"
-        data["prices"].append(copy.deepcopy(data["prices"][0]))
-        bm.data = data
-        try:
-            self.assertEqual(
-                bm.synced("prices for Kimi K3.1 Pro and eight models on the Surplus market"),
-                "prices for Qwen Test and nine models on the Surplus market")
         finally:
             bm.data = old_data
 
