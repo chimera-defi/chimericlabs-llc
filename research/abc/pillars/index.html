@@ -104,7 +104,7 @@
 <div class="w" data-w="factor"><p class="w-h">Try it: split a number into primes</p><p>For 72 = 2 &times; 2 &times; 2 &times; 3 &times; 3, the distinct primes are 2 and 3, so rad(72) = 6. Type another number to see its distinct primes.</p><div class="w-static w-out"><p class="small">Worked example. With scripts on, you can change the numbers.</p><p class="big">60 = 2 &times; 2 &times; 3 &times; 5</p><p>rad(60) = 30</p></div></div>
 </div></details>
 <details><summary>How this links to abc and Fermat</summary><div class="say" id="st3">
-<p>Put the simplified forms into Szpiro&rsquo;s bound: 16(abc)&sup2; &le; C(&epsilon;) &middot; rad(abc)<sup>6 + &epsilon;</sup>. Take a 6th root. The left side then tracks c and the right side tracks rad(abc), which is the shape of abc. This shows how the two line up. It is not a proof that one gives the other.</p>
+<p>Put the simplified forms into Szpiro&rsquo;s bound: 16(abc)&sup2; &le; C(&epsilon;) &middot; rad(abc)<sup>6 + &epsilon;</sup>. The left side is built from a, b and c, and the right side from rad(abc), the same two ingredients as abc. It is a close cousin of abc, not abc itself.</p>
 <p>Fermat&rsquo;s equation x<sup>m</sup> + y<sup>m</sup> = z<sup>m</sup> is also a sum. Its curve has size 16(xyz)<sup>2m</sup>, and N is at most xyz. Szpiro then needs (xyz)<sup>2m</sup> to stay under C(&epsilon;) &middot; (xyz)<sup>6 + &epsilon;</sup>.</p>
 <p>For m of 4 or more, that caps the size of any solution. It is a second route to Fermat for large powers, not a complete proof.</p>
 <p>Files: <code>SzpiroConjecture.lean</code>, and a sharper version in <code>SzpiroConjectureSharp.lean</code>.</p>
