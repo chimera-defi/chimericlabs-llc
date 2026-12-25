@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - main
-    paths-ignore: ['.github/**', '.claude/**', 'skills/**', 'scripts/**', 'copy/**', 'CLAUDE.md', 'AGENTS.md', 'README.md', '.gitignore', '**/page.src.html', '**/build.py']
+    # Paths the site copy leaves out. scripts/ is not listed: share.py and the mirror write published pages.
+    paths-ignore: ['.claude/**', 'skills/**', 'copy/**', 'CLAUDE.md', 'AGENTS.md', 'README.md', '.gitignore', '**/page.src.html', '**/build.py']
   workflow_dispatch:
   schedule:
     - cron: '17 6 * * *'
