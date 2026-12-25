@@ -67,7 +67,8 @@ TYPE_CODE = {"build": "b", "review": "r", "scan": "s", "plan": "p"}
 
 PUBLIC_ROW_KEYS = ("provider", "kind", "jobs", "good_jobs", "success_pct", "cents_per_good_job",
                    "good_jobs_per_running_hour", "tokens_per_s", "speed_runs", "build_briefs", "build_lands",
-                   "land_pct", "cents_per_landed_build", "cents_per_landed_build_max", "cost_basis", "verdict", "about_lowest")
+                   "land_pct", "cents_per_landed_build", "cents_per_landed_build_max", "cost_basis", "verdict", "about_lowest",
+                   "models", "efforts", "speeds")
 
 
 class Incomplete(Exception):
@@ -242,7 +243,8 @@ def group_metrics(con, name, billing, lanes, j, a, u, strict, notes, readings):
     models, efforts = Counter(), Counter()
     for r in j:
         models[r["model_key"]] += bool(r["model_key"])
-        efforts[r["effort"]] += bool(r["effort"])
+        effort = "provider default" if r["effort"] in ("default", "provider default") else r["effort"]
+        efforts[effort] += bool(effort)
     quota = {}
     for r in con.execute("select window, used_frac, ts from meter where lane=? and ts<=? order by ts", (lanes[0], u.strftime(FMT))):
         if r["used_frac"] is not None:
@@ -265,7 +267,7 @@ def group_metrics(con, name, billing, lanes, j, a, u, strict, notes, readings):
         "tokens_per_s": med(speeds, 1), "speed_jobs": len(speeds),
         "wait_s": med(waits, 1), "wait_jobs": len(waits),
         "run_min": med(runs, 1), "run_jobs": len(runs),
-        "models": [{"name": n, "jobs": q} for n, q in sorted(models.items(), key=lambda x: (-x[1], x[0])) if n],
+        "models": [{"name": n, "jobs": q} for n, q in sorted(models.items(), key=lambda x: (-x[1], x[0])) if n and n != "nosuchmodel"],
         "efforts": [{"name": n, "jobs": q} for n, q in sorted(efforts.items(), key=lambda x: (-x[1], x[0])) if n],
         "job_mix": dict(Counter(r["brief_type"] or "other" for r in j)),
         "quota": quota or None,
@@ -280,6 +282,7 @@ def public_row(name, billing, m, j, basis, most):
     cents_good, cents_land = m["cents_per_good_job"], m["cents_per_landed_build"]
     if billing == "free":
         cents_good, cents_land = 0.0, (0.0 if m["landed_builds"] else None)
+    speed_setting = Counter("fast" if r["fast"] == 1 else "standard" for r in j if r["fast"] is not None)
     return {
         "provider": name, "kind": KIND[billing], "jobs": m["jobs"], "good_jobs": m["good_jobs"],
         "success_pct": m["success_pct"], "cents_per_good_job": cents_good,
@@ -289,6 +292,8 @@ def public_row(name, billing, m, j, basis, most):
         "land_pct": m["land_pct"], "cents_per_landed_build": cents_land,
         "cents_per_landed_build_max": most, "cost_basis": basis,
         "verdict": "Not judged" if m["land_pct"] is None else "Keep" if m["land_pct"] >= 20.0 else "Drop", "about_lowest": False,
+        "models": m["models"], "efforts": m["efforts"],
+        "speeds": [{"name": n, "jobs": q} for n, q in sorted(speed_setting.items(), key=lambda x: (-x[1], x[0]))],
     }
 
 

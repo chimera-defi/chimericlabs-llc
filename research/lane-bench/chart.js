@@ -13,6 +13,7 @@ const host = document.getElementById("lane-chart");
 const legend = document.getElementById("chart-legend");
 const names = document.getElementById("chart-names");
 const tbody = document.getElementById("verdict-body");
+const settingsBody = document.getElementById("settings-body");
 const notes = document.getElementById("method-notes");
 const buttons = [...document.querySelectorAll("[data-metric]")];
 const signal = new AbortController().signal;
@@ -382,6 +383,28 @@ const drawTable = (d) => {
   for (const item of d.rows.filter((entry) => entry.kind === "free").sort(byLandedCost)) row(item);
 };
 
+const settingsText = (entries) => !entries || !entries.length ? "not recorded"
+  : entries.map((entry) => `${entry.name} (${entry.jobs})`).join(", ");
+const SETTING_COLUMNS = [["Models", "models"], ["Thinking effort", "efforts"], ["Speed", "speeds"]];
+
+const drawSettings = (d) => {
+  settingsBody.replaceChildren();
+  for (const item of d.rows) {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = item.provider;
+    tr.append(th);
+    for (const [label, key] of SETTING_COLUMNS) {
+      const td = document.createElement("td");
+      td.dataset.label = label;
+      td.textContent = settingsText(item[key]);
+      tr.append(td);
+    }
+    settingsBody.append(tr);
+  }
+};
+
 const drawNotes = (d) => {
   notes.replaceChildren();
   for (const note of d.notes) {
@@ -457,6 +480,7 @@ fetch(new URL("data.json", import.meta.url))
     drawAnswer(data);
     drawChart(data);
     drawTable(data);
+    drawSettings(data);
     drawNotes(data);
   })
   .catch((error) => {

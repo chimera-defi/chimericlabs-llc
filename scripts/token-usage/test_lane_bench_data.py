@@ -22,7 +22,7 @@ START = UNTIL - dt.timedelta(hours=48)
 SCHEMA = """
 CREATE TABLE jobs (id TEXT PRIMARY KEY, lane TEXT, brief_type TEXT, brief_id TEXT, started TEXT, dur_s REAL,
   wait_s REAL, tps REAL, cost_usd REAL, landed INTEGER DEFAULT 0, success INTEGER, ok INTEGER, model_key TEXT, effort TEXT,
-  tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER);
+  fast INTEGER, boost INTEGER, tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER);
 CREATE TABLE lane_hist (lane TEXT, ts TEXT, plan_usd REAL, plan_period TEXT, PRIMARY KEY (lane, ts));
 CREATE TABLE meter (ts TEXT, lane TEXT, window TEXT, used_frac REAL, PRIMARY KEY (ts, lane, window));
 """
@@ -58,15 +58,15 @@ class LaneBench(unittest.TestCase):
             self.job("free", "scan", success=1, hour=i)
         self.con.commit()
 
-    def job(self, lane, btype, success, landed=0, hour=0, cost=None, tok=None):
+    def job(self, lane, btype, success, landed=0, hour=0, cost=None, tok=None, model="m", effort="high", fast=None, boost=None):
         self.n += 1
         t = START + dt.timedelta(hours=hour, minutes=5)
         tin, tcache, tout = tok or (None, None, None)
         self.con.execute("INSERT INTO jobs (id, lane, brief_type, brief_id, started, dur_s, wait_s, tps, cost_usd,"
-                         " landed, success, ok, model_key, effort, tok_in_fresh, tok_cache_read, tok_output)"
-                         " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+                         " landed, success, ok, model_key, effort, fast, boost, tok_in_fresh, tok_cache_read, tok_output)"
+                         " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             f"j{self.n}", lane, btype, f"{lane}-b{hour // 2}", stamp(t), 600.0, 30.0, 50.0 + hour,
-            cost, landed, success, success, "m", "high", tin, tcache, tout))
+            cost, landed, success, success, model, effort, fast, boost, tin, tcache, tout))
         self.con.commit()
 
     def run_main(self, *extra, out=None):
@@ -210,6 +210,66 @@ class LaneBench(unittest.TestCase):
         text = json.dumps(data["rows"]).lower()
         for word in ("api_key", "secret", "monthly_usd", "quota", "session_text", "prompt", "price"):
             self.assertNotIn(word, text, word)
+
+    def test_settings_row_keeps_model_effort_and_speed_public(self):
+        for i in range(6):
+            self.job("deepseek", "build" if i < 3 else "review", success=1, hour=40 + i,
+                     model="zen-fast", effort="low", fast=1, cost=0.01)
+        for i in range(3):
+            self.job("deepseek", "review", success=1, hour=44 + i, model="zen-slow", effort="high")
+        for i in range(10):  # no model, effort or speed recorded at all
+            self.job("hamster", "scan", success=1, hour=i, model=None, effort=None, fast=None)
+        out = self.dir / "out.json"
+        self.assertEqual(self.run_main(out=out), 0)
+        rows = {r["provider"]: r for r in json.loads(out.read_text())["rows"]}
+        dz = rows["DeepSeek paid (Zen)"]
+        self.assertEqual(dz["models"], [{"name": "m", "jobs": 12}, {"name": "zen-fast", "jobs": 6},
+                                        {"name": "zen-slow", "jobs": 3}])
+        self.assertEqual(dz["efforts"], [{"name": "high", "jobs": 15}, {"name": "low", "jobs": 6}])
+        self.assertEqual(dz["speeds"], [{"name": "fast", "jobs": 6}])
+        hm = rows["Hamster"]
+        self.assertEqual((hm["models"], hm["efforts"], hm["speeds"]), ([], [], []))
+        private = {"cost_usd", "quota", "token_kinds", "cost_periods", "job_mix", "wait_s", "run_min", "cost_jobs"}
+        for row in rows.values():
+            self.assertTrue(private.isdisjoint(row))
+
+    def test_speed_setting_reads_fast(self):
+        for i in range(4):
+            self.job("deepseek", "review", success=1, hour=40 + i, fast=1)
+        for i in range(2):
+            self.job("deepseek", "review", success=1, hour=44 + i, fast=0)
+        for i in range(3):
+            self.job("deepseek", "review", success=1, hour=46 + i)
+        out = self.dir / "out.json"
+        self.assertEqual(self.run_main(out=out), 0)
+        dz = {r["provider"]: r for r in json.loads(out.read_text())["rows"]}["DeepSeek paid (Zen)"]
+        self.assertEqual(dz["speeds"], [{"name": "fast", "jobs": 4}, {"name": "standard", "jobs": 2}])
+
+    def test_effort_default_counts_as_provider_default(self):
+        for i in range(3):
+            self.job("deepseek", "review", success=1, hour=40 + i, effort="default")
+        for i in range(2):
+            self.job("deepseek", "review", success=1, hour=43 + i, effort="provider default")
+        for i in range(2):
+            self.job("deepseek", "review", success=1, hour=45 + i, effort="low")
+        out = self.dir / "out.json"
+        self.assertEqual(self.run_main(out=out), 0)
+        dz = {r["provider"]: r for r in json.loads(out.read_text())["rows"]}["DeepSeek paid (Zen)"]
+        self.assertEqual(dz["efforts"], [{"name": "high", "jobs": 12}, {"name": "provider default", "jobs": 5},
+                                        {"name": "low", "jobs": 2}])
+
+    def test_model_nosuchmodel_stays_out_of_models(self):
+        for i in range(5):
+            self.job("deepseek", "review", success=1, hour=40 + i, model="nosuchmodel")
+        for i in range(2):
+            self.job("deepseek", "review", success=1, hour=45 + i, model="keepme")
+        out = self.dir / "out.json"
+        self.assertEqual(self.run_main(out=out), 0)
+        data = json.loads(out.read_text())
+        dz = {r["provider"]: r for r in data["rows"]}["DeepSeek paid (Zen)"]
+        self.assertEqual(dz["models"], [{"name": "m", "jobs": 12}, {"name": "keepme", "jobs": 2}])
+        self.assertEqual(dz["jobs"], 19)
+        self.assertNotIn("nosuchmodel", out.read_text())
 
     def test_private_file_written_and_refused_in_repo(self):
         priv = self.dir / "private.json"
