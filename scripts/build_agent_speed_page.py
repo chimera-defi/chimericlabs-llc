@@ -11,10 +11,14 @@ import re
 import sys
 from pathlib import Path
 
-DIR = Path(__file__).resolve().parents[1] / "research" / "agent-swarm-speed"
+from safe_write import check_input
+from share import inside_root, write_inside
+
+ROOT = Path(__file__).resolve().parents[1]
+DIR = ROOT / "research" / "agent-swarm-speed"
 SHARE = re.compile(r'<!-- share:(meta|bar) -->.*?<!-- /share:\1 -->\n?|<script type="application/ld\+json" id="seo-ld">.*?</script>\n?', re.DOTALL)
 FULL = ("bench2", "bench3")  # the two halves of the 24-task run
-DATA = json.loads((DIR / "data.json").read_text(encoding="utf-8"))
+DATA = json.loads(check_input(DIR / "data.json").read_text(encoding="utf-8"))
 RUNS = [dict(zip(DATA["run_columns"], r)) for r in DATA["runs"]]
 
 
@@ -420,10 +424,19 @@ def main():
     ap.add_argument("--check", action="store_true", help="fail if the page differs from data.json")
     args = ap.parse_args()
     out = DIR / "index.html"
-    if not args.check:
-        out.write_text(build(), encoding="utf-8")
-    elif bare(out.read_text(encoding="utf-8")) != bare(build()):
-        sys.exit("research/agent-swarm-speed/index.html differs from data.json: run scripts/build_agent_speed_page.py")
+    root = ROOT if DIR.absolute().is_relative_to(ROOT.absolute()) else DIR
+    if not inside_root(root, out):
+        sys.exit("research/agent-swarm-speed/index.html: refusing to read or write outside the repo")
+    try:
+        old = check_input(out).read_text(encoding="utf-8")
+    except (OSError, ValueError) as error:
+        sys.exit(f"research/agent-swarm-speed/index.html: {error}")
+    new = build()
+    if args.check:
+        if bare(old) != bare(new):
+            sys.exit("research/agent-swarm-speed/index.html differs from data.json: run scripts/build_agent_speed_page.py")
+    elif not write_inside(root, out, new):
+        sys.exit("research/agent-swarm-speed/index.html: refusing to write outside the repo")
 
 
 if __name__ == "__main__":
