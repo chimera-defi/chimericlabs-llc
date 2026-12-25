@@ -14,6 +14,8 @@ import sys
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlsplit
 
+from safe_write import is_inside as inside_root
+
 SITE_HOSTS = {"chimericlabs.xyz", "www.chimericlabs.xyz"}
 GH_PAGES_PREFIX = "chimera-defi.github.io/chimericlabs-llc"
 
@@ -58,14 +60,6 @@ def is_page_text(text):
         return False  # redirect stubs need no inbound link
     head = head.lower()
     return "<html" in head or "<title" in head
-
-
-def inside_root(root, path):
-    try:
-        pathlib.Path(path).resolve().relative_to(pathlib.Path(root).resolve())
-        return True
-    except (ValueError, OSError, RuntimeError):
-        return False
 
 
 def is_page(path):
