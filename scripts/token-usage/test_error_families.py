@@ -76,9 +76,11 @@ class TestErrorFamilies(unittest.TestCase):
                     ]},
                 },
             ])
-            # Non-jsonl archive must be ignored.
-            with open(os.path.join(proj, 'ignored.jsonl.zst'), 'wb') as fh:
-                fh.write(b'not jsonl')
+            # b exists only compressed: read. a exists both ways: counted once.
+            subprocess.run(['zstd', '-q', '--rm', os.path.join(proj, 'b.jsonl')], check=True)
+            subprocess.run(['zstd', '-q', os.path.join(proj, 'a.jsonl')], check=True)
+            with open(os.path.join(proj, 'notes.zst'), 'wb') as fh:
+                fh.write(b'not a transcript')
 
             env = dict(os.environ, CLAUDE_PROJECTS=os.path.join(tmp, 'projects'), HOME=home, TOKEN_USAGE_SRC=tmp)  # no token_cache there: the uncached path, same rows
             res = subprocess.run([sys.executable, SCRIPT, out], env=env, capture_output=True, text=True, check=True)
