@@ -836,5 +836,5 @@
 {"low":{"ok":10,"cost":0.28},"repl":{"ok":9,"cost":0.28}},
 {"low":{"ok":11,"cost":0.31},"repl":{"ok":10,"cost":0.31}}
 ]},
-"batch":{"with":{"jobs":48,"success_pct":94},"without":{"jobs":54,"success_pct":94}}
+"batch":{"with":{"jobs":144,"ok":116,"seconds":601,"merged":59},"without":{"jobs":138,"ok":124,"seconds":565,"merged":59}}
 }
