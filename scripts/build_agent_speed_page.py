@@ -245,7 +245,7 @@ def build():
     both, both_low = summed("cmr", FOUR), summed("low", FOUR)
     cmr = {"ok": sum(r["ok"] for r in both.values()), "n": len(FOUR) * n, "cost": change(both, both_low, "cost"), "wall": change(both, both_low, "wall")}
     row = lambda name, e: (name, f'{e["ok"]}/{e["n"]} passed', e["cost"], e["wall"])
-    setups = versus(f"All {n} bug fixes, against low effort on OpenCode. Minus is cheaper or faster. Small print gives the 95% range.", [
+    setups = versus(f"All {n} fixes against low effort on OpenCode. Minus is cheaper or faster. Small print is the 95% range.", [
             ("goose*", f"{g_ok}/{g_n} passed", g_cost, g_wall),
             row("OpenCode 2, Code Mode with REPL", cmr),
             row("OpenCode + Spotlight", spot),
@@ -260,7 +260,7 @@ def build():
     trimmed = 100 * (1 - sum(r["chars_after"] for r in rows) / sum(r["chars"] for r in rows))
     kept = {k: sum(r[k] for r in rows) for k in ("spotlight_kept", "keyword_kept", "head_tail_kept")}
     spotall, heavy = arm("spotall"), eight["lowspot"]
-    trimming = versus("With Spotlight against the same setup without it. Small print gives the 95% range.", [
+    trimming = versus("Spotlight against the same setup without it. Small print is the 95% range.", [
         (f"{len(AGAIN)} heaviest, low effort", f'{heavy["ok"]}/{heavy["n"]} passed, {heavy["low_ok"]}/{heavy["n"]} without', heavy["cost"], heavy["wall"]),
         (f"All {n}, default effort", f"{passed(spotall)} passed, {passed(today)} without", change(spotall, today, "cost"), change(spotall, today, "wall")),
         (f"All {n}, low effort", f'{spot["ok"]}/{n} passed, {passed(arm("low", ("bench4",)))} without', spot["cost"], spot["wall"])])
@@ -369,10 +369,10 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <section class="part" id="harder"><h2>Harder test: verdict unchanged</h2>
 <p>We ran {harder["tasks"]} harder fixes from our own tools, each twice.</p>
 <p>Low effort passed {hard_ok("low")} of {hard_n}. Code Mode with REPL passed {hard_ok("repl")} of {hard_n}.</p>
-<p>List cost was about the same. Low effort and REPL each cost ${hd[0]["low"]["cost"]:.2f} in run 1 and ${hd[1]["low"]["cost"]:.2f} in run 2.</p>
+<p>List cost matched: ${hd[0]["low"]["cost"]:.2f} in run 1 and ${hd[1]["low"]["cost"]:.2f} in run 2, for both.</p>
 </section>
 <section class="part" id="output"><h2>Long output: trim it, but expect little on small jobs</h2>
-{bars(f"Long outputs that still held the needed line after trimming, out of {rn}", [
+{bars(f"Long outputs that kept the needed line after trimming, out of {rn}", [
     ("Spotlight", "Ranks lines by relevance", f"{kept['spotlight_kept']}", 100 * kept["spotlight_kept"] / rn, True),
     ("Keyword match", "Same size limit", f"{kept['keyword_kept']}", 100 * kept["keyword_kept"] / rn, False),
     ("First and last lines", "Same size limit", f"{kept['head_tail_kept']}", 100 * kept["head_tail_kept"] / rn, False)])}
@@ -384,12 +384,12 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <section class="part" id="do"><h2>What to do</h2>
 <ul class="plain">
 <li><b>Set reasoning effort to low.</b> Keep reasoning on.</li>
-<li><b>Check that the setting arrives.</b> Our first attempt was silently ignored. Read one request your agent sends.</li>
-<li><b>Stay on OpenCode if you use it.</b> We found no clear reason to switch.</li>
-<li><b>Cap shell output</b> to save tokens. Do not expect a smaller bill at these prices.</li>
-<li><b>Consider Spotlight only for jobs with long output.</b> It sends that output to Stencil, so check that you may share it.</li>
+<li><b>Check the setting arrives.</b> Our first attempt was silently ignored. Read one request your agent sends.</li>
+<li><b>Stay on OpenCode if you use it.</b> We found no reason to switch.</li>
+<li><b>Cap shell output</b> to save tokens. Expect no smaller bill at these prices.</li>
+<li><b>Consider Spotlight only for long output.</b> It sends output to Stencil, so check you may share it.</li>
 </ul>
-<p>A one-line “batch your tool calls” instruction made no visible difference in live jobs. Success was {batch["with"]["success_pct"]}% with it ({batch["with"]["jobs"]} jobs) and {batch["without"]["success_pct"]}% without ({batch["without"]["jobs"]} jobs). We saw no token saving.</p>
+<p>A “batch your tool calls” line made no visible difference in live jobs. Success was {batch["with"]["success_pct"]}% with it ({batch["with"]["jobs"]} jobs) and {batch["without"]["success_pct"]}% without ({batch["without"]["jobs"]} jobs). We saw no token saving.</p>
 <details><summary>Low effort in OpenCode 1.19.6</summary>
 <p>Add this to your model’s entry in <code>opencode.json</code>, with your own provider and model names.</p>
 <pre tabindex="0"><code>{snippet}</code></pre>
@@ -397,23 +397,23 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 </section>
 <section class="part" id="method"><h2>Method</h2>
 <details><summary>How we measured</summary><ul class="plain">
-<li>The model was DeepSeek V4.1 Flash on Fireworks’ shared flex service, so times vary.</li>
-<li>List prices per million tokens: $0.075 for new input and $0.60 for output. Cached input is free. These are not bills.</li>
-<li>Each setup is compared with low effort on the same tasks, run alongside or just before.</li>
-<li>The 95% ranges come from resampling tasks. They do not cover swings between runs.</li>
+<li>Model: DeepSeek V4.1 Flash on Fireworks’ shared flex service, so times vary.</li>
+<li>List prices per million tokens: $0.075 for input, $0.60 for output. Cached input is free. These are not bills.</li>
+<li>Each setup ran beside low effort on the same tasks.</li>
+<li>The 95% ranges resample tasks. They exclude swings between runs.</li>
 </ul></details>
 <details><summary>What could shift the results</summary><ul class="plain">
-<li>Small Python fixes on one model. The harder test held the verdict.</li>
-<li>Default effort ran once. Low-effort runs were spread over the day, so time is less certain than cost.</li>
-<li>We picked the {len(AGAIN)} heaviest tasks from one low-effort run. That flatters setups compared with that run, Spotlight included.</li>
-<li>Code Mode with REPL used OpenCode 2.6.7, a shell timeout and one added instruction. Low effort used 1.19.6. We cannot separate those effects.</li>
-<li>goose’s first Werkzeug runs hung because our test machine lacked a package. We use the reruns.</li>
+<li>Small Python fixes, one model. The harder test held the verdict.</li>
+<li>Default effort ran once. Low-effort runs spread over a day, so time is less certain than cost.</li>
+<li>The {len(AGAIN)} heaviest tasks came from one low-effort run. That flatters setups beside it, Spotlight included.</li>
+<li>Code Mode with REPL used OpenCode 2.6.7 plus a shell timeout and an instruction. Low effort used 1.19.6. We cannot separate those effects.</li>
+<li>goose’s first Werkzeug runs hung on a missing package. We use the reruns.</li>
 <li>The output cap estimate comes from about 13 hours of live jobs, not a side-by-side test. It allows for reruns.</li>
 </ul></details>
 </section>
 <section class="part" id="sources"><h2>Sources and credits</h2>
 <ul class="plain">
-<li><a href="data.json">Every run we count</a>, and <a href="https://github.com/chimera-defi/chimericlabs-llc/blob/main/scripts/build_agent_speed_page.py" rel="noreferrer">the script</a> that computes this page.</li>
+<li><a href="data.json">Every run we count</a>. <a href="https://github.com/chimera-defi/chimericlabs-llc/blob/main/scripts/build_agent_speed_page.py" rel="noreferrer">The script</a> that computes this page.</li>
 <li>Agents: <a href="https://opencode.ai/">OpenCode</a>, <a href="https://github.com/earendil-works/pi">pi</a>, <a href="https://github.com/can1357/oh-my-pi">omp</a>, <a href="https://github.com/aaif-goose/goose">goose</a>, <a href="https://github.com/huggingface/oppi">Oppi</a>, <a href="https://github.com/openai/codex">Codex CLI</a> and <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>.</li>
 <li>Bugs came from public projects, including <a href="https://github.com/pallets/click">Click</a>, <a href="https://github.com/pallets/flask">Flask</a>, <a href="https://github.com/pallets/werkzeug">Werkzeug</a> and <a href="https://github.com/python-attrs/attrs">attrs</a>.</li>
 </ul>

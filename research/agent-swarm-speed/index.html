@@ -105,7 +105,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 <section class="part" id="setups"><h2>Other agents: none clearly beat low effort</h2>
 <p>Baseline: OpenCode at low effort. Each setup ran the same bugs beside it. Code Mode lets the model write programs that call tools. <a href="https://stencil.so/">Spotlight</a>, from Stencil, trims long output.</p>
 <figure class="pareto"><svg viewBox="0 0 360 352" role="img" aria-label="Scatter chart of list cost against total time on 8 bug fixes, relative to low effort. The best points that passed everything, fastest first: pi + Spotlight, Code Mode + REPL, goose."><line class="zero" x1="159.1" x2="159.1" y1="24" y2="312"/><line class="zero" x1="56" x2="348" y1="206.1" y2="206.1"/><text class="tick" x="73.2" y="328" text-anchor="middle">−25%</text><text class="tick" x="51" y="298.4" text-anchor="end">−25%</text><text class="tick" x="159.1" y="328" text-anchor="middle">0%</text><text class="tick" x="51" y="210.1" text-anchor="end">0%</text><text class="tick" x="244.9" y="328" text-anchor="middle">+25%</text><text class="tick" x="51" y="121.9" text-anchor="end">+25%</text><text class="tick" x="330.8" y="328" text-anchor="middle">+50%</text><text class="tick" x="51" y="33.6" text-anchor="end">+50%</text><text class="tick" x="202" y="346" text-anchor="middle">total time against low →</text><text class="tick" transform="translate(11 162) rotate(-90)" text-anchor="middle">list cost against low →</text><text class="better" x="348" y="306" text-anchor="end">↙ lower left is better</text><polyline class="front" points="111.6,225.4 137.2,225.4 137.6,266.2"/><g class="pt base "><title>low effort, the baseline</title><rect x="154.1" y="201.1" width="10" height="10"/><text x="150.1" y="201.1" text-anchor="end">low effort</text></g><g class="pt "><title>default effort: passed 8/8, cost +49%, time +48%</title><circle cx="323.7" cy="31.8" r="5"/><text x="314.7" y="35.8" text-anchor="end">default effort</text></g><g class="pt "><title>omp: passed 8/8, cost +42%, time +97%</title><circle cx="348.0" cy="58.1" r="5"/><text x="339.0" y="74.1" text-anchor="end">omp: +97% time →</text></g><g class="pt "><title>pi: passed 8/8, cost 0%, time +3%</title><circle cx="169.4" cy="206.3" r="5"/><text x="178.4" y="210.3" text-anchor="start">pi</text></g><g class="pt failed"><title>Spotlight: passed 15/16, cost −21%, time −24%</title><circle cx="77.1" cy="281.0" r="5"/><text x="86.1" y="293.0" text-anchor="start">Spotlight</text></g><g class="pt on "><title>pi + Spotlight: passed 8/8, cost −5%, time −14%</title><circle cx="111.6" cy="225.4" r="5"/><text x="103.6" y="238.4" text-anchor="end">pi + Spotlight</text></g><g class="pt "><title>Code Mode: passed 8/8, cost +10%, time +8%</title><circle cx="187.1" cy="172.0" r="5"/><text x="196.1" y="173.0" text-anchor="start">Code Mode</text></g><g class="pt on "><title>Code Mode + REPL: passed 32/32, cost −5%, time −6%</title><circle cx="137.2" cy="225.4" r="5"/><text x="146.2" y="227.4" text-anchor="start">Code Mode + REPL</text></g><g class="pt "><title>pi code mode: passed 8/8, cost +19%, time 0%</title><circle cx="160.2" cy="140.4" r="5"/><text x="169.2" y="137.4" text-anchor="start">pi code mode</text></g><g class="pt on "><title>goose: passed 16/16, cost −17%, time −6%</title><circle cx="137.6" cy="266.2" r="5"/><text x="146.6" y="274.2" text-anchor="start">goose</text></g><g class="pt "><title>Oppi: passed 16/16, cost −11%, time −5%</title><circle cx="141.2" cy="244.8" r="5"/><text x="150.2" y="250.8" text-anchor="start">Oppi</text></g><g class="pt "><title>Codex: passed 8/8, cost +26%, time +24%</title><circle cx="240.3" cy="113.9" r="5"/><text x="249.3" y="117.9" text-anchor="start">Codex</text></g><g class="pt failed"><title>DeepSeek Harness: passed 7/8, cost +149%, time +184%</title><circle cx="348.0" cy="12.0" r="5"/><text x="339.0" y="16.0" text-anchor="end">DeepSeek Harness: off the chart ↗</text></g></svg><figcaption>Total time (across) and list cost (up) on the 8 heaviest bug fixes, against low effort. Lower left is better. A hollow dot failed a task. The dashed line joins the best trade-offs.</figcaption></figure>
-<table class="versus"><caption>All 24 bug fixes, against low effort on OpenCode. Minus is cheaper or faster. Small print gives the 95% range.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost</th><th scope="col">Time</th></tr></thead><tbody>
+<table class="versus"><caption>All 24 fixes against low effort on OpenCode. Minus is cheaper or faster. Small print is the 95% range.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost</th><th scope="col">Time</th></tr></thead><tbody>
 <tr><th scope="row">goose*<small>39/40 passed</small></th><td><b>−8%</b><small>−28% to +25%</small></td><td><b>−1%</b><small>−19% to +22%</small></td></tr>
 <tr><th scope="row">OpenCode 2, Code Mode with REPL<small>91/96 passed</small></th><td><b>−4%</b><small>−13% to +5%</small></td><td><b>−9%</b><small>−16% to 0%</small></td></tr>
 <tr><th scope="row">OpenCode + Spotlight<small>22/24 passed</small></th><td><b>−3%</b><small>−18% to +19%</small></td><td><b>−4%</b><small>−24% to +26%</small></td></tr>
@@ -127,15 +127,15 @@ main p code, main li code { overflow-wrap: anywhere; }
 <section class="part" id="harder"><h2>Harder test: verdict unchanged</h2>
 <p>We ran 12 harder fixes from our own tools, each twice.</p>
 <p>Low effort passed 21 of 24. Code Mode with REPL passed 19 of 24.</p>
-<p>List cost was about the same. Low effort and REPL each cost $0.28 in run 1 and $0.31 in run 2.</p>
+<p>List cost matched: $0.28 in run 1 and $0.31 in run 2, for both.</p>
 </section>
 <section class="part" id="output"><h2>Long output: trim it, but expect little on small jobs</h2>
-<table class="bars"><caption>Long outputs that still held the needed line after trimming, out of 19</caption><tbody>
+<table class="bars"><caption>Long outputs that kept the needed line after trimming, out of 19</caption><tbody>
 <tr><th scope="row">Spotlight<small>Ranks lines by relevance</small></th><td><b>19</b><span class="bar on" style="--share:100.0%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Keyword match<small>Same size limit</small></th><td><b>12</b><span class="bar" style="--share:63.2%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">First and last lines<small>Same size limit</small></th><td><b>4</b><span class="bar" style="--share:21.1%" aria-hidden="true"></span></td></tr></tbody></table>
 <p><a href="https://stencil.so/">Spotlight</a> cut 91% of the text in these samples. Whole jobs gained less.</p>
-<table class="versus"><caption>With Spotlight against the same setup without it. Small print gives the 95% range.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost</th><th scope="col">Time</th></tr></thead><tbody>
+<table class="versus"><caption>Spotlight against the same setup without it. Small print is the 95% range.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost</th><th scope="col">Time</th></tr></thead><tbody>
 <tr><th scope="row">8 heaviest, low effort<small>15/16 passed, 16/16 without</small></th><td><b>−21%</b><small>−38% to +2%</small></td><td><b>−24%</b><small>−41% to +4%</small></td></tr>
 <tr><th scope="row">All 24, default effort<small>24/24 passed, 22/24 without</small></th><td><b>−16%</b><small>−34% to 0%</small></td><td><b>−5%</b><small>−29% to +20%</small></td></tr>
 <tr><th scope="row">All 24, low effort<small>22/24 passed, 23/24 without</small></th><td><b>−3%</b><small>−18% to +19%</small></td><td><b>−4%</b><small>−24% to +26%</small></td></tr></tbody></table>
@@ -145,12 +145,12 @@ main p code, main li code { overflow-wrap: anywhere; }
 <section class="part" id="do"><h2>What to do</h2>
 <ul class="plain">
 <li><b>Set reasoning effort to low.</b> Keep reasoning on.</li>
-<li><b>Check that the setting arrives.</b> Our first attempt was silently ignored. Read one request your agent sends.</li>
-<li><b>Stay on OpenCode if you use it.</b> We found no clear reason to switch.</li>
-<li><b>Cap shell output</b> to save tokens. Do not expect a smaller bill at these prices.</li>
-<li><b>Consider Spotlight only for jobs with long output.</b> It sends that output to Stencil, so check that you may share it.</li>
+<li><b>Check the setting arrives.</b> Our first attempt was silently ignored. Read one request your agent sends.</li>
+<li><b>Stay on OpenCode if you use it.</b> We found no reason to switch.</li>
+<li><b>Cap shell output</b> to save tokens. Expect no smaller bill at these prices.</li>
+<li><b>Consider Spotlight only for long output.</b> It sends output to Stencil, so check you may share it.</li>
 </ul>
-<p>A one-line “batch your tool calls” instruction made no visible difference in live jobs. Success was 94% with it (48 jobs) and 94% without (54 jobs). We saw no token saving.</p>
+<p>A “batch your tool calls” line made no visible difference in live jobs. Success was 94% with it (48 jobs) and 94% without (54 jobs). We saw no token saving.</p>
 <details><summary>Low effort in OpenCode 1.19.6</summary>
 <p>Add this to your model’s entry in <code>opencode.json</code>, with your own provider and model names.</p>
 <pre tabindex="0"><code>{
@@ -170,23 +170,23 @@ main p code, main li code { overflow-wrap: anywhere; }
 </section>
 <section class="part" id="method"><h2>Method</h2>
 <details><summary>How we measured</summary><ul class="plain">
-<li>The model was DeepSeek V4.1 Flash on Fireworks’ shared flex service, so times vary.</li>
-<li>List prices per million tokens: $0.075 for new input and $0.60 for output. Cached input is free. These are not bills.</li>
-<li>Each setup is compared with low effort on the same tasks, run alongside or just before.</li>
-<li>The 95% ranges come from resampling tasks. They do not cover swings between runs.</li>
+<li>Model: DeepSeek V4.1 Flash on Fireworks’ shared flex service, so times vary.</li>
+<li>List prices per million tokens: $0.075 for input, $0.60 for output. Cached input is free. These are not bills.</li>
+<li>Each setup ran beside low effort on the same tasks.</li>
+<li>The 95% ranges resample tasks. They exclude swings between runs.</li>
 </ul></details>
 <details><summary>What could shift the results</summary><ul class="plain">
-<li>Small Python fixes on one model. The harder test held the verdict.</li>
-<li>Default effort ran once. Low-effort runs were spread over the day, so time is less certain than cost.</li>
-<li>We picked the 8 heaviest tasks from one low-effort run. That flatters setups compared with that run, Spotlight included.</li>
-<li>Code Mode with REPL used OpenCode 2.6.7, a shell timeout and one added instruction. Low effort used 1.19.6. We cannot separate those effects.</li>
-<li>goose’s first Werkzeug runs hung because our test machine lacked a package. We use the reruns.</li>
+<li>Small Python fixes, one model. The harder test held the verdict.</li>
+<li>Default effort ran once. Low-effort runs spread over a day, so time is less certain than cost.</li>
+<li>The 8 heaviest tasks came from one low-effort run. That flatters setups beside it, Spotlight included.</li>
+<li>Code Mode with REPL used OpenCode 2.6.7 plus a shell timeout and an instruction. Low effort used 1.19.6. We cannot separate those effects.</li>
+<li>goose’s first Werkzeug runs hung on a missing package. We use the reruns.</li>
 <li>The output cap estimate comes from about 13 hours of live jobs, not a side-by-side test. It allows for reruns.</li>
 </ul></details>
 </section>
 <section class="part" id="sources"><h2>Sources and credits</h2>
 <ul class="plain">
-<li><a href="data.json">Every run we count</a>, and <a href="https://github.com/chimera-defi/chimericlabs-llc/blob/main/scripts/build_agent_speed_page.py" rel="noreferrer">the script</a> that computes this page.</li>
+<li><a href="data.json">Every run we count</a>. <a href="https://github.com/chimera-defi/chimericlabs-llc/blob/main/scripts/build_agent_speed_page.py" rel="noreferrer">The script</a> that computes this page.</li>
 <li>Agents: <a href="https://opencode.ai/">OpenCode</a>, <a href="https://github.com/earendil-works/pi">pi</a>, <a href="https://github.com/can1357/oh-my-pi">omp</a>, <a href="https://github.com/aaif-goose/goose">goose</a>, <a href="https://github.com/huggingface/oppi">Oppi</a>, <a href="https://github.com/openai/codex">Codex CLI</a> and <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>.</li>
 <li>Bugs came from public projects, including <a href="https://github.com/pallets/click">Click</a>, <a href="https://github.com/pallets/flask">Flask</a>, <a href="https://github.com/pallets/werkzeug">Werkzeug</a> and <a href="https://github.com/python-attrs/attrs">attrs</a>.</li>
 </ul>
