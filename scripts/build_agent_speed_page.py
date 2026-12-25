@@ -353,7 +353,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 {more}
 </details>
 <p>Small gaps mean little here. On the heaviest tasks, our dearest low-effort run cost {swing('cost'):.0f}% more than our cheapest.</p>
-<p><small>* Ran without a caching header, so it may do better than shown. For Codex CLI this is probable, not confirmed.</small></p>
+<p><small>* Ran without a caching header, so it may do better than shown. For Codex CLI this is probable, not confirmed. pi, rerun with the header on the 8 heaviest, tied low effort: the chart's pi.</small></p>
 <p><b>Code Mode</b> lets the model write short programs that call its tools. The version with REPL ran four times. It was {-cmr["cost"][0]:.0f}% cheaper, within the noise. It was {-cmr["wall"][0]:.0f}% faster, at the edge of the noise.</p>
 </section>
 <section class="part" id="output"><h2>Long output: trim it, but expect little on small jobs</h2>
