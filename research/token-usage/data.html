@@ -507,8 +507,6 @@ __CSS_AT__media(min-width:760px){.article-donut .donut-wrap{grid-template-column
 #outcome-chart{height:400px;width:100%}#outcome-chart text{font-size:12px}
 .outcome-ranking-wrap{margin-top:8px}#outcome-ranking th,#outcome-ranking td{padding:3px 8px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}#outcome-ranking th{text-align:left}#outcome-ranking td:first-child{text-align:right}
 __CSS_AT__media(max-width:600px){#provider-chips{gap:4px}#provider-chips button{min-height:36px;padding:4px 8px}#outcome-chart{height:400px}}
-#tile-deepseek{margin:-8px 0 16px}#outcome-ranking thead th{white-space:normal;overflow-wrap:normal;word-break:normal}#outcome-ranking tbody th{overflow-wrap:normal;word-break:normal}
-__CSS_AT__media(max-width:480px){#outcome-ranking :is(th,td):first-child{display:none}#outcome-ranking :is(th,td){padding:3px 4px}}
 
 :root{color-scheme:dark;--bg:var(--color-bg);--paper:var(--color-surface);--ink:var(--color-text);--muted:var(--color-neutral-300);--line:var(--color-neutral-600);--track:var(--color-neutral-800);--blue:var(--data-claude);--orange:var(--data-sonnet);--teal:var(--data-codex);--purple:var(--data-pipeline);--grey:var(--color-neutral-400);--band:var(--color-neutral-900);--accent:var(--color-accent-900);--status-partly:var(--status-amber-dark);--status-measured:var(--status-green-dark)}
 :root[data-theme=light]{color-scheme:light;--color-bg:var(--color-neutral-100);--color-surface:var(--color-neutral-100);--color-text:var(--color-neutral-900);--bg:var(--color-bg);--paper:var(--color-surface);--ink:var(--color-text);--muted:var(--color-neutral-700);--line:var(--color-neutral-500);--track:var(--color-neutral-200);--band:var(--color-neutral-200);--accent:var(--color-accent-100);--nav-text:var(--color-accent-800);--status-partly:var(--status-amber-light);--status-measured:var(--status-green-light);--ds-muted:var(--muted);--data-event-model:#69418f;--data-event-tooling:var(--status-amber-light);--data-event-policy:#265c8f;--data-event-old:#963c2b}
@@ -1046,7 +1044,7 @@ function drawOutcome(){
   t.commits+=Number(r[3])||0;t.lines+=Number(r[2])||0;t.prs+=Number(r[4])||0;t.tokens+=Number(r[5])||0;
  }
  const ranked=PROVIDERS.map((p,i)=>{const t=totals[p[0]]||{commits:0,lines:0,prs:0,tokens:0};const rate=t.tokens?t.commits*1000000/t.tokens:null;return {i,key:p[0],name:p[1],...t,rate};}).filter(x=>totals[x.key]!==undefined).sort((a,b)=>(b.rate??-1)-(a.rate??-1)||a.i-b.i);
- const ratioText=v=>v===null?'n/a':Math.abs(v)>=1000?compact(v):v.toFixed(3);
+ const ratioText=v=>v===null?'n/a':Math.abs(v)>=1000?compact(v):v.toFixed(1);
  let body='';
  ranked.forEach((x,index)=>{
   const exact=x.rate===null?'n/a':String(Number(x.rate.toFixed(6)));
@@ -1273,7 +1271,6 @@ function draw(){
  if(campaignVisible)eventChips.innerHTML+=`<button type="button" data-event-id="0" aria-pressed="false" title="${campaign.own_tokens.toLocaleString('en-US')} own tokens" aria-label="node-operations campaign, ${campaign.public?campaign.months:campaign.start+' to '+campaign.end}">C ▭</button>`;
  eventLegend.innerHTML=ev_.checked?['model','tooling','policy'].map(kind=>`<span class="event-${kind}">${eventStyles[kind][0]} ${eventStyles[kind][3]}</span>`).join('')+(campaign?'<span>▭ campaign</span>':'')+(firstMeasured()?'<span class="event-old">✕ old inflated figure</span>':''):'';
  const ticks=activeRange==='all'?(W<=480?['2026-06-01','2026-08-01','2026-10-01']:['2026-06-01','2026-07-01','2026-08-01','2026-09-01','2026-10-01']):[rangeStart(activeRange),rangeEnd()];
- if(activeRange==='all')for(const d=new Date(ticks[ticks.length-1]+'T00:00:00Z');;){d.setUTCMonth(d.getUTCMonth()+(W<=480?2:1));const k=d.toISOString().slice(0,10);if(k>rangeEnd())break;ticks.push(k)}
  ticks.forEach(k=>s+=`<text class="x-tick" x="${x(k)}" y="${H-14}" text-anchor="${k===rangeEnd()?'end':k===rangeStart(activeRange)?'start':'middle'}">${activeRange==='all'?monthLabel(k):shortDate(k)}</text>`);
  c_.innerHTML=s;updateEventSelection();c_.setAttribute('aria-label',g+' '+(cum?'cumulative ':'')+m+' history; separate Claude and Codex scales');
  document.getElementById('hero-status').textContent=m!=='all'?'Codex earlier split unknown; records unavailable. Missing values remain unknown.':cum?'Cumulative observed tokens skip unknown periods. This cannot establish complete usage.':'Codex corrected own tokens use each session’s last recorded event date, approximately.';
