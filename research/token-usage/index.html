@@ -67,7 +67,7 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <header class="ds-header"><nav class="nav" aria-label="Primary"><a href="../../" class="nav-brand">ChimericLabs</a><a href="../../portfolio.html" class="ds-optional">Portfolio</a><a href="../../research.html">Research</a><a href="../../#services" class="ds-optional">Services</a><a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a></nav></header>
 <main class="ds-wrap">
 <section class="hero-top" aria-labelledby="page-title">
-<span class="ds-kicker"><!-- gen:kicker -->Lab notes · Data to 24 Dec 2026<!-- /gen:kicker --></span>
+<span class="ds-kicker"><!-- gen:kicker -->Lab notes · Data to 25 Dec 2026<!-- /gen:kicker --></span>
 <h1 class="ds-h1" id="page-title">Where our AI tokens went</h1>
 <p class="lead">Long sessions and repeated context are the biggest places to cut.</p>
 <nav class="toc" aria-label="Contents"><ul>
@@ -80,22 +80,22 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <li><a href="#sources">Sources</a></li>
 </ul></nav>
 <!-- gen:lead-chart --><table class="bars"><caption>Share of Claude tokens. The three overlap, so they do not add up to 100%.</caption><tbody>
-<tr><th scope="row">Re-reading earlier context<small>Raw tokens, to 24 Dec 2026</small></th><td><b>95.1%</b><span class="bar" style="--share:95.1%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Re-reading earlier context<small>Raw tokens, to 25 Dec 2026</small></th><td><b>94.9%</b><span class="bar" style="--share:94.9%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">After a session&#x27;s second hour<small>Weighted tokens, 24 Oct to 31 Oct 2026</small></th><td><b>60.2%</b><span class="bar" style="--share:60.2%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Subagents, the helpers a session starts<small>Weighted tokens, 24 Oct to 31 Oct 2026</small></th><td><b>33.4%</b><span class="bar" style="--share:33.4%" aria-hidden="true"></span></td></tr></tbody></table>
 <p>Raw means every token counts once. Weighted means each token counts by its estimated relative price.</p><!-- /gen:lead-chart -->
 </section>
-<section class="part" id="hero"><!-- gen:how-much --><h2>How much: at least 60.9B Claude tokens</h2>
+<section class="part" id="hero"><!-- gen:how-much --><h2>How much: at least 63.2B Claude tokens</h2>
 <table class="bars"><caption>Raw tokens in our own logs</caption><tbody>
-<tr><th scope="row">Claude<small>10 Jul to 24 Dec 2026</small></th><td><b>60.9B</b><span class="bar" style="--share:100.0%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">Codex<small>24 May to 24 Dec 2026</small></th><td><b>32.5B</b><span class="bar codex" style="--share:53.4%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">DeepSeek<small>15 Dec to 24 Dec 2026</small></th><td><b>25.1B</b><span class="bar deepseek" style="--share:41.2%" aria-hidden="true"></span></td></tr></tbody></table>
-<p>Of the three, DeepSeek used the most in the last seven full days: 19.8B. Claude used 6.6B and Codex 52.7M.</p>
+<tr><th scope="row">Claude<small>10 Jul to 25 Dec 2026</small></th><td><b>63.2B</b><span class="bar" style="--share:100.0%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Codex<small>24 May to 25 Dec 2026</small></th><td><b>32.6B</b><span class="bar codex" style="--share:51.5%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">DeepSeek<small>15 Dec to 25 Dec 2026</small></th><td><b>25.4B</b><span class="bar deepseek" style="--share:40.2%" aria-hidden="true"></span></td></tr></tbody></table>
+<p>Of the three, DeepSeek used the most in the last seven full days: 19.3B. Claude used 8.1B and Codex 57.1M.</p>
 <p>Some other providers are on the <a href="data.html#hero">data page</a>.</p><!-- /gen:how-much --></section>
-<section class="part" id="composition"><!-- gen:what-kind --><h2>What kind: 95.1% is old context, read again</h2>
+<section class="part" id="composition"><!-- gen:what-kind --><h2>What kind: 94.9% is old context, read again</h2>
 <table class="bars"><caption>Claude raw tokens by kind, on days with full records</caption><tbody>
-<tr><th scope="row">Cache read<small>Context the model had already seen, sent again</small></th><td><b>95.1%</b><span class="bar" style="--share:95.1%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">Cache write<small>Context stored for later re-reading</small></th><td><b>3.5%</b><span class="bar" style="--share:3.5%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Cache read<small>Context the model had already seen, sent again</small></th><td><b>94.9%</b><span class="bar" style="--share:94.9%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Cache write<small>Context stored for later re-reading</small></th><td><b>3.7%</b><span class="bar" style="--share:3.7%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Output<small>What the model wrote</small></th><td><b>0.8%</b><span class="bar" style="--share:0.8%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Fresh input<small>New text sent for the first time</small></th><td><b>0.6%</b><span class="bar" style="--share:0.6%" aria-hidden="true"></span></td></tr></tbody></table>
 <p>Each call sends the whole conversation again. A longer session therefore makes every later call bigger.</p><!-- /gen:what-kind --></section>
@@ -129,9 +129,9 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <li>The data page's daily weighted figures are simpler: output and cache writes count as 1.</li>
 </ul></details>
 <details><summary>Why the full tables show three Claude totals</summary><ul class="plain">
-<li>60.9B is the total used here. Each day takes the higher of two counts: a one-off audit or the daily ledger.</li>
-<li>57.8B is the ledger alone. It splits every token by kind, so the kind shares use it.</li>
-<li>61.6B is the daily chart. It adds 0.7B recovered from older logs.</li>
+<li>63.2B is the total used here. Each day takes the higher of two counts: a one-off audit or the daily ledger.</li>
+<li>60.1B is the ledger alone. It splits every token by kind, so the kind shares use it.</li>
+<li>63.9B is the daily chart. It adds 0.7B recovered from older logs.</li>
 </ul></details>
 <details><summary>What is missing</summary><ul class="plain">
 <li>Most Claude logs from before 7 September were deleted, so the Claude total is a minimum.</li>

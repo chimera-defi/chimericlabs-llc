@@ -30,6 +30,12 @@ SKIP_FILES = {  # iframe fragments (*.card.html) are skipped too
     "page.src.html", "section10-snippet.html"}
 CARD_W, CARD_H = 1200, 600  # 2:1, the ratio X documents for summary_large_image
 BUNDLED = 'type="__bundler/template"'
+# abc films whose status cards predate the 14 Dec proofs; their watch pages carry STALE_NOTICE.
+STALE_FILMS = {f"abc-{n}" for n in ("claim", "teaser", "intro", "explainer", "p0b", "p2-open", "p3", "p5", "p6", "p7",
+                                    "p8", "ch-roth", "ch-szpiro", "ch-vojta", "ch-lfunc")}
+STALE_NOTICE = ("Update, 24 Dec 2026: the status cards in this film are out of date. The proofs were posted on 14 December "
+                "and all 41 passed a computer check. Whether each statement matches the famous problem is still open. "
+                "We found no peer review.")
 BLOCK = re.compile(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", re.DOTALL)
 BAR = re.compile(r"\n<!-- share:bar video -->.*?<!-- /share:bar -->\n|<!-- share:bar -->.*?<!-- /share:bar -->\n", re.DOTALL)
 TAG_BODY = r"""(?:[^>"']|"[^"]*"|'[^']*')*"""
@@ -457,6 +463,10 @@ def watch_page(root, p, info, v):
                     (("portfolio.html", "Portfolio"), ("research.html", "Research"), ("index.html#services", "Services")))
     nav = (f'<header class="site-header">\n<div class="site-header-inner">\n<a href="{pre}index.html" class="site-brand inline-flex">ChimericLabs</a>\n'
            f'<nav class="site-nav" aria-label="Primary">\n{links}</nav>\n</div>\n</header>')
+    stale = stem(v) in STALE_FILMS and d.parent.name in ("research-abc", "research-filmkit")
+    notice = f'<p class="small" role="note">{esc(STALE_NOTICE)}</p>\n' if stale else ""
+    if stale:
+        tall += ' .art [role="note"] + .film { margin-top: var(--space-4, 1.5rem); }'
     vlang = esc(v["lang"]) if v["lang"] else ""
     lang = f' lang="{vlang}"' if vlang else ""
     tracks = safe_tracks(v["tracks"], pre, at)
@@ -469,7 +479,7 @@ def watch_page(root, p, info, v):
            f'<link rel="stylesheet" href="{pre}assets/field-lab/field-lab.css">\n<link rel="stylesheet" href="{pre}assets/site.css">\n'
            f'<link rel="stylesheet" href="{pre}assets/article.css">\n<style>.art h1 + .film {{ margin-top: var(--space-4, 1.5rem); }} .film {{ display: block; width: 100%; height: auto; border: 1px solid var(--line); }}{tall}</style>\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
            f'{nav}\n<main class="art-wrap">\n<nav class="art-crumb" aria-label="Breadcrumb"><a href="{back_href}">'
-           f'&larr; {esc(info["title"])}</a></nav>\n<article class="art" id="article">\n<h1{lang}>{esc(v["title"])}</h1>\n'
+           f'&larr; {esc(info["title"])}</a></nav>\n<article class="art" id="article">\n<h1{lang}>{esc(v["title"])}</h1>\n{notice}'
            f'<video class="film" controls preload="none" poster="{rel_poster}" width="{w}" height="{h}"{lang}>\n'
            f'<source src="{rel_mp4}" type="video/mp4">\n{tracks}</video>\n</article>\n</main>\n</body>\n</html>\n')
     return d, doc, vi, vtags
