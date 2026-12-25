@@ -66,6 +66,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 <meta name="twitter:image:alt" content="Making a coding-agent swarm faster and cheaper">
 <link rel="stylesheet" href="../../assets/share.css">
 <link rel="stylesheet" href="../../assets/disclose.css">
+<link rel="stylesheet" href="../../assets/code-font.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
 <script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-speed/", "description": "Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.", "inLanguage": "en", "headline": "Making a coding-agent swarm faster and cheaper", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
@@ -153,7 +154,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 <p>Skip a “batch your tool calls” line. We tried it on live build jobs, picked at random to get it or not. With the line, 81% succeeded (144 jobs). Without it, 90% did (138 jobs). On success, the 95% range puts the line 1 to 17 points worse. Jobs with it averaged 601 seconds, against 565 without. We merged the work of 41% with it and 43% without. We removed the line.</p>
 <details><summary>Low effort in OpenCode 1.19.6</summary>
 <p>Add this to your model’s entry in <code>opencode.json</code>, with your own provider and model names.</p>
-<pre tabindex="0"><code>{
+<pre class="code-hl on-dark" tabindex="0"><code>{
   "provider": {
     "your-provider": {
       "models": {

@@ -145,6 +145,7 @@
 <meta name="twitter:image:alt" content="Ethereum Keys: How They Work, How They Break, What to Do">
 <link rel="stylesheet" href="../../assets/share.css">
 <link rel="stylesheet" href="../../assets/disclose.css">
+<link rel="stylesheet" href="../../assets/code-font.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
 </head>
@@ -202,7 +203,7 @@
     <details id="check">
       <summary>Check from the command line, and where to find your keys</summary>
       <p>Use the validator index (a plain integer, such as <code>423851</code>) or the BLS public key (96 hex characters after 0x). Look in your keystores or staking notes. Replace <code>INDEX</code> below.</p>
-      <pre><code>curl -s "https://lodestar-mainnet.chainsafe.io/eth/v1/beacon/states/head/validators/INDEX" \
+      <pre class="code-hl"><code>curl -s "https://lodestar-mainnet.chainsafe.io/eth/v1/beacon/states/head/validators/INDEX" \
   | python3 -m json.tool | grep withdrawal_credentials</code></pre>
       <p>The message that moves 0x00 to 0x01 is called <code>BLSToExecutionChange</code>. It needs your mnemonic or the BLS withdrawal key made by <code>staking-deposit-cli</code>. Use only the official site or an air-gapped offline tool.</p>
     </details>

@@ -1,0 +1,18 @@
+/* Geist Mono Highlight (SIL OFL 1.1, fonts/OFL.txt): the font itself colours code, so only pre.code-hl uses it. */
+@font-face {
+  font-family: "Geist Mono Highlight";
+  src: url("fonts/GeistMonoHighlight.woff2") format("woff2");
+  font-display: swap;
+}
+pre.code-hl, pre.code-hl code {
+  font-family: "Geist Mono Highlight", ui-monospace, Menlo, Consolas, monospace;
+  font-kerning: none;
+  letter-spacing: normal;
+  font-variation-settings: "THME" 1, "DPTH" 0;
+  font-palette: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) pre.code-hl, :root:not([data-theme="light"]) pre.code-hl code { font-palette: dark; }
+}
+[data-theme="dark"] pre.code-hl, [data-theme="dark"] pre.code-hl code,
+pre.code-hl.on-dark, pre.code-hl.on-dark code { font-palette: dark; }
