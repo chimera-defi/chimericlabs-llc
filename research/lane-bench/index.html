@@ -38,6 +38,7 @@
 .verdict-table .best { display: inline-block; margin-left: 2px; padding: 0 6px; border: 1px solid var(--accent-ink); border-radius: 999px; color: var(--accent-ink); font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 /* Eleven columns do not fit the article column, so the table runs wider on a desktop. */
 @media (min-width: 900px) { #verdicts { width: min(76rem, calc(100vw - 80px)); } .verdict-table td.verdict { min-width: 11rem; } .verdict-table td:not(.num), .verdict-table thead th:nth-child(2), .verdict-table thead th:last-child { text-align: left; } }
+#settings-table thead th { text-align: left; }
 @media (max-width: 640px) {
   .verdict-table tr.group-row { padding: var(--space-4) 0 0; border-top: 0; }
   .verdict-table tr.group-row th { display: block; }
@@ -142,7 +143,7 @@
 </table>
 </div>
 <div class="scroll">
-<table class="verdict-table">
+<table class="verdict-table" id="settings-table">
 <caption>What each provider ran with: the models, the reasoning-effort settings and the speed setting of its jobs, with the number of jobs each ran with. "not recorded" means the database holds no model name, effort or speed for those jobs.</caption>
 <thead><tr><th scope="col">Provider</th><th scope="col">Models</th><th scope="col">Thinking effort</th><th scope="col">Speed</th></tr></thead>
 <tbody id="settings-body"></tbody>
