@@ -166,8 +166,8 @@
       "mp4": "abc-claim.mp4",
       "poster": "abc-claim-poster.jpg",
       "w": 1080, "h": 1350, "seconds": 75.0, "aspect": "4:5",
-      "line": "Two vibemathlab pages on a claimed proof of the abc conjecture, turned into 23 quick sticker scenes: the claim, the sum a + b = c, what it would unlock, and what was unchecked when it was made.",
-      "note": "One idea per beat; claims are labelled as claims, and the film ends on what was not public when it was made.",
+      "line": "Two vibemathlab pages on a claimed proof of the abc conjecture, turned into 23 quick sticker scenes: the claim, the sum a + b = c, what it would unlock, and the claim's status: proofs posted 14 Dec, computer check passed, statement match open, no peer review found.",
+      "note": "One idea per beat; claims are labelled as claims, and the film ends on what was checked and what is still open.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_claim", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
     },
@@ -177,7 +177,7 @@
       "mp4": "abc-intro.mp4",
       "poster": "abc-intro-poster.jpg",
       "w": 1080, "h": 1350, "seconds": 46.0, "aspect": "4:5",
-      "line": "A 46 second, no-maths introduction to the claimed abc proof: one sum, 3 + 125 = 128, counted in primes; what the claim says; four old puzzles it would give new routes to; and what had not been checked when it was made.",
+      "line": "A 46 second, no-maths introduction to the claimed abc proof: one sum, 3 + 125 = 128, counted in primes; what the claim says; four old puzzles it would give new routes to; and that the claim is computer-checked with no peer review found.",
       "note": "Every claim is labelled as claimed or would; the teaser is Part 1.",
       "link": ["https://chimericlabs.xyz/research/abc/", "The abc claim in seven steps"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction and scenes, Claude Sonnet 5.5 as Iris; sound made in code."
@@ -188,7 +188,7 @@
       "mp4": "abc-teaser.mp4",
       "poster": "abc-teaser-poster.jpg",
       "w": 720, "h": 900, "seconds": 40.0, "aspect": "4:5",
-      "line": "A 40 second teaser on the claimed proof of the abc conjecture, made when it was announced: 41 files in Lean, a proof-checking language, posted before their proofs.",
+      "line": "A 40 second teaser on the claimed proof of the abc conjecture: 41 files in Lean, a proof-checking language, state the claims; proofs posted 14 Dec, computer-checked, statement match open, no peer review found.",
       "note": "Every claim is labelled as claimed; Part 2 explains abc in plain drawings.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
@@ -200,7 +200,7 @@
       "poster": "abc-explainer-poster.jpg",
       "w": 720, "h": 900, "seconds": 110.0, "aspect": "4:5",
       "line": "A plain-words explainer of the claimed abc proof, one drawing per idea: what a prime is, what rad is, why a + b = c with big powers is the puzzle, and what a bound would change.",
-      "note": "The worked numbers are 2 + 9 = 11 from the source page, plus our own 1 + 8 = 9 and 1 + 80 = 81. Claims are labelled as claimed or would; the film ends on what was not checked when it was made.",
+      "note": "The worked numbers are 2 + 9 = 11 from the source page, plus our own 1 + 8 = 9 and 1 + 80 = 81. Claims are labelled as claimed or would; the film ends on what was checked and what remains open.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, Claude Sonnet 5.5 as Iris; scenes built by Neon (Gemini 4) and Claude Sonnet 5.5; sound made in code."
     },
@@ -232,7 +232,7 @@
       "mp4": "abc-p7.mp4",
       "poster": "abc-p7-poster.jpg",
       "w": 720, "h": 900, "seconds": 45, "aspect": "4:5",
-      "line": "Who agreed in the first week: proofs posted on 14 December, no paper or peer review found by us, a reaction that is not a check, and what a real check would take.",
+      "line": "Who agreed in the first week: proofs posted on 14 December, no paper or peer review found by us, a reaction that is not a check, and the wait for peer review.",
       "note": "Every statement is attributed to the person or outlet that made it.",
       "link": ["https://github.com/chimera-defi/filmkit/tree/main/examples/abc_series", "How it was made"],
       "credits": "Source pages, <a href=\"https://vibemathlab.com/news/did-number-theory-just-get-solved-alpoge-abc-claim-2026-12\">vibemathlab</a>. Direction, scenes and sound, Claude Sonnet 5.5 as Iris; made in code."
