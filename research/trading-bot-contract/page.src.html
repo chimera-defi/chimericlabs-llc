@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="../../assets/article.css">
 <style>
 /* This page only: the pictures and their layout. Colours and spacing come from Field Lab tokens. */
+nav.toc ol.jump { list-style: none; }
 .art .stepsh { margin-top: var(--space-7); }
 .endnote { margin-top: var(--space-7); }
 .art .sol code { font: inherit; }
@@ -87,7 +88,7 @@
 .art td.txt, .art th.txt { text-align: left; }
 .art .scroll table:not(.bt) { min-width: 34rem; }
 .art .scroll td code { overflow-wrap: normal; white-space: nowrap; }
-@media (max-width: 640px) { .art .scroll table:not(.bt) { min-width: 0; } .art .scroll table.bt { width: 100%; } .art .scroll td code { white-space: normal; overflow-wrap: anywhere; font-size: .75rem; } }
+@media (max-width: 640px) { .art .scroll table:not(.bt) { min-width: 0; } .art .scroll table.bt { width: 100%; } .art .scroll td code { white-space: normal; overflow-wrap: normal; font-size: .75rem; } }
 .art h3.sub { margin-top: var(--space-6); }
 /* Markout bars: one shape for every markout table. Losses sit left of the zero rule and are hatched, so the sign never rests on colour. */
 .bt td .bar { position: relative; display: block; height: .625rem; margin-top: var(--space-1); background: var(--surface-2); }
@@ -217,13 +218,14 @@
 <nav class="toc" aria-labelledby="steps">
 <h2 id="steps" class="stepsh">Contents</h2>
 <ol class="jump">
-<li><a href="#q1">How one trade makes money</a></li>
-<li><a href="#contract">How the contract works</a></li>
-<li><a href="#q2">Where the edge comes from</a></li>
-<li><a href="#q3">What runs off chain</a></li>
-<li><a href="#q4">How much it made</a></li>
-<li><a href="#hood">Under the hood</a></li>
+<li><a href="#q1">1. How one trade makes money</a></li>
+<li><a href="#contract">2. How the contract works</a></li>
+<li><a href="#q2">3. Where the edge comes from</a></li>
+<li><a href="#q3">4. What runs off chain</a></li>
+<li><a href="#q4">5. How much it made</a></li>
+<li><a href="#hood">6. Under the hood</a></li>
 </ol>
+<p class="small"><a href="#hero-h">Daily gains</a> · <a href="#split-h">Daily gain by trade type</a></p>
 </nav>
 <p class="small">Key terms are in the glossary. About fifteen minutes.</p>
 </header>
