@@ -52,6 +52,7 @@ STYLE = """<style id="provider-model-chips-css">
 #model-chips button[aria-pressed=false] i{opacity:.35}
 #model-chips .chip-group{font-size:12px;color:var(--muted);margin:0 2px 0 6px}
 @media(max-width:600px){#model-chips{gap:4px}#model-chips button{min-height:36px;padding:4px 8px}}
+@media(max-width:600px){#bus-activity .table-wrap{overflow-x:auto}#bus-activity .table-wrap :is(th,td){white-space:nowrap;padding-inline:6px}}
 </style>"""
 
 DRAW = """
