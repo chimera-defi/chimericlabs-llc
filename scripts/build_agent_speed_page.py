@@ -36,6 +36,19 @@ def change(a, b, key):
     return 100 * total(pairs), 100 * boot[100], 100 * boot[3899]
 
 
+def batch_line(batch):
+    """The live A/B of the "batch your tool calls" line; the range is a normal 95% range for the gap."""
+    a, b = batch["with"], batch["without"]
+    p, q = a["ok"] / a["jobs"], b["ok"] / b["jobs"]
+    half = 1.96 * (p * (1 - p) / a["jobs"] + q * (1 - q) / b["jobs"]) ** 0.5
+    return (f'Skip a “batch your tool calls” line. We tried it on live build jobs, picked at random to get it or not. '
+            f'With the line, {100 * p:.0f}% succeeded ({a["jobs"]} jobs). Without it, {100 * q:.0f}% did ({b["jobs"]} jobs). '
+            f'On success, the 95% range puts the line {100 * (q - p - half):.0f} to {100 * (q - p + half):.0f} points worse. '
+            f'Jobs with it averaged {a["seconds"]} seconds, against {b["seconds"]} without. '
+            f'We merged the work of {100 * a["merged"] / a["jobs"]:.0f}% with it and {100 * b["merged"] / b["jobs"]:.0f}% without. '
+            'We removed the line.')
+
+
 def passed(a):
     return f"{sum(r['ok'] for r in a.values())}/{len(a)}"
 
@@ -389,7 +402,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <li><b>Cap shell output</b> to save tokens. Expect no smaller bill at these prices.</li>
 <li><b>Consider Spotlight only for long output.</b> It sends output to Stencil, so check you may share it.</li>
 </ul>
-<p>A “batch your tool calls” line made no visible difference in live jobs. Success was {batch["with"]["success_pct"]}% with it ({batch["with"]["jobs"]} jobs) and {batch["without"]["success_pct"]}% without ({batch["without"]["jobs"]} jobs). We saw no token saving.</p>
+<p>{batch_line(batch)}</p>
 <details><summary>Low effort in OpenCode 1.19.6</summary>
 <p>Add this to your model’s entry in <code>opencode.json</code>, with your own provider and model names.</p>
 <pre tabindex="0"><code>{snippet}</code></pre>
