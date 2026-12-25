@@ -9,7 +9,7 @@ Portfolio, research, film and design-system site for ChimericLabs LLC, published
 ## Portfolio References
 
 - https://www.sharedstake.org/
-- https://sharedtools.org/
+- https://github.com/chimera-defi/sharedtools-index
 - https://github.com/chimera-defi/token-reduce-skill
 - https://github.com/chimera-defi/specforge
 

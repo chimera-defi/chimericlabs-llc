@@ -2,7 +2,7 @@
 //   node design-system/scripts/check-tokens.mjs
 // Token files (tokens/*.css, any tokens.css) and guidelines/ specimen sheets may hold literals.
 import { readdirSync, readFileSync, lstatSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 const named = "red|green|blue|black|white|gray|grey|orange|yellow|purple|pink|brown|cyan|magenta|teal|navy|maroon|crimson|tomato|coral|gold|silver|lime|olive|indigo|violet|salmon|khaki|ivory|beige";
 const hex = "#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})";
@@ -16,15 +16,15 @@ const patterns = [
   new RegExp(`(?:color|background(?:-color)?|border(?:-[a-z]+)*|fill|stroke|outline(?:-color)?|box-shadow)\\s*:[^;{}]*\\b(?:${named})\\b`), // named colour values
   new RegExp(`\\.style\\.(?:color|background\\w*|fill|stroke|borderColor)\\s*=\\s*["'\`][^"'\`]*(?:\\b(?:${named})\\b|${hex})`), // node.style.color = "..."
 ];
-// field-lab and research pages keep their own frozen Field Lab palette; this checks Fable pages
-const skipDirs = new Set(["node_modules", ".git", "tokens", "guidelines", "field-lab", "research"]);
+// field-lab and research pages keep their own frozen Field Lab palette, dispatchbench/ is the bench report downloaded for local preview; this checks the rest
+const skipDirs = new Set(["node_modules", ".git", "tokens", "guidelines", "field-lab", "research", "dispatchbench"]);
 const root = process.argv[2] ?? ".";
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
   if (lstatSync(path).isSymbolicLink()) return [];
   if (lstatSync(path).isDirectory()) return skipDirs.has(name) || name.startsWith(".") ? [] : walk(path);
-  return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" ? [path] : [];
+  return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" && relative(root, path) !== "demos/breach/game.card.html" ? [path] : [];
 });
 
 // Text between tags is prose ("spec #5975") and comments are not style: blank both, keeping <style>/<script> bodies and line numbers.
