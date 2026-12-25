@@ -15,12 +15,19 @@ import front_page  # noqa: E402
 PAGE = ROOT / "research/token-usage/index.html"
 DATA = json.loads(PAGE.with_name("data.json").read_text(encoding="utf-8"))
 DEEPSEEK = front_page.deepseek_days(PAGE.with_name("daily.csv"))
+OTHERS = front_page.other_tokens(PAGE.with_name("daily.csv"))
 
 
 class TokenFrontPage(unittest.TestCase):
     def test_committed_page_matches_data(self):
-        front_page.regions(DATA, DEEPSEEK)
-        assert PAGE.read_text(encoding="utf-8") == front_page.build(DATA, DEEPSEEK)
+        assert front_page.same(PAGE.read_text(encoding="utf-8"), front_page.build(DATA, DEEPSEEK, OTHERS))
+
+    def test_totals_projects_and_sealed_looks_stay_on_the_page(self):
+        text = front_page.build(DATA, {"2026-12-15": 2_000_000_000}, 1_000_000_000)
+        total = DATA["composition"]["claude"]["total"] + DATA["composition"]["codex"]["total"] + 3_000_000_000
+        assert f"<b>{front_page.big(total)} tokens</b> across all providers" in text
+        assert "Claude raw tokens by project" in text and "Session tooling" in text
+        assert '<p class="seal-line">' in text and 'href="../claudefolio/"' in text
 
     def test_numbers_follow_the_data_and_sections_keep_their_ids(self):
         d = copy.deepcopy(DATA)

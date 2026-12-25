@@ -36,6 +36,7 @@ main { font-size: var(--article-type); line-height: 1.6; }
 .bar::before { content: ""; display: block; width: var(--share); min-width: 2px; height: 100%; background: var(--data-claude); }
 .bar.codex::before { background: var(--data-codex); }
 .bar.deepseek::before { background: var(--data-pipeline); }
+.bar.other::before, .bar.all::before { background: var(--ds-muted); }
 details { margin-top: var(--space-6); padding: var(--space-4) var(--space-6); border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
 summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; }
 .plain { padding-left: 1.2em; }
@@ -79,19 +80,34 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <li><a href="#method">Method</a></li>
 <li><a href="#sources">Sources</a></li>
 </ul></nav>
-<!-- gen:lead-chart --><table class="bars"><caption>Share of Claude tokens. The three overlap, so they do not add up to 100%.</caption><tbody>
+<!-- gen:lead-chart --><p><b>126.2B tokens</b> across all providers, to 25 Dec 2026. <a href="#hero">By provider and project</a>.</p>
+<p class="seal-line">Agents looked at Claudefolio's sealed test data <b>232</b> times, 186 of them without approval and 54 used in a live call. <a href="../claudefolio/">See the seal ledger</a>.</p>
+<table class="bars"><caption>Share of Claude tokens. The three overlap, so they do not add up to 100%.</caption><tbody>
 <tr><th scope="row">Re-reading earlier context<small>Raw tokens, to 25 Dec 2026</small></th><td><b>94.9%</b><span class="bar" style="--share:94.9%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">After a session&#x27;s second hour<small>Weighted tokens, 24 Oct to 31 Oct 2026</small></th><td><b>60.2%</b><span class="bar" style="--share:60.2%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Subagents, the helpers a session starts<small>Weighted tokens, 24 Oct to 31 Oct 2026</small></th><td><b>33.4%</b><span class="bar" style="--share:33.4%" aria-hidden="true"></span></td></tr></tbody></table>
 <p>Raw means every token counts once. Weighted means each token counts by its estimated relative price.</p><!-- /gen:lead-chart -->
 </section>
-<section class="part" id="hero"><!-- gen:how-much --><h2>How much: at least 63.2B Claude tokens</h2>
+<section class="part" id="hero"><!-- gen:how-much --><h2>How much: at least 126.2B tokens</h2>
 <table class="bars"><caption>Raw tokens in our own logs</caption><tbody>
-<tr><th scope="row">Claude<small>10 Jul to 25 Dec 2026</small></th><td><b>63.2B</b><span class="bar" style="--share:100.0%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">Codex<small>24 May to 25 Dec 2026</small></th><td><b>32.6B</b><span class="bar codex" style="--share:51.5%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">DeepSeek<small>15 Dec to 25 Dec 2026</small></th><td><b>25.4B</b><span class="bar deepseek" style="--share:40.2%" aria-hidden="true"></span></td></tr></tbody></table>
+<tr><th scope="row">Claude<small>10 Jul to 25 Dec 2026</small></th><td><b>63.2B</b><span class="bar" style="--share:50.1%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Codex<small>24 May to 25 Dec 2026</small></th><td><b>32.6B</b><span class="bar codex" style="--share:25.8%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">DeepSeek<small>15 Dec to 25 Dec 2026</small></th><td><b>25.4B</b><span class="bar deepseek" style="--share:20.2%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Others<small>Devin, SubQ and free models</small></th><td><b>4.9B</b><span class="bar other" style="--share:3.9%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">All providers</th><td><b>126.2B</b><span class="bar all" style="--share:100.0%" aria-hidden="true"></span></td></tr></tbody></table>
 <p>Of the three, DeepSeek used the most in the last seven full days: 19.3B. Claude used 8.1B and Codex 57.1M.</p>
-<p>Some other providers are on the <a href="data.html#hero">data page</a>.</p><!-- /gen:how-much --></section>
+<p>The <a href="data.html#hero">data page</a> splits the others out by provider.</p>
+<table class="bars"><caption>Claude raw tokens by project: 60.1B that the daily ledger can split</caption><tbody>
+<tr><th scope="row">Session tooling</th><td><b>11.2B</b><span class="bar" style="--share:29.0%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">35 projects, grouped (topic withheld)</th><td><b>2.6B</b><span class="bar" style="--share:6.7%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Orchestrator</th><td><b>2.6B</b><span class="bar" style="--share:6.7%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">MCP tooling</th><td><b>2.4B</b><span class="bar" style="--share:6.2%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Chief of staff</th><td><b>1.1B</b><span class="bar" style="--share:3.0%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Bus follower</th><td><b>0.8B</b><span class="bar" style="--share:2.2%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Benchmarks</th><td><b>0.6B</b><span class="bar" style="--share:1.5%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Usage audit</th><td><b>0.3B</b><span class="bar" style="--share:0.7%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Other projects (719)</th><td><b>38.5B</b><span class="bar" style="--share:100.0%" aria-hidden="true"></span></td></tr></tbody></table>
+<p>Only Claude logs record a project. <a href="data.html">The data page</a> also counts commits by project.</p><!-- /gen:how-much --></section>
 <section class="part" id="composition"><!-- gen:what-kind --><h2>What kind: 94.9% is old context, read again</h2>
 <table class="bars"><caption>Claude raw tokens by kind, on days with full records</caption><tbody>
 <tr><th scope="row">Cache read<small>Context the model had already seen, sent again</small></th><td><b>94.9%</b><span class="bar" style="--share:94.9%" aria-hidden="true"></span></td></tr>
@@ -131,7 +147,7 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <details><summary>Why the full tables show three Claude totals</summary><ul class="plain">
 <li>63.2B is the total used here. Each day takes the higher of two counts: a one-off audit or the daily ledger.</li>
 <li>60.1B is the ledger alone. It splits every token by kind, so the kind shares use it.</li>
-<li>63.9B is the daily chart. It adds 0.7B recovered from older logs.</li>
+<li>63.9B is the daily chart. It adds 0.7B recovered from older logs. The all-provider total leaves those out.</li>
 </ul></details>
 <details><summary>What is missing</summary><ul class="plain">
 <li>Most Claude logs from before 7 September were deleted, so the Claude total is a minimum.</li>

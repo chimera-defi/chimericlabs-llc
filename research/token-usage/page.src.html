@@ -36,6 +36,7 @@ main { font-size: var(--article-type); line-height: 1.6; }
 .bar::before { content: ""; display: block; width: var(--share); min-width: 2px; height: 100%; background: var(--data-claude); }
 .bar.codex::before { background: var(--data-codex); }
 .bar.deepseek::before { background: var(--data-pipeline); }
+.bar.other::before, .bar.all::before { background: var(--ds-muted); }
 details { margin-top: var(--space-6); padding: var(--space-4) var(--space-6); border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
 summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; }
 .plain { padding-left: 1.2em; }
