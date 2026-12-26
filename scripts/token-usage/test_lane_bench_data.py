@@ -163,6 +163,11 @@ class LaneBench(unittest.TestCase):
         self.assertEqual([r["provider"] for r in lbd.about_lowest(rows)], ["A", "B"])
         self.assertEqual(lbd.about_lowest([]), [])
 
+    def test_zero_cost_is_lowest_without_log_of_zero(self):
+        rows = [{"provider": p, "cents_per_landed_build": c, "build_lands": n} for p, c, n in
+                (("A", 0.0, 21), ("B", 4.6, 71), ("C", 0.0, 5))]
+        self.assertEqual([r["provider"] for r in lbd.about_lowest(rows)], ["A", "C"])
+
     def test_plan_without_a_run_out_is_named_as_even_spread(self):
         self.meter("monthly", (0, 0.10), (47, 0.12))
         rows, notes = self.rows_and_notes()
