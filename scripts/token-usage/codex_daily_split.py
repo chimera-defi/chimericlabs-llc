@@ -17,7 +17,10 @@ from safe_write import check_input, is_inside, write_text  # noqa: E402
 def parse(path):
     """Extract (sid, fork, ev) from one Codex .zst or .jsonl transcript."""
     if path.endswith('.zst'):
-        data = subprocess.run(['zstd', '-dc', '-q', path], capture_output=True).stdout.decode('utf8', 'replace')
+        proc = subprocess.run(['zstd', '-dc', '-q', path], capture_output=True)
+        if proc.returncode:
+            raise RuntimeError(f'zstd failed on {path} (exit {proc.returncode}): {proc.stderr.decode("utf8", "replace").strip()[:200]}')
+        data = proc.stdout.decode('utf8', 'replace')
     else:
         with open(path, errors='replace') as fh:
             data = fh.read()
