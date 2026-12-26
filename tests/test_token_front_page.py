@@ -44,10 +44,12 @@ class TokenFrontPage(unittest.TestCase):
     def test_deepseek_total_and_last_seven_days(self):
         end = DATA["last7"]["end"]
         after = date.fromisoformat(end) + timedelta(days=1)  # the data refresh moves the window daily
-        text = front_page.regions(DATA, {"2026-12-15": 2_000_000_000, end: 9_000_000_000, after.isoformat(): 500_000_000})["how-much"]
+        d = copy.deepcopy(DATA)
+        d["last7"]["claude"]["raw"], d["last7"]["codex"]["total_own"] = 2_000_000_000, 1_000_000_000  # live values move daily
+        text = front_page.regions(d, {"2026-12-15": 2_000_000_000, end: 9_000_000_000, after.isoformat(): 500_000_000})["how-much"]
         assert f"<small>15 Dec to {after.day} Dec 2026</small></th><td><b>11.5B</b>" in text
         assert "Of Claude, Codex and DeepSeek, DeepSeek used the most in the last seven full days: 9.0B." in text  # only the day inside the window
-        assert "Of Claude, Codex and DeepSeek, Claude used the most" in front_page.regions(DATA, {end: 1})["how-much"]
+        assert "Of Claude, Codex and DeepSeek, Claude used the most" in front_page.regions(d, {end: 1})["how-much"]
 
     def test_model_week_is_the_last_one_with_seven_days(self):
         d = copy.deepcopy(DATA)
