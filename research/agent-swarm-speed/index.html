@@ -70,6 +70,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 <link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-speed/", "description": "Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.", "inLanguage": "en", "headline": "Making a coding-agent swarm faster and cheaper", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 </head>
 <body class="ds-page">
 <div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a></div></div>
@@ -141,7 +142,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 <tr><th scope="row">All 24, default effort<small>24/24 passed, 22/24 without</small></th><td><b>−16%</b><small>−34% to 0%</small></td><td><b>−5%</b><small>−29% to +20%</small></td></tr>
 <tr><th scope="row">All 24, low effort<small>22/24 passed, 23/24 without</small></th><td><b>−3%</b><small>−18% to +19%</small></td><td><b>−4%</b><small>−24% to +26%</small></td></tr></tbody></table>
 <p>On the heaviest tasks, both ranges include no saving. Across all 24 at low effort, we saw no clear gain.</p>
-<p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. The cap cut 5 of 237 tool results, on 3 tasks. Passes: 6/8 with the cap, 7/8 without. List cost −15% (95% range −38% to −3%). New input tokens −5% (−29% to +12%). Time −24% (−42% to −5%). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
+<p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. With the cap on, it cut 5 of 237 tool results, on 3 tasks. Passes: 6/8 with the cap, 7/8 without. List cost −15% (95% range −38% to −3%). New input tokens −5% (−29% to +12%). Time −24% (−42% to −5%). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
 </section>
 <section class="part" id="do"><h2>What to do</h2>
 <ul class="plain">

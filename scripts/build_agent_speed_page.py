@@ -394,7 +394,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p><a href="https://stencil.so/">Spotlight</a> cut {trimmed:.0f}% of the text in these samples. Whole jobs gained less.</p>
 {trimming}
 <p>On the heaviest tasks, both ranges include no saving. Across all {n} at low effort, we saw no clear gain.</p>
-<p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. The cap cut {cap["capped"]} of {cap["tool_results"]} tool results, on {cap["capped_tasks"]} tasks. Passes: {cap_pass} with the cap, {cap_base_pass} without. List cost {pct(cap_cost[0])} (95% range {pct(cap_cost[1])} to {pct(cap_cost[2])}). New input tokens {pct(cap_input[0])} ({pct(cap_input[1])} to {pct(cap_input[2])}). Time {pct(cap_wall[0])} ({pct(cap_wall[1])} to {pct(cap_wall[2])}). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
+<p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. With the cap on, it cut {cap["capped"]} of {cap["tool_results"]} tool results, on {cap["capped_tasks"]} tasks. Passes: {cap_pass} with the cap, {cap_base_pass} without. List cost {pct(cap_cost[0])} (95% range {pct(cap_cost[1])} to {pct(cap_cost[2])}). New input tokens {pct(cap_input[0])} ({pct(cap_input[1])} to {pct(cap_input[2])}). Time {pct(cap_wall[0])} ({pct(cap_wall[1])} to {pct(cap_wall[2])}). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
 </section>
 <section class="part" id="do"><h2>What to do</h2>
 <ul class="plain">
