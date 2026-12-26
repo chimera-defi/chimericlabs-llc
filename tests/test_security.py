@@ -638,5 +638,26 @@ class LocalFileBoundaries(unittest.TestCase):
             self.assertEqual(target.stat().st_mode & 0o777, 0o644)
 
 
+class SqliteReadOnlyUri(unittest.TestCase):
+    def test_encoded_path_reads_a_database_whose_name_holds_uri_characters(self):
+        import sqlite3
+        from safe_write import sqlite_uri
+        sys.path.insert(0, str(SCRIPTS / "token-usage"))
+        import delegate_yield
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "weird?dir#x%20.db"
+            con = sqlite3.connect(path)
+            con.execute("create table t(x)")
+            con.execute("insert into t values (42)")
+            con.commit()
+            con.close()
+            self.assertEqual(delegate_yield._sqlite_rows(str(path), "select x from t"), [(42,)])
+            probe = sqlite3.connect(sqlite_uri(path), uri=True)
+            try:
+                self.assertEqual(probe.execute("select x from t").fetchone(), (42,))
+            finally:
+                probe.close()
+
+
 if __name__ == "__main__":
     unittest.main()

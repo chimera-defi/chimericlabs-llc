@@ -4,7 +4,7 @@ import csv, datetime, html, io, json, os, re, sqlite3, subprocess, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from safe_write import check_input, write_text
+from safe_write import check_input, sqlite_uri, write_text
 HOME = os.path.expanduser("~")
 SWARM = os.environ.get("SWARM_DIR", "/home/agents/.sessions/launcher-ledger/swarm")
 LANES = ["DeepSeek", "DeepSeek free", "HY4 free", "MiMo free", "Codex", "Gemini", "Grok", "Devin", "SubQ", "Claude Haiku", "Claude Sonnet", "Claude Opus", "Claude Fable"]
@@ -53,7 +53,7 @@ def _rows_if(path): return rows(path) if os.path.isfile(path) else []
 def _sqlite_rows(path, sql):
     if not os.path.isfile(path): return []
     try:
-        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        con = sqlite3.connect(sqlite_uri(path), uri=True)
         try: return con.execute(sql).fetchall()
         finally: con.close()
     except sqlite3.DatabaseError: return []
@@ -335,7 +335,7 @@ def box_tokens(acc, db_path, host_db, bucket=week_of, by_model=False):
         if cost is not None: add(a, "cost", cost)
 def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
     if not os.path.isfile(db_path): return
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    con = sqlite3.connect(sqlite_uri(db_path), uri=True)
     try:
         for model, t0, ti, to, tr, cr, cw, cost in con.execute(
                 "select model, time_created, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write, cost from session"):
@@ -352,7 +352,7 @@ def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
     finally: con.close()
 def devin_tokens(acc, db_path, bucket=week_of, by_model=False):
     if not os.path.isfile(db_path): return
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    con = sqlite3.connect(sqlite_uri(db_path), uri=True)
     try:
         try: sessions = con.execute("select id, created_at, metadata, model from sessions").fetchall()
         except sqlite3.DatabaseError:

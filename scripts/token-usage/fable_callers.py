@@ -27,7 +27,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transcript_lines import map_files, text_lines
-from safe_write import is_inside, load_json, refuse_symlinked_parent, write_text  # noqa: E402
+from safe_write import is_inside, load_json, refuse_symlinked_parent, sqlite_uri, write_text  # noqa: E402
 
 TR = os.environ.get("CLAUDE_TRANSCRIPTS", os.path.expanduser("~/agent-memory/agents/claude/private/live/claude-projects"))
 DB = os.environ.get("BUS_DB", os.path.expanduser("~/agent-host-chat-control/state/state.sqlite"))
@@ -156,7 +156,7 @@ def klass(name):
 
 def bus():
     refuse_input(DB)
-    c = sqlite3.connect("file:%s?mode=ro" % DB, uri=True)
+    c = sqlite3.connect(sqlite_uri(DB), uri=True)
     rng = c.execute("select min(substr(created_at,1,10)), max(substr(created_at,1,10)), count(*) from coordination_messages").fetchone()
     sent = collections.Counter(); recv = collections.Counter(); to_fable = collections.Counter(); to_fable_sender = collections.Counter()
     fable_rng = [None, None]
