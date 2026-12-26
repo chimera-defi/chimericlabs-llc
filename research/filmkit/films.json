@@ -1,11 +1,11 @@
 {
-  "description": "Twenty-seven short films made with FilmKit: a whale diving into clouds, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through six worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.",
+  "description": "Twenty-eight short films made with FilmKit include a whale diving into clouds, a character pitch for Goose Gang, a clay dinner guest with an exposed brain, a robot uprising trailer, a sticker wall of everything in FilmKit, a hand-painted robot carrying one light through six worlds, a lantern thief through many kinds of picture, a possessed mug through 29 renderers, a CEO post that shakes the cloud, a space-station handshake, paper boats in the rain, a spirit train, a trip through twelve countries told in painted objects, a claimed proof of the abc conjecture in sticker cards across a series of explainers and our count of sums where c exceeds the radical, three math shorts lasting 30 to 35 seconds (0.999... = 1, prime factorisation, Monty Hall), a three-part map war and a Ghibli-style wolf.",
   "groups": [
     {
       "id": "stories",
       "title": "Stories",
       "style": "Some frames are drawn in code; some use generated images or clips.",
-      "films": ["whale-above-the-clouds", "skull-crack", "lantern-thief", "shrek-mug", "do-not-ignore-this", "stage-presence", "third-boat", "clean-sweep", "spirit-train", "ghibli"]
+      "films": ["whale-above-the-clouds", "gptina", "skull-crack", "lantern-thief", "shrek-mug", "do-not-ignore-this", "stage-presence", "third-boat", "clean-sweep", "spirit-train", "ghibli"]
     },
     {
       "id": "maths",
@@ -38,6 +38,7 @@
   ],
   "credits": [
     {"label": "Whale above the clouds", "text": "ChimericLabs, from the interactive whale scene."},
+    {"label": "GPTina", "text": "ChimericLabs. Made with OpenAI Codex and Seedance 2.5."},
     {"label": "Claymation: the skull-crack joke", "text": "ChimericLabs, made with FilmKit."},
     {"label": "The Lantern Thief", "text": "Story and code, Claude Sonnet 5.5; direction, Iris; images, gpt-image-2; video, Kling v3; music, Flow Music (Lyria). Shaders by gokayfem (shader-skills) and dot lattice by 0xSero (ascii-art), both MIT. <a href=\"https://github.com/chimera-defi/filmkit/blob/main/examples/showcase/credits.md\">All credits</a>, with the public-domain opening images."},
     {"label": "Shrek Mug, Shrek Mug, Shrek Mug", "text": "Images, GPT Image 2; film, motion and sound, Claude Sonnet 5.5."},
@@ -68,6 +69,17 @@
       "line": "A striped whale rolls under the stars and dives into a sea of clouds.",
       "link": ["https://chimericlabs.xyz/demos/whale-cloud/", "Explore the interactive scene"],
       "credits": "ChimericLabs, from the interactive whale scene."
+    },
+    {
+      "id": "gptina",
+      "title": "GPTina",
+      "mp4": "gptina.mp4",
+      "poster": "gptina-poster.jpg",
+      "w": 1280, "h": 1280, "seconds": 30.0, "aspect": "1:1",
+      "line": "A friend added video uploads to the Goose Gang feedback form. Our pitch? Give GPTina chrome armour at 25 kills. It adds zero defence.",
+      "link": ["https://chimericlabs.xyz/demos/breach/", "Play BREACH, GPTina’s hoverboard game"],
+      "watch_link": true,
+      "credits": "ChimericLabs. Made with OpenAI Codex and Seedance 2.5."
     },
     {
       "id": "skull-crack",

@@ -268,6 +268,7 @@ def videos(src):
         cap = caption(src, prev_end, m.start(), m.end())
         out.append({"mp4": mp4, "poster": poster, "title": title, "caption": cap,
                     "w": attr(tag, "width") or "1280", "h": attr(tag, "height") or "720",
+                    "watch_href": attr(tag, "data-watch-href"), "watch_label": attr(tag, "data-watch-label"),
                     "lang": attr(tag, "lang"), "anchor": anchor, "end": m.end(),
                     "tracks": re.findall(r"<track\b[^>]*>", inner)})
         prev_end = m.end()
@@ -433,7 +434,9 @@ def head_link(tag):
 
 def watch_page(root, p, info, v):
     w, h = dim(v["w"], 1280), dim(v["h"], 720)
-    tall = ' .film { max-width: 26rem; margin-inline: auto; }' if h > w else ''  # portrait video: keep it on screen
+    sizing = ' .film { max-width: 26rem; margin-inline: auto; }' if h > w else ''  # portrait video: keep it on screen
+    if h == w:
+        sizing = ' .film { max-width: min(36rem, 68vh); margin-inline: auto; }'
     d = watch_dir(root, p, v)
     t = v["title"] if v["title"].lower() in info["title"].lower() or info["title"].lower() in v["title"].lower() \
         else f'{v["title"]} — {info["title"]}'
@@ -460,10 +463,17 @@ def watch_page(root, p, info, v):
     stale = stem(v) in STALE_FILMS and d.parent.name in ("research-abc", "research-filmkit")
     notice = f'<p class="small" role="note">{esc(STALE_NOTICE)}</p>\n' if stale else ""
     if stale:
-        tall += ' .art [role="note"] + .film { margin-top: var(--space-4, 1.5rem); }'
+        sizing += ' .art [role="note"] + .film { margin-top: var(--space-4, 1.5rem); }'
     vlang = esc(v["lang"]) if v["lang"] else ""
     lang = f' lang="{vlang}"' if vlang else ""
     tracks = safe_tracks(v["tracks"], pre, at)
+    # Only include an extra link for a playable demo on this site.
+    more = ""
+    inline = " playsinline" if h == w else ""
+    href, label = v.get("watch_href"), v.get("watch_label")
+    if label and re.fullmatch(re.escape(SITE) + r"/demos/[a-z0-9-]+/", href or ""):
+        more = (f'<p class="figcap">{esc(vi["desc"])}</p>\n'
+                f'<p><a href="{esc(href)}">{esc(label)}</a>.</p>\n')
     back = f'{pre}{base + "/" if base != "." else ""}{"" if p.name == "index.html" else p.name}'
     back_href = esc(back + ("#" + v["anchor"] if v["anchor"] else ""))
     doc = (f'<!doctype html>\n<html lang="{vlang or "en"}">\n<head>\n<meta charset="utf-8">\n'
@@ -471,11 +481,11 @@ def watch_page(root, p, info, v):
            f'<meta name="description" content="{esc(vi["desc"])}">\n<link rel="canonical" href="{esc(url_of(root, d / "index.html"))}">\n'
            f'{icon_text}\n{fonts}<link rel="stylesheet" href="{pre}assets/field-lab/tokens.css">\n'
            f'<link rel="stylesheet" href="{pre}assets/field-lab/field-lab.css">\n<link rel="stylesheet" href="{pre}assets/site.css">\n'
-           f'<link rel="stylesheet" href="{pre}assets/article.css">\n<style>.art h1 + .film {{ margin-top: var(--space-4, 1.5rem); }} .film {{ display: block; width: 100%; height: auto; border: 1px solid var(--line); }}{tall}</style>\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
+           f'<link rel="stylesheet" href="{pre}assets/article.css">\n<style>.art h1 + .film {{ margin-top: var(--space-4, 1.5rem); }} .film {{ display: block; width: 100%; height: auto; border: 1px solid var(--line); }}{sizing}</style>\n</head>\n<body>\n<a class="skip" href="#article">Skip to content</a>\n'
            f'{nav}\n<main class="art-wrap">\n<nav class="art-crumb" aria-label="Breadcrumb"><a href="{back_href}">'
            f'&larr; {esc(info["title"])}</a></nav>\n<article class="art" id="article">\n<h1{lang}>{esc(v["title"])}</h1>\n{notice}'
-           f'<video class="film" controls preload="none" poster="{rel_poster}" width="{w}" height="{h}"{lang}>\n'
-           f'<source src="{rel_mp4}" type="video/mp4">\n{tracks}</video>\n</article>\n</main>\n</body>\n</html>\n')
+           f'<video class="film" controls preload="none"{inline} poster="{rel_poster}" width="{w}" height="{h}"{lang}>\n'
+           f'<source src="{rel_mp4}" type="video/mp4">\n{tracks}</video>\n{more}</article>\n</main>\n</body>\n</html>\n')
     return d, doc, vi, vtags
 
 
