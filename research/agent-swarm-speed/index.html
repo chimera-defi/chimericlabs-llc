@@ -123,7 +123,14 @@ main p code, main li code { overflow-wrap: anywhere; }
 <tr><th scope="row">DeepSeek Harness, minimal<small>7/8 passed</small></th><td><b>+149%</b><small>+101% to +217%</small></td><td><b>+184%</b><small>+92% to +359%</small></td></tr></tbody></table>
 </details>
 <p>Small gaps mean little. Across low-effort runs on the heaviest tasks, cost varied 47%.</p>
-<p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. In the chart, pi is a rerun with the header on the 8 heaviest tasks, where it tied low effort.</small></p>
+<p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. We reran them with it below, except goose, which cannot send it. In the chart, pi is a first rerun with the header on the 8 heaviest tasks, where it tied low effort. The rerun below has it +25% on cost and +53% on time, within noise.</small></p>
+<table class="versus"><caption>The starred setups again, this time with the header, on 8 bug fixes. This set swaps two of the 8 heaviest for other fixes. Low effort passed 7/8.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost</th><th scope="col">Time</th></tr></thead><tbody>
+<tr><th scope="row">pi<small>7/8 passed</small></th><td><b>+25%</b><small>−13% to +84%</small></td><td><b>+53%</b><small>−1% to +151%</small></td></tr>
+<tr><th scope="row">pi + Spotlight<small>8/8 passed</small></th><td><b>0%</b><small>−19% to +21%</small></td><td><b>+18%</b><small>−8% to +67%</small></td></tr>
+<tr><th scope="row">omp<small>8/8 passed</small></th><td><b>+25%</b><small>+2% to +61%</small></td><td><b>+23%</b><small>+1% to +62%</small></td></tr>
+<tr><th scope="row">pi, code mode<small>7/8 passed</small></th><td><b>+24%</b><small>+2% to +55%</small></td><td><b>+34%</b><small>+20% to +58%</small></td></tr>
+<tr><th scope="row">Codex CLI<small>7/8 passed</small></th><td><b>+20%</b><small>−6% to +55%</small></td><td><b>+27%</b><small>−2% to +67%</small></td></tr></tbody></table>
+<p>With the header, none of the five beat low effort. omp and pi’s code mode cost more.</p>
 <p><b>Code Mode with REPL</b> ran four times. It was 4% cheaper, within noise. It was 9% faster, at the edge of noise.</p>
 </section>
 <section class="part" id="harder"><h2>Harder test: verdict unchanged</h2>
@@ -174,7 +181,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 <details><summary>How we measured</summary><ul class="plain">
 <li>Model: DeepSeek V4.1 Flash on Fireworks’ shared flex service, so times vary.</li>
 <li>List prices per million tokens: $0.075 for input, $0.60 for output. Cached input is free. These are not bills.</li>
-<li>Each setup ran beside low effort on the same tasks.</li>
+<li>Each setup ran beside low effort on the same tasks. In the header rerun, omp and Codex CLI ran up to two hours after their low-effort runs.</li>
 <li>The 95% ranges resample tasks. They exclude swings between runs.</li>
 </ul></details>
 <details><summary>What could shift the results</summary><ul class="plain">
