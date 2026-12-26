@@ -401,7 +401,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <li><b>Set reasoning effort to low.</b> Keep reasoning on.</li>
 <li><b>Check the setting arrives.</b> Our first attempt was silently ignored. Read one request your agent sends.</li>
 <li><b>Stay on OpenCode if you use it.</b> We found no reason to switch.</li>
-<li><b>Cap long tool output</b> if you want a smaller bill. Here it fell, but the range is wide.</li>
+<li><b>Cap long tool output</b> to guard against huge results. Our 8-task test cannot show that it lowers the bill.</li>
 <li><b>Consider Spotlight only for long output.</b> It sends output to Stencil, so check you may share it.</li>
 </ul>
 <p>{batch_line(batch)}</p>

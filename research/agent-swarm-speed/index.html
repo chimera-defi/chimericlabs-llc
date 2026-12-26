@@ -148,7 +148,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 <li><b>Set reasoning effort to low.</b> Keep reasoning on.</li>
 <li><b>Check the setting arrives.</b> Our first attempt was silently ignored. Read one request your agent sends.</li>
 <li><b>Stay on OpenCode if you use it.</b> We found no reason to switch.</li>
-<li><b>Cap long tool output</b> if you want a smaller bill. Here it fell, but the range is wide.</li>
+<li><b>Cap long tool output</b> to guard against huge results. Our 8-task test cannot show that it lowers the bill.</li>
 <li><b>Consider Spotlight only for long output.</b> It sends output to Stencil, so check you may share it.</li>
 </ul>
 <p>Skip a “batch your tool calls” line. We tried it on live build jobs, picked at random to get it or not. With the line, 81% succeeded (144 jobs). Without it, 90% did (138 jobs). On success, the 95% range puts the line 1 to 17 points worse. Jobs with it averaged 601 seconds, against 565 without. We merged the work of 41% with it and 43% without. We removed the line.</p>
