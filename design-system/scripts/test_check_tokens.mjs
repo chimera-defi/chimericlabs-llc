@@ -33,5 +33,7 @@ case_("hex in an HTML comment", `<p>text</p>\n<!-- the old accent was ${h("ff6a3
 case_("named colours inside color-mix", `<style>.a{background:color-mix(in srgb, ${w("r", "e", "d")}, ${w("b", "l", "u", "e")})}</style>`, true);
 case_("named colour after a var() inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--accent) 40%, ${w("r", "e", "d")})}</style>`, true);
 case_("tokens named after a colour inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--${w("r", "e", "d")}), var(--${w("b", "l", "u", "e")}-2))}</style>`, false);
+case_("named colour after a nested var() inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--x, var(--y)), ${w("r", "e", "d")})}</style>`, true);
+case_("named colour inside a nested function argument", `<style>.a{background:color-mix(in srgb, var(--x, ${w("r", "g", "b")}(0 0 0)), ${w("r", "e", "d")})}</style>`, true);
 
 process.exit(failed ? 1 : 0);
