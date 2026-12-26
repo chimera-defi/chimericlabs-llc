@@ -1,5 +1,5 @@
-import base64,json,requests
-from bench import run, OUT
+import base64,json
+from bench import run, OUT, fetch_media
 O2=OUT.parent/"out2"
 img=O2/"gpt-image-2.6-flare__valley.png"
 import io
@@ -14,7 +14,7 @@ for m,key in [("gpt-image-2.5-flare","image_urls"),("flux-kontext-max","image_ur
     o={"model":m,"param":key,"status":d.get("status"),"cost":d.get("cost"),"err":None if d else str(rec.get("error") or rec.get("task"))[:250]}
     try:
         u=d["result"]["images"][0]["url"]; u=u[0] if isinstance(u,list) else u
-        r=requests.get(u,timeout=60); f=O2/f"ref__{m}.png"; f.write_bytes(r.content); o["file"]=f.name
+        f=O2/f"ref__{m}.png"; f.write_bytes(fetch_media(u,timeout=60)); o["file"]=f.name
     except Exception: pass
     print(o,flush=True); res.append(o)
 json.dump(res,open("ref_results.json","w"),indent=1)

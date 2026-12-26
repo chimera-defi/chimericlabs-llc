@@ -1,8 +1,8 @@
 """Round 3: repeat run of 6 models on the 4 round-2 prompts, plus two new prompts (pair with reference, cine). Usage: run3.py CAP_USD"""
-import json, sys, threading, base64, io, pathlib, requests
+import json, sys, threading, base64, io, pathlib
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
-from bench import run, OUT
+from bench import run, OUT, fetch_media
 import run2_prompts as R
 O3 = OUT.parent/"out3"; O3.mkdir(exist_ok=True)
 S = R.S
@@ -30,8 +30,8 @@ def job(a):
     if not d: out["error"] = str(rec.get("error") or rec.get("submit"))[:300]
     try:
         u = d["result"]["images"][0]["url"]; u = u[0] if isinstance(u,list) else u
-        r = requests.get(u, timeout=60); ext = "png" if r.content[:4]==b"\x89PNG" else "jpg"
-        f = O3/f"{m}__{p}.{ext}"; f.write_bytes(r.content); out["file"]=f.name
+        b = fetch_media(u, timeout=60); ext = "png" if b[:4]==b"\x89PNG" else "jpg"
+        f = O3/f"{m}__{p}.{ext}"; f.write_bytes(b); out["file"]=f.name
     except Exception as e: out["dl"]=repr(e)[:100]
     print(out, flush=True); return out
 with ThreadPoolExecutor(6) as ex_: res = list(ex_.map(job, jobs))

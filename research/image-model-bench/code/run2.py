@@ -1,6 +1,6 @@
-import json, os, sys, threading, requests
+import json, os, sys, threading
 from concurrent.futures import ThreadPoolExecutor
-from bench import run, OUT
+from bench import run, OUT, fetch_media
 from run2_prompts import P
 O2 = OUT.parent/"out2"; O2.mkdir(exist_ok=True)
 M = sys.argv[1].split(",")
@@ -18,8 +18,8 @@ def job(a):
     if not d: out["error"]=str(rec.get("error") or rec.get("submit"))[:300]
     try:
         u=d["result"]["images"][0]["url"]; u=u[0] if isinstance(u,list) else u
-        r=requests.get(u,timeout=60); ext="png" if r.content[:4]==b"\x89PNG" else "jpg"
-        f=O2/f"{m}__{p}.{ext}"; f.write_bytes(r.content); out["file"]=f.name
+        b=fetch_media(u,timeout=60); ext="png" if b[:4]==b"\x89PNG" else "jpg"
+        f=O2/f"{m}__{p}.{ext}"; f.write_bytes(b); out["file"]=f.name
     except Exception as e: out["dl"]=repr(e)[:100]
     print(out,flush=True); return out
 with ThreadPoolExecutor(6) as ex_: res=list(ex_.map(job,[(m,p) for m in M for p in P]))

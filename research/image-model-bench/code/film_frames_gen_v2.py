@@ -1,4 +1,4 @@
-import sys, json, base64, pathlib, requests, threading
+import sys, json, base64, pathlib, threading
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, ".")  # run next to bench.py
 import bench
@@ -29,7 +29,7 @@ def job(a):
     d = (rec.get("task") or {}).get("data") or {}
     try:
         u = d["result"]["images"][0]["url"]; u = u[0] if isinstance(u, list) else u
-        b = requests.get(u, timeout=120).content
+        b = bench.fetch_media(u, timeout=120)
         pathlib.Path(f"{key}.png").write_bytes(b)
     except Exception:
         print(key, "FAIL", str(rec.get("error") or rec.get("task") or rec.get("submit"))[:300]); return
