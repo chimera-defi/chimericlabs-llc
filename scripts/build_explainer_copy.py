@@ -79,6 +79,12 @@ def article(html):
 pictures = lambda html: re.findall(r'<figure class="pic">.*?</figure>', html, re.DOTALL)
 
 
+def pic_key(fig):
+    """A picture's own id, so a copied picture can be found in the other article even when the sets differ."""
+    m = re.search(r'<title id="([^"]*)"', fig)
+    return m.group(1) if m else fig[:80]
+
+
 def inline_asset(path):
     """Read a stylesheet or module named by a source page, but never outside the site."""
     root = ROOT.resolve()
@@ -159,7 +165,13 @@ def main():
             ok &= same
     if args.check:
         a, b = (pictures(s) for s in sources.values())
-        shared = len(a) == 3 and len(b) == 3 and set(a) == set(b)
+        ka = {}
+        for fig in a:
+            ka.setdefault(pic_key(fig), []).append(fig)
+        kb = {}
+        for fig in b:
+            kb.setdefault(pic_key(fig), []).append(fig)
+        shared = all(sorted(ka[k]) == sorted(kb[k]) for k in ka.keys() & kb.keys())
         print("pictures shared by both articles: identical" if shared else "PICTURES DIFFER between the two articles")
         ok &= shared
         sys.exit(0 if ok else 1)
