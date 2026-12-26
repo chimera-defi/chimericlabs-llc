@@ -10,7 +10,10 @@ function initReplay() {
   const short = function (d) { return d.slice(5); };
 
   // per group: agents so far and agents open, by day; read from the per-group, per-day counts
-  const team = groups.map((g) => { return g.t; });
+  // the research projects share one cluster, as on the map
+  const research = D.teams.map((name) => { return /^Research (project [A-Z]|projects|branch integration)$/.test(name); }), one = research.indexOf(true);
+  const teamNames = D.teams.map((name, t) => { return t === one ? 'Research' : name; });
+  const team = groups.map((g) => { return research[g.t] ? one : g.t; });
   const born = new Int16Array(E), last = new Int16Array(E), size = new Int32Array(E);
   const addEv = [], openEv = [];
   for (let d = 0; d <= N; d++) { addEv.push([]); openEv.push([]); }
@@ -41,7 +44,7 @@ function initReplay() {
   // teams: the largest get a colour of their own
   const teamAgents = D.teams.map(() => { return 0; });
   team.forEach((t, g) => { if (t >= 0) teamAgents[t] += size[g]; });
-  const order = teamAgents.map((_n, i) => { return i; }).sort((a, b) => { return teamAgents[b] - teamAgents[a]; });
+  const order = teamAgents.map((_n, i) => { return i; }).filter((i) => { return teamAgents[i]; }).sort((a, b) => { return teamAgents[b] - teamAgents[a]; });
   // ten token hues, each used twice: the second of a pair gets a ring round its dot, so all 20 teams differ
   const TEAM_HUES = 10;
   const light = matchMedia('(prefers-color-scheme: light)');
@@ -176,14 +179,15 @@ function initReplay() {
       if (g === hover) { ctx.globalAlpha = 1; ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px(g), py(g), r + 3, 0, 6.2832); ctx.stroke(); }
     }
     ctx.font = (W < 600 ? 11 : 13) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; labelBoxes = [];
-    order.slice(0, W < 600 ? 6 : 22).forEach((t) => {
+    order.forEach((t) => {
       const xs = [], ys = [], ws = [];
       for (let g = 0; g < E; g++) if (team[g] === t && shownA[g] > 0.05) { xs.push(px(g)); ys.push(py(g)); ws.push(shownR[g] * shownR[g]); }
       if (!ws.length) return;
-      const label = D.teams[t], wide = ctx.measureText(label).width + 8;
-      let x = Math.max(wide / 2, Math.min(W - wide / 2, median(xs, ws))), y = median(ys, ws);
-      const hit = function () { return labelBoxes.some((b) => { return Math.abs(b[0] - x) < (b[2] + wide) / 2 && Math.abs(b[1] - y) < 17; }); };
-      for (let tries = 0; hit() && tries < 8; tries++) y += 17;
+      const label = teamNames[t], wide = ctx.measureText(label).width + 8;
+      const x = Math.max(wide / 2, Math.min(W - wide / 2, median(xs, ws))), mid = median(ys, ws);
+      const free = function (y) { return !labelBoxes.some((b) => { return Math.abs(b[0] - x) < (b[2] + wide) / 2 && Math.abs(b[1] - y) < 17; }); };
+      const y = [0, 17, -17, 34, -34].map((d) => { return mid + d; }).find(free);
+      if (y === undefined) return;                 // no room beside its own cloud; pointing at a dot names it
       labelBoxes.push([x, y, wide]);
       ctx.globalAlpha = 0.82; ctx.fillStyle = bg; ctx.fillRect(x - wide / 2, y - 11, wide, 16);
       ctx.globalAlpha = 1; ctx.fillStyle = text; ctx.fillText(label, x, y + 1);
@@ -251,7 +255,7 @@ function initReplay() {
     chart('c-tokens', providers, use, providerHue);
     chart('c-share', providers, use, providerHue, true);
     $('legend').innerHTML = order.map((t) => {
-      return '<li><button type="button" data-t="' + t + '" aria-pressed="' + (focus === t) + '"><i style="' + markCss(t) + '"></i>' + D.teams[t] + '</button></li>';
+      return '<li><button type="button" data-t="' + t + '" aria-pressed="' + (focus === t) + '"><i style="' + markCss(t) + '"></i>' + teamNames[t] + '</button></li>';
     }).join('') + '<li><i style="background:' + colour(-1) + '"></i>No team</li>';
   }
 
@@ -333,7 +337,7 @@ function initReplay() {
     hover = best; const tip = $('tip'); tip.hidden = best < 0;
     if (best >= 0) {
       const t = team[best];
-      tip.textContent = (t < 0 ? 'No team' : D.teams[t]) + ': group of ' + fmt(size[best]) + ', ' + short(D.days[born[best]]) + (last[best] > born[best] ? ' to ' + short(D.days[last[best]]) : '') + (neigh.has(best) ? ', messages with ' + neigh.get(best).size : '');
+      tip.textContent = (t < 0 ? 'No team' : teamNames[t]) + ': group of ' + fmt(size[best]) + ', ' + short(D.days[born[best]]) + (last[best] > born[best] ? ' to ' + short(D.days[last[best]]) : '') + (neigh.has(best) ? ', messages with ' + neigh.get(best).size : '');
       tip.style.left = Math.max(0, Math.min(x + 12, W - 240)) + 'px'; tip.style.top = (y + 12) + 'px';
     }
     wake();

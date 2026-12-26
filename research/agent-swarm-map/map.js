@@ -1,6 +1,13 @@
 /* The swarm map. Reads window.FLOW (docs/SCHEMA.md): you on top, groups of agents in the middle,
    the channels they share at the bottom. layout.js places the groups and bends the lines. Lines and
    labels are SVG; dots, glows and moving pulses are one canvas between them. Colours come from CSS. */
+// Idle pacing: full speed for the first 20 s, then slow drift; nothing off screen or in a hidden tab.
+function mapPace(idle, base, visible) {
+  "use strict";
+  if (!visible) return { every: 0, rate: 0 };
+  if (idle < 20000) return { every: base, rate: 1 };
+  return { every: base * 8, rate: 0.125 };
+}
 function initMap() {
   "use strict";
   const F = window.FLOW, $ = function (id) { return document.getElementById(id); };
@@ -19,11 +26,11 @@ function initMap() {
   F.channels.sort((a, b) => { return ORDER.indexOf(a.key) - ORDER.indexOf(b.key); });
   const TONES = ["lead", "sub", "script", "codex", "deepseek", "queue"];
   const toneOf = function (kind) { return kind === "q-deepseek" ? 4 : kind.slice(0, 2) === "q-" ? 5 : TONES.indexOf(kind); };
-  const wrap = $("map"), canvas = $("dots"), ctx = canvas.getContext("2d"), nodeSvg = $("nodes"), panel = $("panel");
+  const wrap = $("map"), canvas = $("dots"), ctx = canvas.getContext("2d"), nodeSvg = $("nodes"), panel = $("panel"), chanKey = $("chan-key");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   let viewKey = "team", period = 0, focus = null, picked = null, paused = calm.matches, putBack = false;
   // narrow: a phone. wide: the legend and the panel stand in a column beside the map, the bus's other ends inside it.
-  let W = 0, H = 0, mode = "", narrow = false, wide = false, stacked = false, stagger = false, family = "";
+  let W = 0, H = 0, mode = "", narrow = false, wide = false, stacked = false, stagger = false, legend = false, family = "";
   let scene = null, scenes = {}, places = {}, frames = null, color = {}, haze = 0;
 
   // ---- one dot per DOT agents; each keeps its team, kind, job type, repository and period in every view ----
@@ -113,6 +120,8 @@ function initMap() {
       const some = list.filter(test);
       if (some.length > 1) list = list.filter((g) => { return some.indexOf(g) < 0; }).concat(merge(key, label, some)).sort(bySize);
     }
+    // One cluster for the research projects; the panel lists each. 34 separate teams leave no room for their names.
+    if (view.key === "team") fold("research", "Research", (g) => { return g.key === "research" || g.key === "research-land" || g.key.slice(0, 3) === "rp-"; });
     if (stagger) {
       fold("loose", "Outside any team", (g) => { return ["oneshot", "queue", "general"].indexOf(g.key) >= 0; });
       const named = list.filter((g) => { return g.key !== "tail"; });
@@ -234,7 +243,7 @@ function initMap() {
     const P = window.PLACES || { sizes: [] }, box = frame().box, w = box.x1 - box.x0, h = box.y1 - box.y0, far = function (p) { return Math.abs(Math.log(p.w / W)) + Math.abs(Math.log(p.h / H)); };
     return P.sizes.filter((p) => { const v = p.views && p.views[view.key]; return p.mode === mode && v && v.at && groups.every((g) => { return v.at[g.key]; }); }).sort((a, b) => { return far(a) - far(b); }).map((p) => {
       const v = p.views[view.key], sx = w / (w - W + p.w), sy = h / (h - H + p.h);   // the margins are the same in both
-      return { exact: !far(p) && P.as_of === F.as_of, area: v.area * sx * sy, at: groups.map((g) => { const a = v.at[g.key]; return [box.x0 + (a[0] - box.x0) * sx, box.y0 + (a[1] - box.y0) * sy]; }) };
+      return { exact: narrow && !far(p) && P.as_of === F.as_of, area: v.area * sx * sy, at: groups.map((g) => { const a = v.at[g.key]; return [box.x0 + (a[0] - box.x0) * sx, box.y0 + (a[1] - box.y0) * sy]; }) };
     });
   }
   // For places.html: the best of so many tries, for every view at this window's size.
@@ -251,7 +260,7 @@ function initMap() {
     g.line = Math.round(g.size * 1.2);
     g.text = wrapText(g.label, narrow ? 92 : 11 * g.size, g.size);
     g.lw = Math.max.apply(null, g.text.map((s) => { return textWidth(s, g.size, true); }).concat(textWidth(narrow ? "0,000" : "0,000 messages", 12))) + 8;
-    g.lh = g.text.length * g.line + 17;
+    g.lh = g.text.length * g.line + (narrow ? 17 : 32);
   }
   function totalOf(l) { return l.ch ? at(l.ch.data.out) + at(l.ch.data.in) : at(F.you.you); }
 
@@ -259,7 +268,7 @@ function initMap() {
     const id = [viewKey, period, W, H].join(":");
     if (scenes[id]) return scenes[id];
     const view = viewOf(viewKey), spot = placed(view, Infinity), f = frame(), s = { view: view, groups: groupsOf(view), byKey: {}, step: Math.sqrt(spot.area), labels: null, strokes: svg("") };
-    s.groups.forEach((g, i) => { g.i = i; g.dots = []; g.k = 1; g.keys.forEach((k) => { s.byKey[k] = g; }); });
+    s.groups.forEach((g, i) => { g.i = i; g.dots = []; g.jobs = tally(g, "job"); g.k = 1; g.keys.forEach((k) => { s.byKey[k] = g; }); });
     s.home = function (d) { return s.byKey[d[view.key]]; };
     dots.forEach((d) => { if (!period || d.part === period) s.home(d).dots.push(d); });
     s.spots = new Map();
@@ -334,17 +343,24 @@ function initMap() {
       '<rect class="asm-pad" x="' + g.x0 + '" y="' + g.y0 + '" width="' + g.lw + '" height="' + (g.lh + 6) + '"/><circle class="asm-hit' + spot + Math.max(narrow ? 22 : 16, ring) + '"/><circle class="asm-ring' + spot + ring + '"/>' +
       (g.dots.length ? "" : '<circle class="asm-tick' + spot + '4"/>') +
       g.text.map((t, k) => { return text("asm-name", g.x, y + k * g.line, t, ' text-anchor="middle" style="font-size:' + g.size + 'px"'); }).join("") +
-      '<text class="asm-count" data-count text-anchor="middle" x="' + g.x + '" y="' + (y + g.text.length * g.line - 1) + '"></text></g>';
+      '<text class="asm-count" data-count text-anchor="middle" x="' + g.x + '" y="' + (y + g.text.length * g.line - 1) + '"></text>' +
+      (narrow ? "" : text("asm-count asm-work", g.x, y + g.text.length * g.line + 14, summary(g, g.lw - 6))) + "</g>";
   }
   function channelMark(c, i) {
     const f = frame(), last = F.channels.length - 1, side = stagger && !i ? "start" : stagger && i === last ? "end" : "middle", slot = f.step;
     const x = side === "start" ? 10 : side === "end" ? W - 10 : c.x, size = narrow ? 12.5 : 14, line = narrow ? 14 : 17, y = c.y + f.top + (narrow ? 14 : 17) + (stagger ? (i % 2) * (narrow ? 46 : 39) : 0);
-    const names = wrapText(c.data.label, narrow ? (i ? 80 : 60) : slot * (stagger ? 1.75 : 1) - 10, size), low = y + names.length * line;
     const how = ' text-anchor="' + side + '"';
+    if (legend) return '<g class="asm-node" role="button" tabindex="0" data-key="ch:' + c.key + '"><rect class="asm-pad" x="' + (c.x - slot / 2) + '" y="' + (c.y - 24) + '" width="' + slot + '" height="' + (H - c.y + 24) + '"/><circle class="asm-ch" cx="' + c.x + '" cy="' + c.y + '"/>' + text("asm-name asm-chan-num", c.x, c.y + f.top + 16, String(i + 1), ' style="font-size:' + size + 'px"') + "</g>";
+    const names = wrapText(c.data.label, narrow ? (i ? 80 : 60) : slot * (stagger ? 1.75 : 1) - 10, size), low = y + names.length * line;
     return '<g class="asm-node" role="button" tabindex="0" data-key="ch:' + c.key + '"><rect class="asm-pad" x="' + (i || !wide ? c.x - slot / 2 : 0) + '" y="' + (c.y - (i || !wide ? 24 : 112)) + '" width="' + (i || !wide ? slot : c.x + slot / 2) + '" height="' + (H - c.y + 112) + '"/>' +
       (stagger && i % 2 ? '<path class="asm-tick" d="M' + c.x + " " + (c.y + f.top + 1) + "V" + (y - 13) + '"/>' : "") + (i || !wide ? "" : '<g id="writers"></g>') +
       '<circle class="asm-ch" cx="' + c.x + '" cy="' + c.y + '"/>' + names.map((s, k) => { return text("asm-name", x, y + k * line, s, how + ' style="font-size:' + size + 'px"'); }).join("") +
       [low, low + 14].map((at) => { return '<text class="asm-count" data-count' + how + ' x="' + x + '" y="' + at + '"></text>'; }).join("") + "</g>";
+  }
+  function drawChannelKey() {
+    if (!chanKey) return;
+    chanKey.hidden = !legend;
+    chanKey.innerHTML = !legend ? "" : F.channels.map((c, i) => { return '<li class="asm-node asm-key-item" role="button" tabindex="0" data-key="ch:' + c.key + '" aria-label="' + esc(c.label) + '"><span class="asm-chan-num">' + (i + 1) + '</span><span class="asm-key-name">' + esc(c.label) + '</span><span class="asm-key-n" data-count></span></li>'; }).join("");
   }
   // You, the floor and the channels stay where they are; the groups between them come and go with the view.
   function drawFrame() {
@@ -353,6 +369,7 @@ function initMap() {
     $("n-you").innerHTML = '<g class="asm-node asm-node--you" role="button" tabindex="0" data-key="you" aria-label="You"><circle class="asm-you" cx="' + y.x + '" cy="' + y.y + '" r="' + y.r + '"/>' + text("asm-you-text", y.x, y.y + 5, "You") +
       [-3, 13].map((dy) => { return '<text class="asm-count" data-count x="' + (y.x + y.r + 10) + '" y="' + (y.y + dy) + '"></text>'; }).join("") + "</g>";
     $("n-channels").innerHTML = f.chans.map(channelMark).join("");
+    drawChannelKey();
     [$("lines"), nodeSvg].forEach((el) => { el.setAttribute("viewBox", "0 0 " + W + " " + H); });
   }
 
@@ -435,6 +452,15 @@ function initMap() {
       }
       out.forEach((t, i) => { t.textContent = says[i] || ""; });
     });
+    if (legend && chanKey) chanKey.querySelectorAll(".asm-key-item").forEach((el) => {
+      const key = el.dataset.key, c = channel(key.slice(3)), l = g && link(g.node, c.key), unit = c.key === "crss" ? "messages" : c.unit;
+      const label = !g ? fmt(at(c.n)) : frame().step < 130 || !l.n ? single(l, c, narrow) : words(l, c).map((r) => { return counted(r[0], r[1]); }).join(", ");
+      el.classList.toggle("is-dim", !!f && !near[key]);
+      el.classList.toggle("is-focus", key === f);
+      el.setAttribute("aria-pressed", String(key === picked));
+      el.setAttribute("aria-label", c.label + ", " + fmt(at(c.n)) + " " + unit);
+      el.querySelector("[data-count]").textContent = label;
+    });
     if (still()) draw();
   }
   function pairsOf(g) {
@@ -449,7 +475,7 @@ function initMap() {
   }
 
   // ---- drawing: canvas ----
-  let move = null, clock = 0, last = 0, raf = 0, seen = true;
+  let move = null, clock = 0, last = 0, raf = 0, timer = 0, seen = true, lastInput = performance.now();
   function still() { return (paused || !(scene && scene.view)) && !move; }   // the opening swarm waits, and leaves the time to the placing
   function place(d) {                              // where a dot of this scene is now; the clouds turn
     const p = d.spot, g = d.g, th = p.th + clock * g.spin;
@@ -465,12 +491,29 @@ function initMap() {
     wake();
   }
   let last_scene = null;
-  function wake() { if (scene && !raf && seen && !document.hidden) raf = requestAnimationFrame(tick); }
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = 0; }
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+  function wake() {
+    if (!scene || !seen || document.hidden) { stop(); return; }
+    if (timer) { clearTimeout(timer); timer = 0; }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
   function tick(now) {
     raf = 0;
-    const every = W * H > 700000 ? 90 : 64;
-    if (now - last >= every || move) { const dt = Math.min(120, now - last) / 1000; if (!paused) clock += dt; last = now; draw(now, dt); }
-    if (!still()) wake();
+    const base = W * H > 700000 ? 90 : 64;
+    const pace = mapPace(move ? 0 : now - lastInput, base, seen && !document.hidden);
+    if (!pace.every) return;
+    if (now - last >= pace.every || move) {
+      const dt = Math.min(pace.rate < 1 ? pace.every : 120, now - last) / 1000;
+      if (!paused) clock += dt * pace.rate;
+      last = now; draw(now, dt);
+    }
+    if (still()) return;
+    const wait = pace.rate < 1 ? Math.max(16, pace.every - (performance.now() - last)) : 0;
+    if (wait) timer = setTimeout(() => { timer = 0; wake(); }, wait);
+    else wake();
   }
   // The cloud's own colours, blurred: only the shadow of a drawing made off the canvas lands on it.
   function glow(g) {
@@ -509,7 +552,7 @@ function initMap() {
         const to = d.spot ? place(d) : [d.fx, d.fy], dx = to[0] - d.fx, dy = to[1] - d.fy, bow = move.fly ? d.bow * Math.sin(Math.PI * e) : 0;
         d.x = d.fx + dx * e - dy * bow; d.y = d.fy + dy * e + dx * bow; d.a = d.fa + (d.ta - d.fa) * e;
       } else { if (d.spot) { const p = place(d); d.x = p[0]; d.y = p[1]; } d.a = d.ta; }
-      if (d.a < 0.02) continue;
+      if (d.a < 0.02 || (filter && d.g.key === picked && category(filter.field, d[filter.field]) !== filter.value)) continue;
       d.px = d.x + drift * Math.sin(clock * d.pace + d.phase); d.py = d.y + drift * Math.cos(clock * d.pace * 0.8 + d.phase * 2);
       const key = d.g.i * 100 + d.tone * 10 + Math.round(d.a * 9);
       (batch[key] || (batch[key] = [])).push(d);
@@ -554,7 +597,7 @@ function initMap() {
     o = o || {};
     const cut = o.most && list.length > o.most + 1 ? o.most : list.length;
     const rows = list.map((r) => {
-      return '<tr><th scope="row">' + (r.tone ? '<i class="asm-c-' + r.tone + '"></i>' : "") + esc(r.label) + "</th>" + r.cells.map((c) => { return "<td>" + c + "</td>"; }).join("") + "</tr>";
+      return '<tr><th scope="row">' + (r.tone ? '<i class="asm-c-' + r.tone + '"></i>' : "") + esc(r.label) + (r.note ? "<br><small>" + esc(r.note) + "</small>" : "") + "</th>" + r.cells.map((c) => { return "<td>" + c + "</td>"; }).join("") + "</tr>";
     });
     const head = o.heads ? "<thead><tr>" + [title].concat(o.heads).map((h) => { return '<th scope="col">' + esc(h) + "</th>"; }).join("") + "</tr></thead>" : "";
     function grid(head, rows) { return "<table" + (o.heads ? ' class="is-split"' : "") + ">" + head + "<tbody>" + rows.join("") + "</tbody></table>"; }
@@ -570,32 +613,80 @@ function initMap() {
     $("panel-body").innerHTML = show.html;
     $("panel-body").scrollTop = panel.scrollTop = 0;
   }
+  const jobs = { chat: "chat & leads", build: "builds", review: "reviews", scan: "scans", plan: "planning", land: "landing", unknown: "not recorded" };
+  function category(field, key) { return field === "job" && !jobs[key] ? "unknown" : key; }
+  function ranked(counts) {
+    return Object.entries(counts).map(([k, n]) => ({ k, n })).sort(byCount);
+  }
+  function tally(g, field) {
+    const counts = Object.create(null);
+    F.cells.forEach((c) => {
+      if (!g.keys.includes(c[COLUMN[viewKey]]) || !at(c[3])) return;
+      const key = category(field, c[COLUMN[field]]);
+      counts[key] = (counts[key] || 0) + at(c[3]);
+    });
+    return ranked(counts);
+  }
+  function summary(g, width) {
+    const parts = g.jobs.slice(0, 2).map(({ k, n }) => {
+      const pct = Math.round(100 * n / at(g.node.agents));
+      return (pct || "<1") + "% " + jobs[k];
+    });
+    const both = parts.join(", ");
+    return width && textWidth(both, 12) > width ? parts[0] : both;
+  }
+  function filters(g, field, title, rows) {
+    if (!rows.length) return "";
+    const names = new Map(viewOf(field).nodes.map((n) => [n.key, n.label]));
+    return "<h3>" + title + "</h3>" + rows.map(({ k, n }) => {
+      const label = field === "job" ? jobs[k] : names.get(k);
+      const bar = field === "job" ? '<i style="width:' + 100 * n / at(g.node.agents) + '%"></i>' : "";
+      return '<button class="asm-filter" data-field="' + field + '" data-value="' + esc(k) + '" aria-pressed="false">' +
+        '<span>' + esc(label) + "</span><b>" + fmt(n) + "</b>" + bar + "</button>";
+    }).join("");
+  }
+  let filter = null;
+  panel.addEventListener("click", (e) => {
+    const row = e.target.closest(".asm-filter");
+    if (!row) return;
+    filter = row.getAttribute("aria-pressed") === "true" ? null : row.dataset;
+    panel.querySelectorAll(".asm-filter").forEach((b) => b.setAttribute("aria-pressed", String(!!filter && row === b)));
+    draw();
+  });
+  function swarmRow([label, n, counts, first, last]) {
+    if (!counts) return { label, cells: [fmt(n)] };
+    const mix = {};
+    Object.entries(counts).forEach(([key, count]) => {
+      const k = category("job", key);
+      mix[k] = (mix[k] || 0) + count;
+    });
+    const work = ranked(mix).map(({ k, n }) => jobs[k] + " " + fmt(n)).join(", ");
+    return { label, note: work + " · " + first + (first === last ? "" : " – " + last), cells: [fmt(n)] };
+  }
   function ofGroup(g) {
     const total = at(g.node.agents), mix = TONES.map(() => { return 0; });
-    function tally(key) {
-      const m = {};
-      F.cells.forEach((c) => { if (g.keys.indexOf(c[COLUMN[scene.view.key]]) >= 0 && at(c[3])) m[c[COLUMN[key]]] = (m[c[COLUMN[key]]] || 0) + at(c[3]); });
-      return Object.keys(m).map((k) => { return { k: k, n: m[k] }; }).sort(byCount);
-    }
     function top(key, title, most) {
       if (key === scene.view.key) return "";
-      const list = tally(key), rest = sum(list.slice(most).map((r) => { return r.n; })), names = viewOf(key).nodes;
+      const list = tally(g, key), rest = sum(list.slice(most).map((r) => { return r.n; })), names = viewOf(key).nodes;
       return table(title, list.slice(0, most).map((r) => {
         return { label: names.filter((n) => { return n.key === r.k; })[0].label, cells: [fmt(r.n)], tone: key === "kind" ? TONES[toneOf(r.k)] : "" };
       }).concat(rest ? [{ label: "All others", cells: [fmt(rest)] }] : []));
     }
-    tally("kind").forEach((k) => { mix[toneOf(k.k)] += k.n; });
-    const runs = (g.node.swarms[period] || []).filter((r) => { return r[1]; }).slice(0, g.many ? 20 : 5).map((r) => { return { label: r[0], cells: [fmt(r[1])] }; });
-    const more = top("job", "Job types", 5) + top("team", "Teams", 5) + top("repo", "Repositories", 5) + (g.many ? "" : table("Biggest sessions and batches", runs)) + servers([g]);
-    return { title: g.label, says: counted(total, "agents"),
-      html: '<div class="asm-mix">' + mix.map((n, i) => { return n ? '<i class="asm-c-' + TONES[i] + '" style="flex-grow:' + n + '"></i>' : ""; }).join("") + "</div>" + top("kind", "", 5) + (g.many ? table("Made of", runs) : "") +
+    tally(g, "kind").forEach((k) => { mix[toneOf(k.k)] += k.n; });
+    const members = scene.view.nodes.filter((node) => g.keys.includes(node.key));
+    const runs = members.flatMap((node) => node.swarms[period]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const more = top("team", "Teams", 5) + servers([g]);
+    return { title: g.label, says: counted(total, "agents") + (total ? " · " + summary(g) : ""),
+      html: filters(g, "job", "Job types", g.jobs) + filters(g, "repo", "Repositories", tally(g, "repo").slice(0, 5)) +
+        table(g.many ? "Biggest swarms by group" : "Biggest swarms", runs.map(swarmRow)) +
+        '<div class="asm-mix">' + mix.map((n, i) => { return n ? '<i class="asm-c-' + TONES[i] + '" style="flex-grow:' + n + '"></i>' : ""; }).join("") + "</div>" + top("kind", "", 5) + (g.many ? table("Made of", g.node.swarms[period].filter((r) => r[1]).map(swarmRow)) : "") +
         table("Typed messages", [["From you", g.node.you], ["Clicked replies", g.node.clicked], ["Sender unknown", g.node.unknown]].filter((r) => { return at(r[1]); }).map((r) => { return { label: r[0], cells: [fmt(at(r[1]))] }; })) +
         '<h3>Channels</h3><ul class="asm-rows">' + F.channels.map((c) => {
           const parts = words(link(g.node, c.key), c).map((r) => { return amount(r[0], r[1]); });
           return parts.length ? "<li>" + esc(c.label) + "<span>" + parts.join(", ") + "</span></li>" : "";
         }).join("") + "</ul>" +
         table("Messages with", pairsOf(g).map((p) => { return { label: p.g.label, cells: [fmt(p.n)] }; }), { cls: "asm-dotted", most: 5 }) +
-        (more ? "<details><summary>Jobs, places, biggest sessions</summary>" + more + "</details>" : "") };
+        (more ? "<details><summary>Teams and servers</summary>" + more + "</details>" : "") };
   }
   function ofYou() {
     const typed = scene.groups.map((g) => { return { label: g.label, n: at(g.node.you) }; }).filter((r) => { return r.n; }).sort(byCount);
@@ -623,15 +714,16 @@ function initMap() {
   function setFocus(key) { if (key !== focus) { focus = key; paint(); } }
   function sheet(tall) { panel.classList.toggle("is-tall", tall); $("grow").textContent = tall ? "Less" : "More"; $("grow").setAttribute("aria-expanded", String(tall)); }
   function pick(key) {
+    filter = null;
     if (!scene || !scene.view) { picked = focus = key; return; }   // shown once the groups are
-    if (!key && panel.contains(document.activeElement)) { putBack = true; const el = nodeSvg.querySelector('[data-key="' + picked + '"]'); if (el) el.focus({ preventScroll: true }); putBack = false; }
+    if (!key && panel.contains(document.activeElement)) { putBack = true; const el = nodeSvg.querySelector('[data-key="' + picked + '"]') || (chanKey && chanKey.querySelector('[data-key="' + picked + '"]')); if (el) el.focus({ preventScroll: true }); putBack = false; }
     picked = focus = key;
     if (!key) sheet(false);
     panel.hidden = !key;
     detail(); paint(); reveal(); remember();
   }
   function reveal() {                              // on small screens, keep the channel row above the sheet
-    let box = wrap.getBoundingClientRect(), under = picked && stacked ? box.bottom - (window.innerHeight - panel.offsetHeight) : 0;
+    let box = wrap.getBoundingClientRect(), bottom = legend && chanKey && !chanKey.hidden ? chanKey.getBoundingClientRect().bottom : box.bottom, under = picked && stacked ? bottom - (window.innerHeight - panel.offsetHeight) : 0;
     if (picked === "you") under = Math.min(under, box.top);   // You stays on screen
     if (under > 0) window.scrollBy({ top: under, behavior: calm.matches ? "auto" : "smooth" });
   }
@@ -643,6 +735,14 @@ function initMap() {
   wrap.addEventListener("focusin", (e) => { if (!putBack && e.target.matches(".asm-node:focus-visible")) setFocus(keyOf(e)); });
   wrap.addEventListener("focusout", () => { if (!putBack) setFocus(picked); });
   nodeSvg.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const k = keyOf(e); pick(k === picked ? null : k); } });
+  if (chanKey) {
+    chanKey.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") setFocus(keyOf(e) || picked); });
+    chanKey.addEventListener("pointerleave", () => { setFocus(picked); });
+    chanKey.addEventListener("click", (e) => { const k = keyOf(e); pick(k === picked ? null : k); });
+    chanKey.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const k = keyOf(e); pick(k === picked ? null : k); } });
+    chanKey.addEventListener("focusin", (e) => { if (!putBack && e.target.matches(".asm-node:focus-visible")) setFocus(keyOf(e)); });
+    chanKey.addEventListener("focusout", () => { if (!putBack) setFocus(picked); });
+  }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (picked || focus)) pick(null); });
   $("clear").addEventListener("click", () => { pick(null); });
   $("grow").addEventListener("click", () => { sheet(!panel.classList.contains("is-tall")); });
@@ -664,15 +764,18 @@ function initMap() {
     if (next) { early = true; later(() => { early = false; placed(next, 6); ahead(); }); }
   }
   function change(how) {
+    filter = null;
     let active = document.activeElement, key = active && active.closest && active.closest(".asm-node") && active.dataset.key, old = scene;
     if (paused) how = "cut";
     last_scene = old; scene = build();
+    const own = scene.groups.filter((g) => { return g.keys.includes(picked); })[0];
+    if (own) picked = own.key;                       // a link to a team inside a shared cluster opens that cluster
     if (picked && picked !== "you" && !scene.groups.some((g) => { return g.key === picked && !g.gone; }) && !(picked.slice(0, 3) === "ch:" && channel(picked.slice(3)))) picked = null;   // not in this view
     focus = picked; panel.hidden = !picked;
     if (!picked) sheet(false);
     swap(old, how); standing(); aim(how);
     detail(); paint(); reveal();
-    if (key) { active = nodeSvg.querySelector('[data-key="' + key + '"]'); if (active) { putBack = true; active.focus({ preventScroll: true }); putBack = false; } }
+    if (key) { active = nodeSvg.querySelector('[data-key="' + key + '"]') || (chanKey && chanKey.querySelector('[data-key="' + key + '"]')); if (active) { putBack = true; active.focus({ preventScroll: true }); putBack = false; } }
   }
   // Labels and lines of the old view fade out while its dots leave; the new ones fade in as they land.
   // When the page opens they come first, and the swarm flies out to them.
@@ -733,7 +836,7 @@ function initMap() {
     const r = wrap.getBoundingClientRect(), css = getComputedStyle(panel);
     if (!r.width || (Math.round(r.width) === W && Math.round(r.height) === H)) return;
     W = Math.round(r.width); H = Math.round(r.height); frames = null; scenes = {};
-    narrow = W < 720; stacked = css.position === "fixed"; wide = !stacked; stagger = !wide && W / F.channels.length < 112;
+    narrow = W < 720; stacked = css.position === "fixed"; wide = !stacked; stagger = !wide && W / F.channels.length < 112; legend = W < 600;
     mode = narrow ? "phone" : stagger ? "tablet" : wide ? "wide" : "middle";
     document.body.classList.toggle("asm-has-writers", wide);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -758,11 +861,13 @@ function initMap() {
   window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { readColors(); draw(); });
   calm.addEventListener("change", () => { paused = calm.matches; label(); wake(); });
   document.addEventListener("visibilitychange", wake);
-  if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen && !still()) wake(); }).observe(wrap);
+  if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen && !still()) wake(); else if (!seen) stop(); }).observe(wrap);
+  function touchInput() { lastInput = performance.now(); wake(); }
+  ["pointermove", "pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach((n) => { window.addEventListener(n, touchInput, { passive: true }); });
   family = getComputedStyle(document.body).fontFamily; readColors(); label();
   Promise.resolve(document.fonts && Promise.all(["400", "500"].map((w) => { return document.fonts.load(w + " 13px " + family); }))).catch(() => {}).then(() => {
     let wait = 0;
     resize(); new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(resize, 120); }).observe(wrap);
   });
 }
-initMap();
+if (typeof document !== "undefined") initMap();

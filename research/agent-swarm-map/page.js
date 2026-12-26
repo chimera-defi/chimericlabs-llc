@@ -22,7 +22,7 @@ function initPage() {
     html("ways", ways.filter(isDrawn).concat(ways.filter((w) => { return !isDrawn(w); })), (w) => {
       // an older log may have lost its first days, so its number is the later period's
       const late = w.since < split && w.n[2] !== null;
-      return "<li><b>" + esc(w.label) + "</b>" + esc(w.what) + (isDrawn(w) ? "" : " " + fmt(w.n[late ? 2 : 0]) + "\u00a0since\u00a0" + (late ? split : w.since).slice(5) + ".") + "</li>";
+      return "<li><details><summary><b>" + esc(w.label) + "</b></summary><p>" + esc(w.what) + (isDrawn(w) ? "" : " " + fmt(w.n[late ? 2 : 0]) + "\u00a0since\u00a0" + (late ? split : w.since).slice(5) + ".") + "</p></details></li>";
     });
   }
   renderWays();
