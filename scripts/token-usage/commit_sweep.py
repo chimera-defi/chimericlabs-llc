@@ -38,7 +38,6 @@ from safe_write import refuse_symlinked_parent, write_text  # noqa: E402
 # restored/ holds repos archived on 2026-11-08 (extracted from the archive tgz) so their commits stay in the series
 ROOTS = [os.path.expanduser(p) for p in ("~/workspace", "~/.sessions", "~/worktrees", "~/claude-usage-audit/restored")]
 CATS = ["src", "test", "doc", "cfg", "other", "noise"]
-BULK_FILES = 100  # a commit touching more files than this is an import or mass move; excluded from the code basis
 
 # Path rules. noise = never counted as code: dependencies, build output, lockfiles, generated or vendored files,
 # data dumps (.csv/.tsv/.jsonl/.parquet and non-config .json), snapshots, images/notebooks/logs/databases, chain artifacts.
