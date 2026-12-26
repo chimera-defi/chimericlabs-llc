@@ -3,6 +3,7 @@
 # usage: land.sh            (run by token-usage-refresh.service; NOT enabled until the operator says so: merging deploys the live site)
 # Refuses to land anything outside research/ and docs/. Never force-pushes; keeps the branch. Exit 1 = read the journal.
 set -euo pipefail
+[ "$#" -eq 0 ] || { echo "usage: land.sh takes no arguments (run by token-usage-refresh.service)" >&2; exit 2; }
 MAIN="$(cd "$(dirname "$0")/../.." && pwd)"; GH=chimera-defi/chimericlabs-llc
 DAY=$(date -u +%F); BR="data-refresh/$DAY"; WT="$HOME/workspace/chimericlabs-data-refresh"
 git -C "$MAIN" fetch -q origin main:refs/remotes/origin/main
