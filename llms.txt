@@ -5,6 +5,7 @@
 ## Research
 
 - [Did Claude prove abc? The claim in seven steps](https://chimericlabs.xyz/research/abc/): An Anthropic mathematician and a colleague, working heavily with Claude, say they proved the abc conjecture. The proofs passed a computer check at MIT but are not peer reviewed. Seven short steps.
+- [One fleet, 35,523 agents](https://chimericlabs.xyz/research/agent-swarm-map/): METR’s write-up describes a swarm that was all Claude; this fleet mixes Claude, Codex and a job queue that runs largely on DeepSeek.
 - [Making a coding-agent swarm faster and cheaper](https://chimericlabs.xyz/research/agent-swarm-speed/): Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.
 - [What we've been building](https://chimericlabs.xyz/research/building/): Fourteen Chimeric Labs projects, monthly commits since October 2025 and the AI tokens behind the work.
 - [Claude v Neon: the whole story](https://chimericlabs.xyz/research/claude-v-neon-film/): A three-part film in the style of a map explainer, all on one page, in English and Spanish.

@@ -1,0 +1,21 @@
+/* The biggest teams from inside, over page.css. Dots take the map's colours (--dot-*). */
+.dm-section { padding-block: clamp(24px, 4vw, 44px); }
+.dm-key { list-style: none; margin: 0 0 var(--space-6); padding: 0; display: flex; flex-wrap: wrap; gap: 4px var(--space-6); font-size: 13px; color: var(--ds-muted); }
+.dm-key li { display: inline-flex; align-items: center; gap: 7px; }
+.dm-key i { width: 10px; height: 10px; border-radius: 50%; }
+.dm-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--space-8) 40px; }
+.dm-name { margin: 0 0 var(--space-1); font-size: 16px; font-weight: 500; line-height: 1.3; letter-spacing: 0; color: var(--color-text); overflow-wrap: anywhere; }
+.dm-name small, .dm-tree small { font-size: 13px; font-weight: 400; color: var(--ds-muted); font-variant-numeric: tabular-nums; }
+/* a spine down the left, a branch to each cloud, all clouds centred on one line */
+.dm-tree { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.35; color: var(--color-text); }
+.dm-tree li { position: relative; display: grid; grid-template-columns: 126px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 36px; overflow-wrap: anywhere; }
+.dm-tree li::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; border-left: 1px solid var(--color-divider); }
+.dm-tree li:last-child::before { bottom: 50%; }
+.dm-tree li::after { content: ""; position: absolute; left: 12px; top: 50%; width: calc(66px - var(--r)); border-top: 1px solid var(--color-divider); }
+.dm-tree svg { display: block; margin-left: calc(78px - var(--r)); }
+.dm-lead { fill: var(--dot-lead); }
+.dm-sub { fill: var(--dot-sub); }
+.dm-script { fill: var(--dot-script); }
+.dm-codex { fill: var(--dot-codex); }
+.dm-deepseek { fill: var(--dot-deepseek); }
+.dm-queue { fill: var(--dot-queue); }

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One fleet, 35,523 agents</title>
+<meta name="description" content="METR’s write-up describes a swarm that was all Claude; this fleet mixes Claude, Codex and a job queue that runs largely on DeepSeek.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-map/">
+<meta property="article:published_time" content="2026-12-26">
+<meta name="keywords" content="agent-fleet">
+<link rel="stylesheet" href="design/styles.css">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="daemon.css">
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="One fleet, 35,523 agents">
+<meta property="og:description" content="METR’s write-up describes a swarm that was all Claude; this fleet mixes Claude, Codex and a job queue that runs largely on DeepSeek.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/agent-swarm-map/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-agent-swarm-map.jpg?v=ef2fb276">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="One fleet, 35,523 agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="One fleet, 35,523 agents">
+<meta name="twitter:description" content="METR’s write-up describes a swarm that was all Claude; this fleet mixes Claude, Codex and a job queue that runs largely on DeepSeek.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-agent-swarm-map.jpg?v=ef2fb276">
+<meta name="twitter:image:alt" content="One fleet, 35,523 agents">
+<link rel="stylesheet" href="../../assets/share.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-map/", "description": "METR’s write-up describes a swarm that was all Claude; this fleet mixes Claude, Codex and a job queue that runs largely on DeepSeek.", "inLanguage": "en", "headline": "One fleet, 35,523 agents", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-map.jpg?v=ef2fb276", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-26"}</script>
+</head>
+<body class="ds-page asm-page">
+<main>
+  <section class="asm-watch" aria-label="Replay">
+    <p class="asm-byline">Lab notes · <time datetime="2026-12-26">26 Dec 2026</time> · on behalf of ChimericLabs</p>
+    <a href="replay.html?play">
+      <picture><source media="(max-width: 719px) and (prefers-color-scheme: light)" srcset="preview-narrow-light.png" width="720" height="800"><source media="(max-width: 719px)" srcset="preview-narrow-dark.png" width="720" height="800"><source media="(prefers-color-scheme: light)" srcset="preview-light.png"><img src="preview-dark.png" width="1200" height="520" alt="The fleet as clusters of dots, one cluster per team"></picture>
+      <span class="btn btn-secondary">&#9654; Play the fleet, day by day</span>
+    </a>
+    <p>METR’s write-up describes a swarm that was all Claude; this fleet mixes Claude, Codex and a job queue that runs largely on DeepSeek.</p>
+  </section>
+
+  <section class="asm-stage" aria-labelledby="fleet-title">
+    <div class="asm-bar">
+      <h1 id="fleet-title">One fleet, <span id="fleet-count" style="visibility: hidden">35,523</span> agents</h1>
+      <div class="asm-set" role="group" aria-label="Group by">
+        <button class="btn btn-toggle" type="button" data-view="team">Team</button>
+        <button class="btn btn-toggle" type="button" data-view="job">Job type</button>
+        <button class="btn btn-toggle" type="button" data-view="kind">Agent kind</button>
+        <button class="btn btn-toggle" type="button" data-view="repo">Repository</button>
+      </div>
+      <div class="asm-set" role="group" aria-label="Period">
+        <button class="btn btn-toggle" type="button" data-period="all">All</button>
+        <button class="btn btn-toggle" type="button" data-period="before">12-05 to 12-14</button>
+        <button class="btn btn-toggle" type="button" data-period="after">12-15 to 12-24</button>
+      </div>
+      <button class="btn btn-secondary asm-pause" id="pause" type="button">Pause</button>
+      <a class="asm-replay" href="replay.html">Replay</a>
+    </div>
+    <div class="asm-body">
+      <div class="asm-map" id="map">
+        <svg id="lines" aria-hidden="true"><path class="asm-floor" id="floor"/><g id="strokes"></g><g id="pair-lines"></g></svg>
+        <canvas id="dots" aria-hidden="true"></canvas>
+        <svg id="nodes" role="group" aria-label="You, groups of agents, and the channels they share"><g id="n-you"></g><g id="groups"></g><g id="n-channels"></g></svg>
+      </div>
+      <ul class="asm-also" id="also"></ul>
+      <div class="asm-side">
+        <ul class="asm-legend" id="legend"></ul>
+        <ul class="asm-legend asm-keys" id="keys"></ul>
+        <aside class="asm-panel" id="panel" aria-label="Details" hidden>
+          <div class="asm-tools">
+            <button class="btn btn-secondary" id="grow" type="button" aria-expanded="false">More</button>
+            <button class="btn btn-secondary" id="clear" type="button">Clear</button>
+          </div>
+          <div id="panel-head" aria-live="polite"></div>
+          <div id="panel-body"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-wrap asm-takeaways" aria-label="At a glance">
+    <ul class="asm-take" id="takeaways"></ul>
+  </section>
+
+  <section class="ds-wrap ds-section" aria-labelledby="ways-title">
+    <h2 class="ds-title" id="ways-title">How work and messages move</h2>
+    <ul class="asm-ways" id="ways"></ul>
+  </section>
+
+  <section class="ds-wrap ds-section" aria-labelledby="changed-title">
+    <h2 class="ds-title" id="changed-title">What changed when the job queue opened</h2>
+    <p class="asm-sub asm-when"><span class="asm-before">12-05 to 12-14</span><span class="asm-after">12-15 to 12-24</span>on a typical day</p>
+    <div class="asm-changed" id="changed"></div>
+    <p class="asm-sub asm-below" id="changed-total"></p>
+  </section>
+
+  <section class="ds-wrap ds-section" aria-labelledby="tokens-title">
+    <h2 class="ds-title" id="tokens-title">Where Claude’s tokens go</h2>
+    <p class="asm-sub asm-when"><span class="asm-before">12-05 to 12-14</span><span class="asm-after">12-15 to 12-24</span>weighted by list price</p>
+    <p class="asm-sub">Claude only, by share. Token counts for every provider are in the replay.</p>
+    <p class="asm-sub asm-token-words" id="token-words"></p>
+    <div class="asm-tokens" id="tokens"></div>
+  </section>
+
+  <section class="ds-wrap ds-section" aria-labelledby="next-title">
+    <h2 class="ds-title" id="next-title">What to change</h2>
+    <ol class="asm-next" id="next"></ol>
+  </section>
+
+  <section class="ds-wrap ds-section" aria-labelledby="time-title">
+    <h2 class="ds-title" id="time-title">How it grew</h2>
+    <p class="asm-sub" id="time-line"></p>
+    <div id="time"></div>
+  </section>
+
+  <section id="daemon-map" class="ds-wrap ds-section dm-section" aria-labelledby="dm-title"></section>
+
+  <section class="ds-wrap asm-end">
+    <details class="asm-more">
+      <summary>Details and counting rules</summary>
+
+      <h3 class="asm-h3" id="compare-title">Before and after 12-15</h3>
+      <p class="asm-sub">A typical day is the median of the full days, so the rows do not add up.</p>
+      <div class="asm-table-wrap"><table class="asm-table asm-compare" aria-labelledby="compare-title" id="compare"></table></div>
+
+      <h3 class="asm-h3">Biggest swarms</h3>
+      <p class="asm-sub" id="top-catchall"></p>
+      <ol class="asm-top" id="top"></ol>
+
+      <h3 class="asm-h3" id="month-title">By month</h3>
+      <p class="asm-sub">Alone: no starter found. A crss send copied to the bus counts once.</p>
+      <div class="asm-table-wrap">
+        <table class="asm-table" aria-labelledby="month-title">
+          <thead><tr><th scope="col">Month</th><th scope="col">Agents</th><th scope="col">Swarms</th><th scope="col">% alone</th><th scope="col">% started by another agent</th><th scope="col">Messages</th></tr></thead>
+          <tbody id="months"></tbody>
+        </table>
+      </div>
+
+      <h3 class="asm-h3" id="ins-title">Where instructions came from, messages per month</h3>
+      <div class="asm-table-wrap"><table class="asm-table asm-ins" aria-labelledby="ins-title" id="instructions"></table></div>
+      <ul class="asm-limits" id="ins-limits"></ul>
+
+      <h3 class="asm-h3">What counts as an agent</h3>
+      <ul class="asm-limits">
+        <li><b>Counted once each:</b> a Claude session or Codex thread that replied, each of its subagents, and a queue job that finished, whatever its retries. Older queue jobs count from their log files.</li>
+        <li><b>Left out:</b> sessions with no reply, queue jobs that never finished, and a queue job’s own transcripts when the job is on record.</li>
+        <li><b>Not seen:</b> Kimi, Devin or Grok started outside the queue, transcripts deleted before the count, and other machines. The total is a floor.</li>
+        <li><b>Teams:</b> a lead’s project and everything it started. A queue job counts for the team that queued it, else for its repository’s team.</li>
+        <li><b>Who started what:</b> a subagent belongs to its session, a review to the job it reviews, any other queue job to the session that called it. The rest form batches: automated jobs, one repository’s jobs, and older jobs with no repository on record.</li>
+        <li><b>Lines between groups:</b> the ten busiest pairs of each period, shown once you pick a group.</li>
+      </ul>
+
+      <h3 class="asm-h3">How the channels are counted</h3>
+      <ul class="asm-limits" id="notes"></ul>
+    </details>
+    <a class="btn btn-secondary" href="work.html">What the fleet did &rarr;</a>
+  </section>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=One%20fleet%2C%2035%2C523%20agents&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fagent-swarm-map%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/agent-swarm-map/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main>
+
+<footer class="ds-footer">
+  <div>
+    <span id="asof"></span>
+    <span>After METR’s agent map, a post by Jonas Geiping, and daemon-swarm.</span>
+    <span><a href="../../research.html">Research</a></span>
+  </div>
+</footer>
+
+<script src="data/flow.js"></script>
+<script src="data/places.js"></script>
+<script type="module" src="layout.js"></script>
+<script type="module" src="map.js"></script>
+<script src="data/data.js" defer></script>
+<script src="data/work.js" defer></script>
+<script type="module" src="page.js"></script>
+<script type="module" src="daemon.js"></script>
+</body>
+</html>

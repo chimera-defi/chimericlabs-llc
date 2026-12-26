@@ -1,0 +1,65 @@
+/* Fable — data-visualisation colours. Nocturne/Fable is a mono scheme (one accent),
+   so charts that encode categories need their own hues. These sit at the same
+   OKLCH lightness as accent-400 (~0.78) so they match the ramp in weight, and
+   none shares the accent hue (16°), so the accent still reads as "highlight". */
+:root{
+  --data-claude:#e0a872;   /* hue 65  — Claude (haiku, sonnet) */
+  --data-codex:#7fb0e6;    /* hue 250 — Codex gpt-6 / 6.1 */
+  --data-codex-old:#b9d3f0;/* Codex gpt-5.6 */
+  --data-grok:#8fc7c0;     /* hue 180 — Grok */
+  --data-pipeline:#c7a2ea; /* hue 300 — chained pipelines */
+  --data-haiku:#e0a872; --data-sonnet:#e58a7c; --data-luna:#a9c8ee; --data-sol:#7f9fe8; --data-astra:#c7a2ea;
+  --data-effort-low:#75798c; --data-effort-medium:#b2b6ca; --data-effort-high:#f3f5fe;
+  --data-frontier:var(--color-accent-400);   /* ring + dashed frontier line */
+  --data-focus:var(--color-text);            /* hovered / selected ring */
+  --data-grid:color-mix(in srgb,var(--color-text) 8%,transparent);
+  --data-beaten:color-mix(in srgb,var(--color-text) 7%,transparent);
+}
+
+/* Replay-only categorical steps: ten team hues, then the kind chart's faint alternating steps. */
+:root{
+  --replay-team-0:oklch(.75 .14 25);
+  --replay-team-1:oklch(.75 .14 61);
+  --replay-team-2:oklch(.75 .14 97);
+  --replay-team-3:oklch(.75 .14 133);
+  --replay-team-4:oklch(.75 .14 169);
+  --replay-team-5:oklch(.75 .14 205);
+  --replay-team-6:oklch(.75 .14 241);
+  --replay-team-7:oklch(.75 .14 277);
+  --replay-team-8:oklch(.75 .14 313);
+  --replay-team-9:oklch(.75 .14 349);
+  --replay-kind-0:oklch(.56 .06 18);
+  --replay-kind-1:oklch(.9 .06 51);
+  --replay-kind-2:oklch(.56 .06 84);
+  --replay-kind-3:oklch(.9 .06 117);
+  --replay-kind-4:oklch(.56 .06 150);
+  --replay-kind-5:oklch(.9 .06 183);
+  --replay-kind-6:oklch(.56 .06 216);
+  --replay-kind-7:oklch(.9 .06 249);
+  --replay-kind-8:oklch(.56 .06 282);
+  --replay-kind-9:oklch(.9 .06 315);
+  --replay-kind-10:oklch(.56 .06 348);
+}
+@media (prefers-color-scheme: light){:root{
+  --replay-team-0:oklch(.55 .14 25);
+  --replay-team-1:oklch(.55 .14 61);
+  --replay-team-2:oklch(.55 .14 97);
+  --replay-team-3:oklch(.55 .14 133);
+  --replay-team-4:oklch(.55 .14 169);
+  --replay-team-5:oklch(.55 .14 205);
+  --replay-team-6:oklch(.55 .14 241);
+  --replay-team-7:oklch(.55 .14 277);
+  --replay-team-8:oklch(.55 .14 313);
+  --replay-team-9:oklch(.55 .14 349);
+  --replay-kind-0:oklch(.4 .06 18);
+  --replay-kind-1:oklch(.74 .06 51);
+  --replay-kind-2:oklch(.4 .06 84);
+  --replay-kind-3:oklch(.74 .06 117);
+  --replay-kind-4:oklch(.4 .06 150);
+  --replay-kind-5:oklch(.74 .06 183);
+  --replay-kind-6:oklch(.4 .06 216);
+  --replay-kind-7:oklch(.74 .06 249);
+  --replay-kind-8:oklch(.4 .06 282);
+  --replay-kind-9:oklch(.74 .06 315);
+  --replay-kind-10:oklch(.4 .06 348);
+}}
