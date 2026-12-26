@@ -90,6 +90,12 @@ class DelegateYieldPass(unittest.TestCase):
         self.assertEqual({k: v["tokens"] for k, v in acc.items()}, {flash: 6 * 10 + 15, ("DeepSeek free", "DeepSeek V4.1 Flash Free", "2026-12-21"): 10})
         self.assertEqual(delegate_yield.attribution_of_coauthors("Fireworks Auto"), flash[:2])  # its commits land on the row its tokens do
 
+    def test_vertex_claude_snapshot_ids_canonicalize(self):
+        self.assertEqual(delegate_yield.model_of_id("claude-sonnet-4@20250514"), "Claude Sonnet 4")
+        self.assertEqual(delegate_yield.model_of_id("vertex/claude-3-5-sonnet@20240620"), "Claude Sonnet 3.5")
+        self.assertEqual(delegate_yield.attribution_of_text("vertex/claude-3-5-sonnet@20240620"),
+                         ("Claude Sonnet", "Claude Sonnet 3.5"))
+
     def test_model_names_canonicalize(self):
         self.assertEqual(delegate_yield.model_of_id("subq-savant"), "SubQ Savant")
         self.assertEqual(delegate_yield.model_of_id("SubQ Savant 1.5 Free"), "SubQ Savant 1.5")
