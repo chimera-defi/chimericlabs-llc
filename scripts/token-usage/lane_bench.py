@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Provider lane table fragment (LANE_BENCH.tsv DELEGATE_YIELD.csv DAILY_CSV OUT.html [OUT.json])."""
-import csv, html, json, os, re, statistics, sys
+import csv, html, json, math, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import delegate_yield
@@ -21,7 +21,7 @@ def num(v):
 def as_of_for(tsv_path):
     md = os.path.join(os.path.dirname(os.path.abspath(tsv_path)), "LANE_BENCH.md")
     try: text = check_input(md).open(encoding="utf-8").read()
-    except (OSError, ValueError): return ""
+    except OSError: return ""
     m = re.search(r"as of\s+([^;,\n]+)", text, re.I)
     return m.group(1).strip() if m else ""
 
@@ -35,11 +35,20 @@ def read_work(path):
         for r in reader:
             if (r.get("kind") or "").strip() != "work": continue
             lane = (r.get("lane") or "").strip()
-            def iv(k):
-                try: return int(float((r.get(k) or "0").strip()))
-                except ValueError: return 0
-            out[lane] = {"starts": iv("starts"), "ok": iv("success"), "timeouts": iv("timeouts"),
-                         "fails": iv("fails"), "median_s": num(r.get("median_s"))}
+            def count(k):
+                s = (r.get(k) or "").strip()
+                if s in ("", "-"): return 0
+                try: f = float(s)
+                except ValueError:
+                    raise ValueError(f"{path}: lane {lane!r} field {k} is not a number: {s!r}") from None
+                if not math.isfinite(f) or f < 0 or f != int(f):
+                    raise ValueError(f"{path}: lane {lane!r} field {k} must be a whole non-negative number, got {s!r}")
+                return int(f)
+            median = num(r.get("median_s"))
+            if median is not None and (not math.isfinite(median) or median < 0):
+                raise ValueError(f"{path}: lane {lane!r} field median_s must not be negative, got {r.get('median_s')!r}")
+            out[lane] = {"starts": count("starts"), "ok": count("success"), "timeouts": count("timeouts"),
+                         "fails": count("fails"), "median_s": median}
     return out
 
 def swarm_group(work, lanes):
@@ -85,7 +94,10 @@ def main():
     if len(sys.argv) not in (5, 6): sys.exit(__doc__)
     tsv_path, dy_path, daily_path, out_html = sys.argv[1:5]
     out_json = sys.argv[5] if len(sys.argv) == 6 else None
-    as_of, work = as_of_for(tsv_path), read_work(tsv_path)
+    try:
+        as_of, work = as_of_for(tsv_path), read_work(tsv_path)
+    except ValueError as error:
+        sys.exit(f"lane_bench: {error}")
     with check_input(dy_path).open(newline="", encoding="utf-8") as fh: dy = list(csv.DictReader(fh))
     with check_input(daily_path).open(newline="", encoding="utf-8") as fh: daily = list(csv.DictReader(fh))
     rows = []

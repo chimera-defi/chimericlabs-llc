@@ -19,11 +19,12 @@ import os
 import re
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import delegate_yield  # noqa: E402
-from safe_write import check_input, write_text  # noqa: E402
+from safe_write import check_input, refuse_symlinked_parent, write_text  # noqa: E402
 
 BULK_FILES = delegate_yield.BULK_FILES
 HISTORY_START = "2025-10-01"  # first day of the commit series; the page quotes commits since this date
@@ -174,19 +175,37 @@ LANE_COLUMN = {
 }
 
 
+def env_db_path(env_name, default):
+    """An env-provided delegate database: refuse one reached through a symlink before sqlite resolves it."""
+    value = os.environ.get(env_name)
+    if value is None:
+        return default
+    p = Path(value)
+    if p.is_symlink():
+        raise ValueError(f"refusing symlinked delegate database: {value}")
+    try:
+        refuse_symlinked_parent(p)
+    except ValueError:
+        raise ValueError(f"refusing delegate database under a symlinked directory: {value}") from None
+    return value
+
+
 def opencode_db_path():
-    return os.environ.get("TOKEN_USAGE_OPENCODE_DB", os.path.expanduser("~/.local/share/opencode/opencode.db"))
+    return env_db_path("TOKEN_USAGE_OPENCODE_DB", os.path.expanduser("~/.local/share/opencode/opencode.db"))
 
 
 def devin_db_path():
-    return os.environ.get("TOKEN_USAGE_DEVIN_DB", os.path.expanduser("~/.local/share/devin/cli/sessions.db"))
+    return env_db_path("TOKEN_USAGE_DEVIN_DB", os.path.expanduser("~/.local/share/devin/cli/sessions.db"))
 
 
 def local_delegate_tokens():
     """Per-day tokens from the opencode and Devin databases, by token column."""
     acc = defaultdict(delegate_yield.blank)
     delegate_yield.opencode_tokens(acc, opencode_db_path(), bucket=lambda d: d)
-    delegate_yield.box_tokens(acc, delegate_yield.telemetry_db(), opencode_db_path(), bucket=lambda d: d)
+    telemetry = delegate_yield.telemetry_db()
+    if "SWARM_TELEMETRY_DB" in os.environ:
+        telemetry = env_db_path("SWARM_TELEMETRY_DB", telemetry)
+    delegate_yield.box_tokens(acc, telemetry, opencode_db_path(), bucket=lambda d: d)
     delegate_yield.devin_tokens(acc, devin_db_path(), bucket=lambda d: d)
     out = defaultdict(int)
     for (lane, day), a in acc.items():
