@@ -153,7 +153,7 @@ def weekly_chart(data, claude_from):
            '<div class="wc-plot"><div class="wc-bars" role="img" aria-label="Weekly tokens by provider, stacked">']
     for w in weeks:
         tip = f"Week of {day(w['week'])} {w['week'][:4]}: " + ", ".join(
-            f"{name} {big(w[k]) if w[k] else 0}" for name, k, _ in providers)
+            f"{name} {big(w[k]) if w[k] else ('–' if w.get('unmeasured', {}).get(k) else 0)}" for name, k, _ in providers)
         segs = []
         for name, key, css in providers:
             if w[key]:
