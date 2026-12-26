@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v7
@@ -58,3 +60,9 @@ jobs:
 
       - name: Page numbers agree with research/data
         run: python3 scripts/data/check_data.py
+
+      - name: Changed research pages keep their headings and charts
+        if: github.event_name == 'pull_request'
+        run: |
+          base=$(git merge-base "origin/${{ github.base_ref }}" HEAD)
+          python3 scripts/check_page_inventory.py "$base" HEAD
