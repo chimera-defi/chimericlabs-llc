@@ -323,6 +323,7 @@ export function createClouds(renderer) {
     uniforms: u,
     get samples() { return n; },
     deckTopAt(x, z) {                              // CPU copy of the deck height (no holes, no noise), for camera limits and drops
+      if (!Number.isFinite(x) || !Number.isFinite(z)) return u.hfP.value.y;
       const p = u.hfP.value, fx = ((((x + p.w) * p.x) % 1) + 1) % 1 * HF - .5, fz = (((z * p.x) % 1) + 1) % 1 * HF - .5, ix = Math.floor(fx), iz = Math.floor(fz), ax = fx - ix, az = fz - iz;
       const g = (i, j) => deckData[((iz + j + HF) % HF) * HF + (ix + i + HF) % HF] / 255;
       let hv = (g(0, 0) * (1 - ax) + g(1, 0) * ax) * (1 - az) + (g(0, 1) * (1 - ax) + g(1, 1) * ax) * az, k = u.covK.value;
@@ -347,9 +348,16 @@ export function createClouds(renderer) {
     },
     composite(whaleTex) { cu.A.value = rt[cur].textures[0]; cu.B.value = rt[cur].textures[1]; cu.W.value = whaleTex; renderer.render(comp, oc); },   // cloud in front, whale, cloud and sky behind
     setBlobs(list, bounds) {                       // list: [{p:[x,y,z], r, v:[x,y,z] stretch, a}], bounds: up to 2 [x,y,z,r]
-      const k = Math.min(MAXB, list.length); u.nBlob.value = k;
-      for (let i = 0; i < k; i++) { const b = list[i]; u.blobA.value[i].set(...b.p, b.r); u.blobB.value[i].set(...b.v, b.a); }
-      for (let i = 0; i < 2; i++) u.bound.value[i].set(...(bounds[i] || [0, 0, 0, 0]));
+      const fin = (v, d = 0) => { const n = Number(v); return Number.isFinite(n) ? n : d; }, vec = a => [fin(a?.[0]), fin(a?.[1]), fin(a?.[2])];
+      const keep = [];
+      for (const b of list || []) {
+        if (!b || typeof b !== 'object') continue;
+        keep.push({ p: vec(b.p), v: vec(b.v), r: fin(b.r), a: fin(b.a) });
+        if (keep.length >= MAXB) break;
+      }
+      u.nBlob.value = keep.length;
+      keep.forEach((b, i) => { u.blobA.value[i].set(...b.p, b.r); u.blobB.value[i].set(...b.v, b.a); });
+      for (let i = 0; i < 2; i++) { const q = bounds?.[i]; u.bound.value[i].set(fin(q?.[0]), fin(q?.[1]), fin(q?.[2]), fin(q?.[3])); }
     },
   };
 }

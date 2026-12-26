@@ -188,6 +188,7 @@ for (const [index, label] of ["$100K", "$500K", "$2M"].entries()) {
   const node = button(label, "btn btn-secondary btn-toggle", () => {
     state.scenario = index;
     setPressed(scenarioButtons, node);
+    investDone.hidden = true;
     renderInvest();
   });
   scenarioButtons.push(node);
@@ -463,7 +464,7 @@ sideButtons.push($("#mkt-yes"), $("#mkt-no"));
 $("#mkt-yes").addEventListener("click", () => { state.side = "yes"; mktDone.hidden = true; renderTrade(); });
 $("#mkt-no").addEventListener("click", () => { state.side = "no"; mktDone.hidden = true; renderTrade(); });
 for (const node of document.querySelectorAll("[data-add-mkt]")) {
-  node.addEventListener("click", () => { mktAmount.value = (Number(mktAmount.value) || 0) + Number(node.dataset.addMkt); renderTrade(); });
+  node.addEventListener("click", () => { mktAmount.value = (Number(mktAmount.value) || 0) + Number(node.dataset.addMkt); mktDone.hidden = true; renderTrade(); });
 }
 mktAmount.addEventListener("input", () => { mktDone.hidden = true; renderTrade(); });
 $("#mkt-cta").addEventListener("click", () => {
