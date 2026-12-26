@@ -15,9 +15,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from safe_write import check_input, write_text  # noqa: E402
 
-H = Path(sys.argv[1]); OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else H
-through = check_input(H/'data_through.txt').read_text().strip()
-t = datetime.fromisoformat(through)
+H = Path(sys.argv[1]) if len(sys.argv) > 1 else sys.exit('usage: last7.py HANDOFF_DIR [OUT_DIR]')
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else H
+try:
+    through = check_input(H/'data_through.txt').read_text().strip()
+except (OSError, ValueError) as error:
+    sys.exit(f'last7: {error}')
+try:
+    t = datetime.fromisoformat(through)
+except ValueError:
+    sys.exit(f'last7: data_through.txt is not an ISO date: {through[:60]!r}')
 t = t.replace(tzinfo=UTC) if t.tzinfo is None else t.astimezone(UTC)
 today = t.date()
 days = [(today - timedelta(days=n)).isoformat() for n in range(7, 0, -1)]
@@ -31,19 +38,28 @@ def cache_read_weight(model):
     return Decimal('.1')
 
 
-claude = defaultdict(lambda: {'fresh_input': 0, 'output': 0, 'cache_write': 0, 'cache_read': 0, 'weighted': Decimal(0)})
-for r in csv.DictReader(check_input(H/'claude_daily_dim.csv').open()):
-    if r['model'] == '<synthetic>': continue
-    c = claude[r['date']]
-    c['fresh_input'] += int(r['input']); c['output'] += int(r['output'])
-    c['cache_write'] += int(r['cache_creation']); c['cache_read'] += int(r['cache_read'])
-    c['weighted'] += int(r['input']) + int(r['cache_creation']) + int(r['output']) + cache_read_weight(r['model'])*int(r['cache_read'])
-codex = defaultdict(lambda: {'fresh_input': 0, 'cached_input': 0, 'output': 0})
-for r in csv.DictReader(check_input(H/'codex_daily_split.csv').open()):
-    c = codex[r['date']]
-    c['fresh_input'] += int(r['fresh_input']); c['cached_input'] += int(r['cached_input']); c['output'] += int(r['output'])
-# Own-token totals come from the corrected series the daily table and the main chart use; the event-date split only supplies fresh and output.
-corrected = {r['date']: int(r['own_tokens_corrected']) for r in csv.DictReader(check_input(H/'codex_daily_corrected.csv').open())}
+def csv_rows(name):
+    try:
+        return list(csv.DictReader(check_input(H / name).open()))
+    except (OSError, ValueError) as error:
+        sys.exit(f'last7: {error}')
+
+try:
+    claude = defaultdict(lambda: {'fresh_input': 0, 'output': 0, 'cache_write': 0, 'cache_read': 0, 'weighted': Decimal(0)})
+    for r in csv_rows('claude_daily_dim.csv'):
+        if r['model'] == '<synthetic>': continue
+        c = claude[r['date']]
+        c['fresh_input'] += int(r['input']); c['output'] += int(r['output'])
+        c['cache_write'] += int(r['cache_creation']); c['cache_read'] += int(r['cache_read'])
+        c['weighted'] += int(r['input']) + int(r['cache_creation']) + int(r['output']) + cache_read_weight(r['model'])*int(r['cache_read'])
+    codex = defaultdict(lambda: {'fresh_input': 0, 'cached_input': 0, 'output': 0})
+    for r in csv_rows('codex_daily_split.csv'):
+        c = codex[r['date']]
+        c['fresh_input'] += int(r['fresh_input']); c['cached_input'] += int(r['cached_input']); c['output'] += int(r['output'])
+    # Own-token totals come from the corrected series the daily table and the main chart use; the event-date split only supplies fresh and output.
+    corrected = {r['date']: int(r['own_tokens_corrected']) for r in csv_rows('codex_daily_corrected.csv')}
+except (KeyError, ValueError, TypeError) as error:
+    sys.exit(f'last7: bad input row: {error}')
 for d, x in codex.items():
     if d not in corrected: raise SystemExit(f'codex_daily_corrected.csv has no row for {d}')
     if d in corrected: x['cached_input'] = max(0, corrected[d] - x['fresh_input'] - x['output'])

@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from safe_write import check_input, write_bytes  # noqa: E402
 
-ACQ, H = Path(sys.argv[1]), Path(sys.argv[2])
+ACQ, H = (Path(sys.argv[1]), Path(sys.argv[2])) if len(sys.argv) > 2 else sys.exit('usage: sync_handoff.py ACQ_DIR HANDOFF_DIR')
 ACQ_ROOT = ACQ.resolve()
 SUBDIRS = ['.', 'data_refresh', 'ledger', 'commits', 'loc', 'models', 'eth2']
 def safe_source(path):

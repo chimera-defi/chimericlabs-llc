@@ -14,6 +14,7 @@ from safe_write import is_inside, write_text  # noqa: E402
 
 
 ROOT = os.path.expanduser('~/.claude/projects')
+OUT_CSV = sys.argv[1] if len(sys.argv) > 1 else sys.exit('usage: advisor_scan.py OUT_CSV [SINCE_YYYY-MM-DD]')
 SINCE = sys.argv[2] if len(sys.argv) > 2 else '2026-07-01'
 
 
@@ -43,5 +44,5 @@ if __name__ == '__main__':
     buf = io.StringIO()
     w = csv.writer(buf); w.writerow('date,model,calls,input,cache_write,cache_read,output'.split(','))
     for (day, model), a in sorted(agg.items()): w.writerow([day, model, *a])
-    write_text(sys.argv[1], buf.getvalue())
+    write_text(OUT_CSV, buf.getvalue())
     print(f'{len(files)} transcripts, {len(seen)} advisor calls, {min((k[0] for k in agg), default="-")}..{max((k[0] for k in agg), default="-")}')

@@ -56,7 +56,7 @@ def parse(path):
 
 
 def main():
-    out = sys.argv[1]
+    out = sys.argv[1] if len(sys.argv) > 1 else sys.exit('usage: error_families.py OUT_CSV')
     root = os.path.expanduser(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects'))
     paths = [p for p in transcripts(root) if is_inside(root, p)]
     total = collections.Counter()

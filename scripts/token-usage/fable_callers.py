@@ -360,8 +360,13 @@ def refuse_input(path):
         raise SystemExit(f"fable_callers: refusing symlinked input: {path}")
 
 
+def flag_value(flag):
+    i = sys.argv.index(flag)
+    return sys.argv[i + 1] if i + 1 < len(sys.argv) else sys.exit(f'fable_callers: {flag} needs a value')
+
 def main():
-    out = sys.argv[1]; merge = sys.argv[sys.argv.index("--merge") + 1] if "--merge" in sys.argv else None
+    out = sys.argv[1] if len(sys.argv) > 1 else sys.exit('usage: fable_callers.py OUT.json [--reuse] [--merge DATA.json] [--snippet SECTION10.html]')
+    merge = flag_value("--merge") if "--merge" in sys.argv else None
     if merge:
         refuse_input(merge)
     if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out):
@@ -378,10 +383,10 @@ def main():
         if merged is not None:
             m = merged["mcp"]["summary"]
         else:
-            mcp_data = sys.argv[sys.argv.index("--mcp-data") + 1]
+            mcp_data = flag_value("--mcp-data") if "--mcp-data" in sys.argv else sys.exit('fable_callers: --snippet needs --merge or --mcp-data DATA.json')
             refuse_input(mcp_data)
             m = masked(load_json(mcp_data)["mcp"]["summary"])
-        write_text(sys.argv[sys.argv.index("--snippet") + 1], snippet(block, m))
+        write_text(flag_value("--snippet"), snippet(block, m))
     if merge:
         merged["traffic"] = block
         write_text(merge, json.dumps(merged, indent=2, ensure_ascii=False) + "\n")
