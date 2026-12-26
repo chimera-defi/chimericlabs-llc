@@ -32,4 +32,19 @@ class T(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("Weekly limit: 50% used, read 2026-11-26 15:00:00 UTC.", p.note["sections"]["changes"])
 
+    def test_recovered_split_around_first_measured_day(self):
+        recovered = lambda d, v: dict(row(d), tokens_claude=str(v), claude_token_status="recovered")
+        with tempfile.TemporaryDirectory() as t:
+            P = lambda n: os.path.join(t, n)
+            rows = [recovered("2026-06-09", 700000000), recovered("2026-09-11", 300000000)]
+            for n in ("old.json", "new.json"):
+                with open(P(n), "w") as f: json.dump({"data_through": "2026-09-11 09:00:00 UTC", "daily": rows, "claude_measured": {"from": "2026-07-10"}}, f)
+            with open(P("d.csv"), "w", newline="") as f:
+                w = csv.DictWriter(f, COLS); w.writeheader(); w.writerows(rows)
+            with open(P("w.csv"), "w") as f: f.write("date,week_reset,percent_used,sampled_at\n2026-09-11,2026-09-14T00:00:00+00:00,50,\n")
+            with open(P("c.csv"), "w") as f: f.write("date,section,text\n")
+            subprocess.run([sys.executable, "-I", os.path.join(HERE, "update_note.py"), P("old.json"), P("new.json"), P("d.csv"), P("w.csv"), P("o.json"), P("c.csv")], check=True, capture_output=True)
+            with open(P("o.json")) as f: note = json.load(f)
+        self.assertIn("That total includes 1.0B Claude tokens from days when all Claude records were recovered: 0.7B before 10 Jul, 0.3B since.", note["sections"]["gaps"])
+
 if __name__ == "__main__": unittest.main()
