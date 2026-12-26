@@ -325,7 +325,9 @@ export function createClouds(renderer) {
     deckTopAt(x, z) {                              // CPU copy of the deck height (no holes, no noise), for camera limits and drops
       const p = u.hfP.value, fx = ((((x + p.w) * p.x) % 1) + 1) % 1 * HF - .5, fz = (((z * p.x) % 1) + 1) % 1 * HF - .5, ix = Math.floor(fx), iz = Math.floor(fz), ax = fx - ix, az = fz - iz;
       const g = (i, j) => deckData[((iz + j + HF) % HF) * HF + (ix + i + HF) % HF] / 255;
-      return p.y + p.z * ((g(0, 0) * (1 - ax) + g(1, 0) * ax) * (1 - az) + (g(0, 1) * (1 - ax) + g(1, 1) * ax) * az);
+      let hv = (g(0, 0) * (1 - ax) + g(1, 0) * ax) * (1 - az) + (g(0, 1) * (1 - ax) + g(1, 1) * ax) * az, k = u.covK.value;
+      hv = k >= 0 ? hv + (Math.sqrt(hv) - hv) * k + .12 * k : (hv + .4 * k) / (1 + .4 * k);
+      return p.y + p.z * hv + Math.min(hv, 0) * 2.5;
     },
     whaleDistance(scene, cam, w, h) {             // the march reads this to stop at the whale's surface
       if (dist.width !== w || dist.height !== h) dist.setSize(w, h);
