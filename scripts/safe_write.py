@@ -1,5 +1,6 @@
 """Atomic text/bytes writes that replace symlinks instead of following them, and the two plain readers the scripts share."""
 import csv
+import datetime as dt
 import json
 import os
 import tempfile
@@ -85,3 +86,8 @@ def check_input(path):
 def sqlite_uri(path):
     """Read-only SQLite URI with the path percent-encoded, so '?', '#' and '%' stay part of the filename."""
     return "file:" + quote_from_bytes(os.fsencode(str(Path(path).resolve())), safe=b"/") + "?mode=ro"
+
+
+def utc(value):
+    t = dt.datetime.fromisoformat(value)
+    return t.replace(tzinfo=dt.UTC) if t.tzinfo is None else t.astimezone(dt.UTC)

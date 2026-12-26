@@ -299,8 +299,13 @@ def public_row(name, billing, m, j, basis, most):
 def about_lowest(rows):
     """The cheapest landed build, and every other whose gap to it chance alone could give (95%) for so few landings."""
     low = min(rows, key=lambda r: (r["cents_per_landed_build"], -r["build_lands"], r["provider"]), default=None)
-    return [r for r in rows if r is low or math.log(r["cents_per_landed_build"] / low["cents_per_landed_build"])
-            < 1.96 * math.sqrt(1 / r["build_lands"] + 1 / low["build_lands"])]
+    if low is None:
+        return []
+    if low["cents_per_landed_build"] == 0:
+        return [r for r in rows if r["cents_per_landed_build"] == 0]
+    return [r for r in rows if r is low or (r["cents_per_landed_build"] > 0 and
+            math.log(r["cents_per_landed_build"] / low["cents_per_landed_build"])
+            < 1.96 * math.sqrt(1 / r["build_lands"] + 1 / low["build_lands"]))]
 
 
 def build(con, until, meters=None, readings=None):
