@@ -180,6 +180,12 @@ def main():
                 sys.exit(f'{fid}: {key} {f[key]} is outside the repo')
             if not target.is_file():
                 sys.exit(f'{fid}: {key} {f[key]} is missing')
+    film_ids = [f["id"] for f in data["films"]]
+    duplicate = sorted({i for i in film_ids if film_ids.count(i) > 1})
+    if duplicate:
+        sys.exit(f"films.json: duplicate film id {duplicate[0]}")
+    if "credits" in film_ids:
+        sys.exit('films.json: film id "credits" collides with the credits anchor')
     root = ROOT if DIR.absolute().is_relative_to(Path(ROOT).absolute()) else DIR
     if not share.inside_root(root, page):
         sys.exit("research/filmkit/index.html: refusing to read or write outside the repo")
