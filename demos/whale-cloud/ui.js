@@ -99,7 +99,10 @@ export const mountUI = live => {
     sync();
   };
   for (const id of modes) $(id).onclick = () => setCam(id);
-  play.onclick = () => { live.setPlay(!live.playing); last = live.playing ? performance.now() : null; sync(); };
+  play.onclick = () => {
+    if (p.cam === 'ride') return;
+    live.setPlay(!live.playing); last = live.playing ? performance.now() : null; sync();
+  };
   time.oninput = () => { live.setT(+time.value); last = null; sync(); };
   more.onclick = () => setPanel(panel.hidden);
   $('reset').onclick = () => {
