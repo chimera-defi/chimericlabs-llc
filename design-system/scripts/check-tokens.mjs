@@ -15,6 +15,7 @@ const patterns = [
   /\bcolor\(\s*(?!var\(|from\b)[\w-]+\s+[\d.]/,                              // color(display-p3 1 0 0)
   new RegExp(`(?:color|background(?:-color)?|border(?:-[a-z]+)*|fill|stroke|outline(?:-color)?|box-shadow)\\s*:[^;{}]*\\b(?:${named})\\b`), // named colour values
   new RegExp(`\\.style\\.(?:color|background\\w*|fill|stroke|borderColor)\\s*=\\s*["'\`][^"'\`]*(?:\\b(?:${named})\\b|${hex})`), // node.style.color = "..."
+  new RegExp(`\\b(?:color-mix|light-dark)\\([^)]*(?<![\\w-])(?:${named})\\b`), // literals inside color-mix()/light-dark(), whose args carry no property in front
 ];
 // field-lab and research pages keep their own frozen Field Lab palette, dispatchbench/ is the bench report downloaded for local preview; this checks the rest
 const skipDirs = new Set(["node_modules", ".git", "tokens", "guidelines", "field-lab", "research", "dispatchbench"]);

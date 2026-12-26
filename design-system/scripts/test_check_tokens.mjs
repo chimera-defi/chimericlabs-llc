@@ -8,6 +8,7 @@ import { join } from "node:path";
 
 const script = new URL("./check-tokens.mjs", import.meta.url).pathname;
 const h = (digits) => "#" + digits; // built, not spelled out: this file is checked too
+const w = (...letters) => letters.join(""); // same: colour words are built, not spelled
 let failed = 0;
 
 const case_ = (name, html, wantFail) => {
@@ -29,5 +30,6 @@ case_("unquoted 6-digit hex attribute", `<svg><rect stroke=${h("ff0000")}/></svg
 case_("hex in a style block", `<style>.a { color: ${h("ff0000")}; }</style>`, true);
 case_("hex in prose", `<p>spec ${h("5975")} and ACDC ${h("193")}</p>`, false);
 case_("hex in an HTML comment", `<p>text</p>\n<!-- the old accent was ${h("ff6a3a")} -->\n`, false);
+case_("named colours inside color-mix", `<style>.a{background:color-mix(in srgb, ${w("r", "e", "d")}, ${w("b", "l", "u", "e")})}</style>`, true);
 
 process.exit(failed ? 1 : 0);
