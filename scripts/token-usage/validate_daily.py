@@ -46,8 +46,9 @@ def check_unattributed_weekly(week_rows, now=None):
     if not complete: return []
     latest = complete[-1]
     prior_week = (datetime.date.fromisoformat(latest) - datetime.timedelta(days=7)).isoformat()
+    if prior_week not in by_week: return []
     n, u = by_week[latest]; share = 100 * u / n if n else 0.0
-    pn, pu = by_week.get(prior_week, (0, 0)); prior = 100 * pu / pn if pn else 0.0
+    pn, pu = by_week[prior_week]; prior = 100 * pu / pn if pn else 0.0
     if share > 5.0 and share - prior > 5.0:
         return [f"unattributed swarm commits week {latest}: {u}/{n} ({share:.1f}%), over 5% and up {share - prior:.1f} points from {prior_week} ({prior:.1f}%)"]
     return []

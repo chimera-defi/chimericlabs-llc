@@ -1,6 +1,6 @@
-import json, requests, threading
+import json, threading
 from concurrent.futures import ThreadPoolExecutor
-from bench import run, OUT
+from bench import run, OUT, fetch_media
 P = {
  "props": "Painted gouache sheet in a Ghibli-inspired style: six small objects well apart on a fully transparent background, hard clean edges, no shadows and no ground: a brass bicycle bell, a folded paper crane, a ticket stub, a red conductor cap, a yellow scarf, a small brown suitcase. No text, no people.",
  "fear": "Ghibli-style anime film still: a boy and a girl on a seaside path at dusk, both frightened, eyes wide, faces pale, backing away from a giant white wolf looming at the edge of frame. The boy's open empty hands tremble; their pet paper bird is gone. Soft painterly light, no text.",
@@ -17,7 +17,7 @@ def job(a):
     with lock: spent[0] += d.get("cost", 0) or 0
     try:
         u = d["result"]["images"][0]["url"]; u = u[0] if isinstance(u, list) else u
-        f = OUT / f"{m}__{p}.jpg"; f.write_bytes(requests.get(u, timeout=60).content); rec["file"] = f.name
+        f = OUT / f"{m}__{p}.jpg"; f.write_bytes(fetch_media(u, timeout=60)); rec["file"] = f.name
     except Exception as e: rec["dl"] = repr(e)
     rec["cost"] = d.get("cost"); rec["status"] = d.get("status")
     print(m, p, rec.get("status"), rec.get("seconds"), rec.get("cost"), rec.get("file") or rec.get("error") or rec.get("dl"), flush=True)

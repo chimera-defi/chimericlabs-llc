@@ -565,7 +565,17 @@ def _pr_list_since(entry):
         return START
 
 
+REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def _safe_repo(repo):
+    s = str(repo or "")
+    return ".." not in s and bool(REPO_RE.fullmatch(s))
+
+
 def _search_merged_prs(repo, entry):
+    if not _safe_repo(repo):
+        return [], None
     cached = _cached_pr_list(entry)
     since = _pr_list_since(entry)
     try:
@@ -590,7 +600,7 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
     commit_rows = rows(commits_csv) if os.path.isfile(commits_csv) else []
     projects = {r["project"] for r in commit_rows if r.get("scope") != "third_party" and _utc_day(r.get("date_utc")) >= START}
     on_main = {r.get("sha", "")[:12] for r in commit_rows if r.get("on_main") == "1"}
-    repos = sorted({mapping[p] for p in projects if p in mapping})
+    repos = sorted({mapping[p] for p in projects if p in mapping and _safe_repo(mapping[p])})
     list_cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_list.json")
     list_cache = _load_json(list_cache_path)
     if list_cache.get("ver") != PR_LIST_CACHE_VERSION or list_cache.get("start") != START or not isinstance(list_cache.get("repos"), dict):
@@ -618,6 +628,8 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
     cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_commits.json")
     cache = _load_json(cache_path)
     def commits_lane(repo, num):
+        if not _safe_repo(repo) or not re.fullmatch(r"\d{1,10}", str(num or "")):
+            return None, None, []
         key = f"{repo}#{num}"
         if key in cache: items = cache[key]
         else:

@@ -18,7 +18,7 @@ check_one() {  # prints a failure as "code size<TAB>path" or "STALE<TAB>path" (p
   tmp=$(mktemp) || { printf '000 0\t%s\n' "$page"; return; }
   read -r code size < <(fetch "$page" "$tmp")
   if [ "$code" != 200 ] || [ "${size:-0}" -eq 0 ]; then printf '%s %s\t%s\n' "$code" "$size" "$page"
-  elif [ "$(sha256sum <"$tmp" | cut -d' ' -f1)" != "$(if [ -n "$hashes" ]; then awk -v p="$page" 'substr($0,67)==p {print substr($0,1,64); exit}' "$hashes"; else sha256sum <"$site/$page" | cut -d' ' -f1; fi)" ]; then printf 'STALE\t%s\n' "$page"; fi
+  elif [ "$(sha256sum <"$tmp" | cut -d' ' -f1)" != "$(if [ -n "$hashes" ]; then p="$page" awk 'substr($0,67)==ENVIRON["p"] {print substr($0,1,64); exit}' "$hashes"; else sha256sum <"$site/$page" | cut -d' ' -f1; fi)" ]; then printf 'STALE\t%s\n' "$page"; fi
   rm -f "$tmp"
 }
 export -f fetch check_one
@@ -42,6 +42,9 @@ else
   mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
 fi
 if [ ${#pages[@]} -eq 0 ]; then echo "check_live_pages: no .html pages in $site" >&2; exit 1; fi
+# A page name goes raw into the request URL, so only name-shaped paths may be fetched.
+unsafe=$(printf '%s\n' "${pages[@]}" | grep -Ev '^[A-Za-z0-9][A-Za-z0-9 ._/-]*$'; printf '%s\n' "${pages[@]}" | grep -E '(^|/)\.\.(/|$)')
+if [ -n "$unsafe" ]; then echo "check_live_pages: unsafe page name" >&2; exit 2; fi
 mapfile -t bad < <(check "${pages[@]}")
 # Two batch retries 20 s apart, in case the CDN is still catching up.
 for _ in 1 2; do
