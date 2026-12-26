@@ -150,6 +150,13 @@ class ExplainerCopy(unittest.TestCase):
         self.assertEqual(bec.article(html), "<article>A</article>")
         self.assertEqual(bec.pictures(html), ['<figure class="pic">1</figure>', '<figure class="pic">2</figure>'])
 
+    def test_shared_pictures(self):
+        pic = lambda key, body: f'<figure class="pic"><svg><title id="{key}">{body}</title></svg></figure>'
+        self.assertEqual(bec.shared_pictures(pic("a", 1) + pic("b", 1), pic("b", 1) + pic("c", 1)), 1)
+        self.assertEqual(bec.shared_pictures("", pic("a", 1)), 0)
+        self.assertIsNone(bec.shared_pictures(pic("a", 1), pic("a", 2)))
+        self.assertIsNone(bec.shared_pictures(pic("a", 1), pic("a", 1) * 2))
+
 
 class ShareCards(unittest.TestCase):
     def _site(self, tmp):

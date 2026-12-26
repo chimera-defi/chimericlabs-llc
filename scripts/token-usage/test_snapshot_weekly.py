@@ -35,6 +35,12 @@ class WeeklyUsage(unittest.TestCase):
             with self.subTest(line=line), self.assertRaises(SystemExit):
                 self.read(line)
 
+    def test_unreadable_reset_fails_closed_with_a_message(self):
+        for bad in ("Dex 12, 4pm (Europe/Berlin)", "Dec 32, 4pm (Europe/Berlin)", "Dec 12, 4:75pm (Europe/Berlin)",
+                    "Dec 12, 4pm (Europe/Nowhere)", "Dec 12, 4pm (/etc)"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(SystemExit, "^snapshot_weekly: "):
+                self.read(self.new.replace("Dec 12, 4pm (Europe/Berlin)", bad))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -47,6 +47,14 @@ class PageInventory(unittest.TestCase):
         self.git("commit", "-q", "-m", message)
         return self.git("rev-parse", "HEAD").strip()
 
+    def test_a_revision_that_does_not_resolve_fails_the_gate(self):
+        base = self.commit(BASE)
+        for pair in ((base, "nope"), ("", base)):
+            with self.subTest(pair=pair):
+                out = run(self.repo, *pair)
+                self.assertEqual(out.returncode, 1)
+                self.assertIn("not a commit", out.stderr)
+
     def test_a_heading_that_leaves_the_page_is_a_finding(self):
         base = self.commit(BASE)
         head = self.commit("<html><body><h2>Method</h2></body></html>")

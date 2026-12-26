@@ -8,6 +8,7 @@ import { join } from "node:path";
 
 const script = new URL("./check-tokens.mjs", import.meta.url).pathname;
 const h = (digits) => "#" + digits; // built, not spelled out: this file is checked too
+const w = (...letters) => letters.join(""); // same: colour words are built, not spelled
 let failed = 0;
 
 const case_ = (name, html, wantFail) => {
@@ -29,5 +30,10 @@ case_("unquoted 6-digit hex attribute", `<svg><rect stroke=${h("ff0000")}/></svg
 case_("hex in a style block", `<style>.a { color: ${h("ff0000")}; }</style>`, true);
 case_("hex in prose", `<p>spec ${h("5975")} and ACDC ${h("193")}</p>`, false);
 case_("hex in an HTML comment", `<p>text</p>\n<!-- the old accent was ${h("ff6a3a")} -->\n`, false);
+case_("named colours inside color-mix", `<style>.a{background:color-mix(in srgb, ${w("r", "e", "d")}, ${w("b", "l", "u", "e")})}</style>`, true);
+case_("named colour after a var() inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--accent) 40%, ${w("r", "e", "d")})}</style>`, true);
+case_("tokens named after a colour inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--${w("r", "e", "d")}), var(--${w("b", "l", "u", "e")}-2))}</style>`, false);
+case_("named colour after a nested var() inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--x, var(--y)), ${w("r", "e", "d")})}</style>`, true);
+case_("named colour inside a nested function argument", `<style>.a{background:color-mix(in srgb, var(--x, ${w("r", "g", "b")}(0 0 0)), ${w("r", "e", "d")})}</style>`, true);
 
 process.exit(failed ? 1 : 0);

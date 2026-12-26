@@ -16,6 +16,9 @@ from html.parser import HTMLParser
 BLOCKS = ("table", "svg", "figure")
 def git(repo, *args):
     return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True).stdout
+def resolves(repo, rev):
+    return subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", rev + "^{commit}"],
+                          capture_output=True, text=True).returncode == 0
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -58,6 +61,9 @@ def main():
     ap.add_argument("head")
     ap.add_argument("--repo", default=".")
     a = ap.parse_args()
+    for rev in (a.base, a.head):
+        if not resolves(a.repo, rev):
+            sys.exit(f"check_page_inventory: not a commit: {rev}")
     changed = [p for p in git(a.repo, "diff", "--name-only", a.base, a.head, "--", "research").split() if p.endswith("/index.html")]
     waived = [m.strip().lower() for m in re.findall(r"removes:\s*(.+)", git(a.repo, "log", "--format=%B", f"{a.base}..{a.head}"))]
     out = []

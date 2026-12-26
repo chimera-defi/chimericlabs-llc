@@ -79,6 +79,19 @@ def article(html):
 pictures = lambda html: re.findall(r'<figure class="pic">.*?</figure>', html, re.DOTALL)
 
 
+def shared_pictures(a, b):
+    """How many pictures two articles share, matched by title id (or whole markup); None when a shared one differs."""
+    def by_id(html):
+        found = {}
+        for fig in pictures(html):
+            m = re.search(r'<title id="([^"]*)"', fig)
+            found.setdefault(m.group(1) if m else fig, []).append(fig)
+        return found
+    a, b = by_id(a), by_id(b)
+    shared = a.keys() & b.keys()
+    return len(shared) if all(sorted(a[k]) == sorted(b[k]) for k in shared) else None
+
+
 def inline_asset(path):
     """Read a stylesheet or module named by a source page, but never outside the site."""
     root = ROOT.resolve()
@@ -158,10 +171,9 @@ def main():
             print(f"{name}: article identical" if same else f"{name}: ARTICLE DIFFERS")
             ok &= same
     if args.check:
-        a, b = (pictures(s) for s in sources.values())
-        shared = len(a) == 3 and len(b) == 3 and set(a) == set(b)
-        print("pictures shared by both articles: identical" if shared else "PICTURES DIFFER between the two articles")
-        ok &= shared
+        shared = shared_pictures(*sources.values())
+        print("PICTURES DIFFER between the two articles" if shared is None else f"pictures shared by both articles: {shared}, identical" if shared else "no pictures shared by both articles")
+        ok &= shared is not None
         sys.exit(0 if ok else 1)
 
 

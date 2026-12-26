@@ -41,6 +41,24 @@ class EmptyAndMalformedInput(unittest.TestCase):
             parser.close()
             self.assertEqual("".join(parser.output), "<p>ok</p>")
 
+    def test_nonadditive_daily_empty_series_keeps_the_old_output(self):
+        columns = {
+            "grok_requests_daily.csv": "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens",
+            "dispatchbench_requests_daily.csv": "date,requests,input,cached_subset,output",
+            "delegate_router_daily.csv": "date,invocations,wrapper_input_tokens,wrapper_output_tokens",
+            "server_task_runs_daily.csv": "date,agent,runs,input,cached_input,output",
+        }
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            for name, header in columns.items():
+                row = "2026-12-01," + ",".join("1" for _ in header.split(",")[1:]) if name.startswith("grok") else ""
+                (root / name).write_text(f"{header}\n{row}\n")
+            (root / "out.json").write_text("old")
+            p = run("token-usage/nonadditive_daily.py", d, str(root / "out.json"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("no rows for Benchmark, Router, Task runs", p.stderr)
+            self.assertEqual((root / "out.json").read_text(), "old")
+
     def test_explainer_copy_without_argument_prints_usage(self):
         p = run("build_explainer_copy.py")
         self.assertEqual(p.returncode, 1)

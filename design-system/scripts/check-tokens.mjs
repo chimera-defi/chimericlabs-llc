@@ -32,6 +32,21 @@ const markupOnly = (src) => src.replace(/(<(style|script)\b[\s\S]*?<\/\2>)|(<!--
   (m, raw, _tag, comment) => raw ?? (comment ? comment.replace(/[^\n]/g, " ") : m.replace(/[^\n>]/g, " ")));
 // A custom-property name such as var(--blue) is a reference, not a named colour.
 const dropVarNames = (line) => line.replace(/var\(--[\w-]+/g, "var(");
+// Named colour literals inside color-mix()/light-dark() args, which carry no property in front.
+const colorFunc = /\b(?:color-mix|light-dark)\(/g;
+const namedColor = new RegExp(`(?<![\\w-])(?:${named})\\b`);
+const hasNamedInColorFunc = (text) => {
+  for (const m of text.matchAll(colorFunc)) {
+    let depth = 1, i = m.index + m[0].length;
+    while (i < text.length && depth > 0) {
+      if (text[i] === "(") depth++;
+      else if (text[i] === ")") depth--;
+      i++;
+    }
+    if (namedColor.test(text.slice(m.index + m[0].length, depth > 0 ? i : i - 1))) return true;
+  }
+  return false;
+};
 
 let bad = 0;
 for (const file of walk(root)) {
@@ -42,7 +57,7 @@ for (const file of walk(root)) {
     // theme-color meta and the data-URI favicon cannot read CSS variables; mask #000 is alpha, not colour
     if (/name="theme-color"|rel="icon"|mask-image/.test(line)) continue;
     const text = dropVarNames(checked[i]);
-    if (patterns.some((re) => re.test(text))) { console.log(`${file}:${i + 1}: ${line.trim().slice(0, 100)}`); bad++; }
+    if (patterns.some((re) => re.test(text)) || hasNamedInColorFunc(text)) { console.log(`${file}:${i + 1}: ${line.trim().slice(0, 100)}`); bad++; }
   }
 }
 

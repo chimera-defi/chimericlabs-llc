@@ -37,6 +37,9 @@ def _run():
     ]
     series = [{'name': n, 'tag': t, 'source': s, 'fields': ['date', 'requests', 'input', 'cached', 'output'], 'rows': fold(rd(s), f)}
               for n, t, s, f in SERIES]
+    empty = [s['name'] for s in series if not s['rows']]
+    if empty:
+        sys.exit('nonadditive_daily: no rows for ' + ', '.join(empty))
     out = {'schema': 'nonadditive-daily-v1',
            'through': max(r[0] for s in series for r in s['rows']),
            'note': 'input includes cached. Series overlap the additive lanes or each other and are never summed into totals.',
