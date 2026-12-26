@@ -26,6 +26,8 @@ def split_host_port(netloc):
         end = netloc.find("]")
         host, port = netloc[: end + 1], netloc[end + 1:]
         port = port[1:] if port.startswith(":") else ""
+        if not port.isdigit():
+            port = ""
     else:
         host, _, port = netloc.rpartition(":")
         if not port.isdigit():

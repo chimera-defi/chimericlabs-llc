@@ -458,7 +458,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 
 def bare(page):
     """The page without what share.py and seo.py add."""
-    return re.sub(r"\n+", "\n", re.sub(r'<link rel="stylesheet" href="[./]*assets/disclose.css">\n', "", SHARE.sub("", page)))
+    return re.sub(r'<link rel="stylesheet" href="[./]*assets/disclose.css">\n', "", SHARE.sub("", page))
 
 
 def restore_extras(old, new):
