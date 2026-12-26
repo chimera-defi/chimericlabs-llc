@@ -17,7 +17,7 @@ from share import inside_root, write_inside
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "research" / "agent-swarm-speed"
-SHARE = re.compile(r'<!-- share:(meta|bar) -->.*?<!-- /share:\1 -->\n?|<script type="application/ld\+json" id="seo-ld">.*?</script>\n?', re.DOTALL)
+SHARE = re.compile(r'<!-- share:(meta|bar)( video)? -->.*?<!-- /share:\1 -->\n?|<script type="application/ld\+json" id="seo-ld">.*?</script>\n?', re.DOTALL)
 FULL = ("bench2", "bench3")  # the two halves of the 24-task run
 DATA = json.loads(check_input(DIR / "data.json").read_text(encoding="utf-8"))
 RUNS = [dict(zip(DATA["run_columns"], r)) for r in DATA["runs"]]
