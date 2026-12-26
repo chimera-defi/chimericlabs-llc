@@ -1,6 +1,6 @@
 {
   "schema": "token-usage-case-studies-v1",
-  "data_through": "2026-12-25T00:33:42Z",
+  "data_through": "2026-12-26T00:33:02Z",
   "studies": [
     {
       "id": "change",
@@ -21,23 +21,23 @@
       "title": "Compaction cuts context to a tenth",
       "story": "Compaction cut a long session's carried text to a median 10% of its size, and one session did it 232 times in 858 hours.",
       "setup": "When a session's text gets too long, Claude Code summarizes it into a shorter one (compaction) so the work can go on.",
-      "happened": "Across 4,361 compactions still on disk, 819,534,914 tokens became 84,966,794, freeing 734,568,120. The busiest session compacted 232 times, about once every 223 minutes.",
-      "number": "Median size after compaction: 9.7% of before.",
+      "happened": "Across 4,624 compactions still on disk, 868,655,587 tokens became 90,397,405, freeing 778,258,182. The busiest session compacted 232 times, about once every 223 minutes.",
+      "number": "Median size after compaction: 9.8% of before.",
       "lesson": "Compaction frees space but does not stop the text growing back.",
       "sources": [
         "Claude session transcripts (compaction records)"
       ],
       "caveat": "Claude deletes transcripts after about 30 days, so this counts only transcripts still on disk and shrinks with each refresh unless retention is raised. Duplicate records from resumed sessions are removed.",
       "numbers": {
-        "boundaries": 4361,
+        "boundaries": 4624,
         "triggers": {
-          "auto": 3542,
-          "manual": 819
+          "auto": 3741,
+          "manual": 883
         },
-        "pre_tokens": 819534914,
-        "post_tokens": 84966794,
-        "freed_tokens": 734568120,
-        "median_post_pre_pct": 9.71,
+        "pre_tokens": 868655587,
+        "post_tokens": 90397405,
+        "freed_tokens": 778258182,
+        "median_post_pre_pct": 9.81,
         "busiest_count": 232,
         "first_timestamp": "2026-11-07T16:59:23.468Z",
         "last_timestamp": "2026-12-13T11:13:14.696Z",
@@ -243,29 +243,29 @@
   "facts": [
     {
       "id": "haiku_share",
-      "text": "Haiku's share of Claude raw tokens by week: 2.7% (2026-11-23), 5.2% (2026-11-30), 4.6% (2026-12-07), 3.9% (2026-12-14). Opus raw tokens rose 463% between the last two complete weeks (415,417,869 to 2,337,689,237). Which model a session used is not logged, so the cause is not established.",
+      "text": "Haiku's share of Claude raw tokens by week: 2.3% (2026-11-23), 3.6% (2026-11-30), 2.9% (2026-12-07), 3.8% (2026-12-14). Opus raw tokens rose 67% between the last two complete weeks (1,588,819,733 to 2,653,641,186). Which model a session used is not logged, so the cause is not established.",
       "numbers": {
         "weeks": [
           {
             "week_start": "2026-11-23",
-            "haiku_pct": 2.74
+            "haiku_pct": 2.31
           },
           {
             "week_start": "2026-11-30",
-            "haiku_pct": 5.18
+            "haiku_pct": 3.58
           },
           {
             "week_start": "2026-12-07",
-            "haiku_pct": 4.61
+            "haiku_pct": 2.9
           },
           {
             "week_start": "2026-12-14",
-            "haiku_pct": 3.93
+            "haiku_pct": 3.78
           }
         ],
-        "opus_previous": 415417869,
-        "opus_latest": 2337689237,
-        "opus_change": 1922271368
+        "opus_previous": 1588819733,
+        "opus_latest": 2653641186,
+        "opus_change": 1064821453
       },
       "sources": [
         "Handoff claude_model_weekly.csv"
@@ -273,11 +273,11 @@
     },
     {
       "id": "ratio",
-      "text": "In 2026-12-18..2026-12-24 (last 7 complete UTC days), Claude read 115 cached tokens for each token it wrote; Codex read 140.",
+      "text": "In 2026-12-19..2026-12-25 (last 7 complete UTC days), Claude read 111 cached tokens for each token it wrote; Codex read 140.",
       "numbers": {
-        "claude_ratio": 114.9,
+        "claude_ratio": 110.9,
         "codex_ratio": 140.2,
-        "window": "2026-12-18..2026-12-24 (last 7 complete UTC days)"
+        "window": "2026-12-19..2026-12-25 (last 7 complete UTC days)"
       },
       "sources": [
         "Handoff last7.json"

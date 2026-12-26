@@ -1,53 +1,53 @@
 {
  "carried": [],
- "data_through": "2026-12-25",
+ "data_through": "2026-12-26",
  "projects": [
   {
-   "commits_all_refs": 19808,
-   "commits_landed": 9349,
+   "commits_all_refs": 22436,
+   "commits_landed": 10461,
    "first": "2021-05-10",
    "label": "Other private work",
-   "last": "2026-12-25",
+   "last": "2026-12-26",
    "repos": {}
   },
   {
-   "commits_all_refs": 11377,
-   "commits_landed": 8544,
+   "commits_all_refs": 11786,
+   "commits_landed": 8771,
    "first": "2026-06-12",
    "label": "Claudefolio",
-   "last": "2026-12-25",
+   "last": "2026-12-26",
    "repos": {}
   },
   {
-   "commits_all_refs": 3431,
-   "commits_landed": 753,
+   "commits_all_refs": 3613,
+   "commits_landed": 831,
    "first": "2025-11-25",
    "label": "Wallet Radar",
-   "last": "2026-12-25",
+   "last": "2026-12-26",
    "repos": {
-    "chimera-defi/walletradar": 3431
+    "chimera-defi/walletradar": 3613
    }
   },
   {
-   "commits_all_refs": 2881,
-   "commits_landed": 1503,
+   "commits_all_refs": 2335,
+   "commits_landed": 1286,
+   "first": "2026-03-30",
+   "label": "This site",
+   "last": "2026-12-26",
+   "repos": {
+    "chimera-defi/chimericlabs-llc": 2335
+   }
+  },
+  {
+   "commits_all_refs": 2208,
+   "commits_landed": 1497,
    "first": "2026-08-22",
    "label": "Trading tools",
    "last": "2026-12-24",
    "repos": {}
   },
   {
-   "commits_all_refs": 2110,
-   "commits_landed": 1196,
-   "first": "2026-03-30",
-   "label": "This site",
-   "last": "2026-12-25",
-   "repos": {
-    "chimera-defi/chimericlabs-llc": 2110
-   }
-  },
-  {
-   "commits_all_refs": 1980,
+   "commits_all_refs": 1979,
    "commits_landed": 806,
    "first": "2026-03-20",
    "label": "Agent skills",
@@ -57,47 +57,47 @@
     "chimera-defi/devin-delegate": 161,
     "chimera-defi/grok-delegate": 27,
     "chimera-defi/kimi-delegate-skill": 152,
-    "chimera-defi/token-reduce-skill": 784
+    "chimera-defi/token-reduce-skill": 783
    }
   },
   {
-   "commits_all_refs": 1771,
-   "commits_landed": 773,
-   "first": "2026-10-22",
-   "label": "DispatchBench",
-   "last": "2026-12-24",
-   "repos": {
-    "chimera-defi/dispatchbench": 1771
-   }
-  },
-  {
-   "commits_all_refs": 1758,
+   "commits_all_refs": 1755,
    "commits_landed": 383,
    "first": "2022-08-23",
    "label": "eth2-quickstart",
    "last": "2026-12-24",
    "repos": {
-    "chimera-defi/eth2-quickstart": 1758
+    "chimera-defi/eth2-quickstart": 1755
    }
   },
   {
-   "commits_all_refs": 1579,
-   "commits_landed": 742,
+   "commits_all_refs": 1748,
+   "commits_landed": 773,
+   "first": "2026-10-22",
+   "label": "DispatchBench",
+   "last": "2026-12-24",
+   "repos": {
+    "chimera-defi/dispatchbench": 1748
+   }
+  },
+  {
+   "commits_all_refs": 1679,
+   "commits_landed": 796,
    "first": "2026-06-08",
    "label": "crss",
-   "last": "2026-12-25",
+   "last": "2026-12-26",
    "repos": {
-    "chimera-defi/claude-remote-session-skill": 1579
+    "chimera-defi/claude-remote-session-skill": 1679
    }
   },
   {
-   "commits_all_refs": 1091,
+   "commits_all_refs": 1092,
    "commits_landed": 480,
    "first": "2025-11-24",
    "label": "Experiments monorepo",
-   "last": "2026-12-24",
+   "last": "2026-12-25",
    "repos": {
-    "chimera-defi/Etc-mono-repo": 1091
+    "chimera-defi/Etc-mono-repo": 1092
    }
   },
   {
