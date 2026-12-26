@@ -20,6 +20,19 @@ SITE_HOSTS = {"chimericlabs.xyz", "www.chimericlabs.xyz"}
 GH_PAGES_PREFIX = "chimera-defi.github.io/chimericlabs-llc"
 
 
+def split_host_port(netloc):
+    netloc = netloc.rsplit("@", 1)[-1]
+    if netloc.startswith("["):
+        end = netloc.find("]")
+        host, port = netloc[: end + 1], netloc[end + 1:]
+        port = port[1:] if port.startswith(":") else ""
+    else:
+        host, _, port = netloc.rpartition(":")
+        if not port.isdigit():
+            host, port = netloc, ""
+    return host.lower().rstrip("."), port
+
+
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -81,11 +94,17 @@ def resolve(root, page, href):
         url = urlsplit(urljoin(base, href.strip()))
     except ValueError:
         return None
-    netloc = url.netloc.lower()
+    scheme = url.scheme.lower()
+    if scheme not in ("http", "https"):
+        return None
+    host, port = split_host_port(url.netloc)
+    if port and int(port) == (443 if scheme == "https" else 80):
+        port = ""
+    netloc = host + (":" + port if port else "")
     host_path = netloc + url.path
-    if netloc in SITE_HOSTS:
+    if host in SITE_HOSTS and not port:
         path = url.path
-    elif netloc == "chimera-defi.github.io" and host_path.lower().startswith(GH_PAGES_PREFIX):
+    elif host == "chimera-defi.github.io" and not port and host_path.lower().startswith(GH_PAGES_PREFIX):
         rest = url.path[len(GH_PAGES_PREFIX) - len(netloc):]
         if rest and not rest.startswith("/"):
             return None

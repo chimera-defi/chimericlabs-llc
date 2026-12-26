@@ -76,6 +76,7 @@ export function makeHoverboard(THREE, whale, pointAt) {
   }
   // An opt-in shot for the preview. Leave the live orbit camera alone.
   function framePreview(cam, seconds) {
+    if (!cam || !cam.position || !Number.isFinite(seconds)) throw Error('Pass the preview camera and clip seconds')
     const t=clamp(seconds/6)*6
     const reveal=ease((t-.55)/2.8), finish=ease((t-4)/2)
     const r=1.38+2.2*reveal-1.46*finish
