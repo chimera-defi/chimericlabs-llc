@@ -19,3 +19,10 @@
 .dm-codex { fill: var(--dot-codex); }
 .dm-deepseek { fill: var(--dot-deepseek); }
 .dm-queue { fill: var(--dot-queue); }
+@media (max-width: 520px) {
+  .dm-teams { gap: var(--space-6) 24px; }
+  .dm-tree li { grid-template-columns: 92px minmax(0, 1fr); gap: 10px; }
+  .dm-tree li::after { width: calc(46px - var(--r)); }
+  .dm-tree svg { margin-left: calc(46px - var(--r)); }
+  .dm-tree small { display: block; text-align: right; }
+}

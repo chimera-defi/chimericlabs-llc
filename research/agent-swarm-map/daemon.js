@@ -4,6 +4,8 @@ function initDaemonMap() {
   "use strict";
   const section = document.getElementById("daemon-map"), all = (window.FLOW || {}).inside || [];
   if (!section) return;
+  const asof = document.getElementById("asof"), stamp = (window.FLOW || {}).as_of;
+  if (asof && !asof.textContent && stamp) asof.textContent = "Counted " + new Date(stamp).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) + ".";
   const TONES = [["lead", "Lead session"], ["sub", "Subagents"], ["script", "Script calls"], ["codex", "Codex"], ["deepseek", "DeepSeek queue jobs"], ["queue", "Other queue jobs"]];
   const STEP = 2.35, DOT = 1.75;                    // the spiral's pitch and a dot's radius
   const fmt = function (n) { return Number(n).toLocaleString("en-US"); };

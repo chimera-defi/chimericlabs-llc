@@ -54,12 +54,30 @@ function initWorkPage() {
     box.appendChild(list);
     return box;
   }
+  // One bar a row, the value in the second column, scaled to the largest.
+  function makeChart(t) {
+    const box = el("div", "wk-bars"), list = el("ul", "asm-pairs");
+    const most = Math.max.apply(null, t.rows.map((r) => { return parseFloat(r[1]); }));
+    t.rows.forEach((r) => {
+      const li = el("li"), runs = el("span", "asm-runs"), run = el("span", "asm-after"), bar = el("i");
+      bar.style.setProperty("--v", (parseFloat(r[1]) / most).toFixed(4));
+      li.appendChild(el("span", "", r[0]));
+      run.appendChild(bar);
+      run.appendChild(document.createTextNode(r[1]));
+      runs.appendChild(run);
+      li.appendChild(runs);
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+    return box;
+  }
   // A folded table stands with the counting rules only.
   function addTables(into, s, folded) {
     s.tables.forEach((t) => {
       if (!!t.folded !== !!folded) return;
       into.appendChild(el("h3", "asm-h3", t.title));
       if (t.bars) { into.appendChild(makeBars(t)); return; }
+      if (t.chart) { into.appendChild(makeChart(t)); return; }
       const keep = t.keep || t.rows.length;
       into.appendChild(makeTable(t.cols, t.rows.slice(0, keep)));
       if (t.rows.length > keep) {
@@ -96,7 +114,8 @@ function initWorkPage() {
   // The code first, with its picture; the campaign tables stay with the counting rules.
   const byId = {};
   W.sections.forEach((s) => { byId[s.id] = s; });
-  ["code", "work", "messages", "repeats"].forEach((id) => {
+  let firstSection = true;
+  ["code", "work", "queue_timing", "messages", "repeats"].forEach((id) => {
     const s = byId[id];
     if (!s) return;
     const sec = el("section", "ds-wrap ds-section");
@@ -105,7 +124,8 @@ function initWorkPage() {
     addStats(sec, s);
     addTables(sec, s);
     main.appendChild(sec);
-    link(s.id, s.title);
+    if (!firstSection) link(s.id, s.title);
+    firstSection = false;
   });
   W.sections.forEach((s) => {
     rules.appendChild(el("h3", "asm-h3", s.title));

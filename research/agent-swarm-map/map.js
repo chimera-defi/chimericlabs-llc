@@ -300,7 +300,7 @@ function initMap() {
     Object.assign(l, e, way(e, [l.g], others.filter((o) => { return o.p && o !== l; }), l.main, !!focus));
     const id = "fade-" + (++made);                     // a channel's line fades in at the edge of its cloud
     const el = svg((l.ch ? '<radialGradient id="' + id + '" gradientUnits="userSpaceOnUse" cx="' + l.g.x + '" cy="' + l.g.y + '" r="' + l.g.r * 1.7 + '"><stop offset=".47" stop-opacity="0"/><stop offset="1"/></radialGradient>' :
-      '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + l.x0 + '" y1="' + l.y0 + '" x2="' + l.x1 + '" y2="' + l.y1 + '"><stop offset="0"/><stop offset="1" stop-opacity=".45"/></linearGradient>') +
+      '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + l.x0 + '" y1="' + l.y0 + '" x2="' + l.x1 + '" y2="' + l.y1 + '"><stop offset="0"/><stop offset="1" stop-opacity=".7"/></linearGradient>') +
       '<path stroke="url(#' + id + ')" stroke-width="' + l.w.toFixed(1) + '" d="' + l.d + '"/>');
     el.setAttribute("class", "asm-line" + (l.ch ? "" : " asm-line--you") + (l.quiet ? " asm-line--quiet" : "") + (l.on ? " is-on" : ""));
     scene.strokes.appendChild(l.el = el);

@@ -1,4 +1,4 @@
-/* The sections under the map. Reads window.FLEET, window.FLOW and window.WORK (docs/SCHEMA.md):
+/* The sections under the map. Reads window.FLEET and window.FLOW (docs/SCHEMA.md):
    no number is typed in here, colours come from CSS variables. */
 function initPage() {
   "use strict";
@@ -77,7 +77,7 @@ function initPage() {
   }
   renderTokenShares();
 
-  // ---- first-screen takeaways: one from the token shares, two from the period compare, one from the work figures ----
+  // ---- first-screen takeaways: one from the token shares, two from the period compare ----
   function renderTakeaways() {
     const T = (FLOW.tokens || {}).periods || [];
     const before = T.filter((p) => { return p.key === "before"; })[0], after = T.filter((p) => { return p.key === "after"; })[0];
@@ -95,11 +95,6 @@ function initPage() {
     (cmp.takeaways || []).filter((t) => { return !/\byou(r)?\b/i.test(t); }).slice(0, 2).forEach((t) => {
       if (takes.length < 4) takes.push(esc(t));
     });
-    const finding = ((window.WORK || {}).findings || [])[0];
-    if (finding) {
-      const m = /^([\d.]+%) (of [^:;]+)/.exec(finding.count_label);
-      takes.push((m ? "<b>" + esc(m[1]) + "</b> " + esc(m[2]) : esc(finding.count_label)) + ": " + esc(finding.title.charAt(0).toLowerCase() + finding.title.slice(1)) + ".");
-    }
     html("takeaways", takes.slice(0, 5), (t) => { return "<li>" + t + "</li>"; });
   }
   renderTakeaways();

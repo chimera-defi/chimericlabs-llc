@@ -99,7 +99,7 @@
 .asm-line path { fill: none; }
 .asm-line stop { stop-color: var(--ds-muted); }
 .asm-line--you stop { stop-color: var(--color-accent); }
-.asm-line.is-on { opacity: .3; }
+.asm-line.is-on { opacity: .55; }
 .asm-line--you.is-on { opacity: .62; }
 .asm-line--quiet.is-on { opacity: .16; }
 .has-focus .asm-line.is-on { opacity: .7; }
@@ -180,7 +180,8 @@
 @media (min-width: 1240px) {
   .asm-stage { background: radial-gradient(ellipse 58% 62% at calc(50% - 152px) 0, color-mix(in srgb, var(--color-accent) 11%, transparent), transparent); }
   .asm-body { display: grid; grid-template-columns: minmax(0, 1fr) 304px; }
-  .asm-side { display: flex; flex-direction: column; height: var(--map-h); padding: 0 var(--space-6) var(--space-2) 0; }
+  .asm-side { display: flex; flex-direction: column; height: auto; padding: 0 var(--space-6) var(--space-2) 0; }
+  .asm-panel { max-height: none; overflow: visible; }
   .asm-also { display: none; }
   .asm-legend { flex: none; flex-direction: column; flex-wrap: nowrap; margin: 0; padding: 0; }
   .asm-legend small { display: block; margin: 0; text-indent: 0; }
@@ -215,6 +216,8 @@
   .asm-bar .btn, .asm-bar .asm-replay, .asm-tools .btn, .asm-end .btn { min-height: 44px; }
   .asm-bar .asm-replay { display: inline-flex; align-items: center; }
   .asm-map { height: max(660px, calc(100svh - 156px)); }
+  .asm-keys { flex-direction: column; }
+  .asm-keys small { display: block; margin-left: 0; }
 }
 @media (max-width: 350px) { .asm-set .btn { padding-inline: 2px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .asm-line, .asm-node > *, .asm-ch { transition: none; } .asm-panel { animation: none; } }
@@ -244,7 +247,6 @@
 .asm-tokens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--space-8) 40px; }
 .asm-tokens h3, .asm-h3 { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--color-text); }
 .asm-tokens h3 { margin: 0 0 var(--space-4); }
-
 
 /* a bar a week, its count above and its Monday below; then the dates that mattered */
 .asm-weeks { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }

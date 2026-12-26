@@ -11,7 +11,7 @@
 .ds-footer { margin-top: 0; padding-block: 20px; }
 
 .wk-stats {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: var(--space-3); margin: 0 0 var(--space-4);
 }
 .wk-stat { gap: 2px; min-width: 0; }
@@ -37,6 +37,8 @@
 @media (max-width: 520px) {
   .ds-page .ds-section { padding-block: 16px; }
   .wk-head { padding-block: 16px 0; }
+  .wk-toc { flex-wrap: nowrap; overflow-x: auto; }
+  .wk-toc a { flex: none; }
   .wk-toc a, .wk-more summary { min-height: 44px; }
   .ds-topbar a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
   .wk-stats { grid-template-columns: 1fr; }
