@@ -1,0 +1,45 @@
+/* Page layer over page.css and design tokens. No colour literals. */
+
+.ds-topbar a { color: var(--color-text); }
+.ds-page .ds-section { padding-block: clamp(30px, 4vw, 46px); }
+.wk-head { padding-block: 28px 0; }
+.wk-head h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
+.wk-lede { max-width: 70ch; margin: var(--space-2) 0 0; color: var(--ds-muted); }
+.wk-toc { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin-top: var(--space-3); font-size: 14px; }
+.wk-toc a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-accent-300); }
+.wk-bars { max-width: 720px; }
+.ds-footer { margin-top: 0; padding-block: 20px; }
+
+.wk-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: var(--space-3); margin: 0 0 var(--space-4);
+}
+.wk-stat { gap: 2px; min-width: 0; }
+.wk-stat .card-kicker { color: var(--color-accent-400); }
+.wk-num { font-size: 24px; font-weight: 500; line-height: 1.15; font-feature-settings: 'tnum' 1; }
+.wk-note { font-size: 12px; color: var(--ds-muted); }
+
+.ds-page .wk-table { width: auto; min-width: min(100%, 460px); }
+.ds-page .wk-table .wk-word { text-align: left; }
+.ds-page .wk-table thead th { white-space: normal; }
+.ds-page .wk-table td { white-space: nowrap; }
+.ds-page .wk-table tbody th { white-space: normal; overflow-wrap: break-word; min-width: 5.5em; }
+.ds-page .wk-table :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--color-bg); }
+/* A shade on the right edge while a wide table has more to scroll to. */
+.wk-table th:not(:first-child), .wk-table td { background-color: transparent; }
+.ds-page .asm-table-wrap {
+  background:
+    linear-gradient(var(--color-bg), var(--color-bg)) right / 14px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--color-text) 18%, transparent), transparent) right / 14px 100% no-repeat scroll;
+}
+.wk-more summary { cursor: pointer; display: flex; align-items: center; font-size: 13px; color: var(--color-accent-300); padding: var(--space-2) 0; }
+
+@media (max-width: 520px) {
+  .ds-page .ds-section { padding-block: 16px; }
+  .wk-head { padding-block: 16px 0; }
+  .wk-toc a, .wk-more summary { min-height: 44px; }
+  .ds-topbar a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .wk-stats { grid-template-columns: 1fr; }
+  .wk-num { font-size: 20px; }
+  .ds-page .wk-table th, .ds-page .wk-table td { padding-inline: 4px; font-size: 12px; }
+}
