@@ -5,7 +5,6 @@ Run: python3 -I -m unittest scripts/token-usage/test_lane_bench_data.py
 """
 import datetime as dt
 import json
-import os
 import sqlite3
 import sys
 import tempfile

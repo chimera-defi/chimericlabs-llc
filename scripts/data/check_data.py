@@ -13,14 +13,11 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import check_input, read_rows as rd  # noqa: E402
+from safe_write import check_input, read_rows as rd, utc  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 D, TU = REPO / 'research/data', REPO / 'research/token-usage'
 bad = []
 def fail(msg): bad.append(msg)
-def utc(value):
-    t = dt.datetime.fromisoformat(value)
-    return t.replace(tzinfo=dt.UTC) if t.tzinfo is None else t.astimezone(dt.UTC)
 
 def _run():
     with check_input(D / 'meta.json').open() as f:

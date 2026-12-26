@@ -13,12 +13,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import check_input, load_json, read_rows, write_text  # noqa: E402
+from safe_write import check_input, load_json, read_rows, utc, write_text  # noqa: E402
 
 args = sys.argv[1:]
-def utc(value):
-    t = dt.datetime.fromisoformat(value)
-    return t.replace(tzinfo=dt.UTC) if t.tzinfo is None else t.astimezone(dt.UTC)
 
 
 def _run():
