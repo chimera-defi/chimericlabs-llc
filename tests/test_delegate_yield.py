@@ -193,6 +193,14 @@ class DelegateYieldPass(unittest.TestCase):
             self.assertIn("tokens per quality-landed commit</title>", page)
             self.assertNotIn("okens per landed commit", page)
 
+    def test_worktree_log_refuses_a_symlinked_worktree(self):
+        with tempfile.TemporaryDirectory() as t:
+            outside = os.path.join(t, "outside"); os.mkdir(outside)
+            link = os.path.join(t, "job"); os.symlink(outside, link, target_is_directory=True)
+            with mock.patch.object(delegate_yield.subprocess, "run") as run:
+                self.assertEqual(delegate_yield._worktree_log((link, 5)), [])
+                run.assert_not_called()
+
     def test_known_lane_pr_with_head_on_main_skips_commit_fetch(self):
         with tempfile.TemporaryDirectory() as t:
             commits, handoff, home = (os.path.join(t, n) for n in ("commits.csv", "handoff", "home"))

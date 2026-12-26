@@ -446,6 +446,21 @@ def bare(page):
     return re.sub(r"\n+", "\n", re.sub(r'<link rel="stylesheet" href="[./]*assets/disclose.css">\n', "", SHARE.sub("", page)))
 
 
+def restore_extras(old, new):
+    """Carry the share and seo blocks from the old page so a rebuild does not drop them."""
+    head, bar = [], []
+    for m in SHARE.finditer(old):
+        (bar if m.group(0).startswith("<!-- share:bar") else head).append(m.group(0))
+    if head:
+        new = new.replace("</head>", "".join(head) + "</head>", 1)
+    if bar:
+        for anchor in ("</main>", "<footer", "</body>"):
+            if anchor in new:
+                new = new.replace(anchor, "".join(bar) + anchor, 1)
+                break
+    return new
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="fail if the page differs from data.json")
@@ -456,15 +471,17 @@ def main():
         sys.exit("research/agent-swarm-speed/index.html: refusing to read or write outside the repo")
     try:
         check_input(out)
-        old = out.read_text(encoding="utf-8") if args.check else ""
+        old = out.read_text(encoding="utf-8") if out.exists() else ""
     except (OSError, ValueError) as error:
         sys.exit(f"research/agent-swarm-speed/index.html: {error}")
     new = build()
     if args.check:
         if bare(old) != bare(new):
             sys.exit("research/agent-swarm-speed/index.html differs from data.json: run scripts/build_agent_speed_page.py")
-    elif not write_inside(root, out, new):
-        sys.exit("research/agent-swarm-speed/index.html: refusing to write outside the repo")
+    else:
+        new = restore_extras(old, new)
+        if not write_inside(root, out, new):
+            sys.exit("research/agent-swarm-speed/index.html: refusing to write outside the repo")
 
 
 if __name__ == "__main__":

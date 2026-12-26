@@ -290,6 +290,8 @@ def swarm_ledger(acc, status, id_lane, branch_lane, sha_lane, id_model=None, bra
 def _worktree_log(job):
     wt, n = job
     if not wt or not os.path.isdir(wt): return []
+    try: wt = os.fspath(check_input(wt))
+    except ValueError: return []
     try:
         g = subprocess.run(["git", "-C", wt, "log", "-n", str(n), "--format=%H", "HEAD"], capture_output=True, text=True, timeout=20)
         return g.stdout.split() if g.returncode == 0 else []
