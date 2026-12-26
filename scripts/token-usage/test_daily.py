@@ -729,6 +729,23 @@ class DelegateYield(unittest.TestCase):
                 fh.write("lane,model,week,calls\nDeepSeek,,2026-12-14,3\n")
             self.assertIn("lacks", validate_daily.check_unattributed_file(path, now=now)[0])
 
+    def test_unattributed_share_check_needs_the_week_before(self):
+        cols = ["lane", "model", "week", "swarm_commits", "unattributed_swarm_commits"]
+        now = datetime.datetime(2026, 12, 21, tzinfo=datetime.timezone.utc)
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "delegate_yield.csv")
+            rows = [{"lane": "Unattributed", "model": "", "week": "2026-12-14", "swarm_commits": "200",
+                     "unattributed_swarm_commits": "13"}]
+            with open(path, "w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=cols); w.writeheader(); w.writerows(rows)
+            self.assertEqual(validate_daily.check_unattributed_file(path, now=now), [])
+            rows.append({"lane": "Unattributed", "model": "", "week": "2026-12-07", "swarm_commits": "100",
+                         "unattributed_swarm_commits": "0"})
+            with open(path, "w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=cols); w.writeheader(); w.writerows(rows)
+            errs = validate_daily.check_unattributed_file(path, now=now)
+            self.assertTrue(any("2026-12-14" in e for e in errs), errs)
+
     def test_test_and_format_only_split(self):
         r = commit_row("a", "2026-10-01", 0, 0)
         r["added_test"] = r["removed_test"] = "4"
