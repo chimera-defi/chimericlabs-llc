@@ -8,14 +8,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(here, '..', '..', '..', 'scripts
 from safe_write import check_input, write_text  # noqa: E402
 S = json.load(check_input(os.path.join(here, 'scores.json')).open())
 R = json.load(check_input(os.path.join(here, 'results2.json')).open())
-R3 = [r for fn in ('results3.json', 'results4.json', 'results5.json') for r in json.load(check_input(os.path.join(here, fn)).open())]
+R3 = [r for fn in ('results3.json', 'results4.json', 'results5.json', 'results6.json') for r in json.load(check_input(os.path.join(here, fn)).open())]
 import collections
 cost = collections.defaultdict(list)
 for r in R + R3:
     if r.get('cost'): cost[r['model']].append(r['cost'])
 import statistics
 secs = collections.defaultdict(list)
-for fn in ('results.json', 'results2.json', 'results3.json', 'results4.json', 'results5.json'):
+for fn in ('results.json', 'results2.json', 'results3.json', 'results4.json', 'results5.json', 'results6.json'):
     for r in json.load(check_input(os.path.join(here, fn)).open()):
         if r.get('status') == 'completed' and r.get('seconds'): secs[r['model']].append(r['seconds'])
 VR = collections.defaultdict(list)

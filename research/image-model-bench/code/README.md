@@ -88,3 +88,6 @@ The video test, clips and prompts live in [../../video-model-bench/code/](../../
 
 ## Concurrency (2026-11-23)
 `conc.py 20`: 20 of 20 completed, median call 21.9 s, batch 34.6 s, $0.17. Images are not downloaded.
+
+## Pass 6 (2026-12-26)
+`RUN4_RESULTS=results6.json RUN4_OUT=out6 run4.py wan2.7-image,seedream-5-0-lite,seedream-5-0-flash,qwen-image-2.0 2`: the four former "test next" candidates on the pass-2 prompts. 16 requests, 11 returned, $0.1938. seedream-5-0-lite rejects the 1K size (`only supports 2K, 3K and 4K resolution`) and was not scored; qwen-image-2.0's valley call was refused when the balance fell to $0.04. wan2.7-image returned real alpha on props (alpha.py), so edge_alpha 5. Scores in `scores.json` (`pass6_note`); `build_charts.py` reads `results6.json`. Scored by one reviewer (Gemini 3 Flash) beside the pass-2 images.

@@ -1,0 +1,108 @@
+[
+ {
+  "model": "wan2.7-image",
+  "prompt": "fear",
+  "status": "completed",
+  "seconds": 25.7,
+  "cost": 0.02052,
+  "file": "wan2.7-image__fear.png"
+ },
+ {
+  "model": "wan2.7-image",
+  "prompt": "wolf",
+  "status": "completed",
+  "seconds": 21.6,
+  "cost": 0.02052,
+  "file": "wan2.7-image__wolf.png"
+ },
+ {
+  "model": "wan2.7-image",
+  "prompt": "props",
+  "status": "completed",
+  "seconds": 21.5,
+  "cost": 0.02052,
+  "file": "wan2.7-image__props.png"
+ },
+ {
+  "model": "wan2.7-image",
+  "prompt": "valley",
+  "status": "completed",
+  "seconds": 17.2,
+  "cost": 0.02052,
+  "file": "wan2.7-image__valley.png"
+ },
+ {
+  "model": "seedream-5-0-lite",
+  "prompt": "fear",
+  "status": null,
+  "seconds": null,
+  "cost": null,
+  "error": "{'error': {'code': 'invalid_request_error', 'message': 'model doubao-seedream-5-0-lite only supports 2K, 3K and 4K resolution', 'param': '', 'type': 'invalid_request_error'}}",
+  "dl": "KeyError('result')"
+ },
+ {
+  "model": "seedream-5-0-flash",
+  "prompt": "fear",
+  "status": "completed",
+  "seconds": 13.0,
+  "cost": 0.01368,
+  "file": "seedream-5-0-flash__fear.jpg"
+ },
+ {
+  "model": "seedream-5-0-flash",
+  "prompt": "wolf",
+  "status": "completed",
+  "seconds": 13.0,
+  "cost": 0.01368,
+  "file": "seedream-5-0-flash__wolf.jpg"
+ },
+ {
+  "model": "seedream-5-0-flash",
+  "prompt": "props",
+  "status": "completed",
+  "seconds": 17.3,
+  "cost": 0.01368,
+  "file": "seedream-5-0-flash__props.jpg"
+ },
+ {
+  "model": "seedream-5-0-flash",
+  "prompt": "valley",
+  "status": "completed",
+  "seconds": 17.2,
+  "cost": 0.01368,
+  "file": "seedream-5-0-flash__valley.jpg"
+ },
+ {
+  "model": "qwen-image-2.0",
+  "prompt": "fear",
+  "status": "completed",
+  "seconds": 4.5,
+  "cost": 0.019,
+  "file": "qwen-image-2.0__fear.png"
+ },
+ {
+  "model": "qwen-image-2.0",
+  "prompt": "wolf",
+  "status": "completed",
+  "seconds": 4.5,
+  "cost": 0.019,
+  "file": "qwen-image-2.0__wolf.png"
+ },
+ {
+  "model": "qwen-image-2.0",
+  "prompt": "props",
+  "status": "completed",
+  "seconds": 4.5,
+  "cost": 0.019,
+  "file": "qwen-image-2.0__props.png"
+ },
+ {
+  "model": "qwen-image-2.0",
+  "prompt": "valley",
+  "status": null,
+  "seconds": null,
+  "cost": null,
+  "error": "{'error': {'code': '', 'message': '[token_id=188565] insufficient balance (current: 0.040016 USD, required: 0.050000 USD). Please top up to continue (request id: 20261226160242647928422F9OzrIea)', 'param': '', 'type': 'apimart_error'}}",
+  "dl": "KeyError('result')"
+ }
+]
