@@ -69,7 +69,10 @@ class PageInventory(unittest.TestCase):
         head = self.commit("<html><body><h2>Method</h2></body></html>", "drop the donut\n\nremoves: commits by project")
         out = run(self.repo, base, head)
         self.assertNotIn("commits by project", out.stdout)
-        self.assertEqual(out.returncode, 0)
+        self.assertIn("LOST BLOCK", out.stdout)  # a heading waiver does not cover the chart
+        head = self.commit("<html><body><h2>Method</h2> </body></html>", "again\n\nremoves: figure\nremoves: svg")
+        out = run(self.repo, base, head)
+        self.assertEqual(out.returncode, 0, out.stdout)
 
     def test_a_removes_line_on_an_earlier_commit_of_the_range_counts(self):
         base = self.commit(BASE)

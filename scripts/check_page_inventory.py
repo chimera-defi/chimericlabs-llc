@@ -4,7 +4,8 @@
 Usage: python3 scripts/check_page_inventory.py BASE HEAD [--repo DIR]
 A heading gone from a page, or a table/svg/figure count that drops to zero, is a
 finding unless the head page links to it by name or keeps most of its words; a
-commit line "removes: <what>" waives a finding whose text contains <what>.
+commit line "removes: <what>" waives the headings containing <what>, a block kind
+(table, svg, figure), or everything on a page whose path contains <what>.
 """
 import argparse
 import re
@@ -64,13 +65,13 @@ def main():
         base, head = parse(a.repo, a.base, path), parse(a.repo, a.head, path)
         linked = {norm(t) for h, t in head.links if t and not h.startswith(("http", "mailto:"))}
         gone = sorted(base.titles - head.titles)
-        waived_titles = {t for t in gone if any(w in t for w in waived)}
+        page_waived = any(w in path for w in waived)
         for t in gone:
             keep = words(t) and any(len(words(t) & words(o)) / len(words(t)) >= 0.6 for o in head.titles)
-            if t and t not in linked and t not in waived_titles and not keep:
+            if t and t not in linked and not page_waived and not keep and not any(w in t for w in waived):
                 out.append(f"LOST TITLE {path}: {t}")
-        if not waived_titles and not any(w in path for w in waived):
-            out += [f"LOST BLOCK {path}: {base.counts[b]} {b}(s) -> 0" for b in BLOCKS if base.counts[b] and not head.counts[b]]
+        out += [f"LOST BLOCK {path}: {base.counts[b]} {b}(s) -> 0" for b in BLOCKS
+                if base.counts[b] and not head.counts[b] and not page_waived and not any(w.startswith(b) for w in waived)]
     print("\n".join(out))
     print(f"{len(out)} finding(s) across {len(changed)} changed page(s)")
     sys.exit(1 if out else 0)
