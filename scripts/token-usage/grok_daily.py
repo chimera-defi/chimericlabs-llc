@@ -41,7 +41,13 @@ def day(ts):
 
 
 def count(value):
-    return int(value) if isinstance(value, int) and not isinstance(value, bool) else 0
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    if isinstance(value, float):
+        if not value.is_integer():
+            return 0
+        value = int(value)
+    return value if value >= 0 else 0
 
 
 def scan(path):
