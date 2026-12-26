@@ -50,6 +50,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 .verdict { margin: var(--space-4) 0 var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-divider); max-width: 62ch; }
 </style>
 <link rel="stylesheet" href="../../assets/code-font.css">
+<meta name="keywords" content="agent-fleet">
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="Making a coding-agent swarm faster and cheaper">
@@ -69,7 +70,6 @@ main p code, main li code { overflow-wrap: anywhere; }
 <link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
-<meta name="keywords" content="agent-fleet">
 <script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-speed/", "description": "Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.", "inLanguage": "en", "headline": "Making a coding-agent swarm faster and cheaper", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 </head>
 <body class="ds-page">
@@ -142,14 +142,14 @@ main p code, main li code { overflow-wrap: anywhere; }
 <tr><th scope="row">All 24, default effort<small>24/24 passed, 22/24 without</small></th><td><b>−16%</b><small>−34% to 0%</small></td><td><b>−5%</b><small>−29% to +20%</small></td></tr>
 <tr><th scope="row">All 24, low effort<small>22/24 passed, 23/24 without</small></th><td><b>−3%</b><small>−18% to +19%</small></td><td><b>−4%</b><small>−24% to +26%</small></td></tr></tbody></table>
 <p>On the heaviest tasks, both ranges include no saving. Across all 24 at low effort, we saw no clear gain.</p>
-<p>A plain size cap is simpler. We capped shell output at 16 kB in live jobs. It shortened about 4% of tool results. We estimate 3–4% fewer new input tokens, at about the same cost.</p>
+<p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. With the cap on, it cut 5 of 237 tool results, on 3 tasks. Passes: 6/8 with the cap, 7/8 without. List cost −15% (95% range −38% to −3%). New input tokens −5% (−29% to +12%). Time −24% (−42% to −5%). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
 </section>
 <section class="part" id="do"><h2>What to do</h2>
 <ul class="plain">
 <li><b>Set reasoning effort to low.</b> Keep reasoning on.</li>
 <li><b>Check the setting arrives.</b> Our first attempt was silently ignored. Read one request your agent sends.</li>
 <li><b>Stay on OpenCode if you use it.</b> We found no reason to switch.</li>
-<li><b>Cap shell output</b> to save tokens. Expect no smaller bill at these prices.</li>
+<li><b>Cap long tool output</b> to guard against huge results. Our 8-task test cannot show that it lowers the bill.</li>
 <li><b>Consider Spotlight only for long output.</b> It sends output to Stencil, so check you may share it.</li>
 </ul>
 <p>Skip a “batch your tool calls” line. We tried it on live build jobs, picked at random to get it or not. With the line, 81% succeeded (144 jobs). Without it, 90% did (138 jobs). On success, the 95% range puts the line 1 to 17 points worse. Jobs with it averaged 601 seconds, against 565 without. We merged the work of 41% with it and 43% without. We removed the line.</p>
@@ -183,7 +183,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 <li>The 8 heaviest tasks came from one low-effort run. That flatters setups beside it, Spotlight included.</li>
 <li>Code Mode with REPL used OpenCode 2.6.7 plus a shell timeout and an instruction. Low effort used 1.19.6. We cannot separate those effects.</li>
 <li>goose’s first Werkzeug runs hung on a missing package. We use the reruns.</li>
-<li>The output cap estimate comes from about 13 hours of live jobs, not a side-by-side test. It allows for reruns.</li>
+<li>The cap test is one paired run of 8 tasks. The 95% ranges resample those 8 tasks only.</li>
 </ul></details>
 </section>
 <section class="part" id="sources"><h2>Sources and credits</h2>

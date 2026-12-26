@@ -226,10 +226,10 @@ def chart(eight):
 
 
 def output_cap():
-    """Net cut in new input tokens from the 16 kB cap: text removed, less the cost of the extra calls it causes."""
-    c = DATA["cap"]
-    net = [c["tokens_removed"] - c["cut_calls"] * extra for extra in c["extra_input_per_cut"]]
-    return spread([100 * v / (c["new_input_tokens"] + v) for v in net]), 100 * c["cut_calls"] / c["tool_calls"]
+    """Paired 16 kB cap test: cap16 against base on the same 8 tasks, default effort, with 95% ranges from resampling tasks."""
+    a, b = arm("cap16", ("cap1226",)), arm("base", ("cap1226",))
+    c = DATA["cap_ab"]
+    return change(a, b, "cost"), change(a, b, "input"), change(a, b, "wall"), c, passed(a), passed(b)
 
 
 def build():
@@ -277,7 +277,7 @@ def build():
         (f"{len(AGAIN)} heaviest, low effort", f'{heavy["ok"]}/{heavy["n"]} passed, {heavy["low_ok"]}/{heavy["n"]} without', heavy["cost"], heavy["wall"]),
         (f"All {n}, default effort", f"{passed(spotall)} passed, {passed(today)} without", change(spotall, today, "cost"), change(spotall, today, "wall")),
         (f"All {n}, low effort", f'{spot["ok"]}/{n} passed, {passed(arm("low", ("bench4",)))} without', spot["cost"], spot["wall"])])
-    cap_saved, cap_cut = output_cap()
+    cap_cost, cap_input, cap_wall, cap, cap_pass, cap_base_pass = output_cap()
     harder, batch = DATA["harder"], DATA["batch"]
     hd = harder["runs"]
     hard_ok = lambda who: sum(r[who]["ok"] for r in hd)
@@ -394,14 +394,14 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p><a href="https://stencil.so/">Spotlight</a> cut {trimmed:.0f}% of the text in these samples. Whole jobs gained less.</p>
 {trimming}
 <p>On the heaviest tasks, both ranges include no saving. Across all {n} at low effort, we saw no clear gain.</p>
-<p>A plain size cap is simpler. We capped shell output at 16 kB in live jobs. It shortened about {cap_cut:.0f}% of tool results. We estimate {cap_saved} fewer new input tokens, at about the same cost.</p>
+<p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. With the cap on, it cut {cap["capped"]} of {cap["tool_results"]} tool results, on {cap["capped_tasks"]} tasks. Passes: {cap_pass} with the cap, {cap_base_pass} without. List cost {pct(cap_cost[0])} (95% range {pct(cap_cost[1])} to {pct(cap_cost[2])}). New input tokens {pct(cap_input[0])} ({pct(cap_input[1])} to {pct(cap_input[2])}). Time {pct(cap_wall[0])} ({pct(cap_wall[1])} to {pct(cap_wall[2])}). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
 </section>
 <section class="part" id="do"><h2>What to do</h2>
 <ul class="plain">
 <li><b>Set reasoning effort to low.</b> Keep reasoning on.</li>
 <li><b>Check the setting arrives.</b> Our first attempt was silently ignored. Read one request your agent sends.</li>
 <li><b>Stay on OpenCode if you use it.</b> We found no reason to switch.</li>
-<li><b>Cap shell output</b> to save tokens. Expect no smaller bill at these prices.</li>
+<li><b>Cap long tool output</b> to guard against huge results. Our 8-task test cannot show that it lowers the bill.</li>
 <li><b>Consider Spotlight only for long output.</b> It sends output to Stencil, so check you may share it.</li>
 </ul>
 <p>{batch_line(batch)}</p>
@@ -423,7 +423,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <li>The {len(AGAIN)} heaviest tasks came from one low-effort run. That flatters setups beside it, Spotlight included.</li>
 <li>Code Mode with REPL used OpenCode 2.6.7 plus a shell timeout and an instruction. Low effort used 1.19.6. We cannot separate those effects.</li>
 <li>goose’s first Werkzeug runs hung on a missing package. We use the reruns.</li>
-<li>The output cap estimate comes from about 13 hours of live jobs, not a side-by-side test. It allows for reruns.</li>
+<li>The cap test is one paired run of 8 tasks. The 95% ranges resample those 8 tasks only.</li>
 </ul></details>
 </section>
 <section class="part" id="sources"><h2>Sources and credits</h2>
