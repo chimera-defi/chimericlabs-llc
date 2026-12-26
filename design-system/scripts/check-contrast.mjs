@@ -15,7 +15,7 @@ const pairs = [
   ["card-meta text 60% on surface", mix(text, surface, 0.6), surface, 4.5],
   ["card-kicker / tag-outline accent-300 on surface", hex("accent-300"), surface, 4.5],
   ["pressed button accent-300 on bg", hex("accent-300"), bg, 4.5],
-  ["btn-primary accent on surface", hex("accent"), surface, 4.5],
+  ["btn-primary accent-400 on surface", hex("accent-400"), surface, 4.5],
   ["input border text 45% on surface", mix(text, surface, 0.45), surface, 3],
   ["input border text 45% on bg", mix(text, bg, 0.45), bg, 3],
 ];
