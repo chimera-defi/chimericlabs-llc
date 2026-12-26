@@ -544,6 +544,28 @@ class FilmKitPage(unittest.TestCase):
         more = [dict(film, id=f"f{i}") for i in range(13)]
         self.assertIn("13", bf.build(page, {"description": "d", "films": more}))
 
+    def test_game_link_survives_on_the_film_page_only_for_a_local_demo(self):
+        film = {"id": "pitch", "title": "Pitch", "mp4": "pitch.mp4", "poster": "pitch.jpg",
+                "w": 1280, "h": 1280, "aspect": "1:1", "seconds": 30, "line": "The pitch.",
+                "link": ["https://chimericlabs.xyz/demos/breach/", "Play BREACH & fly"]}
+
+        def render(**options):
+            card = bf.card(dict(film, **options))
+            video, = share.videos(card)
+            info = {"src": "<head></head>" + card, "desc": "Story", "title": "Films"}
+            return share.watch_page(ROOT, ROOT / "research/filmkit/index.html", info, video)[1]
+
+        link = '<a href="https://chimericlabs.xyz/demos/breach/">Play BREACH &amp; fly</a>'
+        self.assertNotIn(link, render())
+        page = render(watch_link=True)
+        self.assertIn(link, page)
+        self.assertIn('<p class="figcap">The pitch.</p>', page)
+        self.assertIn('playsinline', page)
+        self.assertIn('href="../../../research/filmkit/#pitch"', page)
+        for url in ("https://example.com/demos/breach/", "https://chimericlabs.xyz/demos/../",
+                    "https://chimericlabs.xyz/external/", "//example.com/", "javascript:alert(1)"):
+            self.assertNotIn("Play outside", render(watch_link=True, link=[url, "Play outside"]))
+
     def test_card_escapes_plain_fields_and_rejects_unsafe_links(self):
         film = {"id": 'f" onmouseover="alert(0)', "title": "<img src=x onerror=alert(1)>",
                 "mp4": 'f.mp4"><script>alert(2)</script>', "poster": 'p.jpg" onerror="alert(3)',

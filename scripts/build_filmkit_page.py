@@ -54,16 +54,18 @@ def safe_href(value):
 
 
 def card(f):
-    tall = " tall" if f["h"] > f["w"] else ""
+    shape = " tall" if f["h"] > f["w"] else " square" if f["h"] == f["w"] else ""
     kicker = f'{txt(f["kicker"])}. ' if f.get("kicker") else ""
-    more = ""
+    more = watch = ""
     if f.get("link"):
         href = safe_href(f["link"][0])
         more = f' <a href="{attr(href)}">{txt(f["link"][1])}</a>.' if href else ""
+        if href and f.get("watch_link") is True:
+            watch = f' data-watch-href="{attr(href)}" data-watch-label="{attr(f["link"][1])}"'
     note = f'<p>{f.get("note", "")}{more}</p>\n'.replace("<p> ", "<p>") if f.get("note") or more else ""
     return (f'<section class="film-card">\n<h2 id="{attr(f["id"])}">{txt(f["title"])}</h2>\n'
             f'<p class="small">{kicker}{seconds(f["seconds"])}, {txt(f["aspect"])}.</p>\n'
-            f'<video class="film{tall}" width="{attr(f["w"])}" height="{attr(f["h"])}" controls preload="none" playsinline '
+            f'<video class="film{shape}" width="{attr(f["w"])}" height="{attr(f["h"])}" controls preload="none" playsinline{watch} '
             f'poster="{attr(f["poster"])}"><source src="{attr(f["mp4"])}" type="video/mp4"></video>\n'
             f'<p class="figcap">{f["line"]}</p>\n{note}</section>\n')
 
