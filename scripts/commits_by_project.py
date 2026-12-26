@@ -20,14 +20,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from safe_write import check_input, write_text  # noqa: E402
 
 SINCE = "2025-10-01"
-ACTORS = ("claude", "codex", "other")
 PRIVATE = "local_only_no_github_remote"
 
 
 def actor(tools):
     kinds = {"claude": "claude", "codex": "codex"}
     found = {kinds.get(t, "other") for t in tools.split("|") if t}
-    return "+".join(a for a in ACTORS if a in found) or "human"
+    if not found:
+        return "human"
+    if found == {"claude", "codex"}:
+        return "claude_codex"
+    if len(found) == 1:
+        return next(iter(found))
+    return "other"
 
 
 def main():
