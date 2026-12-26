@@ -212,6 +212,22 @@ class BuildAndParseEdgeCases(unittest.TestCase):
 
 
 class RetryEdgeCases(unittest.TestCase):
+    def test_mirror_refreshes_articles_between_runs(self):
+        import io
+        import mirror_eth2_articles as m
+        from unittest import mock
+
+        source = "https://example.test"
+        self.addCleanup(m.fetch.cache_clear)
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(m, "ARTICLES", {"a": ("Title",)}), \
+                mock.patch.object(m, "urlopen") as request:
+            for version in ("first", "second"):
+                page = f"<title>Title</title><main>{version}</main>"
+                request.return_value = io.BytesIO(page.encode())
+                m.mirror(source, source, d)
+                self.assertEqual((pathlib.Path(d) / "a/index.html").read_text(), page)
+
     def test_mirror_retries_after_truncated_response(self):
         import http.client
         import mirror_eth2_articles as m

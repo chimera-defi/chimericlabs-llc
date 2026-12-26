@@ -138,6 +138,9 @@ def fetch(url, attempts=3):
             time.sleep(2 * attempt)
 
 
+_clear_fetch_cache = fetch.cache_clear
+
+
 def source_url(source, path):
     parts = urlsplit(urljoin(source.rstrip("/") + "/", path))
     if not same_origin(urlunsplit(parts), source):
@@ -353,6 +356,8 @@ def mirror(source, origin, out):
     out = Path(out)
     if os.path.realpath(out) != os.path.abspath(out):
         raise ValueError(f"refusing symlinked output path: {out}")
+    # Share downloads across articles, but refresh them on each mirror run.
+    _clear_fetch_cache()
     stage = Path(tempfile.mkdtemp(prefix=".mirror-stage-"))
     try:
         _mirror_articles(source, origin, stage)
