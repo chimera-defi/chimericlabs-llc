@@ -17,9 +17,45 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 try:
     from safe_write import check_input, refuse_symlinked_parent, write_text
 except ModuleNotFoundError:
-    write_text = lambda path, content: (pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True), pathlib.Path(path).write_text(content))
-    refuse_symlinked_parent = lambda path: None
-    check_input = lambda path: pathlib.Path(path)
+    import os as _os
+    import tempfile as _tempfile
+
+    def _refuse(path):
+        raw = _os.fspath(pathlib.Path(path).parent)
+        if _os.path.realpath(raw) != _os.path.abspath(raw):
+            raise ValueError(f"refusing to write through symlinked directory: {raw}")
+
+    def write_text(path, text, encoding="utf-8"):
+        p = pathlib.Path(path)
+        _refuse(p)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        _refuse(p)
+        try:
+            mode = 0o644 if p.is_symlink() else (p.stat().st_mode & 0o777)
+        except OSError:
+            mode = 0o644
+        fd, tmp = _tempfile.mkstemp(prefix=".copy-", dir=_os.fspath(p.parent))
+        try:
+            with _os.fdopen(fd, "w", encoding=encoding) as fh:
+                fh.write(text)
+            _os.chmod(tmp, mode)
+            _os.replace(tmp, p)
+        except BaseException:
+            try:
+                _os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+        return p
+
+    refuse_symlinked_parent = _refuse
+
+    def check_input(path):
+        p = pathlib.Path(path)
+        if p.is_symlink():
+            raise ValueError(f"refusing symlinked input: {p}")
+        _refuse(p)
+        return p
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://chimericlabs.xyz/"
