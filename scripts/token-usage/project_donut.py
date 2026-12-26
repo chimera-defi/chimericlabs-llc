@@ -39,4 +39,5 @@ def block():
 
 
 if __name__ == "__main__":
-    write_text(sys.argv[1], block())
+    OUT_HTML = sys.argv[1] if len(sys.argv) > 1 else sys.exit('usage: project_donut.py OUT_HTML')
+    write_text(OUT_HTML, block())

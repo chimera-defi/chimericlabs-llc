@@ -16,7 +16,7 @@ from safe_write import check_input, load_json, refuse_symlinked_parent, write_te
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / 'research/trading-bot-contract/data.json'
-SRC = Path(sys.argv[1])
+SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else sys.exit('usage: trading_bot_export.py ONCHAIN_DIR')
 now = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
 md, top, flows = (load_json(check_input(SRC / n)) for n in ('multiday.json', 'topfill.json', 'flows.json'))
 WIN = sorted(md['windows'], key=lambda r: r['blocks'][0])           # oldest first
