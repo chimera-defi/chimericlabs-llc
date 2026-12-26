@@ -104,6 +104,14 @@ def main(mode):
             sys.exit("portfolio_inventory: refusing to write outside the site root")
         print(f"snapshot {snap['as_of']}: {len(repos)} repos"); return 0
     snap = load(ptxt); repos = snap["repos"]; bad = []
+    for i, repo in enumerate(repos):
+        if repo.get("id") in EXCLUDED:
+            bad.append(f"snapshot entry {i} is the excluded repo {repo.get('id')}")
+        if repo.get("fork"):
+            bad.append(f"snapshot entry {i} is a fork")
+        size = repo.get("size")
+        if isinstance(size, int) and size <= 0:
+            bad.append(f"snapshot entry {i} has size {size}")
     if matched(LIST, ptxt, p, "inventory-list").group(2) != noscript(repos): bad.append("noscript list differs from snapshot")
     home = matched(HOME, htxt, h, "homepage count")
     try:
