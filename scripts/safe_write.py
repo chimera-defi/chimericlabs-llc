@@ -4,7 +4,7 @@ import json
 import os
 import tempfile
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote_from_bytes
 
 
 def _mode(path):
@@ -84,4 +84,4 @@ def check_input(path):
 
 def sqlite_uri(path):
     """Read-only SQLite URI with the path percent-encoded, so '?', '#' and '%' stay part of the filename."""
-    return "file:" + quote(str(Path(path).resolve()), safe="/") + "?mode=ro"
+    return "file:" + quote_from_bytes(os.fsencode(str(Path(path).resolve())), safe=b"/") + "?mode=ro"
