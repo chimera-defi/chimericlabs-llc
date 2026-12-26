@@ -41,9 +41,14 @@ def _run():
     notes = {'commits': [], 'changes': [], 'gaps': []}   # each line goes to the page section it belongs to
     notes['commits'].append(f"Landed commits, on the main branch only: {c(tot(o,'commits_landed'))} then, {c(tot(rows,'commits_landed'))} now.")
     if d1 != d0: notes['changes'].append(f"Data now runs to {d1}, from {d0}.")   # same day: nothing to say; the page already shows the data date
+    rec = [(r['date'], int(r['tokens_claude'])) for r in rows if r['claude_token_status'] == 'recovered']
+    cm = new.get('claude_measured', {}).get('from')   # first fully measured Claude day; the page quotes the earlier part alone
+    early = sum(v for day, v in rec if cm and day < cm)
+    total = sum(v for _, v in rec)
+    split = f": {b(early)} before {dt.date.fromisoformat(cm):%-d %b}, {b(total - early)} since" if 0 < early < total else ''
     notes['gaps'] += [
       f"Tokens, all providers, with recovered days: {b(t0)} then, {b(t1)} now.",
-      f"That total includes {b(sum(int(r['tokens_claude']) for r in rows if r['claude_token_status'] == 'recovered'))} Claude tokens from days when all Claude records were recovered.",
+      f"That total includes {b(total)} Claude tokens from days when all Claude records were recovered{split}.",
     ]
     read = utc(wk['sampled_at']).strftime('%Y-%m-%d %H:%M:%S UTC') if wk.get('sampled_at') else wk['date']   # the reading time, so the number is not mistaken for end of day
     notes['changes'].append(f"Weekly limit: {wk['percent_used']}% used, read {read}.")
