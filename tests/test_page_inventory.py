@@ -76,7 +76,7 @@ class PageInventory(unittest.TestCase):
 
     def test_a_removes_line_on_an_earlier_commit_of_the_range_counts(self):
         base = self.commit(BASE)
-        self.commit("<html><body><h2>Method</h2></body></html>", "drop\n\nremoves: commits by project")
+        self.commit("<html><body><h2>Method</h2></body></html>", "drop\n\nremoves: commits by project\nremoves: figure\nremoves: svg")
         self.git("commit", "-q", "--allow-empty", "-m", "Merge the branch")
         out = run(self.repo, base, self.git("rev-parse", "HEAD").strip())
         self.assertEqual(out.returncode, 0, out.stdout)
