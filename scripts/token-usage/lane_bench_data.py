@@ -16,12 +16,11 @@ import sqlite3
 import statistics
 import subprocess
 import sys
-import urllib.parse
 from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import write_text  # noqa: E402
+from safe_write import sqlite_uri, write_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DB = Path.home() / ".sessions/launcher-ledger/swarm/telemetry.db"
@@ -413,7 +412,7 @@ def main(argv=None):
         db = Path(args.db)
         if not db.is_file():
             raise Incomplete(f"telemetry database not found: {db}")
-        con = sqlite3.connect(f"file:{urllib.parse.quote(str(db.resolve()))}?mode=ro", uri=True, timeout=20)
+        con = sqlite3.connect(sqlite_uri(db), uri=True, timeout=20)
         con.row_factory = sqlite3.Row
         try:
             pub, priv = build(con, until, meter_notes(db.with_name("METERS.md")),
