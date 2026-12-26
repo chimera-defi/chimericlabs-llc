@@ -29,6 +29,11 @@ class TokenFrontPage(unittest.TestCase):
         assert "Claude raw tokens by project" in text and "Session tooling" in text
         assert '<p class="seal-line">' in text and 'href="../claudefolio/"' in text
 
+    def test_commits_by_project_donut_is_on_the_front_page(self):
+        section = front_page.regions(DATA, DEEPSEEK)["how-much"]
+        assert '<figure class="article-chart article-donut">' in section
+        assert "Commits by project since October 2025" in section
+
     def test_numbers_follow_the_data_and_sections_keep_their_ids(self):
         d = copy.deepcopy(DATA)
         d["composition"]["claude"]["total"] = 70_000_000_000
