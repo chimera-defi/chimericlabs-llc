@@ -85,7 +85,8 @@ def check_input(path):
 
 def sqlite_uri(path):
     """Read-only SQLite URI with the path percent-encoded, so '?', '#' and '%' stay part of the filename."""
-    return "file:" + quote_from_bytes(os.fsencode(str(Path(path).resolve())), safe=b"/") + "?mode=ro"
+    path = check_input(path)
+    return "file:" + quote_from_bytes(os.fsencode(str(path.resolve())), safe=b"/") + "?mode=ro"
 
 
 def utc(value):

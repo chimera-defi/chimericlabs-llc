@@ -658,6 +658,22 @@ class SqliteReadOnlyUri(unittest.TestCase):
             finally:
                 probe.close()
 
+    def test_sqlite_uri_refuses_a_symlinked_database_or_parent(self):
+        from safe_write import sqlite_uri
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            real = root / "real.db"
+            real.write_bytes(b"")
+            link = root / "link.db"
+            link.symlink_to(real)
+            with self.assertRaises(ValueError):
+                sqlite_uri(link)
+            outside = root / "outside"
+            outside.mkdir()
+            (root / "through").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                sqlite_uri(root / "through" / "db.sqlite")
+
 
 if __name__ == "__main__":
     unittest.main()
