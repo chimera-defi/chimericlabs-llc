@@ -77,7 +77,7 @@ function initPage() {
   }
   renderTokenShares();
 
-  // ---- first-screen takeaways: one from the token shares, two from the period compare, one from what to change ----
+  // ---- first-screen takeaways: one from the token shares, two from the period compare, one from the work figures ----
   function renderTakeaways() {
     const T = (FLOW.tokens || {}).periods || [];
     const before = T.filter((p) => { return p.key === "before"; })[0], after = T.filter((p) => { return p.key === "after"; })[0];
@@ -98,17 +98,11 @@ function initPage() {
     const finding = ((window.WORK || {}).findings || [])[0];
     if (finding) {
       const m = /^([\d.]+%) (of [^:;]+)/.exec(finding.count_label);
-      takes.push((m ? "<b>" + esc(m[1]) + "</b> " + esc(m[2]) : esc(finding.count_label)) + ": " + esc(finding.title.charAt(0).toLowerCase() + finding.title.slice(1)) + ". " + esc(finding.change));
+      takes.push((m ? "<b>" + esc(m[1]) + "</b> " + esc(m[2]) : esc(finding.count_label)) + ": " + esc(finding.title.charAt(0).toLowerCase() + finding.title.slice(1)) + ".");
     }
     html("takeaways", takes.slice(0, 5), (t) => { return "<li>" + t + "</li>"; });
   }
   renderTakeaways();
-
-  // ---- what to change, from the work page's data: a leading share is set large ----
-  html("next", ((window.WORK || {}).findings || []).slice(0, 4), (f) => {
-    const m = /^([\d.]+%) (of [^:;]+)/.exec(f.count_label);
-    return "<li>" + (m ? "<b>" + esc(m[1]) + "</b><small>" + esc(m[2]) + "</small>" : "<small>" + esc(f.count_label) + "</small>") + "<h3>" + esc(f.title) + "</h3><p>" + esc(f.change) + "</p></li>";
-  });
 
   // ---- how it grew: a bar a week from the first week with full records, then the dates that mattered ----
   function renderTimeline() {
