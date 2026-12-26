@@ -409,6 +409,54 @@
   },
   {
    "kind": "image",
+   "model": "wan2.7-image",
+   "secs": 21.6,
+   "secs_n": 4,
+   "cost": 0.0205,
+   "unit": "per image",
+   "quality": 4.0,
+   "detail": {
+    "style": 4,
+    "emotion_faces": 3,
+    "text_free": 4,
+    "edge_alpha": 5
+   },
+   "pass3": null
+  },
+  {
+   "kind": "image",
+   "model": "seedream-5-0-flash",
+   "secs": 15.1,
+   "secs_n": 4,
+   "cost": 0.0137,
+   "unit": "per image",
+   "quality": 3.5,
+   "detail": {
+    "style": 4,
+    "emotion_faces": 4,
+    "text_free": 4,
+    "edge_alpha": 2
+   },
+   "pass3": null
+  },
+  {
+   "kind": "image",
+   "model": "qwen-image-2.0",
+   "secs": 4.5,
+   "secs_n": 3,
+   "cost": 0.019,
+   "unit": "per image",
+   "quality": 3.25,
+   "detail": {
+    "style": 4,
+    "emotion_faces": 4,
+    "text_free": 3,
+    "edge_alpha": 2
+   },
+   "pass3": null
+  },
+  {
+   "kind": "image",
    "model": "ChatGPT Instant",
    "secs": 70.0,
    "secs_n": 13,

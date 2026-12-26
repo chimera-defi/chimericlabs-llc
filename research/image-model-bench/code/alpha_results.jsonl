@@ -36,3 +36,6 @@
 {"file": "out5/flux-3-image-klein__props.jpg", "mode": "RGB", "real_alpha": false}
 {"file": "out5/mai-image-2.7-flash__props.png", "mode": "RGB", "real_alpha": false}
 {"file": "out5/z-image-turbo__props.png", "mode": "RGB", "real_alpha": false}
+{"file": "out6/wan2.7-image__props.png", "mode": "RGBA", "clear": 0.63, "half": 0.011, "real_alpha": true}
+{"file": "out6/seedream-5-0-flash__props.jpg", "mode": "RGB", "real_alpha": false}
+{"file": "out6/qwen-image-2.0__props.png", "mode": "RGB", "real_alpha": false}

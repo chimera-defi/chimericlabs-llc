@@ -231,8 +231,27 @@
    2,
    2,
    2
+  ],
+  "wan2.7-image": [
+   4,
+   3,
+   4,
+   5
+  ],
+  "seedream-5-0-flash": [
+   4,
+   4,
+   4,
+   2
+  ],
+  "qwen-image-2.0": [
+   4,
+   4,
+   3,
+   2
   ]
  },
+ "pass6_note": "Pass 6 (2026-12-26, run4.py with RUN4_RESULTS=results6.json, $0.1938): the pass-2 prompts, one run each, scored on the pass-2 columns beside the pass-2 images by one reviewer (Gemini 3 Flash). wan2.7-image returned a props PNG with real alpha (clear 0.63, half 0.011, alpha.py), so edge_alpha 5: the cheap non-pro keeps the transparency its pro sibling had. Its faces read worried rather than frightened. seedream-5-0-flash was the fastest of the three and drew a grid on props. qwen-image-2.0 was the fastest overall at 4.5 s but put gibberish text on the ticket. seedream-5-0-lite rejects the 1K size (it needs 2K or higher) and was not scored; qwen-image-2.0's valley call was refused once the APIMart balance ran down to $0.04, so it has 3 of 4.",
  "pass4_note": "Pass 4 (2026-11-22, run4.py, results4.json): three models new to the bench on the pass-2 prompts, one run each, scored on the pass-2 columns beside the pass-2 images. flux-3-image-klein and mai-image-2.6-flash draw the backdrop on the props sheet (white or a checkerboard, no alpha channel), so edge_alpha 2. gpt-image-1.5 rejects size 16:9 (ran at 1536x1024) and billed $0.163 for the one props image, so it stopped there unscored; its PNG has real alpha but the cat's eyes are cut out.",
  "pass2_score_columns": [
   "style",
