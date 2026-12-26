@@ -426,6 +426,7 @@ class DelegateYield(unittest.TestCase):
         self.assertEqual((rv["land"], rv["drop"], rv["other"]), (1, 1, 1))
 
     def test_canonical_trailers_keep_lane_and_model_version(self):
+        self.enterContext(mock.patch.dict(os.environ, {"SWARM_ROUTING": os.devnull}))  # not this host's model aliases
         cases = [
             ("DeepSeek V4.1 Flash <noreply@deepseek.com>", "DeepSeek", "DeepSeek V4.1 Flash"),
             ("DeepSeek V4.1 Flash Free <noreply@deepseek.com>", "DeepSeek free", "DeepSeek V4.1 Flash Free"),
