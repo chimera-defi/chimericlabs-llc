@@ -39,7 +39,9 @@ def host_jobs():
             continue
         if re.match(r"^\s*[A-Za-z_][A-Za-z0-9_]*\s*=", line):
             continue
-        if "crypto" in line.lower():
+        first = re.search(r"[\w./~@-]*[\w.-]+\.(?:sh|py)\b", line)
+        zone = line[: first.start()].lower() + " " + first.group(0).lower() if first else line.lower()
+        if "crypto" in zone:
             jobs.add("crypto-cron")
             continue
         scripts = re.findall(r"([\w.-]+)\.(?:sh|py)\b", line)
