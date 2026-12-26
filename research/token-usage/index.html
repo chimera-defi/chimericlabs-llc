@@ -197,7 +197,54 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <tr><th scope="row">Benchmarks</th><td><b>0.6B</b><span class="bar" style="--share:0.9%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Usage audit</th><td><b>0.3B</b><span class="bar" style="--share:0.4%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Other projects (720)</th><td><b>41.1B</b><span class="bar" style="--share:65.4%" aria-hidden="true"></span></td></tr></tbody></table>
-<p>Only Claude logs record a project. <a href="data.html">The data page</a> also counts commits by project.</p><!-- /gen:how-much --></section>
+<p>Only Claude logs record a project. Commits cover every agent, so the chart below counts those.</p>
+<style>:root{--data-1:var(--data-codex);--data-2:var(--data-pipeline);--data-3:var(--data-grok);--data-4:var(--data-claude);--data-5:var(--data-sol);--data-6:var(--data-sonnet);--data-7:color-mix(in srgb, var(--data-grok) 45%, var(--data-claude));--data-8:color-mix(in srgb, var(--data-sonnet) 50%, var(--data-pipeline));--data-9:#6cbf84;--data-10:#2a8f9c;--data-11:var(--data-frontier);--data-12:#d9b95c;--article-type:calc(var(--space-1) * 5);--article-small:calc(var(--space-1) * 4.65);--article-heading:calc(var(--space-1) * 7.5);}.donut-wrap{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}.article-donut svg{width:190px;flex:0 0 auto;margin:0 auto}.donut-legend{flex:1 1 260px;list-style:none;padding:0;margin:0;display:grid;gap:var(--space-3);font-size:var(--article-type)}.donut-legend li{display:grid;grid-template-columns:var(--space-4) 1fr auto;gap:var(--space-3);align-items:center}.donut-legend .swatch{width:var(--space-4);height:var(--space-4);border-radius:var(--radius-sm)}.donut-n{font-variant-numeric:tabular-nums}.donut-total{font-size:var(--article-heading)!important;font-weight:var(--font-heading-weight)}.article-donut .chart-small{font-size:var(--article-small,14px)}.article-donut .donut-legend .swatch{display:block}.article-donut .donut-legend li,.article-donut .donut-legend p{margin:0;line-height:1.25}.article-donut .donut-n{color:var(--muted)}.article-donut h3{margin:0 0 8px}.article-donut{margin:var(--space-8) 0 0}.article-donut svg text{fill:var(--color-text)}.slice-1 { stroke: var(--data-1); } .slice-bg-1 { background: var(--data-1); }
+.slice-2 { stroke: var(--data-2); } .slice-bg-2 { background: var(--data-2); }
+.slice-3 { stroke: var(--data-3); } .slice-bg-3 { background: var(--data-3); }
+.slice-4 { stroke: var(--data-4); } .slice-bg-4 { background: var(--data-4); }
+.slice-5 { stroke: var(--data-5); } .slice-bg-5 { background: var(--data-5); }
+.slice-6 { stroke: var(--data-6); } .slice-bg-6 { background: var(--data-6); }
+.slice-7 { stroke: var(--data-7); } .slice-bg-7 { background: var(--data-7); }
+.slice-8 { stroke: var(--data-8); } .slice-bg-8 { background: var(--data-8); }
+.slice-9 { stroke: var(--data-9); } .slice-bg-9 { background: var(--data-9); }
+.slice-10 { stroke: var(--data-effort-medium); } .slice-bg-10 { background: var(--data-effort-medium); }
+.slice-11 { stroke: var(--data-effort-low); } .slice-bg-11 { background: var(--data-effort-low); }</style><figure class="article-chart article-donut">
+<h3>Commits by project since October 2025, merged or not</h3>
+<div class="donut-wrap">
+<svg viewBox="0 0 200 200" role="img" aria-label="Commits by project since October 2025, 52.4K in all, merged or not. Largest: Other private work 42.8%, Claudefolio 22.5%, Wallet Radar 6.9%."><title>Commits by project</title>
+<g transform="rotate(-90 100 100)">
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-1" pathLength="1000" stroke-dasharray="222 778" stroke-dashoffset="0"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-2" pathLength="1000" stroke-dasharray="66 934" stroke-dashoffset="-225"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-3" pathLength="1000" stroke-dasharray="41 959" stroke-dashoffset="-294"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-4" pathLength="1000" stroke-dasharray="39 961" stroke-dashoffset="-338"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-5" pathLength="1000" stroke-dasharray="35 965" stroke-dashoffset="-380"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-6" pathLength="1000" stroke-dasharray="31 969" stroke-dashoffset="-418"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-7" pathLength="1000" stroke-dasharray="30 970" stroke-dashoffset="-452"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-8" pathLength="1000" stroke-dasharray="29 971" stroke-dashoffset="-485"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-9" pathLength="1000" stroke-dasharray="18 982" stroke-dashoffset="-517"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-10" pathLength="1000" stroke-dasharray="31 969" stroke-dashoffset="-538"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-11" pathLength="1000" stroke-dasharray="425 575" stroke-dashoffset="-572"></circle>
+</g>
+<text x="100" y="96" text-anchor="middle" class="donut-total">52.4K</text>
+<text x="100" y="118" text-anchor="middle" class="chart-small">commits</text>
+</svg>
+<ol class="donut-legend">
+<li><i class="swatch slice-bg-1" aria-hidden="true"></i><span>Claudefolio</span><span class="donut-n"><span title="11,786">11.8K</span> · 22.5%</span></li>
+<li><i class="swatch slice-bg-2" aria-hidden="true"></i><span>Wallet Radar</span><span class="donut-n"><span title="3,613">3.6K</span> · 6.9%</span></li>
+<li><i class="swatch slice-bg-3" aria-hidden="true"></i><span>This site</span><span class="donut-n"><span title="2,335">2.3K</span> · 4.5%</span></li>
+<li><i class="swatch slice-bg-4" aria-hidden="true"></i><span>Trading tools</span><span class="donut-n"><span title="2,208">2.2K</span> · 4.2%</span></li>
+<li><i class="swatch slice-bg-5" aria-hidden="true"></i><span>Agent skills</span><span class="donut-n"><span title="1,979">2.0K</span> · 3.8%</span></li>
+<li><i class="swatch slice-bg-6" aria-hidden="true"></i><span>Staking tools</span><span class="donut-n"><span title="1,755">1.8K</span> · 3.3%</span></li>
+<li><i class="swatch slice-bg-7" aria-hidden="true"></i><span>DispatchBench</span><span class="donut-n"><span title="1,748">1.7K</span> · 3.3%</span></li>
+<li><i class="swatch slice-bg-8" aria-hidden="true"></i><span>crss</span><span class="donut-n"><span title="1,679">1.7K</span> · 3.2%</span></li>
+<li><i class="swatch slice-bg-9" aria-hidden="true"></i><span>Experiments monorepo</span><span class="donut-n"><span title="1,092">1.1K</span> · 2.1%</span></li>
+<li><i class="swatch slice-bg-10" aria-hidden="true"></i><span>Other public</span><span class="donut-n"><span title="1,782">1.8K</span> · 3.4%</span></li>
+<li><i class="swatch slice-bg-11" aria-hidden="true"></i><span>Other private work</span><span class="donut-n"><span title="22,436">22.4K</span> · 42.8%</span></li>
+</ol>
+</div>
+<figcaption>Data through 2026-12-26. Private repos are not named; they sit in “Trading tools” or “Other private work”.</figcaption>
+</figure>
+<!-- /gen:how-much --></section>
 <section class="part" id="composition"><!-- gen:what-kind --><h2>What kind: 94.5% is old context, read again</h2>
 <table class="bars"><caption>Claude raw tokens by kind, on days with full records</caption><tbody>
 <tr><th scope="row">Cache read<small>Context the model had already seen, sent again</small></th><td><b>94.5%</b><span class="bar" style="--share:94.5%" aria-hidden="true"></span></td></tr>

@@ -17,6 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I leaves the script's directory off the path
+import project_donut  # noqa: E402
 import share  # noqa: E402
 from build_building_page import fill  # noqa: E402
 from safe_write import check_input, write_text  # noqa: E402
@@ -75,8 +77,13 @@ def seal_line():
             '<a href="../claudefolio/">See the seal ledger</a>.</p>')
 
 
+# projects.json is exported apart from this build, like the seal counter.
+DONUT = re.compile(r'<figure class="article-chart article-donut">.*?</figure>', re.S)
+
+
 def same(page, built):
-    return SEAL_LINE.sub("", page) == SEAL_LINE.sub("", built)
+    strip = lambda text: DONUT.sub("", SEAL_LINE.sub("", text))
+    return strip(page) == strip(built)
 
 
 def deepseek_days(path):
@@ -252,7 +259,8 @@ def regions(d, deepseek, others=0, weekly=None):
             '<p>The <a href="data.html#hero">data page</a> splits the others out by provider.</p>',
             bars(f"Claude raw tokens by project: {big(in_logs)} that the daily ledger can split",
                  [(name, "", big(n), 100 * n / in_logs) for name, n in projects]),
-            '<p>Only Claude logs record a project. <a href="data.html">The data page</a> also counts commits by project.</p>'),
+            '<p>Only Claude logs record a project. Commits cover every agent, so the chart below counts those.</p>',
+            project_donut.block()),
         "what-kind": finding(f"What kind: {reread:.1f}% is old context, read again",
             bars("Claude raw tokens by kind, on days with full records",
                  [(name, note, f"{kinds[k]:.1f}%", kinds[k]) for k, name, note in KINDS]),
