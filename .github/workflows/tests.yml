@@ -44,7 +44,7 @@ jobs:
         run: node scripts/test_lesson.mjs
 
       - name: Breakout feed and cloud deck height stay in step
-        run: node scripts/test_breakout_feed.mjs && node scripts/test_clouds_deck.mjs
+        run: node scripts/test_breakout_feed.mjs && node scripts/test_clouds_deck.mjs && node scripts/test_whale_pose.mjs
 
       - name: MeshProof comparison matches its dataset
         run: python3 scripts/build_meshproof.py --check
