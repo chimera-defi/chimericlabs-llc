@@ -38,6 +38,9 @@ jobs:
       - name: Field Lab motion respects reduced motion, visibility and viewport
         run: node scripts/test_motion.mjs
 
+      - name: Lesson widgets keep typed input editable and clamp on change
+        run: node scripts/test_lesson.mjs
+
       - name: MeshProof comparison matches its dataset
         run: python3 scripts/build_meshproof.py --check
 

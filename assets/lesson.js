@@ -127,15 +127,15 @@ const build = (w, def) => {
     shown.textContent = value;
     l.append(`${label} `, ...(def.range ? [shown] : []), input);
     form.append(l);
-    input.addEventListener(def.range ? 'change' : 'input', () => show());
-    input.addEventListener('input', () => { shown.textContent = input.value; });
+    input.addEventListener('input', () => { shown.textContent = input.value; if (!def.range) show(false); });
+    input.addEventListener('change', () => { shown.textContent = input.value; show(); });
     return input;
   });
-  // Out-of-range input is clamped and written back, so the box always shows what was used.
-  const show = () => {
+  // Leave the field editable while typing; clamp and write back only on change so partial input is not mangled.
+  const show = (writeBack = true) => {
     const num = (i) => { const n = Math.floor(+i.value); return i.value === '' || Number.isNaN(n) ? +i.min : Math.max(+i.min, Math.min(+i.max, n)); };
     const vals = inputs.map(num);
-    inputs.forEach((input, i) => { input.value = vals[i]; });
+    if (writeBack) inputs.forEach((input, i) => { input.value = vals[i]; });
     out.innerHTML = def.out(vals);
     out.setAttribute('aria-live', 'polite');
   };
