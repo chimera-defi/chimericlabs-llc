@@ -190,24 +190,17 @@ def _delegate_rows(csv_path):
                 yield provider, model, (row.get("week") or "").strip(), tokens
 
 
-def read_delegate_models(csv_path):
-    totals = {}
+def read_delegate(csv_path):
+    totals, weeks = {}, {}
     for provider, model, week, tokens in _delegate_rows(csv_path) or ():
-        if week != "total" or not model:
-            continue
-        models = totals.setdefault(provider, {})
-        models[model] = models.get(model, 0.0) + tokens
-    return totals
-
-
-def read_delegate_weeks(csv_path):
-    weeks = {}
-    for provider, model, week, tokens in _delegate_rows(csv_path) or ():
-        if not week or week == "total":
-            continue
-        by_model = weeks.setdefault(provider, {}).setdefault(week, {})
-        by_model[model] = by_model.get(model, 0.0) + tokens
-    return weeks
+        if week == "total":
+            if model:
+                models = totals.setdefault(provider, {})
+                models[model] = models.get(model, 0.0) + tokens
+        elif week:
+            by_model = weeks.setdefault(provider, {}).setdefault(week, {})
+            by_model[model] = by_model.get(model, 0.0) + tokens
+    return totals, weeks
 
 
 def provider_totals(provider_rows):
@@ -387,8 +380,7 @@ def main():
         csv_path = sibling_csv
     page = check_input(html_path).read_text(encoding="utf-8")
     data = json.loads(check_input(data_path).read_text(encoding="utf-8"))
-    delegate = read_delegate_models(csv_path)
-    delegate_weeks = read_delegate_weeks(csv_path)
+    delegate, delegate_weeks = read_delegate(csv_path)
     page, count = inject(page, data, delegate, delegate_weeks)
     page = share_filter_edits(page)
     write_text(html_path, page)
