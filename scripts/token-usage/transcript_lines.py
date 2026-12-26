@@ -42,6 +42,6 @@ def lines(path):
 
 
 def text_lines(path):
-    errors = 'replace' if path.endswith('.zst') else 'ignore'
+    errors = 'replace'
     for line in lines(path):
         yield line.decode('utf8', errors)
