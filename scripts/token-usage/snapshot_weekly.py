@@ -27,12 +27,25 @@ def read_usage(now):
     if "all models" not in found:
         sys.exit("no 'Current week (all models)' line in `claude -p /usage` output; is the CLI signed in?\n" + out[:500])
     m = found["all models"]
-    tz = ZoneInfo(m.group(8))
+    try:
+        month = MONTHS[m.group(3)]
+    except KeyError:
+        sys.exit(f"snapshot_weekly: unknown month {m.group(3)!r} in the usage line")
+    try:
+        tz = ZoneInfo(m.group(8))
+    except (KeyError, ValueError):
+        sys.exit(f"snapshot_weekly: unknown time zone {m.group(8)!r} in the usage line")
     hour = int(m.group(5)) % 12 + (12 if m.group(7) == "pm" else 0)
     local = now.astimezone(tz)
-    reset = dt.datetime(local.year, MONTHS[m.group(3)], int(m.group(4)), hour, int(m.group(6) or 0), tzinfo=tz)
+    try:
+        reset = dt.datetime(local.year, month, int(m.group(4)), hour, int(m.group(6) or 0), tzinfo=tz)
+    except ValueError:
+        sys.exit(f"snapshot_weekly: unreadable reset {m.group(0)[m.group(0).find('resets'):]!r} in the usage line")
     if reset < local - dt.timedelta(days=1):   # the line carries no year: a reset that already passed means next year
-        reset = reset.replace(year=reset.year + 1)
+        try:
+            reset = reset.replace(year=reset.year + 1)
+        except ValueError:
+            sys.exit(f"snapshot_weekly: no next year for reset {reset.isoformat()}")
     fable = found.get("Fable")
     return {"sampled_at": now.replace(microsecond=0).isoformat(), "week_reset": reset.isoformat(), "percent_used": m.group(2), "fable_percent": fable.group(2) if fable else ""}
 
