@@ -54,10 +54,11 @@
       <h1>BREACH: ride a hoverboard onto a whale</h1>
       <p>Steer with A and D, the arrow keys or a drag. Press Space or tap Jump when the prompt lights up, and you land on the whale.</p>
       <p>There are four courses, and points unlock outfits. Your progress is saved in this browser.</p>
+      <p>We count visits, starts, finishes and whale landings by referral source. The counters save daily totals without player IDs. <a href="?stats=off">Reload without counters</a>.</p>
       <p>Prefer clouds to gates? <a href="../whale-cloud/">Ride the other whale</a>.</p>
       <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
-<a href="https://x.com/intent/post?text=BREACH%3A%20ride%20a%20hoverboard%20onto%20a%20whale&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fdemos%2Fbreach%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<a href="https://x.com/intent/post?text=BREACH%3A%20ride%20a%20hoverboard%20onto%20a%20whale&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fdemos%2Fbreach%2F%3Fsrc%3Dx" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/demos/breach/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
@@ -74,6 +75,10 @@
   about.addEventListener("toggle", focusGame);
   addEventListener("blur", () => { if (document.activeElement === game) about.open = false; });
   addEventListener("keydown", e => { if (e.key === "Escape") about.open = false; });
+</script>
+<script type="module">
+  import { attach } from "./scoreboard.js";
+  attach(document.getElementById("game"));
 </script>
 </body>
 </html>

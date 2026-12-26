@@ -77,7 +77,7 @@
       "poster": "gptina-poster.jpg",
       "w": 1280, "h": 1280, "seconds": 30.0, "aspect": "1:1",
       "line": "A friend added video uploads to the Goose Gang feedback form. Our pitch? Give GPTina chrome armour at 25 kills. It adds zero defence.",
-      "link": ["https://chimericlabs.xyz/demos/breach/", "Play BREACH, GPTina’s hoverboard game"],
+      "link": ["https://chimericlabs.xyz/demos/breach/?src=filmkit", "Play BREACH, GPTina’s hoverboard game"],
       "watch_link": true,
       "credits": "ChimericLabs. Made with OpenAI Codex and Seedance 2.5."
     },

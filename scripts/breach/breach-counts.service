@@ -1,0 +1,30 @@
+[Unit]
+Description=BREACH aggregate counters
+Requires=breach-counts.socket
+After=breach-counts.socket
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/node /usr/local/lib/breach-counts/collector.mjs
+DynamicUser=yes
+StateDirectory=breach-counts
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+LockPersonality=yes
+MemoryMax=160M
+TasksMax=32
+Restart=on-failure
+RestartSec=3s
