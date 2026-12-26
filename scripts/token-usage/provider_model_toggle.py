@@ -158,6 +158,17 @@ def slug(group):
     return re.sub(r"[^a-z0-9]+", "-", group.strip().lower()).strip("-")
 
 
+def unique_slug(group, seen):
+    base = slug(group)
+    candidate = base
+    n = 2
+    while candidate in seen:
+        candidate = f"{base}-{n}"
+        n += 1
+    seen.add(candidate)
+    return candidate
+
+
 def lane_provider(lane):
     name = lane.strip().lower()
     if name.startswith("claude"):
@@ -295,8 +306,9 @@ def chip_rows(meta):
         groups = (meta.get(provider) or {}).get("groups") or []
         if not groups:
             continue
+        seen = set()
         buttons = "".join(
-            f'<button type="button" id="model-{provider}-{slug(group)}" data-model-chip="{html.escape(provider + ":" + group, quote=True)}"'
+            f'<button type="button" id="model-{provider}-{unique_slug(group, seen)}" data-model-chip="{html.escape(provider + ":" + group, quote=True)}"'
             f' data-model-provider="{provider}" aria-pressed="true"><i aria-hidden="true"'
             f' style="background:{color};opacity:{OPACITY[min(index, len(OPACITY) - 1)]}"></i>'
             f'{html.escape(model_label(group))}</button>'
