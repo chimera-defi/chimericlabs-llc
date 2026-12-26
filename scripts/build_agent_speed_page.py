@@ -335,6 +335,8 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 .plain li {{ margin-top: var(--space-3); max-width: 62ch; }}
 .verdict {{ margin: var(--space-4) 0 var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-divider); max-width: 62ch; }}
 </style>
+<link rel="stylesheet" href="../../assets/code-font.css">
+<meta name="keywords" content="agent-fleet">
 </head>
 <body class="ds-page">
 <div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a></div></div>
@@ -405,7 +407,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p>{batch_line(batch)}</p>
 <details><summary>Low effort in OpenCode 1.19.6</summary>
 <p>Add this to your model’s entry in <code>opencode.json</code>, with your own provider and model names.</p>
-<pre tabindex="0"><code>{snippet}</code></pre>
+<pre class="code-hl on-dark" tabindex="0"><code>{snippet}</code></pre>
 </details>
 </section>
 <section class="part" id="method"><h2>Method</h2>
