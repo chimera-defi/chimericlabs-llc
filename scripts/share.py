@@ -336,10 +336,14 @@ def tags(root, p, info, extra="", collapsible=False):
 
 
 def put_block(src, block):
-    src = BLOCK.sub("", src)
     src = META.sub(lambda m: "" if _share_meta_tag(m.group(0)) else m.group(0), src)
+    old = BLOCK.search(src)
+    src = BLOCK.sub("", src)
     if "</head>" not in src:
         sys.exit("no </head> to put the share tags before")
+    head = src.find("</head>")
+    if old and old.start() < head:  # keep whatever follows the old block (seo-ld, page styles) behind the new one
+        return src[: old.start()] + block + src[old.start():]
     return src.replace("</head>", block + "</head>", 1)
 
 
