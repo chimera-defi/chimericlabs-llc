@@ -8,6 +8,7 @@ site=${1:?site dir}; base=${2:?base url}; base=${base%/}
 bust=${GITHUB_RUN_ID:-$(date +%s)}-${GITHUB_RUN_ATTEMPT:-1}
 jobs=${CHECK_JOBS:-8}
 [[ $jobs =~ ^[1-9][0-9]*$ ]] || { echo "CHECK_JOBS must be a positive integer, got '$jobs'" >&2; exit 2; }
+(( ${#jobs} <= 10 && 10#$jobs <= 2147483647 )) || { echo "CHECK_JOBS must be at most 2147483647, got '$jobs'" >&2; exit 2; }
 
 # curl prints "000 0" itself when the request fails.
 export site base bust
