@@ -230,8 +230,9 @@ const renderFeed = () => {
 
 const tick = () => {
   const t = TOKENS[Math.floor(Math.random() * TOKENS.length)];
-  const amount = Math.round((50 + Math.random() * 1400) / 10) * 10;
-  state.raised[t.id] = Math.min(t.goal, state.raised[t.id] + amount);
+  const amount = Math.min(Math.round((50 + Math.random() * 1400) / 10) * 10, t.goal - state.raised[t.id]);
+  if (amount <= 0) return;
+  state.raised[t.id] += amount;
   state.flash = t.id;
   state.flashAmount = amount;
   state.feed = [{ who: WALLETS[Math.floor(Math.random() * WALLETS.length)], ticker: t.ticker, amount, at: Date.now() }, ...state.feed].slice(0, 4);
