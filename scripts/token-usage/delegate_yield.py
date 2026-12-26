@@ -198,8 +198,10 @@ def model_of_id(mid):
     if key in routing: return routing[key]
     if key in MODEL_LABELS: return MODEL_LABELS[key]
     # A minor version may have several digits, but eight digits at the end are the snapshot date.
-    cm = re.fullmatch(r"claude-(haiku|sonnet|opus|fable)-(\d+)(?:-(?!\d{8}$)(\d+))?(?:-\d{8})?", key)
+    cm = re.fullmatch(r"claude-(haiku|sonnet|opus|fable)-(\d+)(?:-(?!\d{8}$)(\d+))?(?:[-@]\d{8})?", key)
     if cm: return f"Claude {cm.group(1).title()} {cm.group(2)}" + (f".{cm.group(3)}" if cm.group(3) else "")
+    old = re.fullmatch(r"claude-(\d+)(?:-(\d+))?-(haiku|sonnet|opus|fable)(?:[-@]\d{8})?", key)
+    if old: return f"Claude {old.group(3).title()} {old.group(1)}" + (f".{old.group(2)}" if old.group(2) else "")
     dm = re.fullmatch(r"subq[- ]savant(?:[- ]?(\d+)(?:[.-](\d+))?)?(?:[- ]free)?", key)
     if dm:
         return "SubQ Savant" + (f" {dm.group(1)}" + (f".{dm.group(2)}" if dm.group(2) else "") if dm.group(1) else "")
