@@ -2730,7 +2730,7 @@
   {
    "feature": "Per-request receipts",
    "who": "ClawRouter (clawrouter reconcile against BlockRun's ledger); AntSeed (settles on-chain)",
-   "mesh": "The demo returns a jobRef and an outputHash with a five-check Verify view. Provider-signed receipts come next.",
+   "mesh": "The demo returns a jobRef and an outputHash with a five-check Verify view.",
    "status": "Partly built"
   }
  ],

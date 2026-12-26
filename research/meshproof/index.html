@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MeshProof: pay-per-job AI inference</title>
-<meta name="description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and what we build next.">
+<meta name="description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas and token options.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/meshproof/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,11 +30,11 @@
 .scroll table.bars, .scroll table.stage { min-width: 0; }
 </style>
 
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/meshproof/", "description": "MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and what we build next.", "inLanguage": "en", "headline": "MeshProof: pay-per-job AI inference", "image": "https://chimericlabs.xyz/assets/cards/research-meshproof.jpg?v=df2044fd", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/meshproof/", "description": "MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas and token options.", "inLanguage": "en", "headline": "MeshProof: pay-per-job AI inference", "image": "https://chimericlabs.xyz/assets/cards/research-meshproof.jpg?v=df2044fd", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="MeshProof: pay-per-job AI inference">
-<meta property="og:description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and what we build next.">
+<meta property="og:description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas and token options.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/meshproof/">
 <meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof.jpg?v=df2044fd">
@@ -43,7 +43,7 @@
 <meta property="og:image:alt" content="MeshProof: pay-per-job AI inference">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MeshProof: pay-per-job AI inference">
-<meta name="twitter:description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas, token options, and what we build next.">
+<meta name="twitter:description" content="MeshProof is a peer-to-peer market for AI answers, built for Base: pay per job in USDC. How a job works, what is built and tested, batch gas and token options.">
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-meshproof.jpg?v=df2044fd">
 <meta name="twitter:image:alt" content="MeshProof: pay-per-job AI inference">
 <link rel="stylesheet" href="../../assets/share.css">
@@ -72,7 +72,7 @@
 <header class="art-head">
 <p class="fl-label">Research · <time datetime="2026-12-14">14 Dec 2026</time> · on behalf of ChimericLabs</p>
 <h1>MeshProof: pay-per-job AI inference</h1>
-<p class="art-lede">MeshProof is a peer-to-peer market for AI answers, built for Base. A buyer pays per job in USDC, and each voucher names the request and the model it pays for. It runs end to end on a local chain and on forks of Base, Base Sepolia, OP Mainnet and Arbitrum One. Next: live deployment on Base.</p>
+<p class="art-lede">MeshProof is a peer-to-peer market for AI answers, built for Base. A buyer pays per job in USDC, and each voucher names the request and the model it pays for. It runs end to end on a local chain and on forks of Base, Base Sepolia, OP Mainnet and Arbitrum One.</p>
 <div class="stats" role="list">
 <div class="stat" role="listitem"><b>20–42%</b><span>batch gas, as a share of single claims</span></div>
 <div class="stat" role="listitem"><b>4 of 4</b><span>chains passed both checks</span></div>
@@ -87,7 +87,6 @@
 <li><a href="#checks">What MeshProof checks</a></li>
 <li><a href="#forks">Tested on four chains</a></li>
 <li><a href="#token">Token options</a></li>
-<li><a href="#next">What we build next</a></li>
 <li><a href="#sources">Sources and credits</a></li>
 </ol>
 </nav>
@@ -217,27 +216,6 @@
 </div>
 
 <div class="art-col">
-<section id="next">
-<h2>What we build next</h2>
-<div class="scroll"><table class="stage">
-<caption class="sr">Next parts and what each adds</caption>
-<thead><tr><th scope="col">Next</th><th scope="col">What it adds</th></tr></thead>
-<tbody>
-<tr><td>Signed receipts from the provider daemon</td><td>Evidence a slash can rest on</td></tr>
-<tr><td>Hold payment on disputed answers</td><td>Sign the answer's hash into the voucher, so a disputed answer cannot be redeemed</td></tr>
-<tr><td>Quality committee service</td><td>Scores each epoch that drive MESH rewards</td></tr>
-<tr><td>Proof of which model answered</td><td>Buyers can check the model they paid for, beyond the model hash</td></tr>
-<tr><td>More than one router, with fee sharing</td><td>Routers compete on one network</td></tr>
-<tr><td>Live deployment</td><td>Real USDC on a public chain, with live prices and quality rankings</td></tr>
-<tr><td>Card funding, desktop and mobile apps</td><td>Buyers without a wallet</td></tr>
-<tr><td>Frontier models behind the gateway</td><td>Real models in place of the small local one</td></tr>
-<tr><td>Third-party audit of the contracts</td><td>Review before a public launch</td></tr>
-<tr><td>Sybil and self-dealing checks</td><td>Rewards that count only real buyer volume</td></tr>
-<tr><td>Legal read on the MESH token</td><td>Settles option D or the no-token fallback</td></tr>
-<tr><td>Cheaper escrow batch claims</td><td>Escrow batches under 20% of singles, as sequential-nonce voucher batches already are</td></tr>
-</tbody></table></div>
-</section>
-
 <section id="sources">
 <h2>Sources and credits</h2>
 <ul>
