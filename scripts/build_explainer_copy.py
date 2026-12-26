@@ -79,10 +79,17 @@ def article(html):
 pictures = lambda html: re.findall(r'<figure class="pic">.*?</figure>', html, re.DOTALL)
 
 
-def pic_key(fig):
-    """A picture's own id, so a copied picture can be found in the other article even when the sets differ."""
-    m = re.search(r'<title id="([^"]*)"', fig)
-    return m.group(1) if m else fig[:80]
+def shared_pictures(a, b):
+    """How many pictures two articles share, matched by title id (or whole markup); None when a shared one differs."""
+    def by_id(html):
+        found = {}
+        for fig in pictures(html):
+            m = re.search(r'<title id="([^"]*)"', fig)
+            found.setdefault(m.group(1) if m else fig, []).append(fig)
+        return found
+    a, b = by_id(a), by_id(b)
+    shared = a.keys() & b.keys()
+    return len(shared) if all(sorted(a[k]) == sorted(b[k]) for k in shared) else None
 
 
 def inline_asset(path):
@@ -164,16 +171,9 @@ def main():
             print(f"{name}: article identical" if same else f"{name}: ARTICLE DIFFERS")
             ok &= same
     if args.check:
-        a, b = (pictures(s) for s in sources.values())
-        ka = {}
-        for fig in a:
-            ka.setdefault(pic_key(fig), []).append(fig)
-        kb = {}
-        for fig in b:
-            kb.setdefault(pic_key(fig), []).append(fig)
-        shared = all(sorted(ka[k]) == sorted(kb[k]) for k in ka.keys() & kb.keys())
-        print("pictures shared by both articles: identical" if shared else "PICTURES DIFFER between the two articles")
-        ok &= shared
+        shared = shared_pictures(*sources.values())
+        print("PICTURES DIFFER between the two articles" if shared is None else f"pictures shared by both articles: {shared}, identical" if shared else "no pictures shared by both articles")
+        ok &= shared is not None
         sys.exit(0 if ok else 1)
 
 

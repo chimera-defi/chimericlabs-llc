@@ -31,5 +31,7 @@ case_("hex in a style block", `<style>.a { color: ${h("ff0000")}; }</style>`, tr
 case_("hex in prose", `<p>spec ${h("5975")} and ACDC ${h("193")}</p>`, false);
 case_("hex in an HTML comment", `<p>text</p>\n<!-- the old accent was ${h("ff6a3a")} -->\n`, false);
 case_("named colours inside color-mix", `<style>.a{background:color-mix(in srgb, ${w("r", "e", "d")}, ${w("b", "l", "u", "e")})}</style>`, true);
+case_("named colour after a var() inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--accent) 40%, ${w("r", "e", "d")})}</style>`, true);
+case_("tokens named after a colour inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--${w("r", "e", "d")}), var(--${w("b", "l", "u", "e")}-2))}</style>`, false);
 
 process.exit(failed ? 1 : 0);
