@@ -142,6 +142,16 @@
 .asm-panel h2 { margin: 2px 0 0; font-size: 20px; line-height: 1.2; letter-spacing: 0; overflow-wrap: anywhere; }
 .asm-panel h3 { margin: var(--space-6) 0 var(--space-1); font-size: 13px; letter-spacing: 0; }
 .asm-panel p { margin: var(--space-1) 0 0; font-size: 13px; line-height: 1.45; color: var(--ds-muted); }
+.asm-filter {
+  display: flex; justify-content: space-between; gap: 12px; position: relative; width: 100%; padding: 7px 0;
+  background: none; border: 0; color: inherit; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums;
+  text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.asm-filter b { font-weight: 400; white-space: nowrap; }
+.asm-filter i { position: absolute; bottom: 1px; left: 0; height: 3px; border-radius: 2px; background: var(--color-accent); }
+.asm-filter:hover, .asm-filter[aria-pressed="true"] { color: var(--color-accent-300); }
+.asm-filter[aria-pressed="true"] span { text-decoration: underline; font-weight: 500; }
+@media (pointer: coarse) { .asm-filter { min-height: 44px; align-items: center; } }
 .asm-panel table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.35; }
 .asm-panel th, .asm-panel td { padding: 3px 0; vertical-align: baseline; }
 .asm-panel th { width: 99%; text-align: left; font-weight: 400; color: var(--ds-muted); overflow-wrap: break-word; }
@@ -172,6 +182,16 @@
 .asm-legend .asm-stroke--you { border-top-color: var(--color-accent); }
 .asm-legend b { font-weight: 500; color: var(--color-text); }
 .asm-legend small { margin-left: 6px; font-size: 12px; }
+/* under 600px: numbered floor marks, with the channel names in a key below the map */
+.asm-chan-key { list-style: none; margin: var(--space-3) 0 0; padding: 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4); font-size: 13px; line-height: 1.3; color: var(--ds-muted); }
+.asm-chan-key[hidden] { display: none; }
+.asm-chan-key .asm-key-item { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; text-indent: 0; padding-left: 0; }
+.asm-chan-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1.5px solid var(--color-text); border-radius: 50%; font-size: 12px; font-weight: 500; color: var(--color-text); }
+.asm-key-name { color: var(--color-text); }
+.asm-key-n { margin-left: auto; font-variant-numeric: tabular-nums; }
+.asm-key-item.is-dim { opacity: .45; }
+.asm-key-item.is-focus .asm-chan-num { border-color: var(--color-accent); }
+.asm-key-item:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
 /* the bus's other ends: a list under a small map; a wide one draws them */
 .asm-also { list-style: none; margin: var(--space-3) 0 0; padding: 0 var(--space-6); display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-6); font-size: 13px; color: var(--ds-muted); }
 .asm-also li { display: inline-flex; align-items: center; gap: 8px; }
@@ -232,8 +252,14 @@
 .asm-when { display: flex; flex-wrap: wrap; gap: 2px var(--space-6); }
 .asm-when span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 2px; background: var(--c); }
 
-.asm-ways { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--space-6) var(--space-8); font-size: 13px; line-height: 1.45; color: var(--ds-muted); }
+.asm-ways { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--space-2) var(--space-8); font-size: 13px; line-height: 1.45; color: var(--ds-muted); }
+.asm-ways details { min-width: 0; }
+.asm-ways summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; }
+.asm-ways summary::-webkit-details-marker { display: none; }
+.asm-ways summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 12px 0 3px; border: solid var(--ds-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.asm-ways details[open] summary::before { transform: rotate(45deg); }
 .asm-ways b { display: block; font-size: 15px; font-weight: 500; color: var(--color-text); }
+.asm-ways p { margin: 0 0 var(--space-2); }
 
 /* two bars a row, before over after, all on one scale */
 .asm-pairs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 13px; line-height: 1.2; }
