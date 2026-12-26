@@ -71,6 +71,13 @@ class PageInventory(unittest.TestCase):
         self.assertNotIn("commits by project", out.stdout)
         self.assertEqual(out.returncode, 0)
 
+    def test_a_removes_line_on_an_earlier_commit_of_the_range_counts(self):
+        base = self.commit(BASE)
+        self.commit("<html><body><h2>Method</h2></body></html>", "drop\n\nremoves: commits by project")
+        self.git("commit", "-q", "--allow-empty", "-m", "Merge the branch")
+        out = run(self.repo, base, self.git("rev-parse", "HEAD").strip())
+        self.assertEqual(out.returncode, 0, out.stdout)
+
     def test_a_heading_moved_behind_a_named_link_is_not_a_finding(self):
         base = self.commit(BASE)
         head = self.commit('<html><body><a href="data.html">Commits by project since October 2025, merged or not</a>'

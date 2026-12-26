@@ -58,7 +58,7 @@ def main():
     ap.add_argument("--repo", default=".")
     a = ap.parse_args()
     changed = [p for p in git(a.repo, "diff", "--name-only", a.base, a.head, "--", "research").split() if p.endswith("/index.html")]
-    waived = [m.strip().lower() for m in re.findall(r"removes:\s*(.+)", git(a.repo, "log", "-1", "--format=%B", a.head))]
+    waived = [m.strip().lower() for m in re.findall(r"removes:\s*(.+)", git(a.repo, "log", "--format=%B", f"{a.base}..{a.head}"))]
     out = []
     for path in changed:
         base, head = parse(a.repo, a.base, path), parse(a.repo, a.head, path)
