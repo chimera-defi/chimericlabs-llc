@@ -599,7 +599,7 @@ def main():
                     raise ValueError(f"refusing to write outside the repo: {path}")
         if args.check and stale:
             raise SystemExit(f'Run python3 scripts/build_meshproof.py ({", ".join(stale)})')
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, StopIteration) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, ZeroDivisionError, StopIteration) as error:
         raise SystemExit(f"meshproof: {error}") from None
 
 
