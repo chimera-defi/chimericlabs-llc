@@ -345,9 +345,10 @@ def _main():
 
     projects = [g for g in groups.values() if g["key"] in named_keys or g["aliased"]]
     biggest = max(projects, key=lambda g: g["n"])
-    biggest_kind = "project" if biggest["n"] >= groups[OTHER_PRIVATE[0]]["n"] else "named project"
-    months = monthly_series(os.path.join(args.data, "commits_monthly.csv"))
     slices = donut_slices(groups, total, BUILDING_LABELS)
+    largest_slice = max((s["n"] for s in slices), default=0)
+    biggest_kind = "project" if biggest["n"] >= largest_slice else "named project"
+    months = monthly_series(os.path.join(args.data, "commits_monthly.csv"))
     chart_labels = {s["label"] for s in slices}
     folded_public = sorted(
         (g for g in groups.values()
@@ -366,7 +367,7 @@ def _main():
     last_month_name = month_names[int(last_month[0][5:]) - 1]
     top_private = next((s for s in slices if s["key"] == OTHER_PRIVATE[0]), None)
     private_line = ""
-    if top_private:
+    if top_private and top_private["n"] == largest_slice:
         pct = next(p for s, p in zip(slices, tenths(slices, total)) if s["key"] == OTHER_PRIVATE[0])
         private_line = (f"<li>The largest slice, {html.escape(top_private['label'])} at {top_private['n']:,} "
                         f"({pct:.1f}%), is unnamed private repos.</li>")
