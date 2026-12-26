@@ -225,6 +225,11 @@ def chart(eight):
             "A hollow dot failed a task. The dashed line joins the best trade-offs.</figcaption></figure>")
 
 
+def header_rerun():
+    """The starred setups rerun with the cache header, each paired with the low run of the same tasks."""
+    return {k: on_all(k, ("star1226",)) for k in ("piaff", "pispotaff", "ompaff", "picmff", "codexaff")}
+
+
 def output_cap():
     """Paired 16 kB cap test: cap16 against base on the same 8 tasks, default effort, with 95% ranges from resampling tasks."""
     a, b = arm("cap16", ("cap1226",)), arm("base", ("cap1226",))
@@ -267,6 +272,14 @@ def build():
             row("Oppi", eight["oppi"]), row("pi + Spotlight*", eight["pispot"]), row("pi, code mode*", eight["picm"]),
             row("Codex CLI*", eight["codex"]), row("DeepSeek Harness, minimal", eight["dsh"])])
     figure = chart(eight)
+    star = header_rerun()
+    low_star = arm("low", ("star1226",))
+    assert all(e["n"] == len(low_star) == 8 for e in star.values())
+    assert all(e["cost"][2] >= 0 and e["wall"][2] >= 0 for e in star.values())  # the words "none of the five beat"
+    assert star["ompaff"]["cost"][1] > 0 and star["picmff"]["cost"][1] > 0  # the words "cost more"
+    assert all(star["piaff"][k][1] <= 0 for k in ("cost", "wall"))  # the words "within noise"
+    rerun = versus(f"The starred setups again, this time with the header, on 8 bug fixes. This set swaps two of the 8 heaviest for other fixes. Low effort passed {passed(low_star)}.", [
+            row(name, star[k]) for name, k in (("pi", "piaff"), ("pi + Spotlight", "pispotaff"), ("omp", "ompaff"), ("pi, code mode", "picmff"), ("Codex CLI", "codexaff"))])
 
     rows = [dict(zip(DATA["replay_columns"], r)) for r in DATA["replay"]]
     rn = len(rows)
@@ -378,7 +391,9 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 {more}
 </details>
 <p>Small gaps mean little. Across low-effort runs on the heaviest tasks, cost varied {swing('cost'):.0f}%.</p>
-<p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. In the chart, pi is a rerun with the header on the 8 heaviest tasks, where it tied low effort.</small></p>
+<p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. We reran them with it below, except goose, which cannot send it. In the chart, pi is a first rerun with the header on the 8 heaviest tasks, where it tied low effort. The rerun below has it {pct(star["piaff"]["cost"][0])} on cost and {pct(star["piaff"]["wall"][0])} on time, within noise.</small></p>
+{rerun}
+<p>With the header, none of the five beat low effort. omp and pi’s code mode cost more.</p>
 <p><b>Code Mode with REPL</b> ran four times. It was {-cmr["cost"][0]:.0f}% cheaper, within noise. It was {-cmr["wall"][0]:.0f}% faster, at the edge of noise.</p>
 </section>
 <section class="part" id="harder"><h2>Harder test: verdict unchanged</h2>
@@ -414,7 +429,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <details><summary>How we measured</summary><ul class="plain">
 <li>Model: DeepSeek V4.1 Flash on Fireworks’ shared flex service, so times vary.</li>
 <li>List prices per million tokens: $0.075 for input, $0.60 for output. Cached input is free. These are not bills.</li>
-<li>Each setup ran beside low effort on the same tasks.</li>
+<li>Each setup ran beside low effort on the same tasks. In the header rerun, omp and Codex CLI ran up to two hours after their low-effort runs.</li>
 <li>The 95% ranges resample tasks. They exclude swings between runs.</li>
 </ul></details>
 <details><summary>What could shift the results</summary><ul class="plain">
