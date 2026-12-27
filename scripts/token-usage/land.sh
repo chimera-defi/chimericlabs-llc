@@ -6,6 +6,11 @@ set -euo pipefail
 [ "$#" -eq 0 ] || { echo "usage: land.sh takes no arguments (run by token-usage-refresh.service)" >&2; exit 2; }
 MAIN="$(cd "$(dirname "$0")/../.." && pwd)"; GH=chimera-defi/chimericlabs-llc
 DAY=$(date -u +%F); BR="data-refresh/$DAY"; WT="$HOME/workspace/chimericlabs-data-refresh"
+_w="$WT"
+while [ "$_w" != "$HOME" ] && [ "$_w" != "/" ]; do
+  [ -L "$_w" ] && { echo "land.sh: refusing symlinked worktree path: $_w" >&2; exit 1; }
+  _w=$(dirname "$_w")
+done
 git -C "$MAIN" fetch -q origin main:refs/remotes/origin/main
 BASE=refs/remotes/origin/main
 if git -C "$MAIN" ls-remote --exit-code --heads origin "refs/heads/$BR" >/dev/null 2>&1; then
