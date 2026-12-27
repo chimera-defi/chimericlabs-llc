@@ -257,7 +257,8 @@ def monthly_html(months, before_ai):
     base = before_ai["commits"] / before_ai["months"]
     left, right, top, bottom, w, h = 52, 56, 12, 28, 420, 220
     peak = max(n for _, n, _, _ in months)
-    step = next(s for s in (1000, 2000, 5000, 10000, 20000, 50000) if peak / s <= 7)
+    STEPS = (1000, 2000, 5000, 10000, 20000, 50000)
+    step = next((s for s in STEPS if peak / s <= 7), STEPS[-1])
     top_n = max(step, -(-peak // step) * step)
     slot = (w - left - right) / len(months)
     y = lambda v: top + (h - top - bottom) * (1 - v / top_n)
