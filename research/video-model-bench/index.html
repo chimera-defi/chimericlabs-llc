@@ -617,7 +617,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 </div>
 <!-- /share:bar -->
 <p class="meta">Camera move, 720p, 8 s: the beetle grows wings and changes shape</p></div></div>
-<details><summary>How the blind test worked</summary>
+<details open><summary>How the blind test worked</summary>
 <p>Seven models ran three shots from our Ghibli-style films: a still scene, a camera move over reeds, and the boy on the train. Seedance 2.5 and veo3.1-fast ran each shot twice.</p>
 <ul><li>The rule, set before unblinding: a challenger replaces veo3.1-fast only if its mean is at least 0.5 higher, 2 of 3 judges score it above veo on 2 of 3 shots, a full-size look finds no defect veo lacks, and its cost per usable clip is at most 3 times veo's. Seedance 2.5 passed the first three (+0.89; Opus on all three shots, Fable on two) and missed the fourth: at the 25 Nov prices it cost 3.11 times veo's $0.42 per usable clip, so veo stayed our film kit's default. At veo's $0.60 price Seedance costs 0.73 times as much, under the limit, if its 25 Nov price still holds. We have not switched the default. <a href="#veo-price">(note 1)</a></li>
 <li>8 s test on the boy shot: Seedance 2.5 scored 3.33 at $1.74, Gemini Omni 1.2 Flash 3.00 at $0.45.</li>
@@ -735,7 +735,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <tr><th scope="row" data-label="Model">wan2.7</th><td class="num sc" style="--v:3.00" data-label="Score">3.00</td><td class="num" data-l="Price per second" data-label="Price per second">$0.0664</td><td class="num" data-l="Time to finish" data-label="Time to finish">156.9 s</td></tr>
 <tr><th scope="row" data-label="Model">wan2.6-i2v-flash</th><td class="num sc" style="--v:2.83" data-label="Score">2.83</td><td class="num" data-l="Price per second" data-label="Price per second">$0.0168</td><td class="num" data-l="Time to finish" data-label="Time to finish">62 s</td></tr>
 </tbody></table></div>
-<details id="method"><summary>How the first test worked</summary>
+<details id="method" open><summary>How the first test worked</summary>
 <p>The first test used nine image-to-video models. Cut 9 of the film used three clips from veo3.1-fast, billed at $0.14 each then. Code later replaced one of them.</p>
 <p>On 21 Nov 2026, we ran each prompt once per participating model through APIMart. All nine models ran the boy prompt. Seven also ran the wolf prompt. We used the same prompts across models. We did not log each model’s duration and resolution settings. On 25 Nov we ran both prompts in Google Flow.</p>
 <div class="pics two">
@@ -747,7 +747,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <li>The charts divide each price by the clip length in <a href="code/video_scores.json">the score table</a>. Those lengths can differ slightly from the measured durations. Flow prices estimate the value of plan credits. We timed calls from submission until a poll showed completion. We polled APIMart every 8 s and Flow every 10 s.</li>
 </ul>
 </details>
-<details id="speed"><summary>How long each model took</summary>
+<details id="speed" open><summary>How long each model took</summary>
 <p>Generation took about a minute for wan2.6 and Hailuo, a minute and a half to two for veo and kling, and up to three for seedance-2.0. That works for a film. A live tool needs faster clips.</p>
 </details>
 <details id="data"><summary>All ten models in one table</summary>
@@ -763,7 +763,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <li><strong>Don&rsquo;t rely on first-and-last-frame mode.</strong> With veo3.1-fast, all three tries failed.</li>
 </ul>
 <p>Cut 18 of the film uses two Seedance 2.5 clips of the boy. Watch it on the <a href="../ghibli-claude/">film page</a>.</p>
-<details id="cut9"><summary>What veo did in the film</summary>
+<details id="cut9" open><summary>What veo did in the film</summary>
 <div class="card tldr"><p><strong class="key">Attempt B</strong> animated 13 ChatGPT keyframes with veo3.1-fast for $1.82. None of its character shots were reused.</p>
 <p><strong class="key">3 of 5 veo takes</strong> went into cut 9, for $1.09 with the gpt-image-2.6-flare keyframes. Code animated the rest of the 43.8 s cut. Cut 10 kept 2 after <a href="#firstlast">replacing the tunnel take with code</a>.</p></div>
 <div class="pics">
@@ -786,7 +786,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <li>Cut 9 passed 7 review rounds (Fable, Opus and Haiku).</li>
 </ul>
 </details>
-<details id="firstlast"><summary>First and last frame mode, cut 10</summary>
+<details id="firstlast" open><summary>First and last frame mode, cut 10</summary>
 <div class="card tldr"><p><strong class="key">3 of 3 first+last frame probes failed.</strong> In cut 9, one veo take from one keyframe changed the train’s nose, lamps, car count and perspective. Cut 10 tried more keyframes with veo3.1-fast. A train drawn in code over a $0.03 still plate won the review.</p></div>
 <ul>
 <li><strong class="key">First+last frame mode always renders 8 s.</strong> You cannot ask for a short span between two nearby keys and retime it.</li>
