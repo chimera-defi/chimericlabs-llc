@@ -35,5 +35,6 @@ case_("named colour after a var() inside color-mix", `<style>.a{--b:color-mix(in
 case_("tokens named after a colour inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--${w("r", "e", "d")}), var(--${w("b", "l", "u", "e")}-2))}</style>`, false);
 case_("named colour after a nested var() inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--x, var(--y)), ${w("r", "e", "d")})}</style>`, true);
 case_("named colour inside a nested function argument", `<style>.a{background:color-mix(in srgb, var(--x, ${w("r", "g", "b")}(0 0 0)), ${w("r", "e", "d")})}</style>`, true);
+case_("mixed-case named colours in a declaration and color-mix", `<style>.a{color:${w("R", "e", "d")}}.b{background:color-mix(in srgb, var(--x), ${w("B", "l", "u", "e")})}</style>`, true);
 
 process.exit(failed ? 1 : 0);

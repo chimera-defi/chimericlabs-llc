@@ -13,8 +13,8 @@ const patterns = [
   /(?<![\w-])(?:fill|stroke|color|stop-color|flood-color|lighting-color|bgcolor)\s*=\s*#(?:[0-9a-fA-F]{3,8})(?![\w-])/i, // the same attributes unquoted, which HTML allows
   /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*(?!var\(|from\b)[\d.]/,       // colour functions with literal args
   /\bcolor\(\s*(?!var\(|from\b)[\w-]+\s+[\d.]/,                              // color(display-p3 1 0 0)
-  new RegExp(`(?:color|background(?:-color)?|border(?:-[a-z]+)*|fill|stroke|outline(?:-color)?|box-shadow)\\s*:[^;{}]*\\b(?:${named})\\b`), // named colour values
-  new RegExp(`\\.style\\.(?:color|background\\w*|fill|stroke|borderColor)\\s*=\\s*["'\`][^"'\`]*(?:\\b(?:${named})\\b|${hex})`), // node.style.color = "..."
+  new RegExp(`(?:color|background(?:-color)?|border(?:-[a-z]+)*|fill|stroke|outline(?:-color)?|box-shadow)\\s*:[^;{}]*\\b(?:${named})\\b`, "i"), // named colour values
+  new RegExp(`\\.style\\.(?:color|background\\w*|fill|stroke|borderColor)\\s*=\\s*["'\`][^"'\`]*(?:\\b(?:${named})\\b|${hex})`, "i"), // node.style.color = "..."
 ];
 // field-lab and research pages keep their own frozen Field Lab palette, dispatchbench/ is the bench report downloaded for local preview; this checks the rest
 const skipDirs = new Set(["node_modules", ".git", "tokens", "guidelines", "field-lab", "research", "dispatchbench"]);
@@ -34,7 +34,7 @@ const markupOnly = (src) => src.replace(/(<(style|script)\b[\s\S]*?<\/\2>)|(<!--
 const dropVarNames = (line) => line.replace(/var\(--[\w-]+/g, "var(");
 // Named colour literals inside color-mix()/light-dark() args, which carry no property in front.
 const colorFunc = /\b(?:color-mix|light-dark)\(/g;
-const namedColor = new RegExp(`(?<![\\w-])(?:${named})\\b`);
+const namedColor = new RegExp(`(?<![\\w-])(?:${named})\\b`, "i");
 const hasNamedInColorFunc = (text) => {
   for (const m of text.matchAll(colorFunc)) {
     let depth = 1, i = m.index + m[0].length;
