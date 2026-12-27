@@ -706,12 +706,22 @@ function initMap() {
         (more ? "<details><summary>Teams and servers</summary>" + more + "</details>" : "") };
   }
   function ofYou() {
+    function leadTable(title, kind) {
+      if (!F.you.leads) return "";
+      const rows = (F.you.leads[kind] || []).map((r) => {
+        const n = at(r.n);
+        return { label: r.label, n: n, cells: [fmt(n)] };
+      }).filter((r) => r.n).sort(byCount);
+      return table(title, rows, { most: 8 });
+    }
     const typed = scene.groups.map((g) => { return { label: g.label, n: at(g.node.you) }; }).filter((r) => { return r.n; }).sort(byCount);
     const gone = at(F.you.you) - sum(typed.map((r) => { return r.n; }));
     if (gone > 0) typed.push({ label: "Sessions that never answered", n: gone });
     return { title: "The operator", says: fmt(at(F.you.you)) + " typed messages",
       html: table("Not in that number", [["Clicked replies", F.you.clicked], ["Terminal messages, sender unknown", F.you.unknown]].map((r) => { return { label: r[0], cells: [fmt(at(r[1]))] }; })) +
-        table("Typed to", typed.map((r) => { return { label: r.label, cells: [fmt(r.n)] }; }), { most: 8 }) };
+        table("Typed to", typed.map((r) => { return { label: r.label, cells: [fmt(r.n)] }; }), { most: 8 }) +
+        leadTable("Of these, to sessions that passed work on", "typed") +
+        leadTable("Passed on to", "sent") };
   }
   function ofChannel(c) {
     const way = ways[c.key] || { label: c.label, what: "" }, beside = c.outside.map((o) => { return { label: o.label, cells: split({ out: at(o.out), in: at(o.in) }, c), n: at(o.out) + at(o.in) }; });
