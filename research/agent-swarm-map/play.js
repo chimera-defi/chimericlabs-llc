@@ -15,29 +15,25 @@ function replayTeams(D) {
   return { research: research, one: one, names: names, of: of, order: order, HUES: 10 };
 }
 
-// Builds the replay inside root: replay.html's main, with its own header, or a section of the article. With
-// opts.compact it is the small plate beside the opening: the picture, Play and the day slider, playing by
-// itself unless the reader asks for less motion. Same code, same data.
-function mountReplay(root, opts) {
+// Builds the replay inside root: replay.html's main, with its own header, or a section of the article.
+function mountReplay(root) {
   'use strict';
-  const compact = !!(opts && opts.compact), pre = compact ? 'rpc-' : 'rp-';
-  const D = window.REPLAY, $ = function (id) { return document.getElementById(pre + id); };
+  const D = window.REPLAY, $ = function (id) { return document.getElementById('rp-' + id); };
   if (!D) { root.insertAdjacentHTML('beforeend', '<p class="rp-note">The data file did not load.</p>'); return; }
   let screen = root.querySelector('.rp-screen');
-  if (compact) root.textContent = '';
-  if (compact || !screen) { root.insertAdjacentHTML('afterbegin', '<div class="rp-screen"></div>'); screen = root.firstElementChild; }
+  if (!screen) { root.insertAdjacentHTML('afterbegin', '<div class="rp-screen"></div>'); screen = root.firstElementChild; }
   const part = function (title, body) { return '<section class="rp-part"><h3>' + title + '</h3>' + body + '</section>'; };
   const chartBox = function (title, id) { return '<section><h3>' + title + ' <small></small></h3><div class="rp-chart" id="rp-' + id + '"></div><p class="rp-axis"><span></span><span></span></p></section>'; };
-  const show = compact ? '' : '<div class="rp-show"><span id="rp-show-label">Show</span><div class="seg" role="group" aria-labelledby="rp-show-label"><button id="rp-mode-agents" type="button" aria-pressed="true">Agents</button><button id="rp-mode-commits" type="button" aria-pressed="false">Commits</button></div></div>';
+  const show = '<div class="rp-show"><span id="rp-show-label">Show</span><div class="seg" role="group" aria-labelledby="rp-show-label"><button id="rp-mode-agents" type="button" aria-pressed="true">Agents</button><button id="rp-mode-commits" type="button" aria-pressed="false">Commits</button></div></div>';
   const bar = show + '<div class="rp-bar">' +
-    '<button class="fl-btn" id="' + pre + 'play" type="button">Play</button>' +
-    '<input id="' + pre + 'day" type="range" min="0" step="1" aria-label="Day"><output id="' + pre + 'when" for="' + pre + 'day"' + (compact ? ' aria-live="off"' : '') + '></output>' +
-    (compact ? '' : '<button class="fl-btn" id="rp-fast" type="button" aria-pressed="false">Faster</button><button class="fl-btn" id="rp-all" type="button">Whole period</button>') + '</div>';
-  const stage = '<div class="rp-stage"><canvas id="' + pre + 'swarm" tabindex="0" role="img" aria-label="Dots for groups of agents, clustered by team, joined by message lines"></canvas><div class="rp-tip" id="' + pre + 'tip" hidden></div></div>';
-  screen.insertAdjacentHTML('beforeend', compact ? stage + bar : bar + stage +
-    '<p class="rp-scope small"><strong>All teams.</strong> The charts and totals below do not change when a team is picked.</p><div class="rp-charts">' + chartBox('Runs and jobs started', 'c-agents') + chartBox('Tokens by provider', 'c-tokens') + chartBox('Provider share', 'c-share') + '</div>' +
+    '<button class="fl-btn" id="rp-play" type="button">Play</button>' +
+    '<input id="rp-day" type="range" min="0" step="1" aria-label="Day"><output id="rp-when" for="rp-day"></output>' +
+    '<button class="fl-btn" id="rp-fast" type="button" aria-pressed="false">Faster</button><button class="fl-btn" id="rp-all" type="button">Whole period</button></div>';
+  const stage = '<div class="rp-stage"><canvas id="rp-swarm" tabindex="0" role="img" aria-label="Dots for groups of agents, clustered by team, joined by message lines"></canvas><div class="rp-tip" id="rp-tip" hidden></div></div>';
+  screen.insertAdjacentHTML('beforeend', bar + stage +
+    '<p class="rp-scope small"><strong>All teams.</strong> The charts and totals below stay the same when you pick a team.</p><div class="rp-charts">' + chartBox('Runs and jobs started', 'c-agents') + chartBox('Tokens by provider', 'c-tokens') + chartBox('Provider share', 'c-share') + '</div>' +
     '<ul class="rp-stats" id="rp-stats"></ul><p class="rp-source small" id="rp-source"></p>');
-  if (!compact) root.insertAdjacentHTML('beforeend',
+  root.insertAdjacentHTML('beforeend',
     part('Team key', '<ul class="rp-legend" id="rp-legend"></ul>') +
     part('Chart keys', '<div class="rp-keys" id="rp-keys"></div>') +
     '<details class="rp-part rp-more" open><summary>Week by week, all teams</summary><div class="rp-scroll scroll"><table class="rp-weeks" id="rp-weeks"></table></div></details>' +
@@ -73,7 +69,6 @@ function mountReplay(root, opts) {
   }
   let total = 0; for (let gi = 0; gi < E; gi++) total += size[gi];
   // the plate's loop starts once a quarter of the fleet is there, so no frame of it looks empty
-  const loopFrom = Math.max(0, cum.findIndex((row) => { return row.reduce((s, n) => { return s + n; }, 0) >= total / 4; }));
   const links = []; for (let d = 0; d < N; d++) links.push([]);
   let pairs = new Map(), neigh = new Map();
   D.links.forEach((l) => {
@@ -158,7 +153,7 @@ function mountReplay(root, opts) {
       }
     }
   }
-  // the places are worked out once, for both mounts
+  // the places are worked out once
   const kept = window.RP_LAYOUT;
   if (kept && kept.of === D) { X.set(kept.x); Y.set(kept.y); for (let g = 0; g < E; g++) rad[g] = R(size[g]); }
   else { layout(); window.RP_LAYOUT = { of: D, x: X, y: Y }; }
@@ -175,11 +170,6 @@ function mountReplay(root, opts) {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     if (mode === 'commits' && cBounds) { x0 = cBounds.x0; x1 = cBounds.x1; y0 = cBounds.y0; y1 = cBounds.y1; }
     else for (let g = 0; g < E; g++) { x0 = Math.min(x0, X[g] - rad[g]); x1 = Math.max(x1, X[g] + rad[g]); y0 = Math.min(y0, Y[g] - rad[g]); y1 = Math.max(y1, Y[g] + rad[g]); }
-    if (compact) {
-      view.k = Math.min((W - 8) / (x1 - x0), (H - 8) / (y1 - y0));
-      view.x = W / 2 - view.k * (x0 + x1) / 2; view.y = H / 2 - view.k * (y0 + y1) / 2;
-      return;
-    }
     const pad = 12, padB = 28;
     view.k = Math.min((W - 2 * pad) / (x1 - x0), (H - pad - padB) / (y1 - y0));
     view.x = pad + (W - 2 * pad) / 2 - view.k * (x0 + x1) / 2;
@@ -231,7 +221,7 @@ function mountReplay(root, opts) {
     // a narrow canvas has room to name only the six teams with the most on show
     const shownOf = function (t) { let n = 0; for (let g = 0; g < E; g++) if (team[g] === t && shownA[g] > 0.05) n += size[g]; return n; };
     const named = W < 520 ? order.map((t) => { return [t, shownOf(t)]; }).sort((a, b) => { return b[1] - a[1]; }).slice(0, 6).map((x) => { return x[0]; }) : order;
-    if (!compact) nameTeams(named, (t) => {
+    nameTeams(named, (t) => {
       const list = [];
       for (let g = 0; g < E; g++) if (team[g] === t) list.push([px(g), py(g)]);
       return list;
@@ -390,7 +380,7 @@ function mountReplay(root, opts) {
       commitDots.forEach((dot, i) => { if (shownCA[i] > 0.05) w[dot.team] = (w[dot.team] || 0) + dot.weight; });
       list = cOrder.map((t) => { return [t, w[t] || 0]; }).sort((a, b) => { return b[1] - a[1]; }).slice(0, 6).map((x) => { return x[0]; });
     }
-    if (!compact) nameTeams(list, (t) => {
+    nameTeams(list, (t) => {
       const dots = [];
       commitDots.forEach((dot) => { if (dot.team === t) dots.push([view.x + view.k * dot.x, view.y + view.k * dot.y]); });
       return dots;
@@ -499,14 +489,14 @@ function mountReplay(root, opts) {
   function captions() {
     const day = function (d) { return window.DAY.day(d, true); };
     if (mode === 'commits') {
-      $('source').textContent = (hasBranches ? 'Landed on the default branch, or unique to other branches, by commit date. ' : 'Partial snapshot across all refs; no branch breakdown. ') +
-        'Commits are attributed to the team that works most in their repository on the map. Local Git history as of ' + day(C.as_of.slice(0, 10)) + '.';
-      $('note').textContent = 'Each dot is up to ' + commitDot + ' commits. A commit is not an agent, and more commits are not better results. A file counts once for each day it changed. Masked repositories appear only as totals. Days are UTC.';
+      $('source').textContent = (hasBranches ? 'By commit date, split between default branch landings and commits unique to other branches. ' : 'Partial snapshot across branches, no breakdown. ') +
+        'Local Git history through ' + day(C.as_of.slice(0, 10)) + '.';
+      $('note').textContent = 'Up to ' + commitDot + ' commits per dot. Colour shows which team worked most in each repository. Counts measure neither agents nor quality. Each file counts once per day it changed (UTC). Masked repositories show totals only.';
       return;
     }
-    const to = day(D.study.to) + (D.study.partial ? ' (part of that day)' : '');
-    $('source').textContent = 'Tokens: token usage study, daily.csv, as of ' + to + '. Runs and jobs: counted ' + day(D.as_of.slice(0, 10)) + '.';
-    $('note').textContent = 'Runs and jobs that started before 28 Sep are left out. Runs, jobs and messages are counted from records kept on one machine; early weeks have thinner records. Days are UTC. A group is open from its first record to its last. Token figures are the daily figures of the token usage study (chimericlabs.xyz/research/token-usage), including cached input. Where the study has no measure for a provider on a day, that provider shows no tokens.';
+    const to = day(D.study.to) + (D.study.partial ? ' (partial day)' : '');
+    $('source').textContent = 'Token study (daily.csv) through ' + to + ' · Runs and jobs counted ' + day(D.as_of.slice(0, 10)) + '.';
+    $('note').textContent = 'Runs and jobs from ' + day(D.days[0]) + ' (UTC) · One machine, sparse early records · Cached input included · Gaps mean missing provider data';
   }
 
   function stats() {
@@ -533,20 +523,19 @@ function mountReplay(root, opts) {
     frame = 0;
     if (!seen && drawn) { stepAt = now; return; }  // off screen: hold, but never leave the canvas blank
     drawn = true;
-    // the small plate rests on the last day, then starts over
-    if (playing && now - stepAt >= (compact && at >= N - 1 ? 2500 : fast ? 150 : 430)) {
-      if (at >= N - 1 && !compact) { stop(); seek(N); } else { stepAt = now; seek(at >= N - 1 ? loopFrom : at + 1, true); }
+    if (playing && now - stepAt >= (fast ? 150 : 430)) {
+      if (at >= N - 1) { stop(); seek(N); } else { stepAt = now; seek(at + 1, true); }
     }
     if (draw(now) || playing) wake();
   }
   function wake() { if (!frame) frame = requestAnimationFrame(tick); }
   function seek(d, keep) {
     at = d; since = performance.now(); if (!keep) stop();
-    $('day').value = d; if (!compact) $('all').setAttribute('aria-pressed', d >= N);
+    $('day').value = d; $('all').setAttribute('aria-pressed', d >= N);
     $('when').textContent = d >= N ? short(D.days[0]) + ' to ' + short(D.days[N - 1]) : short(D.days[d]);
     $('day').setAttribute('aria-valuetext', $('when').textContent);
     heads.forEach((h) => { h.setAttribute('x', d >= N ? -2 : d); });
-    if (!compact) stats();
+    stats();
     if (hover >= 0 && mode === 'commits') {
       if (commitDots[hover].born > at) { hover = -1; $('tip').hidden = true; } else $('tip').textContent = commitTip(commitDots[hover]);
     }
@@ -566,8 +555,8 @@ function mountReplay(root, opts) {
     if (at >= N) { shownR.fill(0); shownA.fill(0); shownCA.fill(0); seek(0); }
     play();
   });
-  if (!compact) $('fast').addEventListener('click', function () { fast = !fast; this.setAttribute('aria-pressed', fast); });
-  if (!compact) $('all').addEventListener('click', () => { seek(N); });
+  $('fast').addEventListener('click', function () { fast = !fast; this.setAttribute('aria-pressed', fast); });
+  $('all').addEventListener('click', () => { seek(N); });
   function setMode(m) {
     mode = m; hover = -1; $('tip').hidden = true;
     $('mode-agents').setAttribute('aria-pressed', m === 'agents');
@@ -577,25 +566,19 @@ function mountReplay(root, opts) {
     if (chartGrid) chartGrid.classList.toggle('rp-charts--one', m === 'commits');
     const lead = document.getElementById('rp-intro-lead'), sub = document.getElementById('rp-intro-sub');
     if (lead && sub) {
-      const from = window.DAY.day(D.days[0]);
-      if (m === 'commits') {
-        lead.textContent = 'Press play and watch commits appear, day by day from ' + from + '.';
-        sub.textContent = 'Each dot is up to ' + commitDot + ' commits. Colour shows the team they are attributed to.';
-      } else {
-        lead.textContent = 'Press play and watch teams appear and message one another, day by day from ' + from + '.';
-        sub.textContent = 'Each dot is one group: a lead session or job and every agent it started. Lines are messages between groups. Pick a team to highlight its groups and connections.';
-      }
+      lead.textContent = m === 'commits' ? 'Dots show commits by credited team.' : 'Lines connect groups that exchanged messages.';
+      sub.hidden = m === 'commits';
     }
     fit(); charts(); captions(); seek(at, true); wake();
   }
   let wanted = 'agents';                           // the last button pressed, while the commits file loads
-  if (!compact) $('mode-agents').addEventListener('click', () => { wanted = 'agents'; setMode('agents'); });
-  if (!compact) $('mode-commits').addEventListener('click', () => {
+  $('mode-agents').addEventListener('click', () => { wanted = 'agents'; setMode('agents'); });
+  $('mode-commits').addEventListener('click', () => {
     wanted = 'commits';
     loadCommits().then(() => { if (wanted !== 'commits') return; if (!C) { C = window.COMMITS; setupCommits(); } setMode('commits'); },
       () => { if (wanted === 'commits') $('source').textContent = 'The commits data did not load.'; });
   });
-  if (!compact) $('legend').addEventListener('click', (ev) => {
+  $('legend').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     focus = focus === +b.dataset.t ? -1 : +b.dataset.t;
     Array.from($('legend').querySelectorAll('button')).forEach((x) => { x.setAttribute('aria-pressed', focus === +x.dataset.t); });
@@ -641,20 +624,16 @@ function mountReplay(root, opts) {
   if (window.ResizeObserver) new ResizeObserver(() => { fit(); drawn = false; wake(); }).observe(canvas.parentNode);
   else addEventListener('resize', () => { fit(); drawn = false; wake(); });
   if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) wake(); }).observe(screen);
-  dark.addEventListener('change', () => { if (!compact) charts(); seek(at, true); });
+  dark.addEventListener('change', () => { charts(); seek(at, true); });
 
-  if (!compact) { charts(); weeks(); }
+  charts(); weeks();
   fit();
   for (let g = 0; g < E; g++) { const t0 = target(g); shownR[g] = t0[0]; shownA[g] = t0[1]; }
-  const q = compact ? null : /[?&]day=(\d+)/.exec(location.search);
-  // the plate opens on the last day, so its first frame is the whole fleet in colour
-  seek(q ? Math.min(N, +q[1]) : compact ? N - 1 : N);
+  const q = /[?&]day=(\d+)/.exec(location.search);
+  seek(q ? Math.min(N, +q[1]) : N);
   if (q) for (let g = 0; g < E; g++) { const t1 = target(g); shownR[g] = t1[0]; shownA[g] = t1[1]; }
   draw(performance.now());
-  if (compact) {
-    if (!calm.matches) play();
-    calm.addEventListener('change', () => { if (calm.matches) stop(); });
-  } else if (/[?&]play\b/.test(location.search)) $('play').click();
+  if (/[?&]play\b/.test(location.search)) $('play').click();
 }
 window.mountReplay = mountReplay;
 if (document.querySelector('main[data-replay]')) mountReplay(document.querySelector('main[data-replay]'));

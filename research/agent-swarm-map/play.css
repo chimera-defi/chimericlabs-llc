@@ -1,4 +1,4 @@
-/* The replay: a section of the article, the small plate beside its opening, or replay.html. Field Lab tokens only. */
+/* The replay: a section of the article or replay.html. Field Lab tokens only. */
 .rp { --p-claude: var(--accent); --p-codex: var(--dot-codex); --p-deepseek: var(--dot-deepseek); --p-devin: var(--dot-queue);
   --p-gemini: var(--replay-team-6); --p-grok: var(--line); --p-subq: var(--replay-team-3); --p-free-models: var(--ink); --p-other: var(--ink-2);
   margin-top: var(--space-5); min-width: 0; }
@@ -46,19 +46,12 @@
   .rp-weeks td:first-child { flex: 1 0 100%; font-weight: 700; }
 }
 
-/* — the small plate; its room is kept, unframed, until the picture is drawn — */
-#replay-peek:empty { aspect-ratio: 4 / 3.6; }
-.rp.rp--compact { margin: 0; }
-.rp--compact .rp-stage { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
-.rp--compact .rp-bar output { flex: 0 0 auto; min-width: 4em; }
-.rp--compact .rp-bar input { flex: 1 1 80px; }
-
 /* — replay.html, the old address — */
 .rp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); }
 
 @media (max-width: 719px) {
   #replay-mount { min-height: 1900px; }
-  .rp:not(.rp--compact) .rp-stage { height: auto; min-height: 0; aspect-ratio: 1; }
+  .rp .rp-stage { height: auto; min-height: 0; aspect-ratio: 1; }
   .rp-charts { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .rp-chart, .rp-chart svg { min-height: 72px; height: 72px; }
 }
