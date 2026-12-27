@@ -12,6 +12,7 @@ const METRIC = {
 const host = document.getElementById("lane-chart");
 const speedHost = document.getElementById("speed-chart");
 const legend = document.getElementById("chart-legend");
+const speedLegend = document.getElementById("speed-legend");
 const names = document.getElementById("chart-names");
 const tbody = document.getElementById("verdict-body");
 const settingsBody = document.getElementById("settings-body");
@@ -444,7 +445,8 @@ const drawSpeed = (d) => {
   const pct = (value) => `${Math.min(100, (value / top) * 100)}%`;
   const fastest = rows[0];
   for (const row of rows) {
-    const colour = colourOf.get(row.provider);
+    // Ultra Fast has its own hue; the provider slot is still taken so other rows keep their colour.
+    const colour = row.tier === "ultra fast" ? "var(--tier-ultra)" : colourOf.get(row.provider);
     const wrap = document.createElement("div");
     wrap.className = "speed-row";
     const label = document.createElement("div");
@@ -482,6 +484,15 @@ const drawSpeed = (d) => {
     nums.textContent = `${speedNum(row.median_tps)} – ${speedNum(row.p90_tps)}`;
     wrap.append(nums);
     speedHost.append(wrap);
+  }
+  speedLegend.replaceChildren();
+  if (rows.some((row) => row.tier === "ultra fast")) {
+    const item = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.style.background = "var(--tier-ultra)";
+    swatch.setAttribute("aria-hidden", "true");
+    item.append(swatch, "Ultra Fast route");
+    speedLegend.append(item);
   }
   speedHost.setAttribute("role", "group");
   speedHost.setAttribute("aria-label", `${rows.length} routes, sorted by median tokens per second, fastest first.`);

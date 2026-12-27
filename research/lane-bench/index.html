@@ -52,6 +52,8 @@
   .verdict-table td.verdict::before { display: block; margin-bottom: 2px; }
 }
 /* Speed bars: label, track and numbers, stacked on a phone. */
+/* The data purple from assets/field-lab/bridge.css, which this page does not load. */
+:root { --tier-ultra: light-dark(#7a4fa8, #c7a2ea); }
 .speed-chart { margin-top: var(--space-4); }
 .speed-row { display: grid; grid-template-columns: 11rem 1fr auto; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font-size: .8125rem; color: var(--ink); }
 .speed-row:first-of-type { border-top: 1px solid var(--line); }
@@ -153,7 +155,8 @@
 <p>Measured runs over the last week, one bar per provider and route. The solid bar is the median tokens per second and the thin extension the p90; the numbers read median &ndash; p90.</p>
 <figure class="lane-chart">
 <div id="speed-chart" class="speed-chart"></div>
-<figcaption class="figcap">Routes of one provider share a colour; the tier is in the row label. Rows run from the highest median down. Runs whose route was not recorded are left out. Fastest marks the highest median.</figcaption>
+<div id="speed-legend" class="chart-legend" aria-label="Route tier"></div>
+<figcaption class="figcap">Routes of one provider share a colour, except Ultra Fast routes, which are purple; the tier is in the row label. Rows run from the highest median down. Runs whose route was not recorded are left out. Fastest marks the highest median.</figcaption>
 </figure>
 </section>
 
