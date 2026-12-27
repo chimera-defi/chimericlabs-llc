@@ -74,6 +74,24 @@ const boxOf = (candidate, width, size) => {
 const hit = (a, b, pad = 2) =>
   !(a.right + pad <= b.left || b.right + pad <= a.left || a.bottom + pad <= b.top || b.bottom + pad <= a.top);
 
+// Whether the segment from a to b passes through the box.
+const crosses = (box, a, b, pad = 3) => {
+  let from = 0, to = 1;
+  for (const [start, delta, low, high] of [
+    [a.cx, b.cx - a.cx, box.left - pad, box.right + pad],
+    [a.cy, b.cy - a.cy, box.top - pad, box.bottom + pad]
+  ]) {
+    if (!delta) {
+      if (start < low || start > high) return false;
+      continue;
+    }
+    const [near, far] = [(low - start) / delta, (high - start) / delta].sort((x, y) => x - y);
+    from = Math.max(from, near);
+    to = Math.min(to, far);
+  }
+  return from <= to;
+};
+
 const drawLegend = () => {
   legend.replaceChildren();
   for (const kind of ["plan", "pay as you go", "trial credit", "free"]) {
@@ -242,6 +260,7 @@ const drawChart = (d) => {
       const box = boxOf(candidate, textW, labelSize);
       if (box.left < L + 2 || box.right > width - R - 2 || box.top < T + 2 || box.bottom > T + plotH - 2) continue;
       if (labelBoxes.some((placedBox) => hit(box, placedBox))) continue;
+      if (frontier.some((point, i) => i && crosses(box, frontier[i - 1], point))) continue;
       if (placed.some((other) => other !== item && hit(box, {
         left: other.cx - other.rad - 2, right: other.cx + other.rad + 2,
         top: other.cy - other.rad - 2, bottom: other.cy + other.rad + 2
