@@ -717,5 +717,20 @@ class SqliteReadOnlyUri(unittest.TestCase):
             self.assertEqual(delegate_yield._load_json(str(cache_link)), {})
 
 
+class FoundSitemapBoundary(unittest.TestCase):
+    def test_apply_refuses_symlinked_sitemap_outside_site(self):
+        import found
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "site"
+            root.mkdir()
+            outside = pathlib.Path(d) / "outside.xml"
+            outside.write_text("<keep/>")
+            (root / "sitemap.xml").symlink_to(outside)
+            (root / "index.html").write_text("<html><head><title>Home</title></head><body></body></html>")
+            with self.assertRaises(ValueError):
+                found.apply_cmd(root, "https://example.test/", None)
+            self.assertEqual(outside.read_text(), "<keep/>")
+
+
 if __name__ == "__main__":
     unittest.main()

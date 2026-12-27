@@ -11,6 +11,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).parent))
 from check_orphans import has_meta_refresh, inside_root  # noqa: E402
+from safe_write import check_input, write_text  # noqa: E402
 from seo import HEAD_END, Metadata  # noqa: E402
 from share import attrs, meta_map, pages, write_inside  # noqa: E402
 BOTS = ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot")
@@ -76,14 +77,15 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
     dates = git_dates(repo)
     feed, missing, urls_seen = [], [], set()
     sitemap_path = root / "sitemap.xml"
-    tree = ET.parse(sitemap_path) if sitemap_path.exists() else None
+    tree = ET.parse(check_input(sitemap_path)) if sitemap_path.exists() else None
     have = {n.text for n in tree.getroot().findall(f".//{{{SM}}}loc")} if tree is not None else set()
     for p, src, head in indexable(root):
         url = page_url(base, root, p)
         if url in urls_seen:
             continue
         urls_seen.add(url)
-        if Metadata(head).url not in ("", url):
+        canon = Metadata(head).url
+        if canon and urljoin(url, canon) != url:
             continue  # canonical points elsewhere: not ours to list
         close = HEAD_END.search(src)
         if not close:
@@ -144,7 +146,7 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
             if last:
                 ET.SubElement(entry, f"{{{SM}}}lastmod").text = last
         ET.register_namespace("", SM)
-        sitemap_path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root_el, encoding="unicode") + "\n", encoding="utf-8")
+        write_text(sitemap_path, '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root_el, encoding="unicode") + "\n")
     known = sorted((i for i in feed if i["when"]), key=lambda i: i["when"], reverse=True)
     write_inside(root, root / "feed.xml", feed_xml(base, known + [i for i in feed if not i["when"]], root, name))
     return 0
