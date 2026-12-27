@@ -202,7 +202,7 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 <line class="pg" x1="648.2" x2="648.2" y1="24" y2="476"/><text class="pa2" x="648.2" y="498" text-anchor="middle">150</text>
 <line class="pg" x1="798.5" x2="798.5" y1="24" y2="476"/><text class="pa2" x="798.5" y="498" text-anchor="middle">200</text>
 <text class="pa2" x="473.0" y="528" text-anchor="middle">Median seconds to finish (log scale)</text><text class="pa2" transform="translate(18 250.0) rotate(-90)" text-anchor="middle">Cost per second of video</text>
-<polyline class="pf" points="186.6,456.2"/>
+<polyline class="pf" points="186.6,24.0 186.6,456.2 876.0,456.2"/>
 <circle class="pb" cx="186.6" cy="456.2" r="9" tabindex="0" data-model="wan2.6-i2v-flash" data-family="alibaba" data-x="62" data-y="0.0168" data-tip="wan2.6-i2v-flash
 $0.0168 per second
 62 s median to finish (2 runs)
@@ -210,7 +210,7 @@ quality 2.83 of 5
 identity 3.5, motion 3.0, clean 2.0
 cheapest; background drifts, train changed shape and colour
 on the frontier" aria-label="wan2.6-i2v-flash, $0.0168 per second, 62 s median to finish (2 runs), quality 2.83 of 5, identity 3.5, motion 3.0, clean 2.0, cheapest; background drifts, train changed shape and colour, on the frontier"/>
-<text class="pl" data-model="wan2.6-i2v-flash" x="200.6" y="461.2" text-anchor="start">wan2.6-i2v-flash</text>
+<text class="pl" data-model="wan2.6-i2v-flash" x="198.6" y="446.2" text-anchor="start">wan2.6-i2v-flash</text>
 <circle class="pd" cx="186.6" cy="385.5" r="7" tabindex="0" data-model="MiniMax-Hailuo-2.3-Fast" data-family="minimax" data-x="62" data-y="0.0252" data-tip="MiniMax-Hailuo-2.3-Fast
 $0.0252 per second
 62 s median to finish (2 runs)
@@ -218,7 +218,7 @@ quality 4.17 of 5
 identity 5.0, motion 2.5, clean 5.0
 most faithful, clean wolf push-in, little motion
 beaten on this chart" aria-label="MiniMax-Hailuo-2.3-Fast, $0.0252 per second, 62 s median to finish (2 runs), quality 4.17 of 5, identity 5.0, motion 2.5, clean 5.0, most faithful, clean wolf push-in, little motion, beaten on this chart"/>
-<text class="pl2" data-model="MiniMax-Hailuo-2.3-Fast" x="200.6" y="390.5" text-anchor="start">MiniMax-Hailuo-2.3-Fast</text>
+<text class="pl2" data-model="MiniMax-Hailuo-2.3-Fast" x="198.6" y="375.5" text-anchor="start">MiniMax-Hailuo-2.3-Fast</text>
 <circle class="pd" cx="432.1" cy="193.1" r="7" tabindex="0" data-model="veo3.1-fast" data-family="google" data-x="99.2" data-y="0.0759" data-tip="veo3.1-fast
 $0.0759 per second
 99.2 s median to finish (2 runs)
@@ -226,7 +226,7 @@ quality 4.00 of 5
 identity 4.5, motion 4.0, clean 3.5
 natural blink, crane moves; thin line across the wolf
 beaten on this chart" aria-label="veo3.1-fast, $0.0759 per second, 99.2 s median to finish (2 runs), quality 4.00 of 5, identity 4.5, motion 4.0, clean 3.5, natural blink, crane moves; thin line across the wolf, beaten on this chart"/>
-<text class="pl2" data-model="veo3.1-fast" x="446.1" y="198.1" text-anchor="start">veo3.1-fast</text>
+<text class="pl2" data-model="veo3.1-fast" x="444.1" y="183.1" text-anchor="start">veo3.1-fast</text>
 <circle class="pd" cx="475.1" cy="106.0" r="7" tabindex="0" data-model="veo3.1-quality" data-family="google" data-x="107.7" data-y="0.125" data-tip="veo3.1-quality
 $0.1250 per second
 107.7 s median to finish (1 runs)
@@ -234,7 +234,7 @@ quality 4.00 of 5
 identity 4.5, motion 4.0, clean 3.5
 good but slight background change; 7x the price of fast at the 25 Nov price, 1.67x at $0.60 (26-27 Nov)
 beaten on this chart" aria-label="veo3.1-quality, $0.1250 per second, 107.7 s median to finish (1 runs), quality 4.00 of 5, identity 4.5, motion 4.0, clean 3.5, good but slight background change; 7x the price of fast at the 25 Nov price, 1.67x at $0.60 (26-27 Nov), beaten on this chart"/>
-<text class="pl2" data-model="veo3.1-quality" x="489.1" y="111.0" text-anchor="start">veo3.1-quality</text>
+<text class="pl2" data-model="veo3.1-quality" x="487.1" y="96.0" text-anchor="start">veo3.1-quality</text>
 <circle class="pd" cx="530.3" cy="214.3" r="7" tabindex="0" data-model="kling-v3 (std)" data-family="kling" data-x="119.7" data-y="0.0672" data-tip="kling-v3 (std)
 $0.0672 per second
 119.7 s median to finish (2 runs)
@@ -242,7 +242,7 @@ quality 4.33 of 5
 identity 4.5, motion 4.5, clean 4.0
 livelier, crane flies, wolf walks forward
 beaten on this chart" aria-label="kling-v3 (std), $0.0672 per second, 119.7 s median to finish (2 runs), quality 4.33 of 5, identity 4.5, motion 4.5, clean 4.0, livelier, crane flies, wolf walks forward, beaten on this chart"/>
-<text class="pl2" data-model="kling-v3 (std)" x="544.3" y="219.3" text-anchor="start">kling-v3 (std)</text>
+<text class="pl2" data-model="kling-v3 (std)" x="542.3" y="204.3" text-anchor="start">kling-v3 (std)</text>
 <circle class="pd" cx="387.6" cy="171.9" r="7" tabindex="0" data-model="kling-v4-flash" data-family="kling" data-x="91.1" data-y="0.0857" data-tip="kling-v4-flash
 $0.0857 per second
 91.1 s median to finish (2 runs)
@@ -250,7 +250,7 @@ quality 4.00 of 5
 identity 4.0, motion 4.5, clean 3.5
 similar to v3 with a slight face and scene shift
 beaten on this chart" aria-label="kling-v4-flash, $0.0857 per second, 91.1 s median to finish (2 runs), quality 4.00 of 5, identity 4.0, motion 4.5, clean 3.5, similar to v3 with a slight face and scene shift, beaten on this chart"/>
-<text class="pl2" data-model="kling-v4-flash" x="401.6" y="176.9" text-anchor="start">kling-v4-flash</text>
+<text class="pl2" data-model="kling-v4-flash" x="399.6" y="161.9" text-anchor="start">kling-v4-flash</text>
 <circle class="pd" cx="759.4" cy="217.5" r="7" tabindex="0" data-model="seedance-2.0" data-family="bytedance" data-x="185.6" data-y="0.066" data-tip="seedance-2.0
 $0.0660 per second
 185.6 s median to finish (2 runs)
@@ -258,7 +258,7 @@ quality 3.50 of 5
 identity 3.0, motion 4.0, clean 3.5
 864x496, background swaps, strong push-in
 beaten on this chart" aria-label="seedance-2.0, $0.0660 per second, 185.6 s median to finish (2 runs), quality 3.50 of 5, identity 3.0, motion 4.0, clean 3.5, 864x496, background swaps, strong push-in, beaten on this chart"/>
-<text class="pl2" data-model="seedance-2.0" x="773.4" y="222.5" text-anchor="start">seedance-2.0</text>
+<text class="pl2" data-model="seedance-2.0" x="771.4" y="207.5" text-anchor="start">seedance-2.0</text>
 <circle class="pd" cx="410.6" cy="223.7" r="7" tabindex="0" data-model="seedance-2.5-flash" data-family="bytedance" data-x="95.2" data-y="0.0637" data-tip="seedance-2.5-flash
 $0.0637 per second
 95.2 s median to finish (2 runs)
@@ -266,7 +266,7 @@ quality 3.67 of 5
 identity 3.0, motion 4.5, clean 3.5
 480p; background drifts, strongest push-in
 beaten on this chart" aria-label="seedance-2.5-flash, $0.0637 per second, 95.2 s median to finish (2 runs), quality 3.67 of 5, identity 3.0, motion 4.5, clean 3.5, 480p; background drifts, strongest push-in, beaten on this chart"/>
-<text class="pl2" data-model="seedance-2.5-flash" x="396.6" y="228.7" text-anchor="end">seedance-2.5-flash</text>
+<text class="pl2" data-model="seedance-2.5-flash" x="422.6" y="245.7" text-anchor="start">seedance-2.5-flash</text>
 <circle class="pd" cx="671.7" cy="216.4" r="7" tabindex="0" data-model="wan2.7" data-family="alibaba" data-x="156.9" data-y="0.0664" data-tip="wan2.7
 $0.0664 per second
 156.9 s median to finish (1 runs)
@@ -274,7 +274,7 @@ quality 3.00 of 5
 identity 2.5, motion 3.0, clean 3.5
 one clip: the boy changed expression, zoom
 beaten on this chart" aria-label="wan2.7, $0.0664 per second, 156.9 s median to finish (1 runs), quality 3.00 of 5, identity 2.5, motion 3.0, clean 3.5, one clip: the boy changed expression, zoom, beaten on this chart"/>
-<text class="pl2" data-model="wan2.7" x="685.7" y="221.4" text-anchor="start">wan2.7</text>
+<text class="pl2" data-model="wan2.7" x="683.7" y="206.4" text-anchor="start">wan2.7</text>
 <circle class="pd" cx="279.0" cy="346.0" r="7" tabindex="0" data-model="veo3.1-lite (Flow, Plus plan)" data-family="google" data-x="74" data-y="0.0316" data-tip="veo3.1-lite (Flow, Plus plan)
 $0.0316 per second
 74 s median to finish (2 runs)
@@ -282,5 +282,76 @@ quality 3.50 of 5
 identity 4.5, motion 2.5, clean 3.5
 10 Flow credits per clip at $0.025 each (plan credits, not an API bill); boy and wolf, 92 s and 56 s or less to finish (10 s polls); style and face held; boy subtle motion; wolf drifts wider instead of pushing in, thin streaks; small Veo watermark
 beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per second, 74 s median to finish (2 runs), quality 3.50 of 5, identity 4.5, motion 2.5, clean 3.5, 10 Flow credits per clip at $0.025 each (plan credits, not an API bill); boy and wolf, 92 s and 56 s or less to finish (10 s polls); style and face held; boy subtle motion; wolf drifts wider instead of pushing in, thin streaks; small Veo watermark, beaten on this chart"/>
-<text class="pl2" data-model="veo3.1-lite (Flow, Plus plan)" x="293.0" y="351.0" text-anchor="start">veo3.1-lite (Flow, Plus plan)</text>
+<text class="pl2" data-model="veo3.1-lite (Flow, Plus plan)" x="291.0" y="336.0" text-anchor="start">veo3.1-lite (Flow, Plus plan)</text>
+</svg>
+<!--blind test, wide then narrow-->
+<svg class="wide" viewBox="0 0 900 480" role="img" aria-labelledby="cbt cbd" id="cb"><title id="cbt">Average score against API cost per usable clip</title><desc id="cbd">Blind test. seedance-2.5 (720p) 3.72 at $1.31, gemini-omni-1.2-flash 3.33 at $0.84, kling-v4 3.22 at $2.10, veo3.1-fast 2.83 at $1.80.</desc>
+<line class="pg" x1="70" x2="876" y1="416.0" y2="416.0"/><text class="pa2" x="60" y="421.0" text-anchor="end">2.5</text>
+<line class="pg" x1="70" x2="876" y1="285.3" y2="285.3"/><text class="pa2" x="60" y="290.3" text-anchor="end">3</text>
+<line class="pg" x1="70" x2="876" y1="154.7" y2="154.7"/><text class="pa2" x="60" y="159.7" text-anchor="end">3.5</text>
+<line class="pg" x1="70" x2="876" y1="24.0" y2="24.0"/><text class="pa2" x="60" y="29.0" text-anchor="end">4</text>
+<line class="pg" x1="305.1" x2="305.1" y1="24" y2="416"/><text class="pa2" x="305.1" y="438" text-anchor="middle">$1</text>
+<line class="pg" x1="545.0" x2="545.0" y1="24" y2="416"/><text class="pa2" x="545.0" y="438" text-anchor="middle">$1.5</text>
+<line class="pg" x1="715.1" x2="715.1" y1="24" y2="416"/><text class="pa2" x="715.1" y="438" text-anchor="middle">$2</text>
+<text class="pa2" x="473.0" y="468" text-anchor="middle">API cost per usable clip (log scale)</text><text class="pa2" transform="translate(13 220.0) rotate(-90)" text-anchor="middle">Average score (1 to 5)</text>
+<polyline class="pf" points="202.0,416.0 202.0,199.1 464.9,199.1 464.9,97.2 876.0,97.2"/>
+<circle class="pb" cx="464.9" cy="97.2" r="8" tabindex="0" data-model="seedance-2.5 (720p)" data-family="bytedance" data-x="1.31" data-y="3.72" data-tip="seedance-2.5 (720p)
+score 3.72 of 5
+5 of 6 clips usable
+$1.31 per usable clip
+on the frontier" aria-label="seedance-2.5 (720p), score 3.72 of 5, 5 of 6 clips usable, $1.31 per usable clip, on the frontier"/>
+<text class="pl" data-model="seedance-2.5 (720p)" x="476.9" y="87.2" text-anchor="start">seedance-2.5 (720p)</text>
+<circle class="pb" cx="202.0" cy="199.1" r="8" tabindex="0" data-model="gemini-omni-1.2-flash" data-family="other" data-x="0.84" data-y="3.33" data-tip="gemini-omni-1.2-flash
+score 3.33 of 5
+1 of 3 clips usable
+$0.84 per usable clip
+on the frontier" aria-label="gemini-omni-1.2-flash, score 3.33 of 5, 1 of 3 clips usable, $0.84 per usable clip, on the frontier"/>
+<text class="pl" data-model="gemini-omni-1.2-flash" x="214.0" y="189.1" text-anchor="start">gemini-omni</text>
+<circle class="pd" cx="744.0" cy="227.8" r="6" tabindex="0" data-model="kling-v4" data-family="kling" data-x="2.1" data-y="3.22" data-tip="kling-v4
+score 3.22 of 5
+1 of 3 clips usable
+$2.10 per usable clip
+beaten on this chart" aria-label="kling-v4, score 3.22 of 5, 1 of 3 clips usable, $2.10 per usable clip, beaten on this chart"/>
+<text class="pl2" data-model="kling-v4" x="756.0" y="217.8" text-anchor="start">kling-v4</text>
+<circle class="pd" cx="652.8" cy="329.8" r="6" tabindex="0" data-model="veo3.1-fast" data-family="google" data-x="1.8" data-y="2.83" data-tip="veo3.1-fast
+score 2.83 of 5
+2 of 6 clips usable
+$1.80 per usable clip
+beaten on this chart" aria-label="veo3.1-fast, score 2.83 of 5, 2 of 6 clips usable, $1.80 per usable clip, beaten on this chart"/>
+<text class="pl2" data-model="veo3.1-fast" x="664.8" y="319.8" text-anchor="start">veo3.1-fast</text>
+</svg>
+<svg class="narrow" viewBox="0 0 320 480" role="img" aria-labelledby="cbnt cbnd" id="cbn"><title id="cbnt">Average score against API cost per usable clip</title><desc id="cbnd">Blind test. seedance-2.5 (720p) 3.72 at $1.31, gemini-omni-1.2-flash 3.33 at $0.84, kling-v4 3.22 at $2.10, veo3.1-fast 2.83 at $1.80.</desc>
+<line class="pg" x1="50" x2="296" y1="416.0" y2="416.0"/><text class="pa2" x="40" y="421.0" text-anchor="end">2.5</text>
+<line class="pg" x1="50" x2="296" y1="285.3" y2="285.3"/><text class="pa2" x="40" y="290.3" text-anchor="end">3</text>
+<line class="pg" x1="50" x2="296" y1="154.7" y2="154.7"/><text class="pa2" x="40" y="159.7" text-anchor="end">3.5</text>
+<line class="pg" x1="50" x2="296" y1="24.0" y2="24.0"/><text class="pa2" x="40" y="29.0" text-anchor="end">4</text>
+<line class="pg" x1="121.8" x2="121.8" y1="24" y2="416"/><text class="pa2" x="121.8" y="438" text-anchor="middle">$1</text>
+<line class="pg" x1="195.0" x2="195.0" y1="24" y2="416"/><text class="pa2" x="195.0" y="438" text-anchor="middle">$1.5</text>
+<line class="pg" x1="246.9" x2="246.9" y1="24" y2="416"/><text class="pa2" x="246.9" y="438" text-anchor="middle">$2</text>
+<text class="pa2" x="173.0" y="468" text-anchor="middle">API cost per usable clip (log scale)</text><text class="pa2" transform="translate(13 220.0) rotate(-90)" text-anchor="middle">Average score (1 to 5)</text>
+<polyline class="pf" points="90.3,416.0 90.3,199.1 170.5,199.1 170.5,97.2 296.0,97.2"/>
+<circle class="pb" cx="170.5" cy="97.2" r="8" tabindex="0" data-model="seedance-2.5 (720p)" data-family="bytedance" data-x="1.31" data-y="3.72" data-tip="seedance-2.5 (720p)
+score 3.72 of 5
+5 of 6 clips usable
+$1.31 per usable clip
+on the frontier" aria-label="seedance-2.5 (720p), score 3.72 of 5, 5 of 6 clips usable, $1.31 per usable clip, on the frontier"/>
+<text class="pl" data-model="seedance-2.5 (720p)" x="170.5" y="81.2" text-anchor="middle">seedance-2.5 (720p)</text>
+<circle class="pb" cx="90.3" cy="199.1" r="8" tabindex="0" data-model="gemini-omni-1.2-flash" data-family="other" data-x="0.84" data-y="3.33" data-tip="gemini-omni-1.2-flash
+score 3.33 of 5
+1 of 3 clips usable
+$0.84 per usable clip
+on the frontier" aria-label="gemini-omni-1.2-flash, score 3.33 of 5, 1 of 3 clips usable, $0.84 per usable clip, on the frontier"/>
+<text class="pl" data-model="gemini-omni-1.2-flash" x="102.3" y="189.1" text-anchor="start">gemini-omni</text>
+<circle class="pd" cx="255.7" cy="227.8" r="6" tabindex="0" data-model="kling-v4" data-family="kling" data-x="2.1" data-y="3.22" data-tip="kling-v4
+score 3.22 of 5
+1 of 3 clips usable
+$2.10 per usable clip
+beaten on this chart" aria-label="kling-v4, score 3.22 of 5, 1 of 3 clips usable, $2.10 per usable clip, beaten on this chart"/>
+<text class="pl2" data-model="kling-v4" x="241.7" y="232.8" text-anchor="end">kling-v4</text>
+<circle class="pd" cx="227.9" cy="329.8" r="6" tabindex="0" data-model="veo3.1-fast" data-family="google" data-x="1.8" data-y="2.83" data-tip="veo3.1-fast
+score 2.83 of 5
+2 of 6 clips usable
+$1.80 per usable clip
+beaten on this chart" aria-label="veo3.1-fast, score 2.83 of 5, 2 of 6 clips usable, $1.80 per usable clip, beaten on this chart"/>
+<text class="pl2" data-model="veo3.1-fast" x="213.9" y="334.8" text-anchor="end">veo3.1-fast</text>
 </svg>
