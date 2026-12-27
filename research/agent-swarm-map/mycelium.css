@@ -1,0 +1,20 @@
+/* The fleet as mycelium: a section of the article. Its bar is the replay's; Field Lab tokens only. */
+.my { margin-top: var(--space-5); min-width: 0; }
+/* room held for the view, so nothing below jumps when its file comes */
+#myc-mount { min-height: calc(min(72vh, 660px) + 7rem); }
+/* "Pause" and the longest date fit at rest, so the bar never wraps and the picture stays put on Play */
+.my .rp-bar { flex-wrap: nowrap; }
+.my .rp-bar input { min-width: 0; }
+.my .rp-bar output { min-width: 4.5em; white-space: nowrap; }
+#myc-play { min-width: 5.5rem; }
+.my-fade { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); font-size: .875rem; color: var(--ink-2); }
+.my-stage { position: relative; height: min(72vh, 660px); min-height: 360px; margin-top: var(--space-3); overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.my-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; }
+.my-stage canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.my-focus { position: absolute; top: 8px; left: 8px; z-index: 2; max-width: calc(100% - 16px); padding: 6px 10px; background: var(--surface); border: 1px solid var(--ink); color: var(--ink); font-size: .875rem; line-height: 1.35; pointer-events: none; font-variant-numeric: tabular-nums; }
+.art .my figcaption { margin-top: var(--space-3); }
+@media (max-width: 719px) {
+  #myc-mount { min-height: calc(max(64svh, 360px) + 10rem); }
+  .my-stage { height: 64svh; }
+  .my-fade .seg { width: 100%; }
+}

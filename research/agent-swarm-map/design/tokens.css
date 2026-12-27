@@ -1,0 +1,75 @@
+/* Colours this page adds to Field Lab: one hue per kind of agent, and the replay's team and kind steps.
+   The only colour literals of the page. Light by default, as design/field-lab/tokens.css. */
+:root {
+  --dot-lead: var(--ink); --dot-sub: #D93D08; --dot-script: #694000; --dot-codex: #2E51AA; --dot-deepseek: #966FD6; --dot-queue: #088B7A;  --replay-team-0:oklch(.55 .14 25);
+  --replay-team-1:oklch(.55 .14 61);
+  --replay-team-2:oklch(.55 .14 97);
+  --replay-team-3:oklch(.55 .14 133);
+  --replay-team-4:oklch(.55 .14 169);
+  --replay-team-5:oklch(.55 .14 205);
+  --replay-team-6:oklch(.55 .14 241);
+  --replay-team-7:oklch(.55 .14 277);
+  --replay-team-8:oklch(.55 .14 313);
+  --replay-team-9:oklch(.55 .14 349);
+  --replay-kind-0:oklch(.4 .06 18);
+  --replay-kind-1:oklch(.74 .06 51);
+  --replay-kind-2:oklch(.4 .06 84);
+  --replay-kind-3:oklch(.74 .06 117);
+  --replay-kind-4:oklch(.4 .06 150);
+  --replay-kind-5:oklch(.74 .06 183);
+  --replay-kind-6:oklch(.4 .06 216);
+  --replay-kind-7:oklch(.74 .06 249);
+  --replay-kind-8:oklch(.4 .06 282);
+  --replay-kind-9:oklch(.74 .06 315);
+  --replay-kind-10:oklch(.4 .06 348);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --dot-lead: var(--ink); --dot-sub: var(--accent); --dot-script: #A06C18; --dot-codex: #187CB8; --dot-deepseek: #A47DE3; --dot-queue: #20AD91;
+  --replay-team-0:oklch(.75 .14 25);
+  --replay-team-1:oklch(.75 .14 61);
+  --replay-team-2:oklch(.75 .14 97);
+  --replay-team-3:oklch(.75 .14 133);
+  --replay-team-4:oklch(.75 .14 169);
+  --replay-team-5:oklch(.75 .14 205);
+  --replay-team-6:oklch(.75 .14 241);
+  --replay-team-7:oklch(.75 .14 277);
+  --replay-team-8:oklch(.75 .14 313);
+  --replay-team-9:oklch(.75 .14 349);
+  --replay-kind-0:oklch(.56 .06 18);
+  --replay-kind-1:oklch(.9 .06 51);
+  --replay-kind-2:oklch(.56 .06 84);
+  --replay-kind-3:oklch(.9 .06 117);
+  --replay-kind-4:oklch(.56 .06 150);
+  --replay-kind-5:oklch(.9 .06 183);
+  --replay-kind-6:oklch(.56 .06 216);
+  --replay-kind-7:oklch(.9 .06 249);
+  --replay-kind-8:oklch(.56 .06 282);
+  --replay-kind-9:oklch(.9 .06 315);
+  --replay-kind-10:oklch(.56 .06 348);
+  }
+}
+[data-theme="dark"] {
+  --dot-lead: var(--ink); --dot-sub: var(--accent); --dot-script: #A06C18; --dot-codex: #187CB8; --dot-deepseek: #A47DE3; --dot-queue: #20AD91;
+  --replay-team-0:oklch(.75 .14 25);
+  --replay-team-1:oklch(.75 .14 61);
+  --replay-team-2:oklch(.75 .14 97);
+  --replay-team-3:oklch(.75 .14 133);
+  --replay-team-4:oklch(.75 .14 169);
+  --replay-team-5:oklch(.75 .14 205);
+  --replay-team-6:oklch(.75 .14 241);
+  --replay-team-7:oklch(.75 .14 277);
+  --replay-team-8:oklch(.75 .14 313);
+  --replay-team-9:oklch(.75 .14 349);
+  --replay-kind-0:oklch(.56 .06 18);
+  --replay-kind-1:oklch(.9 .06 51);
+  --replay-kind-2:oklch(.56 .06 84);
+  --replay-kind-3:oklch(.9 .06 117);
+  --replay-kind-4:oklch(.56 .06 150);
+  --replay-kind-5:oklch(.9 .06 183);
+  --replay-kind-6:oklch(.56 .06 216);
+  --replay-kind-7:oklch(.9 .06 249);
+  --replay-kind-8:oklch(.56 .06 282);
+  --replay-kind-9:oklch(.9 .06 315);
+  --replay-kind-10:oklch(.56 .06 348);
+}
