@@ -8,6 +8,7 @@ import argparse
 import json
 import random
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -75,6 +76,40 @@ def versus(caption, rows):
     return "\n".join(out) + "</tbody></table>"
 
 
+def per_task(runs):
+    """Cost and time per task, averaged over one or more {task: row} runs."""
+    return {t: {k: sum(run[t][k] for run in runs) / len(runs) for k in ("cost", "wall")} for t in runs[0]}
+
+
+def mean_cost(a):
+    return sum(r["cost"] for r in a.values()) / len(a)
+
+
+def median_wall(a):
+    return statistics.median(r["wall"] for r in a.values())
+
+
+MEASURES = (("List cost per task", mean_cost, "${:.4f}"), ("Median time per task", median_wall, "{:.0f} s"))
+
+
+def measured(caption, rows, ref=None):
+    """A versus table with a bar per cell. rows: (name, note, cost change, time change, its runs, low beside it); ref: (name, note, runs) for a baseline row."""
+    every = [(r[0], r[1], r[2:4], r[4], r[5]) for r in rows]
+    if ref:
+        every.insert(0, (ref[0], ref[1], None, ref[2], None))
+    tops = [max(f(mine) for *_, mine, _ in every) for _, f, _ in MEASURES]
+    out = [f'<table class="versus"><caption>{caption}</caption><thead><tr><th scope="col">Setup</th>'
+           + "".join(f'<th scope="col">{head}</th>' for head, _, _ in MEASURES) + "</tr></thead><tbody>"]
+    for name, note, changes, mine, low in every:
+        cells = ""
+        for i, (_, f, unit) in enumerate(MEASURES):
+            beside = f"<small>low beside it {unit.format(f(low))}</small>" if low else ""
+            cells += (f'<td>{unit.format(f(mine))}<span class="bar{"" if changes else " on"}" style="--share:{100 * f(mine) / tops[i]:.1f}%" aria-hidden="true"></span>'
+                      f'{ranged(changes[i]) if changes else "<small>baseline</small>"}{beside}</td>')
+        out.append(f'<tr><th scope="row">{name}<small>{note}</small></th>{cells}</tr>')
+    return "\n".join(out) + "</tbody></table>"
+
+
 def spread(values):
     return f"{min(values):.0f}–{max(values):.0f}%"
 
@@ -134,8 +169,9 @@ def goose24():
     for swap in ([t for t in fixed[0] if t.startswith("werkzeug")], list(fixed[0])):
         sides = [{**heavy[i], **rest[i], **{t: fixed[i][t] for t in swap}} for i in (0, 1)]
         out.append((change(*sides, "cost"), change(*sides, "wall")))
+    both = [{**heavy[i], **rest[i], **{t: v for t, v in fixed[i].items() if t.startswith("werkzeug")}} for i in (0, 1)]
     every_run = [r for r in RUNS if r["arm"] == "goose" and r["batch"] in (*HEAVY, *REST, *REDO)]
-    return (sum(r["ok"] for r in every_run), len(every_run), *out[0], *out[1])
+    return (sum(r["ok"] for r in every_run), len(every_run), *out[0], *out[1], *both)
 
 
 def on_eight(name, batches):
@@ -145,14 +181,15 @@ def on_eight(name, batches):
         runs = [{t: (mine[t], low[t]) for t in AGAIN}]
     else:
         runs = repeats(name, batches)
-    return {"ok": sum(run[t][0]["ok"] for run in runs for t in AGAIN),
+    mine, lows = (per_task([{t: run[t][i] for t in AGAIN} for run in runs]) for i in (0, 1))
+    return {"mine": mine, "low": lows, "ok": sum(run[t][0]["ok"] for run in runs for t in AGAIN),
             "low_ok": sum(run[t][1]["ok"] for run in runs for t in AGAIN), "n": len(runs) * len(AGAIN), "runs": len(runs),
             "cost": against_low(runs, "cost"), "wall": against_low(runs, "wall")}
 
 
 def on_all(name, batches=FULL):
     mine, low = arm(name, batches), arm("low", batches)
-    return {"ok": sum(r["ok"] for r in mine.values()), "n": len(mine), "cost": change(mine, low, "cost"), "wall": change(mine, low, "wall")}
+    return {"mine": mine, "low": low, "ok": sum(r["ok"] for r in mine.values()), "n": len(mine), "cost": change(mine, low, "cost"), "wall": change(mine, low, "wall")}
 
 
 # Chart: (key in the matrix, label, label offset x, y, anchor)
@@ -254,23 +291,28 @@ def build():
     off_low = {t: low[t] for t in off}
     assert all(r["ok"] for r in off_low.values())
 
-    g_ok, g_n, g_cost, g_wall, _, _ = goose24()
+    g_ok, g_n, g_cost, g_wall, _, _, g_mine, g_low = goose24()
     eight = {key: on_eight(name, batches) for key, name, batches in (
         ("default", "base", FULL), ("omplow", "omplow", FULL), ("piaff", "piaff", REDO), ("lowspot", "lowspot", ("bench4", "bench7")),
         ("pispot", "pispot", ("bench5",)), ("cm2", "cm2", REDO), ("cmr", "cmr", FOUR), ("picm", "picm", ("bench6",)),
         ("goose", "goose", HEAVY), ("oppi", "oppi", HEAVY), ("codex", "codex", ("bench8",)), ("dsh", "dsh", ("dsh13",)))}
     pi, omp, cm2, spot = on_all("pilow", ("bench4",)), on_all("omplow"), on_all("cm2", REDO), on_all("lowspot", ("bench4",))
     both, both_low = summed("cmr", FOUR), summed("low", FOUR)
-    cmr = {"ok": sum(r["ok"] for r in both.values()), "n": len(FOUR) * n, "cost": change(both, both_low, "cost"), "wall": change(both, both_low, "wall")}
-    row = lambda name, e: (name, f'{e["ok"]}/{e["n"]} passed', e["cost"], e["wall"])
-    setups = versus(f"All {n} fixes against low effort on OpenCode. Minus is cheaper or faster. Small print is the 95% range.", [
-            ("goose*", f"{g_ok}/{g_n} passed", g_cost, g_wall),
+    cmr = {"mine": per_task([arm("cmr", (b,)) for b in FOUR]), "low": per_task([arm("low", (b,)) for b in FOUR]), "ok": sum(r["ok"] for r in both.values()), "n": len(FOUR) * n, "cost": change(both, both_low, "cost"), "wall": change(both, both_low, "wall")}
+    row = lambda name, e: (name, f'{e["ok"]}/{e["n"]} passed', e["cost"], e["wall"], e["mine"], e["low"])
+    how = "Bars show average list cost and median time per task; percentages compare totals."
+    apart = "The setups ran at different times, so compare each with the low run beside it."
+    setups = measured(f"All {n} fixes against low effort on OpenCode. Minus is cheaper or faster. Small print is the 95% range. {how} {apart} The baseline row averages six full low runs.", [
+            ("goose*", f"{g_ok}/{g_n} passed", g_cost, g_wall, g_mine, g_low),
             row("OpenCode 2, Code Mode with REPL", cmr),
             row("OpenCode + Spotlight", spot),
-            row("pi*", pi), row("OpenCode 2, Code Mode", cm2), row("omp*", omp)])
-    more = versus(f"The same measure on the {len(AGAIN)} heaviest bug fixes.", [
+            row("pi*", pi), row("OpenCode 2, Code Mode", cm2), row("omp*", omp)],
+            ("Low effort on OpenCode", "Average of six runs", per_task(lows)))
+    beside = per_task([arm("low", (b,)) for b in ("bench5", "bench6", "bench8", "bench9", "dsh13")])
+    more = measured(f"The same measure on the {len(AGAIN)} heaviest bug fixes. {how} {apart} The baseline row averages the five low runs beside these five setups.", [
             row("Oppi", eight["oppi"]), row("pi + Spotlight*", eight["pispot"]), row("pi, code mode*", eight["picm"]),
-            row("Codex CLI*", eight["codex"]), row("DeepSeek Harness, minimal", eight["dsh"])])
+            row("Codex CLI*", eight["codex"]), row("DeepSeek Harness, minimal", eight["dsh"])],
+            ("Low effort on OpenCode", "Average of five runs", beside))
     figure = chart(eight)
     star = header_rerun()
     low_star = arm("low", ("star1226",))
@@ -278,8 +320,16 @@ def build():
     assert all(e["cost"][2] >= 0 and e["wall"][2] >= 0 for e in star.values())  # the words "none of the five beat"
     assert star["ompaff"]["cost"][1] > 0 and star["picmff"]["cost"][1] > 0  # the words "cost more"
     assert all(star["piaff"][k][1] <= 0 for k in ("cost", "wall"))  # the words "within noise"
-    rerun = versus(f"The starred setups again, this time with the header, on 8 bug fixes. This set swaps two of the 8 heaviest for other fixes. Low effort passed {passed(low_star)}.", [
-            row(name, star[k]) for name, k in (("pi", "piaff"), ("pi + Spotlight", "pispotaff"), ("omp", "ompaff"), ("pi, code mode", "picmff"), ("Codex CLI", "codexaff"))])
+    rerun = measured(f"The starred setups again, this time with the header, on 8 bug fixes. This set swaps two of the 8 heaviest for other fixes. Low effort passed {passed(low_star)}. {how}", [
+            row(name, star[k]) for name, k in (("pi", "piaff"), ("pi + Spotlight", "pispotaff"), ("omp", "ompaff"), ("pi, code mode", "picmff"), ("Codex CLI", "codexaff"))],
+            ("Low effort on OpenCode", f"{passed(low_star)} passed", low_star))
+    base_off = {t: today[t] for t in off}
+    mode = lambda name, a: (name, f"{passed(a)} passed", change(a, base_off, "cost"), change(a, base_off, "wall"), a, None)
+    reasoning = measured(f"Reasoning off, low and default on the same {len(off)} tasks, one run each in the same batches. {how} Percentages are against default effort.", [
+        mode("Low effort", off_low), mode("Reasoning off", off)], ("Default effort", f"{passed(base_off)} passed", base_off))
+    sent = [(name, sum(r["input"] + r["cached"] for r in arm(k).values()) / n) for name, k in (("OpenCode", "base"), ("omp", "omp"), ("pi", "pi"))]
+    text_sent = bars(f"Text sent to the model per task, new plus cached input. Default effort, one run each on all {n}, in the same batches. These runs are not the ones in the tables above.",
+                     [(name, "Input tokens per task", f"{v / 1000:.0f}k", 100 * v / max(x for _, x in sent), name == "pi") for name, v in sent])
 
     rows = [dict(zip(DATA["replay_columns"], r)) for r in DATA["replay"]]
     rn = len(rows)
@@ -398,6 +448,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p>Four were faster, by {spread(faster)}. Two were slower, by {spread(slower)}.</p>
 <p>Quality held. Low effort passed {low_ok} of {len(lows) * n} attempts. Default passed {sum(r["ok"] for r in today.values())} of {n}.</p>
 <p>Do not turn reasoning off. It passed {sum(r["ok"] for r in off.values())} of {len(off)}. Low effort passed all {len(off_low)} of the same tasks.</p>
+{reasoning}
 </section>
 <section class="part" id="setups"><h2>Other agents: none clearly beat low effort</h2>
 <p>Baseline: OpenCode at low effort. Each setup ran the same bugs beside it. Code Mode lets the model write programs that call tools. <a href="https://stencil.so/">Spotlight</a>, from Stencil, trims long output.</p>
@@ -410,6 +461,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. We reran them with it below, except goose, which cannot send it. In the chart, pi is a first rerun with the header on the 8 heaviest tasks, where it tied low effort. The rerun below has it {pct(star["piaff"]["cost"][0])} on cost and {pct(star["piaff"]["wall"][0])} on time, within noise.</small></p>
 {rerun}
 <p>With the header, none of the five beat low effort. omp and pi’s code mode cost more.</p>
+{text_sent}
 <p><b>Code Mode with REPL</b> ran four times. It was {-cmr["cost"][0]:.0f}% cheaper, within noise. It was {-cmr["wall"][0]:.0f}% faster, at the edge of noise.</p>
 </section>
 <section class="part" id="harder"><h2>Harder test: verdict unchanged</h2>
