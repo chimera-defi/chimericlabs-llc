@@ -27,6 +27,13 @@ class WeeklyUsage(unittest.TestCase):
                 self.assertEqual((result["percent_used"], result["fable_percent"], result["week_reset"]),
                                  ("91", "12", "2026-12-12T16:00:00+01:00"))
 
+    def test_reset_in_the_next_year(self):
+        for day in ("Jan 2, 2027, 4pm", "Jan 2, 4pm"):   # the CLI adds the year when the reset is not in this one
+            with self.subTest(day=day):
+                result = self.read(self.new.replace("Dec 12, 4pm", day) + "\n" + self.new.replace("all models", "Fable").replace("Dec 12, 4pm", day))
+                self.assertEqual((result["percent_used"], result["fable_percent"], result["week_reset"]),
+                                 ("91", "91", "2027-01-02T16:00:00+01:00"))
+
     def test_missing_or_malformed_all_models_fails_closed(self):
         for line in ("", self.new.replace("all models", "Fable"),
                      self.new.replace("day 7 of 7", "day 8 of 7"),

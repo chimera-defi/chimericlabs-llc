@@ -17,7 +17,7 @@ from safe_write import check_input, write_text  # noqa: E402
 
 COLS = ["date", "week_reset", "percent_used", "fable_percent",
         "split_claude_code", "split_chats", "split_cowork", "split_other", "sampled_at"]
-ROW = re.compile(r"Current week \((all models|Fable)\): (\d+)% used(?: · day [1-7] of 7)? · resets (\w{3}) (\d{1,2}), (\d{1,2})(?::(\d\d))?(am|pm) \(([\w/+-]+)\)")
+ROW = re.compile(r"Current week \((all models|Fable)\): (\d+)% used(?: · day [1-7] of 7)? · resets (\w{3}) (\d{1,2})(?:, (?P<year>20\d\d))?, (?P<hour>\d{1,2})(?::(?P<minute>\d\d))?(?P<half>am|pm) \((?P<zone>[\w/+-]+)\)")
 MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
 
 
@@ -32,16 +32,16 @@ def read_usage(now):
     except KeyError:
         sys.exit(f"snapshot_weekly: unknown month {m.group(3)!r} in the usage line")
     try:
-        tz = ZoneInfo(m.group(8))
+        tz = ZoneInfo(m['zone'])
     except (KeyError, ValueError):
-        sys.exit(f"snapshot_weekly: unknown time zone {m.group(8)!r} in the usage line")
-    hour = int(m.group(5)) % 12 + (12 if m.group(7) == "pm" else 0)
+        sys.exit(f"snapshot_weekly: unknown time zone {m['zone']!r} in the usage line")
+    hour = int(m["hour"]) % 12 + (12 if m["half"] == "pm" else 0)
     local = now.astimezone(tz)
     try:
-        reset = dt.datetime(local.year, month, int(m.group(4)), hour, int(m.group(6) or 0), tzinfo=tz)
+        reset = dt.datetime(int(m["year"] or local.year), month, int(m.group(4)), hour, int(m["minute"] or 0), tzinfo=tz)
     except ValueError:
         sys.exit(f"snapshot_weekly: unreadable reset {m.group(0)[m.group(0).find('resets'):]!r} in the usage line")
-    if reset < local - dt.timedelta(days=1):   # the line carries no year: a reset that already passed means next year
+    if not m["year"] and reset < local - dt.timedelta(days=1):   # the CLI prints the year only when it is not this one
         try:
             reset = reset.replace(year=reset.year + 1)
         except ValueError:
