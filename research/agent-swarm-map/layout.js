@@ -97,16 +97,46 @@ function createMapLayout() {
   function stand(g, x, y) {
     g.x = x; g.y = y; g.x0 = x - g.lw / 2; g.x1 = x + g.lw / 2; g.y1 = y - g.r * ROUND - GAP; g.y0 = g.y1 - g.lh;
   }
+  function labelOverlap(a, b, pad) {
+    const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) + pad, oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) + pad / 2;
+    return ox > 0 && oy > 0 ? Math.min(ox, oy) : 0;
+  }
+  // Scaled and period-specific clouds can bring previously separate labels together.
+  // Keep the cloud anchors fixed and try the nearest free edges of occupied boxes.
+  function separateLabels(groups, box, blocks) {
+    const taken = blocks.filter(b => b.solid);
+    for (const g of groups) {
+      const xs = [g.x0], ys = [g.y0];
+      for (const b of taken) {
+        xs.push(b.x0 - g.lw - 4, b.x1 + 4);
+        ys.push(b.y0 - g.lh - 3, b.y1 + 3);
+      }
+      let best = Infinity, spot;
+      for (const x of xs) {
+        const x0 = Math.max(box.x0, Math.min(x, box.x1 - g.lw));
+        for (const y of ys) {
+          const y0 = Math.max(box.y0, Math.min(y, box.y1 - g.lh));
+          const distance = (x0 - g.x0) ** 2 + (y0 - g.y0) ** 2;
+          if (distance >= best) continue;
+          const rect = { x0, y0, x1: x0 + g.lw, y1: y0 + g.lh };
+          if (taken.some(b => labelOverlap(rect, b, 2))) continue;
+          best = distance;
+          spot = rect;
+        }
+      }
+      if (spot) Object.assign(g, spot);
+      g.labelX = (g.x0 + g.x1) / 2;
+      taken.push(g);
+    }
+  }
   // How far a group reaches into a fixed box that groups must keep off.
   function bump(g, b, pad) {
-    const ox = Math.min(g.x1, b.x1) - Math.max(g.x0, b.x0) + pad, oy = Math.min(g.y1, b.y1) - Math.max(g.y0, b.y0) + pad / 2;
-    return 2 * ((ox > 0 && oy > 0 ? Math.min(ox, oy) : 0) + Math.max(0, g.r * ROUND + pad / 2 - away(g.x, g.y, b)));
+    return 2 * (labelOverlap(g, b, pad) + Math.max(0, g.r * ROUND + pad / 2 - away(g.x, g.y, b)));
   }
   // How far two groups reach into each other: clouds, labels, and each cloud into the other's label.
   function push(a, b, pad) {
     let ra = a.r * ROUND, rb = b.r * ROUND, n = Math.max(0, ra + rb + pad - Math.hypot(a.x - b.x, a.y - b.y));
-    const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) + pad, oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) + pad / 2;
-    if (ox > 0 && oy > 0) n += Math.min(ox, oy);
+    n += labelOverlap(a, b, pad);
     return n + Math.max(0, rb + pad / 2 - away(b.x, b.y, a)) + Math.max(0, ra + pad / 2 - away(a.x, a.y, b));
   }
 
@@ -418,5 +448,5 @@ function createMapLayout() {
     if (k < 2) q[0] = k ? b.x1 + gap : b.x0 - gap; else q[1] = k > 2 ? b.y1 + gap : b.y0 - gap;
   }
 
-  return { rng: rng, stand: stand, place: place, lay: lay, ROUND: ROUND };
+  return { rng: rng, stand: stand, separateLabels: separateLabels, place: place, lay: lay, ROUND: ROUND };
 }

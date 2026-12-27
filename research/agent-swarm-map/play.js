@@ -28,7 +28,9 @@ function mountReplay(root, opts) {
   if (compact || !screen) { root.insertAdjacentHTML('afterbegin', '<div class="rp-screen"></div>'); screen = root.firstElementChild; }
   const part = function (title, body) { return '<section class="rp-part"><h3>' + title + '</h3>' + body + '</section>'; };
   const chartBox = function (title, id) { return '<section><h3>' + title + ' <small></small></h3><div class="rp-chart" id="rp-' + id + '"></div><p class="rp-axis"><span></span><span></span></p></section>'; };
-  const bar = '<div class="rp-bar"><button class="fl-btn" id="' + pre + 'play" type="button">Play</button>' +
+  const show = compact ? '' : '<div class="rp-show"><span id="rp-show-label">Show</span><div class="seg" role="group" aria-labelledby="rp-show-label"><button id="rp-mode-agents" type="button" aria-pressed="true">Agents</button><button id="rp-mode-commits" type="button" aria-pressed="false">Commits</button></div></div>';
+  const bar = show + '<div class="rp-bar">' +
+    '<button class="fl-btn" id="' + pre + 'play" type="button">Play</button>' +
     '<input id="' + pre + 'day" type="range" min="0" step="1" aria-label="Day"><output id="' + pre + 'when" for="' + pre + 'day"' + (compact ? ' aria-live="off"' : '') + '></output>' +
     (compact ? '' : '<button class="fl-btn" id="rp-fast" type="button" aria-pressed="false">Faster</button><button class="fl-btn" id="rp-all" type="button">Whole period</button>') + '</div>';
   const stage = '<div class="rp-stage"><canvas id="' + pre + 'swarm" tabindex="0" role="img" aria-label="Dots for groups of agents, clustered by team, joined by message lines"></canvas><div class="rp-tip" id="' + pre + 'tip" hidden></div></div>';
@@ -47,6 +49,10 @@ function mountReplay(root, opts) {
   const fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
   const big = function (n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + ' B' : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + ' M' : fmt(n); };
   const short = window.DAY.day;
+  // the switch: agents is the default; commits, its own file, is read only once it is asked for
+  let mode = 'agents', C = null, commitsFile = null, commitDots = [], cDayTotals = [], cTotals = {}, cNames = [], hasBranches = false;
+  let cOrder = [], cBounds = null, cRepos = [], shownCA = new Float32Array(0);
+  const commitDot = 10;
 
   // per group: agents so far and agents open, by day; read from the per-group, per-day counts
   const T = replayTeams(D), one = T.one, teamNames = T.names, team = T.of;
@@ -89,13 +95,6 @@ function mountReplay(root, opts) {
     return css('--replay-team-' + (i % TEAM_HUES));
   }
   const ringed = function (t) { return order.indexOf(t) >= TEAM_HUES; };
-  // weighted median: half the weight lies on each side, so a label lands in the middle of its cloud
-  function median(v, w) {
-    let idx = v.map((_x, i) => { return i; }).sort((a, b) => { return v[a] - v[b]; }), half = w.reduce((s, x) => { return s + x; }, 0) / 2, acc = 0;
-    for (let k = 0; k < idx.length; k++) { acc += w[idx[k]]; if (acc >= half) return v[idx[k]]; }
-    return v[idx[idx.length - 1]];
-  }
-
   // places: fixed for the whole period, so growth reads as growth
   const R = function (n) { return n ? 1.5 + Math.sqrt(n) * 0.95 : 0; };
   const X = new Float32Array(E), Y = new Float32Array(E), rad = new Float32Array(E);
@@ -174,9 +173,17 @@ function mountReplay(root, opts) {
     if (!box.width) return;                    // its section is shut: the observer calls again when it opens
     W = box.width; H = box.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (let g = 0; g < E; g++) { x0 = Math.min(x0, X[g] - rad[g]); x1 = Math.max(x1, X[g] + rad[g]); y0 = Math.min(y0, Y[g] - rad[g]); y1 = Math.max(y1, Y[g] + rad[g]); }
-    view.k = Math.min((W - 8) / (x1 - x0), (H - 8) / (y1 - y0));
-    view.x = W / 2 - view.k * (x0 + x1) / 2; view.y = H / 2 - view.k * (y0 + y1) / 2;
+    if (mode === 'commits' && cBounds) { x0 = cBounds.x0; x1 = cBounds.x1; y0 = cBounds.y0; y1 = cBounds.y1; }
+    else for (let g = 0; g < E; g++) { x0 = Math.min(x0, X[g] - rad[g]); x1 = Math.max(x1, X[g] + rad[g]); y0 = Math.min(y0, Y[g] - rad[g]); y1 = Math.max(y1, Y[g] + rad[g]); }
+    if (compact) {
+      view.k = Math.min((W - 8) / (x1 - x0), (H - 8) / (y1 - y0));
+      view.x = W / 2 - view.k * (x0 + x1) / 2; view.y = H / 2 - view.k * (y0 + y1) / 2;
+      return;
+    }
+    const pad = 12, padB = 28;
+    view.k = Math.min((W - 2 * pad) / (x1 - x0), (H - pad - padB) / (y1 - y0));
+    view.x = pad + (W - 2 * pad) / 2 - view.k * (x0 + x1) / 2;
+    view.y = pad + (H - pad - padB) / 2 - view.k * (y0 + y1) / 2;
   }
   const px = function (g) { return view.x + view.k * X[g]; }, py = function (g) { return view.y + view.k * Y[g]; };
   function target(g) {
@@ -197,7 +204,9 @@ function mountReplay(root, opts) {
   function markCss(t) { const c = colour(t); return 'background:' + c + (ringed(t) ? ';box-shadow:0 0 0 2px ' + css('--surface') + ',0 0 0 3.5px ' + c : ''); }
   function draw(now) {
     if (!W) return false;
-    let whole = at >= N, moving = false, text = css('--ink'), bg = css('--surface');
+    if (mode === 'commits') return drawCommits(now);
+    let whole = at >= N, moving = false, text = css('--ink');
+    const lit = new Set();                         // teams with a dot on show
     const fill = colour;
     ctx.clearRect(0, 0, W, H);
     pairs.forEach((p) => { if (whole || p.first <= at) line(p.a, p.b, whole ? Math.min(0.42, 0.1 + Math.log(p.n) / 14) : 0.07, 0.7, text); });
@@ -209,6 +218,7 @@ function mountReplay(root, opts) {
       if (Math.abs(t[0] - shownR[g]) > 0.05 || Math.abs(t[1] - shownA[g]) > 0.01) moving = true;
       const r = shownR[g] * view.k;
       if (r < 0.2 || shownA[g] < 0.02) continue;
+      if (shownA[g] > 0.05) lit.add(team[g]);
       ctx.globalAlpha = shownA[g]; ctx.fillStyle = fill(team[g]);
       ctx.beginPath(); ctx.arc(px(g), py(g), Math.max(0.8, r), 0, 6.2832); ctx.fill();
       if (ringed(team[g]) && r > 0.2) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px(g), py(g), r + 2.5, 0, 6.2832); ctx.stroke(); }
@@ -218,26 +228,187 @@ function mountReplay(root, opts) {
       }
       if (g === hover) { ctx.globalAlpha = 1; ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px(g), py(g), r + 3, 0, 6.2832); ctx.stroke(); }
     }
-    ctx.font = '12px ' + css('--f-body'); ctx.textAlign = 'center'; labelBoxes = [];
     // a narrow canvas has room to name only the six teams with the most on show
     const shownOf = function (t) { let n = 0; for (let g = 0; g < E; g++) if (team[g] === t && shownA[g] > 0.05) n += size[g]; return n; };
     const named = W < 520 ? order.map((t) => { return [t, shownOf(t)]; }).sort((a, b) => { return b[1] - a[1]; }).slice(0, 6).map((x) => { return x[0]; }) : order;
-    if (!compact) named.forEach((t) => {
-      const xs = [], ys = [], ws = [];
-      for (let g = 0; g < E; g++) if (team[g] === t && shownA[g] > 0.05) { xs.push(px(g)); ys.push(py(g)); ws.push(shownR[g] * shownR[g]); }
-      if (!ws.length) return;
-      const label = teamNames[t], wide = ctx.measureText(label).width + 8;
-      const x = Math.max(wide / 2, Math.min(W - wide / 2, median(xs, ws))), mid = median(ys, ws);
-      const free = function (y) { return !labelBoxes.some((b) => { return Math.abs(b[0] - x) < (b[2] + wide) / 2 && Math.abs(b[1] - y) < 17; }); };
-      // a label stays whole inside the canvas
-      const y = [0, 17, -17, 34, -34].map((d) => { return Math.max(11, Math.min(H - 5, mid + d)); }).find(free);
-      if (y === undefined) return;                 // no room beside its own cloud; pointing at a dot names it
-      labelBoxes.push([x, y, wide]);
-      ctx.globalAlpha = 0.82; ctx.fillStyle = bg; ctx.fillRect(x - wide / 2, y - 11, wide, 16);
-      ctx.globalAlpha = 1; ctx.fillStyle = text; ctx.fillText(label, x, y + 1);
-    });
+    if (!compact) nameTeams(named, (t) => {
+      const list = [];
+      for (let g = 0; g < E; g++) if (team[g] === t) list.push([px(g), py(g)]);
+      return list;
+    }, (t) => { return teamNames[t]; }, lit);
     ctx.globalAlpha = 1;
     return moving;
+  }
+
+  // A team's cloud: the middle of its dots and the reach of nine in ten, so a few strays do not move its name.
+  function cloudOf(dots) {
+    const mid = function (list, share) { return list.sort((a, b) => { return a - b; })[Math.min(list.length - 1, Math.floor(list.length * share))]; };
+    const x = mid(dots.map((d) => { return d[0]; }), 0.5), y = mid(dots.map((d) => { return d[1]; }), 0.5);
+    return { x: x, y: y, r: mid(dots.map((d) => { return Math.hypot(d[0] - x, d[1] - y); }), 0.9) + 3 };
+  }
+  // Names keep one place while the days play: under or over the team's own cloud, or on it where neighbours leave no room.
+  let namePlan = null;
+  function planNames(list, gather, labelOf) {
+    const clouds = new Map(), taken = [], spots = new Map();
+    (mode === 'commits' ? cOrder : order).forEach((t) => { const dots = gather(t); if (dots.length) clouds.set(t, cloudOf(dots)); });
+    list.forEach((t) => {
+      const c = clouds.get(t);
+      if (!c) return;
+      const wide = ctx.measureText(labelOf(t)).width + 8;
+      let best = 1e9, spot = null;
+      [[c.r + 13, 0], [-c.r - 7, 1], [4, 9], [c.r * 0.5, 10], [-c.r * 0.5, 10]].forEach((row) => {
+        [0, -0.3, 0.3, -0.6, 0.6].forEach((shift) => {
+          const x = Math.max(wide / 2, Math.min(W - wide / 2, c.x + shift * c.r)), y = c.y + row[0];
+          const box = [x - wide / 2, x + wide / 2, y - 11, y + 5];
+          if (box[2] < 0 || box[3] > H || taken.some((b) => { return box[0] < b[1] && b[0] < box[1] && box[2] < b[3] && b[2] < box[3]; })) return;
+          let cost = row[1] + Math.abs(x - c.x) / 12;
+          clouds.forEach((o, u) => {
+            if (u === t) return;
+            const gap = Math.hypot(o.x - Math.max(box[0], Math.min(o.x, box[1])), o.y - Math.max(box[2], Math.min(o.y, box[3])));
+            cost += 2 * Math.max(0, o.r - gap);
+          });
+          if (cost < best) { best = cost; spot = [x, y, wide]; }
+        });
+      });
+      if (!spot) return;                           // no room; pointing at a dot names it
+      taken.push([spot[0] - spot[2] / 2, spot[0] + spot[2] / 2, spot[1] - 11, spot[1] + 5]);
+      spots.set(t, spot);
+    });
+    return spots;
+  }
+  function nameTeams(list, gather, labelOf, lit) {
+    const text = css('--ink'), bg = css('--surface');
+    ctx.font = '12px ' + css('--f-body'); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const key = [mode, W, H, view.x, view.y, view.k, ctx.font, document.fonts ? document.fonts.status : '', list.join()].join('|');
+    if (!namePlan || namePlan.key !== key) namePlan = { key: key, spots: planNames(list, gather, labelOf) };
+    labelBoxes = [];
+    list.forEach((t) => {
+      const spot = namePlan.spots.get(t);
+      if (!spot || !lit.has(t)) return;
+      labelBoxes.push([spot[0] - spot[2] / 2, spot[0] + spot[2] / 2, spot[1] - 11, spot[1] + 5]);
+      ctx.globalAlpha = 0.9; ctx.fillStyle = bg; ctx.fillRect(spot[0] - spot[2] / 2, spot[1] - 11, spot[2], 16);
+      ctx.globalAlpha = 1; ctx.fillStyle = text; ctx.fillText(labelOf(t), spot[0], spot[1] + 1);
+    });
+  }
+
+  // commits: one small dot per N commits, packed in a sunflower spiral for its team in the team's colour
+  function setupCommits() {
+    const idx = {}; D.days.forEach((name, i) => { idx[name] = i; });
+    hasBranches = C.repos.every((repo) => { return repo.days.every((row) => { return Number.isInteger(row.other); }); });
+    commitDots = [];
+    const repos = [];
+    C.repos.forEach((repo, ri) => {
+      const day = Array.from({ length: N }, () => { return { commits: 0, merges: 0, files: 0, other: 0 }; });
+      repo.days.forEach((row) => {
+        const d = idx[C.days[row.day]];
+        if (d === undefined) return;
+        const x = day[d]; x.commits += row.commits; x.merges += row.merges; x.files += row.files; x.other += row.other || 0;
+      });
+      const cumulate = function (key) { let s = 0; return day.map((x) => { s += x[key]; return s; }); };
+      const cum = cumulate('commits'), cumM = cumulate('merges'), cumF = cumulate('files');
+      const total = cum[N - 1];
+      if (!total && !day.some((x) => { return x.other; })) return;
+      const team = repo.team >= 0 && T.research[repo.team] ? one : repo.team;
+      const r = { idx: ri, label: repo.label, masked: repo.masked, team: team, day: day,
+        total: total, merges: cumM[N - 1], files: cumF[N - 1], cum: cum, cumM: cumM, cumF: cumF, dots: [] };
+      repos.push(r);
+      const nDots = Math.ceil(total / commitDot);
+      for (let k = 0; k < nDots; k++) {
+        const upTo = Math.min(total, (k + 1) * commitDot);
+        let born = 0; while (cum[born] <= k * commitDot && born < N) born++;   // the day its first commit landed
+        const dot = { repo: r, team: team, born: Math.min(born, N - 1), weight: upTo - k * commitDot, k: k, x: 0, y: 0, r: R(commitDot) };
+        commitDots.push(dot); r.dots.push(dot);
+      }
+    });
+    // each team's cloud is big enough for its dots; the largest takes the middle, the rest ring round it
+    const byTeam = new Map();
+    commitDots.forEach((dot) => { let list = byTeam.get(dot.team); if (!list) byTeam.set(dot.team, list = []); list.push(dot); });
+    cOrder = Array.from(byTeam.keys()).sort((a, b) => { return byTeam.get(b).length - byTeam.get(a).length; });
+    const rd = R(commitDot), step = rd * 1.15, anchors = {}, placed = [], room = 10, stretch = Math.max(1, Math.min(1.9, W / H));
+    cOrder.forEach((t) => {
+      const n = byTeam.get(t).length, cr = step * Math.sqrt(Math.max(0, n - 0.5)) + rd;
+      let at = null;
+      for (let far = 0; !at; far += 8) {
+        for (let k = 0; k < 48 && !at; k++) {
+          const a = k * 2.399963, x = Math.cos(a) * far * stretch, y = Math.sin(a) * far;
+          if (placed.every((c) => { return Math.hypot(c[0] - x, c[1] - y) >= c[2] + cr + room; })) { at = [x, y]; placed.push([x, y, cr + room]); }
+        }
+      }
+      anchors[t] = at;
+    });
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    cOrder.forEach((t) => {
+      const at = anchors[t], list = byTeam.get(t);
+      list.sort((a, b) => { return a.born - b.born || a.repo.idx - b.repo.idx || a.k - b.k; });
+      list.forEach((dot, j) => {
+        const r = step * Math.sqrt(j + 0.5), th = j * 2.399963;
+        dot.x = at[0] + r * Math.cos(th); dot.y = at[1] + r * Math.sin(th);
+        x0 = Math.min(x0, dot.x - rd); x1 = Math.max(x1, dot.x + rd); y0 = Math.min(y0, dot.y - rd); y1 = Math.max(y1, dot.y + rd);
+      });
+    });
+    cBounds = commitDots.length ? { x0: x0, x1: x1, y0: y0, y1: y1 } : { x0: -1, x1: 1, y0: -1, y1: 1 };
+    const sum = function (d, key) { return repos.reduce((s, r) => { return s + r.day[d][key]; }, 0); };
+    cDayTotals = Array.from({ length: N }, (_x, d) => { return { commits: sum(d, 'commits'), merges: sum(d, 'merges'), files: sum(d, 'files'), other: sum(d, 'other') }; });
+    cTotals = { commits: 0, merges: 0, files: 0, other: 0 };
+    cDayTotals.forEach((x) => { Object.keys(x).forEach((k) => { cTotals[k] += x[k]; }); });
+    days.forEach((day, d) => {
+      day.ct = new Array(order.length + 1).fill(0);
+      repos.forEach((r) => { const i = order.indexOf(r.team); day.ct[i >= 0 ? i : order.length] += r.day[d].commits; });
+    });
+    cNames = order.map((t) => { return teamNames[t]; }).concat(['Private projects']);
+    cRepos = repos;
+    shownCA = new Float32Array(commitDots.length);
+  }
+
+  function drawCommits(now) {
+    const whole = at >= N, text = css('--ink'), lit = new Set();
+    let moving = false;
+    ctx.clearRect(0, 0, W, H);
+    const age = since && !calm.matches ? Math.max(0, Math.min(1, (now - since) / 600)) : 1;
+    const rpx = commitDots.length ? Math.max(0.8, R(commitDot) * view.k) : 1;
+    for (let i = 0; i < commitDots.length; i++) {
+      const dot = commitDots[i], on = whole || at >= dot.born;
+      let a = on ? 0.95 : 0;
+      if (on && focus >= 0 && dot.team !== focus) a *= 0.12;
+      shownCA[i] += (a - shownCA[i]) * (calm.matches ? 1 : 0.25);
+      if (Math.abs(a - shownCA[i]) > 0.01) moving = true;
+      if (shownCA[i] < 0.02) continue;
+      if (shownCA[i] > 0.05) lit.add(dot.team);
+      const sx = view.x + view.k * dot.x, sy = view.y + view.k * dot.y;
+      ctx.globalAlpha = shownCA[i]; ctx.fillStyle = colour(dot.team);
+      ctx.beginPath(); ctx.arc(sx, sy, rpx, 0, 6.2832); ctx.fill();
+      if (ringed(dot.team)) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx, sy, rpx + 2.5, 0, 6.2832); ctx.stroke(); }
+      if (i === hover) { ctx.globalAlpha = 1; ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sx, sy, rpx + 3, 0, 6.2832); ctx.stroke(); }
+      if (!whole && dot.born === at && age < 1) {
+        ctx.globalAlpha = 1 - age; ctx.strokeStyle = colour(dot.team); ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(sx, sy, rpx + 2 + age * 8, 0, 6.2832); ctx.stroke(); moving = true;
+      }
+    }
+    let list = cOrder;
+    if (W < 520) {
+      const w = {};
+      commitDots.forEach((dot, i) => { if (shownCA[i] > 0.05) w[dot.team] = (w[dot.team] || 0) + dot.weight; });
+      list = cOrder.map((t) => { return [t, w[t] || 0]; }).sort((a, b) => { return b[1] - a[1]; }).slice(0, 6).map((x) => { return x[0]; });
+    }
+    if (!compact) nameTeams(list, (t) => {
+      const dots = [];
+      commitDots.forEach((dot) => { if (dot.team === t) dots.push([view.x + view.k * dot.x, view.y + view.k * dot.y]); });
+      return dots;
+    }, teamLabel, lit);
+    ctx.globalAlpha = 1;
+    return moving;
+  }
+
+  // Commits loads its own data file the first time it is asked for; agents never waits on it
+  function loadCommits() {
+    if (window.COMMITS) return Promise.resolve();
+    return commitsFile || (commitsFile = new Promise((done, fail) => {
+      const s = document.createElement('script');
+      s.src = 'data/commits.js';
+      s.onload = () => { if (window.COMMITS) done(); else fail(); };
+      s.onerror = () => { commitsFile = null; s.remove(); fail(); };
+      document.body.appendChild(s);
+    }));
   }
 
   // charts
@@ -291,13 +462,19 @@ function mountReplay(root, opts) {
   function charts() {
     heads = [];
     $('keys').innerHTML = '';
-    const use = function (day, i) { return day.use[providers[i]] || 0; };
-    chart('c-agents', D.kinds, (day, i) => { return day.agents[i]; }, hueAt);
-    chart('c-tokens', providers, use, providerHue);
-    chart('c-share', providers, use, providerHue, true);
+    const commits = mode === 'commits', use = function (day, i) { return day.use[providers[i]] || 0; };
+    $('c-agents').parentNode.querySelector('h3').firstChild.textContent = commits ? (hasBranches ? 'Commits landed ' : 'Commits across all refs ') : 'Runs and jobs started ';
+    if (commits) chart('c-agents', cNames, (day, i) => { return day.ct[i]; }, (i) => { return colour(i < order.length ? order[i] : -1); });
+    else chart('c-agents', D.kinds, (day, i) => { return day.agents[i]; }, hueAt);
+    $('c-tokens').parentNode.hidden = commits;
+    $('c-share').parentNode.hidden = commits;
+    if (!commits) {
+      chart('c-tokens', providers, use, providerHue);
+      chart('c-share', providers, use, providerHue, true);
+    }
     $('legend').innerHTML = order.map((t) => {
       return '<li><button type="button" data-t="' + t + '" aria-pressed="' + (focus === t) + '"><i style="' + markCss(t) + '"></i>' + teamNames[t] + '</button></li>';
-    }).join('') + '<li><i style="background:' + colour(-1) + '"></i>No team</li>';
+    }).join('') + '<li><i style="background:' + colour(-1) + '"></i>' + (commits ? 'Private projects' : 'No team') + '</li>';
   }
 
   function weeks() {
@@ -316,7 +493,17 @@ function mountReplay(root, opts) {
           r.tokens ? Math.round(100 * r.claude / r.tokens) + '%' : '–', Object.keys(r.used).length];
         return '<tr>' + cells.map((c, i) => { return '<td data-label="' + heads2[i] + '">' + c + '</td>'; }).join('') + '</tr>';
       }).join('');
+    captions();
+  }
+
+  function captions() {
     const day = function (d) { return window.DAY.day(d, true); };
+    if (mode === 'commits') {
+      $('source').textContent = (hasBranches ? 'Landed on the default branch, or unique to other branches, by commit date. ' : 'Partial snapshot across all refs; no branch breakdown. ') +
+        'Commits are attributed to the team that works most in their repository on the map. Local Git history as of ' + day(C.as_of.slice(0, 10)) + '.';
+      $('note').textContent = 'Each dot is up to ' + commitDot + ' commits. A commit is not an agent, and more commits are not better results. A file counts once for each day it changed. Masked repositories appear only as totals. Days are UTC.';
+      return;
+    }
     const to = day(D.study.to) + (D.study.partial ? ' (part of that day)' : '');
     $('source').textContent = 'Tokens: token usage study, daily.csv, as of ' + to + '. Runs and jobs: counted ' + day(D.as_of.slice(0, 10)) + '.';
     $('note').textContent = 'Runs and jobs that started before 28 Sep are left out. Runs, jobs and messages are counted from records kept on one machine; early weeks have thinner records. Days are UTC. A group is open from its first record to its last. Token figures are the daily figures of the token usage study (chimericlabs.xyz/research/token-usage), including cached input. Where the study has no measure for a provider on a day, that provider shows no tokens.';
@@ -324,14 +511,20 @@ function mountReplay(root, opts) {
 
   function stats() {
     let list;
-    if (at >= N) {
+    if (mode === 'commits') {
+      const whole = at >= N, x = whole ? cTotals : cDayTotals[at], lands = hasBranches ? 'landed' : 'commits';
+      list = [[fmt(x.commits), whole ? lands : lands + ' that day']];
+      if (hasBranches) list.push([fmt(x.other), 'other branches']);
+      list.push([fmt(x.merges), 'merges'], [fmt(x.files), 'file changes']);
+      if (!whole) list.push([fmt(cRepos.reduce((s, r) => { return s + r.cum[at]; }, 0)), 'commits so far']);
+    } else if (at >= N) {
       const msgs = days.reduce((s, x) => { return s + x.msgs; }, 0), tok = days.reduce((s, x) => { return s + x.tokens; }, 0);
       list = [[fmt(total), 'runs and jobs'], [fmt(E), 'groups'], [fmt(msgs), 'messages between groups'], [big(tok), 'tokens']];
     } else {
       const x = days[at];
       list = [[fmt(x.started), 'runs and jobs started'], [fmt(x.groups), 'groups at work'], [fmt(x.msgs), 'messages between groups'], [big(x.tokens), 'tokens'], [fmt(cum[at].reduce((s, n) => { return s + n; }, 0)), 'runs and jobs so far']];
     }
-    canvas.setAttribute('aria-label', 'Dots for groups of agents by team, joined by message lines. ' + $('when').textContent + ': ' + list.map((s) => { return s[0] + ' ' + s[1]; }).join(', ') + '. Arrow keys change the day.');
+    canvas.setAttribute('aria-label', (mode === 'commits' ? 'Dots for commits by team and repository. ' : 'Dots for groups of agents by team, joined by message lines. ') + $('when').textContent + ': ' + list.map((s) => { return s[0] + ' ' + s[1]; }).join(', ') + '. Arrow keys change the day.');
     $('stats').innerHTML = '<li><b>All teams</b></li>' + list.map((s) => { return '<li><b>' + s[0] + '</b>' + s[1] + '</li>'; }).join('');
   }
 
@@ -354,6 +547,9 @@ function mountReplay(root, opts) {
     $('day').setAttribute('aria-valuetext', $('when').textContent);
     heads.forEach((h) => { h.setAttribute('x', d >= N ? -2 : d); });
     if (!compact) stats();
+    if (hover >= 0 && mode === 'commits') {
+      if (commitDots[hover].born > at) { hover = -1; $('tip').hidden = true; } else $('tip').textContent = commitTip(commitDots[hover]);
+    }
     wake();
   }
   function stop() { playing = false; $('play').textContent = 'Play'; }
@@ -367,30 +563,75 @@ function mountReplay(root, opts) {
   function play() { playing = true; stepAt = performance.now(); $('play').textContent = 'Pause'; wake(); }
   $('play').addEventListener('click', () => {
     if (playing) return stop();
-    if (at >= N) { shownR.fill(0); shownA.fill(0); seek(0); }
+    if (at >= N) { shownR.fill(0); shownA.fill(0); shownCA.fill(0); seek(0); }
     play();
   });
   if (!compact) $('fast').addEventListener('click', function () { fast = !fast; this.setAttribute('aria-pressed', fast); });
   if (!compact) $('all').addEventListener('click', () => { seek(N); });
+  function setMode(m) {
+    mode = m; hover = -1; $('tip').hidden = true;
+    $('mode-agents').setAttribute('aria-pressed', m === 'agents');
+    $('mode-commits').setAttribute('aria-pressed', m === 'commits');
+    $('weeks').closest('details').hidden = m === 'commits';
+    const chartGrid = root.querySelector('.rp-charts');
+    if (chartGrid) chartGrid.classList.toggle('rp-charts--one', m === 'commits');
+    const lead = document.getElementById('rp-intro-lead'), sub = document.getElementById('rp-intro-sub');
+    if (lead && sub) {
+      const from = window.DAY.day(D.days[0]);
+      if (m === 'commits') {
+        lead.textContent = 'Press play and watch commits appear, day by day from ' + from + '.';
+        sub.textContent = 'Each dot is up to ' + commitDot + ' commits. Colour shows the team they are attributed to.';
+      } else {
+        lead.textContent = 'Press play and watch teams appear and message one another, day by day from ' + from + '.';
+        sub.textContent = 'Each dot is one group: a lead session or job and every agent it started. Lines are messages between groups. Pick a team to highlight its groups and connections.';
+      }
+    }
+    fit(); charts(); captions(); seek(at, true); wake();
+  }
+  let wanted = 'agents';                           // the last button pressed, while the commits file loads
+  if (!compact) $('mode-agents').addEventListener('click', () => { wanted = 'agents'; setMode('agents'); });
+  if (!compact) $('mode-commits').addEventListener('click', () => {
+    wanted = 'commits';
+    loadCommits().then(() => { if (wanted !== 'commits') return; if (!C) { C = window.COMMITS; setupCommits(); } setMode('commits'); },
+      () => { if (wanted === 'commits') $('source').textContent = 'The commits data did not load.'; });
+  });
   if (!compact) $('legend').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     focus = focus === +b.dataset.t ? -1 : +b.dataset.t;
     Array.from($('legend').querySelectorAll('button')).forEach((x) => { x.setAttribute('aria-pressed', focus === +x.dataset.t); });
     wake();
   });
-  function point(ev) {
-    let b = canvas.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, best = -1, near = Infinity;
-    for (let g = 0; g < E; g++) {
-      if (shownA[g] < 0.05) continue;
-      const off = Math.hypot(px(g) - x, py(g) - y), r = shownR[g] * view.k, inside = off <= r;
-      // under the cursor the smallest dot wins; else the nearest edge within 8px
-      const score = inside ? r - 1e6 : off - r;
-      if ((inside || off - r < 8) && score < near) { near = score; best = g; }
+  // the dot under the pointer, else the nearest edge within 8px; pos(i) gives its centre and radius
+  function nearest(n, x, y, shown, pos) {
+    let best = -1, near = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (shown(i) < 0.05) continue;
+      const p = pos(i), off = Math.hypot(p[0] - x, p[1] - y), inside = off <= p[2];
+      // under the cursor the smallest dot wins
+      const score = inside ? p[2] - 1e6 : off - p[2];
+      if ((inside || off - p[2] < 8) && score < near) { near = score; best = i; }
     }
-    hover = best; const tip = $('tip'); tip.hidden = best < 0;
-    if (best >= 0) {
-      const t = team[best];
-      tip.textContent = (t < 0 ? 'No team' : teamNames[t]) + ': group of ' + fmt(size[best]) + ', ' + short(D.days[born[best]]) + (last[best] > born[best] ? ' to ' + short(D.days[last[best]]) : '') + (neigh.has(best) ? ', messages with ' + neigh.get(best).size : '');
+    return best;
+  }
+  function groupTip(g) {
+    const t = team[g];
+    return (t < 0 ? 'No team' : teamNames[t]) + ': group of ' + fmt(size[g]) + ', ' + short(D.days[born[g]]) + (last[g] > born[g] ? ' to ' + short(D.days[last[g]]) : '') + (neigh.has(g) ? ', messages with ' + neigh.get(g).size : '');
+  }
+  function teamLabel(t) { return t < 0 ? 'Private projects' : teamNames[t]; }
+  function commitTip(dot) {
+    const whole = at >= N, r = dot.repo, n = whole ? dot.weight : Math.min(dot.weight, r.cum[at] - dot.k * commitDot);
+    return 'Commits attributed to ' + teamLabel(dot.team) + ' in ' + (r.masked ? 'masked repositories' : r.label) + ': ' +
+      fmt(whole ? r.total : r.cum[at]) + ' commits' + (whole ? '' : ' so far') + ', ' + fmt(whole ? r.merges : r.cumM[at]) + ' merges, ' +
+      fmt(whole ? r.files : r.cumF[at]) + ' file changes. This dot is ' + fmt(n) + (n === 1 ? ' commit, from ' : ' commits, from ') + short(D.days[dot.born]) + '.';
+  }
+  function point(ev) {
+    const b = canvas.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, commits = mode === 'commits';
+    hover = commits
+      ? nearest(commitDots.length, x, y, (i) => { return commitDots[i].born > at ? 0 : shownCA[i]; }, (i) => { return [view.x + view.k * commitDots[i].x, view.y + view.k * commitDots[i].y, commitDots[i].r * view.k]; })
+      : nearest(E, x, y, (g) => { return shownA[g]; }, (g) => { return [px(g), py(g), shownR[g] * view.k]; });
+    const tip = $('tip'); tip.hidden = hover < 0;
+    if (hover >= 0) {
+      tip.textContent = commits ? commitTip(commitDots[hover]) : groupTip(hover);
       tip.style.left = Math.max(0, Math.min(x + 12, W - 240)) + 'px'; tip.style.top = (y + 12) + 'px';
     }
     wake();

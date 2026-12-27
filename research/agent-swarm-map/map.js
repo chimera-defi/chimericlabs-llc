@@ -203,7 +203,7 @@ function initMap() {
   }
   function ends(l) {                               // where a line starts and stops
     const g = l.g, you = frame().you;
-    return l.ch ? { x0: g.x, y0: g.y, x1: l.ch.x, y1: l.ch.y, w: l.w, to: l.to, down: true } : { x0: you.x, y0: you.y + you.r, x1: g.x, y1: g.y0 - 1, w: l.w, to: l.to };
+    return l.ch ? { x0: g.x, y0: g.y, x1: l.ch.x, y1: l.ch.y, w: l.w, to: l.to, down: true } : { x0: you.x, y0: you.y + you.r, x1: g.labelX, y1: g.y0 - 1, w: l.w, to: l.to };
   }
 
   // One place per group, view and size: chosen for the full fleet and every line any period shows.
@@ -283,8 +283,9 @@ function initMap() {
       Lay.stand(g, spot.at[g.key][0], spot.at[g.key][1]);
       cloud(g, s, Lay.rng(i * 97 + 5));
     });
+    Lay.separateLabels(s.groups, f.box, f.blocks);
     s.wider = s.groups.map((g) => {            // with a count and its unit under the name, which on a phone can be wider than the name
-      const half = Math.max(g.lw, textWidth("0,000 messages", 12) + 8) / 2, x = clamp(g.x, half, W - half);
+      const half = Math.max(g.lw, textWidth("0,000 messages", 12) + 8) / 2, x = clamp(g.labelX, half, W - half);
       return Object.assign({}, g, { x0: Math.min(g.x0, x - half), x1: Math.max(g.x1, x + half) });
     });
     s.lines = linesOf(s.groups, f.chans);
@@ -344,13 +345,13 @@ function initMap() {
   function text(cls, x, y, s, more) { return '<text class="' + cls + '" x="' + x + '" y="' + y + '"' + (more || ' text-anchor="middle"') + ">" + esc(s) + "</text>"; }
   function groupMark(g) {
     if (g.gone) return "";                         // nothing in this period; its place stays free
-    const y = g.y0 + g.line - 2, ring = g.r * Lay.ROUND + 3, spot = '" cx="' + g.x + '" cy="' + g.y + '" r="';
+    const x = g.labelX, y = g.y0 + g.line - 2, ring = g.r * Lay.ROUND + 3, spot = '" cx="' + g.x + '" cy="' + g.y + '" r="';
     return '<g class="asm-node' + (at(g.node.agents) ? "" : " is-empty") + (g.faint ? " is-faint" : "") + '" role="button" tabindex="0" data-key="' + g.key + '" aria-label="' + esc(g.label) + ", " + runs(at(g.node.agents)) + '">' +
-      '<rect class="asm-pad" x="' + g.x0 + '" y="' + g.y0 + '" width="' + g.lw + '" height="' + (g.lh + 6) + '"/><circle class="asm-hit' + spot + Math.max(narrow ? 22 : 16, ring) + '"/><circle class="asm-ring' + spot + ring + '"/>' +
+      '<rect class="asm-label" x="' + g.x0 + '" y="' + g.y0 + '" width="' + g.lw + '" height="' + g.lh + '"/><circle class="asm-hit' + spot + Math.max(narrow ? 22 : 16, ring) + '"/><circle class="asm-ring' + spot + ring + '"/>' +
       (g.dots.length ? "" : '<circle class="asm-tick' + spot + '4"/>') +
-      g.text.map((t, k) => { return text("asm-name", g.x, y + k * g.line, t, ' text-anchor="middle" style="font-size:' + g.size + 'px"'); }).join("") +
-      '<text class="asm-count" data-count text-anchor="middle" x="' + g.x + '" y="' + (y + g.text.length * g.line - 1) + '"></text>' +
-      (narrow ? "" : text("asm-count asm-work", g.x, y + g.text.length * g.line + 16, summary(g, g.lw - 6))) + "</g>";
+      g.text.map((t, k) => { return text("asm-name", x, y + k * g.line, t, ' text-anchor="middle" style="font-size:' + g.size + 'px"'); }).join("") +
+      '<text class="asm-count" data-count text-anchor="middle" x="' + x + '" y="' + (y + g.text.length * g.line - 1) + '"></text>' +
+      (narrow ? "" : text("asm-count asm-work", x, y + g.text.length * g.line + 16, summary(g, g.lw - 6))) + "</g>";
   }
   function channelMark(c, i) {
     const f = frame(), last = F.channels.length - 1, side = stagger && !i ? "start" : stagger && i === last ? "end" : "middle", slot = f.step;
@@ -458,7 +459,7 @@ function initMap() {
       } else {
         const o = s.groups.filter((x) => { return x.key === key; })[0], p = pairs.filter((x) => { return x.g === o; })[0];
         says = [o ? ch ? single(link(o.node, ch.key), ch, narrow) : f === "you" ? fmt(at(o.node.you)) + " typed" : p ? counted(p.n, "messages") : fmt(at(o.node.agents)) : ""];
-        if (o && narrow) { const half = textWidth(says[0], 12) / 2 + 4; out[0].setAttribute("x", clamp(o.x, half, W - half)); }   // a count with its unit stays on the screen
+        if (o && narrow) { const half = textWidth(says[0], 12) / 2 + 4; out[0].setAttribute("x", clamp(o.labelX, half, W - half)); }   // a count with its unit stays on the screen
       }
       out.forEach((t, i) => { t.textContent = says[i] || ""; });
     });
@@ -824,7 +825,7 @@ function initMap() {
     });
     if (how === "grow" && old) old.groups.forEach((a) => {   // a label keeps standing on its cloud
       const b = scene.groups.filter((g) => { return g.key === a.key; })[0], el = b && scene.labels.querySelector('[data-key="' + b.key + '"]');
-      if (el) el.querySelectorAll("text").forEach((t) => { t.animate([{ transform: "translateY(" + (a.y0 - b.y0) + "px)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.65,0,.35,1)" }); });
+      if (el) el.querySelectorAll("text, .asm-label").forEach((t) => { t.animate([{ transform: "translate(" + (a.x0 - b.x0) + "px," + (a.y0 - b.y0) + "px)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.65,0,.35,1)" }); });
     });
   }
 
