@@ -1,10 +1,10 @@
 /* The article's own layer over Field Lab (design/field-lab/, design/tokens.css). No colour literals here:
    the site's tokens carry both schemes, the dot hues live in design/tokens.css. */
-.asm-page { --asm-haze: 0; --plate: var(--surface); }
+.asm-page { --asm-haze: 0; }
 .art [hidden] { display: none; }
 .art .small, .art figcaption { font-size: .875rem; line-height: 1.5; color: var(--ink-2); }
 .art h4 { margin: var(--space-6) 0 var(--space-2); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.art figure { margin: var(--space-6) 0 0; min-width: 0; }
+.art figure { margin: var(--space-4) 0 0; min-width: 0; }
 .art .asm-fig figcaption { margin-top: var(--space-3); }
 .art :where(ul, ol) { margin: var(--space-3) 0 0; }
 
@@ -27,7 +27,7 @@
 }
 
 /* — the first picture: stacked columns, one a day — */
-.chart-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: .875rem; color: var(--ink-2); }
+.chart-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: 1rem; color: var(--ink-2); }
 .art .chart-legend { margin-top: var(--space-4); }
 .chart-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
 .art .chart-cap { display: flex; justify-content: space-between; gap: var(--space-4); margin: var(--space-3) 0 var(--space-1); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
@@ -44,7 +44,7 @@
 .day-axis span { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .day-axis li:first-child span { left: 0; transform: none; }
 .day-axis li:last-child span { left: auto; right: 0; transform: none; }
-.art p.small { max-width: 74ch; }
+.art .sec-body p.small { font-size: 1rem; }
 .s-claude, .pv-claude, .k-accent { background: var(--accent); }
 .s-codex, .pv-codex { background: var(--dot-codex); }
 .s-queue { background: var(--dot-queue); }
@@ -133,6 +133,7 @@
 .asm-node > * { transition: opacity .22s var(--ease); }
 .asm-node.is-dim > * { opacity: .26; }
 .asm-pad, .asm-hit { fill: transparent; }
+.asm-node .asm-label { fill: var(--plate); opacity: 1; }
 .asm-ring { fill: none; }
 /* unsorted work is told apart by a dashed ring and a quieter label, never by fading its dots */
 .asm-node.is-faint .asm-ring { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 4; }
@@ -154,7 +155,7 @@
 .asm-writer { fill: var(--plate); stroke: var(--ink); stroke-width: 1.5; }
 
 /* the key to the picture */
-.art .asm-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: .875rem; color: var(--ink-2); }
+.art .asm-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: 1rem; color: var(--ink-2); }
 .asm-legend li { padding-left: 18px; text-indent: -18px; line-height: 1.5; }
 .asm-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; text-indent: 0; }
 .asm-legend .asm-c-lead { width: 13px; height: 13px; margin-right: 6px; }
@@ -200,7 +201,7 @@
 #grow { display: none; }
 .art .asm-panel h2 { margin: 2px 0 0; font-size: 1.25rem; overflow-wrap: anywhere; }
 .art .asm-panel h3 { margin: var(--space-5) 0 var(--space-1); font-size: .9375rem; }
-.art .asm-panel p { margin: var(--space-1) 0 0; font-size: .875rem; line-height: 1.45; color: var(--ink-2); }
+.art .asm-panel p { margin: var(--space-1) 0 0; font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
 .asm-filter { display: flex; justify-content: space-between; gap: 12px; position: relative; width: 100%; padding: 8px 0; background: none; border: 0; color: inherit; font: inherit; font-size: .875rem; font-variant-numeric: tabular-nums; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .asm-filter b { font-weight: 400; white-space: nowrap; }
 .asm-filter i { position: absolute; bottom: 1px; left: 0; height: 3px; background: var(--ink); }
@@ -237,6 +238,7 @@
   #panel-body > :first-child { margin-top: var(--space-3); }
 }
 @media (max-width: 719px) {
+  .asm-page :is(.skip, .site-brand, .art-crumb a) { display: inline-flex; align-items: center; min-height: 44px; }
   .art .asm-panel { inset: auto 0 0; width: 100%; max-height: 25vh; border-inline: 0; border-bottom: 0; box-shadow: none; }
   .art .asm-panel.is-tall { max-height: 75vh; }
   #grow { display: inline-flex; }
@@ -253,7 +255,7 @@
 .art .asm-ways { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4) var(--space-7); }
 .asm-ways li { min-width: 0; }
 .asm-ways strong { display: block; }
-.art .asm-ways p { margin: 2px 0 0; font-size: .875rem; color: var(--ink-2); }
+.art .asm-ways p { margin: 2px 0 0; font-size: 1rem; color: var(--ink-2); }
 
 /* a column a week, its count above and its Monday below; then the dates that mattered */
 .art .asm-weeks { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
@@ -274,7 +276,7 @@
   .asm-weeks .track i { width: calc(100% * var(--v)); min-width: 1px; height: 10px; min-height: 0; }
   .asm-weeks b { order: 1; width: 3.5em; text-align: right; }
 }
-.art .asm-dates { list-style: none; margin: var(--space-5) 0 0; padding: 0; columns: 2 20rem; column-gap: var(--space-7); font-size: .875rem; }
+.art .asm-dates { list-style: none; margin: var(--space-5) 0 0; padding: 0; columns: 2 20rem; column-gap: var(--space-7); font-size: 1rem; }
 .asm-dates li { display: grid; grid-template-columns: 4em minmax(0, 1fr); padding-block: 4px; break-inside: avoid; color: var(--ink-2); }
 .asm-dates b { font-weight: 700; color: var(--ink); }
 
@@ -298,3 +300,5 @@
 
 /* — the long tables: open, each may be shut by its own title — */
 .art details.asm-rules { margin-top: var(--space-6); }
+.art .film { margin: 0 0 var(--space-4); }
+.film video { display: block; width: 100%; height: auto; border: 1px solid var(--line); }

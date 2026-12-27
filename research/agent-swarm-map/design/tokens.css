@@ -1,6 +1,7 @@
 /* Colours this page adds to Field Lab: one hue per kind of agent, and the replay's team and kind steps.
    The only colour literals of the page. Light by default, as design/field-lab/tokens.css. */
 :root {
+  --plate: var(--surface);
   --dot-lead: var(--ink); --dot-sub: #D93D08; --dot-script: #694000; --dot-codex: #2E51AA; --dot-deepseek: #966FD6; --dot-queue: #088B7A;  --replay-team-0:oklch(.55 .14 25);
   --replay-team-1:oklch(.55 .14 61);
   --replay-team-2:oklch(.55 .14 97);

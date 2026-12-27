@@ -1105,7 +1105,7 @@
       var key = W + ':' + H + ':' + at + ':' + focus + ':' + HALF + ':' + ctx.font;
       if (labelCache.key !== key) {
         var measure = function (s) { return ctx.measureText(s).width; };
-        var items = labelItems(), most = W < 520 ? 8 : W < 900 ? 10 : 14;
+        var items = labelItems(), most = W < 520 ? 8 : undefined;
         if (focus >= 0) {
           // the picked team and the teams its threads reach, and no others
           items = items.filter(function (it) { return it.team === focus || reach[it.team]; });

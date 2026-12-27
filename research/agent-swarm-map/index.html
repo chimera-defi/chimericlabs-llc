@@ -39,7 +39,6 @@
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-agent-swarm-map.jpg?v=2dc971cd">
 <meta name="twitter:image:alt" content="What happened when we gave our AI agents a job queue">
 <link rel="stylesheet" href="../../assets/share.css">
-<link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
 <script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-map/", "description": "We gave our coding agents a shared job queue, then went back through the records to see what they produced and what coordinating them took.", "inLanguage": "en", "headline": "What happened when we gave our AI agents a job queue", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-map.jpg?v=2dc971cd", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-26"}</script>
@@ -95,10 +94,10 @@
 
 <details class="sec" id="changed" open>
 <summary><h2>What changed</h2></summary>
-<div class="sec-body">
-<figure class="asm-fig" id="daily"></figure>
+<div class="sec-body art-col">
 <div class="art-col">
 <p>A typical day went from <span data-f="totalBefore"></span> agent runs and jobs to <span data-f="totalAfter"></span>. <span data-if="mostQueue">Most of the later ones were queue jobs, and there were none before <span data-f="from"></span>.</span></p>
+<figure class="asm-fig" id="daily"></figure>
 <p data-if="claudeSplit">Claude needs a second look. Its typical day rose from <span data-f="claudeBefore"></span> to <span data-f="claudeAfter"></span>. Its total over the whole period fell, from <span data-f="claudeNBefore"></span> to <span data-f="claudeNAfter"></span>.<span data-if="busyDays"> A few very busy days carried much of the earlier total, and a typical day does not show them.</span></p>
 <p data-if="codexFell">Codex fell on both measures: from <span data-f="codexBefore"></span> to <span data-f="codexAfter"></span> on a typical day, and from <span data-f="codexNBefore"></span> to <span data-f="codexNAfter"></span> in total.</p>
 <p>The bus, the shared message board the agents post to, <span data-if="busUp">got busier too. It </span>went from <span data-f="busBefore"></span> messages on a typical day to <span data-f="busAfter"></span>. Scripts and timers sent <span data-f="scriptsBefore"></span> of them before and <span data-f="scriptsAfter"></span> after.</p>
@@ -165,7 +164,7 @@
 
 <details class="sec" id="finished" open>
 <summary><h2>What got finished</h2></summary>
-<div class="sec-body">
+<div class="sec-body art-col">
 <div class="art-col">
 <p>Commits that name an agent added <span data-f="lines"></span> lines of source code to main branches in <span data-f="landings"></span> landings since <span data-f="codeSince"></span>. They reached <span data-f="repos"></span> of our own repositories, ones where most commits on the main branch are ours. The git history reaches back further than the session records. A landing is finished work arriving on a project's main branch.</p>
 <h3>The queue's jobs</h3>
@@ -179,10 +178,10 @@
 <div class="art-col">
 <h3>Which models the commits named</h3>
 <p>Between <span data-f="from"></span> and <span data-f="to"></span>, commits attributed to DeepSeek accounted for <span data-f="dsAfter"></span> of added lines, and commits attributed to Claude for <span data-f="clAfter"></span>. In the ten days before, commits attributed to Claude accounted for <span data-f="clBefore"></span>.</p>
-<p class="small">A commit is attributed to the model family it names. That does not prove the model wrote every line in it.</p>
 </div>
 <div class="wk-mount" id="code-mount" data-parts="code"></div>
 <div class="art-col">
+<p class="small">A commit is attributed to the model family it names. That does not prove the model wrote every line in it.</p>
 <h3>Waiting and reviewing</h3>
 <p>Half of first attempts started within <span data-f="waitMedian"></span> of being queued. The slowest tenth waited <span data-f="waitP90"></span> or longer. From <span data-f="from"></span> to <span data-f="to"></span>, reviews took <span data-f="reviewShare"></span> of queue job hours, and getting finished branches onto main took <span data-f="landShare"></span>.</p>
 <p class="small" data-if="queuedFrom">Waits are counted for jobs queued from <span data-f="queuedFrom"></span> on.</p>
@@ -192,7 +191,7 @@
 
 <details class="sec" id="talk" open>
 <summary><h2>How agents communicated</h2></summary>
-<div class="sec-body">
+<div class="sec-body art-col">
 <div class="art-col">
 <p><span data-if="mostlyAuto">Much of the talk was automatic. </span>Scripts and timers sent <span data-f="scriptsAll"></span> of all bus messages since <span data-f="busSince"></span>.</p>
 <p>Agents pass work and news in these ways:</p>
@@ -229,12 +228,15 @@
 <summary><h2>The replay</h2></summary>
 <div class="sec-body">
 <div class="art-col">
-<p>Press play and watch teams appear and message one another, day by day from <span data-f="replayFrom"></span>.</p>
-<p class="small">Each dot is one group: a lead session or job and every agent it started. Lines are messages between groups. Pick a team to highlight its groups and connections.</p>
+<p id="rp-intro-lead">Press play and watch teams appear and message one another, day by day from <span data-f="replayFrom"></span>.</p>
+<p class="small" id="rp-intro-sub">Each dot is one group: a lead session or job and every agent it started. Lines are messages between groups. Pick a team to highlight its groups and connections.</p>
 <p><a class="asm-out" href="replay.html">Open the replay on its own page</a></p>
 </div>
 <div class="rp" id="replay-mount"></div>
 <div class="art-col">
+<h3>The commits as a film</h3>
+<figure class="film" id="commits-film"><video controls muted playsinline preload="none" poster="media/commits-film.jpg" width="1280" height="720" src="media/commits-film.mp4" aria-label="Film of files growing on branches as commits land, coloured by team"></video>
+<figcaption class="small">The same commits in one minute, 28 Sep to 26 Dec. Branches are projects and their folders, and each dot is a file.</figcaption></figure>
 <p data-if="lone">Most dots never get a line. Of the <span data-f="loneAll"></span> groups with no message on record, <span data-f="loneAlone"></span> were led by one-off runs or scripted exams, which work without messages. Another <span data-f="loneStarted"></span> were started by a session we can name but exchanged no messages, and <span data-f="loneSender"></span> are queue jobs with no record of who asked for them. For the other <span data-f="loneUnknown"></span> we do not know why.</p>
 <p>The replay starts on <span data-f="replayFrom"></span>, so its totals are smaller than the count at the top.</p>
 </div>
@@ -243,7 +245,7 @@
 
 <details class="sec" id="tokens" open>
 <summary><h2>Tokens and estimated cost</h2></summary>
-<div class="sec-body">
+<div class="sec-body art-col">
 <div class="art-col">
 <p><span data-if="busiest">The busiest sessions dominate. </span>The top twenty took <span data-f="top20After"></span> of Claude's estimated list-price cost from <span data-f="afterLabel"></span>, against <span data-f="top20Before"></span> before.</p>
 <p>A token is a small piece of text that a model reads or writes. List price is what the published rates would charge, not a bill.</p>
@@ -268,7 +270,7 @@
 
 <details class="sec" id="growth" open>
 <summary><h2>How it grew</h2></summary>
-<div class="sec-body">
+<div class="sec-body art-col">
 <div class="art-col">
 <p>It started small. The first records are from <span data-f="first"></span>. <span data-f="lastMonth"></span> has <span data-f="lastMonthN"></span> agent runs and jobs as of <span data-f="asOf"></span>, and the month before had <span data-f="prevMonthN"></span>.</p>
 </div>
@@ -283,7 +285,7 @@
 
 <details class="sec" id="method" open>
 <summary><h2>How we counted</h2></summary>
-<div class="sec-body">
+<div class="sec-body art-col">
 <div class="art-col">
 <p><strong>Counted once each:</strong> a Claude session or Codex thread that replied, each of its subagents, and a queue job that finished, whatever its retries. Older queue jobs count from their log files.</p>
 <p><strong>Left out:</strong> sessions with no reply, queue jobs that never finished or became usable, and mailboxes and task-list rows, which are not agents.</p>
@@ -311,13 +313,13 @@
 </div>
 </details>
 
-</article>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
 <a href="https://x.com/intent/post?text=What%20happened%20when%20we%20gave%20our%20AI%20agents%20a%20job%20queue&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fagent-swarm-map%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/research/agent-swarm-map/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
+</article>
 </main>
 
 <footer class="site-footer">
