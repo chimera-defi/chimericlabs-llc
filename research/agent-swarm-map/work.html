@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the fleet did</title>
-<link rel="stylesheet" href="design/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
+<link rel="stylesheet" href="design/tokens.css">
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="work.css">
 <meta name="description" content="Queue jobs, provider results, messages, code and repeated work across the same agent fleet.">
@@ -27,41 +36,61 @@
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-agent-swarm-map-work.jpg?v=381322bc">
 <meta name="twitter:image:alt" content="What the fleet did">
 <link rel="stylesheet" href="../../assets/share.css">
-<link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
 </head>
-<body class="ds-page asm-page">
-<div class="ds-topbar"><div><a href="../../research.html">&larr; Research</a> &nbsp; <a href="index.html">The map</a> &nbsp; <a class="asm-replay" href="replay.html">Replay</a></div></div>
-<main>
-  <section class="ds-wrap wk-head">
+<body class="asm-page wk-page">
+<a class="skip" href="#article">Skip to content</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="../../index.html#cta-heading" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
+<main class="art-wrap">
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">&larr; Research</a></nav>
+<article class="art" id="article">
+  <header class="art-head">
     <h1>What the fleet did</h1>
-    <p class="wk-lede">Queue jobs, provider results, messages, code and repeated work across the same agent fleet.</p>
-    <p class="asm-byline">Lab notes · <time datetime="2026-12-26">26 Dec 2026</time> · on behalf of ChimericLabs</p>
+    <p class="small asm-byline">Lab notes &middot; <time datetime="2026-12-26">26 Dec 2026</time> &middot; on behalf of ChimericLabs</p>
+    <p class="small"><a href="index.html">Map of who talks to what</a> &middot; <span id="asof"></span></p>
     <nav class="wk-toc" id="toc" aria-label="Contents"></nav>
-  </section>
+  </header>
 
   <div id="sections"></div>
 
-  <section class="ds-wrap asm-end">
-    <details class="asm-more">
-      <summary>Details and counting rules</summary>
-      <div id="rules"></div>
-    </details>
-  </section>
+  <details class="asm-rules">
+    <summary>Counting tables and rules</summary>
+    <div id="rules"></div>
+  </details>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
 <a href="https://x.com/intent/post?text=What%20the%20fleet%20did&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fagent-swarm-map%2Fwork.html" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/research/agent-swarm-map/work.html" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
+</article>
 </main>
 
-<footer class="ds-footer">
-  <div><span id="asof"></span><span><a href="../../research.html">Research</a></span></div>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
 </footer>
 
 <script src="data/work.js"></script>
+<script src="dates.js"></script>
 <script type="module" src="work.js"></script>
 </body>
 </html>

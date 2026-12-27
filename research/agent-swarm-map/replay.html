@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The fleet, day by day</title>
-<link rel="stylesheet" href="design/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
+<link rel="stylesheet" href="design/tokens.css">
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="play.css">
 <meta name="description" content="Agents, messages and tokens by day across the fleet.">
@@ -27,59 +36,57 @@
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-agent-swarm-map-replay.jpg?v=a5a8b528">
 <meta name="twitter:image:alt" content="The fleet, day by day">
 <link rel="stylesheet" href="../../assets/share.css">
-<link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
 </head>
-<body class="ds-page">
-<main class="rp">
+<body class="asm-page">
+<a class="skip" href="#article">Skip to content</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="../../index.html#cta-heading" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
+<div class="art-wrap">
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">&larr; Research</a></nav>
+<article class="art" id="article">
+<main class="rp" data-replay>
   <div class="rp-screen">
     <header class="rp-head">
       <h1>The fleet, day by day</h1>
       <a href="index.html">Map of who talks to what</a>
     </header>
-    <p class="rp-note asm-byline">Agents, messages and tokens by day across the fleet. Lab notes · <time datetime="2026-12-26">26 Dec 2026</time> · on behalf of ChimericLabs</p>
-    <div class="rp-bar">
-      <button class="btn btn-secondary" id="play" type="button">Play</button>
-      <input id="day" type="range" min="0" step="1" aria-label="Day">
-      <output id="when" for="day"></output>
-      <button class="btn btn-toggle" id="fast" type="button" aria-pressed="false">Faster</button>
-      <button class="btn btn-toggle" id="all" type="button">Whole period</button>
-    </div>
-    <div class="rp-stage"><canvas id="swarm" role="img" aria-label="Dots for groups of agents, clustered by team, joined by message lines"></canvas><div id="tip" hidden></div></div>
-    <div class="rp-charts">
-      <section><h2>Agents started <small></small></h2><div class="rp-chart" id="c-agents"></div></section>
-      <section><h2>Tokens by provider <small></small></h2><div class="rp-chart" id="c-tokens"></div></section>
-      <section><h2>Provider share <small></small></h2><div class="rp-chart" id="c-share"></div></section>
-    </div>
-    <ul class="rp-stats" id="stats"></ul>
-    <p class="rp-source" id="source"></p>
+    <p class="small asm-byline">Lab notes &middot; <time datetime="2026-12-26">26 Dec 2026</time> &middot; on behalf of ChimericLabs</p>
   </div>
-  <details>
-    <summary>Team key</summary>
-    <p class="rp-note">Pick a team to show only its groups.</p>
-    <ul class="rp-legend" id="legend"></ul>
-  </details>
-  <details>
-    <summary>Chart keys</summary>
-    <div id="keys"></div>
-  </details>
-  <details>
-    <summary>Week by week</summary>
-    <div class="rp-scroll"><table id="weeks"></table></div>
-  </details>
-  <details>
-    <summary>Notes</summary>
-    <p class="rp-note">Each dot is one group: a lead session or job and every agent it started. Lines are messages between groups.</p>
-    <p class="rp-note" id="note"></p>  </details>
+</main>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
 <a href="https://x.com/intent/post?text=The%20fleet%2C%20day%20by%20day&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fagent-swarm-map%2Freplay.html" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/research/agent-swarm-map/replay.html" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
-</main>
+</article>
+</div>
+
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
+
 <script src="data/replay.js"></script>
+<script src="dates.js"></script>
 <script type="module" src="play.js"></script>
 </body>
 </html>

@@ -1,19 +1,55 @@
-function initReplay() {
+// The replay's teams, shared with the mycelium view: the research projects are one cluster, as on the map,
+// and hues go to the teams with the most agents first.
+function replayTeams(D) {
   'use strict';
-  const D = window.REPLAY, $ = function (id) { return document.getElementById(id); };
+  const research = D.teams.map((name) => { return /^Research (project [A-Z]|projects|branch integration)$/.test(name); }), one = research.indexOf(true);
+  const names = D.teams.map((name, t) => { return t === one ? 'Research' : name; });
+  const of = [], agents = D.teams.map(() => { return 0; });
+  D.groups.forEach((g) => {
+    const t = research[g.t] ? one : g.t;
+    for (let i = 0; i < (g.c || 1); i++) { of.push(t); if (t >= 0) agents[t] += g.n; }
+  });
+  // a record with c stands for c groups alike; they come last, so the links' indices hold
+  const order = agents.map((_n, i) => { return i; }).filter((i) => { return agents[i]; }).sort((a, b) => { return agents[b] - agents[a]; });
+  // ten token hues, each used twice: the second of a pair gets a ring round its dot, so all 20 teams differ
+  return { research: research, one: one, names: names, of: of, order: order, HUES: 10 };
+}
+
+// Builds the replay inside root: replay.html's main, with its own header, or a section of the article. With
+// opts.compact it is the small plate beside the opening: the picture, Play and the day slider, playing by
+// itself unless the reader asks for less motion. Same code, same data.
+function mountReplay(root, opts) {
+  'use strict';
+  const compact = !!(opts && opts.compact), pre = compact ? 'rpc-' : 'rp-';
+  const D = window.REPLAY, $ = function (id) { return document.getElementById(pre + id); };
+  if (!D) { root.insertAdjacentHTML('beforeend', '<p class="rp-note">The data file did not load.</p>'); return; }
+  let screen = root.querySelector('.rp-screen');
+  if (compact) root.textContent = '';
+  if (compact || !screen) { root.insertAdjacentHTML('afterbegin', '<div class="rp-screen"></div>'); screen = root.firstElementChild; }
+  const part = function (title, body) { return '<section class="rp-part"><h3>' + title + '</h3>' + body + '</section>'; };
+  const chartBox = function (title, id) { return '<section><h3>' + title + ' <small></small></h3><div class="rp-chart" id="rp-' + id + '"></div><p class="rp-axis"><span></span><span></span></p></section>'; };
+  const bar = '<div class="rp-bar"><button class="fl-btn" id="' + pre + 'play" type="button">Play</button>' +
+    '<input id="' + pre + 'day" type="range" min="0" step="1" aria-label="Day"><output id="' + pre + 'when" for="' + pre + 'day"' + (compact ? ' aria-live="off"' : '') + '></output>' +
+    (compact ? '' : '<button class="fl-btn" id="rp-fast" type="button" aria-pressed="false">Faster</button><button class="fl-btn" id="rp-all" type="button">Whole period</button>') + '</div>';
+  const stage = '<div class="rp-stage"><canvas id="' + pre + 'swarm" tabindex="0" role="img" aria-label="Dots for groups of agents, clustered by team, joined by message lines"></canvas><div class="rp-tip" id="' + pre + 'tip" hidden></div></div>';
+  screen.insertAdjacentHTML('beforeend', compact ? stage + bar : bar + stage +
+    '<p class="rp-scope small"><strong>All teams.</strong> The charts and totals below do not change when a team is picked.</p><div class="rp-charts">' + chartBox('Runs and jobs started', 'c-agents') + chartBox('Tokens by provider', 'c-tokens') + chartBox('Provider share', 'c-share') + '</div>' +
+    '<ul class="rp-stats" id="rp-stats"></ul><p class="rp-source small" id="rp-source"></p>');
+  if (!compact) root.insertAdjacentHTML('beforeend',
+    part('Team key', '<ul class="rp-legend" id="rp-legend"></ul>') +
+    part('Chart keys', '<div class="rp-keys" id="rp-keys"></div>') +
+    '<details class="rp-part rp-more" open><summary>Week by week, all teams</summary><div class="rp-scroll scroll"><table class="rp-weeks" id="rp-weeks"></table></div></details>' +
+    part('Notes', '<p class="rp-note small rp-about" id="rp-note"></p>'));
   // a record with c stands for c groups alike; they follow the others, so the links' indices hold
   const groups = [];
   D.groups.forEach((g) => { for (let i = 0; i < (g.c || 1); i++) groups.push(g); });
   const N = D.days.length, E = groups.length;
   const fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
   const big = function (n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + ' B' : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + ' M' : fmt(n); };
-  const short = function (d) { return d.slice(5); };
+  const short = window.DAY.day;
 
   // per group: agents so far and agents open, by day; read from the per-group, per-day counts
-  // the research projects share one cluster, as on the map
-  const research = D.teams.map((name) => { return /^Research (project [A-Z]|projects|branch integration)$/.test(name); }), one = research.indexOf(true);
-  const teamNames = D.teams.map((name, t) => { return t === one ? 'Research' : name; });
-  const team = groups.map((g) => { return research[g.t] ? one : g.t; });
+  const T = replayTeams(D), one = T.one, teamNames = T.names, team = T.of;
   const born = new Int16Array(E), last = new Int16Array(E), size = new Int32Array(E);
   const addEv = [], openEv = [];
   for (let d = 0; d <= N; d++) { addEv.push([]); openEv.push([]); }
@@ -30,6 +66,8 @@ function initReplay() {
     cum.push(run.slice()); act.push(open);
   }
   let total = 0; for (let gi = 0; gi < E; gi++) total += size[gi];
+  // the plate's loop starts once a quarter of the fleet is there, so no frame of it looks empty
+  const loopFrom = Math.max(0, cum.findIndex((row) => { return row.reduce((s, n) => { return s + n; }, 0) >= total / 4; }));
   const links = []; for (let d = 0; d < N; d++) links.push([]);
   let pairs = new Map(), neigh = new Map();
   D.links.forEach((l) => {
@@ -42,16 +80,12 @@ function initReplay() {
   pairs = Array.from(pairs.values());
 
   // teams: the largest get a colour of their own
-  const teamAgents = D.teams.map(() => { return 0; });
-  team.forEach((t, g) => { if (t >= 0) teamAgents[t] += size[g]; });
-  const order = teamAgents.map((_n, i) => { return i; }).filter((i) => { return teamAgents[i]; }).sort((a, b) => { return teamAgents[b] - teamAgents[a]; });
-  // ten token hues, each used twice: the second of a pair gets a ring round its dot, so all 20 teams differ
-  const TEAM_HUES = 10;
-  const light = matchMedia('(prefers-color-scheme: light)');
+  const order = T.order, TEAM_HUES = T.HUES;
+  const dark = matchMedia('(prefers-color-scheme: dark)');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function colour(t) {
     const i = order.indexOf(t);
-    if (i < 0) return css('--ds-muted');
+    if (i < 0) return css('--ink-2');
     return css('--replay-team-' + (i % TEAM_HUES));
   }
   const ringed = function (t) { return order.indexOf(t) >= TEAM_HUES; };
@@ -125,7 +159,10 @@ function initReplay() {
       }
     }
   }
-  layout();
+  // the places are worked out once, for both mounts
+  const kept = window.RP_LAYOUT;
+  if (kept && kept.of === D) { X.set(kept.x); Y.set(kept.y); for (let g = 0; g < E; g++) rad[g] = R(size[g]); }
+  else { layout(); window.RP_LAYOUT = { of: D, x: X, y: Y }; }
 
   // drawing
   let canvas = $('swarm'), ctx = canvas.getContext('2d'), W = 0, H = 0, view = { k: 1, x: 0, y: 0 };
@@ -134,6 +171,7 @@ function initReplay() {
   const css = function (v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); };
   function fit() {
     const box = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (!box.width) return;                    // its section is shut: the observer calls again when it opens
     W = box.width; H = box.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (let g = 0; g < E; g++) { x0 = Math.min(x0, X[g] - rad[g]); x1 = Math.max(x1, X[g] + rad[g]); y0 = Math.min(y0, Y[g] - rad[g]); y1 = Math.max(y1, Y[g] + rad[g]); }
@@ -144,7 +182,7 @@ function initReplay() {
   function target(g) {
     const whole = at >= N, n = whole ? size[g] : cum[at][g];
     const open = whole ? n : act[at][g];
-    let a = !n ? 0 : open ? 0.95 : light.matches ? 0.28 : 0.18;
+    let a = !n ? 0 : open ? 0.95 : dark.matches ? 0.18 : 0.28;
     if (focus >= 0 && team[g] !== focus) a *= 0.12;
     return [R(n), a];
   }
@@ -156,9 +194,11 @@ function initReplay() {
     ctx.quadraticCurveTo((x1 + x2) / 2 - (y2 - y1) * 0.14, (y1 + y2) / 2 + (x2 - x1) * 0.14, x2, y2); ctx.stroke();
   }
   let labelBoxes = [];
-  function markCss(t) { const c = colour(t); return 'background:' + c + (ringed(t) ? ';box-shadow:0 0 0 2px ' + css('--color-bg') + ',0 0 0 3.5px ' + c : ''); }
+  function markCss(t) { const c = colour(t); return 'background:' + c + (ringed(t) ? ';box-shadow:0 0 0 2px ' + css('--surface') + ',0 0 0 3.5px ' + c : ''); }
   function draw(now) {
-    let whole = at >= N, moving = false, text = css('--color-text'), bg = css('--color-bg');
+    if (!W) return false;
+    let whole = at >= N, moving = false, text = css('--ink'), bg = css('--surface');
+    const fill = colour;
     ctx.clearRect(0, 0, W, H);
     pairs.forEach((p) => { if (whole || p.first <= at) line(p.a, p.b, whole ? Math.min(0.42, 0.1 + Math.log(p.n) / 14) : 0.07, 0.7, text); });
     if (!whole) links[at].forEach((l) => { line(l[1], l[2], 0.75, 0.8 + Math.min(2.4, Math.log(l[3]) / 2), text); });
@@ -169,24 +209,28 @@ function initReplay() {
       if (Math.abs(t[0] - shownR[g]) > 0.05 || Math.abs(t[1] - shownA[g]) > 0.01) moving = true;
       const r = shownR[g] * view.k;
       if (r < 0.2 || shownA[g] < 0.02) continue;
-      ctx.globalAlpha = shownA[g]; ctx.fillStyle = colour(team[g]);
+      ctx.globalAlpha = shownA[g]; ctx.fillStyle = fill(team[g]);
       ctx.beginPath(); ctx.arc(px(g), py(g), Math.max(0.8, r), 0, 6.2832); ctx.fill();
       if (ringed(team[g]) && r > 0.2) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px(g), py(g), r + 2.5, 0, 6.2832); ctx.stroke(); }
       if (!whole && born[g] === at && age < 1) {
-        ctx.globalAlpha = 1 - age; ctx.strokeStyle = colour(team[g]); ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 1 - age; ctx.strokeStyle = fill(team[g]); ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(px(g), py(g), r + 2 + age * 12, 0, 6.2832); ctx.stroke(); moving = true;
       }
       if (g === hover) { ctx.globalAlpha = 1; ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px(g), py(g), r + 3, 0, 6.2832); ctx.stroke(); }
     }
-    ctx.font = (W < 600 ? 11 : 13) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; labelBoxes = [];
-    order.forEach((t) => {
+    ctx.font = '12px ' + css('--f-body'); ctx.textAlign = 'center'; labelBoxes = [];
+    // a narrow canvas has room to name only the six teams with the most on show
+    const shownOf = function (t) { let n = 0; for (let g = 0; g < E; g++) if (team[g] === t && shownA[g] > 0.05) n += size[g]; return n; };
+    const named = W < 520 ? order.map((t) => { return [t, shownOf(t)]; }).sort((a, b) => { return b[1] - a[1]; }).slice(0, 6).map((x) => { return x[0]; }) : order;
+    if (!compact) named.forEach((t) => {
       const xs = [], ys = [], ws = [];
       for (let g = 0; g < E; g++) if (team[g] === t && shownA[g] > 0.05) { xs.push(px(g)); ys.push(py(g)); ws.push(shownR[g] * shownR[g]); }
       if (!ws.length) return;
       const label = teamNames[t], wide = ctx.measureText(label).width + 8;
       const x = Math.max(wide / 2, Math.min(W - wide / 2, median(xs, ws))), mid = median(ys, ws);
       const free = function (y) { return !labelBoxes.some((b) => { return Math.abs(b[0] - x) < (b[2] + wide) / 2 && Math.abs(b[1] - y) < 17; }); };
-      const y = [0, 17, -17, 34, -34].map((d) => { return mid + d; }).find(free);
+      // a label stays whole inside the canvas
+      const y = [0, 17, -17, 34, -34].map((d) => { return Math.max(11, Math.min(H - 5, mid + d)); }).find(free);
       if (y === undefined) return;                 // no room beside its own cloud; pointing at a dot names it
       labelBoxes.push([x, y, wide]);
       ctx.globalAlpha = 0.82; ctx.fillStyle = bg; ctx.fillRect(x - wide / 2, y - 11, wide, 16);
@@ -211,14 +255,9 @@ function initReplay() {
     }
   });
   let heads = [];
-  // a share too small to see is drawn at this height (of 100) and the rest of the bar makes room
-  const SLIVER = 4;
   function heights(vals, max, share) {
     const sum = vals.reduce((s, v) => { return s + v; }, 0);
-    if (!share) return vals.map((v) => { return v / max * 100; });
-    const h = vals.map((v) => { return v / (sum || 1) * 100; });
-    const thin = h.filter((x) => { return x && x < SLIVER; }).length, wide = h.reduce((s, x) => { return s + (x >= SLIVER ? x : 0); }, 0);
-    return h.map((x) => { return !x ? 0 : x < SLIVER ? SLIVER : x * (100 - SLIVER * thin) / (wide || 1); });
+    return vals.map((v) => { return v / (share ? sum || 1 : max) * 100; });
   }
   function chart(id, names, value, hue, share) {
     const max = Math.max.apply(null, days.map((day) => { let s = 0; names.forEach((_n, i) => { s += value(day, i); }); return s; })) || 1;
@@ -228,14 +267,16 @@ function initReplay() {
       const sum = vals.reduce((s, v) => { return s + v; }, 0);
       heights(vals, max, share).forEach((h, i) => {
         if (!h) return;
-        y -= h; out += '<rect x="' + (d + 0.08) + '" y="' + y + '" width="0.84" height="' + h + '" style="fill:' + hue(i) + '"><title>' + D.days[d] + ': ' + names[i] + ' ' + big(vals[i]) + (share ? ', ' + pct(vals[i], sum) : '') + '</title></rect>';
+        y -= h; out += '<rect x="' + (d + 0.08) + '" y="' + y + '" width="0.84" height="' + h + '" style="fill:' + hue(i) + '"><title>' + short(D.days[d]) + ': ' + names[i] + ' ' + big(vals[i]) + (share ? ', ' + pct(vals[i], sum) : '') + '</title></rect>';
       });
     });
     out += '<rect class="head" y="0" width="1" height="100" fill="currentColor" opacity="0.22"></rect></svg>';
     const el = $(id);
     el.innerHTML = out;
-    el.parentNode.querySelector('small').textContent = share ? 'small shares drawn taller' : 'tallest day ' + big(max);
-    $('keys').insertAdjacentHTML('beforeend', '<h3>' + el.parentNode.querySelector('h2').firstChild.textContent.trim() + '</h3><ul>' +
+    el.parentNode.querySelector('small').textContent = share ? 'of each day' : 'tallest day ' + big(max);
+    el.nextElementSibling.firstChild.textContent = short(D.days[0]);
+    el.nextElementSibling.lastChild.textContent = short(D.days[N - 1]);
+    $('keys').insertAdjacentHTML('beforeend', '<h4>' + el.parentNode.querySelector('h3').firstChild.textContent.trim() + '</h4><ul>' +
       names.map((n, i) => { return '<li><i style="background:' + hue(i) + '"></i>' + n + '</li>'; }).join('') + '</ul>');
     heads.push(el.querySelector('.head'));
     el.querySelector('svg').addEventListener('click', (ev) => {
@@ -268,58 +309,70 @@ function initReplay() {
       w.tokens += day.tokens; w.claude += day.use.Claude || 0;
       providers.forEach((p) => { if (day.use[p]) w.used[p] = 1; });
     });
-    $('weeks').innerHTML = '<tr><th>Week from</th><th>Agents started</th><th>New groups</th><th>Agents per new group</th><th>Largest group open</th><th>Messages between groups</th><th>Tokens</th><th>Claude share</th><th>Providers</th></tr>' +
+    const heads2 = ['Week from', 'Runs and jobs started', 'New groups', 'Runs and jobs per new group', 'Largest group open', 'Messages between groups', 'Tokens', 'Claude share', 'Providers'];
+    $('weeks').innerHTML = '<tr>' + heads2.map((h) => { return '<th>' + h + '</th>'; }).join('') + '</tr>' +
       rows.map((r) => {
-        return '<tr><td>' + short(r.from) + (r.n < 7 ? ' (' + r.n + ' days)' : '') + '</td><td>' + fmt(r.started) + '</td><td>' + fmt(r.fresh) + '</td><td>' +
-          (r.fresh ? (r.started / r.fresh).toFixed(1) : '–') + '</td><td>' + fmt(r.largest) + '</td><td>' + fmt(r.msgs) + '</td><td>' + big(r.tokens) + '</td><td>' +
-          (r.tokens ? Math.round(100 * r.claude / r.tokens) + '%' : '–') + '</td><td>' + Object.keys(r.used).length + '</td></tr>';
+        const cells = [short(r.from) + (r.n < 7 ? ' (' + r.n + ' days)' : ''), fmt(r.started), fmt(r.fresh), r.fresh ? (r.started / r.fresh).toFixed(1) : '–', fmt(r.largest), fmt(r.msgs), big(r.tokens),
+          r.tokens ? Math.round(100 * r.claude / r.tokens) + '%' : '–', Object.keys(r.used).length];
+        return '<tr>' + cells.map((c, i) => { return '<td data-label="' + heads2[i] + '">' + c + '</td>'; }).join('') + '</tr>';
       }).join('');
-    const day = function (d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+    const day = function (d) { return window.DAY.day(d, true); };
     const to = day(D.study.to) + (D.study.partial ? ' (part of that day)' : '');
-    $('source').textContent = 'Tokens: token usage study, daily.csv, as of ' + to + '. Agents: counted ' + day(D.as_of.slice(0, 10)) + '.';
-    $('note').textContent = 'Agents that started before 28 Sep are left out. Agents and messages are counted from records kept on one machine; early weeks have thinner records. Days are UTC. An agent is open from its first record to its last. Token figures are the daily figures of the token usage study (chimericlabs.xyz/research/token-usage), including cached input. Where the study has no measure for a provider on a day, that provider shows no tokens. In the share chart, a share under 4% is drawn 4% tall so that it can be seen; the figure on the bar is the true one.';
+    $('source').textContent = 'Tokens: token usage study, daily.csv, as of ' + to + '. Runs and jobs: counted ' + day(D.as_of.slice(0, 10)) + '.';
+    $('note').textContent = 'Runs and jobs that started before 28 Sep are left out. Runs, jobs and messages are counted from records kept on one machine; early weeks have thinner records. Days are UTC. A group is open from its first record to its last. Token figures are the daily figures of the token usage study (chimericlabs.xyz/research/token-usage), including cached input. Where the study has no measure for a provider on a day, that provider shows no tokens.';
   }
 
   function stats() {
     let list;
     if (at >= N) {
       const msgs = days.reduce((s, x) => { return s + x.msgs; }, 0), tok = days.reduce((s, x) => { return s + x.tokens; }, 0);
-      list = [[fmt(total), 'agents'], [fmt(E), 'groups'], [fmt(msgs), 'messages between groups'], [big(tok), 'tokens']];
+      list = [[fmt(total), 'runs and jobs'], [fmt(E), 'groups'], [fmt(msgs), 'messages between groups'], [big(tok), 'tokens']];
     } else {
       const x = days[at];
-      list = [[fmt(x.started), 'agents started'], [fmt(x.groups), 'groups at work'], [fmt(x.msgs), 'messages between groups'], [big(x.tokens), 'tokens'], [fmt(cum[at].reduce((s, n) => { return s + n; }, 0)), 'agents so far']];
+      list = [[fmt(x.started), 'runs and jobs started'], [fmt(x.groups), 'groups at work'], [fmt(x.msgs), 'messages between groups'], [big(x.tokens), 'tokens'], [fmt(cum[at].reduce((s, n) => { return s + n; }, 0)), 'runs and jobs so far']];
     }
-    $('stats').innerHTML = list.map((s) => { return '<li><b>' + s[0] + '</b>' + s[1] + '</li>'; }).join('');
+    canvas.setAttribute('aria-label', 'Dots for groups of agents by team, joined by message lines. ' + $('when').textContent + ': ' + list.map((s) => { return s[0] + ' ' + s[1]; }).join(', ') + '. Arrow keys change the day.');
+    $('stats').innerHTML = '<li><b>All teams</b></li>' + list.map((s) => { return '<li><b>' + s[0] + '</b>' + s[1] + '</li>'; }).join('');
   }
 
-  let frame = 0, stepAt = 0, seen = true;
+  let frame = 0, stepAt = 0, seen = true, drawn = false;
   function tick(now) {
     frame = 0;
-    if (!seen) { stepAt = now; return; }  // off screen: hold until it is seen again
-    if (playing && now - stepAt >= (fast ? 150 : 430)) {
-      if (at >= N - 1) { stop(); seek(N); } else { stepAt = now; seek(at + 1, true); }
+    if (!seen && drawn) { stepAt = now; return; }  // off screen: hold, but never leave the canvas blank
+    drawn = true;
+    // the small plate rests on the last day, then starts over
+    if (playing && now - stepAt >= (compact && at >= N - 1 ? 2500 : fast ? 150 : 430)) {
+      if (at >= N - 1 && !compact) { stop(); seek(N); } else { stepAt = now; seek(at >= N - 1 ? loopFrom : at + 1, true); }
     }
     if (draw(now) || playing) wake();
   }
   function wake() { if (!frame) frame = requestAnimationFrame(tick); }
   function seek(d, keep) {
     at = d; since = performance.now(); if (!keep) stop();
-    $('day').value = d; $('all').setAttribute('aria-pressed', d >= N);
-    $('when').textContent = d >= N ? short(D.days[0]) + ' to ' + short(D.days[N - 1]) : new Date(D.days[d] + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+    $('day').value = d; if (!compact) $('all').setAttribute('aria-pressed', d >= N);
+    $('when').textContent = d >= N ? short(D.days[0]) + ' to ' + short(D.days[N - 1]) : short(D.days[d]);
+    $('day').setAttribute('aria-valuetext', $('when').textContent);
     heads.forEach((h) => { h.setAttribute('x', d >= N ? -2 : d); });
-    stats(); wake();
+    if (!compact) stats();
+    wake();
   }
   function stop() { playing = false; $('play').textContent = 'Play'; }
   $('day').max = N;
   $('day').addEventListener('input', function () { seek(+this.value); });
-  $('play').addEventListener('click', function () {
+  canvas.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault(); seek(Math.max(0, Math.min(N, at + step)));
+  });
+  function play() { playing = true; stepAt = performance.now(); $('play').textContent = 'Pause'; wake(); }
+  $('play').addEventListener('click', () => {
     if (playing) return stop();
     if (at >= N) { shownR.fill(0); shownA.fill(0); seek(0); }
-    playing = true; stepAt = performance.now(); document.querySelector('.rp-screen').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); this.textContent = 'Pause'; wake();
+    play();
   });
-  $('fast').addEventListener('click', function () { fast = !fast; this.setAttribute('aria-pressed', fast); });
-  $('all').addEventListener('click', () => { seek(N); });
-  $('legend').addEventListener('click', (ev) => {
+  if (!compact) $('fast').addEventListener('click', function () { fast = !fast; this.setAttribute('aria-pressed', fast); });
+  if (!compact) $('all').addEventListener('click', () => { seek(N); });
+  if (!compact) $('legend').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     focus = focus === +b.dataset.t ? -1 : +b.dataset.t;
     Array.from($('legend').querySelectorAll('button')).forEach((x) => { x.setAttribute('aria-pressed', focus === +x.dataset.t); });
@@ -344,17 +397,23 @@ function initReplay() {
   }
   canvas.addEventListener('pointermove', point); canvas.addEventListener('pointerdown', point);
   canvas.addEventListener('pointerleave', () => { hover = -1; $('tip').hidden = true; wake(); });
-  if (window.ResizeObserver) new ResizeObserver(() => { fit(); wake(); }).observe(canvas.parentNode);
-  else addEventListener('resize', () => { fit(); wake(); });
-  if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen) wake(); }).observe(document.querySelector('.rp-screen'));
-  light.addEventListener('change', () => { charts(); seek(at, true); });
+  if (window.ResizeObserver) new ResizeObserver(() => { fit(); drawn = false; wake(); }).observe(canvas.parentNode);
+  else addEventListener('resize', () => { fit(); drawn = false; wake(); });
+  if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) wake(); }).observe(screen);
+  dark.addEventListener('change', () => { if (!compact) charts(); seek(at, true); });
 
-  charts(); weeks(); fit();
+  if (!compact) { charts(); weeks(); }
+  fit();
   for (let g = 0; g < E; g++) { const t0 = target(g); shownR[g] = t0[0]; shownA[g] = t0[1]; }
-  const q = /[?&]day=(\d+)/.exec(location.search);
-  seek(q ? Math.min(N, +q[1]) : N);
+  const q = compact ? null : /[?&]day=(\d+)/.exec(location.search);
+  // the plate opens on the last day, so its first frame is the whole fleet in colour
+  seek(q ? Math.min(N, +q[1]) : compact ? N - 1 : N);
   if (q) for (let g = 0; g < E; g++) { const t1 = target(g); shownR[g] = t1[0]; shownA[g] = t1[1]; }
   draw(performance.now());
-  if (/[?&]play\b/.test(location.search)) $('play').click();
+  if (compact) {
+    if (!calm.matches) play();
+    calm.addEventListener('change', () => { if (calm.matches) stop(); });
+  } else if (/[?&]play\b/.test(location.search)) $('play').click();
 }
-initReplay();
+window.mountReplay = mountReplay;
+if (document.querySelector('main[data-replay]')) mountReplay(document.querySelector('main[data-replay]'));
