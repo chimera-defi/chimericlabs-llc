@@ -60,7 +60,7 @@
 .speed-fastest { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--accent-ink); border-radius: 999px; color: var(--accent-ink); font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .speed-track { position: relative; height: 20px; min-width: 0; }
 .speed-bar { position: absolute; left: 0; top: 7px; height: 8px; }
-.speed-ext { position: absolute; top: 9px; height: 4px; opacity: .55; }
+.speed-ext { position: absolute; top: 9px; height: 4px; opacity: .8; }
 .speed-nums { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); font: 500 12px/1 var(--f-mono); }
 @media (max-width: 640px) {
   .speed-row { grid-template-columns: 1fr auto; }
@@ -144,7 +144,7 @@
 <div id="lane-chart"></div>
 <div id="chart-legend" class="chart-legend" aria-label="Provider type"></div>
 <div id="chart-names" class="chart-names"></div>
-<figcaption class="figcap">Bigger bubbles did more good jobs; the shaded strip is free. No provider with a known cost beats the dashed line on both cost and speed. A dashed outline means the plan's real cost is higher, so it belongs further right. Providers with no recorded cost are only in the table.</figcaption>
+<figcaption class="figcap">Bigger bubbles did more good jobs; the shaded strip is free. No provider with a known cost beats the dashed line on both cost and speed. A dashed outline means the plan's real cost is higher, so it belongs further right. Providers with no recorded cost are left off this chart.</figcaption>
 </figure>
 </section>
 

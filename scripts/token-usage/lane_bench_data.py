@@ -322,12 +322,18 @@ def route_tier(model_key, fast):
         return "ultra fast"
     if "priority" in name or "prio" in name:
         return "priority"
-    return "fast" if fast == 1 else "regular"
+    return "fast" if fast == 1 or name.endswith("-fast") else "regular"
 
 
 def route_of(job):
     """The route a job ran on: the resolved model name, else the one asked for."""
     return job.get("model_res") or job.get("model_req") or job.get("model_key")
+
+
+def provider_of(name):
+    """The provider prefix of a model name; Fireworks also writes it as accounts/fireworks/..."""
+    parts = name.split("/")
+    return parts[1] if parts[0] == "accounts" else parts[0]
 
 
 def short_model(model_key):
@@ -360,7 +366,8 @@ def speed_rows(con, until):
             continue
         route = route_of({"model_res": resolved, "model_req": requested, "model_key": model})
         # an auto alias never says which route ran; a Fireworks-lane job can fall over to another provider
-        if route.endswith("/auto") or model.startswith("alias:") or (lane == "fireworks" and requested and "fireworks/" not in route):
+        fell_over = requested and resolved and "/" in requested and "/" in resolved and provider_of(requested) != provider_of(resolved)
+        if route.endswith("/auto") or model.startswith("alias:") or fell_over:
             continue
         tier = route_tier(route, fast)
         key = (name, tier)

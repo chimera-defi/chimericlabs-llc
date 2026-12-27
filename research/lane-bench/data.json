@@ -437,8 +437,8 @@
    "provider": "OMP",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 262,
-   "median_tps": 105.4,
+   "n": 261,
+   "median_tps": 105.0,
    "p90_tps": 184.0
   },
   {
@@ -469,24 +469,24 @@
    "provider": "OpenCode Go",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 617,
-   "median_tps": 78.0,
-   "p90_tps": 124.7
+   "n": 616,
+   "median_tps": 77.9,
+   "p90_tps": 125.0
   },
   {
    "provider": "DeepSeek paid (Zen)",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 163,
-   "median_tps": 69.7,
+   "n": 162,
+   "median_tps": 69.6,
    "p90_tps": 107.3
   },
   {
    "provider": "OpenCode Free",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 256,
-   "median_tps": 68.6,
+   "n": 255,
+   "median_tps": 68.4,
    "p90_tps": 112.0
   },
   {
@@ -501,8 +501,8 @@
    "provider": "FlyRouter Free",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 24,
-   "median_tps": 67.6,
+   "n": 23,
+   "median_tps": 67.7,
    "p90_tps": 119.3
   },
   {
@@ -517,7 +517,7 @@
    "provider": "Savant + SubQ",
    "tier": "regular",
    "model": "subq-savant-1.4",
-   "n": 664,
+   "n": 663,
    "median_tps": 64.9,
    "p90_tps": 219.4
   },
@@ -525,8 +525,8 @@
    "provider": "Vercel",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 1856,
-   "median_tps": 60.3,
+   "n": 1855,
+   "median_tps": 60.2,
    "p90_tps": 142.5
   },
   {
@@ -541,7 +541,7 @@
    "provider": "Command Code",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 529,
+   "n": 527,
    "median_tps": 39.2,
    "p90_tps": 59.1
   }
