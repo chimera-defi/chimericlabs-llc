@@ -8,6 +8,7 @@ THREE.ColorManagement.enabled = false;
 const q = new URLSearchParams(location.search), film = q.get('film') === '1', msg = document.getElementById('msg');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
 const mixv = (a, b, k) => a.map((x, i) => lerp(x, b[i], k)), rad = Math.PI / 180;
+const dim = (v, d, max = 4096) => { const n = Math.round(+v); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : d; };
 if (!document.createElement('canvas').getContext('webgl2')) msg.textContent = 'This scene needs WebGL2, which this browser does not offer.';
 else {
 await new Promise(r => setTimeout(r, 30));          // let the loading line paint before the bake
@@ -259,7 +260,7 @@ const report = () => {                                // Live measures the home 
 };
 
 if (film) {
-  const W = +q.get('w') || 1280, H = +q.get('h') || 720, SPP = +q.get('spp') || 8;
+  const W = dim(q.get('w'), 1280), H = dim(q.get('h'), 720), SPP = dim(q.get('spp'), 8, 64);   // URL numbers are untrusted: bounded pixels and passes
   R.setPixelRatio(1); R.setSize(W, H, false); setAspect(W, H);
   // film clock: the breach slows into the hang (the sun and the whale lock together), then the sky turns to night; film seconds map to scene seconds
   const FT = 14, spd = s => 1 - .62 * Math.exp(-(((s - TM) / 1.3) ** 2)), tab = [0]; for (let s = 0; s < T; s += .005) tab.push(tab[tab.length - 1] + .005 / spd(s));
