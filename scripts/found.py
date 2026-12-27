@@ -116,7 +116,7 @@ def apply_cmd(site_dir, base, repo_arg):
             first, last = dates(rel)
         if url.removeprefix(base).startswith("research/"):  # articles; video and demo pages stay in the sitemap only
             feed.append({"url": url, "title": title, "desc": desc, "when": when or first})
-        if url not in have:
+        if url not in have and meta.meta.get("description"):  # no description: not a page to submit
             have.add(url)
             missing.append(url)
     if tree is not None:
@@ -233,7 +233,7 @@ def ping_cmd(base, key, dry):
     try:
         with urlopen(req, timeout=30) as r:
             print(r.status, r.read()[:200])
-            return 0 if r.status == 200 else 1
+            return 0 if r.status in (200, 202) else 1  # 202: accepted, key check pending
     except Exception as e:
         print("ping:", getattr(e, "code", e))
         return 1
