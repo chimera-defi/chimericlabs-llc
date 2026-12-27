@@ -69,7 +69,7 @@ def main():
     out = []
     for path in changed:
         base, head = parse(a.repo, a.base, path), parse(a.repo, a.head, path)
-        linked = {norm(t) for h, t in head.links if t and not h.startswith(("http", "mailto:"))}
+        linked = {norm(t) for h, t in head.links if t and not h.lower().startswith(("http", "mailto:"))}
         gone = sorted(base.titles - head.titles)
         page_waived = any(w in path for w in waived)
         for t in gone:
