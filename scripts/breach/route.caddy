@@ -13,3 +13,12 @@
 			}
 		}
 	}
+
+	# Caddy's default proxy error log includes the original IP and headers.
+	handle_errors {
+		handle /breach/v1/count {
+			header Access-Control-Allow-Origin https://chimericlabs.xyz
+			header Cache-Control no-store
+			respond "" {err.status_code}
+		}
+	}
