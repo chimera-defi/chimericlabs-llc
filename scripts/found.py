@@ -165,14 +165,17 @@ def feed_xml(base, items, root, name):
             f"<title>{escape(name)}</title><link>{escape(base)}</link><description>{escape(desc)}</description>\n"
             f"{body}</channel></rss>\n")
 def _origin(url):
-    u = urlsplit(url)
-    scheme = u.scheme.lower()
-    port = u.port or (443 if scheme == "https" else 80)
-    return scheme, (u.hostname or "").lower(), port
+    try:
+        u = urlsplit(url)
+        port = u.port or (443 if u.scheme.lower() == "https" else 80)
+        return u.scheme.lower(), (u.hostname or "").lower(), port
+    except ValueError:
+        return None
 
 
 def same_origin(url, base):
-    return _origin(url) == _origin(base)
+    a, b = _origin(url), _origin(base)
+    return a is not None and a == b
 
 
 def fetch(url, ua="found-audit/1.0", timeout=30):
