@@ -81,7 +81,6 @@ function initPage() {
     const axis = '<ol class="day-axis" aria-hidden="true">' + d.days.map((x, i) => { return "<li>" + (i === 0 || x === split || i === d.days.length - 1 ? "<span>" + date(x) + "</span>" : "") + "</li>"; }).join("") + "</ol>";
     const all = runs.concat(mail);
     $("daily").innerHTML = "<h3>" + (d.days.length) + " days, either side of the queue opening</h3>" +
-      '<p>Daily agent runs and jobs, split into Claude, Codex and queue jobs. Below, on the same days, bus messages from scripts and timers and from everyone else. The vertical line marks the day the queue opened.</p>' +
       legend(runs.map((r) => { return ["s-" + r[0], r[1]]; })) +
       columns(d, runs.map((r) => { return r[0]; }), runs.map((r) => { return r[1]; }), "Agent runs and jobs") + axis +
       legend(mail.map((r) => { return ["s-" + r[0], r[1]]; })) +
