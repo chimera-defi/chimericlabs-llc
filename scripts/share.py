@@ -383,7 +383,10 @@ def safe_tracks(tracks, pre, at):
             if a.get(key):
                 bits.append(f'{key}="{esc(a[key])}"')
         if a.get("src"):
-            bits.append(f'src="{esc(pre + at(a["src"]))}"')
+            rel = at(a["src"])
+            if rel == ".." or rel.startswith("../"):
+                sys.exit(f"track src {a['src']} leaves the site")
+            bits.append(f'src="{esc(pre + rel)}"')
         out.append("<track " + " ".join(bits) + ">\n")
     return "".join(out)
 
@@ -445,6 +448,16 @@ def watch_page(root, p, info, v):
     vi = {"title": t, "desc": v["caption"] or info["desc"], "type": "video.other"}
     base = p.parent.relative_to(root).as_posix()
     at = lambda f: posixpath.normpath(f.lstrip("/") if f.startswith("/") else f"{base}/{f}")  # a video reused from another page keeps a clean URL
+
+    def site_rel(f, what):
+        if "://" in f or f.startswith("//"):
+            sys.exit(f"{p.relative_to(root)}: video {what} {f} is not on this site")
+        rel = at(f)
+        if rel == ".." or rel.startswith("../"):
+            sys.exit(f"{p.relative_to(root)}: video {what} {f} leaves the site")
+        return rel
+
+    site_rel(v["mp4"], "mp4"), site_rel(v["poster"], "poster")
     mp4 = esc(f"{SITE}/{at(v['mp4'])}")
     pre = "../" * len(d.relative_to(root).parts)
     rel_mp4, rel_poster = esc(f"{pre}{at(v['mp4'])}"), esc(f"{pre}{at(v['poster'])}")
