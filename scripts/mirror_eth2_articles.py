@@ -243,6 +243,9 @@ class ArticleMirror(HTMLParser):
 
     def rewrite_url(self, match):
         name, equals, double, single, bare = match.groups()
+        # Colours change only where they paint; article text, ids and links stay as written.
+        if equals and name.lower() in ("style", "fill", "stroke", "stop-color"):
+            return restyle(match[0])
         if not equals or name.lower() not in URL_NAMES:
             return match[0]
         quote = "'" if single is not None else '"'
@@ -351,7 +354,7 @@ class ArticleMirror(HTMLParser):
             return
         # Dropped comments and tags must not let a stray "<" join the next text into a tag.
         if self.cdata_elem == "style" and not self.raw_text:
-            data = re.sub(r"<(?=[A-Za-z!/?])", "< ", data)  # svg <style> is markup to a browser
+            data = restyle(re.sub(r"<(?=[A-Za-z!/?])", "< ", data))  # svg <style> is markup to a browser
         else:
             data = data.replace("<", "&lt;")
         self.output.append(data)
@@ -395,7 +398,7 @@ def _mirror_articles(source, origin, out):
         parser.close()
         if not parser.has_main:
             raise ValueError(f"{slug}: page has no <main>")
-        write_asset(out / slug / "index.html", restyle("".join(parser.output)).encode("utf-8"))
+        write_asset(out / slug / "index.html", "".join(parser.output).encode("utf-8"))
 
 
 def mirror(source, origin, out):
