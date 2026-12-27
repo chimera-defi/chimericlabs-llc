@@ -7,20 +7,27 @@
   <meta name="description" content="How Ethereum keys work, what a quantum computer or a faster classical attack would break, and the steps to move a validator from 0x00 to 0x01 and 0x02 credentials, with primary sources.">
   <link rel="canonical" href="https://chimericlabs.xyz/research/ethereum-keys/">
   <meta property="article:published_time" content="2026-12-14">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+  <link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/article.css">
   <link rel="stylesheet" href="../../assets/explainers/tokens/base.css">
-  <link rel="stylesheet" href="../../assets/explainers/tokens/ethereum-keys.css">
   <style>
-    :root { --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-            --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace; --accent-ink: var(--blue); }
+    :root { --font: var(--f-body);
+            --mono: var(--f-mono); }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.6; padding: 0 16px; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 48px 0 64px; overflow-wrap: break-word; }
-    h1 { font-size: 1.6rem; line-height: 1.2; margin-bottom: 6px; }
-    h2 { font-size: 1.25rem; margin: 48px 0 12px; }
-    h3 { font-size: 1rem; margin: 28px 0 10px; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.6; }
+    .wrap { max-width: 792px; margin: 0 auto; padding: calc(3.5rem + 32px) 16px 64px; overflow-wrap: break-word; }
+    h1, h2, h3 { font-family: var(--f-display); font-weight: 800; word-spacing: .06em; letter-spacing: -.02em; text-wrap: balance; }
+    h1 { font-size: clamp(2.25rem, 7vw, 3.5rem); font-stretch: 68%; line-height: 1.03; margin-bottom: 12px; }
+    h2 { font-size: 1.5rem; font-stretch: 82%; line-height: 1.15; }
+    h3 { font-stretch: 90%; font-weight: 700; }
+    h2 { margin: 48px 0 12px; }
+    h3 { font-size: 1.125rem; margin: 28px 0 10px; }
     p { margin-bottom: 14px; }
-    a { color: var(--blue); text-decoration: none; }
-    p a, li a, td a, th a, figcaption a, .toc a { text-decoration: underline; text-underline-offset: 2px; }
+    a { color: var(--ink); text-decoration: none; }
+    p a, li a, td a, th a, figcaption a { text-decoration: underline; text-underline-offset: 2px; }
     [id] { scroll-margin-top: 12px; }
     sup { font-size: 12px; line-height: 0; }
     code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 2px 5px; border-radius: 3px; }
@@ -36,9 +43,7 @@
     ul.plain, ol.steps { padding-left: 22px; margin-bottom: 14px; }
     ul.plain li { margin-bottom: 8px; }
     ol.steps li { margin-bottom: 12px; }
-    .toc { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 12px 18px; margin-top: 28px; }
-    .toc ol { padding-left: 20px; columns: 2; column-gap: 32px; }
-    .toc li { padding: 4px 0; break-inside: avoid; }
+    .art-toc .toc-h { font: 700 1rem var(--f-body); letter-spacing: 0; margin: 0 0 8px; }
     .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
     .b-no { background: var(--red-12); color: var(--red); }
     .b-part { background: var(--amber-12); color: var(--amber); }
@@ -111,8 +116,7 @@
     .still { margin: 16px 0 24px; }
     .still img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
     @media (max-width: 600px) {
-      .wrap { padding-top: 28px; }
-      .toc ol { columns: 1; }
+      .wrap { padding-top: calc(3.5rem + 20px); }
       .fig { padding: 10px 6px; }
       details { padding: 4px 8px; }
       details .fig { padding: 0; border: 0; }
@@ -150,6 +154,18 @@
 <!-- /share:meta -->
 </head>
 <body>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
 <main class="wrap">
 
   <h1>Ethereum Keys: How They Work, How They Break, What to Do</h1>
@@ -176,7 +192,8 @@
     </ul>
   </section>
 
-  <nav class="toc" aria-label="Contents">
+  <nav class="art-toc" aria-label="Contents">
+    <h2 class="toc-h">Contents</h2>
     <ol>
       <li><a href="#checklist">Check your prefix and act</a></li>
       <li><a href="#creds">What the prefixes mean</a></li>
@@ -630,6 +647,16 @@
 </div>
 <!-- /share:bar -->
 </main>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 <script type="module">
   // Links from other pages may point inside a closed section: open it first.
   const reveal = () => {
