@@ -23,6 +23,6 @@ python3 scripts/found.py ping https://DOMAIN/ --key "$(cat KEY.txt)" --dry-run  
 ## Then the agent's part
 
 - WebSearch (not Google: confirm indexing in Search Console and Bing Webmaster) `site:DOMAIN`, the brand name, and 5 page topics; record hits in a dated table (date | query | hit url | snippet).
-- Ask other agents (ChatGPT / Perplexity / Grok when available) the same topics; note whether the site is cited.
+- Ask other agents (ChatGPT / Perplexity / Grok when available) the same topics; note whether the site is cited. Use an agent with no local context: a Codex run on the fleet host already knows the domain, fetches the pages itself and reports a false "cited" (seen 12-27). Count only what its searches return.
 - Recheck every 3 h at first, doubling the gap while nothing changes, up to weekly; reset the gap on any change.
 

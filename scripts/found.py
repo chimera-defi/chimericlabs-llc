@@ -84,7 +84,8 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
         if url in urls_seen:
             continue
         urls_seen.add(url)
-        if Metadata(head).url not in ("", url):
+        canon = Metadata(head).url
+        if canon and urljoin(url, canon) != url:
             continue  # canonical points elsewhere: not ours to list
         close = HEAD_END.search(src)
         if not close:
