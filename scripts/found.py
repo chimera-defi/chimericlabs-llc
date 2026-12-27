@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
-"""Make chimericlabs.xyz easy for search engines and agents to find.
-
-  found.py apply SITE_DIR --base URL [--repo DIR]  canonical, JSON-LD, RSS link, sitemap URLs, feed.xml
-  found.py audit BASE_URL                          check a live site against its sitemap
-  found.py ping BASE_URL --key KEY [--dry-run]     IndexNow ping with every sitemap URL
-  found.py --selftest                              one temp-dir test of apply
-"""
-import argparse, json, posixpath, re, subprocess, sys, tempfile
+"""found.py apply SITE_DIR --base URL [--repo DIR] | audit BASE_URL | ping BASE_URL --key KEY [--dry-run] | --selftest"""
+import argparse, json, posixpath, re, socket, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -15,16 +9,20 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
-
 sys.path.insert(0, str(Path(__file__).parent))
 from check_orphans import has_meta_refresh, inside_root  # noqa: E402
 from seo import HEAD_END, Metadata  # noqa: E402
 from share import attrs, meta_map, pages, write_inside  # noqa: E402
-
 BOTS = ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot")
+_ga = socket.getaddrinfo
+def _ga_v4first(host, port, *a, **k):
+    res = list(_ga(host, port, *a, **k))
+    v4 = [r for r in res if r[0] == socket.AF_INET]
+    return v4 + [r for r in res if r[0] != socket.AF_INET] or res
+socket.getaddrinfo = _ga_v4first
 SM = "http://www.sitemaps.org/schemas/sitemap/0.9"
 CANON = re.compile(r"""<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>""", re.I)
-RSSALT = re.compile(r"""<link\b[^>]*\brel\s*=\s*["'][^"']*alternate[^"']*["'][^>]*type\s*=\s*["']application/rss\+xml["']""", re.I)
+RSSALT = re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*alternate[^"']*["'])(?=[^>]*type\s*=\s*["']application/rss\+xml["'])[^>]*>""", re.I)
 LDJSON = re.compile(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>""", re.I)
 def head_of(src):
     parts = HEAD_END.split(src, maxsplit=1)
@@ -180,7 +178,7 @@ def audit_cmd(base):
     print(f"sitemap.xml {status}")
     if status != 200:
         return 1
-    locs = [n.text.strip() for n in ET.fromstring(text).getroot().findall(".//{*}loc") if n.text]
+    locs = [n.text.strip() for n in ET.fromstring(text).findall(".//{*}loc") if n.text]
     def one(url):
         st, body = fetch(url)
         metas = meta_map(body)
@@ -222,7 +220,7 @@ def ping_cmd(base, key, dry):
         print(f"sitemap.xml {status}", file=sys.stderr)
         return 1
     locs = []
-    for n in ET.fromstring(text).getroot().findall(".//{*}loc"):
+    for n in ET.fromstring(text).findall(".//{*}loc"):
         if n.text and n.text.strip() not in locs:
             locs.append(n.text.strip())
     payload = {"host": urlsplit(base).netloc, "key": key, "keyLocation": base + key + ".txt", "urlList": locs[:10000]}

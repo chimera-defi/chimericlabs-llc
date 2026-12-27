@@ -1,0 +1,18 @@
+# get-found: run the SEO pass and check the engines found us
+
+## Run it on a site
+
+```bash
+python3 scripts/found.py apply SITE_DIR --base https://DOMAIN/ --repo .   # markup + sitemap URLs + feed.xml
+python3 scripts/found.py --selftest                                        # one temp-dir test of apply
+python3 scripts/found.py audit https://DOMAIN/                             # live-site check; exit 1 on problems
+python3 scripts/found.py ping https://DOMAIN/ --key "$(cat KEY.txt)" --dry-run   # IndexNow, dry only
+```
+
+`apply` adds canonical, JSON-LD (Article under research/, else WebPage), the RSS alternate link and missing sitemap URLs; it never touches anything else and is idempotent. Feed dates fall back to the source file's first git commit (`--repo DIR`). `ping` without `--dry-run` really notifies IndexNow.
+
+## Then the agent's part
+
+- WebSearch `site:DOMAIN`, the brand name, and 5 page topics; record hits in a dated table (date | query | hit url | snippet).
+- Ask other agents (ChatGPT / Perplexity / Grok when available) the same topics; note whether the site is cited.
+- Recheck every 3 h at first, doubling the gap while nothing changes, up to weekly; reset the gap on any change.
