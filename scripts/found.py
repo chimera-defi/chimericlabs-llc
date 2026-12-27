@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """found.py apply SITE_DIR --base URL [--repo DIR] | audit BASE_URL | ping BASE_URL --key KEY [--dry-run] | --selftest"""
-import argparse, json, posixpath, re, socket, subprocess, sys, tempfile
+import argparse, json, posixpath, re, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -14,12 +14,6 @@ from check_orphans import has_meta_refresh, inside_root  # noqa: E402
 from seo import HEAD_END, Metadata  # noqa: E402
 from share import attrs, meta_map, pages, write_inside  # noqa: E402
 BOTS = ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot")
-_ga = socket.getaddrinfo
-def _ga_v4first(host, port, *a, **k):
-    res = list(_ga(host, port, *a, **k))
-    v4 = [r for r in res if r[0] == socket.AF_INET]
-    return v4 + [r for r in res if r[0] != socket.AF_INET] or res
-socket.getaddrinfo = _ga_v4first
 SM = "http://www.sitemaps.org/schemas/sitemap/0.9"
 CANON = re.compile(r"""<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>""", re.I)
 RSSALT = re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*alternate[^"']*["'])(?=[^>]*type\s*=\s*["']application/rss\+xml["'])[^>]*>""", re.I)
@@ -89,6 +83,8 @@ def apply_cmd(site_dir, base, repo_arg):
         if url in urls_seen:
             continue
         urls_seen.add(url)
+        if Metadata(head).url not in ("", url):
+            continue  # canonical points elsewhere: not ours to list
         close = HEAD_END.search(src)
         if not close:
             continue
@@ -102,6 +98,8 @@ def apply_cmd(site_dir, base, repo_arg):
                 payload = Metadata(head2).schema(kind)
             except KeyError:
                 payload = {"@context": "https://schema.org", "@type": kind, "url": url}
+            if kind == "WebPage":
+                payload["name"] = Metadata(head2).headline or p.stem
             add += ('<script type="application/ld+json" id="seo-ld">' + json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c") + "</script>\n")
         if not RSSALT.search(head2):
             add += f'<link rel="alternate" type="application/rss+xml" href="{escape(base + "feed.xml")}">\n'
@@ -116,7 +114,8 @@ def apply_cmd(site_dir, base, repo_arg):
         first = last = None
         if rel:
             first, last = dates(rel)
-        feed.append({"url": url, "title": title, "desc": desc, "when": when or first, "lastmod": last})
+        if url.removeprefix(base).startswith("research/"):  # articles; video and demo pages stay in the sitemap only
+            feed.append({"url": url, "title": title, "desc": desc, "when": when or first})
         if url not in have:
             have.add(url)
             missing.append(url)
@@ -126,9 +125,9 @@ def apply_cmd(site_dir, base, repo_arg):
             loc = entry.find(f"{{{SM}}}loc")
             rel = source_rel(repo, loc.text, base) if loc is not None and loc.text else None
             last = dates(rel)[1] if rel else None
-            for old in entry.findall(f"{{{SM}}}lastmod"):
-                entry.remove(old)
-            if last:
+            if last:  # no git date: keep whatever is there
+                for old in entry.findall(f"{{{SM}}}lastmod"):
+                    entry.remove(old)
                 ET.SubElement(entry, f"{{{SM}}}lastmod").text = last
         existing = {n.text for n in root_el.findall(f".//{{{SM}}}loc")}
         for url in missing:
@@ -158,7 +157,7 @@ def feed_xml(base, items, root):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
             f"<title>ChimericLabs</title><link>{escape(base)}</link><description>{escape(desc)}</description>\n"
             f"{body}</channel></rss>\n")
-def fetch(url, ua="opencode-audit/1.0", timeout=30):
+def fetch(url, ua="found-audit/1.0", timeout=30):
     try:
         with urlopen(Request(url, headers={"User-Agent": ua}), timeout=timeout) as r:
             return r.status, r.read().decode("utf-8", "replace")

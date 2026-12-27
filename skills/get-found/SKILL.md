@@ -1,3 +1,8 @@
+---
+name: get-found
+description: Use when checking or improving how a static site is found by search engines and AI agents (sitemap, canonical, JSON-LD, feed, IndexNow, live audit, recurring search check).
+---
+
 # get-found: run the SEO pass and check the engines found us
 
 ## Run it on a site
@@ -9,10 +14,11 @@ python3 scripts/found.py audit https://DOMAIN/                             # liv
 python3 scripts/found.py ping https://DOMAIN/ --key "$(cat KEY.txt)" --dry-run   # IndexNow, dry only
 ```
 
-`apply` adds canonical, JSON-LD (Article under research/, else WebPage), the RSS alternate link and missing sitemap URLs; it never touches anything else and is idempotent. Feed dates fall back to the source file's first git commit (`--repo DIR`). `ping` without `--dry-run` really notifies IndexNow.
+`apply` adds canonical, JSON-LD (Article under research/, else WebPage) and the RSS alternate link to pages lacking them, adds self-canonical pages to the sitemap, sets sitemap lastmod from git, and writes feed.xml from research/ pages. Run it on a build copy, not on sources. Feed dates fall back to the source file's first git commit (`--repo DIR`). `ping` without `--dry-run` really notifies IndexNow.
 
 ## Then the agent's part
 
-- WebSearch `site:DOMAIN`, the brand name, and 5 page topics; record hits in a dated table (date | query | hit url | snippet).
+- WebSearch (not Google: confirm indexing in Search Console and Bing Webmaster) `site:DOMAIN`, the brand name, and 5 page topics; record hits in a dated table (date | query | hit url | snippet).
 - Ask other agents (ChatGPT / Perplexity / Grok when available) the same topics; note whether the site is cited.
 - Recheck every 3 h at first, doubling the gap while nothing changes, up to weekly; reset the gap on any change.
+

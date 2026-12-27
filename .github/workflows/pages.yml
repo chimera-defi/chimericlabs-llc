@@ -127,5 +127,7 @@ jobs:
         run: SITE_HASHES=page-hashes.txt bash scripts/check_live_pages.sh _site "${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}"
 
       - name: IndexNow ping
+        # Not on the daily cron: IndexNow is for changed pages.
+        if: github.event_name != 'schedule'
         # Tell the engines the site changed; a failure here must not fail the deploy.
         run: python3 scripts/found.py ping https://chimericlabs.xyz --key "$(cat 7ea1dfa92651595975ab803142467201.txt)" || echo "ping failed; continuing"
