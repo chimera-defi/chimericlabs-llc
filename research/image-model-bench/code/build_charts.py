@@ -86,7 +86,7 @@ def chart(pts, cid, xlab, ylab, xt, ylo, yhi, title, desc, xk='cost', yk='qualit
         pos[p['model']] = (x, y)
     line = [pos[p['model']] for p in fp]
     if step:  # a staircase from the baseline to the right edge, so a one-model frontier still draws
-        line = [(line[0][0], H - B)] + [c for i, (x, y) in enumerate(line) for c in ((x, y), (line[i + 1][0] if i + 1 < len(line) else W - Rr, y))]
+        line = [(line[0][0], T if ylog else H - B)] + [c for i, (x, y) in enumerate(line) for c in ((x, y), (line[i + 1][0] if i + 1 < len(line) else W - Rr, y))]
     o.append('<polyline class="pf" points="' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in line) + '"/>')
     placed = [(pos[p['model']][0]-11, pos[p['model']][1]-11, pos[p['model']][0]+11, pos[p['model']][1]+11) for p in pts]
     for p in sorted(pts, key=lambda p: p['model'] not in fr):
@@ -96,16 +96,20 @@ def chart(pts, cid, xlab, ylab, xt, ylo, yhi, title, desc, xk='cost', yk='qualit
             tip += '\nfirst and second run: ' + ', '.join(f'{a} then {b}' for a, b in p['pass3']['repeat_runs'])
             tip += ''.join(f'\n{k} {v}' for k, v in zip(('wide wolf plate', 'same character'), p['pass3']['cine_pair']))
         if p.get('note'): tip += '\n' + p['note']
-        if not p.get('tip'): tip += '\n' + ('on the frontier' if on else 'beaten on this chart')
+        tip += '\n' + ('on the frontier' if on else 'beaten on this chart')
         o.append(f'<circle class="{"pb" if on else "pd"}" cx="{x:.1f}" cy="{y:.1f}" r="{radii[not on]}" tabindex="0" data-model="{html.escape(p["model"])}" data-family="{family(p["model"])}" data-x="{p[xk]:g}" data-y="{p[yk]:g}" data-tip="{html.escape(tip)}" aria-label="{html.escape(tip.replace(chr(10), ", "))}"/>')
         name = p.get('label') or p['model'].replace('gpt-image-', 'gpt-img-') + (' (unscored)' if p.get('unscored') else '')
         w = 7.2 * len(name)
-        for dx, dy, anc in ([(12, -10, 'start'), (12, 22, 'start')] if step else []) + [(14, 5, 'start'), (-14, 5, 'end'), (0, -16, 'middle'), (0, 28, 'middle'), (14, -14, 'start'), (-14, 22, 'end'), (14, 22, 'start'), (-14, -14, 'end')] + ([(14, -6, 'start'), (0, 30, 'middle')] if cls else []):
+        for dx, dy, anc in ([(12, -10, 'start'), (12, 22, 'start')] if step else []) + [(14, 5, 'start'), (-14, 5, 'end'), (0, -16, 'middle'), (0, 28, 'middle'), (14, -14, 'start'), (-14, 22, 'end'), (14, 22, 'start'), (-14, -14, 'end')] + ([(14, -6, 'start'), (0, 30, 'middle'), (14, 18, 'start'), (14, 34, 'start'), (-14, 34, 'end')] if cls else []):
             lx = x + dx; x0 = lx if anc == 'start' else lx - w if anc == 'end' else lx - w / 2
             box = (x0, y + dy - 12, x0 + w, y + dy + 4)
             if x0 < (L if cls else 4) or x0 + w > W - 4 or box[1] < 2: continue
             if any(not (box[2] < b[0] or box[0] > b[2] or box[3] < b[1] or box[1] > b[3]) for b in placed): continue
             placed.append(box); o.append(f'<text class="{"pl" if on else "pl2"}" data-model="{html.escape(p["model"])}" x="{lx:.1f}" y="{y+dy:.1f}" text-anchor="{anc}">{html.escape(name)}</text>'); break
+        else:
+            if cls:  # a crowded phone chart: a shorter name, left of the dot, into the tick margin
+                short = name.replace('gemini-', '')
+                o.append(f'<text class="{"pl" if on else "pl2"}" data-model="{html.escape(p["model"])}" x="{x-10:.1f}" y="{y+22:.1f}" text-anchor="end">{html.escape(short)}</text>')
     o.append('</svg>')
     return '\n'.join(o), len(fr)
 
@@ -124,7 +128,7 @@ isc, n2 = chart(img + [instant], 'cic', 'Median seconds to finish (log scale)', 
 vsq, n3 = chart(vid, 'cvs', 'Median seconds to finish (log scale)', 'Quality (mean of identity, motion, clean; 0 to 5)', [50, 70, 100, 150, 200], 2, 5,
                 'Quality against seconds per clip', 'Video models: median generation time against quality.', xk='secs', xf=sec_t)
 vsc, n4 = chart(vid, 'cvc', 'Median seconds to finish (log scale)', 'Cost per second of video', [50, 70, 100, 150, 200], .015, .2,
-                'Cost against seconds per clip', 'Video models: cost per second of video against generation time. Lower left is better.', xk='secs', yk='cost', xf=lambda t: f'{t:g}', ylog=True, yt=[.02, .05, .1, .2])
+                'Cost against seconds per clip', 'Video models: cost per second of video against generation time. Lower left is better.', xk='secs', yk='cost', xf=lambda t: f'{t:g}', ylog=True, yt=[.02, .05, .1, .2], step=True)
 # second test (25 Nov): score against API cost per usable image, drawn wide and narrow so phone text stays readable
 RC = [dict(model=m['model'], label=m['label'], cost=m['usd_per_usable'], quality=m['score'],
            tip=f"{m['model']}\nscore {m['score']:.2f} of 5\n{m['usable']} of {m['images']} images usable\n${m['usd_per_usable']:.4f} per usable image")
