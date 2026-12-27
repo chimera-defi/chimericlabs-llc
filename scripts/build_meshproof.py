@@ -338,7 +338,7 @@ def block_paid():
 <div class="stat" role="listitem"><b>{esc(str(s['topThreePct']))}%</b><span>to the top three sellers</span></div>
 </div>
 <p>Most buyers' money stayed with one seller. Those who sent at least {esc(str(s['thresholdPct']))}% of their spend to a single seller made up {esc(str(s['loyalPct']))}% of volume.</p>
-<details><summary>Buyers, rewards and the dashboard</summary>
+<details open><summary>Buyers, rewards and the dashboard</summary>
 <ul>
 <li>The top three buyers made up {esc(str(s['topThreeBuyersPct']))}% of volume.</li>
 <li>No settlement had the same buyer and seller address.</li>
@@ -405,7 +405,7 @@ def block_tracked():
     yield f"""<section id="tracked">
 <h2>Tracked, not compared</h2>
 <p>These sell compute, training, tokens or payment rails rather than inference per call. Some have moved, closed or post no price page.</p>
-<details><summary>All {len(data['tracked'])} projects, with the reason</summary>
+<details open><summary>All {len(data['tracked'])} projects, with the reason</summary>
 <ul class="cols">
 {items}</ul>
 </details>
