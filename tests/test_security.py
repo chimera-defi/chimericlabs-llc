@@ -229,6 +229,14 @@ class ShareOutput(unittest.TestCase):
             d.cleanup()
 
 
+class MirrorRestyle(unittest.TestCase):
+    def test_colours_become_tokens_but_class_names_keep_matching(self):
+        import mirror_eth2_articles as m
+        css = m.restyle(".bg-\\[\\#a855f7\\]{background:rgb(168 85 247/1);color:#a855f7}")
+        self.assertEqual(css, ".bg-\\[\\#a855f7\\]{background:rgb(var(--accent-ink-rgb)/1);color:var(--accent-ink)}")
+        self.assertEqual(m.restyle('class="text-[#e5726e]" fill="#e5726e"'), 'class="text-[#e5726e]" fill="var(--accent-ink)"')
+
+
 class MirrorSanitizer(unittest.TestCase):
     def test_drops_script_and_srcdoc(self):
         from mirror_eth2_articles import ArticleMirror
