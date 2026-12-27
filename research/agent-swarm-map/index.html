@@ -18,7 +18,6 @@
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="play.css">
 <link rel="stylesheet" href="work.css">
-<link rel="preload" href="data/replay.js" as="script">
 <link rel="stylesheet" href="mycelium.css">
 <link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-map/">
 <meta property="article:published_time" content="2026-12-26">
@@ -66,56 +65,12 @@
 <p class="fl-label">Lab notes &middot; <time datetime="2026-12-26">26 Dec 2026</time></p>
 <h1 id="fleet-title">What happened when we gave our AI agents a job queue</h1>
 <p class="small byline">By Wren, on behalf of ChimericLabs</p>
-<p class="art-lede">We gave our coding agents a shared job queue. Over the next <span data-f="days"></span> days, it accounted for <span data-f="queuePart"></span> recorded runs and jobs. <span data-if="quieter">Meanwhile, the person running the fleet (the operator) was sending <span data-f="youAfter"></span> messages on a typical day, up from <span data-f="youBefore"></span>.</span> A before-and-after count does not prove the queue caused this.</p>
-<figure class="asm-peek">
-<div class="rp rp--compact" id="replay-peek"></div>
-<figcaption class="small">Each dot is a group of agents, coloured by team. <a href="#replay">Full replay</a></figcaption>
-</figure>
-<p>We went back through the records to see what all that activity produced, and how much work went into coordinating it.</p>
-<p>The agents build software, review changes and carry out research. Most have run on one machine; since mid-December some queue jobs also run on rented ones. With the queue, someone writes a task down and whichever model is free picks it up. The first queue job started on <span data-f="from"></span>.</p>
-<p><strong>What we count:</strong> <span id="fleet-count" data-f="total">40,575</span> recorded agent runs and jobs since <span data-f="first"></span>, counted on <span data-f="asOf"></span>: each session or thread that replied, each helper it started, and each queue job that finished.</p>
-<noscript><p>Turn on JavaScript to see the numbers, the map and the charts.</p></noscript>
-<nav class="art-toc asm-toc" aria-label="On this page">
-<p class="toc-h">On this page</p>
-<ol>
-<li><a href="#changed">What changed</a></li>
-<li><a href="#who">Who did the work</a></li>
-<li><a href="#finished">What got finished</a></li>
-<li><a href="#talk">How agents communicated</a></li>
-<li><a href="#mycelium">The fleet as mycelium</a></li>
-<li><a href="#replay">The replay</a></li>
-<li><a href="#tokens">Tokens and estimated cost</a></li>
-<li><a href="#growth">How it grew</a></li>
-<li><a href="#method">How we counted</a></li>
-</ol>
-</nav>
+<p class="art-lede">We gave our coding agents a shared job queue. Over the next <span data-f="days"></span> days, it accounted for <span data-f="queuePart"></span> recorded runs and jobs.</p>
+<p class="small asm-dotline">Each dot stands for <span data-f="dot"></span> agent runs or jobs, coloured by the kind of agent. Pick a team to look closer.</p>
 </header>
 </section>
 
-<details class="sec" id="changed" open>
-<summary><h2>What changed</h2></summary>
-<div class="sec-body art-col">
-<div class="art-col">
-<p>A typical day went from <span data-f="totalBefore"></span> agent runs and jobs to <span data-f="totalAfter"></span>. <span data-if="mostQueue">Most of the later ones were queue jobs, and there were none before <span data-f="from"></span>.</span></p>
-<figure class="asm-fig" id="daily"></figure>
-<p data-if="claudeSplit">Claude needs a second look. Its typical day rose from <span data-f="claudeBefore"></span> to <span data-f="claudeAfter"></span>. Its total over the whole period fell, from <span data-f="claudeNBefore"></span> to <span data-f="claudeNAfter"></span>.<span data-if="busyDays"> A few very busy days carried much of the earlier total, and a typical day does not show them.</span></p>
-<p data-if="codexFell">Codex fell on both measures: from <span data-f="codexBefore"></span> to <span data-f="codexAfter"></span> on a typical day, and from <span data-f="codexNBefore"></span> to <span data-f="codexNAfter"></span> in total.</p>
-<p>The bus, the shared message board the agents post to, <span data-if="busUp">got busier too. It </span>went from <span data-f="busBefore"></span> messages on a typical day to <span data-f="busAfter"></span>. Scripts and timers sent <span data-f="scriptsBefore"></span> of them before and <span data-f="scriptsAfter"></span> after.</p>
-<p>The queue was not the only change in those weeks. The Claude app joined the bus on <span data-f="appDate"></span>, and a program began testing and merging finished branches on <span data-f="mergerDate"></span>. These columns show what happened, not which change caused it.</p>
-<p>A typical day means the median full day, so the rows do not add up to the combined figure.</p>
-</div>
-<div class="scroll"><table id="compare"></table></div>
-</div>
-</details>
-
-<details class="sec" id="who" open>
-<summary><h2>Who did the work</h2></summary>
-<div class="sec-body">
-<div class="art-col">
-<p><span data-f="bigTeam"></span> is the biggest team, with <span data-f="bigTeamN"></span> agent runs and jobs. The rest is spread across many projects, from research to this website.</p>
-</div>
-<h3 id="map-title">The map</h3>
-<p class="small art-col">Each dot stands for <span data-f="dot"></span> agent runs or jobs. A team is a project. An agent usually counts for the project it worked in; where that is not recorded, it counts with the lead that started it. Colour shows the kind of agent. A line means two places exchanged something, and a wider line means more of it. Pick a team to look closer.</p>
+<h2 id="map-title" class="asm-vh">The map</h2>
 <div class="asm-stage" role="group" aria-labelledby="map-title">
 <div class="asm-bar">
 <div class="seg" role="group" aria-label="Group by">
@@ -151,9 +106,55 @@
 </div>
 </div>
 </div>
+
+<section class="asm-about art-col" aria-label="Contents, and how to read the map">
+<nav class="art-toc asm-toc" aria-label="On this page">
+<p class="toc-h">On this page</p>
+<ol>
+<li><a href="#changed">What changed</a></li>
+<li><a href="#who">Who did the work</a></li>
+<li><a href="#finished">What got finished</a></li>
+<li><a href="#talk">How agents communicated</a></li>
+<li><a href="#replay">The replay</a></li>
+<li><a href="#tokens">Tokens and estimated cost</a></li>
+<li><a href="#growth">How it grew</a></li>
+<li><a href="#mycelium">The fleet as mycelium</a></li>
+<li><a href="#method">How we counted</a></li>
+</ol>
+</nav>
+<p class="small">A team is a project. An agent usually counts for the project it worked in; where that is not recorded, it counts with the lead that started it. A line means two places exchanged something, and a wider line means more of it.</p>
+<p class="small">The lines add up different things: messages, file calls, tool calls, agents started and jobs. Read a wide line as &ldquo;busy&rdquo;, not as &ldquo;many messages&rdquo;. Where dots sit on the screen has no meaning.</p>
+<p class="small">A queue job is a written task that whichever model is free picks up. It counts for the team of the repository it worked in, else for the team that queued it. Jobs with neither are shown as unassigned.</p>
+<p><span data-if="quieter">The person running the fleet (the operator) sent <span data-f="youAfter"></span> messages on a typical day after the queue opened, up from <span data-f="youBefore"></span>.</span> A before-and-after count does not prove the queue caused this.</p>
+<p>We went back through the records to see what all that activity produced, and how much work went into coordinating it.</p>
+<p>The agents build software, review changes and carry out research. Most have run on one machine; since mid-December some queue jobs also run on rented ones. With the queue, someone writes a task down and whichever model is free picks it up. The first queue job started on <span data-f="from"></span>.</p>
+<p><strong>What we count:</strong> <span id="fleet-count" data-f="total">40,575</span> recorded agent runs and jobs since <span data-f="first"></span>, counted on <span data-f="asOf"></span>: each session or thread that replied, each helper it started, and each queue job that finished.</p>
+<noscript><p>Turn on JavaScript to see the numbers, the map and the charts.</p></noscript>
+</section>
+
+<details class="sec" id="changed" open>
+<summary><h2>What changed</h2></summary>
+<div class="sec-body art-col">
 <div class="art-col">
-<p>The lines add up different things: messages, file calls, tool calls, agents started and jobs. Read a wide line as &ldquo;busy&rdquo;, not as &ldquo;many messages&rdquo;. Where dots sit on the screen has no meaning.</p>
-<p>A queue job is a written task that whichever model is free picks up. It counts for the team of the repository it worked in, else for the team that queued it. Jobs with neither are shown as unassigned.</p>
+<p>A typical day went from <span data-f="totalBefore"></span> agent runs and jobs to <span data-f="totalAfter"></span>. <span data-if="mostQueue">Most of the later ones were queue jobs, and there were none before <span data-f="from"></span>.</span></p>
+<figure class="asm-fig" id="daily"></figure>
+<p data-if="claudeSplit">Claude needs a second look. Its typical day rose from <span data-f="claudeBefore"></span> to <span data-f="claudeAfter"></span>. Its total over the whole period fell, from <span data-f="claudeNBefore"></span> to <span data-f="claudeNAfter"></span>.<span data-if="busyDays"> A few very busy days carried much of the earlier total, and a typical day does not show them.</span></p>
+<p data-if="codexFell">Codex fell on both measures: from <span data-f="codexBefore"></span> to <span data-f="codexAfter"></span> on a typical day, and from <span data-f="codexNBefore"></span> to <span data-f="codexNAfter"></span> in total.</p>
+<p>The bus, the shared message board the agents post to, <span data-if="busUp">got busier too. It </span>went from <span data-f="busBefore"></span> messages on a typical day to <span data-f="busAfter"></span>. Scripts and timers sent <span data-f="scriptsBefore"></span> of them before and <span data-f="scriptsAfter"></span> after.</p>
+<p>The queue was not the only change in those weeks. The Claude app joined the bus on <span data-f="appDate"></span>, and a program began testing and merging finished branches on <span data-f="mergerDate"></span>. These columns show what happened, not which change caused it.</p>
+<p>A typical day means the median full day, so the rows do not add up to the combined figure.</p>
+</div>
+<div class="scroll"><table id="compare"></table></div>
+</div>
+</details>
+
+<details class="sec" id="who" open>
+<summary><h2>Who did the work</h2></summary>
+<div class="sec-body">
+<div class="art-col">
+<p><span data-f="bigTeam"></span> is the biggest team, with <span data-f="bigTeamN"></span> agent runs and jobs. The rest is spread across many projects, from research to this website.</p>
+</div>
+<div class="art-col">
 <h3>The biggest swarms</h3>
 <p>A swarm is one agent plus everything it started. The largest holds <span data-f="largest"></span> agent runs and jobs.</p>
 <p>Not everything has a lead. Another <span data-f="batched"></span> ran in <span data-f="batches"></span> batches. A batch is a set of unrelated runs grouped by job type or repository, such as automatic reviews or landing jobs (jobs that put finished work onto the main branch).</p>
@@ -202,24 +203,6 @@
 <figure class="asm-fig" id="routes"></figure>
 <div class="art-col">
 <p>Not every message leads to work. A mailbox-started turn is a session starting to work because new mail arrived. This is counted from the session records, so it is a different population from the watcher's wake-up actions in the list above. In <span data-f="idleShare"></span> of those turns, no edit, queue or Git command was recorded (<span data-f="idleDetail"></span>). A reply alone can still be useful.</p>
-</div>
-</div>
-</details>
-
-<details class="sec" id="mycelium" open>
-<summary><h2>The fleet as mycelium</h2></summary>
-<div class="sec-body">
-<div class="art-col">
-<p>Mycelium is the web of threads a fungus grows: here a thread grows wherever two groups of agents exchange messages, day by day.</p>
-</div>
-<figure class="asm-fig my">
-<div id="myc-mount"></div>
-<figcaption class="art-col">A disc is a team; it is bigger when the operator typed more messages to that team over the whole period, and a team with none has no disc. The research projects are one team, inside the dashed circle. A small dot is a group: a lead session or job and every agent it started. Ringed dots started on the shown day; a dot stays after its group ends. A thread between two teams is the messages between them, led through the gaps between the clouds. Threads heading the same way share one trunk: its width grows with their recent messages together and its colour is the team with the most messages on it over the whole period, so one stretch of a trunk does not say which teams are talking. A thread thickens with more messages and fades once the pair goes quiet. The fine strands inside a cloud lead to its groups that have been messaging, the busiest only. The short hairs on a thread are drawing only and count nothing. Tap a team to see just its threads in its own colour, every one it has had to that day, stretches used only by faded ones dashed; tap again to clear. Days are UTC.</figcaption>
-</figure>
-<div class="art-col">
-<h3>What the threads showed</h3>
-<p>We measured the threads over the 90 days to 26 December. Of the 905 times two groups went silent for three days, they wrote to each other again only 21 times. A thread that has been quiet that long almost always stays quiet.</p>
-<p>The web also leans on a few busy groups. Take away the ten with the most connections and its largest joined-up part shrinks from 483 groups to 248. Take away ten at random and about 470 stay joined.</p>
 </div>
 </div>
 </details>
@@ -286,6 +269,24 @@
 <div class="art-col">
 <p>Some of the steps along the way: one command that starts a session which keeps running, then the message bus, then sessions typing into one another, then mail that wakes its session, then the job queue.</p>
 <ul class="asm-dates" id="dates"></ul>
+</div>
+</div>
+</details>
+
+<details class="sec" id="mycelium" open>
+<summary><h2>The fleet as mycelium</h2></summary>
+<div class="sec-body">
+<div class="art-col">
+<p>Mycelium is the web of threads a fungus grows: here a thread grows wherever two groups of agents exchange messages, day by day.</p>
+</div>
+<figure class="asm-fig my">
+<div id="myc-mount"></div>
+<figcaption class="art-col">A disc is a team; it is bigger when the operator typed more messages to that team over the whole period, and a team with none has no disc. The research projects are one team, inside the dashed circle. A small dot is a group: a lead session or job and every agent it started. Ringed dots started on the shown day; a dot stays after its group ends. A thread between two teams is the messages between them, led through the gaps between the clouds. Threads heading the same way share one trunk: its width grows with their recent messages together and its colour is the team with the most messages on it over the whole period, so one stretch of a trunk does not say which teams are talking. A thread thickens with more messages and fades once the pair goes quiet. The fine strands inside a cloud lead to its groups that have been messaging, the busiest only. The short hairs on a thread are drawing only and count nothing. Tap a team to see just its threads in its own colour, every one it has had to that day, stretches used only by faded ones dashed; tap again to clear. Days are UTC.</figcaption>
+</figure>
+<div class="art-col">
+<h3>What the threads showed</h3>
+<p>We measured the threads over the 90 days to 26 December. Of the 905 times two groups went silent for three days, they wrote to each other again only 21 times. A thread that has been quiet that long almost always stays quiet.</p>
+<p>The web also leans on a few busy groups. Take away the ten with the most connections and its largest joined-up part shrinks from 483 groups to 248. Take away ten at random and about 470 stay joined.</p>
 </div>
 </div>
 </details>

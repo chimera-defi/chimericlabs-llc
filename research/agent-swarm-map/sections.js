@@ -46,9 +46,6 @@ function initSections() {
     }, { rootMargin: margin });
     seen.observe(el);
   }
-  // the small plate beside the opening is there from the start, so its file is asked for at once
-  const plate = $("replay-peek");
-  if (plate) replayData().then(() => { window.mountReplay(plate, { compact: true }); }, () => { plate.parentNode.hidden = true; });
   near($("finished"), work, "900px");
   near($("talk"), work, "900px");
   near($("method"), work, "900px");
@@ -64,8 +61,8 @@ function initSections() {
   function target(hash) {
     const d = named(hash);
     if (d) return { box: d, at: d };
-    const map = /^#(team|job|kind|repo)(\.|$)/.test(hash) && document.querySelector("#who .asm-stage");
-    return map ? { box: $("who"), at: map } : null;
+    const map = /^#(team|job|kind|repo)(\.|$)/.test(hash) && document.querySelector(".asm-stage");
+    return map ? { at: map } : null;
   }
   // Work and replay mount above later sections and move them. The place is held until the reader takes over.
   let held = null;
@@ -75,7 +72,7 @@ function initSections() {
   function go(hash) {
     const t = target(hash);
     if (!t) return;
-    t.box.open = true;
+    if (t.box) t.box.open = true;
     held = t.at;
     hold();
     Promise.all([work(), replay()]).then(hold);

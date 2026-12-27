@@ -11,20 +11,7 @@
 /* — the opening: the header and contents are the shared article sheet's — */
 .asm-intro .art-head { margin-top: var(--space-4); }
 .asm-stage { scroll-margin-top: 0.5rem; }
-.asm-peek figcaption a { white-space: nowrap; }
 .asm-byline { margin-top: var(--space-3); }
-
-/* — the replay plate: after the first paragraph, or at the right of the opening text from 900px — */
-.art .asm-peek { margin-top: var(--space-6); }
-.asm-peek figcaption { margin-top: var(--space-2); }
-@media (min-width: 900px) {
-  /* the title keeps the full width; the plate starts level with the opening paragraph, never above the title */
-  .asm-intro { display: grid; grid-template-columns: minmax(0, 1fr) clamp(18rem, 38%, 28rem); column-gap: var(--space-7); align-items: start; padding-top: var(--space-4); }
-  .asm-intro .art-head { display: contents; }
-  .asm-intro .art-head > * { grid-column: 1; }
-  .asm-intro .art-head > :is(.fl-label, h1, .byline) { grid-column: 1 / -1; max-width: 46rem; }
-  .art .asm-peek { grid-column: 2; grid-row: 4 / span 5; margin-top: var(--space-4); }
-}
 
 /* — the first picture: stacked columns, one a day — */
 .chart-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: 1rem; color: var(--ink-2); }
@@ -91,7 +78,10 @@
 .sec-body > :first-child { margin-top: 0; }
 
 /* — the map: one square plate, its controls above, its key beside or below — */
-.asm-stage { margin-top: var(--space-7); }
+.asm-stage { margin-top: var(--space-4); }
+.asm-vh { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.asm-about { margin-top: var(--space-6); }
+@media (max-width: 640px) { .art .asm-dotline { display: none; } } /* the key says it too; the map moves up */
 .asm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 .seg { display: flex; border: 1px solid var(--line); }
 .seg button { min-height: 44px; padding: 0 var(--space-4); border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink); font: 700 .875rem/1.2 var(--f-body); cursor: pointer; }
