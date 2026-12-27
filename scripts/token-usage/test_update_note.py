@@ -45,6 +45,8 @@ class T(unittest.TestCase):
             with open(P("c.csv"), "w") as f: f.write("date,section,text\n")
             subprocess.run([sys.executable, "-I", os.path.join(HERE, "update_note.py"), P("old.json"), P("new.json"), P("d.csv"), P("w.csv"), P("o.json"), P("c.csv")], check=True, capture_output=True)
             with open(P("o.json")) as f: note = json.load(f)
-        self.assertIn("That total includes 1.0B Claude tokens from days when all Claude records were recovered: 0.7B before 10 Jul, 0.3B since.", note["sections"]["gaps"])
+        self.assertIn("That total includes 1.0B Claude tokens from days when all Claude records were recovered. Of that part, 0.7B came before 10 Jul and 0.3B since.", note["sections"]["gaps"])
+        for line in sum(note["sections"].values(), []):   # the page check refuses a sentence over 15 words, and only the nightly refresh runs it
+            for sentence in line.replace(". ", ".\n").splitlines(): self.assertLessEqual(len(sentence.split()), 15, sentence)
 
 if __name__ == "__main__": unittest.main()
