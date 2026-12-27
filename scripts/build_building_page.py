@@ -471,7 +471,7 @@ def _main():
     text = fill(text, "tokens", tokens)
     text = fill(text, "method", "\n" + method + "\n")
 
-    title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
+    title = share.text(re.search(r"<title>(.*?)</title>", text).group(1)).removesuffix(" — ChimericLabs")
     info = {"title": title, "desc": share.meta(text, "description") or title, "type": "article"}
     text = share.put_bars(text, share.bar(share.url_of(root, page), title, "Share this page"), [])
     text = share.put_block(text, share.tags(root, page, info, collapsible="<details" in text))
