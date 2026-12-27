@@ -21,7 +21,6 @@
 <link rel="stylesheet" href="../../assets/article.css">
 <style>
 /* This page only: the pictures and their layout. Colours and spacing come from Field Lab tokens. */
-nav.toc ol.jump { list-style: none; }
 .art .stepsh { margin-top: var(--space-7); }
 .endnote { margin-top: var(--space-7); }
 .art .sol code { font: inherit; }
@@ -231,9 +230,9 @@ nav.toc ol.jump { list-style: none; }
 <p class="fl-label">Contract teardown · <time datetime="2026-11-15">15 Nov 2026</time> · data through 2026-11-30, regenerated 2 Dec 2026</p>
 <h1>Trading bot 0x51C7…2A7F: how it trades, where its edge comes from, what it makes</h1>
 <div class="art-lede"><p>The bot is the on-chain inventory wallet of a professional market maker (inference). <strong>About +$29k a day</strong> over 30 days. The 95% range for the mean, −⁠$1k to +$65k, includes zero. This is the on-chain gain at prices five minutes after each trade, after the tips and gas we could count.</p></div>
-<nav class="toc" aria-labelledby="steps">
-<h2 id="steps" class="stepsh">Contents</h2>
-<ol class="jump">
+<nav class="art-toc" aria-label="On this page">
+<p class="toc-h">On this page</p>
+<ol>
 <li><a href="#q1">1. How one trade makes money</a></li>
 <li><a href="#contract">2. How the contract works</a></li>
 <li><a href="#q2">3. Where the edge comes from</a></li>
