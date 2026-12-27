@@ -274,7 +274,15 @@ def main():
             data = json.load(fh)
         start = HISTORY_START
         # the data_through day is still filling; after a UTC midnight the new build runs one day past the last published data.json, so the table must too (refresh.sh passes today's UTC date in DAILY_THROUGH)
-        last = max(data["partial_today"], os.environ.get("DAILY_THROUGH", ""))
+        through = os.environ.get("DAILY_THROUGH", "")
+        if through:
+            try:
+                parsed_through = datetime.date.fromisoformat(through)
+            except ValueError:
+                raise ValueError(f"DAILY_THROUGH must be a UTC date, got {through!r}") from None
+            if parsed_through > datetime.datetime.now(datetime.timezone.utc).date():
+                raise ValueError(f"DAILY_THROUGH {through} is after today UTC")
+        last = max(data["partial_today"], through)
         table = load_commits(commits_csv, start, last)
         load_tokens(data, table)
         buf = io.StringIO()
