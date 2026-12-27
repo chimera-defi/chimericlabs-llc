@@ -33,7 +33,7 @@ const markupOnly = (src) => src.replace(/(<(style|script)\b[\s\S]*?<\/\2>)|(<!--
 // A custom-property name such as var(--blue) is a reference, not a named colour.
 const dropVarNames = (line) => line.replace(/var\(--[\w-]+/g, "var(");
 // Named colour literals inside color-mix()/light-dark() args, which carry no property in front.
-const colorFunc = /\b(?:color-mix|light-dark)\(/g;
+const colorFunc = /\b(?:color-mix|light-dark)\(/gi;
 const namedColor = new RegExp(`(?<![\\w-])(?:${named})\\b`, "i");
 const hasNamedInColorFunc = (text) => {
   for (const m of text.matchAll(colorFunc)) {
