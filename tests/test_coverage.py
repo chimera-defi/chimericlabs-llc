@@ -562,7 +562,12 @@ class FilmKitPage(unittest.TestCase):
         self.assertIn('<p class="figcap">The pitch.</p>', page)
         self.assertIn('playsinline', page)
         self.assertIn('href="../../../research/filmkit/#pitch"', page)
-        for url in ("https://example.com/demos/breach/", "https://chimericlabs.xyz/demos/../",
+        breach = "https://chimericlabs.xyz/demos/breach/"
+        self.assertIn(link.replace('breach/', 'breach/?src=filmkit'),
+                      render(watch_link=True, link=[breach + "?src=filmkit", "Play BREACH & fly"]))
+        self.assertIn("breach%2F%3Fsrc%3Dx", share.tweet_url(breach, "Play"))
+        self.assertNotIn("src%3Dx", share.tweet_url(breach + "other/", "Other"))
+        for url in (breach + "?src=filmkit&name=123", breach + "?src=x", "https://example.com/demos/breach/", "https://chimericlabs.xyz/demos/../",
                     "https://chimericlabs.xyz/external/", "//example.com/", "javascript:alert(1)"):
             self.assertNotIn("Play outside", render(watch_link=True, link=[url, "Play outside"]))
 

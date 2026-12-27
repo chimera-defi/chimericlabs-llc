@@ -291,6 +291,8 @@ def rel_prefix(root, p):
 
 
 def tweet_url(url, title):
+    if url == SITE + "/demos/breach/":
+        url += "?src=x"
     return f"https://x.com/intent/post?text={quote(title)}&url={quote(url, safe='')}"
 
 
@@ -471,7 +473,7 @@ def watch_page(root, p, info, v):
     more = ""
     inline = " playsinline" if h == w else ""
     href, label = v.get("watch_href"), v.get("watch_label")
-    if label and re.fullmatch(re.escape(SITE) + r"/demos/[a-z0-9-]+/", href or ""):
+    if label and re.fullmatch(re.escape(SITE) + r"/demos/[a-z0-9-]+/(?:\?src=filmkit)?", href or ""):
         more = (f'<p class="figcap">{esc(vi["desc"])}</p>\n'
                 f'<p><a href="{esc(href)}">{esc(label)}</a>.</p>\n')
     back = f'{pre}{base + "/" if base != "." else ""}{"" if p.name == "index.html" else p.name}'

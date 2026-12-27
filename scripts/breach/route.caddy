@@ -1,0 +1,24 @@
+	handle /breach/v1/count {
+		request_body {
+			max_size 32
+		}
+		reverse_proxy unix//run/breach-counts.sock {
+			header_up -X-Forwarded-For
+			header_up -X-Real-IP
+			header_up -Referer
+			header_up -User-Agent
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 5s
+			}
+		}
+	}
+
+	# Caddy's default proxy error log includes the original IP and headers.
+	handle_errors {
+		handle /breach/v1/count {
+			header Access-Control-Allow-Origin https://chimericlabs.xyz
+			header Cache-Control no-store
+			respond "" {err.status_code}
+		}
+	}

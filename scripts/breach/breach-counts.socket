@@ -1,0 +1,12 @@
+[Unit]
+Description=BREACH counter socket for the website proxy
+
+[Socket]
+ListenStream=/run/breach-counts.sock
+SocketMode=0660
+SocketUser=root
+SocketGroup=caddy
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -69,3 +69,8 @@ jobs:
         run: |
           base=$(git merge-base "origin/${{ github.base_ref }}" HEAD)
           python3 scripts/check_page_inventory.py "$base" HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: BREACH counts manual flights and keeps source totals anonymous
+        run: node --test scripts/breach/*.test.mjs
