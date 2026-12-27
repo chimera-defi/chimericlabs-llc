@@ -4,6 +4,6 @@ Description=Snapshot the claude.ai weekly usage limit (claude -p /usage) into th
 [Service]
 Type=oneshot
 Environment=PATH=%h/.local/bin:%h/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
-# Installed copy of scripts/token-usage/snapshot_weekly.py (see install note in the timer); refresh.sh merges the state CSV into the repo
-ExecStart=/usr/bin/python3 -I %h/.local/share/chimericlabs-llc/snapshot_weekly.py --csv %h/.local/state/chimericlabs-llc/weekly_limit.csv
+# Runs from the pinned clone that token-usage-refresh.service pulls every day, so there is no second copy to update; refresh.sh merges the state CSV into the repo
+ExecStart=/usr/bin/python3 -I %h/workspace/chimericlabs-data-refresh-src/scripts/token-usage/snapshot_weekly.py --csv %h/.local/state/chimericlabs-llc/weekly_limit.csv
 TimeoutStartSec=180
