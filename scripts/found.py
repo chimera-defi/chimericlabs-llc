@@ -128,7 +128,9 @@ def apply_cmd(site_dir, base, repo_arg):
             if last:  # no git date: keep whatever is there
                 for old in entry.findall(f"{{{SM}}}lastmod"):
                     entry.remove(old)
-                ET.SubElement(entry, f"{{{SM}}}lastmod").text = last
+                mod = ET.Element(f"{{{SM}}}lastmod")
+                mod.text = last
+                entry.insert(list(entry).index(loc) + 1, mod)  # schema order: loc, lastmod, changefreq, priority
         existing = {n.text for n in root_el.findall(f".//{{{SM}}}loc")}
         for url in missing:
             if url in existing:
