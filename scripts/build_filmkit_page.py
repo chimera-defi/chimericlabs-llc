@@ -11,6 +11,7 @@ Python 3 standard library only.
 import argparse
 import html
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -168,7 +169,7 @@ def main():
             if not isinstance(f[key], str) or not f[key].strip():
                 sys.exit(f"films.json: film {fid} field {key} must be a non-empty string")
         for key in ("seconds", "w", "h"):
-            if isinstance(f[key], bool) or not isinstance(f[key], (int, float)) or f[key] <= 0:
+            if isinstance(f[key], bool) or not isinstance(f[key], (int, float)) or not math.isfinite(f[key]) or f[key] <= 0:
                 sys.exit(f"films.json: film {fid} field {key} must be a positive number")
         for key in ("kicker", "note", "toc"):
             if key in f and not isinstance(f[key], str):
