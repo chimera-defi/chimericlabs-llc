@@ -77,7 +77,7 @@ function observePlayer(doc, read) {
     })
     // No ticking timer, canvas sampling, keystrokes or per-frame observers.
     const changes = new MutationObserver(update)
-    changes.observe(root, {attributeFilter: ['data-mode']})
+    changes.observe(root, {attributeFilter: ['data-mode', 'class']})
     changes.observe(stamp, {attributeFilter: ['data-state']})
     changes.observe(result, {attributeFilter: ['hidden']})
     changes.observe(heading, {childList: true, characterData: true, subtree: true})

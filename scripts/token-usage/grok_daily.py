@@ -89,8 +89,10 @@ def read_ledger(path):
         fields = reader.fieldnames or []
         pick = lambda name: next((f for f in ALIASES[name] if f in fields), None)
         cols = {name: pick(name) for name in ALIASES}
-        if not cols['requests']:
-            return rows
+        if fields:
+            missing = [name for name in ALIASES if cols[name] is None]
+            if missing:
+                sys.exit(f"grok_daily: {path}: ledger header lacks {', '.join(missing)}")
         for r in reader:
             if not r.get('date'):
                 continue

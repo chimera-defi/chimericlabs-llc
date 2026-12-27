@@ -4,14 +4,16 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Particle field: mint squares drift right; ~14% are hot accent squares with a pulsing ring.
 const cv = document.querySelector('.site-band canvas');
-if (cv) {
-  const cx = cv.getContext('2d');
+const cx = cv?.getContext('2d');
+if (cv && cx && cv.parentElement) {
   const token = (name) => getComputedStyle(root).getPropertyValue(name).trim();
   let ps, W, H, col, last = 0, raf = 0, timer, paused = false;
 
   const size = () => {
-    const dpr = Math.min(devicePixelRatio, 2), r = cv.getBoundingClientRect();
-    ({ width: W, height: H } = r);
+    const ratio = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
+    const dpr = Math.min(ratio, 2), r = cv.getBoundingClientRect();
+    W = Number.isFinite(r.width) && r.width > 0 ? r.width : 0;
+    H = Number.isFinite(r.height) && r.height > 0 ? r.height : 0;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     col = { mint: token('--band-mint'), acc: token('--accent'), line: token('--band-line') };

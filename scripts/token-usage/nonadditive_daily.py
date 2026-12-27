@@ -60,7 +60,7 @@ def main():
         sys.exit(__doc__)
     try:
         _run()
-    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, csv.Error) as error:
         sys.exit(f"nonadditive_daily: {error}")
 
 
