@@ -20,7 +20,7 @@
   --ds-section-y: calc(2 * var(--space-8));
   --f-body: var(--font-body);
 }
-section, header { padding-block: var(--ds-section-y) }
+section, main header { padding-block: var(--ds-section-y) }
 section { border-top: thin solid var(--color-divider) }
 figure { display: grid; gap: var(--space-3); padding: var(--space-8); border-radius: var(--radius-md); background: var(--color-surface) }
 figure p { display: flex; justify-content: space-between }
@@ -35,7 +35,7 @@ tr > :is(td, th):not(:first-child) { text-align: right }
 td:not(:first-child) { white-space: nowrap }
 summary { cursor: pointer; color: var(--color-accent-300); padding-block: var(--space-4) }
 main { font-size: 1rem; padding-bottom: var(--ds-section-y) }
-nav a, details a { display: inline-flex; align-items: center; min-height: calc(2 * var(--space-8)) }
+main nav a, details a { display: inline-flex; align-items: center; min-height: calc(2 * var(--space-8)) }
 @media (max-width: 23rem) {
   :root { --ds-pad: var(--space-4); --space-2: var(--space-1) }
 }
