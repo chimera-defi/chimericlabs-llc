@@ -27,6 +27,9 @@ function initMap() {
   // a phone's floor has room for a word under each channel
   const SHORT = { bus: "Bus", crss: "crss send", peer: "Direct", ledger: "Task lists", memory: "Memory", mcp: "Tools", agents: "Subagents", queue: "Job queue" };
   const TONES = ["lead", "sub", "script", "codex", "deepseek", "queue"];
+  // Remainders, not projects: the repository view keeps these after every named repository.
+  const CATCH_ALL = { home: 1, tail: 1, general: 1, queue: 1, oneshot: 1, "x-unknown": 1, "x-several": 1, "x-arena": 1, "x-memory": 1 };
+  const remainder = function (key) { return CATCH_ALL[key] === 1 ? 1 : 0; };
   const toneOf = function (kind) { return kind === "q-deepseek" ? 4 : kind.slice(0, 2) === "q-" ? 5 : TONES.indexOf(kind); };
   const wrap = $("map"), canvas = $("dots"), ctx = canvas.getContext("2d"), nodeSvg = $("nodes"), panel = $("panel"), chanKey = $("chan-key");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -116,7 +119,7 @@ function initMap() {
   }
   // The same groups in every period, so nothing moves when the period changes.
   function groupsOf(view, whole) {             // whole: without the folds a narrow map needs to fit
-    const bySize = function (a, b) { return first(b.node.agents) - first(a.node.agents); };
+    const bySize = function (a, b) { return remainder(a.key) - remainder(b.key) || first(b.node.agents) - first(a.node.agents); };
     let list = view.nodes.map((n) => { return { key: n.key, label: n.label, node: n, keys: [n.key] }; }).filter((g) => { return first(g.node.agents); }).sort(bySize);
     function fold(key, label, test) {
       const some = list.filter(test);
@@ -126,10 +129,10 @@ function initMap() {
     if (view.key === "team") fold("research", "Research", (g) => { return g.key === "research" || g.key === "research-land" || g.key.slice(0, 3) === "rp-"; });
     if (stagger && !whole) {
       fold("loose", "Outside any team", (g) => { return ["oneshot", "queue", "general"].indexOf(g.key) >= 0; });
-      const named = list.filter((g) => { return g.key !== "tail"; });
+      const named = list.filter((g) => { return g.key !== "tail" && !remainder(g.key); });
       if (named.length > 11) {
         const what = view.key === "repo" ? "repositories" : "teams";
-        fold("tail", "Other " + what + ", grouped to fit", (g) => { return named.indexOf(g) < 0 || named.indexOf(g) > 8; });
+        fold("tail", "Other " + what + ", grouped to fit", (g) => { return g.key === "tail" || !remainder(g.key) && named.indexOf(g) > 8; });
         list.forEach((g) => { if (g.key === "tail" && g.many) g.node.about = "These " + what + " are grouped only because this screen is narrow."; });
       }
     }
@@ -631,7 +634,9 @@ function initMap() {
   const jobs = { chat: "chat & leads", build: "builds", review: "reviews", scan: "scans", plan: "planning", land: "landing", unknown: "not recorded" };
   function category(field, key) { return field === "job" && !jobs[key] ? "unknown" : key; }
   function ranked(counts) {
-    return Object.entries(counts).map(([k, n]) => ({ k, n })).sort(byCount);
+    return Object.entries(counts).map(([k, n]) => ({ k, n })).sort((a, b) => {
+      return remainder(a.k) - remainder(b.k) || byCount(a, b);
+    });
   }
   function tally(g, field) {
     const counts = Object.create(null);
