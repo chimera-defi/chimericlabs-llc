@@ -74,6 +74,50 @@ def same_origin(url, base):
     return a.scheme.lower() == b.scheme.lower() and a.netloc.lower() == b.netloc.lower()
 
 
+# The upstream theme's literal colours, redrawn with the site's Field Lab tokens.
+TRIPLETS = {"9 9 11": "bg", "12 12 12": "surface", "24 24 27": "surface-2", "250 250 250": "ink", "212 212 216": "ink-2",
+            "161 161 170": "ink-2", "168 85 247": "accent-ink",
+            "228 228 231": "ink", "113 113 122": "ink-2", "82 82 91": "line", "52 211 153": "chart-3",
+            "74 222 128": "chart-3", "16 185 129": "chart-3", "251 191 36": "ink-2", "245 158 11": "ink-2",
+            "245 180 107": "chart-3", "248 113 113": "accent-ink", "239 68 68": "accent-ink",
+            "229 114 110": "accent-ink"}
+HEXES = {"#09090b": "bg", "#18181b": "surface-2", "#fafafa": "ink", "#a1a1aa": "ink-2", "#9ca3af": "ink-2",
+         "#a855f7": "accent-ink", "#e5726e": "accent-ink", "#f5b46b": "chart-3",
+         "#c084fc": "accent-ink", "#9333ea": "accent-ink", "#e9d5ff": "surface-2"}
+RGB = re.compile(r"rgb\((%s)(?=[/)])" % "|".join(TRIPLETS))
+RGBA = re.compile(r"rgba\((%s),([\d.]+)\)" % "|".join(k.replace(" ", ",") for k in TRIPLETS))
+# Not after "[" or "\": there the colour is part of a utility class name, which must still match its rule.
+HEX = re.compile(r"(?<![\[\\])(%s)(?![0-9a-f])" % "|".join(HEXES), re.IGNORECASE)
+# The header is fixed; fonts follow the rest of the site.
+SHELL_CSS = ("body{padding-top:3.5rem;font-family:var(--f-body)}h1,h2,h3{font-family:var(--f-display)}"
+             ".eth2-source{max-width:72rem;margin:0 auto;padding:12px 16px;font-size:.875rem}")
+SHEETS = ("field-lab/tokens.css", "field-lab/field-lab.css", "site.css", "article.css")
+FONTS = ("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900"
+         "&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap")
+HEADER = """<header class="site-header"><div class="site-header-inner">
+<a href="../../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav></div></header>"""
+FOOTER = """<footer class="site-footer"><div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer"><a href="../../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a></nav>
+</div></footer>"""
+
+
+def restyle(css):
+    css = RGB.sub(lambda m: f"rgb(var(--{TRIPLETS[m[1]]}-rgb)", css)
+    css = RGBA.sub(lambda m: f"rgb(var(--{TRIPLETS[m[1].replace(',', ' ')]}-rgb)/{m[2]})", css)
+    css = HEX.sub(lambda m: f"var(--{HEXES[m[1].lower()]})", css)
+    return css.replace("hsla(0,0%,100%,.06)", "var(--hairline)")
+
+
 class OriginError(ValueError):
     pass
 
@@ -174,7 +218,7 @@ def shared_css(href, source, origin, assets):
             return f"url(fonts/{filename})"
         return f"url({match[1]}{origin}{path}{match[1]})"
 
-    write_asset(assets / name, CSS_URL.sub(replace_url, css).encode("utf-8"))
+    write_asset(assets / name, restyle(CSS_URL.sub(replace_url, css)).encode("utf-8"))
     return f'<link rel="stylesheet" href="../assets/{escape(name, quote=True)}">'
 
 
@@ -199,6 +243,9 @@ class ArticleMirror(HTMLParser):
 
     def rewrite_url(self, match):
         name, equals, double, single, bare = match.groups()
+        # Colours change only where they paint; article text, ids and links stay as written.
+        if equals and name.lower() in ("style", "fill", "stroke", "stop-color"):
+            return restyle(match[0])
         if not equals or name.lower() not in URL_NAMES:
             return match[0]
         quote = "'" if single is not None else '"'
@@ -264,16 +311,14 @@ class ArticleMirror(HTMLParser):
         self.output.append(cleaned[:1] + cleaned[1:].replace("<", "&lt;"))
         if tag in ("title", "textarea", "xmp", "iframe", "noembed", "noframes", "plaintext"):
             self.raw_text = tag
+        if tag == "head":
+            # Ahead of the upstream sheet, which then keeps its own layout rules.
+            self.output.append(f'<link rel="stylesheet" href="{escape(FONTS)}">' + "".join(
+                f'<link rel="stylesheet" href="../../../assets/{sheet}">' for sheet in SHEETS))
         if tag == "body":
             original = escape(f"{self.origin}/blog/{self.slug}", quote=True)
             self.output.append(
-                '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;'
-                'gap:8px 24px;padding:12px 20px;background:#111827;color:#e5e7eb;'
-                'border-bottom:1px solid #374151;font:14px/1.5 system-ui,sans-serif">'
-                '<a href="https://chimericlabs.xyz/research.html" '
-                'style="color:#93c5fd;text-decoration:underline">← Chimeric Labs Research</a>'
-                f'<a href="{original}" style="color:#d1d5db;text-decoration:underline">'
-                'First published on eth2quickstart.com</a></div>'
+                f'{HEADER}<p class="eth2-source"><a href="{original}">First published on eth2quickstart.com</a></p>'
             )
 
     def handle_startendtag(self, tag, attrs):
@@ -297,6 +342,10 @@ class ArticleMirror(HTMLParser):
             return
         if tag == "main":
             self.in_main = False
+        if tag == "head":
+            self.output.append(f"<style>{SHELL_CSS}</style>")
+        if tag == "body":
+            self.output.append(FOOTER)
         if re.fullmatch(r"[A-Za-z][A-Za-z0-9:-]*", tag):
             self.output.append(f"</{tag}>")
 
@@ -305,7 +354,7 @@ class ArticleMirror(HTMLParser):
             return
         # Dropped comments and tags must not let a stray "<" join the next text into a tag.
         if self.cdata_elem == "style" and not self.raw_text:
-            data = re.sub(r"<(?=[A-Za-z!/?])", "< ", data)  # svg <style> is markup to a browser
+            data = restyle(re.sub(r"<(?=[A-Za-z!/?])", "< ", data))  # svg <style> is markup to a browser
         else:
             data = data.replace("<", "&lt;")
         self.output.append(data)
