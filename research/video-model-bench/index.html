@@ -8,6 +8,12 @@
 <link rel="canonical" href="https://chimericlabs.xyz/research/video-model-bench/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
 <link rel="stylesheet" href="../../design-system/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
 <style>
 :root { --gap-s: var(--space-3); --gap-m: var(--space-6); --gap-l: calc(var(--space-8) * 1.5); --gap-section: calc(var(--space-8) * 2.5); }
 .bench { max-width: calc(var(--space-8) * 42); padding-block: var(--gap-l) var(--gap-section); }
@@ -158,15 +164,17 @@ details > * + *, details > * + .chart { margin-top: var(--gap-s); }
 <!-- /share:meta -->
 </head>
 <body class="ds-page">
-<div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">&larr; Chimeric Labs</a></div></div>
-<header class="ds-header">
-<nav class="nav" aria-label="Primary">
-<a href="../../" class="nav-brand">ChimericLabs</a>
-<a href="../../portfolio.html" class="ds-optional">Portfolio</a>
-<a href="../../research.html" aria-current="page">Research</a>
-<a href="../../#services" class="ds-optional">Services</a>
-<a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
 </nav>
+</div>
 </header>
 <main class="ds-wrap">
 <article class="bench" id="article">
@@ -1043,7 +1051,19 @@ beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per sec
 </div>
 <!-- /share:bar -->
 </main>
-<footer class="ds-footer"><div><span>ChimericLabs LLC &middot; Wyoming</span><div class="ds-row"><a href="../../research.html">&larr; Research</a><a href="../image-model-bench/">Image bench &rarr;</a></div></div></footer>
+<div class="ds-wrap ds-related">
+<nav class="ds-row" aria-label="Related pages"><a href="../image-model-bench/">Image bench &rarr;</a></nav>
+</div>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 <script type="module">
 // Highlight the section in view; links without a hash (other pages) are skipped.
 const links = [...document.querySelectorAll(".toc a")].filter((a) => a.hash)

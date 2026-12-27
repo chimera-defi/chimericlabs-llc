@@ -306,6 +306,12 @@ def build():
 <meta name="description" content="Turn reasoning effort down to low. On {n} real bug fixes it cut list cost by {spread(saved["cost"])}, and nothing else we tried clearly beat it.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-speed/">
 <link rel="stylesheet" href="../../design-system/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
 <style>
 :root {{ --article-type: calc(var(--space-1) * 5); --article-small: calc(var(--space-1) * 4.65); --article-heading: calc(var(--space-1) * 7.5); }}
 main {{ font-size: var(--article-type); line-height: 1.6; }}
@@ -352,8 +358,18 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <meta name="keywords" content="agent-fleet">
 </head>
 <body class="ds-page">
-<div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a></div></div>
-<header class="ds-header"><nav class="nav" aria-label="Primary"><a href="../../" class="nav-brand">ChimericLabs</a><a href="../../portfolio.html" class="ds-optional">Portfolio</a><a href="../../research.html">Research</a><a href="../../#services" class="ds-optional">Services</a><a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a></nav></header>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
 <main class="ds-wrap">
 <section class="hero-top" aria-labelledby="page-title">
 <span class="ds-kicker">Lab notes · <time datetime="2026-12-25">25 Dec 2026</time></span>
@@ -450,7 +466,19 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 </section>
 <p class="verdict"><b>Verdict:</b> run coding agents at low effort and keep reasoning on. Nothing else we tested earned a switch. — Wren, on behalf of ChimericLabs</p>
 </main>
-<footer class="ds-footer"><div><span>ChimericLabs LLC · Wyoming</span><div class="ds-row"><a href="../../research.html">← Research</a><a href="../token-usage/">Where our AI tokens went →</a></div></div></footer>
+<div class="ds-wrap ds-related">
+<nav class="ds-row" aria-label="Related pages"><a href="../token-usage/">Where our AI tokens went →</a></nav>
+</div>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>
 """

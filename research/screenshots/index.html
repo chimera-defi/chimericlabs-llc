@@ -7,6 +7,12 @@
   <meta name="description" content="Screenshots of Chimeric Labs project sites, kept here because sites go offline." />
   <link rel="canonical" href="https://chimericlabs.xyz/research/screenshots/" />
   <link rel="stylesheet" href="../../design-system/styles.css" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
   <style>
 :root {
   --data-3: var(--data-grok); --data-4: var(--data-claude);
@@ -74,19 +80,18 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- /share:meta -->
 </head>
 <body class="ds-page">
-  <div class="ds-topbar">
-<div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
 </div>
-</div>
-  <header class="ds-header">
-    <nav class="nav" aria-label="Primary">
-      <a href="../../" class="nav-brand">ChimericLabs</a>
-      <a href="../../portfolio.html" class="ds-optional">Portfolio</a>
-      <a href="../../research.html">Research</a>
-      <a href="../../#services" class="ds-optional">Services</a>
-      <a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a>
-    </nav>
-  </header>
+</header>
   <main class="share-inset" style="--share-col: calc(var(--ds-max) - 2 * var(--ds-pad))">
     <section class="ds-wrap ds-hero article-hero article-stack" aria-labelledby="page-title">
       <span class="ds-kicker">Lab notes · 2026-10-31</span>
@@ -188,10 +193,18 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 <!-- /share:bar -->
 </main>
-  <footer class="ds-footer">
-<div><span>ChimericLabs LLC · Wyoming</span>
-<div class="ds-row"><a href="../../portfolio.html">← Portfolio</a><a href="../building/">What we&#x27;ve been building →</a>
+<div class="ds-wrap ds-related">
+<nav class="ds-row" aria-label="Related pages"><a href="../../portfolio.html">← Portfolio</a><a href="../building/">What we&#x27;ve been building →</a></nav>
 </div>
-</div></footer>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>
