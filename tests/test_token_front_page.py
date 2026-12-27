@@ -82,6 +82,9 @@ class TokenFrontPage(unittest.TestCase):
         assert sum(w["others"] for w in weekly["weeks"]) == sum(
             int(float(r[c] or 0)) for r in rows for c in front_page.OTHER_COLUMNS)
 
+    def test_no_total_prints_as_zero_millions(self):
+        assert [front_page.big(n) for n in (0, 21_693, 50_000)] == ["0", "<0.1M", "0.1M"]
+
     def test_weekly_chart_is_static_with_legend_table_and_mismatch_caption(self):
         weekly = front_page.weekly_totals(PAGE.with_name("daily.csv"), "2026-07-10")
         html = front_page.regions(DATA, DEEPSEEK, OTHERS, weekly)["how-much"]

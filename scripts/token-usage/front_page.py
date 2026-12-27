@@ -37,6 +37,8 @@ def day(iso):
 
 
 def big(n):
+    if n < 50_000:  # would print as 0.0M
+        return "<0.1M" if n else "0"
     return f"{n / 1e9:.1f}B" if n >= 1e8 else f"{n / 1e6:.1f}M"
 
 
@@ -310,7 +312,7 @@ def build(data, deepseek, others=0, weekly=None):
     text = check_input(PAGE.with_name("page.src.html")).read_text(encoding="utf-8")
     for name, body in regions(data, deepseek, others, weekly).items():
         text = fill(text, name, body)
-    title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
+    title = share.text(re.search(r"<title>(.*?)</title>", text).group(1)).removesuffix(" — ChimericLabs")
     info = {"title": title, "desc": share.meta(text, "description"), "type": "article"}
     text = share.put_bars(text, share.bar(share.url_of(ROOT, PAGE), title, "Share this page"), [])
     return share.put_block(text, share.tags(ROOT, PAGE, info, collapsible=True))

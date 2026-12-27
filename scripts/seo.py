@@ -45,25 +45,29 @@ class Metadata(HTMLParser):
     def handle_data(self, data):
         if self.in_title:
             self.title += data
+    @property
+    def headline(self):
+        return self.title.removesuffix(" — ChimericLabs")  # the site name is og:site_name, not the headline
+
     def schema(self, kind):
         result = {"@context": "https://schema.org", "@type": kind,
                   "url": self.url, "description": self.meta["description"],
                   "inLanguage": "en"}
         if kind == "Article":
-            result.update(headline=self.title, image=self.meta["og:image"],
+            result.update(headline=self.headline, image=self.meta["og:image"],
                           publisher=ORG, author=ORG)
             if self.meta.get("article:published_time"):
                 result["datePublished"] = self.meta["article:published_time"]
             if self.meta.get("article:modified_time"):
                 result["dateModified"] = self.meta["article:modified_time"]
         else:
-            result["name"] = self.title if kind == "CollectionPage" else ORG["name"]
+            result["name"] = self.headline if kind == "CollectionPage" else ORG["name"]
         if kind == "WebSite":
             result = {"@context": result.pop("@context"), "@graph": [result, ORG]}
         return result
 
     def link(self):
-        title = re.sub(r"([\\\[\]])", r"\\\1", self.title)
+        title = re.sub(r"([\\\[\]])", r"\\\1", self.headline)
         return f"- [{title}]({self.url}): {self.meta['description']}"
 
 
