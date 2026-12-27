@@ -1,7 +1,7 @@
 """Builds the charts for both bench pages (inline SVG with hover tooltips) and models.json/csv.
 Run: python3 build_charts.py  -> writes charts.fragment.txt here (image charts), ../../video-model-bench/code/charts.fragment.txt (video charts),
 and models.json, models.csv here (image and video rows in one file, the format film-kit reads)."""
-import json, csv, html, io, os, sys
+import json, csv, html, io, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 vhere = os.path.join(here, '..', '..', 'video-model-bench', 'code')
 sys.path.insert(0, os.path.abspath(os.path.join(here, '..', '..', '..', 'scripts')))
@@ -64,7 +64,7 @@ def frontier2(pts, xk, yk, ylog):
 
 PLAIN = {'emotion_faces': 'faces', 'text_free': 'no stray text', 'edge_alpha': 'clean edges'}  # reader-facing names for the score columns
 
-def chart(pts, cid, xlab, ylab, xt, ylo, yhi, title, desc, xk='cost', yk='quality', xf=lambda t: f'${t:g}', ylog=False, yt=None, size=(900, 540, 70), cls='', near=15, radii=(9, 7)):
+def chart(pts, cid, xlab, ylab, xt, ylo, yhi, title, desc, xk='cost', yk='quality', xf=lambda t: f'${t:g}', ylog=False, yt=None, size=(900, 540, 70), cls='', near=15, radii=(9, 7), step=False):
     (W, H, L), Rr, T, B = size, 24, 24, 64
     xs = [p[xk] for p in pts]; lo, hi = min(xs) * .8, max(xs) * 1.25
     X = lambda v: L + (math.log(v) - math.log(lo)) / (math.log(hi) - math.log(lo)) * (W - L - Rr)
@@ -84,7 +84,10 @@ def chart(pts, cid, xlab, ylab, xt, ylo, yhi, title, desc, xk='cost', yk='qualit
         x, y = X(p[xk]), Y(p[yk])
         while any(abs(x - a) < near and abs(y - b) < near for a, b in pos.values()): x += near
         pos[p['model']] = (x, y)
-    o.append('<polyline class="pf" points="' + ' '.join(f'{pos[p["model"]][0]:.1f},{pos[p["model"]][1]:.1f}' for p in fp) + '"/>')
+    line = [pos[p['model']] for p in fp]
+    if step:  # a staircase from the baseline to the right edge, so a one-model frontier still draws
+        line = [(line[0][0], H - B)] + [c for i, (x, y) in enumerate(line) for c in ((x, y), (line[i + 1][0] if i + 1 < len(line) else W - Rr, y))]
+    o.append('<polyline class="pf" points="' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in line) + '"/>')
     placed = [(pos[p['model']][0]-11, pos[p['model']][1]-11, pos[p['model']][0]+11, pos[p['model']][1]+11) for p in pts]
     for p in sorted(pts, key=lambda p: p['model'] not in fr):
         x, y = pos[p['model']]; on = p['model'] in fr
@@ -97,7 +100,7 @@ def chart(pts, cid, xlab, ylab, xt, ylo, yhi, title, desc, xk='cost', yk='qualit
         o.append(f'<circle class="{"pb" if on else "pd"}" cx="{x:.1f}" cy="{y:.1f}" r="{radii[not on]}" tabindex="0" data-model="{html.escape(p["model"])}" data-family="{family(p["model"])}" data-x="{p[xk]:g}" data-y="{p[yk]:g}" data-tip="{html.escape(tip)}" aria-label="{html.escape(tip.replace(chr(10), ", "))}"/>')
         name = p.get('label') or p['model'].replace('gpt-image-', 'gpt-img-') + (' (unscored)' if p.get('unscored') else '')
         w = 7.2 * len(name)
-        for dx, dy, anc in [(14, 5, 'start'), (-14, 5, 'end'), (0, -16, 'middle'), (0, 28, 'middle'), (14, -14, 'start'), (-14, 22, 'end'), (14, 22, 'start'), (-14, -14, 'end')] + ([(14, -6, 'start'), (0, 30, 'middle')] if cls else []):
+        for dx, dy, anc in ([(12, -10, 'start'), (12, 22, 'start')] if step else []) + [(14, 5, 'start'), (-14, 5, 'end'), (0, -16, 'middle'), (0, 28, 'middle'), (14, -14, 'start'), (-14, 22, 'end'), (14, 22, 'start'), (-14, -14, 'end')] + ([(14, -6, 'start'), (0, 30, 'middle')] if cls else []):
             lx = x + dx; x0 = lx if anc == 'start' else lx - w if anc == 'end' else lx - w / 2
             box = (x0, y + dy - 12, x0 + w, y + dy + 4)
             if x0 < (L if cls else 4) or x0 + w > W - 4 or box[1] < 2: continue
@@ -127,8 +130,20 @@ RC = [dict(model=m['model'], label=m['label'], cost=m['usd_per_usable'], quality
            tip=f"{m['model']}\nscore {m['score']:.2f} of 5\n{m['usable']} of {m['images']} images usable\n${m['usd_per_usable']:.4f} per usable image")
       for m in json.load(check_input(os.path.join(here, 'recheck.json')).open())['models'] if m['usd_per_usable']]
 rc = [chart(RC, cid, 'API cost per usable image (log scale)', 'Average score (1 to 5)', ticks, 2.5, 4.5, 'Average score against API cost per usable image',
-            'Second test. Highest score first: ' + ', '.join(f"{p['model']} {p['quality']:.2f} at ${p['cost']:.4f}" for p in RC) + '.', size=size, cls=f' class="{cls}"', near=near, radii=(8, 6))[0]
+            'Second test. Highest score first: ' + ', '.join(f"{p['model']} {p['quality']:.2f} at ${p['cost']:.4f}" for p in RC) + '.', size=size, cls=f' class="{cls}"', near=near, radii=(8, 6), step=True)[0]
       for cid, cls, size, ticks, near in (('cr', 'wide', (900, 480, 70), [.01, .03, .1, .3, 1], 12), ('crn', 'narrow', (320, 590, 50), [.01, .1, 1], 5))]
 write_text(os.path.join(here, 'charts.fragment.txt'), f'<!--image {nf}-->\n{ic}\n<!--image speed-->\n{isq}\n<!--image cost speed-->\n{isc}\n<!--second test, wide then narrow-->\n{rc[0]}\n{rc[1]}\n')
-write_text(os.path.join(vhere, 'charts.fragment.txt'), f'<!--video {nv}-->\n{vc}\n<!--video speed-->\n{vsq}\n<!--video cost speed-->\n{vsc}\n')
+# the video blind test has no data file of its own, so read the ranked table the page shows
+page = open(os.path.join(vhere, '..', 'index.html'), encoding='utf-8').read()
+ranked = page.split('<table class="table rank">', 1)[1].split('</table>', 1)[0]
+BT = []
+for row in re.findall(r'<tr[^>]*><th scope="row".*?</tr>', ranked):
+    cells = [re.sub(r'<[^>]+>', '', c).strip() for c in re.findall(r'<t[hd][ >].*?</t[hd]>', row)]
+    if cells[4].startswith('$'):
+        name, score, usable, cost = re.sub(r' (Led the test|Current default)$', '', cells[0]), float(cells[1]), cells[2], float(cells[4].split()[0][1:])
+        BT.append(dict(model=name, label=name.replace('-1.2-flash', ''), cost=cost, quality=score, tip=f'{name}\nscore {score:.2f} of 5\n{usable} clips usable\n${cost:.2f} per usable clip'))
+bt = [chart(BT, cid, 'API cost per usable clip (log scale)', 'Average score (1 to 5)', [1, 1.5, 2], 2.5, 4, 'Average score against API cost per usable clip',
+            'Blind test. ' + ', '.join(f"{p['model']} {p['quality']:.2f} at ${p['cost']:.2f}" for p in BT) + '.', size=size, cls=f' class="{cls}"', near=near, radii=(8, 6), step=True)[0]
+      for cid, cls, size, near in (('cb', 'wide', (900, 480, 70), 12), ('cbn', 'narrow', (320, 480, 50), 5))]
+write_text(os.path.join(vhere, 'charts.fragment.txt'), f'<!--video {nv}-->\n{vc}\n<!--video speed-->\n{vsq}\n<!--video cost speed-->\n{vsc}\n<!--blind test, wide then narrow-->\n{bt[0]}\n{bt[1]}\n')
 print('image frontier', nf, 'video frontier', nv)

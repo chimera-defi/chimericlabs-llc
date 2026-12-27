@@ -529,27 +529,27 @@ beaten on this chart" aria-label="ChatGPT Instant, $0.0133 per image (model: $20
 <line class="pg" x1="652.7" x2="652.7" y1="24" y2="416"/><text class="pa2" x="652.7" y="438" text-anchor="middle">$0.3</text>
 <line class="pg" x1="838.0" x2="838.0" y1="24" y2="416"/><text class="pa2" x="838.0" y="438" text-anchor="middle">$1</text>
 <text class="pa2" x="473.0" y="468" text-anchor="middle">API cost per usable image (log scale)</text><text class="pa2" transform="translate(13 220.0) rotate(-90)" text-anchor="middle">Average score (1 to 5)</text>
-<polyline class="pf" points="104.3,37.7"/>
+<polyline class="pf" points="104.3,416.0 104.3,37.7 876.0,37.7"/>
 <circle class="pb" cx="104.3" cy="37.7" r="8" tabindex="0" data-model="gpt-image-2" data-family="openai" data-x="0.0085" data-y="4.43" data-tip="gpt-image-2
 score 4.43 of 5
 16 of 16 images usable
 $0.0085 per usable image" aria-label="gpt-image-2, score 4.43 of 5, 16 of 16 images usable, $0.0085 per usable image"/>
-<text class="pl" data-model="gpt-image-2" x="118.3" y="42.7" text-anchor="start">gpt-image-2</text>
+<text class="pl" data-model="gpt-image-2" x="116.3" y="27.7" text-anchor="start">gpt-image-2</text>
 <circle class="pd" cx="389.4" cy="143.6" r="6" tabindex="0" data-model="gpt-image-2.6-flare" data-family="openai" data-x="0.0542" data-y="3.89" data-tip="gpt-image-2.6-flare
 score 3.89 of 5
 11 of 16 images usable
 $0.0542 per usable image" aria-label="gpt-image-2.6-flare, score 3.89 of 5, 11 of 16 images usable, $0.0542 per usable image"/>
-<text class="pl2" data-model="gpt-image-2.6-flare" x="403.4" y="148.6" text-anchor="start">gpt-image-2.6-flare</text>
+<text class="pl2" data-model="gpt-image-2.6-flare" x="401.4" y="133.6" text-anchor="start">gpt-image-2.6-flare</text>
 <circle class="pd" cx="219.8" cy="208.2" r="6" tabindex="0" data-model="gemini-nano-banana-2.1-ext" data-family="other" data-x="0.018" data-y="3.56" data-tip="gemini-nano-banana-2.1-ext
 score 3.56 of 5
 6 of 9 images usable
 $0.0180 per usable image" aria-label="gemini-nano-banana-2.1-ext, score 3.56 of 5, 6 of 9 images usable, $0.0180 per usable image"/>
-<text class="pl2" data-model="gemini-nano-banana-2.1-ext" x="233.8" y="213.2" text-anchor="start">nano-banana-2.1-ext</text>
+<text class="pl2" data-model="gemini-nano-banana-2.1-ext" x="231.8" y="198.2" text-anchor="start">nano-banana-2.1-ext</text>
 <circle class="pd" cx="418.1" cy="212.2" r="6" tabindex="0" data-model="seedream-5-0-pro" data-family="bytedance" data-x="0.0653" data-y="3.54" data-tip="seedream-5-0-pro
 score 3.54 of 5
 5 of 9 images usable
 $0.0653 per usable image" aria-label="seedream-5-0-pro, score 3.54 of 5, 5 of 9 images usable, $0.0653 per usable image"/>
-<text class="pl2" data-model="seedream-5-0-pro" x="432.1" y="217.2" text-anchor="start">seedream-5-0-pro</text>
+<text class="pl2" data-model="seedream-5-0-pro" x="430.1" y="202.2" text-anchor="start">seedream-5-0-pro</text>
 <circle class="pd" cx="388.3" cy="231.8" r="6" tabindex="0" data-model="gemini-nano-banana-2.1" data-family="other" data-x="0.0538" data-y="3.44" data-tip="gemini-nano-banana-2.1
 score 3.44 of 5
 10 of 16 images usable
@@ -569,17 +569,17 @@ $0.0790 per usable image" aria-label="seedream-5-5, score 3.30 of 5, 4 of 9 imag
 score 3.29 of 5
 3 of 8 images usable
 $0.1520 per usable image" aria-label="grok-imagine-image-2.0, score 3.29 of 5, 3 of 8 images usable, $0.1520 per usable image"/>
-<text class="pl2" data-model="grok-imagine-image-2.0" x="562.1" y="266.2" text-anchor="start">grok-imagine</text>
+<text class="pl2" data-model="grok-imagine-image-2.0" x="560.1" y="251.2" text-anchor="start">grok-imagine</text>
 <circle class="pd" cx="370.7" cy="333.7" r="6" tabindex="0" data-model="gemini-3.1-flash-image-preview" data-family="other" data-x="0.048" data-y="2.92" data-tip="gemini-3.1-flash-image-preview
 score 2.92 of 5
 2 of 8 images usable
 $0.0480 per usable image" aria-label="gemini-3.1-flash-image-preview, score 2.92 of 5, 2 of 8 images usable, $0.0480 per usable image"/>
-<text class="pl2" data-model="gemini-3.1-flash-image-preview" x="384.7" y="338.7" text-anchor="start">gemini-3.1-flash</text>
+<text class="pl2" data-model="gemini-3.1-flash-image-preview" x="382.7" y="323.7" text-anchor="start">gemini-3.1-flash</text>
 <circle class="pd" cx="405.1" cy="361.1" r="6" tabindex="0" data-model="gemini-3-pro-image-preview" data-family="other" data-x="0.06" data-y="2.78" data-tip="gemini-3-pro-image-preview
 score 2.78 of 5
 3 of 9 images usable
 $0.0600 per usable image" aria-label="gemini-3-pro-image-preview, score 2.78 of 5, 3 of 9 images usable, $0.0600 per usable image"/>
-<text class="pl2" data-model="gemini-3-pro-image-preview" x="419.1" y="366.1" text-anchor="start">gemini-3-pro</text>
+<text class="pl2" data-model="gemini-3-pro-image-preview" x="417.1" y="351.1" text-anchor="start">gemini-3-pro</text>
 <circle class="pd" cx="841.7" cy="374.8" r="6" tabindex="0" data-model="flux-2-max" data-family="bfl" data-x="1.024" data-y="2.71" data-tip="flux-2-max
 score 2.71 of 5
 1 of 8 images usable
@@ -596,37 +596,36 @@ $1.0240 per usable image" aria-label="flux-2-max, score 2.71 of 5, 1 of 8 images
 <line class="pg" x1="176.3" x2="176.3" y1="24" y2="526"/><text class="pa2" x="176.3" y="548" text-anchor="middle">$0.1</text>
 <line class="pg" x1="284.4" x2="284.4" y1="24" y2="526"/><text class="pa2" x="284.4" y="548" text-anchor="middle">$1</text>
 <text class="pa2" x="173.0" y="578" text-anchor="middle">API cost per usable image (log scale)</text><text class="pa2" transform="translate(13 275.0) rotate(-90)" text-anchor="middle">Average score (1 to 5)</text>
-<polyline class="pf" points="60.5,41.6"/>
+<polyline class="pf" points="60.5,526.0 60.5,41.6 296.0,41.6"/>
 <circle class="pb" cx="60.5" cy="41.6" r="8" tabindex="0" data-model="gpt-image-2" data-family="openai" data-x="0.0085" data-y="4.43" data-tip="gpt-image-2
 score 4.43 of 5
 16 of 16 images usable
 $0.0085 per usable image" aria-label="gpt-image-2, score 4.43 of 5, 16 of 16 images usable, $0.0085 per usable image"/>
-<text class="pl" data-model="gpt-image-2" x="74.5" y="46.6" text-anchor="start">gpt-image-2</text>
+<text class="pl" data-model="gpt-image-2" x="72.5" y="31.6" text-anchor="start">gpt-image-2</text>
 <circle class="pd" cx="147.5" cy="177.1" r="6" tabindex="0" data-model="gpt-image-2.6-flare" data-family="openai" data-x="0.0542" data-y="3.89" data-tip="gpt-image-2.6-flare
 score 3.89 of 5
 11 of 16 images usable
 $0.0542 per usable image" aria-label="gpt-image-2.6-flare, score 3.89 of 5, 11 of 16 images usable, $0.0542 per usable image"/>
-<text class="pl2" data-model="gpt-image-2.6-flare" x="161.5" y="182.1" text-anchor="start">gpt-image-2.6-flare</text>
+<text class="pl2" data-model="gpt-image-2.6-flare" x="159.5" y="167.1" text-anchor="start">gpt-image-2.6-flare</text>
 <circle class="pd" cx="95.7" cy="259.9" r="6" tabindex="0" data-model="gemini-nano-banana-2.1-ext" data-family="other" data-x="0.018" data-y="3.56" data-tip="gemini-nano-banana-2.1-ext
 score 3.56 of 5
 6 of 9 images usable
 $0.0180 per usable image" aria-label="gemini-nano-banana-2.1-ext, score 3.56 of 5, 6 of 9 images usable, $0.0180 per usable image"/>
-<text class="pl2" data-model="gemini-nano-banana-2.1-ext" x="109.7" y="245.9" text-anchor="start">nano-banana-2.1-ext</text>
+<text class="pl2" data-model="gemini-nano-banana-2.1-ext" x="107.7" y="249.9" text-anchor="start">nano-banana-2.1-ext</text>
 <circle class="pd" cx="156.2" cy="265.0" r="6" tabindex="0" data-model="seedream-5-0-pro" data-family="bytedance" data-x="0.0653" data-y="3.54" data-tip="seedream-5-0-pro
 score 3.54 of 5
 5 of 9 images usable
 $0.0653 per usable image" aria-label="seedream-5-0-pro, score 3.54 of 5, 5 of 9 images usable, $0.0653 per usable image"/>
-<text class="pl2" data-model="seedream-5-0-pro" x="170.2" y="270.0" text-anchor="start">seedream-5-0-pro</text>
+<text class="pl2" data-model="seedream-5-0-pro" x="168.2" y="287.0" text-anchor="start">seedream-5-0-pro</text>
 <circle class="pd" cx="147.1" cy="290.1" r="6" tabindex="0" data-model="gemini-nano-banana-2.1" data-family="other" data-x="0.0538" data-y="3.44" data-tip="gemini-nano-banana-2.1
 score 3.44 of 5
 10 of 16 images usable
 $0.0538 per usable image" aria-label="gemini-nano-banana-2.1, score 3.44 of 5, 10 of 16 images usable, $0.0538 per usable image"/>
-<text class="pl2" data-model="gemini-nano-banana-2.1" x="161.1" y="295.1" text-anchor="start">nano-banana-2.1</text>
 <circle class="pd" cx="169.4" cy="317.7" r="6" tabindex="0" data-model="flux-3-image" data-family="bfl" data-x="0.0864" data-y="3.33" data-tip="flux-3-image
 score 3.33 of 5
 4 of 9 images usable
 $0.0864 per usable image" aria-label="flux-3-image, score 3.33 of 5, 4 of 9 images usable, $0.0864 per usable image"/>
-<text class="pl2" data-model="flux-3-image" x="183.4" y="311.7" text-anchor="start">flux-3-image</text>
+<text class="pl2" data-model="flux-3-image" x="181.4" y="307.7" text-anchor="start">flux-3-image</text>
 <circle class="pd" cx="165.2" cy="325.2" r="6" tabindex="0" data-model="seedream-5-5" data-family="bytedance" data-x="0.079" data-y="3.3" data-tip="seedream-5-5
 score 3.30 of 5
 4 of 9 images usable
@@ -636,17 +635,17 @@ $0.0790 per usable image" aria-label="seedream-5-5, score 3.30 of 5, 4 of 9 imag
 score 3.29 of 5
 3 of 8 images usable
 $0.1520 per usable image" aria-label="grok-imagine-image-2.0, score 3.29 of 5, 3 of 8 images usable, $0.1520 per usable image"/>
-<text class="pl2" data-model="grok-imagine-image-2.0" x="209.9" y="332.7" text-anchor="start">grok-imagine</text>
+<text class="pl2" data-model="grok-imagine-image-2.0" x="207.9" y="349.7" text-anchor="start">grok-imagine</text>
 <circle class="pd" cx="141.8" cy="420.6" r="6" tabindex="0" data-model="gemini-3.1-flash-image-preview" data-family="other" data-x="0.048" data-y="2.92" data-tip="gemini-3.1-flash-image-preview
 score 2.92 of 5
 2 of 8 images usable
 $0.0480 per usable image" aria-label="gemini-3.1-flash-image-preview, score 2.92 of 5, 2 of 8 images usable, $0.0480 per usable image"/>
-<text class="pl2" data-model="gemini-3.1-flash-image-preview" x="155.8" y="425.6" text-anchor="start">gemini-3.1-flash</text>
+<text class="pl2" data-model="gemini-3.1-flash-image-preview" x="153.8" y="410.6" text-anchor="start">gemini-3.1-flash</text>
 <circle class="pd" cx="152.3" cy="455.7" r="6" tabindex="0" data-model="gemini-3-pro-image-preview" data-family="other" data-x="0.06" data-y="2.78" data-tip="gemini-3-pro-image-preview
 score 2.78 of 5
 3 of 9 images usable
 $0.0600 per usable image" aria-label="gemini-3-pro-image-preview, score 2.78 of 5, 3 of 9 images usable, $0.0600 per usable image"/>
-<text class="pl2" data-model="gemini-3-pro-image-preview" x="166.3" y="460.7" text-anchor="start">gemini-3-pro</text>
+<text class="pl2" data-model="gemini-3-pro-image-preview" x="164.3" y="445.7" text-anchor="start">gemini-3-pro</text>
 <circle class="pd" cx="285.5" cy="473.3" r="6" tabindex="0" data-model="flux-2-max" data-family="bfl" data-x="1.024" data-y="2.71" data-tip="flux-2-max
 score 2.71 of 5
 1 of 8 images usable

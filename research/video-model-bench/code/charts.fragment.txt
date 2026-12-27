@@ -284,3 +284,66 @@ identity 4.5, motion 2.5, clean 3.5
 beaten on this chart" aria-label="veo3.1-lite (Flow, Plus plan), $0.0316 per second, 74 s median to finish (2 runs), quality 3.50 of 5, identity 4.5, motion 2.5, clean 3.5, 10 Flow credits per clip at $0.025 each (plan credits, not an API bill); boy and wolf, 92 s and 56 s or less to finish (10 s polls); style and face held; boy subtle motion; wolf drifts wider instead of pushing in, thin streaks; small Veo watermark, beaten on this chart"/>
 <text class="pl2" data-model="veo3.1-lite (Flow, Plus plan)" x="293.0" y="351.0" text-anchor="start">veo3.1-lite (Flow, Plus plan)</text>
 </svg>
+<!--blind test, wide then narrow-->
+<svg class="wide" viewBox="0 0 900 480" role="img" aria-labelledby="cbt cbd" id="cb"><title id="cbt">Average score against API cost per usable clip</title><desc id="cbd">Blind test. seedance-2.5 (720p) 3.72 at $1.31, gemini-omni-1.2-flash 3.33 at $0.84, kling-v4 3.22 at $2.10, veo3.1-fast 2.83 at $1.80.</desc>
+<line class="pg" x1="70" x2="876" y1="416.0" y2="416.0"/><text class="pa2" x="60" y="421.0" text-anchor="end">2.5</text>
+<line class="pg" x1="70" x2="876" y1="285.3" y2="285.3"/><text class="pa2" x="60" y="290.3" text-anchor="end">3</text>
+<line class="pg" x1="70" x2="876" y1="154.7" y2="154.7"/><text class="pa2" x="60" y="159.7" text-anchor="end">3.5</text>
+<line class="pg" x1="70" x2="876" y1="24.0" y2="24.0"/><text class="pa2" x="60" y="29.0" text-anchor="end">4</text>
+<line class="pg" x1="305.1" x2="305.1" y1="24" y2="416"/><text class="pa2" x="305.1" y="438" text-anchor="middle">$1</text>
+<line class="pg" x1="545.0" x2="545.0" y1="24" y2="416"/><text class="pa2" x="545.0" y="438" text-anchor="middle">$1.5</text>
+<line class="pg" x1="715.1" x2="715.1" y1="24" y2="416"/><text class="pa2" x="715.1" y="438" text-anchor="middle">$2</text>
+<text class="pa2" x="473.0" y="468" text-anchor="middle">API cost per usable clip (log scale)</text><text class="pa2" transform="translate(13 220.0) rotate(-90)" text-anchor="middle">Average score (1 to 5)</text>
+<polyline class="pf" points="202.0,416.0 202.0,199.1 464.9,199.1 464.9,97.2 876.0,97.2"/>
+<circle class="pb" cx="464.9" cy="97.2" r="8" tabindex="0" data-model="seedance-2.5 (720p)" data-family="bytedance" data-x="1.31" data-y="3.72" data-tip="seedance-2.5 (720p)
+score 3.72 of 5
+5 of 6 clips usable
+$1.31 per usable clip" aria-label="seedance-2.5 (720p), score 3.72 of 5, 5 of 6 clips usable, $1.31 per usable clip"/>
+<text class="pl" data-model="seedance-2.5 (720p)" x="476.9" y="87.2" text-anchor="start">seedance-2.5 (720p)</text>
+<circle class="pb" cx="202.0" cy="199.1" r="8" tabindex="0" data-model="gemini-omni-1.2-flash" data-family="other" data-x="0.84" data-y="3.33" data-tip="gemini-omni-1.2-flash
+score 3.33 of 5
+1 of 3 clips usable
+$0.84 per usable clip" aria-label="gemini-omni-1.2-flash, score 3.33 of 5, 1 of 3 clips usable, $0.84 per usable clip"/>
+<text class="pl" data-model="gemini-omni-1.2-flash" x="214.0" y="189.1" text-anchor="start">gemini-omni</text>
+<circle class="pd" cx="744.0" cy="227.8" r="6" tabindex="0" data-model="kling-v4" data-family="kling" data-x="2.1" data-y="3.22" data-tip="kling-v4
+score 3.22 of 5
+1 of 3 clips usable
+$2.10 per usable clip" aria-label="kling-v4, score 3.22 of 5, 1 of 3 clips usable, $2.10 per usable clip"/>
+<text class="pl2" data-model="kling-v4" x="756.0" y="217.8" text-anchor="start">kling-v4</text>
+<circle class="pd" cx="652.8" cy="329.8" r="6" tabindex="0" data-model="veo3.1-fast" data-family="google" data-x="1.8" data-y="2.83" data-tip="veo3.1-fast
+score 2.83 of 5
+2 of 6 clips usable
+$1.80 per usable clip" aria-label="veo3.1-fast, score 2.83 of 5, 2 of 6 clips usable, $1.80 per usable clip"/>
+<text class="pl2" data-model="veo3.1-fast" x="664.8" y="319.8" text-anchor="start">veo3.1-fast</text>
+</svg>
+<svg class="narrow" viewBox="0 0 320 480" role="img" aria-labelledby="cbnt cbnd" id="cbn"><title id="cbnt">Average score against API cost per usable clip</title><desc id="cbnd">Blind test. seedance-2.5 (720p) 3.72 at $1.31, gemini-omni-1.2-flash 3.33 at $0.84, kling-v4 3.22 at $2.10, veo3.1-fast 2.83 at $1.80.</desc>
+<line class="pg" x1="50" x2="296" y1="416.0" y2="416.0"/><text class="pa2" x="40" y="421.0" text-anchor="end">2.5</text>
+<line class="pg" x1="50" x2="296" y1="285.3" y2="285.3"/><text class="pa2" x="40" y="290.3" text-anchor="end">3</text>
+<line class="pg" x1="50" x2="296" y1="154.7" y2="154.7"/><text class="pa2" x="40" y="159.7" text-anchor="end">3.5</text>
+<line class="pg" x1="50" x2="296" y1="24.0" y2="24.0"/><text class="pa2" x="40" y="29.0" text-anchor="end">4</text>
+<line class="pg" x1="121.8" x2="121.8" y1="24" y2="416"/><text class="pa2" x="121.8" y="438" text-anchor="middle">$1</text>
+<line class="pg" x1="195.0" x2="195.0" y1="24" y2="416"/><text class="pa2" x="195.0" y="438" text-anchor="middle">$1.5</text>
+<line class="pg" x1="246.9" x2="246.9" y1="24" y2="416"/><text class="pa2" x="246.9" y="438" text-anchor="middle">$2</text>
+<text class="pa2" x="173.0" y="468" text-anchor="middle">API cost per usable clip (log scale)</text><text class="pa2" transform="translate(13 220.0) rotate(-90)" text-anchor="middle">Average score (1 to 5)</text>
+<polyline class="pf" points="90.3,416.0 90.3,199.1 170.5,199.1 170.5,97.2 296.0,97.2"/>
+<circle class="pb" cx="170.5" cy="97.2" r="8" tabindex="0" data-model="seedance-2.5 (720p)" data-family="bytedance" data-x="1.31" data-y="3.72" data-tip="seedance-2.5 (720p)
+score 3.72 of 5
+5 of 6 clips usable
+$1.31 per usable clip" aria-label="seedance-2.5 (720p), score 3.72 of 5, 5 of 6 clips usable, $1.31 per usable clip"/>
+<text class="pl" data-model="seedance-2.5 (720p)" x="170.5" y="81.2" text-anchor="middle">seedance-2.5 (720p)</text>
+<circle class="pb" cx="90.3" cy="199.1" r="8" tabindex="0" data-model="gemini-omni-1.2-flash" data-family="other" data-x="0.84" data-y="3.33" data-tip="gemini-omni-1.2-flash
+score 3.33 of 5
+1 of 3 clips usable
+$0.84 per usable clip" aria-label="gemini-omni-1.2-flash, score 3.33 of 5, 1 of 3 clips usable, $0.84 per usable clip"/>
+<text class="pl" data-model="gemini-omni-1.2-flash" x="102.3" y="189.1" text-anchor="start">gemini-omni</text>
+<circle class="pd" cx="255.7" cy="227.8" r="6" tabindex="0" data-model="kling-v4" data-family="kling" data-x="2.1" data-y="3.22" data-tip="kling-v4
+score 3.22 of 5
+1 of 3 clips usable
+$2.10 per usable clip" aria-label="kling-v4, score 3.22 of 5, 1 of 3 clips usable, $2.10 per usable clip"/>
+<text class="pl2" data-model="kling-v4" x="241.7" y="232.8" text-anchor="end">kling-v4</text>
+<circle class="pd" cx="227.9" cy="329.8" r="6" tabindex="0" data-model="veo3.1-fast" data-family="google" data-x="1.8" data-y="2.83" data-tip="veo3.1-fast
+score 2.83 of 5
+2 of 6 clips usable
+$1.80 per usable clip" aria-label="veo3.1-fast, score 2.83 of 5, 2 of 6 clips usable, $1.80 per usable clip"/>
+<text class="pl2" data-model="veo3.1-fast" x="213.9" y="334.8" text-anchor="end">veo3.1-fast</text>
+</svg>
