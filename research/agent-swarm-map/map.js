@@ -613,7 +613,7 @@ function initMap() {
     $("panel-body").innerHTML = show.html;
     $("panel-body").scrollTop = panel.scrollTop = 0;
   }
-  const jobs = { chat: "chat & leads", build: "builds", review: "reviews", scan: "scans", plan: "planning", land: "landing", unknown: "not recorded" };
+  const jobs = { chat: "chat & leads", build: "builds", review: "reviews", scan: "scans", plan: "planning", land: "landing", "x-script": "one-shot runs", "x-sub": "subagents", unknown: "not recorded" };
   function category(field, key) { return field === "job" && !jobs[key] ? "unknown" : key; }
   function ranked(counts) {
     return Object.entries(counts).map(([k, n]) => ({ k, n })).sort(byCount);
@@ -639,7 +639,7 @@ function initMap() {
     if (!rows.length) return "";
     const names = new Map(viewOf(field).nodes.map((n) => [n.key, n.label]));
     return "<h3>" + title + "</h3>" + rows.map(({ k, n }) => {
-      const label = field === "job" ? jobs[k] : names.get(k);
+      const label = field === "job" ? names.get(k) || jobs[k] : names.get(k);
       const bar = field === "job" ? '<i style="width:' + 100 * n / at(g.node.agents) + '%"></i>' : "";
       return '<button class="asm-filter" data-field="' + field + '" data-value="' + esc(k) + '" aria-pressed="false">' +
         '<span>' + esc(label) + "</span><b>" + fmt(n) + "</b>" + bar + "</button>";
