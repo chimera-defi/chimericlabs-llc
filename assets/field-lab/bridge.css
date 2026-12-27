@@ -1,0 +1,53 @@
+/* Bridge: pages written for the design-system (Fable) classes, drawn in Field Lab.
+ * Load after design-system/styles.css, tokens.css, field-lab.css, site.css and article.css.
+ * html:root outranks the :root blocks in Fable and in page styles. */
+html:root {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-text: var(--ink); --color-divider: var(--hairline);
+  --color-neutral-100: var(--ink); --color-neutral-200: var(--ink); --color-neutral-300: var(--ink-2);
+  --color-neutral-400: var(--ink-2); --color-neutral-500: var(--ink-2); --color-neutral-600: var(--line);
+  --color-neutral-700: var(--line); --color-neutral-800: var(--hairline); --color-neutral-900: var(--surface-2);
+  --color-accent: var(--accent-ink); --color-accent-100: var(--ink); --color-accent-200: var(--ink);
+  --color-accent-300: var(--accent-ink); --color-accent-400: var(--accent-ink); --color-accent-500: var(--accent-ink);
+  --color-accent-600: var(--accent-ink); --color-accent-700: var(--accent-ink);
+  --color-accent-800: var(--surface-2); --color-accent-900: var(--surface-2);
+  --color-accent-2: var(--accent-ink); --color-accent-2-100: var(--ink); --color-accent-2-300: var(--accent-ink);
+  --color-accent-2-800: var(--surface-2); --color-accent-2-900: var(--surface-2);
+  --color-section: var(--band);
+  --f-body: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--f-body); --font-heading: var(--f-display);
+  /* Fable's own spacing steps: the page layouts are built on them. */
+  --space-1: 2.8px; --space-2: 5.6px; --space-3: 8.4px; --space-4: 11.2px; --space-6: 16.8px; --space-8: 22.4px;
+  --radius-sm: 2px; --radius-md: 0px; --radius-lg: 4px;
+  --shadow-sm: 0 0 0 1px var(--line); --shadow-md: 0 0 0 1px var(--line); --shadow-lg: 0 0 0 1px var(--ink);
+  /* Chart series, dark enough for light paper. */
+  --data-claude: #94570f; --data-codex: #2563a8; --data-codex-old: #4f7fb8; --data-grok: #1f756d; --data-pipeline: #7a4fa8;
+  --data-haiku: #94570f; --data-sonnet: #a8433a; --data-luna: #3f6fae; --data-sol: #3b52b0; --data-astra: #7a4fa8;
+  --data-effort-low: #758a81; --data-effort-medium: #4f6b61; --data-effort-high: #0c1a16;
+}
+@media (prefers-color-scheme: dark) {
+  html:root {
+    --data-claude: #e0a872; --data-codex: #7fb0e6; --data-codex-old: #b9d3f0; --data-grok: #8fc7c0; --data-pipeline: #c7a2ea;
+    --data-haiku: #e0a872; --data-sonnet: #e58a7c; --data-luna: #a9c8ee; --data-sol: #7f9fe8; --data-astra: #c7a2ea;
+    --data-effort-low: #5e766c; --data-effort-medium: #9db1a8; --data-effort-high: #e6efea;
+  }
+}
+/* The shared header and footer keep Field Lab spacing. */
+.site-header, .site-footer { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 32px; --space-8: 64px; }
+body.ds-page { padding-top: 3.5rem; background: var(--bg); color: var(--ink); font: 400 1rem/1.6 var(--f-body); }
+
+h1, h2, h3, h4, .ds-h1, .ds-title, .card-title { font-family: var(--f-display); font-weight: 800; word-spacing: .06em; letter-spacing: -.02em; }
+h1, .ds-h1 { font-stretch: 68%; letter-spacing: -.03em; }
+.ds-h1 { font-size: clamp(2.25rem, 7vw, 3.5rem); line-height: 1.03; }
+h2, .ds-title { font-stretch: 82%; }
+h3, h4, .card-title { font-stretch: 90%; font-weight: 700; }
+.ds-kicker, .ds-label, .card-kicker, .table th { font-family: var(--f-mono); color: var(--ink-2); }
+a, main a:hover { color: var(--ink); }
+main a:not(.btn) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+main a:not(.btn):hover { text-decoration-thickness: 2px; }
+.btn { font-family: var(--f-body); border-radius: var(--radius-sm); }
+.btn-primary, .btn-secondary { color: var(--ink); border: 1.5px solid var(--ink); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* article.css has its own .pic (drawn figures); the benches' .pic is a bare image tile. */
+.ds-page .pic { padding: 0; background: none; border: 0; }
+.ds-related { margin-top: var(--space-8); padding-block: var(--space-6); }

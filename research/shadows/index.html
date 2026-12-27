@@ -9,25 +9,18 @@
 <link rel="canonical" href="https://chimericlabs.xyz/research/shadows/">
 <link rel="icon" href="/assets/cards/research-shadows.jpg">
 <link rel="stylesheet" href="../../design-system/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
 <style>
 :root {
   --ds-max: 73rem;
   --ds-section-y: calc(2 * var(--space-8));
   --f-body: var(--font-body);
   --line: var(--color-neutral-500);
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    --color-bg: var(--color-neutral-100);
-    --color-surface: var(--color-neutral-200);
-    --color-text: var(--color-neutral-900);
-    --color-divider: var(--color-neutral-500);
-    --color-neutral-300: var(--color-neutral-800);
-    --color-accent-400: var(--color-accent-700);
-    --color-accent-300: var(--color-accent-700);
-    --color-accent-200: var(--color-accent-900);
-    --color-accent-800: var(--color-accent-100);
-  }
 }
 nav { display: flex; justify-content: space-between }
 a { color: var(--color-accent-300) }
@@ -94,8 +87,19 @@ section p + p { margin-top: var(--space-4) }
 <!-- /share:meta -->
 </head>
 <body class="ds-page">
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
 <div class="ds-wrap">
-<nav aria-label="Site"><a href="../../">Chimeric Labs</a><a href="../../research.html">All research →</a></nav>
 <main>
 <article>
 <header>
@@ -269,6 +273,16 @@ section p + p { margin-top: var(--space-4) }
 <!-- /share:bar -->
 </main>
 </div>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 <script type="module">
 const player = document.querySelector('video')
 for (const link of document.querySelectorAll('[data-time]')) {
