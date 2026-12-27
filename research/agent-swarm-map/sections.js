@@ -53,6 +53,23 @@ function initSections() {
   near($("myc-mount"), mycelium, "900px");
   near($("providers"), tokens, "900px");
 
+  // a demo clip plays while most of it is on screen, unless the reader paused it or asked for less motion
+  if (window.IntersectionObserver && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    const clips = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        const v = e.target;
+        if (e.isIntersecting && !v.dataset.stopped) { const p = v.play(); if (p) p.catch(() => {}); }
+        else if (!e.isIntersecting) { v.dataset.away = "1"; v.pause(); }
+        if (e.isIntersecting) delete v.dataset.away;
+      });
+    }, { threshold: .6 });
+    document.querySelectorAll(".asm-demos video").forEach((v) => {
+      v.addEventListener("pause", () => { if (!v.dataset.away) v.dataset.stopped = "1"; });
+      v.addEventListener("play", () => { delete v.dataset.stopped; });
+      clips.observe(v);
+    });
+  }
+
   function named(hash) {
     const id = hash.slice(1), d = $(WAS[id] || id);
     return d && all.indexOf(d) >= 0 ? d : null;

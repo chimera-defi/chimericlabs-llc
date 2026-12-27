@@ -292,3 +292,14 @@
 .art details.asm-rules { margin-top: var(--space-6); }
 .art .film { margin: 0 0 var(--space-4); }
 .film video { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+
+/* — the demo clips: three across, or a row to swipe on a phone — */
+.asm-demos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
+.art .asm-demos figure { margin: 0; }
+.asm-demos video { display: block; width: 100%; height: auto; aspect-ratio: 780 / 976; border: 1px solid var(--line); }
+.asm-demos figcaption { margin-top: var(--space-2); }
+.asm-demos .share { display: none; }   /* the site adds one to every video; each clip's own page keeps it */
+@media screen and (max-width: 719px) {
+  .asm-demos { grid-template-columns: repeat(3, 82%); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .asm-demos figure { scroll-snap-align: start; }
+}
