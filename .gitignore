@@ -11,3 +11,6 @@ artifacts/devin-delegate/
 artifacts/kimi-delegate/
 artifacts/token-reduction/
 __pycache__/
+
+# The IndexNow key is a secret: never commit it (CI supplies it as INDEXNOW_KEY).
+7ea1dfa92651595975ab803142467201.txt
