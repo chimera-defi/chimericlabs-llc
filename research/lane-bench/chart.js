@@ -480,11 +480,10 @@ const drawSpeed = (d) => {
     const nums = document.createElement("div");
     nums.className = "speed-nums";
     nums.textContent = `${speedNum(row.median_tps)} – ${speedNum(row.p90_tps)}`;
-    nums.setAttribute("aria-hidden", "true");
     wrap.append(nums);
-    wrap.setAttribute("role", "row");
     speedHost.append(wrap);
   }
+  speedHost.setAttribute("role", "group");
   speedHost.setAttribute("aria-label", `${rows.length} routes, sorted by median tokens per second, fastest first.`);
 };
 

@@ -21,7 +21,7 @@ START = UNTIL - dt.timedelta(hours=48)
 SCHEMA = """
 CREATE TABLE jobs (id TEXT PRIMARY KEY, lane TEXT, brief_type TEXT, brief_id TEXT, started TEXT, dur_s REAL,
   wait_s REAL, tps REAL, cost_usd REAL, landed INTEGER DEFAULT 0, success INTEGER, ok INTEGER, model_key TEXT, effort TEXT,
-  fast INTEGER, boost INTEGER, tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER, model_res TEXT);
+  fast INTEGER, boost INTEGER, tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER, model_res TEXT, model_req TEXT);
 CREATE TABLE lane_hist (lane TEXT, ts TEXT, plan_usd REAL, plan_period TEXT, PRIMARY KEY (lane, ts));
 CREATE TABLE meter (ts TEXT, lane TEXT, window TEXT, used_frac REAL, PRIMARY KEY (ts, lane, window));
 """
@@ -376,7 +376,7 @@ class SpeedRows(unittest.TestCase):
         self.con.executescript("""
 CREATE TABLE jobs (id TEXT PRIMARY KEY, lane TEXT, brief_type TEXT, brief_id TEXT, started TEXT, dur_s REAL,
   wait_s REAL, tps REAL, cost_usd REAL, landed INTEGER DEFAULT 0, success INTEGER, ok INTEGER, model_key TEXT, effort TEXT,
-  fast INTEGER, boost INTEGER, tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER, model_res TEXT);
+  fast INTEGER, boost INTEGER, tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER, model_res TEXT, model_req TEXT);
 """)
         self.n = 0
 
@@ -415,12 +415,12 @@ CREATE TABLE jobs (id TEXT PRIMARY KEY, lane TEXT, brief_type TEXT, brief_id TEX
         for i in range(25):
             self.job("deepseek", "plain", 9, hour=1 + i)
         rows = {(r["provider"], r["tier"]): r for r in self.speeds()}
-        self.assertEqual(sorted(rows), [("DeepSeek paid (Zen)", "flex"), ("DeepSeek paid (Zen)", "priority"),
-                                        ("DeepSeek paid (Zen)", "regular"), ("DeepSeek paid (Zen)", "ultra fast"),
+        self.assertEqual(sorted(rows), [("DeepSeek paid (Zen)", "fast"), ("DeepSeek paid (Zen)", "flex"),
+                                        ("DeepSeek paid (Zen)", "priority"), ("DeepSeek paid (Zen)", "regular"),
                                         ("OpenCode Go", "ultra fast")])
-        self.assertEqual(rows[("DeepSeek paid (Zen)", "ultra fast")]["model"], "plain")
+        self.assertEqual(rows[("DeepSeek paid (Zen)", "fast")]["model"], "plain")
         self.assertEqual(rows[("OpenCode Go", "ultra fast")]["model"], "zen-ultra")
-        self.assertEqual(rows[("DeepSeek paid (Zen)", "ultra fast")]["n"], 25)
+        self.assertEqual(rows[("DeepSeek paid (Zen)", "fast")]["n"], 25)
         self.assertEqual(rows[("DeepSeek paid (Zen)", "regular")]["n"], 25)
 
     def test_resolved_route_name_sets_the_tier(self):

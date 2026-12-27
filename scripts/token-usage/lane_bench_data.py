@@ -285,7 +285,8 @@ def public_row(name, billing, m, j, basis, most):
     cents_good, cents_land = m["cents_per_good_job"], m["cents_per_landed_build"]
     if billing == "free":
         cents_good, cents_land = 0.0, (0.0 if m["landed_builds"] else None)
-    speed_setting = Counter("fast" if r["fast"] == 1 else "standard" for r in j if r["fast"] is not None)
+    tiers = ((route_tier(route_of(r), r["fast"]), r["fast"]) for r in j)
+    speed_setting = Counter("standard" if t == "regular" else t for t, fast in tiers if t != "regular" or fast is not None)
     return {
         "provider": name, "kind": KIND[billing], "jobs": m["jobs"], "good_jobs": m["good_jobs"],
         "success_pct": m["success_pct"], "cents_per_good_job": cents_good,
@@ -321,7 +322,12 @@ def route_tier(model_key, fast):
         return "ultra fast"
     if "priority" in name or "prio" in name:
         return "priority"
-    return "ultra fast" if fast == 1 else "regular"
+    return "fast" if fast == 1 else "regular"
+
+
+def route_of(job):
+    """The route a job ran on: the resolved model name, else the one asked for."""
+    return job.get("model_res") or job.get("model_req") or job.get("model_key")
 
 
 def short_model(model_key):
@@ -346,13 +352,17 @@ def speed_rows(con, until):
         for lane in group:
             lanes[lane] = name
     buckets, models = {}, {}
-    for lane, model, resolved, fast, tps in con.execute(
-            "select lane, model_key, model_res, fast, tps from jobs where started>=? and started<? and tps>0",
+    for lane, model, requested, resolved, fast, tps in con.execute(
+            "select lane, model_key, model_req, model_res, fast, tps from jobs where started>=? and started<? and tps>0",
             (a.strftime(FMT), until.strftime(FMT))):
         name = lanes.get(lane)
         if name is None or not model or model == "nosuchmodel":
             continue
-        tier = route_tier(resolved or model, fast)  # the resolved name carries the route (flex, ultrafast)
+        route = route_of({"model_res": resolved, "model_req": requested, "model_key": model})
+        # an auto alias never says which route ran; a Fireworks-lane job can fall over to another provider
+        if route.endswith("/auto") or model.startswith("alias:") or (lane == "fireworks" and requested and "fireworks/" not in route):
+            continue
+        tier = route_tier(route, fast)
         key = (name, tier)
         buckets.setdefault(key, []).append(tps)
         short = short_model(model)
