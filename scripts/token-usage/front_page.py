@@ -37,6 +37,8 @@ def day(iso):
 
 
 def big(n):
+    if n < 50_000:  # would print as 0.0M
+        return "<0.1M" if n else "0"
     return f"{n / 1e9:.1f}B" if n >= 1e8 else f"{n / 1e6:.1f}M"
 
 
