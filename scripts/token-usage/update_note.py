@@ -42,7 +42,7 @@ def _run():
     cm = new.get('claude_measured', {}).get('from')   # first fully measured Claude day; the page quotes the earlier part alone
     early = sum(v for day, v in rec if cm and day < cm)
     total = sum(v for _, v in rec)
-    split = f" Of that part, {b(early)} came before {dt.date.fromisoformat(cm):%-d %b} and {b(total - early)} since." if 0 < early < total else ''
+    split = f" Of that part, {b(early)} came before {dt.date.fromisoformat(cm):%-d %b}. The other {b(total - early)} came from that day on." if 0 < early < total else ''
     notes['gaps'] += [
       f"Tokens, all providers, with recovered days: {b(t0)} then, {b(t1)} now.",
       f"That total includes {b(total)} Claude tokens from days when all Claude records were recovered.{split}",
