@@ -144,7 +144,7 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
             if last:
                 ET.SubElement(entry, f"{{{SM}}}lastmod").text = last
         ET.register_namespace("", SM)
-        sitemap_path.write_text(ET.tostring(root_el, encoding="unicode") + "\n", encoding="utf-8")
+        sitemap_path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root_el, encoding="unicode") + "\n", encoding="utf-8")
     known = sorted((i for i in feed if i["when"]), key=lambda i: i["when"], reverse=True)
     write_inside(root, root / "feed.xml", feed_xml(base, known + [i for i in feed if not i["when"]], root, name))
     return 0
