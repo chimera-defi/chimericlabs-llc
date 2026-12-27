@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The abc claim, one picture at a time</title>
+<title>The abc claim, one picture at a time — ChimericLabs</title>
 <meta name="description" content="A picture-by-picture walk through the claim that Claude helped prove the abc conjecture: what the claim says, why it matters, and what is still open. Try it widgets and optional questions.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/abc/claim/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
@@ -48,7 +48,7 @@
 <a href="../../../research.html" class="site-nav-link" aria-current="page">Research</a>
 <a href="../../../index.html#services" class="site-nav-link">Services</a>
 <a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
-<a href="../../../index.html#services" class="site-nav-link site-contact fl-btn">Contact</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
 </nav>
 </div>
 </header>
@@ -62,7 +62,7 @@
 <h1>The abc claim, one picture at a time</h1>
 <nav class="art-toc" aria-label="On this page">
 <p class="toc-h">On this page</p>
-<ul><li><a href="#st1">What was announced</a></li><li><a href="#st2">The simplest sum: primes and rad</a></li><li><a href="#st3">The claim: c stays near its primes</a></li><li><a href="#st4">One huge constant, K</a></li><li><a href="#st5">Claimed before</a></li><li><a href="#st6">Finitely many versus a bound</a></li><li><a href="#st7">What a bound would unlock</a></li><li><a href="#st8">Skolem and decidability</a></li><li><a href="#st9">Riemann in every number field, and encryption</a></li><li><a href="#st10">Too big to run, and where it stands</a></li><li><a href="#review">Come back later: review</a></li><li><a href="#sources">Sources</a></li></ul>
+<ol><li><a href="#st1">What was announced</a></li><li><a href="#st2">The simplest sum: primes and rad</a></li><li><a href="#st3">The claim: c stays near its primes</a></li><li><a href="#st4">One huge constant, K</a></li><li><a href="#st5">Claimed before</a></li><li><a href="#st6">Finitely many versus a bound</a></li><li><a href="#st7">What a bound would unlock</a></li><li><a href="#st8">Skolem and decidability</a></li><li><a href="#st9">Riemann in every number field, and encryption</a></li><li><a href="#st10">Too big to run, and where it stands</a></li><li><a href="#review">Come back later: review</a></li><li><a href="#sources">Sources</a></li></ol>
 </nav>
 <p class="art-lede" id="answer">Levent Alpöge, a mathematician at Anthropic, says he and a colleague proved the abc conjecture with heavy help from Claude. This page walks through the claim in ten short stages, with a picture for each idea and small things to try. Skip anything you already know.</p>
 <dl class="cec" aria-label="Claim, evidence and catch"><div><dt>Claim</dt><dd>A proof of the abc conjecture, a famous open problem about sums and primes, plus a long list of related results.</dd></div><div><dt>Evidence</dt><dd>The proofs are public. All 41 statements passed <a href="https://math.mit.edu/~drew/alpoge-anon-claude/">the checks run by Andrew Sutherland</a> at MIT, finished 14 December.</dd></div><div><dt>Catch</dt><dd>A computer can check a proof. It cannot tell you that the statement being proved is the right one.</dd></div></dl>
@@ -121,7 +121,7 @@
 <tr><th scope="row">Close fractions (Roth)</th><td data-l="Known today">Take the cube root of 2, about 1.2599. Fractions such as 5/4 and 63/50 are good approximations. Roth&rsquo;s theorem says that for any fixed closeness rule slightly stricter than 1 over the denominator squared, only finitely many fractions meet it, but not where the last one is.</td><td data-l="What a bound adds">An explicit threshold: after it, none.</td></tr>
 <tr><th scope="row">Vojta (wider conjecture)</th><td data-l="Known today">A wider statement that contains abc-type bounds and Faltings&rsquo;s theorem as special cases.</td><td data-l="What a bound adds">The files state it with explicit constants.</td></tr>
 </tbody></table></div>
-<details><summary>Show the algebra: how abc would squeeze Fermat</summary>
+<details open><summary>Show the algebra: how abc would squeeze Fermat</summary>
 <div class="w" data-w="fermat"><p class="w-h">Try it: change the power m</p><p>Fermat&rsquo;s equation is a sum where each term is an m-th power: x<sup>m</sup> + y<sup>m</sup> = z<sup>m</sup>. Its rad is below z cubed, so the abc limit squeezes z as m grows. Move m and see the limit. (The m here is a different letter from the n of stage 4.)</p><div class="w-static w-out"><p class="small">Worked example. With scripts on, you can change the numbers.</p><p class="big">m = 10: z &lt; K<sup>0.149</sup>.</p><p>The sum is x<sup>m</sup> + y<sup>m</sup> = z<sup>m</sup>, with x, y and z sharing no prime. Its rad is at most x &middot; y &middot; z, which is below z<sup>3</sup>. Take the claim with its power set to 1.1 (that is n = 9, so K is the constant for n = 9). Then z<sup>10</sup> &le; K &middot; z<sup>3.3</sup>, so z<sup>6.7</sup> &le; K. The bigger m is, the smaller the limit on z. But K is a tower of 2s, so z is squeezed only for astronomically large m.</p></div></div>
 </details>
 <details class="chk"><summary>Check yourself (optional)</summary><p>Which of these does the page say follows from abc: Fermat for large powers, Mordell&rsquo;s conjecture, or Goldbach?</p><details><summary>Show the answer</summary><p>Fermat for large powers and Mordell&rsquo;s conjecture. Goldbach is not among the 41 files.</p></details></details>
@@ -170,6 +170,16 @@
 </div>
 <!-- /share:bar -->
 </main>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 <script type="module" src="../../../assets/lesson.js"></script>
 </body>
 </html>

@@ -3,10 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Where our AI tokens went</title>
+<title>Where our AI tokens went — ChimericLabs</title>
 <meta name="description" content="Long sessions and repeated context are the biggest places to cut. Measured Claude and Codex token use, and what to change.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/token-usage/">
 <link rel="stylesheet" href="../../design-system/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
 <script>
 // Links to the old single page (shared charts, tables, commits) now live on data.html; send them there.
 addEventListener('DOMContentLoaded', () => {
@@ -61,8 +67,18 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <meta name="keywords" content="agent-fleet">
 </head>
 <body class="ds-page">
-<div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a></div></div>
-<header class="ds-header"><nav class="nav" aria-label="Primary"><a href="../../" class="nav-brand">ChimericLabs</a><a href="../../portfolio.html" class="ds-optional">Portfolio</a><a href="../../research.html">Research</a><a href="../../#services" class="ds-optional">Services</a><a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a></nav></header>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
 <main class="ds-wrap">
 <section class="hero-top" aria-labelledby="page-title">
 <span class="ds-kicker"><!-- gen:kicker --><!-- /gen:kicker --></span>
@@ -95,6 +111,18 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <p>Measured from our own session logs. Written by Wren, a Claude agent, on behalf of ChimericLabs.</p>
 </section>
 </main>
-<footer class="ds-footer"><div><span>ChimericLabs LLC · Wyoming</span><div class="ds-row"><a href="../../research.html">← Research</a><a href="../building/">What we've been building →</a></div></div></footer>
+<div class="ds-wrap ds-related">
+<nav class="ds-row" aria-label="Related pages"><a href="../building/">What we've been building →</a></nav>
+</div>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

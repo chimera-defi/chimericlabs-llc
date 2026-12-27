@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>We made our SHA-256 miner about 42 times faster: C++ to Rust, then one patch</title>
+<title>We made our SHA-256 miner about 42 times faster: C++ to Rust, then one patch — ChimericLabs</title>
 <meta name="description" content="Our SHA-256 miner went from 2.6 to 109 million guesses a second, about 42 times faster. C++ to Rust with a SIMD library gave about 27 times; our patch on top gave about 1.5 times. Pictures, steps and every run.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/sha256/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
@@ -17,7 +17,7 @@
 <style>
 /* This page only: the pictures and the demo. Colours come from Field Lab tokens. */
 .figs { display: grid; align-items: start; gap: var(--space-4); margin-top: var(--space-6); }
-@media (min-width: 960px) { .figs { grid-template-columns: repeat(2, 1fr); gap: var(--space-5); } }
+@media (min-width: 960px) { .figs { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); } }
 .fig { display: flex; flex-direction: column; }
 .fig h2 { font-size: 1.25rem; }
 .fig .figcap { padding-top: var(--space-4); }
@@ -82,8 +82,9 @@
 .sw.f { background: var(--ink); outline: 0; }
 .sw.r { background: var(--accent); outline: 0; }
 .nextstep { margin-top: var(--space-5); font-weight: 700; }
-.jump { margin-top: var(--space-3); }
 .flush { margin-top: 0; }
+.art-toc li { display: flex; align-items: center; gap: .25em; white-space: nowrap; }
+.art-toc li a { white-space: normal; }
 .art .stepsh { margin-top: var(--space-7); }
 .endnote { margin-top: var(--space-7); }
 /* demo: rows, bit grid, lanes */
@@ -166,13 +167,16 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <p class="art-lede">The miner went from about 2.6 million guesses a second in C++ to about 109 million in Rust with our patch.</p>
 <nav aria-label="On this page" id="steps">
 <p class="small">Five steps, about 16 minutes</p>
-<ol class="jump">
+<div class="art-toc">
+<p class="toc-h">On this page</p>
+<ol>
 <li><a href="#s1">The miner is a loop of guesses</a> · 3 min</li>
 <li><a href="#s2">SHA-256 gives no shortcut, so the miner guesses</a> · 2 min</li>
 <li><a href="#s3">One AVX2 register holds eight 32-bit words</a> · 3 min</li>
 <li><a href="#s4">The 32-bit filter</a> · 4 min</li>
 <li><a href="#s5">Paired tests</a> · 4 min</li>
 </ol>
+</div>
 <p class="small"><a href="#which">Which step gave what</a> · <a href="#eight-guesses">Eight guesses at once</a> · <a href="#keep-32">Keep 32 bits: a cheap filter</a> · <a href="#cost">How hard is the search?</a> · <a href="#hr">Sources and notes</a> · <a href="#words">Words used on this page</a></p>
 </nav>
 </header>
@@ -211,7 +215,16 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <div class="step">Reject most guesses<small>the filter</small></div><span class="arrow" aria-hidden="true">↓</span>
 <div class="step rare">Fully verify survivors<small>a full hash, the whole prefix</small></div>
 </div>
-<p class="figcap">See <a href="#s4">step 4</a> for what the filter checks and <a href="#s5">step 5</a> for the patch-only test.</p>
+<p class="figcap">See <a href="#s4">step 4</a> for what the filter checks.</p>
+</div>
+
+<div class="fl-card fig">
+<h2>Our patch alone: about 1.5 times faster</h2>
+<ul class="bars" aria-label="Median MH/s of three paired runs: stock 71.55, patched 108.61">
+<li><b>Stock</b><div class="track" aria-hidden="true"><div class="bar stock" style="--w:59.6%"></div></div><span class="val">71.55</span></li>
+<li><b>Patched</b><div class="track" aria-hidden="true"><div class="bar patched" style="--w:90.5%"></div></div><span class="val">108.61</span></li>
+</ul>
+<p class="figcap"><strong>1.52 times</strong> in three paired 10 s runs. The patched rate is the median on the same build as above, measured in a separate test. Axis 0 to 120 MH/s. See <a href="#s5">step 5</a>.</p>
 </div>
 </div>
 <div class="art-col">
@@ -258,7 +271,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 </div>
 <div class="nojs"><p>The live search needs JavaScript.</p></div>
 
-<details><summary>Go deeper: work, proof and ignore-case</summary>
+<details open><summary>Go deeper: work, proof and ignore-case</summary>
 <p>Each extra exact-case Base64 character makes the search 64 times longer on average. One character is 6 bits, and 2<sup>6</sup> = 64. A 2-character prefix needs about 4,096 guesses. A 3-character one needs about 262,144.</p>
 <p>Luck varies. About 2 runs in 100 need more than 1,000,000 guesses for 3 characters. That is why the search above has a cap.</p>
 <p>The real miner re-checks every hit with a separate reference SHA-256 before it prints it.<sup><a href="#fn3" id="r3">[3]</a></sup></p>
@@ -300,7 +313,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <p>These two digests differ in 140 of their 256 bits.</p>
 </div>
 </div>
-<details><summary>Go deeper: why 140, and what “avalanche” means</summary>
+<details open><summary>Go deeper: why 140, and what “avalanche” means</summary>
 <p>If each bit flipped like a fair coin, you would expect 128 flips. 140 is an ordinary result for 256 tosses. Other one-character changes land near 128 too. “Half the bits change after a tiny change” is the avalanche effect.</p>
 <p>A prefix of N bits is hit by about one guess in 2<sup>N</sup>. That is where the 64-fold rule in step 1 comes from. SHA-256 is a public standard, not something we wrote.</p>
 </details>
@@ -358,7 +371,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <b>w…</b><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i>
 </div>
 <p>Rows <code>a</code> to <code>h</code> are SHA-256’s eight working values. <code>w…</code> stands for the message words it mixes in. A hash repeats many such steps, for all eight guesses together. Some steps cannot run across lanes. Eight lanes do not imply an eightfold speedup.<sup><a href="#fn7" id="r7">[7]</a></sup></p>
-<details><summary>Go deeper: AVX-512 and SHA-NI</summary>
+<details open><summary>Go deeper: AVX-512 and SHA-NI</summary>
 <p>Some processors have wider AVX-512 registers, with 16 lanes. Some have dedicated SHA instructions, called SHA-NI. The library checks the processor at start-up and picks the first of these that fits:</p>
 <ol>
 <li>AVX-512. AMD Zen 4 chips with SHA-NI skip this and fall through. Zen 5 uses a double-width variant.</li>
@@ -425,7 +438,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 </table></div>
 <p class="small">Test 1 compares the C++ draft with Rust carrying our patch. Test 2 compares stock and patched Rust on the same build. Full runs are below.</p>
 <h3>Test 1: C++ and Rust</h3>
-<details><summary>Build, timing and individual runs</summary>
+<details open><summary>Build, timing and individual runs</summary>
 <p><span class="fl-pill fl-pill--shipped">Measured</span> We built the C++ miner as it is in the repo (<code>g++ -O2</code>, linked to OpenSSL) and the Rust miner with our patch, on the same computer. We ran four pairs, alternating which went first, each pinned to six cores. The C++ program has no time limit and no choice of prefix, so we let each run last 11 seconds and read its own progress line at 10 seconds. The Rust miner ran for 10 seconds on a prefix that can never match.<sup><a href="#fn16" id="r16">[16]</a></sup></p>
 <div class="scroll"><table class="runtab">
 <caption>Every run as recorded, with load, clock and temperature sampled just before it. Pair ratios: 41.68, 41.52, 43.48, 41.31. Medians: C++ 2.62, Rust 109.1. Bars run from 0 to 120 MH/s.</caption>
@@ -458,7 +471,7 @@ pair4 pos2 cpp MH/s=2.63 (workers=6, v1 PROGRESS at 10 s) | before: load1=5.66 r
 end 2026-11-15T02:15:05+01:00</pre>
 </details>
 <h3>Test 2: the patch alone</h3>
-<details><summary>Timing and individual runs</summary>
+<details open><summary>Timing and individual runs</summary>
 <p><span class="fl-pill fl-pill--shipped">Measured</span> Same source, same build. Only the hash call differs. We ran three pairs of 10-second runs, with six threads pinned to six cores. Each searched for a prefix that can never match, so no run stopped early.<sup><a href="#fn13" id="r13">[13]</a></sup></p>
 <div class="scroll"><table class="runtab">
 <caption>Every run as recorded, with load, clock and temperature sampled mid-run. Pair ratios: 1.33, 1.52, 1.54. Medians: stock 71.55, patched 108.61. Bars run from 0 to 120 MH/s.</caption>
@@ -473,7 +486,7 @@ end 2026-11-15T02:15:05+01:00</pre>
 </tbody>
 </table></div>
 </details>
-<details><summary>Other runs on the same computer</summary>
+<details open><summary>Other runs on the same computer</summary>
 <p>Builds, thread counts, run lengths or pinning differed, so these runs are not directly comparable with the headline tests.<sup><a href="#fn14" id="r14">[14]</a></sup></p>
 <div class="scroll"><table>
 <caption>MH/s unless noted; one shared i7-8700 throughout</caption>

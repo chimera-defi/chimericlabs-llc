@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Primes, rad and the abc conjecture, one picture at a time</title>
+<title>Primes, rad and the abc conjecture, one picture at a time — ChimericLabs</title>
 <meta name="description" content="Start from zero: what a prime is, what rad means, what the abc conjecture says, and how rare sums that beat rad really are in our count up to 30,000.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/abc/primes/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
@@ -66,7 +66,7 @@
 <a href="../../../research.html" class="site-nav-link" aria-current="page">Research</a>
 <a href="../../../index.html#services" class="site-nav-link">Services</a>
 <a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
-<a href="../../../index.html#services" class="site-nav-link site-contact fl-btn">Contact</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
 </nav>
 </div>
 </header>
@@ -135,7 +135,7 @@
 <details><summary>Check yourself: break 60 into primes</summary>
 <p>60 = 2 &times; 2 &times; 3 &times; 5.</p>
 </details>
-<details><summary>More pictures: primes and factor trees</summary>
+<details open><summary>More pictures: primes and factor trees</summary>
 <ol class="strip">
 <li><figure class="sc"><img src="e02.jpg" width="600" height="544" loading="lazy" alt="The numbers 2 to 16 with 2, 3, 5, 7, 11 and 13 lit up and labelled the building blocks."><figcaption>Primes: 2, 3, 5, 7, 11, 13 ...</figcaption></figure></li>
 <li><figure class="sc"><img src="e03.jpg" width="600" height="544" loading="lazy" alt="A factor tree splitting 12 into 4 and 3, then 4 into 2 and 2, showing 12 = 2 × 2 × 3."><figcaption>Every number is a pile of primes</figcaption></figure></li>
@@ -154,7 +154,7 @@
 <p>Mathematicians write a sum as a + b = c, and its rad as rad(abc). One rule: a and b must share no prime.</p>
 </div>
 </div>
-<details id="st7"><summary>A second example: 2 + 9 = 11</summary>
+<details id="st7" open><summary>A second example: 2 + 9 = 11</summary>
 <p>2 is prime, 9 is 3 &times; 3, and 11 is prime. So 2 and 9 share no prime, and the sum is allowed.</p>
 <p>Drop the repeated 3 and multiply: rad = 2 &times; 3 &times; 11 = 66.</p>
 <ol class="strip">
@@ -168,7 +168,7 @@
 <details><summary>Check yourself: what is rad(12)?</summary>
 <p>12 = 2 &times; 2 &times; 3, so rad(12) = 2 &times; 3 = 6.</p>
 </details>
-<details id="st1"><summary>More pictures: 3 + 125 = 128, step by step</summary>
+<details id="st1" open><summary>More pictures: 3 + 125 = 128, step by step</summary>
 <ol class="strip">
 <li><figure class="sc"><img src="w01.jpg" width="600" height="544" loading="lazy" alt="A mustard sticky note showing the sum 3 + 125 = 128 with an underline."><figcaption>Take one sum: 3 + 125 = 128</figcaption></figure></li>
 <li><figure class="sc"><img src="w02.jpg" width="600" height="544" loading="lazy" alt="The numbers 3, 125 and 128 split into prime blobs: one 3, three 5s and seven 2s, tagged primes."><figcaption>Every number is built from primes</figcaption></figure></li>
@@ -211,7 +211,7 @@
 <details><summary>Check yourself: in 1 + 8 = 9, why does 1 add nothing to rad?</summary>
 <p>1 is not a prime and has no primes inside it. Only the 2 from 8 and the 3 from 9 count, so rad = 6.</p>
 </details>
-<details><summary>More pictures: sums where rad wins and where c wins</summary>
+<details open><summary>More pictures: sums where rad wins and where c wins</summary>
 <ol class="strip">
 <li><figure class="sc"><img src="f02.jpg" width="600" height="544" loading="lazy" alt="The sum 5 + 8 = 13 with a tall bar for rad = 2 · 5 · 13 = 130 and a short bar for c = 13."><figcaption>Normally rad is far bigger than c</figcaption></figure></li>
 <li><figure class="sc"><img src="e09.jpg" width="600" height="544" loading="lazy" alt="A short bar for c = 11 beside a long bar for rad = 66, labelled c is far below rad."><figcaption>Here c = 11. rad is 66.</figcaption></figure></li>
@@ -236,7 +236,7 @@
 <p>This count and this record are ours. They are separate from Alp&ouml;ge&rsquo;s claim.</p>
 </div>
 </div>
-<details><summary>How we counted</summary>
+<details open><summary>How we counted</summary>
 <p>Our script, <a href="https://github.com/chimera-defi/filmkit/blob/main/examples/abc_series/triples.py">triples.py</a>, checked every sum a + b = c with 0 &lt; a &lt; b, no shared prime, and c up to 30,000. That is 136,785,886 sums. In 234 of them, c was bigger than rad(abc).</p>
 </details>
 <details id="st11"><summary>Try it: how often does c beat rad?</summary>
@@ -249,7 +249,7 @@
 <details><summary>Check yourself: why is rad only 210 for 1 + 4374 = 4375?</summary>
 <p>Seven 3s count once, and so do four 5s. That leaves 2 &times; 3 &times; 5 &times; 7 = 210.</p>
 </details>
-<details><summary>More pictures: how rare the wins are</summary>
+<details open><summary>More pictures: how rare the wins are</summary>
 <ol class="strip">
 <li><figure class="sc"><img src="f04.jpg" width="600" height="544" loading="lazy" alt="A wide grid of dots with only a few coloured in, labelled rare."><figcaption>How rare? Very rare</figcaption></figure></li>
 <li><figure class="sc"><img src="f05.jpg" width="600" height="544" loading="lazy" alt="A large counter reading 234 of 136,785,886 sums, c up to 30,000, tagged ours."><figcaption>Ours: 234 beat rad, of 137 million sums</figcaption></figure></li>
@@ -273,7 +273,7 @@
 <caption>A bigger n brings the power closer to 1. The price is K, a constant that grows with n.</caption>
 <thead><tr><th scope="col">n you pick</th><th scope="col">Power on rad</th></tr></thead>
 <tbody><tr><th scope="row">1</th><td>1.5</td></tr><tr><th scope="row">9</th><td>1.1</td></tr><tr><th scope="row">99</th><td>1.01</td></tr></tbody></table></div>
-<details id="st4"><summary>Which old puzzles would it reach?</summary>
+<details id="st4" open><summary>Which old puzzles would it reach?</summary>
 <p>Many old puzzles ask how big the answers to an equation can get. If the statements mean what they should, this one ceiling would give explicit bounds for four of them:</p>
 <ul>
 <li><strong>Fermat&rsquo;s Last Theorem, for large powers.</strong> No whole numbers x, y and z satisfy x<sup>m</sup> + y<sup>m</sup> = z<sup>m</sup> when m is above 2 (the picture writes n). Andrew Wiles has already proved this, so abc would be a second route.</li>
@@ -289,7 +289,7 @@
 <li><figure class="sc"><img src="e20.jpg" width="600" height="544" loading="lazy" alt="Four doors named by what abc would give, marked 2nd proof and WOULD, if the proofs hold."><figcaption>Would open many doors at once</figcaption></figure></li>
 </ol>
 </details>
-<details id="st10"><summary>Why does a ceiling beat &ldquo;finitely many&rdquo;?</summary>
+<details id="st10" open><summary>Why does a ceiling beat &ldquo;finitely many&rdquo;?</summary>
 <p>Many famous theorems say there are only finitely many answers, but not how big they can be. A search then never knows when it is done.</p>
 <p>A ceiling says: look up to here, then stop. Here K is far too big for any computer to get there. The search would be finite in principle, not in practice.</p>
 <ol class="strip">
@@ -297,7 +297,7 @@
 <li><figure class="sc"><img src="e19.jpg" width="600" height="544" loading="lazy" alt="The same number line with a flag marked bound, labelled search only this far, then you are done."><figcaption>Claimed: a bound. Search up to it.</figcaption></figure></li>
 </ol>
 </details>
-<details><summary>How big is K, and why not a power of exactly 1?</summary>
+<details open><summary>How big is K, and why not a power of exactly 1?</summary>
 <p>A power of exactly 1 is too strong and known to fail. The extra 1/(n+1) gives rad some room.</p>
 <p>The posted Lean file <code>AbcInequalityRationals</code> writes K as a tower of three 2s: K = 2^(2^(2^(12n+90))). For n = 1 the top is 102, and 2<sup>102</sup> already has 31 digits. K raises 2 to that power twice more.</p>
 <ol class="strip">
@@ -315,7 +315,7 @@
 <details><summary>Check yourself: what power sits on rad for n = 3?</summary>
 <p>1 + 1/(3+1) = 1.25. For n = 30 it is 1 + 1/31, about 1.03, which is closer to 1.</p>
 </details>
-<details id="st3"><summary>More pictures: the claim in short</summary>
+<details id="st3" open><summary>More pictures: the claim in short</summary>
 <ol class="strip">
 <li><figure class="sc"><img src="r01.jpg" width="600" height="544" loading="lazy" alt="A recap card for 3 + 125 = 128 showing rad 30 versus c 128 and the line abc claim: c cannot go far past rad."><figcaption>abc, in one line: c can’t go far past rad</figcaption></figure></li>
 <li><figure class="sc"><img src="f07.jpg" width="600" height="544" loading="lazy" alt="A bar for rad under a dashed ceiling band labelled rad^(1+tiny), with c as a dot inside the band, tagged CLAIMED."><figcaption>Claimed: past a point, big wins stop</figcaption></figure></li>
@@ -336,7 +336,7 @@
 <tr><th scope="row">Outside check of the proofs</th><td>All 41 passed, by computer, at MIT. Statement match still open. No peer review found</td></tr>
 </tbody></table></div>
 <p>Alp&ouml;ge is a mathematician at Anthropic. He says he and a colleague worked heavily with Claude. The files are in Lean, a language where a computer checks every step of a proof. Our <a href="../">abc explainer</a> covers all 41 files.</p>
-<details><summary>More pictures: the claim as it stood on 8 December</summary>
+<details open><summary>More pictures: the claim as it stood on 8 December</summary>
 <ol class="strip">
 <li><figure class="sc"><img src="e21.jpg" width="600" height="544" loading="lazy" alt="A CLAIMED stamp over the abc formula, dated as of Dec 8, 2:05 a.m. Pacific."><figcaption>Claimed and promised on 8 December.</figcaption></figure></li>
 <li><figure class="sc"><img src="w13.jpg" width="600" height="544" loading="lazy" alt="A closing sticky note marking the claim as unchecked."><figcaption>What it would do, if true.</figcaption></figure></li>
@@ -391,6 +391,16 @@
 </div>
 <!-- /share:bar -->
 </main>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 <script type="module" src="../../../assets/lesson.js"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 // Add the returned deck to wScene. With an authored rig, constrain both boots to the named sockets.
 // Surface frame on the deforming whale: +X along the spine, +Y out of the back, +Z across it.
 export function surfaceFrame(THREE, whale, pointAt, time, u, phi) {
+  if (!Number.isFinite(time) || !Number.isFinite(u) || !Number.isFinite(phi)) throw Error('Pass finite surface coordinates')
   const V = THREE.Vector3, Q = THREE.Quaternion
   const at = (tm,uu,pp) => new V().fromArray(pointAt(tm,whale.surfacePoint(uu,pp)))
   const surface = at(time,u,phi)

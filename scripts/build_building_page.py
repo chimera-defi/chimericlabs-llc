@@ -257,7 +257,8 @@ def monthly_html(months, before_ai):
     base = before_ai["commits"] / before_ai["months"]
     left, right, top, bottom, w, h = 52, 56, 12, 28, 420, 220
     peak = max(n for _, n, _, _ in months)
-    step = next(s for s in (1000, 2000, 5000, 10000, 20000, 50000) if peak / s <= 7)
+    STEPS = (1000, 2000, 5000, 10000, 20000, 50000)
+    step = next((s for s in STEPS if peak / s <= 7), STEPS[-1])
     top_n = max(step, -(-peak // step) * step)
     slot = (w - left - right) / len(months)
     y = lambda v: top + (h - top - bottom) * (1 - v / top_n)
@@ -471,7 +472,7 @@ def _main():
     text = fill(text, "tokens", tokens)
     text = fill(text, "method", "\n" + method + "\n")
 
-    title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
+    title = share.text(re.search(r"<title>(.*?)</title>", text).group(1)).removesuffix(" — ChimericLabs")
     info = {"title": title, "desc": share.meta(text, "description") or title, "type": "article"}
     text = share.put_bars(text, share.bar(share.url_of(root, page), title, "Share this page"), [])
     text = share.put_block(text, share.tags(root, page, info, collapsible="<details" in text))

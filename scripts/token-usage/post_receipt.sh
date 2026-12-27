@@ -3,6 +3,7 @@
 # usage: post_receipt.sh RECIPIENT   (run by token-usage-receipt.service, 45 min after the refresh timer)
 set -euo pipefail
 TO="${1:?recipient}"; U=token-usage-refresh.service
+case "$TO" in ''|-*|*[!A-Za-z0-9._-]*) echo "post_receipt: refusing recipient: $TO" >&2; exit 1;; esac
 case "$(systemctl --user show "$U" -p ActiveState --value)" in inactive|failed) ;; *) echo "refresh still running: no receipt"; exit 0;; esac
 ID=$(systemctl --user show "$U" -p InvocationID --value); [ -n "$ID" ] || { echo "no run recorded"; exit 1; }
 RES=$(systemctl --user show "$U" -p Result --value); WHEN=$(systemctl --user show "$U" -p ExecMainStartTimestamp --value)
@@ -12,6 +13,9 @@ TOTAL=$(grep -oE 'DONE in [0-9]+m[0-9]+s' <<<"$LOG" | tail -1 || true)  # the la
 PEAK=$(grep -oE 'mem peak anon=[0-9]+MB' <<<"$LOG" | tail -1 || true)
 FAIL=$(grep -E '^FAIL|refusing|Traceback|RuntimeError|[1-9][0-9]* failed checks' <<<"$LOG" | head -3 | cut -c1-160 | tr '\n' '|' || true)
 SUM="token-usage-refresh run $WHEN: Result=$RES. Stages: ${STAGES:-none logged}(last stage ends at ${TOTAL:-no DONE line}). ${PEAK:-no anon peak logged}. ${FAIL}"
-cd /home/agents/agent-host-chat-control
+BUS=/home/agents/agent-host-chat-control
+[ "$(readlink -f "$BUS")" = "$BUS" ] || { echo "post_receipt: refusing symlinked bus repo: $BUS" >&2; exit 1; }
+if [ -L "$BUS/bin/coordination_bus_cli.py" ] || [ -L "$BUS/bin" ]; then echo "post_receipt: refusing symlinked bus cli or bin" >&2; exit 1; fi
+cd "$BUS"
 python3 bin/coordination_bus_cli.py post --idempotency-key "token-receipt-$ID" --sender w7-token-refresh-1214 --recipient "$TO" --kind report --summary "$SUM" >/dev/null
 echo "$SUM"

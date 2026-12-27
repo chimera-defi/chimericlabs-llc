@@ -37,6 +37,8 @@ def day(iso):
 
 
 def big(n):
+    if n < 50_000:  # would print as 0.0M
+        return "<0.1M" if n else "0"
     return f"{n / 1e9:.1f}B" if n >= 1e8 else f"{n / 1e6:.1f}M"
 
 
@@ -229,7 +231,8 @@ def regions(d, deepseek, others=0, weekly=None):
                      ("Keep subagent briefs short", "Used by subagents", sub),
                      ("Trim the prompts sent on every call", "Fixed prompts, sent again each call", fixed),
                      ("Cap shell output", "Shell results, read again on later calls", shell)], key=lambda a: -a[2])
-    ds_total, ds_from, ds_to = sum(deepseek.values()), min(deepseek), max(deepseek)
+    ds_total = sum(deepseek.values())
+    ds_from, ds_to = (min(deepseek), max(deepseek)) if deepseek else (None, None)
     combined = claude + codex + ds_total + others
     projects = sorted(d["who"]["project"], key=lambda p: (p[0].startswith("Other projects"), -p[1]))
     in_logs = sum(n for _, n in projects)
@@ -252,7 +255,8 @@ def regions(d, deepseek, others=0, weekly=None):
             bars("Raw tokens in our own logs; each bar is a share of the all-provider total", [
                 ("Claude", f"{day(d['claude_measured']['from'])} to {day(through)} {year}", big(claude), 100 * claude / combined),
                 ("Codex", f"{day(d['coverage']['token_start'])} to {day(d['coverage']['corrected_codex_through'])} {year}", big(codex), 100 * codex / combined, "codex"),
-                ("DeepSeek", f"{day(ds_from)} to {day(ds_to)} {ds_to[:4]}", big(ds_total), 100 * ds_total / combined, "deepseek"),
+                 ("DeepSeek", "no days with tokens recorded" if not deepseek else f"{day(ds_from)} to {day(ds_to)} {ds_to[:4]}",
+                  big(ds_total), 100 * ds_total / combined, "deepseek"),
                 *([("Others", "Devin, SubQ and free models", big(others), 100 * others / combined, "other")] if others else []),
                 ("All providers", "", big(combined), 100, "all")]),
             f"<p>Of Claude, Codex and DeepSeek, {recent[0][0]} used the most in the last seven full days: {big(recent[0][1])}. "
@@ -310,7 +314,7 @@ def build(data, deepseek, others=0, weekly=None):
     text = check_input(PAGE.with_name("page.src.html")).read_text(encoding="utf-8")
     for name, body in regions(data, deepseek, others, weekly).items():
         text = fill(text, name, body)
-    title = share.text(re.search(r"<title>(.*?)</title>", text).group(1))
+    title = share.text(re.search(r"<title>(.*?)</title>", text).group(1)).removesuffix(" — ChimericLabs")
     info = {"title": title, "desc": share.meta(text, "description"), "type": "article"}
     text = share.put_bars(text, share.bar(share.url_of(ROOT, PAGE), title, "Share this page"), [])
     return share.put_block(text, share.tags(ROOT, PAGE, info, collapsible=True))

@@ -390,6 +390,11 @@ def main():
     sibling_csv = os.path.join(os.path.dirname(os.path.abspath(data_path)), "delegate_yield.csv")
     if len(sys.argv) <= 3 and os.path.isfile(sibling_csv):
         csv_path = sibling_csv
+    repo = os.path.realpath(ROOT)
+    for label, path in (("html", html_path), ("data", data_path), ("csv", csv_path)):
+        resolved = os.path.realpath(os.path.abspath(path))
+        if resolved != repo and not resolved.startswith(repo + os.sep):
+            raise SystemExit(f"provider_model_toggle: {label} path outside the repo: {path}")
     page = check_input(html_path).read_text(encoding="utf-8")
     data = json.loads(check_input(data_path).read_text(encoding="utf-8"))
     delegate, delegate_weeks = read_delegate(csv_path)

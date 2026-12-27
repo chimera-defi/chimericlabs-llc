@@ -7,6 +7,12 @@
 <meta name="description" content="Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-speed/">
 <link rel="stylesheet" href="../../design-system/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
 <style>
 :root { --article-type: calc(var(--space-1) * 5); --article-small: calc(var(--space-1) * 4.65); --article-heading: calc(var(--space-1) * 7.5); }
 main { font-size: var(--article-type); line-height: 1.6; }
@@ -73,8 +79,18 @@ main p code, main li code { overflow-wrap: anywhere; }
 <script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-speed/", "description": "Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.", "inLanguage": "en", "headline": "Making a coding-agent swarm faster and cheaper", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 </head>
 <body class="ds-page">
-<div class="ds-topbar"><div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a></div></div>
-<header class="ds-header"><nav class="nav" aria-label="Primary"><a href="../../" class="nav-brand">ChimericLabs</a><a href="../../portfolio.html" class="ds-optional">Portfolio</a><a href="../../research.html">Research</a><a href="../../#services" class="ds-optional">Services</a><a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a></nav></header>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
 <main class="ds-wrap">
 <section class="hero-top" aria-labelledby="page-title">
 <span class="ds-kicker">Lab notes · <time datetime="2026-12-25">25 Dec 2026</time></span>
@@ -85,6 +101,7 @@ main p code, main li code { overflow-wrap: anywhere; }
 <li><a href="#setups">Other agents</a></li>
 <li><a href="#harder">Harder test</a></li>
 <li><a href="#output">Long output</a></li>
+<li><a href="#now">In use now</a></li>
 <li><a href="#do">What to do</a></li>
 <li><a href="#method">Method</a></li>
 <li><a href="#sources">Sources</a></li>
@@ -103,34 +120,45 @@ main p code, main li code { overflow-wrap: anywhere; }
 <p>Four were faster, by 11–39%. Two were slower, by 1–6%.</p>
 <p>Quality held. Low effort passed 138 of 144 attempts. Default passed 22 of 24.</p>
 <p>Do not turn reasoning off. It passed 6 of 12. Low effort passed all 12 of the same tasks.</p>
+<table class="versus"><caption>Reasoning off, low and default on the same 12 tasks, one run each in the same batches. Bars show average list cost and median time per task; percentages compare totals. Percentages are against default effort.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost per task</th><th scope="col">Median time per task</th></tr></thead><tbody>
+<tr><th scope="row">Default effort<small>11/12 passed</small></th><td>$0.0081<span class="bar on" style="--share:100.0%" aria-hidden="true"></span><small>baseline</small></td><td>72 s<span class="bar on" style="--share:100.0%" aria-hidden="true"></span><small>baseline</small></td></tr>
+<tr><th scope="row">Low effort<small>12/12 passed</small></th><td>$0.0049<span class="bar" style="--share:61.1%" aria-hidden="true"></span><b>−39%</b><small>−57% to −20%</small></td><td>52 s<span class="bar" style="--share:72.5%" aria-hidden="true"></span><b>−33%</b><small>−50% to −17%</small></td></tr>
+<tr><th scope="row">Reasoning off<small>6/12 passed</small></th><td>$0.0074<span class="bar" style="--share:91.9%" aria-hidden="true"></span><b>−8%</b><small>−73% to +116%</small></td><td>59 s<span class="bar" style="--share:81.8%" aria-hidden="true"></span><b>+67%</b><small>−42% to +255%</small></td></tr></tbody></table>
 </section>
 <section class="part" id="setups"><h2>Other agents: none clearly beat low effort</h2>
 <p>Baseline: OpenCode at low effort. Each setup ran the same bugs beside it. Code Mode lets the model write programs that call tools. <a href="https://stencil.so/">Spotlight</a>, from Stencil, trims long output.</p>
 <figure class="pareto"><svg viewBox="0 0 360 352" role="img" aria-label="Scatter chart of list cost against total time on 8 bug fixes, relative to low effort. The best points that passed everything, fastest first: pi + Spotlight, Code Mode + REPL, goose."><line class="zero" x1="159.1" x2="159.1" y1="24" y2="312"/><line class="zero" x1="56" x2="348" y1="206.1" y2="206.1"/><text class="tick" x="73.2" y="328" text-anchor="middle">−25%</text><text class="tick" x="51" y="298.4" text-anchor="end">−25%</text><text class="tick" x="159.1" y="328" text-anchor="middle">0%</text><text class="tick" x="51" y="210.1" text-anchor="end">0%</text><text class="tick" x="244.9" y="328" text-anchor="middle">+25%</text><text class="tick" x="51" y="121.9" text-anchor="end">+25%</text><text class="tick" x="330.8" y="328" text-anchor="middle">+50%</text><text class="tick" x="51" y="33.6" text-anchor="end">+50%</text><text class="tick" x="202" y="346" text-anchor="middle">total time against low →</text><text class="tick" transform="translate(11 162) rotate(-90)" text-anchor="middle">list cost against low →</text><text class="better" x="348" y="306" text-anchor="end">↙ lower left is better</text><polyline class="front" points="111.6,225.4 137.2,225.4 137.6,266.2"/><g class="pt base "><title>low effort, the baseline</title><rect x="154.1" y="201.1" width="10" height="10"/><text x="150.1" y="201.1" text-anchor="end">low effort</text></g><g class="pt "><title>default effort: passed 8/8, cost +49%, time +48%</title><circle cx="323.7" cy="31.8" r="5"/><text x="314.7" y="35.8" text-anchor="end">default effort</text></g><g class="pt "><title>omp: passed 8/8, cost +42%, time +97%</title><circle cx="348.0" cy="58.1" r="5"/><text x="339.0" y="74.1" text-anchor="end">omp: +97% time →</text></g><g class="pt "><title>pi: passed 8/8, cost 0%, time +3%</title><circle cx="169.4" cy="206.3" r="5"/><text x="178.4" y="210.3" text-anchor="start">pi</text></g><g class="pt failed"><title>Spotlight: passed 15/16, cost −21%, time −24%</title><circle cx="77.1" cy="281.0" r="5"/><text x="86.1" y="293.0" text-anchor="start">Spotlight</text></g><g class="pt on "><title>pi + Spotlight: passed 8/8, cost −5%, time −14%</title><circle cx="111.6" cy="225.4" r="5"/><text x="103.6" y="238.4" text-anchor="end">pi + Spotlight</text></g><g class="pt "><title>Code Mode: passed 8/8, cost +10%, time +8%</title><circle cx="187.1" cy="172.0" r="5"/><text x="196.1" y="173.0" text-anchor="start">Code Mode</text></g><g class="pt on "><title>Code Mode + REPL: passed 32/32, cost −5%, time −6%</title><circle cx="137.2" cy="225.4" r="5"/><text x="146.2" y="227.4" text-anchor="start">Code Mode + REPL</text></g><g class="pt "><title>pi code mode: passed 8/8, cost +19%, time 0%</title><circle cx="160.2" cy="140.4" r="5"/><text x="169.2" y="137.4" text-anchor="start">pi code mode</text></g><g class="pt on "><title>goose: passed 16/16, cost −17%, time −6%</title><circle cx="137.6" cy="266.2" r="5"/><text x="146.6" y="274.2" text-anchor="start">goose</text></g><g class="pt "><title>Oppi: passed 16/16, cost −11%, time −5%</title><circle cx="141.2" cy="244.8" r="5"/><text x="150.2" y="250.8" text-anchor="start">Oppi</text></g><g class="pt "><title>Codex: passed 8/8, cost +26%, time +24%</title><circle cx="240.3" cy="113.9" r="5"/><text x="249.3" y="117.9" text-anchor="start">Codex</text></g><g class="pt failed"><title>DeepSeek Harness: passed 7/8, cost +149%, time +184%</title><circle cx="348.0" cy="12.0" r="5"/><text x="339.0" y="16.0" text-anchor="end">DeepSeek Harness: off the chart ↗</text></g></svg><figcaption>Total time (across) and list cost (up) on the 8 heaviest bug fixes, against low effort. Lower left is better. A hollow dot failed a task. The dashed line joins the best trade-offs.</figcaption></figure>
-<table class="versus"><caption>All 24 fixes against low effort on OpenCode. Minus is cheaper or faster. Small print is the 95% range.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost</th><th scope="col">Time</th></tr></thead><tbody>
-<tr><th scope="row">goose*<small>39/40 passed</small></th><td><b>−8%</b><small>−28% to +25%</small></td><td><b>−1%</b><small>−19% to +22%</small></td></tr>
-<tr><th scope="row">OpenCode 2, Code Mode with REPL<small>91/96 passed</small></th><td><b>−4%</b><small>−13% to +5%</small></td><td><b>−9%</b><small>−16% to 0%</small></td></tr>
-<tr><th scope="row">OpenCode + Spotlight<small>22/24 passed</small></th><td><b>−3%</b><small>−18% to +19%</small></td><td><b>−4%</b><small>−24% to +26%</small></td></tr>
-<tr><th scope="row">pi*<small>24/24 passed</small></th><td><b>+2%</b><small>−18% to +26%</small></td><td><b>−17%</b><small>−38% to +13%</small></td></tr>
-<tr><th scope="row">OpenCode 2, Code Mode<small>23/24 passed</small></th><td><b>+2%</b><small>−12% to +17%</small></td><td><b>+3%</b><small>−12% to +18%</small></td></tr>
-<tr><th scope="row">omp*<small>22/24 passed</small></th><td><b>+26%</b><small>0% to +55%</small></td><td><b>+44%</b><small>−7% to +103%</small></td></tr></tbody></table>
+<table class="versus"><caption>All 24 fixes against low effort on OpenCode. Minus is cheaper or faster. Small print is the 95% range. Bars show average list cost and median time per task; percentages compare totals. The setups ran at different times, so compare each with the low run beside it. The baseline row averages six full low runs.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost per task</th><th scope="col">Median time per task</th></tr></thead><tbody>
+<tr><th scope="row">Low effort on OpenCode<small>Average of six runs</small></th><td>$0.0048<span class="bar on" style="--share:87.0%" aria-hidden="true"></span><small>baseline</small></td><td>56 s<span class="bar on" style="--share:78.9%" aria-hidden="true"></span><small>baseline</small></td></tr>
+<tr><th scope="row">goose*<small>39/40 passed</small></th><td>$0.0050<span class="bar" style="--share:91.0%" aria-hidden="true"></span><b>−8%</b><small>−28% to +25%</small><small>low beside it $0.0055</small></td><td>46 s<span class="bar" style="--share:64.7%" aria-hidden="true"></span><b>−1%</b><small>−19% to +22%</small><small>low beside it 53 s</small></td></tr>
+<tr><th scope="row">OpenCode 2, Code Mode with REPL<small>91/96 passed</small></th><td>$0.0047<span class="bar" style="--share:84.9%" aria-hidden="true"></span><b>−4%</b><small>−13% to +5%</small><small>low beside it $0.0049</small></td><td>63 s<span class="bar" style="--share:88.7%" aria-hidden="true"></span><b>−9%</b><small>−16% to 0%</small><small>low beside it 65 s</small></td></tr>
+<tr><th scope="row">OpenCode + Spotlight<small>22/24 passed</small></th><td>$0.0047<span class="bar" style="--share:85.1%" aria-hidden="true"></span><b>−3%</b><small>−18% to +19%</small><small>low beside it $0.0048</small></td><td>62 s<span class="bar" style="--share:87.9%" aria-hidden="true"></span><b>−4%</b><small>−24% to +26%</small><small>low beside it 56 s</small></td></tr>
+<tr><th scope="row">pi*<small>24/24 passed</small></th><td>$0.0049<span class="bar" style="--share:89.2%" aria-hidden="true"></span><b>+2%</b><small>−18% to +26%</small><small>low beside it $0.0048</small></td><td>50 s<span class="bar" style="--share:70.0%" aria-hidden="true"></span><b>−17%</b><small>−38% to +13%</small><small>low beside it 56 s</small></td></tr>
+<tr><th scope="row">OpenCode 2, Code Mode<small>23/24 passed</small></th><td>$0.0051<span class="bar" style="--share:92.0%" aria-hidden="true"></span><b>+2%</b><small>−12% to +17%</small><small>low beside it $0.0050</small></td><td>71 s<span class="bar" style="--share:100.0%" aria-hidden="true"></span><b>+3%</b><small>−12% to +18%</small><small>low beside it 59 s</small></td></tr>
+<tr><th scope="row">omp*<small>22/24 passed</small></th><td>$0.0055<span class="bar" style="--share:100.0%" aria-hidden="true"></span><b>+26%</b><small>0% to +55%</small><small>low beside it $0.0044</small></td><td>43 s<span class="bar" style="--share:61.1%" aria-hidden="true"></span><b>+44%</b><small>−7% to +103%</small><small>low beside it 47 s</small></td></tr></tbody></table>
 <details><summary>Five more setups, tried on the 8 heaviest only</summary>
-<table class="versus"><caption>The same measure on the 8 heaviest bug fixes.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost</th><th scope="col">Time</th></tr></thead><tbody>
-<tr><th scope="row">Oppi<small>16/16 passed</small></th><td><b>−11%</b><small>−26% to +7%</small></td><td><b>−5%</b><small>−21% to +12%</small></td></tr>
-<tr><th scope="row">pi + Spotlight*<small>8/8 passed</small></th><td><b>−5%</b><small>−19% to +6%</small></td><td><b>−14%</b><small>−31% to +9%</small></td></tr>
-<tr><th scope="row">pi, code mode*<small>8/8 passed</small></th><td><b>+19%</b><small>−14% to +62%</small></td><td><b>0%</b><small>−34% to +54%</small></td></tr>
-<tr><th scope="row">Codex CLI*<small>8/8 passed</small></th><td><b>+26%</b><small>−1% to +64%</small></td><td><b>+24%</b><small>−1% to +51%</small></td></tr>
-<tr><th scope="row">DeepSeek Harness, minimal<small>7/8 passed</small></th><td><b>+149%</b><small>+101% to +217%</small></td><td><b>+184%</b><small>+92% to +359%</small></td></tr></tbody></table>
+<table class="versus"><caption>The same measure on the 8 heaviest bug fixes. Bars show average list cost and median time per task; percentages compare totals. The setups ran at different times, so compare each with the low run beside it. The baseline row averages the five low runs beside these five setups.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost per task</th><th scope="col">Median time per task</th></tr></thead><tbody>
+<tr><th scope="row">Low effort on OpenCode<small>Average of five runs</small></th><td>$0.0088<span class="bar on" style="--share:43.1%" aria-hidden="true"></span><small>baseline</small></td><td>127 s<span class="bar on" style="--share:42.0%" aria-hidden="true"></span><small>baseline</small></td></tr>
+<tr><th scope="row">Oppi<small>16/16 passed</small></th><td>$0.0086<span class="bar" style="--share:42.1%" aria-hidden="true"></span><b>−11%</b><small>−26% to +7%</small><small>low beside it $0.0096</small></td><td>113 s<span class="bar" style="--share:37.7%" aria-hidden="true"></span><b>−5%</b><small>−21% to +12%</small><small>low beside it 126 s</small></td></tr>
+<tr><th scope="row">pi + Spotlight*<small>8/8 passed</small></th><td>$0.0081<span class="bar" style="--share:39.6%" aria-hidden="true"></span><b>−5%</b><small>−19% to +6%</small><small>low beside it $0.0085</small></td><td>122 s<span class="bar" style="--share:40.6%" aria-hidden="true"></span><b>−14%</b><small>−31% to +9%</small><small>low beside it 118 s</small></td></tr>
+<tr><th scope="row">pi, code mode*<small>8/8 passed</small></th><td>$0.0094<span class="bar" style="--share:46.1%" aria-hidden="true"></span><b>+19%</b><small>−14% to +62%</small><small>low beside it $0.0079</small></td><td>134 s<span class="bar" style="--share:44.5%" aria-hidden="true"></span><b>0%</b><small>−34% to +54%</small><small>low beside it 129 s</small></td></tr>
+<tr><th scope="row">Codex CLI*<small>8/8 passed</small></th><td>$0.0118<span class="bar" style="--share:57.6%" aria-hidden="true"></span><b>+26%</b><small>−1% to +64%</small><small>low beside it $0.0093</small></td><td>178 s<span class="bar" style="--share:59.1%" aria-hidden="true"></span><b>+24%</b><small>−1% to +51%</small><small>low beside it 140 s</small></td></tr>
+<tr><th scope="row">DeepSeek Harness, minimal<small>7/8 passed</small></th><td>$0.0204<span class="bar" style="--share:100.0%" aria-hidden="true"></span><b>+149%</b><small>+101% to +217%</small><small>low beside it $0.0082</small></td><td>301 s<span class="bar" style="--share:100.0%" aria-hidden="true"></span><b>+184%</b><small>+92% to +359%</small><small>low beside it 130 s</small></td></tr></tbody></table>
 </details>
 <p>Small gaps mean little. Across low-effort runs on the heaviest tasks, cost varied 47%.</p>
 <p><small>* Ran without a request header that helps the provider reuse cached input, so it may do better than shown. For Codex CLI this is probable, not confirmed. We reran them with it below, except goose, which cannot send it. In the chart, pi is a first rerun with the header on the 8 heaviest tasks, where it tied low effort. The rerun below has it +25% on cost and +53% on time, within noise.</small></p>
-<table class="versus"><caption>The starred setups again, this time with the header, on 8 bug fixes. This set swaps two of the 8 heaviest for other fixes. Low effort passed 7/8.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost</th><th scope="col">Time</th></tr></thead><tbody>
-<tr><th scope="row">pi<small>7/8 passed</small></th><td><b>+25%</b><small>−13% to +84%</small></td><td><b>+53%</b><small>−1% to +151%</small></td></tr>
-<tr><th scope="row">pi + Spotlight<small>8/8 passed</small></th><td><b>0%</b><small>−19% to +21%</small></td><td><b>+18%</b><small>−8% to +67%</small></td></tr>
-<tr><th scope="row">omp<small>8/8 passed</small></th><td><b>+25%</b><small>+2% to +61%</small></td><td><b>+23%</b><small>+1% to +62%</small></td></tr>
-<tr><th scope="row">pi, code mode<small>7/8 passed</small></th><td><b>+24%</b><small>+2% to +55%</small></td><td><b>+34%</b><small>+20% to +58%</small></td></tr>
-<tr><th scope="row">Codex CLI<small>7/8 passed</small></th><td><b>+20%</b><small>−6% to +55%</small></td><td><b>+27%</b><small>−2% to +67%</small></td></tr></tbody></table>
+<table class="versus"><caption>The starred setups again, this time with the header, on 8 bug fixes. This set swaps two of the 8 heaviest for other fixes. Low effort passed 7/8. Bars show average list cost and median time per task; percentages compare totals.</caption><thead><tr><th scope="col">Setup</th><th scope="col">List cost per task</th><th scope="col">Median time per task</th></tr></thead><tbody>
+<tr><th scope="row">Low effort on OpenCode<small>7/8 passed</small></th><td>$0.0195<span class="bar on" style="--share:80.1%" aria-hidden="true"></span><small>baseline</small></td><td>178 s<span class="bar on" style="--share:61.2%" aria-hidden="true"></span><small>baseline</small></td></tr>
+<tr><th scope="row">pi<small>7/8 passed</small></th><td>$0.0243<span class="bar" style="--share:100.0%" aria-hidden="true"></span><b>+25%</b><small>−13% to +84%</small><small>low beside it $0.0195</small></td><td>263 s<span class="bar" style="--share:90.3%" aria-hidden="true"></span><b>+53%</b><small>−1% to +151%</small><small>low beside it 178 s</small></td></tr>
+<tr><th scope="row">pi + Spotlight<small>8/8 passed</small></th><td>$0.0194<span class="bar" style="--share:79.7%" aria-hidden="true"></span><b>0%</b><small>−19% to +21%</small><small>low beside it $0.0195</small></td><td>200 s<span class="bar" style="--share:68.5%" aria-hidden="true"></span><b>+18%</b><small>−8% to +67%</small><small>low beside it 178 s</small></td></tr>
+<tr><th scope="row">omp<small>8/8 passed</small></th><td>$0.0243<span class="bar" style="--share:100.0%" aria-hidden="true"></span><b>+25%</b><small>+2% to +61%</small><small>low beside it $0.0195</small></td><td>215 s<span class="bar" style="--share:73.6%" aria-hidden="true"></span><b>+23%</b><small>+1% to +62%</small><small>low beside it 178 s</small></td></tr>
+<tr><th scope="row">pi, code mode<small>7/8 passed</small></th><td>$0.0242<span class="bar" style="--share:99.7%" aria-hidden="true"></span><b>+24%</b><small>+2% to +55%</small><small>low beside it $0.0195</small></td><td>270 s<span class="bar" style="--share:92.7%" aria-hidden="true"></span><b>+34%</b><small>+20% to +58%</small><small>low beside it 178 s</small></td></tr>
+<tr><th scope="row">Codex CLI<small>7/8 passed</small></th><td>$0.0233<span class="bar" style="--share:96.1%" aria-hidden="true"></span><b>+20%</b><small>−6% to +55%</small><small>low beside it $0.0195</small></td><td>292 s<span class="bar" style="--share:100.0%" aria-hidden="true"></span><b>+27%</b><small>−2% to +67%</small><small>low beside it 178 s</small></td></tr></tbody></table>
 <p>With the header, none of the five beat low effort. omp and pi’s code mode cost more.</p>
+<table class="bars"><caption>Text sent to the model per task, new plus cached input. Default effort, one run each on all 24, in the same batches. These runs are not the ones in the tables above.</caption><tbody>
+<tr><th scope="row">OpenCode<small>Input tokens per task</small></th><td><b>249k</b><span class="bar" style="--share:100.0%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">omp<small>Input tokens per task</small></th><td><b>211k</b><span class="bar" style="--share:84.4%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">pi<small>Input tokens per task</small></th><td><b>139k</b><span class="bar on" style="--share:55.6%" aria-hidden="true"></span></td></tr></tbody></table>
 <p><b>Code Mode with REPL</b> ran four times. It was 4% cheaper, within noise. It was 9% faster, at the edge of noise.</p>
 </section>
 <section class="part" id="harder"><h2>Harder test: verdict unchanged</h2>
@@ -150,6 +178,27 @@ main p code, main li code { overflow-wrap: anywhere; }
 <tr><th scope="row">All 24, low effort<small>22/24 passed, 23/24 without</small></th><td><b>−3%</b><small>−18% to +19%</small></td><td><b>−4%</b><small>−24% to +26%</small></td></tr></tbody></table>
 <p>On the heaviest tasks, both ranges include no saving. Across all 24 at low effort, we saw no clear gain.</p>
 <p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. With the cap on, it cut 5 of 237 tool results, on 3 tasks. Passes: 6/8 with the cap, 7/8 without. List cost −15% (95% range −38% to −3%). New input tokens −5% (−29% to +12%). Time −24% (−42% to −5%). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
+</section>
+<section class="part" id="now"><h2>What our swarm runs now</h2>
+<p>Checked 27 Dec. These are settings on live jobs, so some come from tests not shown above.</p>
+<table class="versus"><caption>Settings we kept, dropped or are still testing.</caption><thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><th scope="row">OpenCode 1.19.6, low effort</th><td><b>On</b></td><td>Passed 23 of 24. Default effort cost 49% more and took 48% longer on 8 tasks.</td></tr>
+<tr><th scope="row">OpenCode Code Mode</th><td>Off</td><td>Live jobs: 10 of 16 succeeded, against 80% of 160 without.</td></tr>
+<tr><th scope="row">Spotlight</th><td>Retest</td><td>On for half the builds in 11 public repos, on two providers. No real job measured yet.</td></tr>
+<tr><th scope="row">goose, pi, Oppi, omp, Codex CLI, DeepSeek Harness</th><td>Off</td><td>No gain held.</td></tr>
+<tr><th scope="row">“Batch your tool calls” line</th><td>Off</td><td>Fewer builds succeeded with it.</td></tr>
+<tr><th scope="row">Merged briefs</th><td>Off</td><td>Graded 5 of 14 against 13 of 14, then 8 of 14 against 7 of 14.</td></tr>
+<tr><th scope="row">New build frame, repo context pack, job token cap, lighter reviews</th><td>Testing</td><td>Live A/B test. No winner yet.</td></tr>
+<tr><th scope="row">Reasoning off</th><td>Off</td><td>Passed 6 of 12.</td></tr></tbody></table>
+<table class="versus"><caption>Providers on live jobs, 26 Dec 00:00 to 27 Dec 03:41 UTC, as read on 27 Dec 04:50. Each got a different mix of work, so this is not a ranking.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
+<tr><th scope="row">Fireworks, DeepSeek V4.1 Flash on flex, low</th><td><b>90.1%</b></td><td>939</td></tr>
+<tr><th scope="row">Vercel gateway, DeepSeek V4.1 Flash, low</th><td><b>90.6%</b></td><td>880</td></tr>
+<tr><th scope="row">Prime free, INTELLECT-4, low, public repos</th><td><b>78.2%</b></td><td>467</td></tr>
+<tr><th scope="row">Devin, Claude Haiku</th><td><b>70.6%</b></td><td>378</td></tr>
+<tr><th scope="row">Codex, gpt-6.3-astra, medium</th><td><b>76.4%</b></td><td>275</td></tr>
+<tr><th scope="row">Devin, SWE</th><td><b>77.6%</b></td><td>58</td></tr></tbody></table>
+<p>Two are off: Fireworks Spot refused our account tier, and our OpenCode Go quota is used up.</p>
+<p><a href="../lane-bench/">What each provider costs per good job</a>.</p>
 </section>
 <section class="part" id="do"><h2>What to do</h2>
 <ul class="plain">
@@ -208,6 +257,18 @@ main p code, main li code { overflow-wrap: anywhere; }
 </div>
 <!-- /share:bar -->
 </main>
-<footer class="ds-footer"><div><span>ChimericLabs LLC · Wyoming</span><div class="ds-row"><a href="../../research.html">← Research</a><a href="../token-usage/">Where our AI tokens went →</a></div></div></footer>
+<div class="ds-wrap ds-related">
+<nav class="ds-row" aria-label="Related pages"><a href="../token-usage/">Where our AI tokens went →</a></nav>
+</div>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

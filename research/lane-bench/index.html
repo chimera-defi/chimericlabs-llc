@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Which provider gets the most good work per dollar</title>
+<title>Which provider gets the most good work per dollar — ChimericLabs</title>
 <meta name="description" content="One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/lane-bench/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
@@ -50,6 +50,21 @@
   .verdict-table td::before { content: attr(data-label); flex: none; text-align: left; color: var(--ink-2); font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; }
   .verdict-table td.verdict { display: block; margin-top: var(--space-1); text-align: left; }
   .verdict-table td.verdict::before { display: block; margin-bottom: 2px; }
+}
+/* Speed bars: label, track and numbers, stacked on a phone. */
+.speed-chart { margin-top: var(--space-4); }
+.speed-row { display: grid; grid-template-columns: 11rem 1fr auto; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font-size: .8125rem; color: var(--ink); }
+.speed-row:first-of-type { border-top: 1px solid var(--line); }
+.speed-label { min-width: 0; }
+.speed-tier { color: var(--ink-2); }
+.speed-fastest { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--accent-ink); border-radius: 999px; color: var(--accent-ink); font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.speed-track { position: relative; height: 20px; min-width: 0; }
+.speed-bar { position: absolute; left: 0; top: 7px; height: 8px; }
+.speed-ext { position: absolute; top: 9px; height: 4px; opacity: .8; }
+.speed-nums { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); font: 500 12px/1 var(--f-mono); }
+@media (max-width: 640px) {
+  .speed-row { grid-template-columns: 1fr auto; }
+  .speed-label { grid-column: 1 / span 2; margin-bottom: 2px; }
 }
 </style>
 <script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/lane-bench/", "description": "One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.", "inLanguage": "en", "headline": "Which provider gets the most good work per dollar", "image": "https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
@@ -107,6 +122,7 @@
 <p class="toc-h">On this page</p>
 <ol>
 <li><a href="#chart">Cost against speed</a></li>
+<li><a href="#speed">How fast each provider writes</a></li>
 <li><a href="#verdicts">Every provider</a></li>
 <li><a href="#method">Method</a></li>
 </ol>
@@ -128,7 +144,16 @@
 <div id="lane-chart"></div>
 <div id="chart-legend" class="chart-legend" aria-label="Provider type"></div>
 <div id="chart-names" class="chart-names"></div>
-<figcaption class="figcap">Bigger bubbles did more good jobs; the shaded strip is free. No provider with a known cost beats the dashed line on both cost and speed. A dashed outline means the plan's real cost is higher, so it belongs further right. Providers with no recorded cost are only in the table.</figcaption>
+<figcaption class="figcap">Bigger bubbles did more good jobs; the shaded strip is free. No provider with a known cost beats the dashed line on both cost and speed. A dashed outline means the plan's real cost is higher, so it belongs further right. Providers with no recorded cost are left off this chart.</figcaption>
+</figure>
+</section>
+
+<section id="speed">
+<h2>How fast each provider writes</h2>
+<p>Measured runs over the last week, one bar per provider and route. The solid bar is the median tokens per second and the thin extension the p90; the numbers read median &ndash; p90.</p>
+<figure class="lane-chart">
+<div id="speed-chart" class="speed-chart"></div>
+<figcaption class="figcap">Routes of one provider share a colour; the tier is in the row label. Rows run from the highest median down. Runs whose route was not recorded are left out.</figcaption>
 </figure>
 </section>
 

@@ -11,9 +11,7 @@ def map_files(name, paths, parse, jobs=8):
         sys.path.append(src)
     try:
         from token_cache import map_files as cached
-    except ModuleNotFoundError as exc:
-        if exc.name != "token_cache":
-            raise
+    except ImportError:
         return (parse(path) for path in paths)
     return cached(name, paths, parse, jobs)
 

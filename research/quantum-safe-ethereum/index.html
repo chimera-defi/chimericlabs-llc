@@ -3,36 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How Ethereum Plans to Become Quantum Safe</title>
+  <title>How Ethereum Plans to Become Quantum Safe — ChimericLabs</title>
   <meta name="description" content="How leanSPHINCS could protect a wallet, how validators could prove thousands of votes, and what it takes to retire an old key without changing your address.">
   <link rel="canonical" href="https://chimericlabs.xyz/research/quantum-safe-ethereum/">
   <meta property="article:published_time" content="2026-12-14">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+  <link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/article.css">
   <link rel="stylesheet" href="../../assets/explainers/tokens/base.css">
-  <link rel="stylesheet" href="../../assets/explainers/tokens/ethereum-keys.css">
   <style>
     :root {
-      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      --font: var(--f-body);
+      --mono: var(--f-mono);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: var(--font);
-           font-size: 16px; line-height: 1.65; padding: 0 16px; }
-    .wrap { max-width: 700px; margin: 0 auto; padding: 48px 0 64px; }
-    h1 { font-size: 1.6rem; font-weight: 500; line-height: 1.2; margin-bottom: 6px; }
+           font-size: 16px; line-height: 1.65; }
+    .wrap { max-width: 732px; margin: 0 auto; padding: calc(3.5rem + 32px) 16px 64px; }
+    h1, h2, h3 { font-family: var(--f-display); font-weight: 800; word-spacing: .06em; letter-spacing: -.02em; text-wrap: balance; }
+    h1 { font-size: clamp(2.25rem, 7vw, 3.5rem); font-stretch: 68%; line-height: 1.03; margin-bottom: 12px; }
+    h2 { font-size: 1.5rem; font-stretch: 82%; line-height: 1.15; }
+    h3 { font-stretch: 90%; font-weight: 700; }
     .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 32px; }
-    h2 { font-size: 1.05rem; font-weight: 500; margin: 44px 0 14px;
+    h2 { margin: 44px 0 14px;
          padding-bottom: 6px; border-bottom: 1px solid var(--border); }
     p { margin-bottom: 14px; }
-    a { color: var(--blue); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .toc, figure, aside { background: var(--surface); border: 1px solid var(--border);
+    a { color: var(--ink); text-decoration: none; }
+    main a { text-decoration: underline; text-underline-offset: 4px; }
+    figure, aside { background: var(--surface); border: 1px solid var(--border);
       border-radius: 8px; padding: 16px 20px; margin: 20px 0; }
-    .toc ol { columns: 2 17rem; }
+    .art-toc .toc-h { font: 700 1rem var(--f-body); letter-spacing: 0; margin: 0 0 8px; padding: 0; border: 0; }
     ol, ul { padding-left: 1.3em; }
     li { margin: 0 0 8px; break-inside: avoid; }
     code { font-family: var(--mono); }
-    .toc a { display: block; min-height: 44px; padding-block: 9px; }
-    .toc li { margin: 0; }
+    .art-toc li { margin: 0; }
     .bar { display: block; height: 10px; background: var(--blue); border-radius: 2px; margin: 4px 0 14px; }
     .bar.today { background: var(--muted); }
     .size { display: flex; flex-wrap: wrap; column-gap: 8px; justify-content: space-between; font-variant-numeric: tabular-nums; }
@@ -87,9 +93,21 @@
 <script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/quantum-safe-ethereum/", "description": "How leanSPHINCS could protect a wallet, how validators could prove thousands of votes, and what it takes to retire an old key without changing your address.", "inLanguage": "en", "headline": "How Ethereum Plans to Become Quantum Safe", "image": "https://chimericlabs.xyz/assets/cards/research-quantum-safe-ethereum.jpg?v=869d9c98", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-14"}</script>
 </head>
 <body>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
 <main class="wrap">
   <h1>How Ethereum Plans to Become Quantum Safe</h1>
-  <p class="meta">14 December 2026, updated 24 December · <a href="../../research.html">Research</a></p>
+  <p class="meta">14 Dec 2026, updated 24 Dec 2026 · <a href="../../research.html">Research</a></p>
   <p><strong>No migration required yet:</strong> no quantum-safe wallet upgrade is live and there is no migration deadline (24 Dec 2026). A few checks are worth doing now (see <a href="#today">What to do today</a>).</p>
   <p>A powerful enough quantum computer could break Ethereum’s elliptic-curve signatures. Ethereum’s <a href="https://pq.ethereum.org/plan/">post-quantum plan</a> replaces them with signatures built from cryptographic hashes. Even quantum computers have trouble reversing those hashes.</p>
   <p>Wallets and validators would each get a new hash-based signature, and rollup data would get a hash-based check in place of today’s.</p>
@@ -102,7 +120,8 @@
     </ol>
     <figcaption>Upgrade path as of 24 December 2026. On 22 December, several teams called Q1 unrealistic for Izar and late April or early May likelier.</figcaption>
   </figure>
-  <nav class="toc" aria-label="Contents">
+  <nav class="art-toc" aria-label="Contents">
+    <h2 class="toc-h">Contents</h2>
     <ol>
       <li><a href="#risk">What could break?</a></li>
       <li><a href="#signatures">Why two signatures?</a></li>
@@ -290,7 +309,7 @@
       <li><a href="https://github.com/ethereum/pm/issues/2336">Ethereum, call 251 agenda</a> · 2026-12-17</li>
       <li><a href="https://pq.ethereum.org/plan/">Ethereum, post-quantum roadmap</a> · Read 2026-12-14</li>
     </ul>
-    <p class="byline">On behalf of ChimericLabs · 2026-12-14</p>
+    <p class="byline">On behalf of ChimericLabs · 14 Dec 2026</p>
   </section>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
@@ -299,5 +318,15 @@
 </div>
 <!-- /share:bar -->
 </main>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

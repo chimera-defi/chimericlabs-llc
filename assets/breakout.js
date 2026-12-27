@@ -79,6 +79,7 @@ const WALLETS = ["0x3f…a2", "0x9c…71", "mara-demo.eth", "0x14…de", "vinyl-
 const SCENARIOS = [100000, 500000, 2000000];
 const TICK_MS = 2200;
 
+const cash = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const usd = (n) => (n >= 1e6 ? `$${(n / 1e6).toFixed(n % 1e6 ? 1 : 0)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}K` : `$${n.toFixed(2)}`);
 const money = (n) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -433,7 +434,7 @@ const renderMarkets = () => keepFocus(() => {
 const renderTrade = () => {
   const m = MARKETS.find((item) => item.id === state.marketId);
   const price = state.side === "yes" ? m.yes : 100 - m.yes;
-  const amount = Math.max(0, Number(mktAmount.value) || 0);
+  const amount = Math.max(0, cash(mktAmount.value));
   const shares = price ? amount / (price / 100) : 0;
   $("#mkt-title").textContent = m.artist;
   $("#mkt-question").textContent = m.question;
@@ -464,13 +465,13 @@ sideButtons.push($("#mkt-yes"), $("#mkt-no"));
 $("#mkt-yes").addEventListener("click", () => { state.side = "yes"; mktDone.hidden = true; renderTrade(); });
 $("#mkt-no").addEventListener("click", () => { state.side = "no"; mktDone.hidden = true; renderTrade(); });
 for (const node of document.querySelectorAll("[data-add-mkt]")) {
-  node.addEventListener("click", () => { mktAmount.value = (Number(mktAmount.value) || 0) + Number(node.dataset.addMkt); mktDone.hidden = true; renderTrade(); });
+  node.addEventListener("click", () => { mktAmount.value = cash(mktAmount.value) + cash(node.dataset.addMkt); mktDone.hidden = true; renderTrade(); });
 }
 mktAmount.addEventListener("input", () => { mktDone.hidden = true; renderTrade(); });
 $("#mkt-cta").addEventListener("click", () => {
   const m = MARKETS.find((item) => item.id === state.marketId);
   const price = state.side === "yes" ? m.yes : 100 - m.yes;
-  const amount = Math.max(0, Number(mktAmount.value) || 0);
+  const amount = Math.max(0, cash(mktAmount.value));
   if (!amount || !price) return;
   const pos = state.positions[m.id] || { yes: 0, no: 0 };
   pos[state.side] += amount / (price / 100);

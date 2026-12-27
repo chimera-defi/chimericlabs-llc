@@ -3,10 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How Claudefolio works</title>
+  <title>How Claudefolio works — ChimericLabs</title>
   <meta name="description" content="How Claudefolio turns broker data into a checked order sheet, with AI agents doing the research and a human approving every trade." />
   <link rel="canonical" href="https://chimericlabs.xyz/research/claudefolio/" />
   <link rel="stylesheet" href="../../design-system/styles.css" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
   <style>
 :root {
   --data-1: var(--data-codex); --data-2: var(--data-pipeline);
@@ -126,22 +132,21 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- /share:meta -->
 </head>
 <body class="ds-page">
-  <div class="ds-topbar">
-<div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
 </div>
-</div>
-  <header class="ds-header">
-    <nav class="nav" aria-label="Primary">
-      <a href="../../" class="nav-brand">ChimericLabs</a>
-      <a href="../../portfolio.html" class="ds-optional">Portfolio</a>
-      <a href="../../research.html">Research</a>
-      <a href="../../#services" class="ds-optional">Services</a>
-      <a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a>
-    </nav>
-  </header>
+</header>
   <main class="share-inset" style="--share-col: calc(var(--ds-max) - 2 * var(--ds-pad))">
     <section class="ds-wrap ds-hero article-hero article-stack" aria-labelledby="page-title">
-      <span class="ds-kicker">Systems · 2026-11-03 · updated 2026-12-25</span>
+      <span class="ds-kicker">Systems · 3 Nov 2026 · updated 25 Dec 2026</span>
       <h1 class="ds-h1" id="page-title">How Claudefolio works</h1>
       <p class="ds-lede">Any AI agent can use Claudefolio to research portfolios and prepare a checked order sheet. A human must approve every trade.</p>
       <nav class="article-toc" aria-label="Contents">
@@ -787,10 +792,10 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">12</p></div>
-<div><span class="ds-label">Allowed reads</span><p class="seal-count ds-num">52</p></div>
-<div><span class="ds-label">Reads without approval</span><p class="seal-count ds-num">208</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">60</p></div>
-<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-26">2026-12-26</time></p></div>
+<div><span class="ds-label">Allowed reads</span><p class="seal-count ds-num">55</p></div>
+<div><span class="ds-label">Reads without approval</span><p class="seal-count ds-num">210</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">63</p></div>
+<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-27">2026-12-27</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. It scored one finished strategy, by operator ruling. It is not counted above.</p>
 <p>A read is allowed when the operator or the launcher approved it, and every other read is without approval. A read used in a live call can be in either group.</p>
@@ -805,7 +810,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <tr><th scope="row">30 Nov</th><td><b>35</b><span class="seal-bar" role="img" aria-label="0 allowed, 35 without approval"><i class="ok" style="width:0.00%"></i><i class="no" style="width:100.00%"></i></span></td></tr>
 <tr><th scope="row">7 Dec</th><td><b>11</b><span class="seal-bar" role="img" aria-label="2 allowed, 9 without approval"><i class="ok" style="width:18.18%"></i><i class="no" style="width:81.82%"></i></span></td></tr>
 <tr><th scope="row">14 Dec</th><td><b>23</b><span class="seal-bar" role="img" aria-label="15 allowed, 8 without approval"><i class="ok" style="width:65.22%"></i><i class="no" style="width:34.78%"></i></span></td></tr>
-<tr><th scope="row">21 Dec</th><td><b>82</b><span class="seal-bar" role="img" aria-label="34 allowed, 48 without approval"><i class="ok" style="width:41.46%"></i><i class="no" style="width:58.54%"></i></span></td></tr>
+<tr><th scope="row">21 Dec</th><td><b>87</b><span class="seal-bar" role="img" aria-label="37 allowed, 50 without approval"><i class="ok" style="width:42.53%"></i><i class="no" style="width:57.47%"></i></span></td></tr>
 </tbody></table>
 <figcaption>11 asks with no read are not shown.</figcaption>
 </figure>
@@ -822,7 +827,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <tr><th scope="row"><time datetime="2026-12-24">2026-12-24</time></th><td data-label="Kind">asked</td><td data-label="Who">Claude, research owner</td><td data-label="What">Let the January sector ranking read sealed closes and company filings for its trailing averages, as a live use with no backtest</td><td data-label="Use">live</td><td data-label="Outcome">The operator allowed it for the January ranking and its paper marks, live paper use only.</td></tr>
 <tr><th scope="row"><time datetime="2026-12-24">2026-12-24</time></th><td data-label="Kind">looked</td><td data-label="Who">Claude, research owner</td><td data-label="What">Warm up trailing windows in scheduled live jobs</td><td data-label="Use">live</td><td data-label="Outcome">Found in code after the reads had happened, then allowed for warm-up by a launcher ruling.</td></tr>
 </tbody></table></div>
-<p><a href="seal-ledger.csv">Open the full event log (CSV, 271 rows)</a></p>
+<p><a href="seal-ledger.csv">Open the full event log (CSV, 276 rows)</a></p>
 <!-- seal-ledger:end -->
 <p>One script builds the counter from the public ledger CSV in this repo.</p>
 <details>
@@ -881,6 +886,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </section>
 <div class="hr">
 </div>
+<p class="byline">On behalf of ChimericLabs.</p>
   <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
 <a href="https://x.com/intent/post?text=How%20Claudefolio%20works&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fclaudefolio%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
@@ -888,7 +894,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </div>
 <!-- /share:bar -->
 </main>
-  <footer class="ds-footer">
+<div class="ds-wrap ds-related">
 <details class="article-sources">
 <summary>Sources</summary>
 <ul class="article-list">
@@ -901,9 +907,17 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <li>The operator&#x27;s holdout tally (private).</li>
 </ul>
 </details>
-<div><span>ChimericLabs LLC · Wyoming</span>
-<div class="ds-row"><a href="../building/">← What we&#x27;ve been building</a><a href="../../research.html">Research →</a>
+<nav class="ds-row" aria-label="Related pages"><a href="../building/">← What we&#x27;ve been building</a></nav>
 </div>
-</div></footer>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

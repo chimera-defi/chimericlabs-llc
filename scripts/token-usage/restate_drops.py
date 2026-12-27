@@ -37,5 +37,6 @@ w = csv.writer(buf, lineterminator='\n')
 for m in drops:
     if not m: continue
     w.writerow([last, 'gaps', f'Restated: commits on {m[1]} fell. Old count {m[2]}, new count {m[3]}.'])
-write_text(changelog, existing + buf.getvalue())
+sep = '' if not existing or existing.endswith('\n') else '\n'
+write_text(changelog, existing + sep + buf.getvalue())
 print(f'restate_drops: added {len(drops)} restated row(s) dated {last}')

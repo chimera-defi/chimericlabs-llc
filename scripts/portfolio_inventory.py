@@ -63,8 +63,9 @@ def load(text):
         sys.exit("portfolio.html: repo-snapshot has no repos list")
     for i, repo in enumerate(snap["repos"]):
         if (not isinstance(repo, dict) or not isinstance(repo.get("name"), str)
-                or not isinstance(repo.get("html_url"), str) or not isinstance(repo.get("archived"), bool)):
-            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url and archived")
+                or not isinstance(repo.get("html_url"), str) or not isinstance(repo.get("archived"), bool)
+                or not isinstance(repo.get("id"), int) or isinstance(repo.get("id"), bool)):
+            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url, archived and an integer id")
     return snap
 
 def matched(pattern, text, name, label):

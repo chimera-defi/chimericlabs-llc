@@ -3,31 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inference prices compared | Chimeric Labs</title>
+<title>Inference prices compared — ChimericLabs</title>
 <meta name="description" content="Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/inference-prices/">
 <link rel="icon" href="../../assets/cards/research-inference-prices.jpg">
 <link rel="stylesheet" href="../../design-system/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
 <style>
 :root {
   --ds-max: 68rem;
   --ds-section-y: calc(2 * var(--space-8));
   --f-body: var(--font-body);
 }
-@media (prefers-color-scheme: light) {
-  :root {
-    --color-bg: var(--color-neutral-100);
-    --color-surface: var(--color-neutral-200);
-    --color-text: var(--color-neutral-900);
-    --color-divider: var(--color-neutral-500);
-    --color-neutral-300: var(--color-neutral-800);
-    --color-accent-400: var(--color-accent-700);
-    --color-accent-300: var(--color-accent-700);
-    --color-accent-200: var(--color-accent-900);
-    --color-accent-800: var(--color-accent-100);
-  }
-}
-section, header { padding-block: var(--ds-section-y) }
+section, main header { padding-block: var(--ds-section-y) }
 section { border-top: thin solid var(--color-divider) }
 figure { display: grid; gap: var(--space-3); padding: var(--space-8); border-radius: var(--radius-md); background: var(--color-surface) }
 figure p { display: flex; justify-content: space-between }
@@ -42,34 +35,45 @@ tr > :is(td, th):not(:first-child) { text-align: right }
 td:not(:first-child) { white-space: nowrap }
 summary { cursor: pointer; color: var(--color-accent-300); padding-block: var(--space-4) }
 main { font-size: 1rem; padding-bottom: var(--ds-section-y) }
-nav a, details a { display: inline-flex; align-items: center; min-height: calc(2 * var(--space-8)) }
+main nav a, details a { display: inline-flex; align-items: center; min-height: calc(2 * var(--space-8)) }
 @media (max-width: 23rem) {
   :root { --ds-pad: var(--space-4); --space-2: var(--space-1) }
 }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/inference-prices/", "description": "Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.", "inLanguage": "en", "headline": "Inference prices compared | Chimeric Labs", "image": "https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/inference-prices/", "description": "Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.", "inLanguage": "en", "headline": "Inference prices compared", "image": "https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
-<meta property="og:title" content="Inference prices compared | Chimeric Labs">
+<meta property="og:title" content="Inference prices compared">
 <meta property="og:description" content="Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/inference-prices/">
 <meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
-<meta property="og:image:alt" content="Inference prices compared | Chimeric Labs">
+<meta property="og:image:alt" content="Inference prices compared">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Inference prices compared | Chimeric Labs">
+<meta name="twitter:title" content="Inference prices compared">
 <meta name="twitter:description" content="Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc">
-<meta name="twitter:image:alt" content="Inference prices compared | Chimeric Labs">
+<meta name="twitter:image:alt" content="Inference prices compared">
 <link rel="stylesheet" href="../../assets/share.css">
 <link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
 </head>
 <body class="ds-page ds-num">
-<div class="ds-topbar"><div><a href="/">← Chimeric Labs</a></div></div>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
 <main class="ds-wrap">
 <header class="ds-split">
 <div>
@@ -157,12 +161,23 @@ nav a, details a { display: inline-flex; align-items: center; min-height: calc(2
 <a href="../meshproof/">MeshProof</a>
 <a href="/dispatchbench/">DispatchBench</a>
 </nav>
+<p class="byline">On behalf of ChimericLabs.</p>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
-<a href="https://x.com/intent/post?text=Inference%20prices%20compared%20%7C%20Chimeric%20Labs&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Finference-prices%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<a href="https://x.com/intent/post?text=Inference%20prices%20compared&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Finference-prices%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/research/inference-prices/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
 </main>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

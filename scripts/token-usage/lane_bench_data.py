@@ -29,7 +29,7 @@ FMT = "%Y-%m-%dT%H:%MZ"
 HOURS = 48
 MIN_JOBS = 10
 MIN_SPEED_RUNS = 10
-# (id, name, billing, telemetry lanes). billing: plan | payg | trial | free | unmetered
+# (id, name, billing, telemetry lanes). billing: plan | payg | trial | free | unmetered | unpriced (a plan with no recorded price)
 GROUPS = [
     ("fireworks", "Fireworks", "plan", ["fireworks"]),
     ("opencode-go", "OpenCode Go", "plan", ["godeepseek"]),
@@ -37,6 +37,7 @@ GROUPS = [
     ("commandcode", "Command Code", "plan", ["commandcode"]),
     ("opendesign", "OpenDesign", "plan", ["opendesign"]),
     ("omp", "OMP", "plan", ["omp"]),
+    ("codex", "Codex", "unpriced", ["codex"]),
     ("devin", "Devin", "plan", ["devin", "devinhaiku", "devinsonnet", "devinopus"]),
     ("deepseek-paid", "DeepSeek paid (Zen)", "payg", ["deepseek"]),
     ("prime-paid", "Prime Paid", "payg", ["primepaid"]),
@@ -47,12 +48,13 @@ GROUPS = [
     ("savant-subq", "Savant + SubQ", "unmetered", ["savant", "savantgo", "subq"]),
     ("prime-free", "Prime Free", "free", ["prime"]),
     ("opencode-free", "OpenCode Free", "free", ["free"]),
+    ("hy4-free", "Hy4 Free", "free", ["hy4free"]),
     ("flyrouter-free", "FlyRouter Free", "free", ["flyrouter"]),
 ]
-PRIVATE_ONLY = {"claude-large", "claude-haiku-plan"}  # in the private object only; the public page keeps its 14 providers
+PRIVATE_ONLY = {"claude-large", "claude-haiku-plan"}  # in the private object only; the public page leaves them out
 KIND_ORDER = ["plan", "pay as you go", "trial credit", "free"]
 KIND = {"plan": "plan", "payg": "pay as you go", "trial": "trial credit", "free": "free",
-        "unmetered": "pay as you go"}
+        "unmetered": "pay as you go", "unpriced": "plan"}
 # Meter windows that cap a plan, and the days of the monthly price each one stands for. Shorter windows
 # (5 hours, a day) only pace the work, so they are left out.
 ALLOWANCE_DAYS = {"pass": 30, "monthly": 30, "weekly7d": 7, "weekly": 7}
@@ -62,6 +64,8 @@ RAN_OUT = 0.995
 MAX_GAP = dt.timedelta(hours=6)  # readings that stop earlier than this before the window end do not cover it
 READINGS = Path(__file__).resolve().parent / "plan_readings.txt"
 TYPE_CODE = {"build": "b", "review": "r", "scan": "s", "plan": "p"}
+SPEED_DAYS = 7  # the per-route speed chart looks a week back, not the cost window
+SPEED_MIN_N = 20
 
 
 PUBLIC_ROW_KEYS = ("provider", "kind", "jobs", "good_jobs", "success_pct", "cents_per_good_job",
@@ -225,7 +229,7 @@ def group_metrics(con, name, billing, lanes, j, a, u, strict, notes, readings):
         usd, periods = plan_cost(con, lanes[0], a, u, strict)
         usd, basis, most = plan_basis(con, lanes, a, u, usd, notes, readings)
         costed = j
-    elif billing == "unmetered":  # paid, but the cost is not recorded per job: leave it blank, never 0
+    elif billing in ("unmetered", "unpriced"):  # paid, but the cost is not recorded per job: leave it blank, never 0
         usd, periods, costed = 0.0, None, []
     else:
         periods = None
@@ -281,7 +285,8 @@ def public_row(name, billing, m, j, basis, most):
     cents_good, cents_land = m["cents_per_good_job"], m["cents_per_landed_build"]
     if billing == "free":
         cents_good, cents_land = 0.0, (0.0 if m["landed_builds"] else None)
-    speed_setting = Counter("fast" if r["fast"] == 1 else "standard" for r in j if r["fast"] is not None)
+    tiers = ((route_tier(route_of(r), r["fast"]), r["fast"]) for r in j)
+    speed_setting = Counter("standard" if t == "regular" else t for t, fast in tiers if t != "regular" or fast is not None)
     return {
         "provider": name, "kind": KIND[billing], "jobs": m["jobs"], "good_jobs": m["good_jobs"],
         "success_pct": m["success_pct"], "cents_per_good_job": cents_good,
@@ -306,6 +311,81 @@ def about_lowest(rows):
     return [r for r in rows if r is low or (r["cents_per_landed_build"] > 0 and
             math.log(r["cents_per_landed_build"] / low["cents_per_landed_build"])
             < 1.96 * math.sqrt(1 / r["build_lands"] + 1 / low["build_lands"]))]
+
+
+def route_tier(model_key, fast):
+    """The route tier a job ran on: read from the model name, else the fast flag."""
+    name = (model_key or "").lower()
+    if "flex" in name:
+        return "flex"
+    if "ultra" in name:
+        return "ultra fast"
+    if "priority" in name or "prio" in name:
+        return "priority"
+    return "fast" if fast == 1 or name.endswith("-fast") else "regular"
+
+
+def route_of(job):
+    """The route a job ran on: the resolved model name, else the one asked for."""
+    return job.get("model_res") or job.get("model_req") or job.get("model_key")
+
+
+def provider_of(name):
+    """The provider prefix of a model name; Fireworks also writes it as accounts/fireworks/..."""
+    parts = name.split("/")
+    return parts[1] if parts[0] == "accounts" else parts[0]
+
+
+def short_model(model_key):
+    """The model's short name: the last path segment when the provider names it with one."""
+    return model_key.rsplit("/", 1)[-1] if model_key and "/" in model_key else model_key
+
+
+def percentile(values, pct):
+    """The value at pct of n-1, so p90 of few runs still sits on a run."""
+    order = sorted(values)
+    return order[min(len(order) - 1, round(pct * (len(order) - 1)))]
+
+
+def speed_rows(con, until):
+    """Per-route speed rows for the public page: one per provider + route tier over the last week,
+    jobs with a measured speed and a known model only, n>=20 kept."""
+    a = until - dt.timedelta(days=SPEED_DAYS)
+    lanes = {}
+    for pid, name, _, group in GROUPS:
+        if pid in PRIVATE_ONLY:
+            continue
+        for lane in group:
+            lanes[lane] = name
+    buckets, models = {}, {}
+    for lane, model, requested, resolved, fast, tps in con.execute(
+            "select lane, model_key, model_req, model_res, fast, tps from jobs where started>=? and started<? and tps>0",
+            (a.strftime(FMT), until.strftime(FMT))):
+        name = lanes.get(lane)
+        if name is None or not model or model == "nosuchmodel":
+            continue
+        route = route_of({"model_res": resolved, "model_req": requested, "model_key": model})
+        # an auto alias never says which route ran; a Fireworks-lane job can fall over to another provider
+        fell_over = requested and resolved and "/" in requested and "/" in resolved and provider_of(requested) != provider_of(resolved)
+        if route.endswith("/auto") or model.startswith("alias:") or fell_over:
+            continue
+        tier = route_tier(route, fast)
+        key = (name, tier)
+        buckets.setdefault(key, []).append(tps)
+        short = short_model(model)
+        models.setdefault((key, short), 0)
+        models[(key, short)] += 1
+    rows = []
+    for (name, tier), tps in buckets.items():
+        if len(tps) < SPEED_MIN_N:
+            continue
+        counts = sorted(((q, m) for (g, m), q in models.items() if g == (name, tier)),
+                        key=lambda item: (-item[0], item[1]))
+        rows.append({"provider": name, "tier": tier, "model": counts[0][1] if counts else "",
+                     "n": len(tps), "median_tps": round(statistics.median(tps), 1),
+                     "p90_tps": round(percentile(tps, 0.9), 1)})
+    rows.sort(key=lambda r: (-r["median_tps"], r["provider"], r["tier"]))
+    return rows
 
 
 def build(con, until, meters=None, readings=None):
@@ -375,7 +455,7 @@ def build(con, until, meters=None, readings=None):
     ] + (["Claude plan jobs and Claude API jobs on models larger than Haiku are not shown."] if hidden else [])
     start, end = a.strftime(FMT), until.strftime(FMT)
     pub = {"window": f"{HOURS} hours to {as_of}", "as_of": as_of, "start": start, "end": end,
-           "notes": notes, "rows": public}
+           "notes": notes, "rows": public, "speeds": speed_rows(con, until)}
     left = [r for r in jobs if r["lane"] not in known]
     priv = {"schema": 1, "left_out": {"jobs": len(left), "lanes": sorted({r["lane"] for r in left})},
             "window": {"from": start, "to": end, "hours": HOURS},

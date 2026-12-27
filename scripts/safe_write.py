@@ -75,10 +75,15 @@ def is_inside(root, path):
 
 
 def check_input(path):
-    """Refuse an input that is a symlink or sits under a symlinked directory."""
+    """Refuse an input that is a symlink, hardlinked from elsewhere, or under a symlinked directory."""
     path = Path(path)
     if path.is_symlink():
         raise ValueError(f"refusing symlinked input: {path}")
+    try:
+        if not path.is_dir() and path.stat().st_nlink > 1:
+            raise ValueError(f"refusing hardlinked input: {path}")
+    except OSError:
+        pass
     refuse_symlinked_parent(path)
     return path
 

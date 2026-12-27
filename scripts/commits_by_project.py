@@ -96,7 +96,7 @@ def main():
 
     rows = []
     for project, s in stats.items():
-        if not s["since"]:
+        if not s["since"] and project not in prev:
             continue
         old = prev.get(project, {})
         row = {"project": project, "github_repo": old.get("github_repo", ""), "visibility": old.get("visibility", PRIVATE)}

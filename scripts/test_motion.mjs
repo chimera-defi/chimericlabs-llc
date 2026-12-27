@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 const source = readFileSync(new URL('../assets/field-lab/motion.js', import.meta.url), 'utf8');
 
-function load({reduced = false, hidden = false, width = 400, height = 200, canvas = true} = {}) {
+function load({reduced = false, hidden = false, width = 400, height = 200, canvas = true, dpr = 2, hasContext = true} = {}) {
   const handlers = {window: new Map(), document: new Map(), reduce: [], observer: null};
   const timers = new Map(), frames = new Map();
   let nextId = 1, now = 1000, rect = {width, height}, drawn = 0, transforms = 0, control;
@@ -20,7 +20,7 @@ function load({reduced = false, hidden = false, width = 400, height = 200, canva
   };
   const cv = canvas ? {
     width: 0, height: 0, parentElement: parent,
-    getContext: () => cx,
+    getContext: () => (hasContext ? cx : null),
     getBoundingClientRect: () => ({...rect}),
   } : null;
   const reduce = {
@@ -44,7 +44,7 @@ function load({reduced = false, hidden = false, width = 400, height = 200, canva
     addEventListener(type, fn) { handlers.document.set(type, fn); },
   };
   const ctx = {
-    document, devicePixelRatio: 2,
+    document, devicePixelRatio: dpr,
     matchMedia: (q) => (q.includes('prefers-reduced-motion') ? reduce : {matches: false, addEventListener() {}}),
     getComputedStyle: () => ({
       getPropertyValue: (name) => (['--band-mint', '--accent', '--band-line'].includes(name) ? `var(${name})` : ''),
@@ -125,4 +125,12 @@ assert.equal(m.drawn, 3, 'resize redraws the static frame');
 const empty = load({canvas: false});
 assert.equal(empty.pendingFrames(), 0);
 assert.equal(empty.handlers.observer, null, 'no canvas means no animation setup');
+
+const badDpr = load({dpr: 0});
+assert.equal(badDpr.canvasWidth(), 400, 'non-positive devicePixelRatio falls back to 1');
+assert.equal(badDpr.canvasHeight(), 200);
+
+const noContext = load({hasContext: false});
+assert.equal(noContext.control(), null, 'no 2d context means no animation setup');
+assert.equal(noContext.pendingFrames(), 0);
 console.log('ok');

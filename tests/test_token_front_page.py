@@ -82,12 +82,19 @@ class TokenFrontPage(unittest.TestCase):
         assert sum(w["others"] for w in weekly["weeks"]) == sum(
             int(float(r[c] or 0)) for r in rows for c in front_page.OTHER_COLUMNS)
 
+    def test_no_total_prints_as_zero_millions(self):
+        assert [front_page.big(n) for n in (0, 21_693, 50_000)] == ["0", "<0.1M", "0.1M"]
+
     def test_weekly_chart_is_static_with_legend_table_and_mismatch_caption(self):
         weekly = front_page.weekly_totals(PAGE.with_name("daily.csv"), "2026-07-10")
         html = front_page.regions(DATA, DEEPSEEK, OTHERS, weekly)["how-much"]
         assert html.index("<h2>") < html.index("week-chart") < html.index('class="bars"')
         assert "are recovered records" in html and "not in the totals below" in html
-        assert "last week is partial" in html and "logs are missing" in html
+        assert "logs are missing" in html
+        monday = date.fromisoformat(weekly["weeks"][-1]["week"])
+        for days, text in ((5, "the last week is partial (to "), (6, "the last week ends ")):   # live data ends on any weekday, so set it
+            shown = front_page.regions(DATA, DEEPSEEK, OTHERS, {**weekly, "last_date": (monday + timedelta(days=days)).isoformat()})["how-much"]
+            assert text in shown and ("(partial)" in shown) == (days == 5)
         assert "<details class=\"week-table\"><summary>Weekly values</summary>" in html
         assert "var(--data-claude)" in html and "var(--data-pipeline)" in html and "var(--ds-muted)" in html
         assert "<script" not in html and "canvas" not in html.lower()

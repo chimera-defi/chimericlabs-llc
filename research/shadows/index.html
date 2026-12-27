@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="article:published_time" content="2026-12-12">
-<title>Numbers Are Shadows | Chimeric Labs</title>
+<title>Numbers Are Shadows — ChimericLabs</title>
 <meta name="description" content="Why does 5 split into factors on a square grid? Follow an ant from the number line to a doughnut and a theorem about integer points on elliptic curves.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/shadows/">
 <link rel="icon" href="/assets/cards/research-shadows.jpg">
 <link rel="stylesheet" href="../../design-system/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
 <style>
 :root {
   --ds-max: 73rem;
@@ -16,27 +22,13 @@
   --f-body: var(--font-body);
   --line: var(--color-neutral-500);
 }
-@media (prefers-color-scheme: light) {
-  :root {
-    --color-bg: var(--color-neutral-100);
-    --color-surface: var(--color-neutral-200);
-    --color-text: var(--color-neutral-900);
-    --color-divider: var(--color-neutral-500);
-    --color-neutral-300: var(--color-neutral-800);
-    --color-accent-400: var(--color-accent-700);
-    --color-accent-300: var(--color-accent-700);
-    --color-accent-200: var(--color-accent-900);
-    --color-accent-800: var(--color-accent-100);
-  }
-}
-nav { display: flex; justify-content: space-between }
-a { color: var(--color-accent-300) }
-nav a, summary, .formats a { display: inline-flex; align-items: center; min-height: calc(2 * var(--space-8)) }
-nav a:first-child { color: var(--color-text); text-decoration: none }
-nav, section, details { border-bottom: thin solid var(--color-divider) }
+main nav { display: flex; justify-content: space-between }
+main a { color: var(--color-accent-300) }
+main nav a, summary, .formats a { display: inline-flex; align-items: center; min-height: calc(2 * var(--space-8)) }
+main nav, section, details { border-bottom: thin solid var(--color-divider) }
 main { font-size: 1rem; line-height: 1.65; padding-block: var(--ds-section-y) }
 article { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); column-gap: var(--ds-section-y); align-items: start }
-header, .notes { grid-column: 2 }
+article > header, .notes { grid-column: 2 }
 figure { container-type: inline-size; grid-row: 1 / span 2; grid-column: 1 }
 video { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); background: var(--color-surface) }
 video::cue { font-size: clamp(.8rem, 4cqw, 1.25rem) }
@@ -72,30 +64,41 @@ section p + p { margin-top: var(--space-4) }
   figure { margin-top: var(--space-8) }
 }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/shadows/", "description": "Why does 5 split into factors on a square grid? Follow an ant from the number line to a doughnut and a theorem about integer points on elliptic curves.", "inLanguage": "en", "headline": "Numbers Are Shadows | Chimeric Labs", "image": "https://chimericlabs.xyz/assets/cards/research-shadows.jpg?v=6f52e737", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-12"}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/shadows/", "description": "Why does 5 split into factors on a square grid? Follow an ant from the number line to a doughnut and a theorem about integer points on elliptic curves.", "inLanguage": "en", "headline": "Numbers Are Shadows", "image": "https://chimericlabs.xyz/assets/cards/research-shadows.jpg?v=6f52e737", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "datePublished": "2026-12-12"}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
-<meta property="og:title" content="Numbers Are Shadows | Chimeric Labs">
+<meta property="og:title" content="Numbers Are Shadows">
 <meta property="og:description" content="Why does 5 split into factors on a square grid? Follow an ant from the number line to a doughnut and a theorem about integer points on elliptic curves.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/shadows/">
 <meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-shadows.jpg?v=6f52e737">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
-<meta property="og:image:alt" content="Numbers Are Shadows | Chimeric Labs">
+<meta property="og:image:alt" content="Numbers Are Shadows">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Numbers Are Shadows | Chimeric Labs">
+<meta name="twitter:title" content="Numbers Are Shadows">
 <meta name="twitter:description" content="Why does 5 split into factors on a square grid? Follow an ant from the number line to a doughnut and a theorem about integer points on elliptic curves.">
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-shadows.jpg?v=6f52e737">
-<meta name="twitter:image:alt" content="Numbers Are Shadows | Chimeric Labs">
+<meta name="twitter:image:alt" content="Numbers Are Shadows">
 <link rel="stylesheet" href="../../assets/share.css">
 <link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
 </head>
 <body class="ds-page">
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
 <div class="ds-wrap">
-<nav aria-label="Site"><a href="../../">Chimeric Labs</a><a href="../../research.html">All research →</a></nav>
 <main>
 <article>
 <header>
@@ -261,14 +264,25 @@ section p + p { margin-top: var(--space-4) }
 </section>
 </div>
 </article>
+<p class="byline">On behalf of ChimericLabs.</p>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
-<a href="https://x.com/intent/post?text=Numbers%20Are%20Shadows%20%7C%20Chimeric%20Labs&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fshadows%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<a href="https://x.com/intent/post?text=Numbers%20Are%20Shadows&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fshadows%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/research/shadows/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
 </main>
 </div>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
 <script type="module">
 const player = document.querySelector('video')
 for (const link of document.querySelectorAll('[data-time]')) {

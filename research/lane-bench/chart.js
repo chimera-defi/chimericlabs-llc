@@ -10,6 +10,7 @@ const METRIC = {
 };
 
 const host = document.getElementById("lane-chart");
+const speedHost = document.getElementById("speed-chart");
 const legend = document.getElementById("chart-legend");
 const names = document.getElementById("chart-names");
 const tbody = document.getElementById("verdict-body");
@@ -73,6 +74,24 @@ const boxOf = (candidate, width, size) => {
 };
 const hit = (a, b, pad = 2) =>
   !(a.right + pad <= b.left || b.right + pad <= a.left || a.bottom + pad <= b.top || b.bottom + pad <= a.top);
+
+// Whether the segment from a to b passes through the box.
+const crosses = (box, a, b, pad = 3) => {
+  let from = 0, to = 1;
+  for (const [start, delta, low, high] of [
+    [a.cx, b.cx - a.cx, box.left - pad, box.right + pad],
+    [a.cy, b.cy - a.cy, box.top - pad, box.bottom + pad]
+  ]) {
+    if (!delta) {
+      if (start < low || start > high) return false;
+      continue;
+    }
+    const [near, far] = [(low - start) / delta, (high - start) / delta].sort((x, y) => x - y);
+    from = Math.max(from, near);
+    to = Math.min(to, far);
+  }
+  return from <= to;
+};
 
 const drawLegend = () => {
   legend.replaceChildren();
@@ -242,6 +261,7 @@ const drawChart = (d) => {
       const box = boxOf(candidate, textW, labelSize);
       if (box.left < L + 2 || box.right > width - R - 2 || box.top < T + 2 || box.bottom > T + plotH - 2) continue;
       if (labelBoxes.some((placedBox) => hit(box, placedBox))) continue;
+      if (frontier.some((point, i) => i && crosses(box, frontier[i - 1], point))) continue;
       if (placed.some((other) => other !== item && hit(box, {
         left: other.cx - other.rad - 2, right: other.cx + other.rad + 2,
         top: other.cy - other.rad - 2, bottom: other.cy + other.rad + 2
@@ -405,6 +425,68 @@ const drawSettings = (d) => {
   }
 };
 
+const SPEED_COLOURS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
+const speedNum = (value) => Number(value).toLocaleString("en-US", { maximumFractionDigits: 1 });
+
+const drawSpeed = (d) => {
+  speedHost.replaceChildren();
+  const rows = (d.speeds || []).slice().sort(
+    (a, b) => b.median_tps - a.median_tps || a.provider.localeCompare(b.provider) || a.tier.localeCompare(b.tier));
+  if (!rows.length) {
+    speedHost.textContent = "Route speeds are not in this data; the orchestrator regenerates data.json.";
+    return;
+  }
+  const colourOf = new Map();
+  for (const row of rows) {
+    if (!colourOf.has(row.provider)) colourOf.set(row.provider, SPEED_COLOURS[colourOf.size % SPEED_COLOURS.length]);
+  }
+  const top = Math.max(...rows.map((row) => row.p90_tps)) * 1.06 || 1;
+  const pct = (value) => `${Math.min(100, (value / top) * 100)}%`;
+  const fastest = rows[0];
+  for (const row of rows) {
+    const colour = colourOf.get(row.provider);
+    const wrap = document.createElement("div");
+    wrap.className = "speed-row";
+    const label = document.createElement("div");
+    label.className = "speed-label";
+    label.append(`${row.provider} `);
+    const tier = document.createElement("span");
+    tier.className = "speed-tier";
+    tier.textContent = `· ${row.tier}`;
+    label.append(tier);
+    if (row === fastest) {
+      const mark = document.createElement("span");
+      mark.className = "speed-fastest";
+      mark.textContent = "Fastest";
+      label.append(mark);
+    }
+    wrap.append(label);
+    const track = document.createElement("div");
+    track.className = "speed-track";
+    const bar = document.createElement("div");
+    bar.className = "speed-bar";
+    bar.style.width = pct(row.median_tps);
+    bar.style.background = colour;
+    track.append(bar);
+    if (row.p90_tps > row.median_tps) {
+      const ext = document.createElement("div");
+      ext.className = "speed-ext";
+      ext.style.left = pct(row.median_tps);
+      ext.style.width = pct(row.p90_tps - row.median_tps);
+      ext.style.background = colour;
+      track.append(ext);
+    }
+    wrap.append(track);
+    const nums = document.createElement("div");
+    nums.className = "speed-nums";
+    nums.textContent = `${speedNum(row.median_tps)} – ${speedNum(row.p90_tps)}`;
+    wrap.append(nums);
+    speedHost.append(wrap);
+  }
+  speedHost.setAttribute("role", "group");
+  speedHost.setAttribute("aria-label", `${rows.length} routes, sorted by median tokens per second, fastest first.`);
+};
+
 const drawNotes = (d) => {
   notes.replaceChildren();
   for (const note of d.notes) {
@@ -479,6 +561,7 @@ fetch(new URL("data.json", import.meta.url))
     data = loaded;
     drawAnswer(data);
     drawChart(data);
+    drawSpeed(data);
     drawTable(data);
     drawSettings(data);
     drawNotes(data);

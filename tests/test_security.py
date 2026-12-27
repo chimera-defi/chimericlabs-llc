@@ -229,6 +229,19 @@ class ShareOutput(unittest.TestCase):
             d.cleanup()
 
 
+class MirrorRestyle(unittest.TestCase):
+    def test_colours_become_tokens_but_class_names_keep_matching(self):
+        from pathlib import Path
+
+        import mirror_eth2_articles as m
+        css = m.restyle(".bg-\\[\\#a855f7\\]{background:rgb(168 85 247/1);color:#a855f7}")
+        self.assertEqual(css, ".bg-\\[\\#a855f7\\]{background:rgb(var(--accent-ink-rgb)/1);color:var(--accent-ink)}")
+        parser = m.ArticleMirror("https://example.test", "https://example.test", "slug", Path("unused"))
+        parser.feed('<a class="text-[#e5726e]" href="#fafafa" id="x" style="color:#e5726e">#fafafa</a>')
+        self.assertEqual("".join(parser.output),
+                         '<a class="text-[#e5726e]" href="#fafafa" id="x" style="color:var(--accent-ink)">#fafafa</a>')
+
+
 class MirrorSanitizer(unittest.TestCase):
     def test_drops_script_and_srcdoc(self):
         from mirror_eth2_articles import ArticleMirror
@@ -673,6 +686,35 @@ class SqliteReadOnlyUri(unittest.TestCase):
             (root / "through").symlink_to(outside, target_is_directory=True)
             with self.assertRaises(ValueError):
                 sqlite_uri(root / "through" / "db.sqlite")
+
+    def test_delegate_yield_refuses_symlinked_routing_and_cache(self):
+        token_usage = str(SCRIPTS / "token-usage")
+        if token_usage not in sys.path:
+            sys.path.insert(0, token_usage)
+        import delegate_yield
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = root / "outside_routing.json"
+            outside.write_text(json.dumps({"lanes": {"x": {"trailer": "T",
+                                                           "trailer_by_model": {"model-x": "Leaked Outside Model"}}}}))
+            cfg = root / "cfg"
+            cfg.mkdir()
+            link = cfg / "routing.json"
+            link.symlink_to(outside)
+            target = root / "outside_cache.json"
+            target.write_text(json.dumps({"secret": "from outside"}))
+            cache_link = root / "cache.json"
+            cache_link.symlink_to(target)
+            old = os.environ.get("SWARM_ROUTING")
+            os.environ["SWARM_ROUTING"] = str(link)
+            try:
+                self.assertEqual(delegate_yield.model_of_id("model-x"), "model-x")
+            finally:
+                if old is None:
+                    os.environ.pop("SWARM_ROUTING", None)
+                else:
+                    os.environ["SWARM_ROUTING"] = old
+            self.assertEqual(delegate_yield._load_json(str(cache_link)), {})
 
 
 if __name__ == "__main__":

@@ -3,10 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wren: our own Claude Duet</title>
+  <title>Wren: our own Claude Duet — ChimericLabs</title>
   <meta name="description" content="How we built Wren, our own Claude Duet: Claude Code on a server, reachable from a phone or ChatGPT, handing work to cheaper models and other agents." />
   <link rel="canonical" href="https://chimericlabs.xyz/research/wren/" />
   <link rel="stylesheet" href="../../design-system/styles.css" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<link rel="stylesheet" href="../../assets/field-lab/bridge.css">
   <style>
     :root { --w-blue: var(--data-codex); --w-green: var(--data-grok); --w-amber: var(--data-claude); --w-violet: var(--data-pipeline); --w-grey: var(--data-effort-medium); }
     .wren { max-width: calc(var(--space-8) * 40); }
@@ -110,22 +116,21 @@
 <!-- /share:meta -->
 </head>
 <body class="ds-page">
-  <div class="ds-topbar">
-<div><a href="https://chimericlabs.xyz/">← Chimeric Labs</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
 </div>
-</div>
-  <header class="ds-header">
-    <nav class="nav" aria-label="Primary">
-      <a href="../../" class="nav-brand">ChimericLabs</a>
-      <a href="../../portfolio.html" class="ds-optional">Portfolio</a>
-      <a href="../../research.html">Research</a>
-      <a href="../../#services" class="ds-optional">Services</a>
-      <a href="https://github.com/chimera-defi" class="btn btn-primary" rel="noreferrer">GitHub</a>
-    </nav>
-  </header>
+</header>
   <main>
       <article class="ds-wrap ds-hero wren">
-        <span class="ds-kicker">Agent Systems · 2026-10 · updated 2026-12-25</span>
+        <span class="ds-kicker">Agent Systems · Oct 2026 · updated 25 Dec 2026</span>
         <h1 class="ds-h1">Wren: our own Claude Duet</h1>
         <p>Claude Duet is Anthropic’s assistant that works while you’re away. Wren is our version, built from Claude Code on our own server. By our own scoring, it matches or beats 10 of the 16 things Duet promises.</p>
         <nav class="wren-toc" aria-label="Contents">
@@ -417,6 +422,7 @@
           <p><a href="https://claude.com/product/claude-duet" target="_blank" rel="noreferrer">Claude Duet</a>, <a href="https://claude.com/claude-code" target="_blank" rel="noreferrer">Claude Code</a>, <a href="https://github.com/chimera-defi/claude-remote-session-skill" target="_blank" rel="noreferrer">crss</a>, <a href="../../dispatchbench/">DispatchBench</a>, <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noreferrer">Hermes</a>, <a href="https://github.com/openclaw/openclaw" target="_blank" rel="noreferrer">OpenClaw</a>, <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noreferrer">MemGPT</a>, <a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noreferrer">Reflexion</a></p>
         </footer>
       </article>
+<p class="byline">On behalf of ChimericLabs.</p>
     <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
 <a href="https://x.com/intent/post?text=Wren%3A%20our%20own%20Claude%20Duet&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fwren%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
@@ -424,11 +430,19 @@
 </div>
 <!-- /share:bar -->
 </main>
-  <footer class="ds-footer">
-<div><span>ChimericLabs LLC · Wyoming</span>
-<div class="ds-row"><a href="../../research.html">← Research</a><a href="jobs/">Scheduled jobs</a><a href="../building/">What we&#x27;ve been building →</a>
+<div class="ds-wrap ds-related">
+<nav class="ds-row" aria-label="Related pages"><a href="jobs/">Scheduled jobs</a><a href="../building/">What we&#x27;ve been building →</a></nav>
 </div>
-</div></footer>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
   <script type="module">
       const nameTips = {
         Hermes: "Open-source agent from Nous Research. Here it links Telegram to the server.",

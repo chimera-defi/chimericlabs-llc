@@ -350,7 +350,7 @@ export function createClouds(renderer) {
     setBlobs(list, bounds) {                       // list: [{p:[x,y,z], r, v:[x,y,z] stretch, a}], bounds: up to 2 [x,y,z,r]
       const fin = (v, d = 0) => { const n = Number(v); return Number.isFinite(n) ? n : d; }, vec = a => [fin(a?.[0]), fin(a?.[1]), fin(a?.[2])];
       const keep = [];
-      for (const b of list || []) {
+      for (const b of Array.isArray(list) ? list : []) {
         if (!b || typeof b !== 'object') continue;
         keep.push({ p: vec(b.p), v: vec(b.v), r: fin(b.r), a: fin(b.a) });
         if (keep.length >= MAXB) break;
