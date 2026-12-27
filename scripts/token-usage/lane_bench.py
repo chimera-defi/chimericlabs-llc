@@ -47,8 +47,12 @@ def read_work(path):
             median = num(r.get("median_s"))
             if median is not None and (not math.isfinite(median) or median < 0):
                 raise ValueError(f"{path}: lane {lane!r} field median_s must not be negative, got {r.get('median_s')!r}")
-            out[lane] = {"starts": count("starts"), "ok": count("success"), "timeouts": count("timeouts"),
-                         "fails": count("fails"), "median_s": median}
+            ok, timeouts, fails = count("success"), count("timeouts"), count("fails")
+            starts_raw = (r.get("starts") or "").strip()
+            if starts_raw not in ("", "-") and ok + timeouts + fails > count("starts"):
+                raise ValueError(f"{path}: lane {lane!r} outcomes ok+timeouts+fails exceed starts")
+            out[lane] = {"starts": count("starts"), "ok": ok, "timeouts": timeouts,
+                         "fails": fails, "median_s": median}
     return out
 
 def swarm_group(work, lanes):
