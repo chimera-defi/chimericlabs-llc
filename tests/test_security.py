@@ -674,6 +674,35 @@ class SqliteReadOnlyUri(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sqlite_uri(root / "through" / "db.sqlite")
 
+    def test_delegate_yield_refuses_symlinked_routing_and_cache(self):
+        token_usage = str(SCRIPTS / "token-usage")
+        if token_usage not in sys.path:
+            sys.path.insert(0, token_usage)
+        import delegate_yield
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = root / "outside_routing.json"
+            outside.write_text(json.dumps({"lanes": {"x": {"trailer": "T",
+                                                           "trailer_by_model": {"model-x": "Leaked Outside Model"}}}}))
+            cfg = root / "cfg"
+            cfg.mkdir()
+            link = cfg / "routing.json"
+            link.symlink_to(outside)
+            target = root / "outside_cache.json"
+            target.write_text(json.dumps({"secret": "from outside"}))
+            cache_link = root / "cache.json"
+            cache_link.symlink_to(target)
+            old = os.environ.get("SWARM_ROUTING")
+            os.environ["SWARM_ROUTING"] = str(link)
+            try:
+                self.assertEqual(delegate_yield.model_of_id("model-x"), "model-x")
+            finally:
+                if old is None:
+                    os.environ.pop("SWARM_ROUTING", None)
+                else:
+                    os.environ["SWARM_ROUTING"] = old
+            self.assertEqual(delegate_yield._load_json(str(cache_link)), {})
+
 
 if __name__ == "__main__":
     unittest.main()

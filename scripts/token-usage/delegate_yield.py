@@ -90,7 +90,7 @@ def _out_log(p):
 def _run_lane(p): return None if p[2] == "-" else RUN_LANE.get(p[1])
 def _load_json(path):
     try:
-        with open(path, encoding="utf-8") as fh: return json.load(fh)
+        with check_input(path).open(encoding="utf-8") as fh: return json.load(fh)
     except Exception: return {}
 def _write_json(path, obj):
     try: write_text(path, json.dumps(obj))
@@ -139,9 +139,9 @@ def routing_aliases(path=None):
     """Canonical trailer and model-id spellings from swarm routing.json (trailer and trailer_by_model)."""
     p = path or routing_path()
     try:
-        with open(p, "rb") as fh:
+        with check_input(p).open("rb") as fh:
             raw = fh.read()
-    except OSError:
+    except (OSError, ValueError):
         return {}
     cached = _routing_cache.get(p)
     if cached is not None and cached[0] == raw:
