@@ -53,6 +53,8 @@ def source_rel(repo, url, base):
     if not path or path.endswith("/"):
         path += "index.html"
     path = posixpath.normpath(path)
+    if (repo / path).is_dir():
+        path = posixpath.normpath(posixpath.join(path, "index.html"))
     return path if inside_root(repo, repo / path) else None
 def rss_date(value):
     if not value:

@@ -741,6 +741,7 @@ class FoundSitemapBoundary(unittest.TestCase):
             base = "https://example.test/"
             self.assertEqual(found.source_rel(root, base, base), "index.html")
             self.assertEqual(found.source_rel(root, base + "research/a/", base), "research/a/index.html")
+            self.assertEqual(found.source_rel(root, base + "research/a", base), "research/a/index.html")
 
     def test_audit_fetch_stays_on_site_and_http_only(self):
         import found
