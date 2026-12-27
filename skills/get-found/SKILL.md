@@ -16,6 +16,10 @@ python3 scripts/found.py ping https://DOMAIN/ --key "$(cat KEY.txt)" --dry-run  
 
 `apply` adds canonical, JSON-LD (Article under research/, else WebPage) and the RSS alternate link to pages lacking them, adds self-canonical pages to the sitemap, sets sitemap lastmod from git, and writes feed.xml from research/ pages. Run it on a build copy, not on sources. Feed dates fall back to the source file's first git commit (`--repo DIR`). `ping` without `--dry-run` really notifies IndexNow.
 
+## Another site (walletradar)
+
+`audit` and `ping` need only the URL. For `apply`, add `--name "Site Name" --feed-prefix blog/` (the folder that holds its articles). Run the script from a chimericlabs-llc checkout; it imports its sibling scripts.
+
 ## Then the agent's part
 
 - WebSearch (not Google: confirm indexing in Search Console and Bing Webmaster) `site:DOMAIN`, the brand name, and 5 page topics; record hits in a dated table (date | query | hit url | snippet).

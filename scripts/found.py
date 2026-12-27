@@ -69,7 +69,7 @@ def indexable(root):
         if noindex(head) or has_meta_refresh(head):
             continue
         yield p, src, head
-def apply_cmd(site_dir, base, repo_arg):
+def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/"):
     root = Path(site_dir).resolve()
     base = base if base.endswith("/") else base + "/"
     repo = Path(repo_arg).resolve() if repo_arg else repo_root(root)
@@ -93,11 +93,13 @@ def apply_cmd(site_dir, base, repo_arg):
             add += f'<link rel="canonical" href="{escape(url)}">\n'
         head2 = head + add
         if not LDJSON.search(head2):
-            kind = "Article" if "/research/" in url else "WebPage"
+            kind = "Article" if url.removeprefix(base).startswith(prefix) else "WebPage"
             try:
                 payload = Metadata(head2).schema(kind)
             except KeyError:
                 payload = {"@context": "https://schema.org", "@type": kind, "url": url}
+            if name != "ChimericLabs" and kind == "Article":  # seo.py's publisher is ours
+                payload["publisher"] = payload["author"] = {"@type": "Organization", "name": name, "url": base}
             if kind == "WebPage":
                 payload["name"] = Metadata(head2).headline or p.stem
             add += ('<script type="application/ld+json" id="seo-ld">' + json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c") + "</script>\n")
@@ -114,7 +116,7 @@ def apply_cmd(site_dir, base, repo_arg):
         first = last = None
         if rel:
             first, last = dates(rel)
-        if url.removeprefix(base).startswith("research/"):  # articles; video and demo pages stay in the sitemap only
+        if url.removeprefix(base).startswith(prefix):  # articles; video and demo pages stay in the sitemap only
             feed.append({"url": url, "title": title, "desc": desc, "when": when or first})
         if url not in have and meta.meta.get("description"):  # no description: not a page to submit
             have.add(url)
@@ -144,10 +146,10 @@ def apply_cmd(site_dir, base, repo_arg):
         ET.register_namespace("", SM)
         sitemap_path.write_text(ET.tostring(root_el, encoding="unicode") + "\n", encoding="utf-8")
     known = sorted((i for i in feed if i["when"]), key=lambda i: i["when"], reverse=True)
-    write_inside(root, root / "feed.xml", feed_xml(base, known + [i for i in feed if not i["when"]], root))
+    write_inside(root, root / "feed.xml", feed_xml(base, known + [i for i in feed if not i["when"]], root, name))
     return 0
-def feed_xml(base, items, root):
-    desc = "ChimericLabs"
+def feed_xml(base, items, root, name):
+    desc = name
     try:
         meta = Metadata(head_of((root / "index.html").read_text(encoding="utf-8", errors="replace"))[0])
         desc = meta.meta.get("description") or desc
@@ -157,7 +159,7 @@ def feed_xml(base, items, root):
         escape(i["title"]), escape(i["url"]), escape(i["desc"]), escape(i["url"]),
         ("<pubDate>%s</pubDate>" % rss_date(i["when"])) if rss_date(i["when"]) else "") for i in items)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
-            f"<title>ChimericLabs</title><link>{escape(base)}</link><description>{escape(desc)}</description>\n"
+            f"<title>{escape(name)}</title><link>{escape(base)}</link><description>{escape(desc)}</description>\n"
             f"{body}</channel></rss>\n")
 def fetch(url, ua="found-audit/1.0", timeout=30):
     try:
@@ -273,13 +275,13 @@ def main():
         sys.exit(selftest())
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("apply"); a.add_argument("site_dir"); a.add_argument("--base", required=True); a.add_argument("--repo")
+    a = sub.add_parser("apply"); a.add_argument("site_dir"); a.add_argument("--base", required=True); a.add_argument("--repo"); a.add_argument("--name", default="ChimericLabs"); a.add_argument("--feed-prefix", default="research/")
     u = sub.add_parser("audit"); u.add_argument("base_url")
     p = sub.add_parser("ping"); p.add_argument("base_url"); p.add_argument("--key", required=True); p.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     try:
         if args.cmd == "apply":
-            sys.exit(apply_cmd(args.site_dir, args.base, args.repo))
+            sys.exit(apply_cmd(args.site_dir, args.base, args.repo, args.name, args.feed_prefix))
         if args.cmd == "audit":
             sys.exit(audit_cmd(args.base_url))
         sys.exit(ping_cmd(args.base_url, args.key, args.dry_run))
