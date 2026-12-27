@@ -21,7 +21,7 @@ START = UNTIL - dt.timedelta(hours=48)
 SCHEMA = """
 CREATE TABLE jobs (id TEXT PRIMARY KEY, lane TEXT, brief_type TEXT, brief_id TEXT, started TEXT, dur_s REAL,
   wait_s REAL, tps REAL, cost_usd REAL, landed INTEGER DEFAULT 0, success INTEGER, ok INTEGER, model_key TEXT, effort TEXT,
-  fast INTEGER, boost INTEGER, tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER);
+  fast INTEGER, boost INTEGER, tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER, model_res TEXT);
 CREATE TABLE lane_hist (lane TEXT, ts TEXT, plan_usd REAL, plan_period TEXT, PRIMARY KEY (lane, ts));
 CREATE TABLE meter (ts TEXT, lane TEXT, window TEXT, used_frac REAL, PRIMARY KEY (ts, lane, window));
 """
@@ -207,7 +207,7 @@ class LaneBench(unittest.TestCase):
         out = self.dir / "out.json"
         self.run_main(out=out)
         data = json.loads(out.read_text())
-        self.assertEqual(list(data), ["window", "as_of", "start", "end", "notes", "rows"])
+        self.assertEqual(list(data), ["window", "as_of", "start", "end", "notes", "rows", "speeds"])
         self.assertEqual(data["end"], "2026-12-22T08:00Z")
         keys = set().union(*(r.keys() for r in data["rows"]))
         self.assertEqual(keys, set(lbd.PUBLIC_ROW_KEYS))
@@ -362,6 +362,104 @@ class LaneBench(unittest.TestCase):
     def test_missing_database_exits_non_zero(self):
         self.assertEqual(lbd.main(["--db", str(self.dir / "none.db"), "--out", str(self.dir / "o.json"),
                                    "--now", stamp(UNTIL)]), 1)
+
+
+class SpeedRows(unittest.TestCase):
+    """The per-route speed rows, on a tiny fixture spread over the week before --now."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.db = self.dir / "telemetry.db"
+        self.con = sqlite3.connect(self.db)
+        self.con.executescript("""
+CREATE TABLE jobs (id TEXT PRIMARY KEY, lane TEXT, brief_type TEXT, brief_id TEXT, started TEXT, dur_s REAL,
+  wait_s REAL, tps REAL, cost_usd REAL, landed INTEGER DEFAULT 0, success INTEGER, ok INTEGER, model_key TEXT, effort TEXT,
+  fast INTEGER, boost INTEGER, tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER, model_res TEXT);
+""")
+        self.n = 0
+
+    def job(self, lane, model, tps, hour, fast=None, resolved=None):
+        self.n += 1
+        t = UNTIL - dt.timedelta(hours=hour)
+        self.con.execute("INSERT INTO jobs (id, lane, brief_type, brief_id, started, dur_s, wait_s, tps, cost_usd,"
+                         " landed, success, ok, model_key, effort, fast) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                         (f"s{self.n}", lane, "scan", "b", t.strftime("%Y-%m-%dT%H:%MZ"), 60.0, 5.0, tps, None,
+                          0, 1, 1, model, "high", fast))
+        self.con.execute("UPDATE jobs SET model_res=? WHERE id=?", (resolved, f"s{self.n}"))
+        self.con.commit()
+
+    def speeds(self):
+        return lbd.speed_rows(self.con, UNTIL)
+
+    def test_rows_carry_provider_tier_model_n_and_both_speeds(self):
+        for i in range(25):  # one provider, regular route, 25 runs
+            self.job("deepseek", "org/deepseek-chat", 10 + i, hour=1 + i)
+        rows = self.speeds()
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual((row["provider"], row["tier"], row["model"]), ("DeepSeek paid (Zen)", "regular", "deepseek-chat"))
+        self.assertEqual(row["n"], 25)
+        self.assertEqual((row["median_tps"], row["p90_tps"]), (22.0, 32.0))
+
+    def test_tier_comes_from_the_model_name_or_the_fast_flag(self):
+        for i in range(25):
+            self.job("deepseek", "zen-flex", 5, hour=1 + i)
+        for i in range(25):
+            self.job("godeepseek", "zen-ultra", 6, hour=1 + i)  # OpenCode Go's ultra fast route
+        for i in range(25):
+            self.job("deepseek", "zen-priority", 7, hour=1 + i)
+        for i in range(25):
+            self.job("deepseek", "plain", 8, hour=1 + i, fast=1)
+        for i in range(25):
+            self.job("deepseek", "plain", 9, hour=1 + i)
+        rows = {(r["provider"], r["tier"]): r for r in self.speeds()}
+        self.assertEqual(sorted(rows), [("DeepSeek paid (Zen)", "flex"), ("DeepSeek paid (Zen)", "priority"),
+                                        ("DeepSeek paid (Zen)", "regular"), ("DeepSeek paid (Zen)", "ultra fast"),
+                                        ("OpenCode Go", "ultra fast")])
+        self.assertEqual(rows[("DeepSeek paid (Zen)", "ultra fast")]["model"], "plain")
+        self.assertEqual(rows[("OpenCode Go", "ultra fast")]["model"], "zen-ultra")
+        self.assertEqual(rows[("DeepSeek paid (Zen)", "ultra fast")]["n"], 25)
+        self.assertEqual(rows[("DeepSeek paid (Zen)", "regular")]["n"], 25)
+
+    def test_resolved_route_name_sets_the_tier(self):
+        for i in range(25):
+            self.job("fireworks", "m", 9, hour=1 + i, fast=0, resolved="x/routers/m-ultrafast")
+        self.assertEqual([(r["tier"], r["model"]) for r in self.speeds()], [("ultra fast", "m")])
+
+    def test_keeps_rows_with_twenty_runs_or_more_only(self):
+        for i in range(19):
+            self.job("deepseek", "m", 5, hour=1 + i)
+        for i in range(20):
+            self.job("fireworks", "m", 6, hour=1 + i)
+        rows = self.speeds()
+        self.assertEqual([r["provider"] for r in rows], ["Fireworks"])
+        self.assertEqual(rows[0]["n"], 20)
+
+    def test_skips_unmeasured_unknown_models_and_private_groups(self):
+        for i in range(25):
+            self.job("deepseek", None, 5, hour=1 + i)
+        for i in range(25):
+            self.job("deepseek", "nosuchmodel", 5, hour=1 + i)
+        for i in range(25):
+            self.job("deepseek", "m", 0, hour=1 + i)
+        for i in range(25):
+            self.job("apihaiku", "m", 5, hour=1 + i)  # Claude API (Haiku): public
+        for i in range(25):
+            self.job("apiopus", "m", 5, hour=1 + i)  # Claude API (larger models): private only
+        names = [r["provider"] for r in self.speeds()]
+        self.assertEqual(names, ["Claude API (Haiku)"])
+        self.assertNotIn("Claude API (larger models)", names)
+
+    def test_rows_sort_fastest_median_first(self):
+        for i in range(25):
+            self.job("deepseek", "m", 3, hour=1 + i)
+        for i in range(25):
+            self.job("fireworks", "m", 9, hour=1 + i)
+        rows = self.speeds()
+        self.assertEqual([r["provider"] for r in rows], ["Fireworks", "DeepSeek paid (Zen)"])
+        self.assertGreater(rows[0]["median_tps"], rows[1]["median_tps"])
 
 
 if __name__ == "__main__":
