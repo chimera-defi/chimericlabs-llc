@@ -13,7 +13,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from safe_write import check_input, write_text  # noqa: E402
+from safe_write import check_input, read_rows, write_text  # noqa: E402
 
 COLS = ["date", "week_reset", "percent_used", "fable_percent",
         "split_claude_code", "split_chats", "split_cowork", "split_other", "sampled_at"]
@@ -51,7 +51,15 @@ def read_usage(now):
 
 
 def load(path):
-    return list(csv.DictReader(open(path))) if path.exists() else []
+    if not path.exists():
+        return []
+    try:
+        rows = read_rows(path)
+    except (OSError, ValueError) as error:
+        sys.exit(f"snapshot_weekly: unreadable {path}: {error}")
+    if rows and any(not r.get("date") for r in rows):
+        sys.exit(f"snapshot_weekly: {path} has a row without a date")
+    return rows
 
 
 def main():
