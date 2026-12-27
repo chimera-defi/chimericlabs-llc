@@ -55,7 +55,7 @@ def load(path):
         return []
     try:
         rows = read_rows(path)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, csv.Error) as error:
         sys.exit(f"snapshot_weekly: unreadable {path}: {error}")
     if rows and any(not r.get("date") for r in rows):
         sys.exit(f"snapshot_weekly: {path} has a row without a date")
