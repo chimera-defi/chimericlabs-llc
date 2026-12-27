@@ -49,9 +49,10 @@ def git_dates(repo):
         return cache[rel]
     return dates
 def source_rel(repo, url, base):
-    path = posixpath.normpath(urlsplit(urljoin(base, urlsplit(url).path)).path.lstrip("/"))
-    if path.endswith("/"):
+    path = urlsplit(urljoin(base, urlsplit(url).path)).path.lstrip("/")
+    if not path or path.endswith("/"):
         path += "index.html"
+    path = posixpath.normpath(path)
     return path if inside_root(repo, repo / path) else None
 def rss_date(value):
     if not value:

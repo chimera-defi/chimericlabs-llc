@@ -731,6 +731,17 @@ class FoundSitemapBoundary(unittest.TestCase):
                 found.apply_cmd(root, "https://example.test/", None)
             self.assertEqual(outside.read_text(), "<keep/>")
 
+    def test_directory_urls_map_to_index_html(self):
+        import found
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "research" / "a").mkdir(parents=True)
+            for p in (root / "index.html", root / "research" / "a" / "index.html"):
+                p.write_text("x")
+            base = "https://example.test/"
+            self.assertEqual(found.source_rel(root, base, base), "index.html")
+            self.assertEqual(found.source_rel(root, base + "research/a/", base), "research/a/index.html")
+
 
 if __name__ == "__main__":
     unittest.main()
