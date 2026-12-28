@@ -22,6 +22,10 @@ LDJSON = re.compile(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>
 def head_of(src):
     parts = HEAD_END.split(src, maxsplit=1)
     return parts[0], (parts[1] if len(parts) > 1 else "")
+def page_meta(head):
+    meta = Metadata(head)
+    meta.meta = {k.lower(): v for k, v in meta.meta.items()}
+    return meta
 def noindex(head):
     return any(re.search(r"\bnoindex\b", v or "", re.I) for k, v in meta_map(head).items() if k.lower() == "robots")
 def page_url(base, root, p):
@@ -86,7 +90,7 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
         if url in urls_seen:
             continue
         urls_seen.add(url)
-        canon = Metadata(head).url
+        canon = page_meta(head).url
         if canon and urljoin(url, canon) != url:
             continue  # canonical points elsewhere: not ours to list
         close = HEAD_END.search(src)
@@ -99,20 +103,20 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
         if not LDJSON.search(head2):
             kind = "Article" if url.removeprefix(base).startswith(prefix) else "WebPage"
             try:
-                payload = Metadata(head2).schema(kind)
+                payload = page_meta(head2).schema(kind)
             except KeyError:
                 payload = {"@context": "https://schema.org", "@type": kind, "url": url}
             if name != "ChimericLabs" and kind == "Article":  # seo.py's publisher is ours
                 payload["publisher"] = payload["author"] = {"@type": "Organization", "name": name, "url": base}
             if kind == "WebPage":
-                payload["name"] = Metadata(head2).headline or p.stem
+                payload["name"] = page_meta(head2).headline or p.stem
             add += ('<script type="application/ld+json" id="seo-ld">' + json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c") + "</script>\n")
         if not RSSALT.search(head2):
             add += f'<link rel="alternate" type="application/rss+xml" href="{escape(base + "feed.xml")}">\n'
         if add:
             write_inside(root, p, src.replace(close.group(), add + close.group(), 1))
             head, _ = head_of(src.replace(close.group(), add + close.group(), 1))
-        meta = Metadata(head)
+        meta = page_meta(head)
         title = meta.headline or p.stem
         desc = meta.meta.get("description") or title
         when = meta.meta.get("article:published_time")
@@ -155,7 +159,7 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
 def feed_xml(base, items, root, name):
     desc = name
     try:
-        meta = Metadata(head_of((root / "index.html").read_text(encoding="utf-8", errors="replace"))[0])
+        meta = page_meta(head_of((root / "index.html").read_text(encoding="utf-8", errors="replace"))[0])
         desc = meta.meta.get("description") or desc
     except OSError:
         pass
