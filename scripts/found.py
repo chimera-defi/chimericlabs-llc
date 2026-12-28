@@ -215,7 +215,7 @@ def audit_cmd(base):
         types = ",".join(sorted({m for ld in lds for m in re.findall(r'"@type"\s*:\s*"([^"]+)"', ld)})) or "-"
         h = re.search(r"<h1\b[^>]*>(.*?)</h1>", body, re.S | re.I)
         h1 = re.sub(r"<[^>]+>", " ", h.group(1)) if h else "-"
-        robots = (metas.get("robots") or "").lower()
+        robots = next((v or "" for k, v in metas.items() if k.lower() == "robots"), "").lower()
         nix = "noindex" if re.search(r"\bnoindex\b", robots) else ""
         desc = metas.get("description") or "-"
         canon = attrs(c.group(0)).get("href", "-") if c else "-"
