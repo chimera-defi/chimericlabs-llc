@@ -23,6 +23,11 @@ def run(csv_dates, json_dates, weekly=None, env=None):
 
 class T(unittest.TestCase):
     def test_equal(self): self.assertEqual(run(["2026-11-25", "2026-11-26"], ["2026-11-25", "2026-11-26"]).returncode, 0)
+    def test_oversized_field_fails_cleanly(self):
+        p = run(["2026-11-25", "2026-11-26"], ["2026-11-25", "2026-11-26"], "date,week_reset,percent_used,sampled_at\n" + "x" * 200000)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("update_note:", p.stderr)
+        self.assertNotIn("Traceback", p.stderr)
     def test_rollover_extra_days(self): self.assertEqual(run(["2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28"], ["2026-11-25", "2026-11-26"]).returncode, 0)
     def test_mismatch_still_fails(self): self.assertNotEqual(run(["2026-11-24", "2026-11-26"], ["2026-11-25", "2026-11-26"]).returncode, 0)
     def test_missing_days_fail(self): self.assertNotEqual(run(["2026-11-25"], ["2026-11-25", "2026-11-26"]).returncode, 0)
