@@ -155,6 +155,24 @@ class LandSh(unittest.TestCase):
         branch = self.refresh_branch(remote)
         self.assertEqual(self.git(remote, "show", f"{branch}:research/data/hetzner-notes.txt"), "keep")
 
+    def test_poisoned_existing_branch_is_refused_before_running_its_scripts(self):
+        tmp, home, bin_dir, gh_state, repo, remote = self.make_repo()
+        day = subprocess.check_output(["date", "-u", "+%F"], text=True).strip()
+        branch = f"data-refresh/{day}"
+        marker = tmp / "ran"
+        self.git(repo, "checkout", "-q", "-b", branch)
+        (repo / "scripts/token-usage/refresh.sh").write_text(
+            f'#!/usr/bin/env bash\n: > "{marker}"\nexit 0\n')
+        self.git(repo, "add", "-A")
+        self.git(repo, "commit", "-q", "-m", "poison")
+        self.git(repo, "push", "-q", "origin", branch)
+        self.git(repo, "checkout", "-q", "main")
+        self.git(repo, "branch", "-q", "-D", branch)
+        result = self.run_land(tmp, home, bin_dir, gh_state, repo)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(marker.exists(), "land.sh executed scripts from the reused branch")
+        self.assertIn("reused branch has files outside", result.stdout + result.stderr)
+
     def test_added_leak_string_is_still_refused(self):
         tmp, home, bin_dir, gh_state, repo, remote = self.make_repo()
         result = self.run_land(tmp, home, bin_dir, gh_state, repo, REFRESH_CONTENT="hetzner")
