@@ -593,6 +593,21 @@ class LocalFileBoundaries(unittest.TestCase):
                                   lambda tmp: tmp.write_text("PWNED"))
             self.assertEqual(list((outside / "sub").iterdir()), [])
 
+    def test_sync_handoff_skips_hardlinked_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            acq, handoff = root / "acq", root / "handoff"
+            acq.mkdir()
+            handoff.mkdir()
+            secret = root / "secret.txt"
+            secret.write_text("SECRET\n")
+            os.link(secret, acq / "report.txt")
+            (handoff / "report.txt").write_text("old\n")
+            p = subprocess.run([sys.executable, "-I", str(REPO / "scripts/token-usage/sync_handoff.py"),
+                                str(acq), str(handoff)], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual((handoff / "report.txt").read_text(), "old\n")
+
     def test_snapshot_weekly_refuses_a_symlinked_parent_directory(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
@@ -715,6 +730,173 @@ class SqliteReadOnlyUri(unittest.TestCase):
                 else:
                     os.environ["SWARM_ROUTING"] = old
             self.assertEqual(delegate_yield._load_json(str(cache_link)), {})
+
+
+class FoundSitemapBoundary(unittest.TestCase):
+    def test_apply_refuses_symlinked_sitemap_outside_site(self):
+        import found
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "site"
+            root.mkdir()
+            outside = pathlib.Path(d) / "outside.xml"
+            outside.write_text("<keep/>")
+            (root / "sitemap.xml").symlink_to(outside)
+            (root / "index.html").write_text("<html><head><title>Home</title></head><body></body></html>")
+            with self.assertRaises(ValueError):
+                found.apply_cmd(root, "https://example.test/", None)
+            self.assertEqual(outside.read_text(), "<keep/>")
+
+    def test_apply_skips_unquoted_robots_noindex(self):
+        import found
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "index.html").write_text("<html><head><title>H</title><meta name=description content=d><meta name=robots content=noindex></head><body></body></html>")
+            src = (root / "index.html").read_text()
+            found.apply_cmd(root, "https://example.test/", None)
+            self.assertEqual((root / "index.html").read_text(), src)
+
+    def test_directory_urls_map_to_index_html(self):
+        import found
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "research" / "a").mkdir(parents=True)
+            for p in (root / "index.html", root / "research" / "a" / "index.html"):
+                p.write_text("x")
+            base = "https://example.test/"
+            self.assertEqual(found.source_rel(root, base, base), "index.html")
+            self.assertEqual(found.source_rel(root, base + "research/a/", base), "research/a/index.html")
+            self.assertEqual(found.source_rel(root, base + "research/a", base), "research/a/index.html")
+
+    def test_audit_fetch_stays_on_site_and_http_only(self):
+        import found
+        from unittest import mock
+        calls = []
+        pages = {
+            "https://example.test/sitemap.xml": ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                                 "<url><loc>https://example.test/a/</loc></url>"
+                                                 "<url><loc>http://internal.example/x</loc></url></urlset>"),
+            "https://example.test/a/": '<html><head><title>A</title><meta name="description" content="a">'
+                                       '<link rel="canonical" href="https://example.test/a/"></head><body></body></html>',
+        }
+
+        def fake_urlopen(req, timeout=None):
+            url = getattr(req, "full_url", req)
+            calls.append(url)
+            body = pages.get(url.split("?", 1)[0], "").encode()
+
+            class R:
+                status = 200
+                def read(self):
+                    return body
+                def geturl(self):
+                    return url
+                def __enter__(self):
+                    return self
+                def __exit__(self, *a):
+                    return False
+            return R()
+
+        with mock.patch.object(found, "urlopen", fake_urlopen):
+            found.audit_cmd("https://example.test/")
+            found.fetch("file:///etc/hostname")
+        self.assertNotIn("http://internal.example/x", calls)
+        self.assertFalse(any(u.startswith("file:") for u in calls))
+
+    def test_audit_fetch_stays_on_site_and_http_only(self):
+        import found
+        from unittest import mock
+        calls = []
+        pages = {
+            "https://example.test/sitemap.xml": ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                                 "<url><loc>https://example.test/a/</loc></url>"
+                                                 "<url><loc>http://internal.example/x</loc></url></urlset>"),
+            "https://example.test/a/": '<html><head><title>A</title><meta name="description" content="a">'
+                                       '<link rel="canonical" href="https://example.test/a/"></head><body></body></html>',
+        }
+
+        def fake_urlopen(req, timeout=None):
+            url = getattr(req, "full_url", req)
+            calls.append(url)
+            body = pages.get(url.split("?", 1)[0], "").encode()
+
+            class R:
+                status = 200
+                def read(self):
+                    return body
+                def geturl(self):
+                    return url
+                def __enter__(self):
+                    return self
+                def __exit__(self, *a):
+                    return False
+            return R()
+
+        with mock.patch.object(found, "urlopen", fake_urlopen):
+            found.audit_cmd("https://example.test/")
+            found.fetch("file:///etc/hostname")
+        self.assertNotIn("http://internal.example/x", calls)
+        self.assertFalse(any(u.startswith("file:") for u in calls))
+
+    def test_audit_flags_mixed_case_robots_noindex(self):
+        import found
+        from unittest import mock
+        pages = {
+            "https://example.test/sitemap.xml": ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                                 "<url><loc>https://example.test/a/</loc></url></urlset>"),
+            "https://example.test/a/": '<html><head><title>A</title><meta name="description" content="a">'
+                                       '<meta name="Robots" content="noindex">'
+                                       '<link rel="canonical" href="https://example.test/a/"></head><body></body></html>',
+        }
+
+        def fake_urlopen(req, timeout=None):
+            url = getattr(req, "full_url", req)
+            body = pages.get(url.split("?", 1)[0], "").encode()
+
+            class R:
+                status = 200
+                def read(self):
+                    return body
+                def geturl(self):
+                    return url
+                def __enter__(self):
+                    return self
+                def __exit__(self, *a):
+                    return False
+            return R()
+
+        with mock.patch.object(found, "urlopen", fake_urlopen):
+            self.assertEqual(found.audit_cmd("https://example.test/"), 1)
+
+
+
+    def test_audit_accepts_mixed_case_description_meta(self):
+        import found
+        from unittest import mock
+        pages = {
+            "https://example.test/sitemap.xml": ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                                 "<url><loc>https://example.test/a/</loc></url></urlset>"),
+            "https://example.test/a/": '<html><head><title>A</title><meta name="Description" content="a">'
+                                       '<link rel="canonical" href="https://example.test/a/"></head><body></body></html>',
+        }
+
+        def fake_urlopen(req, timeout=None):
+            url = getattr(req, "full_url", req)
+            body = pages.get(url.split("?", 1)[0], "").encode()
+
+            class R:
+                status = 200
+                def read(self):
+                    return body
+                def geturl(self):
+                    return url
+                def __enter__(self):
+                    return self
+                def __exit__(self, *a):
+                    return False
+            return R()
+
+        with mock.patch.object(found, "urlopen", fake_urlopen):
+            self.assertEqual(found.audit_cmd("https://example.test/"), 0)
 
 
 if __name__ == "__main__":

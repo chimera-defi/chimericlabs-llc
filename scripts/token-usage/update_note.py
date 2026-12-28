@@ -6,6 +6,7 @@ Commit and token totals are summed from daily.csv rows (landed = non-merge, on m
 come from the old data.json 'daily' rows, so both sides use one definition. Pace comes from the weekly sample's sampled_at.
 Dated events a person decided (cuts applied, test results, restated days) live in research/data/changelog.csv (date,section,text) and are
 shown for 10 days; no figure is typed into this script."""
+import csv
 import datetime as dt
 import io
 import json
@@ -72,7 +73,7 @@ def main():
         sys.exit(__doc__)
     try:
         _run()
-    except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError) as error:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError, csv.Error) as error:
         sys.exit(f"update_note: {error}")
 
 

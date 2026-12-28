@@ -1,9 +1,10 @@
-/* The replay: a section of the article, the small plate beside its opening, or replay.html. Field Lab tokens only. */
+/* The replay: a section of the article or replay.html. Field Lab tokens only. */
 .rp { --p-claude: var(--accent); --p-codex: var(--dot-codex); --p-deepseek: var(--dot-deepseek); --p-devin: var(--dot-queue);
   --p-gemini: var(--replay-team-6); --p-grok: var(--line); --p-subq: var(--replay-team-3); --p-free-models: var(--ink); --p-other: var(--ink-2);
   margin-top: var(--space-5); min-width: 0; }
 /* room held for the full replay, so nothing below jumps when its file comes */
-#replay-mount { min-height: 1500px; }
+#replay-mount { min-height: calc(max(min(57vh, 620px), 360px) + 155px); }
+@media (min-width: 720px) and (max-width: 1099px) { #replay-mount { min-height: calc(max(min(57vh, 620px), 360px) + 180px); } }
 .rp-screen { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .rp-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .rp-bar input { flex: 1 1 140px; min-width: 0; min-height: 44px; accent-color: var(--ink); }
@@ -46,19 +47,29 @@
   .rp-weeks td:first-child { flex: 1 0 100%; font-weight: 700; }
 }
 
-/* — the small plate; its room is kept, unframed, until the picture is drawn — */
-#replay-peek:empty { aspect-ratio: 4 / 3.6; }
-.rp.rp--compact { margin: 0; }
-.rp--compact .rp-stage { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
-.rp--compact .rp-bar output { flex: 0 0 auto; min-width: 4em; }
-.rp--compact .rp-bar input { flex: 1 1 80px; }
-
 /* — replay.html, the old address — */
 .rp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); }
 
 @media (max-width: 719px) {
-  #replay-mount { min-height: 1900px; }
-  .rp:not(.rp--compact) .rp-stage { height: auto; min-height: 0; aspect-ratio: 1; }
+  #replay-mount { min-height: calc(100vw + 227px); }
+  .rp-bar input { flex-basis: 200px; }   /* the slider's row is its own; the date and both buttons share the next */
+  .rp-bar output { min-width: 7.7em; }
+  .rp .rp-stage { height: auto; min-height: 0; aspect-ratio: 1; }
   .rp-charts { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .rp-chart, .rp-chart svg { min-height: 72px; height: 72px; }
 }
+
+/* — the Show switch above the replay bar; same joined style as the mycelium fade switch — */
+.rp-show { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); font-size: .875rem; color: var(--ink-2); }
+.rp-show .seg { display: flex; flex: 0 1 auto; border: 1px solid var(--line); }
+.rp-show .seg button { min-height: 44px; padding: 0 var(--space-4); border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink); font: 700 .875rem/1.2 var(--f-body); cursor: pointer; }
+.rp-show .seg button:first-child { border-left: 0; }
+.rp-show .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.rp-show .seg button:focus-visible { outline-offset: -5px; }
+.rp-show .seg button[aria-pressed="true"]:focus-visible { outline-color: var(--bg); }
+.rp-charts.rp-charts--one { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 719px) {
+  .rp-show .seg { flex: 1 1 0; }
+  .rp-show .seg button { flex: 1 1 0; padding: 0 var(--space-1); }
+}
+@media (max-width: 389px) { #replay-mount { min-height: calc(100vw + 252px); } .rp-bar .fl-btn { padding-inline: var(--space-2); } }   /* small phones: the totals take four rows */

@@ -90,8 +90,13 @@ def same(page, built):
 
 def deepseek_days(path):
     """{date: tokens} for the days on which DeepSeek jobs recorded tokens (free models have their own column)."""
+    out = {}
     with check_input(path).open(encoding="utf-8", newline="") as f:
-        return {r["date"]: int(r["tokens_deepseek"]) for r in csv.DictReader(f) if int(r["tokens_deepseek"] or 0)}
+        for r in csv.DictReader(f):
+            n = int(float(r["tokens_deepseek"] or 0))
+            if n:
+                out[r["date"]] = n
+    return out
 
 
 WEEK_COLUMNS = [("claude", "Claude", "tokens_claude"), ("codex", "Codex", "tokens_codex"),

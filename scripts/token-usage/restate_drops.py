@@ -30,7 +30,7 @@ try:
         sys.exit('restate_drops: refusing to use a symlinked changelog')
     check_input(changelog)
     existing = changelog.read_text() if changelog.exists() else ''
-except (OSError, ValueError) as error:
+except (OSError, ValueError, KeyError, TypeError, csv.Error) as error:
     sys.exit(f'restate_drops: {error}')
 buf = io.StringIO()
 w = csv.writer(buf, lineterminator='\n')
@@ -38,5 +38,8 @@ for m in drops:
     if not m: continue
     w.writerow([last, 'gaps', f'Restated: commits on {m[1]} fell. Old count {m[2]}, new count {m[3]}.'])
 sep = '' if not existing or existing.endswith('\n') else '\n'
-write_text(changelog, existing + sep + buf.getvalue())
+try:
+    write_text(changelog, existing + sep + buf.getvalue())
+except (OSError, ValueError) as error:
+    sys.exit(f'restate_drops: {error}')
 print(f'restate_drops: added {len(drops)} restated row(s) dated {last}')

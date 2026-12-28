@@ -8,6 +8,7 @@ THREE.ColorManagement.enabled = false;
 const q = new URLSearchParams(location.search), film = q.get('film') === '1', msg = document.getElementById('msg');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
 const mixv = (a, b, k) => a.map((x, i) => lerp(x, b[i], k)), rad = Math.PI / 180;
+const dim = (v, d, max = 4096) => { const n = Math.round(+v); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : d; };
 if (!document.createElement('canvas').getContext('webgl2')) msg.textContent = 'This scene needs WebGL2, which this browser does not offer.';
 else {
 await new Promise(r => setTimeout(r, 30));          // let the loading line paint before the bake
@@ -139,7 +140,8 @@ function splashAt(t) {
   }
   const bounds = ev.map(l => { if (!l.length) return [0, 0, 0, 0]; const c = [0, 1, 2].map(i => l.reduce((s, e) => s + e.p[i], 0) / l.length); return [...c, Math.max(...l.map(e => Math.hypot(...e.p.map((x, i) => x - c[i])) + e.r * (1 + Math.hypot(...e.v))))]; });
   clouds.setBlobs(list.sort((a, b) => b.a * b.r - a.a * a.r), bounds);
-  const top = Math.max(2.2 + .3 * Math.max(0, cu.covK.value), ...bounds.filter(b => b[3] > 0).map(b => b[1] + b[3])); cu.slabTop.value = top;
+  const ck = Number.isFinite(cu.covK.value) ? cu.covK.value : 0;
+  const top = Math.max(2.2 + .3 * Math.max(0, ck), ...bounds.filter(b => b[3] > 0).map(b => b[1] + b[3])); cu.slabTop.value = top;
   const hole = (x, t0, dur, r0, r1, d) => { const pr = (t - t0) / dur; return pr < 0 || pr > 1 ? [0, 0, 0, 0] : [x, 0, r0 + (r1 - r0) * Math.sqrt(pr), d * sm(0, .1, pr) * (1 - sm(.4, 1, pr))]; };
   cu.holes.value[0].set(...hole(xA + .4, tA - .4, 3, .6, 1.9, .8)); cu.holes.value[1].set(...hole(xB, tHit - .1, 3.2, .8, 2.4, 1));
 }
@@ -259,7 +261,7 @@ const report = () => {                                // Live measures the home 
 };
 
 if (film) {
-  const W = +q.get('w') || 1280, H = +q.get('h') || 720, SPP = +q.get('spp') || 8;
+  const W = dim(q.get('w'), 1280), H = dim(q.get('h'), 720), SPP = dim(q.get('spp'), 8, 64);   // URL numbers are untrusted: bounded pixels and passes
   R.setPixelRatio(1); R.setSize(W, H, false); setAspect(W, H);
   // film clock: the breach slows into the hang (the sun and the whale lock together), then the sky turns to night; film seconds map to scene seconds
   const FT = 14, spd = s => 1 - .62 * Math.exp(-(((s - TM) / 1.3) ** 2)), tab = [0]; for (let s = 0; s < T; s += .005) tab.push(tab[tab.length - 1] + .005 / spd(s));

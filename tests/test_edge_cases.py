@@ -59,6 +59,48 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertIn("no rows for Benchmark, Router, Task runs", p.stderr)
             self.assertEqual((root / "out.json").read_text(), "old")
 
+    def test_nonadditive_daily_refuses_negative_and_oversized_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-12-01,-1,10,1,2\n")
+            (root / "dispatchbench_requests_daily.csv").write_text(
+                "date,requests,input,cached_subset,output\n2026-12-01,1,10,99,2\n")
+            (root / "delegate_router_daily.csv").write_text(
+                "date,invocations,wrapper_input_tokens,wrapper_output_tokens\n2026-12-01,1,10,2\n")
+            (root / "server_task_runs_daily.csv").write_text(
+                "date,agent,runs,input,cached_input,output\n2026-12-01,claude,1,10,1,2\n")
+            (root / "out.json").write_text("old")
+            p = run("token-usage/nonadditive_daily.py", d, str(root / "out.json"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("negative requests", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual((root / "out.json").read_text(), "old")
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-12-01,1,10,1,2\n")
+            p = run("token-usage/nonadditive_daily.py", d, str(root / "out.json"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("cached_subset exceeds input", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_last7_oversized_csv_field_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            hand = root / "handoff"
+            hand.mkdir()
+            (hand / "data_through.txt").write_text("2026-12-28\n")
+            (hand / "claude_daily_dim.csv").write_text(
+                "date,model,input,output,cache_creation,cache_read\n2026-12-21,claude-sonnet-5-5,1,2,3,"
+                + "x" * 200000 + "\n")
+            (hand / "codex_daily_split.csv").write_text("date,fresh_input,cached_input,output\n")
+            (hand / "codex_daily_corrected.csv").write_text("date,own_tokens_corrected\n")
+            p = run("token-usage/last7.py", str(hand))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("last7:", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
     def test_explainer_copy_without_argument_prints_usage(self):
         p = run("build_explainer_copy.py")
         self.assertEqual(p.returncode, 1)
@@ -127,6 +169,22 @@ class MoreEdgeCases(unittest.TestCase):
             p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertIn("proj", (root / "out.csv").read_text())
+
+    def test_commits_by_project_keeps_previous_project_absent_from_sweep(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            cols = ["project", "github_repo", "visibility", "commits_since_2025-10_claude",
+                    "commits_since_2025-10_codex", "commits_since_2025-10_other",
+                    "commits_since_2025-10_human", "commits_since_2025-10_total",
+                    "first_commit_all_history", "last_commit", "commits_all_history_total"]
+            (root / "prev.csv").write_text(
+                ",".join(cols) + "\npublicrepo,org/pub,public,0,0,0,0,0,,,0\n")
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nother,mine,2026-01-02,claude\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            out = (root / "out.csv").read_text()
+            self.assertIn("publicrepo,org/pub,public,0,0,0,0,0,,,0", out)
 
     def test_commits_by_project_empty_previous_csv_exits_cleanly(self):
         with tempfile.TemporaryDirectory() as d:

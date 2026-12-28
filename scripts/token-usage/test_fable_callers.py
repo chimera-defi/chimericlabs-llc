@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import sqlite3
 import sys
@@ -209,6 +210,15 @@ class FableFixtures(unittest.TestCase):
         self.assertNotIn("kepler", snip_text.lower())
         self.assertIn("Another consumer tools", snip_text)
         self.assertEqual(json.loads(saved_text)["note"], "Another consumer memo")
+
+    def test_hardlinked_merge_is_refused_cleanly(self):
+        victim = self.base / "victim.json"
+        victim.write_text('{"keep": 1}')
+        hard = self.base / "hard.json"
+        os.link(victim, hard)
+        with self.assertRaises(SystemExit) as cm:
+            self.run_main(str(self.base / "out.json"), "--merge", str(hard))
+        self.assertIn("refusing hardlinked input", str(cm.exception))
 
     def test_masked_removes_nested_keys_naming_paused_consumer(self):
         out = fable.masked({"kepler_sent_to": [["x", 1]], "ok": {"Kepler": "x", "keep": "Kepler text"}})

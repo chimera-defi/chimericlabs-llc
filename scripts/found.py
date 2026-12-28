@@ -11,6 +11,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).parent))
 from check_orphans import has_meta_refresh, inside_root  # noqa: E402
+from safe_write import check_input, write_text  # noqa: E402
 from seo import HEAD_END, Metadata  # noqa: E402
 from share import attrs, meta_map, pages, write_inside  # noqa: E402
 BOTS = ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot")
@@ -22,8 +23,7 @@ def head_of(src):
     parts = HEAD_END.split(src, maxsplit=1)
     return parts[0], (parts[1] if len(parts) > 1 else "")
 def noindex(head):
-    m = re.search(r"""<meta\b[^>]*\bname\s*=\s*["']robots["'][^>]*>""", head, re.I)
-    return bool(m and re.search(r"\bnoindex\b", m.group(0), re.I))
+    return any(re.search(r"\bnoindex\b", v or "", re.I) for k, v in meta_map(head).items() if k.lower() == "robots")
 def page_url(base, root, p):
     return base.rstrip("/") + "/" + p.relative_to(root).as_posix().removesuffix("index.html")
 def repo_root(site_dir):
@@ -48,9 +48,12 @@ def git_dates(repo):
         return cache[rel]
     return dates
 def source_rel(repo, url, base):
-    path = posixpath.normpath(urlsplit(urljoin(base, urlsplit(url).path)).path.lstrip("/"))
-    if path.endswith("/"):
+    path = urlsplit(urljoin(base, urlsplit(url).path)).path.lstrip("/")
+    if not path or path.endswith("/"):
         path += "index.html"
+    path = posixpath.normpath(path)
+    if (repo / path).is_dir():
+        path = posixpath.normpath(posixpath.join(path, "index.html"))
     return path if inside_root(repo, repo / path) else None
 def rss_date(value):
     if not value:
@@ -76,14 +79,15 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
     dates = git_dates(repo)
     feed, missing, urls_seen = [], [], set()
     sitemap_path = root / "sitemap.xml"
-    tree = ET.parse(sitemap_path) if sitemap_path.exists() else None
+    tree = ET.parse(check_input(sitemap_path)) if sitemap_path.exists() else None
     have = {n.text for n in tree.getroot().findall(f".//{{{SM}}}loc")} if tree is not None else set()
     for p, src, head in indexable(root):
         url = page_url(base, root, p)
         if url in urls_seen:
             continue
         urls_seen.add(url)
-        if Metadata(head).url not in ("", url):
+        canon = Metadata(head).url
+        if canon and urljoin(url, canon) != url:
             continue  # canonical points elsewhere: not ours to list
         close = HEAD_END.search(src)
         if not close:
@@ -109,7 +113,7 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
             write_inside(root, p, src.replace(close.group(), add + close.group(), 1))
             head, _ = head_of(src.replace(close.group(), add + close.group(), 1))
         meta = Metadata(head)
-        title = meta.title or p.stem
+        title = meta.headline or p.stem
         desc = meta.meta.get("description") or title
         when = meta.meta.get("article:published_time")
         rel = source_rel(repo, url, base)
@@ -144,7 +148,7 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
             if last:
                 ET.SubElement(entry, f"{{{SM}}}lastmod").text = last
         ET.register_namespace("", SM)
-        sitemap_path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root_el, encoding="unicode") + "\n", encoding="utf-8")
+        write_text(sitemap_path, '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root_el, encoding="unicode") + "\n")
     known = sorted((i for i in feed if i["when"]), key=lambda i: i["when"], reverse=True)
     write_inside(root, root / "feed.xml", feed_xml(base, known + [i for i in feed if not i["when"]], root, name))
     return 0
@@ -161,9 +165,28 @@ def feed_xml(base, items, root, name):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
             f"<title>{escape(name)}</title><link>{escape(base)}</link><description>{escape(desc)}</description>\n"
             f"{body}</channel></rss>\n")
+def _origin(url):
+    try:
+        u = urlsplit(url)
+        port = u.port or (443 if u.scheme.lower() == "https" else 80)
+        return u.scheme.lower(), (u.hostname or "").lower(), port
+    except ValueError:
+        return None
+
+
+def same_origin(url, base):
+    a, b = _origin(url), _origin(base)
+    return a is not None and a == b
+
+
 def fetch(url, ua="found-audit/1.0", timeout=30):
     try:
+        if urlsplit(url).scheme.lower() not in ("http", "https"):
+            raise ValueError(f"Refusing to fetch non-http URL: {url}")
         with urlopen(Request(url, headers={"User-Agent": ua}), timeout=timeout) as r:
+            final = getattr(r, "geturl", lambda: url)()
+            if not same_origin(final, url):
+                raise ValueError(f"Refusing redirect outside the source origin: {final}")
             return r.status, r.read().decode("utf-8", "replace")
     except Exception as e:
         code = getattr(e, "code", None)
@@ -182,17 +205,19 @@ def audit_cmd(base):
     if status != 200:
         return 1
     locs = [n.text.strip() for n in ET.fromstring(text).findall(".//{*}loc") if n.text]
+    locs = [u for u in locs if same_origin(u, base)]
     def one(url):
         st, body = fetch(url)
-        metas = meta_map(body)
+        metas = {}
+        for k, v in meta_map(body).items():
+            metas.setdefault(k.lower(), v)
         t = re.search(r"<title>(.*?)</title>", body, re.S | re.I)
         c = re.search(r"""<link\b[^>]*rel\s*=\s*["']canonical["'][^>]*>""", body, re.I)
         lds = re.findall(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>(.*?)</script>""", body, re.S | re.I)
         types = ",".join(sorted({m for ld in lds for m in re.findall(r'"@type"\s*:\s*"([^"]+)"', ld)})) or "-"
         h = re.search(r"<h1\b[^>]*>(.*?)</h1>", body, re.S | re.I)
         h1 = re.sub(r"<[^>]+>", " ", h.group(1)) if h else "-"
-        robots = (metas.get("robots") or "").lower()
-        nix = "noindex" if "noindex" in robots.split() else ""
+        nix = "noindex" if noindex(body) else ""
         desc = metas.get("description") or "-"
         canon = attrs(c.group(0)).get("href", "-") if c else "-"
         og = metas.get("og:image") or "-"
@@ -224,7 +249,7 @@ def ping_cmd(base, key, dry):
         return 1
     locs = []
     for n in ET.fromstring(text).findall(".//{*}loc"):
-        if n.text and n.text.strip() not in locs:
+        if n.text and n.text.strip() not in locs and same_origin(n.text.strip(), base):
             locs.append(n.text.strip())
     payload = {"host": urlsplit(base).netloc, "key": key, "keyLocation": base + key + ".txt", "urlList": locs[:10000]}
     if dry:

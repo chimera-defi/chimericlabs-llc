@@ -54,6 +54,11 @@ except ModuleNotFoundError:
         p = pathlib.Path(path)
         if p.is_symlink():
             raise ValueError(f"refusing symlinked input: {p}")
+        try:
+            if not p.is_dir() and p.stat().st_nlink > 1:
+                raise ValueError(f"refusing hardlinked input: {p}")
+        except OSError:
+            pass
         _refuse(p)
         return p
 

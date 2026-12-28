@@ -5,6 +5,7 @@ import json
 import re
 from datetime import date
 from html import escape as esc
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -453,6 +454,24 @@ def synced(text):
     return text
 
 
+class PageMedia(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.figures = 0
+        self.images = 0
+        self.srcs = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'figure':
+            self.figures += 1
+        elif tag == 'img':
+            self.images += 1
+            for name, value in attrs:
+                if name == 'src':
+                    self.srcs.append(value or '')
+                    break
+
+
 def check_checklist():
     """Names, keys and row details the pages ever carried must stay, or be retired with a reason."""
     lst = json.loads(check_input(ROOT / "checklist.json").read_text())
@@ -532,7 +551,7 @@ def check_checklist():
         if not routers_resolved.is_relative_to(root):
             gone.append('research/routers/index.html is outside the repo')
         else:
-            routers_text = routers_resolved.read_text()
+            routers_text = re.sub(r'<!--.*?-->', '', routers_resolved.read_text(), flags=re.DOTALL)
             refs = {
                 'matched.source': (data.get('matched') or {}).get('source'),
                 'settlements.source': (data.get('settlements') or {}).get('source'),
@@ -557,11 +576,12 @@ def check_checklist():
         for s in want.get('forbidden', []):
             if re.search(rf'<section id="{re.escape(s)}"[^>]*>', text):
                 gone.append(f'{rel} keeps comparison section #{s} that belongs on the routers page')
-        srcs = re.findall(r"""<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", text, re.IGNORECASE)
-        img_n = len(re.findall(r'<img\b', text, re.IGNORECASE))
-        if len(srcs) < img_n:
+        media = PageMedia()
+        media.feed(text)
+        media.close()
+        if len(media.srcs) < media.images:
             gone.append(f'{rel} has an <img> without a src')
-        for src in (''.join(m) for m in srcs):
+        for src in media.srcs:
             url = urlparse(src)
             # Remote and data: images are not files in the repo; /x paths start at the site root.
             local = repo / url.path.lstrip('/') if url.path.startswith('/') else path.parent / url.path
@@ -572,7 +592,7 @@ def check_checklist():
                     gone.append(f'{rel} missing image {src!r}')
         if path == page.resolve() and f'<b>{mesh.get("feePct")}%</b>' not in text:
             gone.append(f'{rel} missing mesh.feePct {mesh.get("feePct")}%')
-        counts = {"figures": text.count('<figure'), "images": img_n}
+        counts = {"figures": media.figures, "images": media.images}
         gone += [f'{rel} has {counts[kind]} {kind}, fewer than {want[kind]}' for kind in ("figures", "images")
                  if counts[kind] < want[kind]]
     return list(dict.fromkeys(gone))  # one line per problem, even when a row fails several fields

@@ -19,14 +19,16 @@ function initMap() {
   const clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
   function svg(html) { const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.innerHTML = html; return g; }
 
-  const DOT = window.MAP_DOT = 20, BUS = 262;                        // runs and jobs per dot; where the bus stands on a wide map, its other ends left of it
-  window.MAP_DOT = DOT;                             // the opening words quote it
+  const DOT = 20, BUS = 262;                        // runs and jobs per dot; where the bus stands on a wide map, its other ends left of it
   // Left to right, so that the busiest lines cross least: messages, files and tools, work handed on.
   const ORDER = ["bus", "crss", "peer", "ledger", "memory", "mcp", "agents", "queue"];
   F.channels.sort((a, b) => { return ORDER.indexOf(a.key) - ORDER.indexOf(b.key); });
   // a phone's floor has room for a word under each channel
   const SHORT = { bus: "Bus", crss: "crss send", peer: "Direct", ledger: "Task lists", memory: "Memory", mcp: "Tools", agents: "Subagents", queue: "Job queue" };
   const TONES = ["lead", "sub", "script", "codex", "deepseek", "queue"];
+  // Remainders, not projects: the repository view keeps these after every named repository.
+  const CATCH_ALL = { home: 1, tail: 1, general: 1, queue: 1, oneshot: 1, "x-unknown": 1, "x-several": 1, "x-arena": 1, "x-memory": 1 };
+  const remainder = function (key) { return CATCH_ALL[key] === 1 ? 1 : 0; };
   const toneOf = function (kind) { return kind === "q-deepseek" ? 4 : kind.slice(0, 2) === "q-" ? 5 : TONES.indexOf(kind); };
   const wrap = $("map"), canvas = $("dots"), ctx = canvas.getContext("2d"), nodeSvg = $("nodes"), panel = $("panel"), chanKey = $("chan-key");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -116,7 +118,7 @@ function initMap() {
   }
   // The same groups in every period, so nothing moves when the period changes.
   function groupsOf(view, whole) {             // whole: without the folds a narrow map needs to fit
-    const bySize = function (a, b) { return first(b.node.agents) - first(a.node.agents); };
+    const bySize = function (a, b) { return remainder(a.key) - remainder(b.key) || first(b.node.agents) - first(a.node.agents); };
     let list = view.nodes.map((n) => { return { key: n.key, label: n.label, node: n, keys: [n.key] }; }).filter((g) => { return first(g.node.agents); }).sort(bySize);
     function fold(key, label, test) {
       const some = list.filter(test);
@@ -126,10 +128,10 @@ function initMap() {
     if (view.key === "team") fold("research", "Research", (g) => { return g.key === "research" || g.key === "research-land" || g.key.slice(0, 3) === "rp-"; });
     if (stagger && !whole) {
       fold("loose", "Outside any team", (g) => { return ["oneshot", "queue", "general"].indexOf(g.key) >= 0; });
-      const named = list.filter((g) => { return g.key !== "tail"; });
+      const named = list.filter((g) => { return g.key !== "tail" && !remainder(g.key); });
       if (named.length > 11) {
         const what = view.key === "repo" ? "repositories" : "teams";
-        fold("tail", "Other " + what + ", grouped to fit", (g) => { return named.indexOf(g) < 0 || named.indexOf(g) > 8; });
+        fold("tail", "Other " + what + ", grouped to fit", (g) => { return g.key === "tail" || !remainder(g.key) && named.indexOf(g) > 8; });
         list.forEach((g) => { if (g.key === "tail" && g.many) g.node.about = "These " + what + " are grouped only because this screen is narrow."; });
       }
     }
@@ -203,7 +205,7 @@ function initMap() {
   }
   function ends(l) {                               // where a line starts and stops
     const g = l.g, you = frame().you;
-    return l.ch ? { x0: g.x, y0: g.y, x1: l.ch.x, y1: l.ch.y, w: l.w, to: l.to, down: true } : { x0: you.x, y0: you.y + you.r, x1: g.x, y1: g.y0 - 1, w: l.w, to: l.to };
+    return l.ch ? { x0: g.x, y0: g.y, x1: l.ch.x, y1: l.ch.y, w: l.w, to: l.to, down: true } : { x0: you.x, y0: you.y + you.r, x1: g.labelX, y1: g.y0 - 1, w: l.w, to: l.to };
   }
 
   // One place per group, view and size: chosen for the full fleet and every line any period shows.
@@ -283,8 +285,9 @@ function initMap() {
       Lay.stand(g, spot.at[g.key][0], spot.at[g.key][1]);
       cloud(g, s, Lay.rng(i * 97 + 5));
     });
+    Lay.separateLabels(s.groups, f.box, f.blocks);
     s.wider = s.groups.map((g) => {            // with a count and its unit under the name, which on a phone can be wider than the name
-      const half = Math.max(g.lw, textWidth("0,000 messages", 12) + 8) / 2, x = clamp(g.x, half, W - half);
+      const half = Math.max(g.lw, textWidth("0,000 messages", 12) + 8) / 2, x = clamp(g.labelX, half, W - half);
       return Object.assign({}, g, { x0: Math.min(g.x0, x - half), x1: Math.max(g.x1, x + half) });
     });
     s.lines = linesOf(s.groups, f.chans);
@@ -344,13 +347,13 @@ function initMap() {
   function text(cls, x, y, s, more) { return '<text class="' + cls + '" x="' + x + '" y="' + y + '"' + (more || ' text-anchor="middle"') + ">" + esc(s) + "</text>"; }
   function groupMark(g) {
     if (g.gone) return "";                         // nothing in this period; its place stays free
-    const y = g.y0 + g.line - 2, ring = g.r * Lay.ROUND + 3, spot = '" cx="' + g.x + '" cy="' + g.y + '" r="';
+    const x = g.labelX, y = g.y0 + g.line - 2, ring = g.r * Lay.ROUND + 3, spot = '" cx="' + g.x + '" cy="' + g.y + '" r="';
     return '<g class="asm-node' + (at(g.node.agents) ? "" : " is-empty") + (g.faint ? " is-faint" : "") + '" role="button" tabindex="0" data-key="' + g.key + '" aria-label="' + esc(g.label) + ", " + runs(at(g.node.agents)) + '">' +
-      '<rect class="asm-pad" x="' + g.x0 + '" y="' + g.y0 + '" width="' + g.lw + '" height="' + (g.lh + 6) + '"/><circle class="asm-hit' + spot + Math.max(narrow ? 22 : 16, ring) + '"/><circle class="asm-ring' + spot + ring + '"/>' +
+      '<rect class="asm-label" x="' + g.x0 + '" y="' + g.y0 + '" width="' + g.lw + '" height="' + g.lh + '"/><circle class="asm-hit' + spot + Math.max(narrow ? 22 : 16, ring) + '"/><circle class="asm-ring' + spot + ring + '"/>' +
       (g.dots.length ? "" : '<circle class="asm-tick' + spot + '4"/>') +
-      g.text.map((t, k) => { return text("asm-name", g.x, y + k * g.line, t, ' text-anchor="middle" style="font-size:' + g.size + 'px"'); }).join("") +
-      '<text class="asm-count" data-count text-anchor="middle" x="' + g.x + '" y="' + (y + g.text.length * g.line - 1) + '"></text>' +
-      (narrow ? "" : text("asm-count asm-work", g.x, y + g.text.length * g.line + 16, summary(g, g.lw - 6))) + "</g>";
+      g.text.map((t, k) => { return text("asm-name", x, y + k * g.line, t, ' text-anchor="middle" style="font-size:' + g.size + 'px"'); }).join("") +
+      '<text class="asm-count" data-count text-anchor="middle" x="' + x + '" y="' + (y + g.text.length * g.line - 1) + '"></text>' +
+      (narrow ? "" : text("asm-count asm-work", x, y + g.text.length * g.line + 16, summary(g, g.lw - 6))) + "</g>";
   }
   function channelMark(c, i) {
     const f = frame(), last = F.channels.length - 1, side = stagger && !i ? "start" : stagger && i === last ? "end" : "middle", slot = f.step;
@@ -458,7 +461,7 @@ function initMap() {
       } else {
         const o = s.groups.filter((x) => { return x.key === key; })[0], p = pairs.filter((x) => { return x.g === o; })[0];
         says = [o ? ch ? single(link(o.node, ch.key), ch, narrow) : f === "you" ? fmt(at(o.node.you)) + " typed" : p ? counted(p.n, "messages") : fmt(at(o.node.agents)) : ""];
-        if (o && narrow) { const half = textWidth(says[0], 12) / 2 + 4; out[0].setAttribute("x", clamp(o.x, half, W - half)); }   // a count with its unit stays on the screen
+        if (o && narrow) { const half = textWidth(says[0], 12) / 2 + 4; out[0].setAttribute("x", clamp(o.labelX, half, W - half)); }   // a count with its unit stays on the screen
       }
       out.forEach((t, i) => { t.textContent = says[i] || ""; });
     });
@@ -630,7 +633,9 @@ function initMap() {
   const jobs = { chat: "chat & leads", build: "builds", review: "reviews", scan: "scans", plan: "planning", land: "landing", unknown: "not recorded" };
   function category(field, key) { return field === "job" && !jobs[key] ? "unknown" : key; }
   function ranked(counts) {
-    return Object.entries(counts).map(([k, n]) => ({ k, n })).sort(byCount);
+    return Object.entries(counts).map(([k, n]) => ({ k, n })).sort((a, b) => {
+      return remainder(a.k) - remainder(b.k) || byCount(a, b);
+    });
   }
   function tally(g, field) {
     const counts = Object.create(null);
@@ -705,12 +710,22 @@ function initMap() {
         (more ? "<details><summary>Teams and servers</summary>" + more + "</details>" : "") };
   }
   function ofYou() {
+    function leadTable(title, kind) {
+      if (!F.you.leads) return "";
+      const rows = (F.you.leads[kind] || []).map((r) => {
+        const n = at(r.n);
+        return { label: r.label, n: n, cells: [fmt(n)] };
+      }).filter((r) => r.n).sort(byCount);
+      return table(title, rows, { most: 8 });
+    }
     const typed = scene.groups.map((g) => { return { label: g.label, n: at(g.node.you) }; }).filter((r) => { return r.n; }).sort(byCount);
     const gone = at(F.you.you) - sum(typed.map((r) => { return r.n; }));
     if (gone > 0) typed.push({ label: "Sessions that never answered", n: gone });
     return { title: "The operator", says: fmt(at(F.you.you)) + " typed messages",
       html: table("Not in that number", [["Clicked replies", F.you.clicked], ["Terminal messages, sender unknown", F.you.unknown]].map((r) => { return { label: r[0], cells: [fmt(at(r[1]))] }; })) +
-        table("Typed to", typed.map((r) => { return { label: r.label, cells: [fmt(r.n)] }; }), { most: 8 }) };
+        table("Typed to", typed.map((r) => { return { label: r.label, cells: [fmt(r.n)] }; }), { most: 8 }) +
+        leadTable("Of these, to sessions that passed work on", "typed") +
+        leadTable("Passed on to", "sent") };
   }
   function ofChannel(c) {
     const way = ways[c.key] || { label: c.label, what: "" }, beside = c.outside.map((o) => { return { label: o.label, cells: split({ out: at(o.out), in: at(o.in) }, c), n: at(o.out) + at(o.in) }; });
@@ -743,19 +758,28 @@ function initMap() {
     if (!key) sheet(false);
     panel.hidden = !key;
     detail(); paint(); reveal(); remember();
+    if (key) headIn();
+  }
+  function headIn() {
     // on a wide window the panel stands under the map: bring its head into view, but never push the picked team under the header
-    if (key && getComputedStyle(panel).position === "static") {
+    if (getComputedStyle(panel).position === "static") {
       const el = nodeSvg.querySelector('[data-key="' + focus + '"]'), header = document.querySelector(".site-header");
       let below = panel.getBoundingClientRect().top - (window.innerHeight - 260);
       if (el) below = Math.min(below, el.getBoundingClientRect().top - (header ? header.getBoundingClientRect().bottom : 0) - 8);
-      if (below > 0) window.scrollBy({ top: below, behavior: calm.matches ? "auto" : "smooth" });
+      const above = panel.getBoundingClientRect().top - (header ? header.getBoundingClientRect().bottom : 0) - 8;
+      if (above < 0) below = above;                // picked from the Legend, further down: back up to the panel; else never up
+      if (below > 0 || above < 0) window.scrollBy({ top: below, behavior: calm.matches ? "auto" : "smooth" });
     }
   }
   function reveal() {                              // on small screens, keep the channel row above the sheet
     if (getComputedStyle(panel).position === "static") return;
     let box = wrap.getBoundingClientRect(), bottom = box.bottom, under = picked && panel.offsetWidth > window.innerWidth * 0.8 ? bottom - (window.innerHeight - panel.offsetHeight) : 0;
     if (picked === "you") under = Math.min(under, box.top);   // You stays on screen
-    if (under > 0) window.scrollBy({ top: under, behavior: calm.matches ? "auto" : "smooth" });
+    // picked from the Legend, with the map gone up: back to it, the picked name on screen and the map's foot over the sheet
+    const key = '[data-key="' + focus + '"]', el = picked && (scene.labels.querySelector(key) || nodeSvg.querySelector(key)), header = document.querySelector(".site-header");
+    const head = header ? header.getBoundingClientRect().bottom : 0, up = !!el && el.getBoundingClientRect().bottom < head;
+    if (up) under = Math.min(under || bottom - window.innerHeight, el.getBoundingClientRect().top - head - 8);
+    if (under > 0 || up) window.scrollBy({ top: under, behavior: calm.matches ? "auto" : "smooth" });
   }
   function keyOf(e) { const n = e.target.closest && e.target.closest(".asm-node"); return n ? n.dataset.key : null; }
   // pointermove, not pointerover: a page that scrolls under a still mouse must not change the team in focus
@@ -781,7 +805,7 @@ function initMap() {
   function label() { $("pause").textContent = paused ? "Play" : "Pause"; $("pause").setAttribute("aria-label", paused ? "Play motion" : "Pause motion"); }
 
   // To the view and period now set, as soon as that view's groups have their places.
-  let due = null;
+  let due = null, fromRanks = false;               // a team picked from the Legend in another view: its panel is brought in too
   function show(how) { const waiting = due; due = how; if (!waiting) step(); }
   function step() {
     const first = !scene.view;
@@ -806,6 +830,8 @@ function initMap() {
     if (!picked) sheet(false);
     swap(old, how); standing(); drawRanks(); aim(how);
     detail(); paint();
+    if (fromRanks && picked) headIn();
+    fromRanks = false;
     if (old && old.view) reveal();   // a page opening from an address is placed by the article, not scrolled again here
     if (key) { active = nodeSvg.querySelector('[data-key="' + key + '"]') || (chanKey && chanKey.querySelector('[data-key="' + key + '"]')); if (active) { putBack = true; active.focus({ preventScroll: true }); putBack = false; } }
   }
@@ -824,7 +850,7 @@ function initMap() {
     });
     if (how === "grow" && old) old.groups.forEach((a) => {   // a label keeps standing on its cloud
       const b = scene.groups.filter((g) => { return g.key === a.key; })[0], el = b && scene.labels.querySelector('[data-key="' + b.key + '"]');
-      if (el) el.querySelectorAll("text").forEach((t) => { t.animate([{ transform: "translateY(" + (a.y0 - b.y0) + "px)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.65,0,.35,1)" }); });
+      if (el) el.querySelectorAll("text, .asm-label").forEach((t) => { t.animate([{ transform: "translate(" + (a.x0 - b.x0) + "px," + (a.y0 - b.y0) + "px)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.65,0,.35,1)" }); });
     });
   }
 
@@ -896,7 +922,7 @@ function initMap() {
     const row = e.target.closest("[data-key]"), k = row && row.dataset.key;
     if (!k || !scene || !scene.view) return;
     if (viewKey === "team") pick(k === picked ? null : k);
-    else { viewKey = "team"; picked = k; press(); show("fly"); remember(); }
+    else { viewKey = "team"; picked = k; fromRanks = true; press(); show("fly"); remember(); }
   });
 
   // ---- legend ----
@@ -906,7 +932,7 @@ function initMap() {
     $("legend").innerHTML = [["lead", "Claude lead sessions"], ["sub", "Claude subagents"], ["script", "Claude script calls"], ["codex", "Codex"], ["deepseek", "DeepSeek queue jobs", models], ["queue", "Other queue jobs", others.join(", ")]].map((r) => {
       return '<li><i class="asm-c-' + r[0] + '"></i><b>' + esc(r[1]) + "</b>" + (r[2] ? "<small>" + esc(r[2]) + "</small>" : "") + "</li>";
     }).join("");
-    $("keys").innerHTML = '<li><i class="asm-c-pulse"></i>1 dot = ' + DOT + ' runs or jobs</li><li><i class="asm-stroke asm-stroke--you"></i>the operator’s typed messages</li><li><i class="asm-stroke"></i>traffic, wider is more</li><li class="asm-hint">Only the main lines. Pick a name for more.</li>';
+    $("keys").innerHTML = '<li><i class="asm-c-pulse"></i>1 dot = ' + DOT + ' runs or jobs, coloured by kind of agent</li><li><i class="asm-stroke asm-stroke--you"></i>the operator’s typed messages</li><li><i class="asm-stroke"></i>messages, calls and jobs, wider is more</li><li class="asm-hint">Only the main lines. Pick a name for more.</li>';
   }
   renderLegend();
 
@@ -914,13 +940,13 @@ function initMap() {
   calm.addEventListener("change", () => { paused = calm.matches; label(); wake(); });
   document.addEventListener("visibilitychange", wake);
   if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen && !still()) wake(); else if (!seen) stop(); }).observe(wrap);
-  // A panel that floats over the page goes once the reader leaves the map; one that stands under it stays.
+  // A panel that floats over the page goes once the reader leaves the map and its Legend; one that stands under it stays.
   let overMap = false;
   if (window.IntersectionObserver) new IntersectionObserver((e) => {
     const now = e[e.length - 1].isIntersecting;
     if (overMap && !now && picked && getComputedStyle(panel).position === "fixed") pick(null);
     overMap = now;
-  }, { rootMargin: "-35% 0px -35% 0px" }).observe(wrap.closest(".asm-stage"));
+  }, { rootMargin: "-35% 0px -35% 0px" }).observe(wrap.closest(".asm-viz"));
   function touchInput() { lastInput = performance.now(); wake(); }
   ["pointermove", "pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach((n) => { window.addEventListener(n, touchInput, { passive: true }); });
   family = getComputedStyle(document.body).fontFamily; readColors(); label();

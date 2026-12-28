@@ -86,13 +86,16 @@ def read_ledger(path):
     rows = {}
     with check_input(path).open(newline='') as fh:
         reader = csv.DictReader(fh)
-        fields = reader.fieldnames or []
+        fields = reader.fieldnames
+        if fields is None:
+            return {}
+        if 'date' not in fields:
+            sys.exit(f"grok_daily: {path}: ledger header lacks date")
         pick = lambda name: next((f for f in ALIASES[name] if f in fields), None)
         cols = {name: pick(name) for name in ALIASES}
-        if fields:
-            missing = [name for name in ALIASES if cols[name] is None]
-            if missing:
-                sys.exit(f"grok_daily: {path}: ledger header lacks {', '.join(missing)}")
+        missing = [name for name in ALIASES if cols[name] is None]
+        if missing:
+            sys.exit(f"grok_daily: {path}: ledger header lacks {', '.join(missing)}")
         for r in reader:
             if not r.get('date'):
                 continue

@@ -67,6 +67,20 @@ class Sweep(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, {}))
 
+    def test_commit_metadata_cannot_inject_rows_or_counts(self):
+        with tempfile.TemporaryDirectory() as t:
+            git(t, "init", "-q", "-b", "main")
+            open(os.path.join(t, "a.py"), "w").write("a\n")
+            git(t, "add", ".")
+            msg = ("legit\n\nx\x1fEND\n999\t0\tsrc/injected.py\n\x1e" + "f" * 40
+                   + "\x1f\x1fchimera\x1fc@x\x1f2026-01-01T00:00:00+00:00\x1ffake\x1fbody\x1fEND\n1\t0\tsrc/fake.py\n")
+            git(t, "commit", "-q", "-m", msg)
+            cache = {}
+            rows = list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, cache))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(len(cache), 1)
+            self.assertEqual((rows[0][0][7], rows[0][0][11]), (1, 1))
+
     def test_cache_version_stays_when_cli_changes(self):
         import importlib.util, pathlib
         with tempfile.TemporaryDirectory() as t:
@@ -702,6 +716,25 @@ class DelegateYield(unittest.TestCase):
             self.assertIn(branch_sha, got)  # merged lane work is found through the merge's second parent
             self.assertIn(other_sha, got)   # unmerged lanes with the same exclusion are one rev-list job
             self.assertNotIn(base_sha, got)
+
+    def test_swarm_branch_shas_refuses_worktree_gitfile_behind_symlinked_work_dir(self):
+        with tempfile.TemporaryDirectory() as t:
+            repo = os.path.join(t, "outside", "repo")
+            os.makedirs(repo)
+            git(repo, "init", "-q", "-b", "main")
+            open(os.path.join(repo, "a.txt"), "w").write("a\n")
+            git(repo, "add", "."); git(repo, "commit", "-q", "-m", "base")
+            git(repo, "checkout", "-q", "-b", "lane/demo-swarm")
+            open(os.path.join(repo, "b.txt"), "w").write("b\n")
+            git(repo, "add", "."); git(repo, "commit", "-q", "-m", "branch work")
+            work = os.path.join(t, "outside", "work")
+            os.makedirs(os.path.join(work, "job"))
+            with open(os.path.join(work, "job", ".git"), "w") as fh:
+                fh.write(f"gitdir: {repo}/.git/worktrees/job\n")
+            os.makedirs(os.path.join(repo, ".git", "worktrees", "job"))
+            swarm = os.path.join(t, "swarm"); os.mkdir(swarm)
+            os.symlink(work, os.path.join(swarm, "work"), target_is_directory=True)
+            self.assertEqual(delegate_yield.swarm_branch_shas(swarm), set())
 
     def test_unattributed_share_check_pass_and_fail(self):
         cols = ["lane", "model", "week", "swarm_commits", "unattributed_swarm_commits", "unattributed_share"]

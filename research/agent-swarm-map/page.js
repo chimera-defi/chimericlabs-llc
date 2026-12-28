@@ -51,7 +51,7 @@ function initPage() {
     busBefore: day1(a("messages_bus", "before").per_day), busAfter: day1(a("messages_bus", "after").per_day),
     scriptsBefore: a("bus_scripts", "before").percent + "%", scriptsAfter: a("bus_scripts", "after").percent + "%",
     appDate: dated(/Claude app/), mergerDate: dated(/merges/),
-    bigTeam: teams[0] ? teams[0].label + (teams[0].label.indexOf(",") > 0 ? "," : "") : "", bigTeamN: teams[0] ? fmt(teams[0].agents[0]) : "", dot: window.MAP_DOT || "",
+    bigTeam: teams[0] ? teams[0].label + (teams[0].label.indexOf(",") > 0 ? "," : "") : "", bigTeamN: teams[0] ? fmt(teams[0].agents[0]) : "",
     largest: fmt(top.swarms[0][1]), batched: fmt(top.batched), batches: fmt(top.batches),
     busN: bus ? fmt(bus.n[0]) : "", busScripts: scripts ? fmt(scripts.out[0]) : "", busSince: surface ? date(surface.since) : "",
     lastMonth: month(last.month).split(" ")[0], lastMonthN: fmt(last.agents), prevMonthN: fmt(prev.agents)
@@ -81,7 +81,6 @@ function initPage() {
     const axis = '<ol class="day-axis" aria-hidden="true">' + d.days.map((x, i) => { return "<li>" + (i === 0 || x === split || i === d.days.length - 1 ? "<span>" + date(x) + "</span>" : "") + "</li>"; }).join("") + "</ol>";
     const all = runs.concat(mail);
     $("daily").innerHTML = "<h3>" + (d.days.length) + " days, either side of the queue opening</h3>" +
-      '<p class="small">Daily agent runs and jobs, split into Claude, Codex and queue jobs. Below, on the same days, bus messages from scripts and timers and from everyone else. The vertical line marks the day the queue opened.</p>' +
       legend(runs.map((r) => { return ["s-" + r[0], r[1]]; })) +
       columns(d, runs.map((r) => { return r[0]; }), runs.map((r) => { return r[1]; }), "Agent runs and jobs") + axis +
       legend(mail.map((r) => { return ["s-" + r[0], r[1]]; })) +

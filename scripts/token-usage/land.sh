@@ -27,6 +27,9 @@ git -C "$MAIN" worktree remove --force "$WT" 2>/dev/null || true
 git -C "$MAIN" worktree add -q -B "$BR" "$WT" "$BASE"
 cd "$WT"
 git merge -q --no-edit refs/remotes/origin/main
+BASE_OUT=$(git diff --name-only refs/remotes/origin/main...HEAD -- . ':!research' ':!docs')
+[ -z "$BASE_OUT" ] || { echo "refusing: reused branch has files outside research/ and docs/:"; echo "$BASE_OUT"; exit 1; }
+if git diff -U0 --no-color refs/remotes/origin/main...HEAD | awk '/^diff --git /{h=0;next} /^@@ /{h=1;next} h && /^\+/{print substr($0,2)}' | grep -iE 'hetzner|P&L|not for public|private;|costs_ledger|claude-session|claude\.ai/'; then echo "refusing: leak string on the reused branch"; exit 1; fi
 # The service peak includes cached files. Sample both components independently.
 sample_memory() {
   local stat key bytes anon=0 file=0 peak_anon=0 peak_file=0 sleeper=

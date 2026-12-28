@@ -1,33 +1,19 @@
 /* The article's own layer over Field Lab (design/field-lab/, design/tokens.css). No colour literals here:
    the site's tokens carry both schemes, the dot hues live in design/tokens.css. */
-.asm-page { --asm-haze: 0; --plate: var(--surface); }
+.asm-page { --asm-haze: 0; }
 .art [hidden] { display: none; }
 .art .small, .art figcaption { font-size: .875rem; line-height: 1.5; color: var(--ink-2); }
 .art h4 { margin: var(--space-6) 0 var(--space-2); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.art figure { margin: var(--space-6) 0 0; min-width: 0; }
+.art figure { margin: var(--space-4) 0 0; min-width: 0; }
 .art .asm-fig figcaption { margin-top: var(--space-3); }
 .art :where(ul, ol) { margin: var(--space-3) 0 0; }
 
 /* — the opening: the header and contents are the shared article sheet's — */
-.asm-intro .art-head { margin-top: var(--space-4); }
 .asm-stage { scroll-margin-top: 0.5rem; }
-.asm-peek figcaption a { white-space: nowrap; }
 .asm-byline { margin-top: var(--space-3); }
 
-/* — the replay plate: after the first paragraph, or at the right of the opening text from 900px — */
-.art .asm-peek { margin-top: var(--space-6); }
-.asm-peek figcaption { margin-top: var(--space-2); }
-@media (min-width: 900px) {
-  /* the title keeps the full width; the plate starts level with the opening paragraph, never above the title */
-  .asm-intro { display: grid; grid-template-columns: minmax(0, 1fr) clamp(18rem, 38%, 28rem); column-gap: var(--space-7); align-items: start; padding-top: var(--space-4); }
-  .asm-intro .art-head { display: contents; }
-  .asm-intro .art-head > * { grid-column: 1; }
-  .asm-intro .art-head > :is(.fl-label, h1, .byline) { grid-column: 1 / -1; max-width: 46rem; }
-  .art .asm-peek { grid-column: 2; grid-row: 4 / span 5; margin-top: var(--space-4); }
-}
-
 /* — the first picture: stacked columns, one a day — */
-.chart-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: .875rem; color: var(--ink-2); }
+.chart-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: 1rem; color: var(--ink-2); }
 .art .chart-legend { margin-top: var(--space-4); }
 .chart-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
 .art .chart-cap { display: flex; justify-content: space-between; gap: var(--space-4); margin: var(--space-3) 0 var(--space-1); font: var(--t-label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
@@ -44,7 +30,7 @@
 .day-axis span { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .day-axis li:first-child span { left: 0; transform: none; }
 .day-axis li:last-child span { left: auto; right: 0; transform: none; }
-.art p.small { max-width: 74ch; }
+.art .sec-body p.small { font-size: 1rem; }
 .s-claude, .pv-claude, .k-accent { background: var(--accent); }
 .s-codex, .pv-codex { background: var(--dot-codex); }
 .s-queue { background: var(--dot-queue); }
@@ -91,7 +77,9 @@
 .sec-body > :first-child { margin-top: 0; }
 
 /* — the map: one square plate, its controls above, its key beside or below — */
-.asm-stage { margin-top: var(--space-7); }
+.asm-stage { margin-top: var(--space-4); }
+.asm-vh { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.asm-about { margin-top: var(--space-6); }
 .asm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 .seg { display: flex; border: 1px solid var(--line); }
 .seg button { min-height: 44px; padding: 0 var(--space-4); border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink); font: 700 .875rem/1.2 var(--f-body); cursor: pointer; }
@@ -133,6 +121,7 @@
 .asm-node > * { transition: opacity .22s var(--ease); }
 .asm-node.is-dim > * { opacity: .26; }
 .asm-pad, .asm-hit { fill: transparent; }
+.asm-node .asm-label { fill: var(--plate); opacity: 1; }
 .asm-ring { fill: none; }
 /* unsorted work is told apart by a dashed ring and a quieter label, never by fading its dots */
 .asm-node.is-faint .asm-ring { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 4; }
@@ -154,7 +143,7 @@
 .asm-writer { fill: var(--plate); stroke: var(--ink); stroke-width: 1.5; }
 
 /* the key to the picture */
-.art .asm-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: .875rem; color: var(--ink-2); }
+.art .asm-legend { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: 1rem; color: var(--ink-2); }
 .asm-legend li { padding-left: 18px; text-indent: -18px; line-height: 1.5; }
 .asm-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; text-indent: 0; }
 .asm-legend .asm-c-lead { width: 13px; height: 13px; margin-right: 6px; }
@@ -200,7 +189,7 @@
 #grow { display: none; }
 .art .asm-panel h2 { margin: 2px 0 0; font-size: 1.25rem; overflow-wrap: anywhere; }
 .art .asm-panel h3 { margin: var(--space-5) 0 var(--space-1); font-size: .9375rem; }
-.art .asm-panel p { margin: var(--space-1) 0 0; font-size: .875rem; line-height: 1.45; color: var(--ink-2); }
+.art .asm-panel p { margin: var(--space-1) 0 0; font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
 .asm-filter { display: flex; justify-content: space-between; gap: 12px; position: relative; width: 100%; padding: 8px 0; background: none; border: 0; color: inherit; font: inherit; font-size: .875rem; font-variant-numeric: tabular-nums; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .asm-filter b { font-weight: 400; white-space: nowrap; }
 .asm-filter i { position: absolute; bottom: 1px; left: 0; height: 3px; background: var(--ink); }
@@ -237,15 +226,13 @@
   #panel-body > :first-child { margin-top: var(--space-3); }
 }
 @media (max-width: 719px) {
+  .asm-page :is(.skip, .site-brand, .art-crumb a) { display: inline-flex; align-items: center; min-height: 44px; }
   .art .asm-panel { inset: auto 0 0; width: 100%; max-height: 25vh; border-inline: 0; border-bottom: 0; box-shadow: none; }
   .art .asm-panel.is-tall { max-height: 75vh; }
   #grow { display: inline-flex; }
   .asm-body { --map-h: max(660px, calc(100svh - 156px)); }
-  .seg { width: 100%; }
+  .seg { box-sizing: border-box; width: 100%; }
   .seg button { flex: 1 1 0; padding: 0 var(--space-1); }
-  .seg[data-four], .asm-bar .seg:first-child { display: grid; grid-template-columns: 1fr 1fr; }
-  .asm-bar .seg:first-child button:nth-child(3) { border-left: 0; }
-  .asm-bar .seg:first-child button:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { .asm-line, .asm-node > *, .asm-ch { transition: none; } }
 
@@ -253,7 +240,7 @@
 .art .asm-ways { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4) var(--space-7); }
 .asm-ways li { min-width: 0; }
 .asm-ways strong { display: block; }
-.art .asm-ways p { margin: 2px 0 0; font-size: .875rem; color: var(--ink-2); }
+.art .asm-ways p { margin: 2px 0 0; font-size: 1rem; color: var(--ink-2); }
 
 /* a column a week, its count above and its Monday below; then the dates that mattered */
 .art .asm-weeks { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
@@ -274,7 +261,7 @@
   .asm-weeks .track i { width: calc(100% * var(--v)); min-width: 1px; height: 10px; min-height: 0; }
   .asm-weeks b { order: 1; width: 3.5em; text-align: right; }
 }
-.art .asm-dates { list-style: none; margin: var(--space-5) 0 0; padding: 0; columns: 2 20rem; column-gap: var(--space-7); font-size: .875rem; }
+.art .asm-dates { list-style: none; margin: var(--space-5) 0 0; padding: 0; columns: 2 20rem; column-gap: var(--space-7); font-size: 1rem; }
 .asm-dates li { display: grid; grid-template-columns: 4em minmax(0, 1fr); padding-block: 4px; break-inside: avoid; color: var(--ink-2); }
 .asm-dates b { font-weight: 700; color: var(--ink); }
 
@@ -298,3 +285,103 @@
 
 /* — the long tables: open, each may be shut by its own title — */
 .art details.asm-rules { margin-top: var(--space-6); }
+.art .film { margin: 0 0 var(--space-4); }
+.film video { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+
+/* — the demo clips: three across, or a row to swipe on a phone — */
+.asm-demos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
+.art .asm-demos figure { margin: 0; }
+.asm-demos video { display: block; width: 100%; height: auto; aspect-ratio: 780 / 976; border: 1px solid var(--line); }
+.asm-demos figcaption { margin-top: var(--space-2); }
+.asm-demos .share { display: none; }   /* the site adds one to every video; each clip's own page keeps it */
+@media screen and (max-width: 719px) {
+  .asm-demos { grid-template-columns: repeat(3, 82%); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .asm-demos figure { scroll-snap-align: start; }
+}
+
+/* — the opening, kept short so the live map shows on the first screen; the cards stand beside it on a wide one — */
+.asm-front { padding-top: calc(3.5rem + var(--space-1)); }
+.asm-intro .art-head { margin: 0; padding-block: 0; }
+.asm-intro .art-head > * { margin-block: var(--space-1) 0; }
+.art .asm-intro h1 { font-size: clamp(1.5rem, 3.4vw, 2.5rem); line-height: 1.1; margin-top: var(--space-1); }
+.art .asm-intro .art-lede { font-size: 1rem; line-height: 1.45; margin-top: var(--space-2); }
+.art .asm-intro .byline { margin-top: var(--space-1); }
+/* the room is held, so a late font moves neither the cards nor the map */
+@media (min-width: 1100px) { .asm-open { display: grid; grid-template-columns: minmax(0, 1fr) 28rem; gap: var(--space-5); align-items: center; min-height: 12.5rem; } }
+@media (max-width: 430px) { .art .asm-intro .art-lede { min-height: 5.8em; } }   /* its four lines, before the numbers fill in */
+
+/* — four preview cards, fanned; each is a way down to its visual — */
+.asm-fan { --mx: 0; --my: 0; display: flex; justify-content: center; margin-top: var(--space-2); padding: var(--space-2) 0; perspective: 900px; }
+.art .asm-fan a { position: relative; flex: 0 1 11rem; min-width: 0; margin-inline: -4px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transform: translateY(var(--drop)) rotateY(calc(var(--turn) + var(--mx) * 14deg)) rotateX(calc(var(--my) * -10deg)) rotate(var(--roll)); transition: transform .25s var(--ease); }
+.asm-fan a:nth-child(1) { --turn: 22deg; --roll: -3deg; --drop: 6px; }
+.asm-fan a:nth-child(2) { --turn: 8deg; --roll: -1deg; --drop: 0px; }
+.asm-fan a:nth-child(3) { --turn: -8deg; --roll: 1deg; --drop: 0px; }
+.asm-fan a:nth-child(4) { --turn: -22deg; --roll: 3deg; --drop: 6px; }
+.art .asm-fan a:is(:hover, :focus-visible) { z-index: 1; border-color: var(--ink); --turn: 0deg; --roll: 0deg; --drop: -4px; }
+.asm-fan img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.asm-fan span { display: block; padding: 2px var(--space-2); font-size: .8125rem; font-weight: 700; text-align: center; white-space: nowrap; }
+.asm-fan .share { display: none; }
+
+/* — the four visuals, one under another; each with its title and controls fits one screen — */
+.asm-viz { margin-top: var(--space-7); scroll-margin-top: .5rem; }
+#map-view { margin-top: var(--space-2); scroll-margin-top: -.75rem; }   /* close under the header: the cards stand right above it */
+@media (min-width: 720px) { #map-view { margin-top: var(--space-4); } }
+#map-view .asm-stage, #map-view .asm-bar { margin-top: 0; }
+.art .asm-viz > h2 { margin: 0 0 var(--space-3); font-size: 1.375rem; }
+.asm-viz .rp, .asm-viz .my, .art .asm-viz figure { margin-top: 0; }
+.asm-viz .rp-show { margin-bottom: 0; }
+.asm-viz .rp-stage { height: min(57vh, 620px); }
+.asm-viz .rp-stats { align-content: flex-start; }
+/* the day's totals keep the room of their longest day, so playing never moves what is below */
+@media (min-width: 720px) and (max-width: 1099px) { .asm-viz .rp-stats { min-height: 48px; } }
+@media (max-width: 719px) { .asm-viz .rp-stats { min-height: 73px; } }
+@media (max-width: 389px) { .asm-viz .rp-stats { min-height: 98px; } }
+.asm-viz .my-stage { height: min(60vh, 660px); }
+.art .asm-viz .film video { box-sizing: border-box; width: min(100%, 128vh); margin-inline: auto; }
+@media (max-width: 719px) { .asm-viz .rp .rp-stage { height: auto; } .asm-viz .my-stage { height: 64svh; } }
+
+/* Depth: a picture tilts up out of the page as it comes and back as it goes, driven by the scroll itself.
+   Only the picture tilts, never its title or controls, and it is flat (transform: none) all the while most of
+   it is on screen, or it holds the focus. Paper and reduced motion get it flat. */
+.asm-viz { --tilt: 24deg; --shrink: .88; --fade: .3; }
+.asm-viz .film video { --fade: 1; }   /* a dark film faded over a pale page reads as switched off */
+@media (max-width: 719px) { .asm-viz { --tilt: 14deg; --shrink: .94; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .asm-viz :is(.rp-stage, .film video, .my-stage) { animation: depth-in linear backwards, depth-out linear forwards; animation-timeline: view(), view(); animation-range: entry 0% entry 60%, exit 40% exit 100%; }
+    .asm-viz :is(.rp-stage, .my-stage):focus-within, .asm-viz .film video:focus { animation: none; }
+  }
+  @supports not (animation-timeline: view()) {   /* sections.js adds and removes the class, once */
+    .asm-viz :is(.rp-stage, .film video, .my-stage) { transform-origin: 50% 0; transition: transform .7s var(--ease), opacity .7s var(--ease); }
+    .asm-viz.is-tilted :is(.rp-stage, .film video, .my-stage) { transform: perspective(1400px) rotateX(calc(-1 * var(--tilt))) scale(var(--shrink)); opacity: var(--fade); }
+  }
+}
+@keyframes depth-in {
+  from { transform-origin: 50% 0; transform: perspective(1400px) rotateX(calc(-1 * var(--tilt))) scale(var(--shrink)); opacity: var(--fade); }
+  to { transform-origin: 50% 0; transform: none; opacity: 1; }
+}
+@keyframes depth-out {
+  from { transform-origin: 50% 100%; transform: none; opacity: 1; }
+  to { transform-origin: 50% 100%; transform: perspective(1400px) rotateX(var(--tilt)) scale(var(--shrink)); opacity: var(--fade); }
+}
+
+/* — Legend: one closed drawer under each visual — */
+.art details.asm-key { margin: var(--space-3) 0 0; padding: 0; background: none; border: 0; border-block: 1px solid var(--line); }
+.art details.asm-key > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0; font-weight: 700; color: var(--ink); cursor: pointer; }
+.asm-key-body { min-width: 0; padding-bottom: var(--space-4); }
+#replay-more { margin-top: var(--space-3); }
+#replay-more :is(.rp-legend li, .rp-legend button) { min-height: 2rem; }
+.art details.asm-clips { margin-top: var(--space-7); }
+.asm-clips .asm-demos { margin: 0 0 var(--space-4); }
+@media (prefers-reduced-motion: reduce) { .art .asm-fan a { transform: none; transition: none; } }
+@media (max-width: 719px) {
+  .art .asm-fan a { flex: 1 1 0; margin-inline: -5px; }
+  .asm-fan span { padding-inline: 2px; font-size: .75rem; }
+  /* the views in one row, the dates in the next, and Pause in the map's empty corner: the picture starts higher */
+  .asm-bar { position: relative; gap: var(--space-2); }
+  .asm-bar .seg button { font-size: .8125rem; }
+  .asm-bar .seg--period button { flex: 1 1 auto; padding: 0 2px; }
+  .asm-body { margin-top: var(--space-2); }
+  .asm-bar .asm-pause { position: absolute; z-index: 1; top: calc(100% + 2 * var(--space-2)); left: var(--space-2); min-width: 5rem; padding-inline: var(--space-3); background: var(--plate); }
+}
+@media print { .asm-fan { display: none; } details.asm-key:not(.asm-clips)::details-content { content-visibility: visible; } }   /* paper gets the Legends */

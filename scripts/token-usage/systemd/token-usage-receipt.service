@@ -3,4 +3,4 @@ Description=Post the last token-usage-refresh run (Result, stage times, peak ano
 
 [Service]
 Type=oneshot
-ExecStart=%h/workspace/chimericlabs-data-refresh-src/scripts/token-usage/post_receipt.sh wren-owner-1214
+ExecStart=%h/workspace/chimericlabs-data-refresh-src/scripts/token-usage/post_receipt.sh claude-launcher

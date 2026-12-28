@@ -79,7 +79,7 @@ def main():
     keep = {}
     try:
         rows = read_rows('analysis/codex_files.csv')
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, csv.Error) as error:
         sys.exit(f'codex_daily_split: {error}')
     for r in rows:
         if 'last_ts' not in r or 'file' not in r:
