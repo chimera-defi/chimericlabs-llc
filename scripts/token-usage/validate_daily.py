@@ -237,7 +237,7 @@ def main():
             monthly_csv = None
     try:
         errors, warnings = validate(args[0], args[1], "--legacy" in sys.argv, monthly_csv)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, csv.Error) as error:
         sys.exit(f"validate_daily: {error}")
     for w in warnings:
         print("WARN", w)
