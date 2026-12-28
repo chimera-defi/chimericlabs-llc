@@ -898,6 +898,22 @@ class FoundSitemapBoundary(unittest.TestCase):
         with mock.patch.object(found, "urlopen", fake_urlopen):
             self.assertEqual(found.audit_cmd("https://example.test/"), 0)
 
+    def test_apply_skips_page_canonicalized_elsewhere_with_mixed_case_rel(self):
+        import found
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "research" / "a").mkdir(parents=True)
+            page = root / "research" / "a" / "index.html"
+            page.write_text('<html><head><title>A</title><meta name="description" content="a">'
+                            '<link rel="Canonical" href="https://other.test/x/"></head><body></body></html>')
+            src = page.read_text()
+            (root / "sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                              "<url><loc>https://example.test/</loc></url></urlset>")
+            found.apply_cmd(root, "https://example.test/", None)
+            self.assertEqual(page.read_text(), src)
+            self.assertNotIn("research/a", (root / "feed.xml").read_text())
+            self.assertNotIn("research/a", (root / "sitemap.xml").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
