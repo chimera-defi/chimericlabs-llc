@@ -294,6 +294,17 @@ class LaneBench(unittest.TestCase):
             self.assertFalse((other / "leak.json").exists())
             self.assertEqual(self.run_main("--private", str(self.dir / "private.json")), 0)
 
+    def test_private_refuses_symlink_inside_repo_pointing_outside(self):
+        repo = self.dir / "repo"
+        repo.mkdir()
+        outside = self.dir / "outside.json"
+        link = repo / "leak.json"
+        link.symlink_to(outside)
+        with mock.patch.object(lbd, "repo_roots", return_value=[repo]):
+            self.assertEqual(self.run_main("--private", str(link), out=self.dir / "x.json"), 1)
+        self.assertTrue(link.is_symlink())
+        self.assertFalse(outside.exists())
+
     def test_unknown_lane_with_ten_jobs_keeps_published_file(self):
         out = self.dir / "out.json"
         out.write_text("PUBLISHED")
