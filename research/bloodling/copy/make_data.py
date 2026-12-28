@@ -9,7 +9,9 @@ here = pathlib.Path(__file__).parent
 # The reinforcement learning result is added by hand in data.json, as "rl": {"solved": N, "of": N, "before": N,
 # "source": "SCORES.md"}. It is read back here, so a rebuild from the repo keeps it.
 old = here / "data.json"
-rl = json.loads(old.read_text()).get("rl") if old.exists() else None
+kept = json.loads(old.read_text()) if old.exists() else {}
+rl = kept.get("rl")
+posts = kept.get("posts") or [{"label": x, "url": None} for x in ("Launch post", "Follow-up post", "X article")]
 repo = pathlib.Path(sys.argv[1])
 read = lambda f: (repo / f).read_text()
 rows = lambda f: [json.loads(l) for l in read("results/" + f + ".jsonl").splitlines()]
@@ -90,6 +92,7 @@ data = {
     "teacher_name": "DeepSeek V4.1 Flash",
     "rl_started": "28 December",
     "rl": rl,
+    "posts": posts,
     "n": n,
     "passes": passes,
     "grid_before": grid("inkling-2-small-untrained-direct"),

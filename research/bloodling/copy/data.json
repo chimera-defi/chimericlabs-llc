@@ -7,6 +7,11 @@
  "teacher_name": "DeepSeek V4.1 Flash",
  "rl_started": "28 December",
  "rl": null,
+ "posts": [
+  {"label": "Launch post", "url": null},
+  {"label": "Follow-up post", "url": null},
+  {"label": "X article", "url": null}
+ ],
  "n": {
   "before": 9,
   "manual_at_once": 37,

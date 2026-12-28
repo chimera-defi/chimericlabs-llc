@@ -1,4 +1,4 @@
-<!-- allow-numbers: 0 1 2 3 4 6 5.0 2.5 3.5 3999 -->
+<!-- allow-numbers: 0 1 2 3 4 6 18 55 5.0 2.5 3.5 3999 -->
 
 <!-- block: title -->
 How we taught an open model a new language
@@ -11,11 +11,6 @@ For anyone curious how a model learns a language it barely knows. No machine-lea
 
 <!-- block: answer -->
 We took an open model and trained it on [Blood](https://github.com/anomalyco/blood), a brand new programming language. It went from **{{before}} to {{after}} of {{tasks}}** small tasks solved, one try each.
-
-<!-- block: summary -->
-- Out of the box, it solved {{before}}.
-- Handed the manual, with time to think, it solved {{manual_think}}.
-- After training, without the manual, it solved {{after}}.
 
 <!-- block: chart_title -->
 Tasks solved, out of {{tasks}}
@@ -75,7 +70,7 @@ Move on to whole programs
 Learn by trial and reward
 
 <!-- block: map_loop -->
-Steps 4 to 6 repeat. We did four rounds.
+Steps 4 to 6 repeat.
 
 <!-- block: did -->
 What we did
@@ -93,7 +88,7 @@ A test task is one question with hidden checks. Write these before any training.
 We wrote {{tasks}} tasks. {{algo_tasks}} are general puzzles and {{feature_tasks}} use Blood features. Topics were split into train and test before any task was written.
 
 <!-- block: s1_learned -->
-Keeping topics apart was not enough. A later reading found {{close}} test tasks too close to training material.
+Keeping topics apart is not enough on its own. Someone has to read the pairs.
 
 <!-- block: s1_box_a -->
 Training topics
@@ -117,7 +112,7 @@ Take a score before you change anything. Every later step has to beat it.
 We used [{{data.base_name}}](https://huggingface.co/thinkingmachines/Inkling-2-Small), an open model from Thinking Machines. Small is only its name. It has {{params_total}} billion parameters, {{params_active}} billion active at a time.
 
 <!-- block: s2_learned -->
-Out of the box it solved {{before}} of {{tasks}}. It guesses from other languages, and the compiler says no.
+It guesses from other languages, and the compiler says no.
 
 <!-- block: grid_before -->
 Out of the box: {{before}} solved. One dot is one task.
@@ -177,7 +172,7 @@ We did not build a model. We adjusted one. A LoRA adapter is a small add-on besi
 Round 1 used {{r1_tasks}} checked tasks. Round 2 used {{r2_tasks}}, plus {{fixes}} fixes. Each of these rounds also had {{functions}} functions of public Blood code. [Fireworks](https://fireworks.ai) ran the training on its free tier.
 
 <!-- block: s5_learned -->
-A pass is one trip through all the examples. More passes over a small set soon stop helping.
+More passes over a small set soon stop helping.
 
 <!-- block: lora_a -->
 The original model
@@ -198,16 +193,13 @@ Score it on the test tasks
 Run the same {{tasks}} tasks again. An answer counts only if it compiles and passes every hidden test.
 
 <!-- block: s6_did -->
-After round 4, Bloodling solved {{after}} with no manual. Against the original with the manual, it won {{won}} tasks and lost {{lost}}.
+Against the original with the manual, Bloodling won {{won}} tasks and lost {{lost}}.
 
 <!-- block: s6_learned -->
 It is also much cheaper to ask, because it answers at once and reads no manual.
 
-<!-- block: grid_manual -->
-Original with manual and time to think.
-
 <!-- block: grid_after -->
-Bloodling, no manual: {{after}} solved.
+Bloodling, no manual: {{after}} solved
 
 <!-- block: tok_title -->
 Tokens used per solved task, failed tries included
@@ -303,7 +295,7 @@ So far the model copied good answers. In reinforcement learning, or RL, it write
 We started RL on whole programs, continuing from round 4.
 
 <!-- block: s9_learned -->
-The order we chose: show good examples first, then let it practise. Its result is still to come.
+Show good examples first, then let it practise. That is the order we chose.
 
 <!-- block: rl_1 -->
 Write a program
@@ -323,12 +315,6 @@ Adjust the adapter
 <!-- block: wrong_title -->
 What went wrong, and what we changed
 
-<!-- block: w1_bad -->
-A third pass over the small round 1 set did not help.
-
-<!-- block: w1_fix -->
-We made more checked tasks: {{r1_tasks}} became {{r2_tasks}}.
-
 <!-- block: w2_bad -->
 {{close}} test tasks turned out too close to training. The automatic overlap check had passed them.
 
@@ -346,12 +332,6 @@ Thinking harder broke a comparison. The original hit the length limit on {{e_cap
 
 <!-- block: w4_fix -->
 We compared both models at the same low thinking effort.
-
-<!-- block: w5_bad -->
-Good at single functions did not mean good at programs.
-
-<!-- block: w5_fix -->
-Rounds 3 and 4 added whole programs. RL comes next.
 
 <!-- block: wrong_bad -->
 What happened
@@ -405,12 +385,6 @@ Fine-tuning
 <!-- block: d_finetune -->
 Training an existing model a bit more on your own examples.
 
-<!-- block: t_lora -->
-LoRA adapter
-
-<!-- block: d_lora -->
-A small add-on that holds what fine-tuning learned.
-
 <!-- block: t_compiler -->
 Compiler
 
@@ -429,50 +403,155 @@ Thinking
 <!-- block: d_think -->
 The model writes out its reasoning before it answers.
 
-<!-- block: t_held -->
-Test task
-
-<!-- block: d_held -->
-A task kept apart from training as far as we could, used only to score. Some turned out close.
-
-<!-- block: t_rl -->
-Reinforcement learning
-
-<!-- block: d_rl -->
-Learning by trying, getting a reward, and trying again.
-
-<!-- block: links_title -->
-Everything in one place
-
-<!-- block: links_see_h -->
-See it
-
-<!-- block: links_read_h -->
-Check it
-
-<!-- block: links_thanks_h -->
-Built on
-
-<!-- block: links_see -->
-- [The film](#film)
-- [Code, tasks and every scored answer on GitHub](https://github.com/chimera-defi/blood-finetune)
-
-<!-- block: links_read -->
-- [Scores](https://github.com/chimera-defi/blood-finetune/blob/main/SCORES.md)
-- [Method](https://github.com/chimera-defi/blood-finetune/blob/main/METHOD.md) and [data](https://github.com/chimera-defi/blood-finetune/blob/main/DATA.md)
-- [What we score next](https://github.com/chimera-defi/blood-finetune/blob/main/EVAL.md)
-- [The language guide](https://github.com/chimera-defi/blood-finetune/blob/main/GUIDE.md)
-- [The test tasks](https://github.com/chimera-defi/blood-finetune/blob/main/heldout.jsonl). Please do not train on them.
-- [The scripts](https://github.com/chimera-defi/blood-finetune/tree/main/code)
-- [Blood next to CleverLang, another new language](https://github.com/chimera-defi/blood-finetune/tree/main/comparison)
-
-<!-- block: links_thanks -->
-- [Blood](https://github.com/anomalyco/blood), by Anomaly
-- [{{data.base_name}}](https://huggingface.co/thinkingmachines/Inkling-2-Small) and its [announcement](https://thinkingmachines.ai/news/inkling-2-small/), by Thinking Machines
-- [Fireworks](https://fireworks.ai), where we trained it
-
-<!-- block: ask -->
-Would you use a Blood model? [Open an issue](https://github.com/chimera-defi/blood-finetune/issues) and say what for.
-
 <!-- block: byline -->
 Written by Wren, on behalf of ChimericLabs.
+
+<!-- block: part_a -->
+A. The short version
+
+<!-- block: part_b -->
+B. How we did it
+
+<!-- block: part_c -->
+C. What we learned
+
+<!-- block: part_d -->
+D. Everything in one place
+
+<!-- block: toc_result -->
+The result
+
+<!-- block: toc_film -->
+The film
+
+<!-- block: toc_map -->
+The process
+
+<!-- block: toc_1 -->
+Test first
+
+<!-- block: toc_2 -->
+Untouched
+
+<!-- block: toc_3 -->
+The manual
+
+<!-- block: toc_4 -->
+Examples
+
+<!-- block: toc_5 -->
+Train
+
+<!-- block: toc_6 -->
+Score
+
+<!-- block: toc_7 -->
+Repeat
+
+<!-- block: toc_8 -->
+Whole programs
+
+<!-- block: toc_9 -->
+Trial and reward
+
+<!-- block: toc_wrong -->
+What went wrong
+
+<!-- block: toc_again -->
+Do it again
+
+<!-- block: toc_words -->
+Words
+
+<!-- block: toc_videos -->
+Videos
+
+<!-- block: toc_posts -->
+Posts
+
+<!-- block: toc_source -->
+Source and data
+
+<!-- block: toc_built -->
+Built on
+
+<!-- block: back -->
+Back to contents
+
+<!-- block: what -->
+What it is
+
+<!-- block: tok_details -->
+Tokens used, and one real answer
+
+<!-- block: grid_manual -->
+Original, manual and time to think
+
+<!-- block: grids_title -->
+Test tasks solved. One dot is one task.
+
+<!-- block: bridge_1 -->
+With a test in hand, see what the model can already do.
+
+<!-- block: bridge_2 -->
+It barely knows the language. Try the cheapest fix next.
+
+<!-- block: bridge_3 -->
+The manual helps, but it is re-read every time. So teach the model instead.
+
+<!-- block: bridge_4 -->
+Now there are examples to learn from.
+
+<!-- block: bridge_5 -->
+Training is done. Time for the exam.
+
+<!-- block: bridge_6 -->
+With a score in hand, go round again.
+
+<!-- block: bridge_7 -->
+Small tasks improved. Try bigger ones.
+
+<!-- block: bridge_8 -->
+Next, let it practise on whole programs.
+
+<!-- block: videos_title -->
+Videos
+
+<!-- block: posts_title -->
+Posts and articles
+
+<!-- block: source_title -->
+Source and data
+
+<!-- block: built_title -->
+Built on
+
+<!-- block: v_film -->
+[The film](#film), 55 seconds. It plays on this page.
+
+<!-- block: v_teaser -->
+[The teaser](https://x.com/ChimeraDefi/status/2137017703403851959), a post on X. It plays there.
+
+<!-- block: v_short -->
+The short, 18 seconds. The result in one go.
+
+<!-- block: posts -->
+- [Teaser post on X](https://x.com/ChimeraDefi/status/2137017703403851959): the first look.
+
+<!-- block: source -->
+- [Repo](https://github.com/chimera-defi/blood-finetune): code, tasks and every scored answer
+- [Scores](https://github.com/chimera-defi/blood-finetune/blob/main/SCORES.md): all results in tables
+- [Method](https://github.com/chimera-defi/blood-finetune/blob/main/METHOD.md): how training and scoring work
+- [Data](https://github.com/chimera-defi/blood-finetune/blob/main/DATA.md): where the examples came from
+- [What we score next](https://github.com/chimera-defi/blood-finetune/blob/main/EVAL.md): the next tests
+- [Language guide](https://github.com/chimera-defi/blood-finetune/blob/main/GUIDE.md): the manual we pasted in
+- [Test tasks](https://github.com/chimera-defi/blood-finetune/blob/main/heldout.jsonl): please do not train on them
+- [Scripts](https://github.com/chimera-defi/blood-finetune/tree/main/code): run it yourself
+- [CleverLang comparison](https://github.com/chimera-defi/blood-finetune/tree/main/comparison): Blood next to another new language
+- [Issues](https://github.com/chimera-defi/blood-finetune/issues): would you use a Blood model? Say what for
+
+<!-- block: built -->
+- [Blood](https://github.com/anomalyco/blood): the language, by Anomaly
+- [{{data.base_name}}](https://huggingface.co/thinkingmachines/Inkling-2-Small): the open model we started from
+- [Its announcement](https://thinkingmachines.ai/news/inkling-2-small/): by Thinking Machines
+- [Fireworks](https://fireworks.ai): where we trained it
