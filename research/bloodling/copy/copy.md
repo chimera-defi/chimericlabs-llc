@@ -129,7 +129,7 @@ Try handing it the manual
 The cheap alternative to training: paste the language manual into every question. Try this first.
 
 <!-- block: s3_did -->
-We pasted in a {{manual_chars}}-character [language guide](https://github.com/chimera-defi/blood-finetune/blob/main/GUIDE.md). We ran it answering at once, and again with time to think.
+We pasted in a {{manual_chars}}-character [language guide](https://github.com/chimera-defi/blood-finetune/blob/main/GUIDE.md). We ran it answering at once, and again with time to think. That last run used a hosted service, not the same setup.
 
 <!-- block: s3_learned -->
 The manual helps a lot. But the model has to read it again for every answer.
@@ -201,7 +201,7 @@ Run the same {{tasks}} tasks again. An answer counts only if it compiles and pas
 After round 4, Bloodling solved {{after}} with no manual. Against the original with the manual, it won {{won}} tasks and lost {{lost}}.
 
 <!-- block: s6_learned -->
-It is also much cheaper to ask, because there is no manual to read.
+It is also much cheaper to ask, because it answers at once and reads no manual.
 
 <!-- block: grid_manual -->
 Original with manual and time to think.
@@ -216,13 +216,13 @@ Tokens used per solved task, failed tries included
 Out of the box, no manual
 
 <!-- block: tok_manual -->
-Original with the manual
+Original with the manual, thinking first
 
 <!-- block: tok_after -->
 Bloodling
 
 <!-- block: tok_note -->
-Bloodling uses {{times_fewer}} times fewer than the run with the manual.
+Bloodling uses {{times_fewer}} times fewer than the run with the manual, thinking first.
 
 <!-- block: example_title -->
 One real task and Bloodling's answer
@@ -433,7 +433,7 @@ The model writes out its reasoning before it answers.
 Test task
 
 <!-- block: d_held -->
-A task kept away from training, used only to score.
+A task kept apart from training as far as we could, used only to score. Some turned out close.
 
 <!-- block: t_rl -->
 Reinforcement learning
