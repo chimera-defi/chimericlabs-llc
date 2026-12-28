@@ -95,6 +95,14 @@ class TestErrorFamilies(unittest.TestCase):
             ])
 
 
+    def test_urls_are_one_family(self):
+        sys.path.insert(0, HERE)
+        from error_families import normalise
+        a = normalise("GET https://api.example.com/v1/items/abc123?token=xyz failed")
+        b = normalise("GET https://api.example.com/v1/items/def456?token=xyz failed")
+        self.assertEqual(a, 'GET <url> failed')
+        self.assertEqual(a, b)
+
     def test_bare_exit_code_keeps_next_line(self):
         sys.path.insert(0, HERE)
         from error_families import normalise
