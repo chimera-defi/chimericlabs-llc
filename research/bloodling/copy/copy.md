@@ -1,4 +1,4 @@
-<!-- allow-numbers: 1 2 3 4 6 5.0 2.5 3.5 3999 -->
+<!-- allow-numbers: 0 1 2 3 4 6 5.0 2.5 3.5 3999 -->
 
 <!-- block: title -->
 How we taught an open model a new language
@@ -297,7 +297,7 @@ Command-line tools: Bloodling solved {{tools_after}} of {{tools}} attempts with 
 Learn by trial and reward
 
 <!-- block: s9_what -->
-So far the model copied good answers. In reinforcement learning, or RL, it writes its own. The tests reward what works, and the model learns to do more of it.
+So far the model copied good answers. In reinforcement learning, or RL, it writes its own. A program gets a reward of 1 if every test passes, otherwise 0. The model learns to do more of what earns it.
 
 <!-- block: s9_did -->
 We started RL on whole programs, continuing from round 4.
