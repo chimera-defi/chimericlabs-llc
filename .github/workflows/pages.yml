@@ -43,7 +43,9 @@ jobs:
       - name: Prepare site artifact
         run: |
           mkdir -p _site
-          rsync -a --exclude='.git' --exclude='.github' --exclude='.claude' --exclude='skills' --exclude='scripts/' --exclude='copy' --exclude='CLAUDE.md' --exclude='AGENTS.md' --exclude='README.md' --exclude='page.src.html' --exclude='build.py' --exclude='.gitignore' --exclude='_site' ./ _site/
+          rsync -a --exclude='.git' --exclude='.github' --exclude='.claude' --exclude='skills' --exclude='scripts/' --exclude='copy' --exclude='CLAUDE.md' --exclude='AGENTS.md' --exclude='README.md' --exclude='page.src.html' --exclude='build.py' --exclude='.gitignore' --exclude='_site' --exclude='7ea1dfa92651595975ab803142467201.txt' ./ _site/
+          # The IndexNow key is a secret: it is served for keyLocation but never kept in the repo.
+          if [ -n "${{ secrets.INDEXNOW_KEY }}" ]; then printf '%s' "${{ secrets.INDEXNOW_KEY }}" > "_site/${{ secrets.INDEXNOW_KEY }}.txt"; fi
 
       - name: Download DispatchBench report
         run: |
@@ -89,12 +91,11 @@ jobs:
       name: github-pages
     runs-on: ubuntu-latest
     steps:
-      # found.py ping needs the scripts and the IndexNow key file; the rest of the checkout is not needed.
+      # found.py ping needs the scripts; the rest of the checkout is not needed.
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
             scripts/
-            7ea1dfa92651595975ab803142467201.txt
           sparse-checkout-cone-mode: false
 
       - uses: actions/download-artifact@v4
@@ -130,4 +131,4 @@ jobs:
         # Not on the daily cron: IndexNow is for changed pages.
         if: github.event_name != 'schedule'
         # Tell the engines the site changed; a failure here must not fail the deploy.
-        run: python3 scripts/found.py ping https://chimericlabs.xyz --key "$(cat 7ea1dfa92651595975ab803142467201.txt)" || echo "ping failed; continuing"
+        run: python3 scripts/found.py ping https://chimericlabs.xyz --key "${{ secrets.INDEXNOW_KEY }}" || echo "ping failed; continuing"

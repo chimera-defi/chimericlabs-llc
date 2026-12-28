@@ -741,6 +741,42 @@ class FoundSitemapBoundary(unittest.TestCase):
             base = "https://example.test/"
             self.assertEqual(found.source_rel(root, base, base), "index.html")
             self.assertEqual(found.source_rel(root, base + "research/a/", base), "research/a/index.html")
+            self.assertEqual(found.source_rel(root, base + "research/a", base), "research/a/index.html")
+
+    def test_audit_fetch_stays_on_site_and_http_only(self):
+        import found
+        from unittest import mock
+        calls = []
+        pages = {
+            "https://example.test/sitemap.xml": ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                                 "<url><loc>https://example.test/a/</loc></url>"
+                                                 "<url><loc>http://internal.example/x</loc></url></urlset>"),
+            "https://example.test/a/": '<html><head><title>A</title><meta name="description" content="a">'
+                                       '<link rel="canonical" href="https://example.test/a/"></head><body></body></html>',
+        }
+
+        def fake_urlopen(req, timeout=None):
+            url = getattr(req, "full_url", req)
+            calls.append(url)
+            body = pages.get(url.split("?", 1)[0], "").encode()
+
+            class R:
+                status = 200
+                def read(self):
+                    return body
+                def geturl(self):
+                    return url
+                def __enter__(self):
+                    return self
+                def __exit__(self, *a):
+                    return False
+            return R()
+
+        with mock.patch.object(found, "urlopen", fake_urlopen):
+            found.audit_cmd("https://example.test/")
+            found.fetch("file:///etc/hostname")
+        self.assertNotIn("http://internal.example/x", calls)
+        self.assertFalse(any(u.startswith("file:") for u in calls))
 
     def test_audit_fetch_stays_on_site_and_http_only(self):
         import found
