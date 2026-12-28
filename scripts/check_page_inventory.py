@@ -29,7 +29,8 @@ class Page(HTMLParser):
         if tag in self.counts:
             self.counts[tag] += 1
         if tag == "a":
-            self._hr, self._ab = dict(attrs).get("href", ""), []
+            href = dict(attrs).get("href") or ""
+            self._hr, self._ab = (href.strip(), []) if href.strip() else (None, [])
         if tag in ("h2", "h3"):
             self._h, self._hb = tag, []
     def handle_data(self, data):
