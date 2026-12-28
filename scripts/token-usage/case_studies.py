@@ -143,4 +143,4 @@ def main():
 
 if __name__ == '__main__':
     try: main()
-    except (OSError, ValueError, KeyError, ZeroDivisionError, json.JSONDecodeError) as e: sys.exit(f'case_studies: {e}')
+    except (OSError, ValueError, KeyError, ZeroDivisionError, json.JSONDecodeError, csv.Error) as e: sys.exit(f'case_studies: {e}')

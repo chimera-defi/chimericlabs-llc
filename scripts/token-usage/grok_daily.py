@@ -131,7 +131,7 @@ def main():
     try:
         rows = merge(read_ledger(out), scan(log))
         write_ledger(out, rows)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, csv.Error) as error:
         sys.exit(f"grok_daily: {error}")
     print(f"grok_daily: {len(rows)} days through {max(rows)} -> {out}" if rows else f"grok_daily: 0 days -> {out}")
 

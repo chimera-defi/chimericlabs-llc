@@ -48,7 +48,11 @@ for sub in SUBDIRS:
         dst = H/RENAME.get(src.name, src.name)
         if not safe_target(dst) or not dst.exists(): continue
         data = src.read_bytes()
-        if dst.name == 'claude_daily_dim.csv': data = merge_dim(dst.read_bytes(), data)
+        if dst.name == 'claude_daily_dim.csv':
+            try:
+                data = merge_dim(dst.read_bytes(), data)
+            except (OSError, ValueError, KeyError, TypeError, IndexError, csv.Error) as error:
+                sys.exit(f'sync_handoff: {error}')
         if dst.read_bytes() != data:
             write_bytes(dst, data); changed.append(dst.name)
 extra = [(ACQ/'analysis'/'codex_daily_split.csv', H/'codex_daily_split.csv'),

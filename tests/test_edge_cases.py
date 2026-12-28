@@ -578,6 +578,48 @@ class MalformedEncodingAndHugeInput(unittest.TestCase):
                 os.chdir(old)
             self.assertIn("field larger than field limit", str(cm.exception))
 
+    def test_other_csv_scripts_report_oversized_fields_cleanly(self):
+        big = "x" * 200_000
+        cases = {}
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            log = root / "log.jsonl"
+            log.write_text("")
+            ledger = root / "ledger.csv"
+            ledger.write_text("date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                              f"2026-01-01,{big},1,1,1\n")
+            cases["grok_daily"] = ("token-usage/grok_daily.py", log, ledger)
+            hand = root / "hand"
+            hand.mkdir()
+            (hand / "claude_daily_dim.csv").write_text(
+                "date,model,input,output,cache_creation,cache_read\n"
+                f"2026-01-01,m,{big},1,1,1\n")
+            cases["events"] = ("data/events.py", hand)
+            acq, hdir = root / "acq", root / "hdir"
+            acq.mkdir()
+            hdir.mkdir()
+            (acq / "claude_daily_dim.csv").write_text(
+                "date,model,input,output,cache_creation,cache_read\n2026-01-01,m,1,2,3,4\n")
+            (hdir / "claude_daily_dim.csv").write_text(
+                "date,model,input,output,cache_creation,cache_read\n"
+                f"2026-01-01,m,{big},2,3,4\n")
+            cases["sync_handoff"] = ("token-usage/sync_handoff.py", acq, hdir)
+            data = root / "data.json"
+            data.write_text('{"partial_today":"2026-12-01"}')
+            commits = root / "commits.csv"
+            commits.write_text(
+                "date_utc,scope,license,copied_from,is_merge,on_main,files,project,author,subject,"
+                "tools_scoped,coauthors,removed_src,removed_test,removed_doc,removed_cfg,removed_other,"
+                "removed_noise,added_src,added_test,added_doc,added_cfg,added_other,added_noise\n"
+                f"2026-01-01,mine,,,,False,1,{big},a,s,c,,0,0,0,0,0,0,0,0,0,0,0,0\n")
+            cases["build_daily"] = ("token-usage/build_daily.py", commits, data, root / "daily.csv")
+            for name, (script, *args) in cases.items():
+                with self.subTest(script=name):
+                    p = run(script, *args)
+                    self.assertEqual(p.returncode, 1)
+                    self.assertIn("field larger than field limit", p.stderr)
+                    self.assertNotIn("Traceback", p.stderr)
+
 
 class DecompressionFailure(unittest.TestCase):
     def test_codex_split_raises_when_zstd_fails_instead_of_returning_empty(self):

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Regression tests for uncovered site-check and data helpers. Run: python3 -m unittest tests/test_scripts.py"""
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -193,6 +195,41 @@ class RefreshLaneBench(unittest.TestCase):
         self.assertEqual(len(bench), 1, "exactly one lane_bench.py call")
         self.assertGreater(bench[0], max(daily), "lane_bench.py must run after the final build_daily.py")
         self.assertIn('"$PAGE/handoff/daily.csv"', lines[bench[0]])
+
+
+class RefreshSymlinkGuards(unittest.TestCase):
+    def test_refresh_refuses_symlinked_generator_public_and_lane_bench_dirs(self):
+        for target in ("public", "research/lane-bench"):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as d:
+                tmp = Path(d)
+                home, src = tmp / "home", tmp / "src"
+                acq, page = src / "dashboard-v3-20261031", src / "dashboard-v5-20261031"
+                home.mkdir(); acq.mkdir(parents=True); page.mkdir(parents=True)
+                marker = tmp / "ran"
+                (acq / "refresh.sh").write_text('#!/usr/bin/env bash\nprintf ran > "$MARKER"\nexit 1\n')
+                (acq / "refresh.sh").chmod(0o755)
+                for name in ("build_v5.py", "check_v5.py", "public_leak_scan.py", "site_shell.py", "codex_daily.py"):
+                    (page / name).write_text("")
+                git = ["git", "-C", str(page), "-c", "user.name=t", "-c", "user.email=t@x"]
+                subprocess.run(git[:3] + ["init", "-q"], check=True)
+                subprocess.run(git + ["add", "-A"], check=True)
+                subprocess.run(git + ["commit", "-qm", "init"], check=True)
+                repo = tmp / "repo"
+                (repo / "scripts/token-usage").mkdir(parents=True)
+                shutil.copy2(ROOT / "scripts/token-usage/refresh.sh", repo / "scripts/token-usage/refresh.sh")
+                outside = tmp / "outside"
+                outside.mkdir()
+                if target == "public":
+                    (page / "public").symlink_to(outside, target_is_directory=True)
+                else:
+                    (repo / "research").mkdir()
+                    (repo / target).symlink_to(outside, target_is_directory=True)
+                env = dict(os.environ, HOME=str(home), TOKEN_USAGE_SRC=str(src), MARKER=str(marker))
+                p = subprocess.run(["bash", str(repo / "scripts/token-usage/refresh.sh")],
+                                   env=env, capture_output=True, text=True)
+                self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertFalse(marker.exists(), "refresh ran before refusing the symlinked directory")
+                self.assertIn("refusing symlinked", p.stderr)
 
 
 if __name__ == "__main__":

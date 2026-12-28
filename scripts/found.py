@@ -16,7 +16,6 @@ from seo import HEAD_END, Metadata  # noqa: E402
 from share import attrs, meta_map, pages, write_inside  # noqa: E402
 BOTS = ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot")
 SM = "http://www.sitemaps.org/schemas/sitemap/0.9"
-CANON = re.compile(r"""<link\b[^>]*\brel\s*=\s*["'](?:[^"']*\s)?canonical(?:\s[^"']*)?["'][^>]*>""", re.I)
 RSSALT = re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*alternate[^"']*["'])(?=[^>]*type\s*=\s*["']application/rss\+xml["'])[^>]*>""", re.I)
 LDJSON = re.compile(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>""", re.I)
 def head_of(src):
@@ -29,8 +28,7 @@ def page_meta(head):
 def noindex(head):
     return any(re.search(r"\bnoindex\b", v or "", re.I) for k, v in meta_map(head).items() if k.lower() == "robots")
 def canonical(head):
-    m = CANON.search(head)
-    return attrs(m.group(0)).get("href", "") if m else ""
+    return Metadata(head).url
 def page_url(base, root, p):
     return base.rstrip("/") + "/" + p.relative_to(root).as_posix().removesuffix("index.html")
 def repo_root(site_dir):
@@ -100,7 +98,7 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
         if not close:
             continue
         add = ""
-        if not CANON.search(head):
+        if not canon:
             add += f'<link rel="canonical" href="{escape(url)}">\n'
         head2 = head + add
         if not LDJSON.search(head2):

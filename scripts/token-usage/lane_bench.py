@@ -100,10 +100,10 @@ def main():
     out_json = sys.argv[5] if len(sys.argv) == 6 else None
     try:
         as_of, work = as_of_for(tsv_path), read_work(tsv_path)
-    except ValueError as error:
+        with check_input(dy_path).open(newline="", encoding="utf-8") as fh: dy = list(csv.DictReader(fh))
+        with check_input(daily_path).open(newline="", encoding="utf-8") as fh: daily = list(csv.DictReader(fh))
+    except (OSError, ValueError, csv.Error) as error:
         sys.exit(f"lane_bench: {error}")
-    with check_input(dy_path).open(newline="", encoding="utf-8") as fh: dy = list(csv.DictReader(fh))
-    with check_input(daily_path).open(newline="", encoding="utf-8") as fh: daily = list(csv.DictReader(fh))
     rows = []
     def add(provider, first, runs, ok, tokens, landed, tpl, med, prs=None):
         rows.append(dict(provider=provider, first_use=first, runs=runs, ok_rate_pct=ok, tokens=tokens,
