@@ -868,5 +868,36 @@ class FoundSitemapBoundary(unittest.TestCase):
             self.assertEqual(found.audit_cmd("https://example.test/"), 1)
 
 
+
+    def test_audit_accepts_mixed_case_description_meta(self):
+        import found
+        from unittest import mock
+        pages = {
+            "https://example.test/sitemap.xml": ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                                 "<url><loc>https://example.test/a/</loc></url></urlset>"),
+            "https://example.test/a/": '<html><head><title>A</title><meta name="Description" content="a">'
+                                       '<link rel="canonical" href="https://example.test/a/"></head><body></body></html>',
+        }
+
+        def fake_urlopen(req, timeout=None):
+            url = getattr(req, "full_url", req)
+            body = pages.get(url.split("?", 1)[0], "").encode()
+
+            class R:
+                status = 200
+                def read(self):
+                    return body
+                def geturl(self):
+                    return url
+                def __enter__(self):
+                    return self
+                def __exit__(self, *a):
+                    return False
+            return R()
+
+        with mock.patch.object(found, "urlopen", fake_urlopen):
+            self.assertEqual(found.audit_cmd("https://example.test/"), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

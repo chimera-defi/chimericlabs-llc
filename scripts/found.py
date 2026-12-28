@@ -208,7 +208,9 @@ def audit_cmd(base):
     locs = [u for u in locs if same_origin(u, base)]
     def one(url):
         st, body = fetch(url)
-        metas = meta_map(body)
+        metas = {}
+        for k, v in meta_map(body).items():
+            metas.setdefault(k.lower(), v)
         t = re.search(r"<title>(.*?)</title>", body, re.S | re.I)
         c = re.search(r"""<link\b[^>]*rel\s*=\s*["']canonical["'][^>]*>""", body, re.I)
         lds = re.findall(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>(.*?)</script>""", body, re.S | re.I)
