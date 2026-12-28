@@ -85,6 +85,22 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertIn("cached_subset exceeds input", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
 
+    def test_last7_oversized_csv_field_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            hand = root / "handoff"
+            hand.mkdir()
+            (hand / "data_through.txt").write_text("2026-12-28\n")
+            (hand / "claude_daily_dim.csv").write_text(
+                "date,model,input,output,cache_creation,cache_read\n2026-12-21,claude-sonnet-5-5,1,2,3,"
+                + "x" * 200000 + "\n")
+            (hand / "codex_daily_split.csv").write_text("date,fresh_input,cached_input,output\n")
+            (hand / "codex_daily_corrected.csv").write_text("date,own_tokens_corrected\n")
+            p = run("token-usage/last7.py", str(hand))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("last7:", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
     def test_explainer_copy_without_argument_prints_usage(self):
         p = run("build_explainer_copy.py")
         self.assertEqual(p.returncode, 1)

@@ -41,7 +41,7 @@ def cache_read_weight(model):
 def csv_rows(name):
     try:
         return list(csv.DictReader(check_input(H / name).open()))
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, csv.Error) as error:
         sys.exit(f'last7: {error}')
 
 try:
