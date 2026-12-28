@@ -128,6 +128,22 @@ class MoreEdgeCases(unittest.TestCase):
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertIn("proj", (root / "out.csv").read_text())
 
+    def test_commits_by_project_keeps_previous_project_absent_from_sweep(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            cols = ["project", "github_repo", "visibility", "commits_since_2025-10_claude",
+                    "commits_since_2025-10_codex", "commits_since_2025-10_other",
+                    "commits_since_2025-10_human", "commits_since_2025-10_total",
+                    "first_commit_all_history", "last_commit", "commits_all_history_total"]
+            (root / "prev.csv").write_text(
+                ",".join(cols) + "\npublicrepo,org/pub,public,0,0,0,0,0,,,0\n")
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nother,mine,2026-01-02,claude\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            out = (root / "out.csv").read_text()
+            self.assertIn("publicrepo,org/pub,public,0,0,0,0,0,,,0", out)
+
     def test_commits_by_project_empty_previous_csv_exits_cleanly(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)

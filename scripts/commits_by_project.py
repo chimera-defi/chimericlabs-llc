@@ -94,6 +94,9 @@ def main():
     if not scoped_rows:
         sys.exit(f"{args.scoped}: no data rows")
 
+    for project in prev:
+        stats.setdefault(project, {"by": {}, "since": 0, "all": 0, "first": "", "last": ""})
+
     rows = []
     for project, s in stats.items():
         if not s["since"] and project not in prev:
