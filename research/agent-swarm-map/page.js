@@ -51,7 +51,7 @@ function initPage() {
     busBefore: day1(a("messages_bus", "before").per_day), busAfter: day1(a("messages_bus", "after").per_day),
     scriptsBefore: a("bus_scripts", "before").percent + "%", scriptsAfter: a("bus_scripts", "after").percent + "%",
     appDate: dated(/Claude app/), mergerDate: dated(/merges/),
-    bigTeam: teams[0] ? teams[0].label + (teams[0].label.indexOf(",") > 0 ? "," : "") : "", bigTeamN: teams[0] ? fmt(teams[0].agents[0]) : "", dot: window.MAP_DOT || "",
+    bigTeam: teams[0] ? teams[0].label + (teams[0].label.indexOf(",") > 0 ? "," : "") : "", bigTeamN: teams[0] ? fmt(teams[0].agents[0]) : "",
     largest: fmt(top.swarms[0][1]), batched: fmt(top.batched), batches: fmt(top.batches),
     busN: bus ? fmt(bus.n[0]) : "", busScripts: scripts ? fmt(scripts.out[0]) : "", busSince: surface ? date(surface.since) : "",
     lastMonth: month(last.month).split(" ")[0], lastMonthN: fmt(last.agents), prevMonthN: fmt(prev.agents)

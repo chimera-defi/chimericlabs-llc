@@ -19,8 +19,7 @@ function initMap() {
   const clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
   function svg(html) { const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.innerHTML = html; return g; }
 
-  const DOT = window.MAP_DOT = 20, BUS = 262;                        // runs and jobs per dot; where the bus stands on a wide map, its other ends left of it
-  window.MAP_DOT = DOT;                             // the opening words quote it
+  const DOT = 20, BUS = 262;                        // runs and jobs per dot; where the bus stands on a wide map, its other ends left of it
   // Left to right, so that the busiest lines cross least: messages, files and tools, work handed on.
   const ORDER = ["bus", "crss", "peer", "ledger", "memory", "mcp", "agents", "queue"];
   F.channels.sort((a, b) => { return ORDER.indexOf(a.key) - ORDER.indexOf(b.key); });
@@ -764,14 +763,20 @@ function initMap() {
       const el = nodeSvg.querySelector('[data-key="' + focus + '"]'), header = document.querySelector(".site-header");
       let below = panel.getBoundingClientRect().top - (window.innerHeight - 260);
       if (el) below = Math.min(below, el.getBoundingClientRect().top - (header ? header.getBoundingClientRect().bottom : 0) - 8);
-      if (below > 0) window.scrollBy({ top: below, behavior: calm.matches ? "auto" : "smooth" });
+      const above = panel.getBoundingClientRect().top - (header ? header.getBoundingClientRect().bottom : 0) - 8;
+      if (above < 0) below = above;                // picked from the Legend, further down: back up to the panel; else never up
+      if (below > 0 || above < 0) window.scrollBy({ top: below, behavior: calm.matches ? "auto" : "smooth" });
     }
   }
   function reveal() {                              // on small screens, keep the channel row above the sheet
     if (getComputedStyle(panel).position === "static") return;
     let box = wrap.getBoundingClientRect(), bottom = box.bottom, under = picked && panel.offsetWidth > window.innerWidth * 0.8 ? bottom - (window.innerHeight - panel.offsetHeight) : 0;
     if (picked === "you") under = Math.min(under, box.top);   // You stays on screen
-    if (under > 0) window.scrollBy({ top: under, behavior: calm.matches ? "auto" : "smooth" });
+    // picked from the Legend, with the map gone up: back to it, the picked name on screen and the map's foot over the sheet
+    const key = '[data-key="' + focus + '"]', el = picked && (scene.labels.querySelector(key) || nodeSvg.querySelector(key)), header = document.querySelector(".site-header");
+    const head = header ? header.getBoundingClientRect().bottom : 0, up = !!el && el.getBoundingClientRect().bottom < head;
+    if (up) under = Math.min(under || bottom - window.innerHeight, el.getBoundingClientRect().top - head - 8);
+    if (under > 0 || up) window.scrollBy({ top: under, behavior: calm.matches ? "auto" : "smooth" });
   }
   function keyOf(e) { const n = e.target.closest && e.target.closest(".asm-node"); return n ? n.dataset.key : null; }
   // pointermove, not pointerover: a page that scrolls under a still mouse must not change the team in focus
@@ -922,7 +927,7 @@ function initMap() {
     $("legend").innerHTML = [["lead", "Claude lead sessions"], ["sub", "Claude subagents"], ["script", "Claude script calls"], ["codex", "Codex"], ["deepseek", "DeepSeek queue jobs", models], ["queue", "Other queue jobs", others.join(", ")]].map((r) => {
       return '<li><i class="asm-c-' + r[0] + '"></i><b>' + esc(r[1]) + "</b>" + (r[2] ? "<small>" + esc(r[2]) + "</small>" : "") + "</li>";
     }).join("");
-    $("keys").innerHTML = '<li><i class="asm-c-pulse"></i>1 dot = ' + DOT + ' runs or jobs</li><li><i class="asm-stroke asm-stroke--you"></i>the operator’s typed messages</li><li><i class="asm-stroke"></i>traffic, wider is more</li><li class="asm-hint">Only the main lines. Pick a name for more.</li>';
+    $("keys").innerHTML = '<li><i class="asm-c-pulse"></i>1 dot = ' + DOT + ' runs or jobs, coloured by kind of agent</li><li><i class="asm-stroke asm-stroke--you"></i>the operator’s typed messages</li><li><i class="asm-stroke"></i>messages, calls and jobs, wider is more</li><li class="asm-hint">Only the main lines. Pick a name for more.</li>';
   }
   renderLegend();
 
@@ -930,13 +935,13 @@ function initMap() {
   calm.addEventListener("change", () => { paused = calm.matches; label(); wake(); });
   document.addEventListener("visibilitychange", wake);
   if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen && !still()) wake(); else if (!seen) stop(); }).observe(wrap);
-  // A panel that floats over the page goes once the reader leaves the map; one that stands under it stays.
+  // A panel that floats over the page goes once the reader leaves the map and its Legend; one that stands under it stays.
   let overMap = false;
   if (window.IntersectionObserver) new IntersectionObserver((e) => {
     const now = e[e.length - 1].isIntersecting;
     if (overMap && !now && picked && getComputedStyle(panel).position === "fixed") pick(null);
     overMap = now;
-  }, { rootMargin: "-35% 0px -35% 0px" }).observe(wrap.closest(".asm-stage"));
+  }, { rootMargin: "-35% 0px -35% 0px" }).observe(wrap.closest(".asm-viz"));
   function touchInput() { lastInput = performance.now(); wake(); }
   ["pointermove", "pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach((n) => { window.addEventListener(n, touchInput, { passive: true }); });
   family = getComputedStyle(document.body).fontFamily; readColors(); label();

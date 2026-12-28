@@ -1,7 +1,7 @@
 /* The fleet as mycelium: a section of the article. Its bar is the replay's; Field Lab tokens only. */
 .my { margin-top: var(--space-5); min-width: 0; }
 /* room held for the view, so nothing below jumps when its file comes */
-#myc-mount { min-height: calc(min(72vh, 660px) + 7rem); }
+#myc-mount { min-height: calc(max(min(60vh, 660px), 360px) + 7.5rem); }
 /* "Pause" and the longest date fit at rest, so the bar never wraps and the picture stays put on Play */
 .my .rp-bar { flex-wrap: nowrap; }
 .my .rp-bar input { min-width: 0; }
@@ -14,7 +14,7 @@
 .my-focus { position: absolute; top: 8px; left: 8px; z-index: 2; max-width: calc(100% - 16px); padding: 6px 10px; background: var(--surface); border: 1px solid var(--ink); color: var(--ink); font-size: .875rem; line-height: 1.35; pointer-events: none; font-variant-numeric: tabular-nums; }
 .art .my figcaption { margin-top: var(--space-3); }
 @media (max-width: 719px) {
-  #myc-mount { min-height: calc(max(64svh, 360px) + 10rem); }
+  #myc-mount { min-height: calc(max(64svh, 360px) + 9.625rem); }
   .my-stage { height: 64svh; }
   .my-fade .seg { width: 100%; }
 }

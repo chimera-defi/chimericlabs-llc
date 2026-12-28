@@ -679,7 +679,7 @@
     var hoverTeam = -1, pinnedTeam = -1;
 
     function fit() {
-      var br = stage.getBoundingClientRect();
+      var br = { width: stage.clientWidth, height: stage.clientHeight };   // layout sizes: a tilted box would lie
       if (!br.width) return;                    // the section is shut: the observer calls again when it opens
       W = Math.max(1, Math.round(br.width)); H = Math.max(1, Math.round(br.height));
       DPR = Math.min(2, root.devicePixelRatio || 1);
@@ -1153,8 +1153,7 @@
       return best;
     }
     function pointerPos(e) {
-      var r = canvas.getBoundingClientRect();
-      return [e.clientX - r.left, e.clientY - r.top];
+      return [e.offsetX, e.offsetY];            // the canvas's own pixels, tilted or not
     }
     function redrawIfFocusChanged(prev) { if (prev !== currentFocus()) draw(); }
 
@@ -1262,8 +1261,8 @@
       b.addEventListener('click', function () { setFade(+b.dataset.half); });
     });
     var refit = function () {
-      var box = stage.getBoundingClientRect();
-      if (Math.round(box.width) === W && Math.round(box.height) === H) return;   // the first call: already drawn
+      var box = { width: stage.clientWidth, height: stage.clientHeight };
+      if (box.width === W && box.height === H) return;   // the first call: already drawn
       fit(); draw();
     };
     if (root.ResizeObserver) new ResizeObserver(refit).observe(stage);
