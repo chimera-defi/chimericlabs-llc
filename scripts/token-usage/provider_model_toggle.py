@@ -402,12 +402,15 @@ def main():
         resolved = os.path.realpath(os.path.abspath(path))
         if resolved != repo and not resolved.startswith(repo + os.sep):
             raise SystemExit(f"provider_model_toggle: {label} path outside the repo: {path}")
-    page = check_input(html_path).read_text(encoding="utf-8")
-    data = json.loads(check_input(data_path).read_text(encoding="utf-8"))
-    delegate, delegate_weeks = read_delegate(csv_path)
-    page, count = inject(page, data, delegate, delegate_weeks)
-    page = share_filter_edits(page)
-    write_text(html_path, page)
+    try:
+        page = check_input(html_path).read_text(encoding="utf-8")
+        data = json.loads(check_input(data_path).read_text(encoding="utf-8"))
+        delegate, delegate_weeks = read_delegate(csv_path)
+        page, count = inject(page, data, delegate, delegate_weeks)
+        page = share_filter_edits(page)
+        write_text(html_path, page)
+    except (OSError, ValueError, KeyError, TypeError, IndexError, ZeroDivisionError, csv.Error) as error:
+        raise SystemExit(f"provider_model_toggle: {error}") from None
     print(f"provider_model_toggle: {count} model chips -> {html_path}")
 
 

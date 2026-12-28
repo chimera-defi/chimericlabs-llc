@@ -282,7 +282,9 @@ def main():
                 raise ValueError(f"DAILY_THROUGH must be a UTC date, got {through!r}") from None
             if parsed_through > datetime.datetime.now(datetime.timezone.utc).date():
                 raise ValueError(f"DAILY_THROUGH {through} is after today UTC")
-        last = max(data["partial_today"], through)
+            if parsed_through < datetime.date.fromisoformat(HISTORY_START):
+                raise ValueError(f"DAILY_THROUGH {through} is before the commit series {HISTORY_START}")
+        last = through if through else data["partial_today"]
         table = load_commits(commits_csv, start, last)
         load_tokens(data, table)
         buf = io.StringIO()
@@ -299,7 +301,7 @@ def main():
             w.writerow([k] + [m[c] for c in MONTHLY_COLUMNS[1:]])
         write_text(monthly_csv, mbuf.getvalue())
         print(f"wrote {len(table)} days {start}..{last} to {out_csv} and {len(months)} months to {monthly_csv}")
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, csv.Error) as error:
         sys.exit(f"build_daily: {error}")
 
 

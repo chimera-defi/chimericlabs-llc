@@ -210,6 +210,14 @@ class Daily(unittest.TestCase):
             self.assertEqual(int(row["commits_landed"]), sum(int(row[c]) for c in build_daily.LANE_COLUMNS))
             self.assertEqual(int(row["code_added"]), sum(int(row[c]) for c in build_daily.CODE_LANE_COLUMNS))
 
+    def test_daily_through_sets_the_table_end_even_before_partial_today(self):
+        out = os.path.join(self.t, "through.csv")
+        with mock.patch.dict(os.environ, {"DAILY_THROUGH": "2026-10-02"}):
+            build_daily.sys.argv = ["x", self.c, self.j, out]
+            build_daily.main()
+        last = list(csv.DictReader(open(out)))[-1]
+        self.assertEqual((last["date"], last["day_status"]), ("2026-10-02", "partial"))
+
     def test_lane_columns_follow_trailers_and_author(self):
         r = self.rows
         self.assertEqual((r["2026-10-01"]["commits_landed_deepseek"], r["2026-10-01"]["commits_landed_unattributed"],
@@ -278,6 +286,17 @@ class Daily(unittest.TestCase):
         d["commits"][0]["total"] = 99999
         json.dump(d, open(self.j, "w"))
         self.assertTrue(any("page total 99999" in e for e in validate_daily.validate(self.o, self.j)[0]))
+
+    def test_default_monthly_is_optional_but_explicit_missing_fails(self):
+        os.remove(self.m)
+        with mock.patch.object(sys, "argv", ["validate_daily.py", self.o, self.j, "--legacy"]):
+            with self.assertRaises(SystemExit) as cm:
+                validate_daily.main()
+        self.assertEqual(cm.exception.code, 0)
+        with mock.patch.object(sys, "argv", ["validate_daily.py", self.o, self.j, "--legacy", "--monthly", self.m]):
+            with self.assertRaises(SystemExit) as cm:
+                validate_daily.main()
+        self.assertEqual(cm.exception.code, 1)
 
     def test_monthly_is_exact_sum(self):
         m = {r["month"]: r for r in csv.DictReader(open(self.m))}
