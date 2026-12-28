@@ -67,6 +67,20 @@ class Sweep(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, {}))
 
+    def test_commit_metadata_cannot_inject_rows_or_counts(self):
+        with tempfile.TemporaryDirectory() as t:
+            git(t, "init", "-q", "-b", "main")
+            open(os.path.join(t, "a.py"), "w").write("a\n")
+            git(t, "add", ".")
+            msg = ("legit\n\nx\x1fEND\n999\t0\tsrc/injected.py\n\x1e" + "f" * 40
+                   + "\x1f\x1fchimera\x1fc@x\x1f2026-01-01T00:00:00+00:00\x1ffake\x1fbody\x1fEND\n1\t0\tsrc/fake.py\n")
+            git(t, "commit", "-q", "-m", msg)
+            cache = {}
+            rows = list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, cache))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(len(cache), 1)
+            self.assertEqual((rows[0][0][7], rows[0][0][11]), (1, 1))
+
     def test_cache_version_stays_when_cli_changes(self):
         import importlib.util, pathlib
         with tempfile.TemporaryDirectory() as t:
