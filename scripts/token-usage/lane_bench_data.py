@@ -490,8 +490,12 @@ def main(argv=None):
     ap.add_argument("--now", help="window end, e.g. 2026-12-22T08:00Z (default: this UTC hour)")
     args = ap.parse_args(argv)
     try:
-        if args.private and any(Path(args.private).resolve().is_relative_to(root) for root in repo_roots()):
-            raise Incomplete("--private refuses a path inside the repository: it holds plan prices and quota")
+        if args.private:
+            raw = Path(os.path.abspath(args.private))
+            resolved = raw.resolve()
+            roots = [root.resolve() for root in repo_roots()]
+            if any(p.is_relative_to(root) for p in (raw, resolved) for root in roots):
+                raise Incomplete("--private refuses a path inside the repository: it holds plan prices and quota")
         until = parse(args.now) if args.now else dt.datetime.now(dt.timezone.utc).replace(
             tzinfo=None, minute=0, second=0, microsecond=0)
         db = Path(args.db)
