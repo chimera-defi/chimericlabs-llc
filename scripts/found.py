@@ -114,7 +114,7 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
             write_inside(root, p, src.replace(close.group(), add + close.group(), 1))
             head, _ = head_of(src.replace(close.group(), add + close.group(), 1))
         meta = Metadata(head)
-        title = meta.title or p.stem
+        title = meta.headline or p.stem
         desc = meta.meta.get("description") or title
         when = meta.meta.get("article:published_time")
         rel = source_rel(repo, url, base)
