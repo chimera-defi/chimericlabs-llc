@@ -898,6 +898,19 @@ class FoundSitemapBoundary(unittest.TestCase):
         with mock.patch.object(found, "urlopen", fake_urlopen):
             self.assertEqual(found.audit_cmd("https://example.test/"), 0)
 
+    def test_apply_honors_mixed_case_description_meta(self):
+        import found
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "research" / "a").mkdir(parents=True)
+            (root / "index.html").write_text('<html><head><title>H</title><meta name="Description" content="home"></head><body></body></html>')
+            (root / "research" / "a" / "index.html").write_text('<html><head><title>A</title><meta name="Description" content="a"><meta property="og:image" content="i.jpg"></head><body></body></html>')
+            (root / "sitemap.xml").write_text('<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://example.test/</loc></url></urlset>')
+            found.apply_cmd(root, "https://example.test/", None)
+            self.assertIn('"description": "a"', (root / "research" / "a" / "index.html").read_text())
+            self.assertIn("https://example.test/research/a/", (root / "sitemap.xml").read_text())
+            self.assertIn("<description>home</description>", (root / "feed.xml").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
