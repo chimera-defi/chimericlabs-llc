@@ -6,11 +6,19 @@ A heading gone from a page, or a table/svg/figure count that drops to zero, is a
 finding unless the head page links to it by name or keeps most of its words; a
 commit line "removes: <what>" waives the headings containing <what>, a block kind
 (table, svg, figure), or everything on a page whose path contains <what>.
+
+`live` compares the deployed site with the most it has held, kept in a local file:
+  python3 scripts/check_page_inventory.py live https://SITE/ --baseline FILE [--notify SESSION] [--accept TEXT]
+Run it on a timer; it blocks nothing. A removal that was meant is recorded with --accept PATH-TEXT.
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 
 BLOCKS = ("table", "svg", "figure")
@@ -56,7 +64,124 @@ def parse(repo, rev, path):
     return page
 
 
+EXACT = ("svg", "img", "table", "figure", "canvas", "video", "iframe")
+LOOSE = ("marks", "bars", "tr", "words")  # move with fresh data, so only a drop over a quarter counts
+MARKS = ("path", "rect", "circle", "line", "polyline", "polygon")
+
+
+class Content(Page):
+    def __init__(self):
+        super().__init__()
+        self.n = dict.fromkeys(EXACT + LOOSE, 0)
+        self._skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        if tag in ("script", "style"):
+            self._skip += 1
+        key = "marks" if tag in MARKS else tag
+        if key in self.n:
+            self.n[key] += 1
+        if any(re.search(r"(^|[-_])bar([-_]|$)", c) for c in (dict(attrs).get("class") or "").split()):
+            self.n["bars"] += 1
+
+    def handle_data(self, data):
+        super().handle_data(data)
+        if not self._skip:
+            self.n["words"] += len(data.split())
+
+    def handle_endtag(self, tag):
+        super().handle_endtag(tag)
+        if tag in ("script", "style"):
+            self._skip -= 1
+
+
+def measure(html):
+    page = Content()
+    page.feed(html)
+    page.close()
+    return {**page.n, "titles": sorted(t for t in page.titles if t)}
+
+
+def losses(old, new):
+    """What `new` no longer has that `old` had; `new` is None for a page that is gone."""
+    if new is None:
+        return ["page gone"]
+    out = [f"{k} {old[k]} -> {new[k]}" for k in EXACT if new[k] < old.get(k, 0)]
+    out += [f"{k} {old[k]} -> {new[k]}" for k in LOOSE if new[k] < 0.75 * old.get(k, 0)]
+    for t in old["titles"]:
+        if t not in new["titles"] and not any(words(t) and len(words(t) & words(o)) / len(words(t)) >= 0.6 for o in new["titles"]):
+            out.append(f"heading gone: {t}")
+    return out
+
+
+def fetch(url):
+    """The page text, None when the server says it is not there, or an OSError."""
+    req = urllib.request.Request(url, headers={"User-Agent": "content-check", "Cache-Control": "no-cache"})
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 410):
+                return None
+            if attempt == 2:
+                return e
+        except OSError as e:
+            if attempt == 2:
+                return e
+
+
+def live(argv):
+    ap = argparse.ArgumentParser(prog="check_page_inventory.py live")
+    ap.add_argument("url")
+    ap.add_argument("--baseline", required=True)
+    ap.add_argument("--accept", action="append", default=[], help="take today's version of pages containing TEXT")
+    ap.add_argument("--notify", help="crss session to tell when the findings change")
+    a = ap.parse_args(argv)
+    root = a.url.rstrip("/") + "/"
+    try:
+        with open(a.baseline) as f:
+            state = json.load(f)
+    except FileNotFoundError:
+        state = {"pages": {}, "told": []}
+    sitemap = fetch(root + "sitemap.xml")
+    listed = re.findall(r"<loc>\s*([^<\s]+)", sitemap) if isinstance(sitemap, str) else []
+    if not listed:
+        sys.exit(f"check_page_inventory: no sitemap at {root}sitemap.xml: {sitemap}")
+    paths = sorted({u[len(root):] for u in listed if u.startswith(root)} | set(state["pages"]))
+    with ThreadPoolExecutor(6) as pool:
+        texts = dict(zip(paths, pool.map(lambda p: fetch(root + p), paths)))
+    out = []
+    for path, text in texts.items():
+        name = "/" + path
+        if isinstance(text, OSError):
+            out.append(f"{name}: could not fetch: {text}")
+            continue
+        new = measure(text) if text else None
+        old = state["pages"].get(path)
+        lost = [] if old is None or any(t in name for t in a.accept) else losses(old, new)
+        if lost:
+            out.append(f"{name}: {'; '.join(lost)}")
+        elif new:
+            state["pages"][path] = new
+        else:
+            state["pages"].pop(path, None)
+    print("\n".join(out))
+    print(f"{len(out)} page(s) with losses of {len(paths)} checked")
+    if a.notify and out != state["told"]:
+        note = (f"Content check: {len(out)} live page(s) lost content. Restore it, or if meant run --accept. "
+                + " | ".join(out[:5]))
+        if not out or subprocess.run(["crss", "send", a.notify, note]).returncode == 0:
+            state["told"] = out  # an undelivered alert is retried next run
+    with open(a.baseline, "w") as f:
+        json.dump(state, f, indent=0, sort_keys=True)
+    sys.exit(1 if out else 0)
+
+
 def main():
+    if sys.argv[1:2] == ["live"]:
+        return live(sys.argv[2:])
     ap = argparse.ArgumentParser()
     ap.add_argument("base")
     ap.add_argument("head")

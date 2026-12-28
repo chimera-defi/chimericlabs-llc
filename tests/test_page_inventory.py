@@ -25,6 +25,21 @@ def run(repo, base, head):
     )
 
 
+class LiveLosses(unittest.TestCase):
+    PAGE = ('<h2>Speed against the median</h2><svg><rect/><rect/><rect/><rect/></svg><svg></svg>'
+            '<div class="speed-bar"></div><img src="a.png">')
+
+    def test_a_chart_an_emptied_svg_and_a_missing_page_are_losses(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from check_page_inventory import losses, measure
+        old = measure(self.PAGE)
+        self.assertEqual(losses(old, measure(self.PAGE)), [])
+        self.assertEqual(losses(old, measure(self.PAGE.replace("<svg></svg>", ""))), ["svg 2 -> 1"])
+        self.assertEqual(losses(old, measure(self.PAGE.replace("<rect/>", ""))), ["marks 4 -> 0"])
+        self.assertEqual(losses(old, measure(self.PAGE.replace('class="speed-bar"', ""))), ["bars 1 -> 0"])
+        self.assertEqual(losses(old, None), ["page gone"])
+
+
 class PageInventory(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
