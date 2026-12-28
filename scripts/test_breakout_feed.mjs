@@ -74,3 +74,16 @@ const feed = byId.get('feed').all().map(n => n.textContent).join(' | ');
 console.log({meta, flash, feed});
 assert.equal(flash, '+$100');
 assert.match(feed, /\$100 ·/);
+
+// Creator inputs are user-typed: a negative or non-finite goal/share must not print a negative fee or Infinity.
+const fire = (node, type) => { for (const fn of node.listeners[type] ?? []) fn({preventDefault() {}}); };
+byId.get('goal').value = '-1000';
+fire(byId.get('goal'), 'input');
+assert.doesNotMatch(byId.get('consequence').textContent, /-\$|Infinity/);
+byId.get('goal').value = '1e999';
+fire(byId.get('goal'), 'input');
+assert.doesNotMatch(byId.get('consequence').textContent, /Infinity|NaN/);
+byId.get('share').value = '-5';
+fire(byId.get('share'), 'input');
+assert.match(byId.get('consequence').textContent, /get 0% of net/);
+console.log('creator consequence clamps bad goal/share');
