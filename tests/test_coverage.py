@@ -474,6 +474,21 @@ class MeshProof(unittest.TestCase):
             self.assertFalse(any("fewer than 1 images" in g for g in gone), gone)
             self.assertFalse(any("without a src" in g for g in gone), gone)
 
+    def test_check_checklist_reads_img_src_attributes_not_other_attribute_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, mesh, data = self._mini_repo(
+                tmp, '<p><b>1%</b><img alt="see src=/x.jpg"><FIGURE src="/x.jpg"></FIGURE></p>')
+            (repo / "x.jpg").write_text("x")
+            checklist = json.loads((mesh / "checklist.json").read_text())
+            checklist["pages"]["research/meshproof/index.html"]["figures"] = 1
+            (mesh / "checklist.json").write_text(json.dumps(checklist))
+            with patch.object(bm, "ROOT", mesh), patch.object(bm, "repo", repo), \
+                    patch.object(bm, "page", mesh / "index.html"), patch.object(bm, "data", data):
+                gone = bm.check_checklist()
+            self.assertTrue(any("without a src" in g for g in gone), gone)
+            self.assertFalse(any("missing image" in g for g in gone), gone)
+            self.assertFalse(any("fewer than 1 figures" in g for g in gone), gone)
+
     def test_check_checklist_reports_missing_fee_pct_through_a_symlinked_repo_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             real = pathlib.Path(tmp) / "real"
