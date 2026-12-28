@@ -59,7 +59,8 @@ in vec2 vUv; layout(location = 0) out vec4 oFull; layout(location = 1) out vec4 
 const float SE = 14.;
 float deckTop(vec2 xz){
   float hv = texture(hfTex, (xz + vec2(hfP.w, 0.)) * hfP.x).r;
-  hv = covK >= 0. ? mix(hv, sqrt(hv), covK) + .12*covK : (hv + .4*covK) / (1. + .4*covK);   // cover: fill the valleys, or sink them below the slab into gaps
+  float c = (covK > -1e38 && covK < 1e38) ? covK : 0.;
+  hv = c >= 0. ? mix(hv, sqrt(hv), c) + .12*c : (hv + .4*c) / (1. + .4*c);   // cover: fill the valleys, or sink them below the slab into gaps
   float t = hfP.y + hfP.z * hv + min(hv, 0.) * 2.5;
   for(int i = 0; i < 2; i++){ vec4 o = holes[i]; if(o.z > 0.){ float d = length(xz - o.xy) / o.z; t += o.w * (.45*exp(-(d-1.)*(d-1.)*5.) - exp(-d*d*2.2)); } }
   return t;
