@@ -6,11 +6,8 @@ How we taught an open model a new language
 <!-- block: answer_plain -->
 How we trained an open model to write Blood, step by step, with charts and a film.
 
-<!-- block: lede -->
-For anyone curious how a model learns a language it barely knows. No machine-learning background needed.
-
 <!-- block: answer -->
-We took an open model and trained it on [Blood](https://github.com/anomalyco/blood), a brand new programming language. It went from **{{before}} to {{after}} of {{tasks}}** small tasks solved, one try each.
+We trained an open model on [Blood](https://github.com/anomalyco/blood), a new programming language: **{{before}} to {{after}} of {{tasks}}** tasks solved, one try each.
 
 <!-- block: chart_title -->
 Tasks solved, out of {{tasks}}
@@ -69,9 +66,6 @@ Move on to whole programs
 <!-- block: map_9 -->
 Learn by trial and reward
 
-<!-- block: map_loop -->
-Steps 4 to 6 repeat.
-
 <!-- block: did -->
 What we did
 
@@ -82,7 +76,7 @@ What we learned
 Write the test first
 
 <!-- block: s1_what -->
-A test task is one question with hidden checks. Write these before any training. Otherwise you cannot tell learning from memorising.
+Write the questions and hidden checks before training, or you cannot tell learning from memorising.
 
 <!-- block: s1_did -->
 We wrote {{tasks}} tasks. {{algo_tasks}} are general puzzles and {{feature_tasks}} use Blood features. Topics were split into train and test before any task was written.
@@ -93,20 +87,14 @@ Keeping topics apart is not enough on its own. Someone has to read the pairs.
 <!-- block: s1_box_a -->
 Training topics
 
-<!-- block: s1_box_a2 -->
-the model learns from these
-
 <!-- block: s1_box_b -->
 Test topics
-
-<!-- block: s1_box_b2 -->
-kept apart, used only to score
 
 <!-- block: s2_title -->
 Try the model untouched
 
 <!-- block: s2_what -->
-Take a score before you change anything. Every later step has to beat it.
+Score it before you change anything.
 
 <!-- block: s2_did -->
 We used [{{data.base_name}}](https://huggingface.co/thinkingmachines/Inkling-2-Small), an open model from Thinking Machines. Small is only its name. It has {{params_total}} billion parameters, {{params_active}} billion active at a time.
@@ -115,13 +103,13 @@ We used [{{data.base_name}}](https://huggingface.co/thinkingmachines/Inkling-2-S
 It guesses from other languages, and the compiler says no.
 
 <!-- block: grid_before -->
-Out of the box: {{before}} solved. One dot is one task.
+Out of the box: {{before}} solved
 
 <!-- block: s3_title -->
 Try handing it the manual
 
 <!-- block: s3_what -->
-The cheap alternative to training: paste the language manual into every question. Try this first.
+The cheap option: paste the language manual into every question.
 
 <!-- block: s3_did -->
 We pasted in a {{manual_chars}}-character [language guide](https://github.com/chimera-defi/blood-finetune/blob/main/GUIDE.md). We ran it answering at once, and again with time to think. That last run used a hosted service, not the same setup.
@@ -136,13 +124,13 @@ No manual, answers at once
 Manual, answers at once
 
 <!-- block: s3_bar_c -->
-Manual, time to think
+Manual, time to think (hosted service)
 
 <!-- block: s4_title -->
 Write training tasks, let the compiler mark them
 
 <!-- block: s4_what -->
-Training needs worked examples that are right. Nobody has to grade them by hand. The compiler and the tests do it.
+Training needs correct examples. The compiler and tests mark them, not a person.
 
 <!-- block: s4_did -->
 Another model, {{data.teacher_name}}, wrote answers with the manual and several tries. Only answers that passed every test were kept. A failed try followed by a fix also became an example.
@@ -166,7 +154,7 @@ Pass: keep it. Fail: throw it out.
 Train
 
 <!-- block: s5_what -->
-We did not build a model. We adjusted one. A LoRA adapter is a small add-on beside the original model. The original stays frozen and only the add-on changes.
+We adjusted an existing model with a small add-on, a LoRA adapter. The original stays frozen.
 
 <!-- block: s5_did -->
 Round 1 used {{r1_tasks}} checked tasks. Round 2 used {{r2_tasks}}, plus {{fixes}} fixes. Each of these rounds also had {{functions}} functions of public Blood code. [Fireworks](https://fireworks.ai) ran the training on its free tier.
@@ -177,20 +165,14 @@ More passes over a small set soon stop helping.
 <!-- block: lora_a -->
 The original model
 
-<!-- block: lora_a2 -->
-frozen, not changed
-
 <!-- block: lora_b -->
 LoRA adapter
-
-<!-- block: lora_b2 -->
-small, this is what learns
 
 <!-- block: s6_title -->
 Score it on the test tasks
 
 <!-- block: s6_what -->
-Run the same {{tasks}} tasks again. An answer counts only if it compiles and passes every hidden test.
+An answer counts only if it compiles and passes every hidden test.
 
 <!-- block: s6_did -->
 Against the original with the manual, Bloodling won {{won}} tasks and lost {{lost}}.
@@ -226,7 +208,7 @@ Turn a whole number into a Roman numeral. Return an empty string below 1 or abov
 Repeat
 
 <!-- block: s7_what -->
-Score, look at what failed, add examples, then train again from where you stopped.
+Score, study the failures, add examples, train again.
 
 <!-- block: s7_did -->
 We ran four rounds. Rounds 3 and 4 also added whole programs and repaired ones.
@@ -253,7 +235,7 @@ Round 4: {{r4_programs}} programs and {{r4_repairs}} repairs
 Move on to whole programs
 
 <!-- block: s8_what -->
-A whole program reads input and prints an answer. That is much harder than one function.
+A whole program reads input and prints an answer. That is much harder.
 
 <!-- block: s8_did -->
 We scored {{programs}} public problems. We also gave it {{tools}} attempts at small command-line tools.
@@ -289,7 +271,7 @@ Command-line tools: Bloodling solved {{tools_after}} of {{tools}} attempts with 
 Learn by trial and reward
 
 <!-- block: s9_what -->
-So far the model copied good answers. In reinforcement learning, or RL, it writes its own. A program gets a reward of 1 if every test passes, otherwise 0. The model learns to do more of what earns it.
+Now it writes its own answers. Reward is 1 if every test passes, otherwise 0.
 
 <!-- block: s9_did -->
 We started RL on whole programs, continuing from round 4.
@@ -332,12 +314,6 @@ Thinking harder broke a comparison. The original hit the length limit on {{e_cap
 
 <!-- block: w4_fix -->
 We compared both models at the same low thinking effort.
-
-<!-- block: wrong_bad -->
-What happened
-
-<!-- block: wrong_fix -->
-What we did
 
 <!-- block: again_title -->
 If you did this again
@@ -478,9 +454,6 @@ Built on
 <!-- block: back -->
 Back to contents
 
-<!-- block: what -->
-What it is
-
 <!-- block: tok_details -->
 Tokens used, and one real answer
 
@@ -488,31 +461,7 @@ Tokens used, and one real answer
 Original, manual and time to think
 
 <!-- block: grids_title -->
-Test tasks solved. One dot is one task.
-
-<!-- block: bridge_1 -->
-With a test in hand, see what the model can already do.
-
-<!-- block: bridge_2 -->
-It barely knows the language. Try the cheapest fix next.
-
-<!-- block: bridge_3 -->
-The manual helps, but it is re-read every time. So teach the model instead.
-
-<!-- block: bridge_4 -->
-Now there are examples to learn from.
-
-<!-- block: bridge_5 -->
-Training is done. Time for the exam.
-
-<!-- block: bridge_6 -->
-With a score in hand, go round again.
-
-<!-- block: bridge_7 -->
-Small tasks improved. Try bigger ones.
-
-<!-- block: bridge_8 -->
-Next, let it practise on whole programs.
+Test tasks solved
 
 <!-- block: videos_title -->
 Videos
@@ -527,13 +476,13 @@ Source and data
 Built on
 
 <!-- block: v_film -->
-[The film](#film), 55 seconds. It plays on this page.
+[The film](#film), 55 seconds
 
 <!-- block: v_teaser -->
-[The teaser](https://x.com/ChimeraDefi/status/2137017703403851959), a post on X. It plays there.
+[The teaser](https://x.com/ChimeraDefi/status/2137017703403851959), on X
 
 <!-- block: v_short -->
-The short, 18 seconds. The result in one go.
+The short, 18 seconds
 
 <!-- block: posts -->
 - [Teaser post on X](https://x.com/ChimeraDefi/status/2137017703403851959): the first look.
@@ -555,3 +504,6 @@ The short, 18 seconds. The result in one go.
 - [{{data.base_name}}](https://huggingface.co/thinkingmachines/Inkling-2-Small): the open model we started from
 - [Its announcement](https://thinkingmachines.ai/news/inkling-2-small/): by Thinking Machines
 - [Fireworks](https://fireworks.ai): where we trained it
+
+<!-- block: next -->
+Next

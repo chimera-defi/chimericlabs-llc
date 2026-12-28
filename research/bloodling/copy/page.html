@@ -78,6 +78,9 @@
 .art .wrong p { margin-top: var(--space-3); }
 .wrong small { display: block; font: var(--t-label); text-transform: uppercase; color: var(--ink-2); }
 @media (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; } }
+.learn { margin-top: var(--space-4); padding: var(--space-1) var(--space-4) var(--space-3); background: var(--surface); border-left: 4px solid var(--accent-ink); }
+.art .flow li { padding-block: var(--space-2); }
+@media (max-width: 1099px) { .art .toc ul { display: none; } }
 @media (min-width: 1100px) {
 .art { max-width: 62rem; }
 .layout { display: grid; grid-template-columns: 14rem minmax(0, 44rem); column-gap: var(--space-6); align-items: start; }
@@ -108,7 +111,6 @@
 <header class="art-head">
 <p class="fl-label"><time datetime="{{data.date_iso}}">{{data.date}}</time></p>
 <h1>{{text:title}}</h1>
-<p class="art-lede">{{text:lede}}</p>
 </header>
 <p class="answer">{{text:answer}}</p>
 <div class="layout">
@@ -142,73 +144,72 @@ Your browser cannot play this video. <a href="bloodling.mp4">Download it (9 MB).
 </section>
 <section id="map"><h3>{{text:map_title}}</h3>
 <ol class="flow"><li><a href="#s1">1. {{text:map_1}}</a></li><li><a href="#s2">2. {{text:map_2}}</a></li><li><a href="#s3">3. {{text:map_3}}</a></li><li><a href="#s4">4. {{text:map_4}}</a></li><li><a href="#s5">5. {{text:map_5}}</a></li><li><a href="#s6">6. {{text:map_6}}</a></li><li><a href="#s7">7. {{text:map_7}}</a></li><li><a href="#s8">8. {{text:map_8}}</a></li><li><a href="#s9">9. {{text:map_9}}</a></li></ol>
-<p class="small">{{text:map_loop}}</p>
+
 </section>
 <p class="back"><a href="#contents">{{text:back}} &uarr;</a></p></section>
 <section id="part-b" class="part"><h2>{{text:part_b}}</h2>
 <section id="s1" class="step">
 <h3><span class="num">1</span>{{text:s1_title}}</h3>
-<h4>{{text:what}}</h4>
 {{copy:s1_what}}
-<div class="boxes"><div><strong>{{text:s1_box_a}}</strong><span>{{text:s1_box_a2}}</span></div><div><strong>{{text:s1_box_b}}</strong><span>{{text:s1_box_b2}}</span></div></div>
-<div class="pair"><div><h4>{{text:did}}</h4>{{copy:s1_did}}</div><div class="learn"><h4>{{text:learned}}</h4>{{copy:s1_learned}}</div></div>
-<p class="bridge"><a href="#s2">{{text:bridge_1}} &darr;</a></p>
+<div class="boxes"><div><strong>{{text:s1_box_a}}</strong></div><div><strong>{{text:s1_box_b}}</strong></div></div>
+<div class="learn"><h4>{{text:learned}}</h4>{{copy:s1_learned}}</div>
+<details><summary>{{text:did}}</summary>{{copy:s1_did}}</details>
+<p class="bridge"><a href="#s2">{{text:next}}: {{text:toc_2}} &darr;</a></p>
 </section>
 <section id="s2" class="step">
 <h3><span class="num">2</span>{{text:s2_title}}</h3>
-<h4>{{text:what}}</h4>
 {{copy:s2_what}}
 <figure class="dots "><figcaption>{{text:grid_before}}</figcaption><div class="grid" data-grid="grid_before" role="img" aria-label="{{plain:grid_before}}"></div></figure>
-<div class="pair"><div><h4>{{text:did}}</h4>{{copy:s2_did}}</div><div class="learn"><h4>{{text:learned}}</h4>{{copy:s2_learned}}</div></div>
-<p class="bridge"><a href="#s3">{{text:bridge_2}} &darr;</a></p>
+<div class="learn"><h4>{{text:learned}}</h4>{{copy:s2_learned}}</div>
+<details><summary>{{text:did}}</summary>{{copy:s2_did}}</details>
+<p class="bridge"><a href="#s3">{{text:next}}: {{text:toc_3}} &darr;</a></p>
 </section>
 <section id="s3" class="step">
 <h3><span class="num">3</span>{{text:s3_title}}</h3>
-<h4>{{text:what}}</h4>
 {{copy:s3_what}}
 <figure><figcaption>{{text:chart_title}}</figcaption><div class="bar "><span class="bar-l">{{text:s3_bar_a}}</span><span class="bar-t"><i style="width:{{w_before}}%"></i></span><b>{{before}}</b></div>
 <div class="bar "><span class="bar-l">{{text:s3_bar_b}}</span><span class="bar-t"><i style="width:{{w_manual_at_once}}%"></i></span><b>{{manual_at_once}}</b></div>
 <div class="bar hot"><span class="bar-l">{{text:s3_bar_c}}</span><span class="bar-t"><i style="width:{{w_manual_think}}%"></i></span><b>{{manual_think}}</b></div>
 </figure>
-<div class="pair"><div><h4>{{text:did}}</h4>{{copy:s3_did}}</div><div class="learn"><h4>{{text:learned}}</h4>{{copy:s3_learned}}</div></div>
-<p class="bridge"><a href="#s4">{{text:bridge_3}} &darr;</a></p>
+<div class="learn"><h4>{{text:learned}}</h4>{{copy:s3_learned}}</div>
+<details><summary>{{text:did}}</summary>{{copy:s3_did}}</details>
+<p class="bridge"><a href="#s4">{{text:next}}: {{text:toc_4}} &darr;</a></p>
 </section>
 <section id="s4" class="step">
 <h3><span class="num">4</span>{{text:s4_title}}</h3>
-<h4>{{text:what}}</h4>
 {{copy:s4_what}}
 <ol class="flow"><li>{{text:flow_1}}</li><li>{{text:flow_2}}</li><li>{{text:flow_3}}</li><li>{{text:flow_4}}</li></ol>
-<div class="pair"><div><h4>{{text:did}}</h4>{{copy:s4_did}}</div><div class="learn"><h4>{{text:learned}}</h4>{{copy:s4_learned}}</div></div>
-<p class="bridge"><a href="#s5">{{text:bridge_4}} &darr;</a></p>
+<div class="learn"><h4>{{text:learned}}</h4>{{copy:s4_learned}}</div>
+<details><summary>{{text:did}}</summary>{{copy:s4_did}}</details>
+<p class="bridge"><a href="#s5">{{text:next}}: {{text:toc_5}} &darr;</a></p>
 </section>
 <section id="s5" class="step">
 <h3><span class="num">5</span>{{text:s5_title}}</h3>
-<h4>{{text:what}}</h4>
 {{copy:s5_what}}
-<div class="boxes lora"><div><strong>{{text:lora_a}}</strong><span>{{text:lora_a2}}</span></div><div><strong>{{text:lora_b}}</strong><span>{{text:lora_b2}}</span></div></div>
-<div class="pair"><div><h4>{{text:did}}</h4>{{copy:s5_did}}</div><div class="learn"><h4>{{text:learned}}</h4>{{copy:s5_learned}}</div></div>
-<p class="bridge"><a href="#s6">{{text:bridge_5}} &darr;</a></p>
+<div class="boxes lora"><div><strong>{{text:lora_a}}</strong></div><div><strong>{{text:lora_b}}</strong></div></div>
+<div class="learn"><h4>{{text:learned}}</h4>{{copy:s5_learned}}</div>
+<details><summary>{{text:did}}</summary>{{copy:s5_did}}</details>
+<p class="bridge"><a href="#s6">{{text:next}}: {{text:toc_6}} &darr;</a></p>
 </section>
 <section id="s6" class="step">
 <h3><span class="num">6</span>{{text:s6_title}}</h3>
-<h4>{{text:what}}</h4>
 {{copy:s6_what}}
 <figure aria-label="{{plain:grids_title}}"><figcaption>{{text:grids_title}}</figcaption><div class="boards">
 <div class="dots"><p class="small">{{text:grid_manual}}</p><div class="grid" data-grid="grid_manual" role="img" aria-label="{{plain:grid_manual}}"></div></div>
 <div class="dots hot"><p class="small">{{text:grid_after}}</p><div class="grid" data-grid="grid_after" role="img" aria-label="{{plain:grid_after}}"></div></div>
 </div></figure>
-<div class="pair"><div><h4>{{text:did}}</h4>{{copy:s6_did}}</div><div class="learn"><h4>{{text:learned}}</h4>{{copy:s6_learned}}</div></div>
+<div class="learn"><h4>{{text:learned}}</h4>{{copy:s6_learned}}</div>
+<details><summary>{{text:did}}</summary>{{copy:s6_did}}</details>
 <details><summary>{{text:tok_details}}</summary><figure><figcaption>{{text:tok_title}}</figcaption><div class="bar "><span class="bar-l">{{text:tok_before}}</span><span class="bar-t"><i style="width:{{w_tok_before}}%"></i></span><b>{{tok_before}}</b></div>
 <div class="bar "><span class="bar-l">{{text:tok_manual}}</span><span class="bar-t"><i style="width:{{w_tok_manual}}%"></i></span><b>{{tok_manual}}</b></div>
 <div class="bar hot"><span class="bar-l">{{text:tok_after}}</span><span class="bar-t"><i style="width:{{w_tok_after}}%"></i></span><b>{{tok_after}}</b></div>
 </figure>
 <p class="small">{{text:tok_note}}</p>
 <h4>{{text:example_title}}</h4>{{copy:example_task}}<pre><code>{{data.example}}</code></pre></details>
-<p class="bridge"><a href="#s7">{{text:bridge_6}} &darr;</a></p>
+<p class="bridge"><a href="#s7">{{text:next}}: {{text:toc_7}} &darr;</a></p>
 </section>
 <section id="s7" class="step">
 <h3><span class="num">7</span>{{text:s7_title}}</h3>
-<h4>{{text:what}}</h4>
 {{copy:s7_what}}
 <figure><figcaption>{{text:rounds_title}}</figcaption>
 <div class="round"><p>{{text:round_1}}</p><div class="bar mini"><span class="bar-t"><i style="width:{{w_r1_p1}}%"></i></span><b>{{r1_p1}}</b></div><div class="bar mini"><span class="bar-t"><i style="width:{{w_r1_p2}}%"></i></span><b>{{r1_p2}}</b></div><div class="bar mini"><span class="bar-t"><i style="width:{{w_r1_p3}}%"></i></span><b>{{r1_p3}}</b></div></div>
@@ -216,12 +217,12 @@ Your browser cannot play this video. <a href="bloodling.mp4">Download it (9 MB).
 <div class="round"><p>{{text:round_3}}</p><div class="bar mini"><span class="bar-t"><i style="width:{{w_r3_p1}}%"></i></span><b>{{r3_p1}}</b></div><div class="bar mini"><span class="bar-t"><i style="width:{{w_r3_p2}}%"></i></span><b>{{r3_p2}}</b></div></div>
 <div class="round"><p>{{text:round_4}}</p><div class="bar mini hot"><span class="bar-t"><i style="width:{{w_r4_p1}}%"></i></span><b>{{r4_p1}}</b></div><div class="bar mini hot"><span class="bar-t"><i style="width:{{w_r4_p2}}%"></i></span><b>{{r4_p2}}</b></div></div>
 </figure>
-<div class="pair"><div><h4>{{text:did}}</h4>{{copy:s7_did}}</div><div class="learn"><h4>{{text:learned}}</h4>{{copy:s7_learned}}</div></div>
-<p class="bridge"><a href="#s8">{{text:bridge_7}} &darr;</a></p>
+<div class="learn"><h4>{{text:learned}}</h4>{{copy:s7_learned}}</div>
+<details><summary>{{text:did}}</summary>{{copy:s7_did}}</details>
+<p class="bridge"><a href="#s8">{{text:next}}: {{text:toc_8}} &darr;</a></p>
 </section>
 <section id="s8" class="step">
 <h3><span class="num">8</span>{{text:s8_title}}</h3>
-<h4>{{text:what}}</h4>
 {{copy:s8_what}}
 <figure><figcaption>{{text:whole_a}}</figcaption><div class="bar "><span class="bar-l">{{text:whole_before}}</span><span class="bar-t"><i style="width:{{w_p_think_before}}%"></i></span><b>{{p_think_before}}</b></div>
 <div class="bar hot"><span class="bar-l">{{text:whole_after}}</span><span class="bar-t"><i style="width:{{w_p_think_after}}%"></i></span><b>{{p_think_after}}</b></div>
@@ -232,31 +233,32 @@ Your browser cannot play this video. <a href="bloodling.mp4">Download it (9 MB).
 <div class="bar hot"><span class="bar-l">{{text:whole_r4}}</span><span class="bar-t"><i style="width:{{w_p_r4}}%"></i></span><b>{{p_r4}}</b></div>
 </figure>
 {{copy:tools_line}}
-<div class="pair"><div><h4>{{text:did}}</h4>{{copy:s8_did}}</div><div class="learn"><h4>{{text:learned}}</h4>{{copy:s8_learned}}</div></div>
-<p class="bridge"><a href="#s9">{{text:bridge_8}} &darr;</a></p>
+<div class="learn"><h4>{{text:learned}}</h4>{{copy:s8_learned}}</div>
+<details><summary>{{text:did}}</summary>{{copy:s8_did}}</details>
+<p class="bridge"><a href="#s9">{{text:next}}: {{text:toc_9}} &darr;</a></p>
 </section>
 <section id="s9" class="step">
 <h3><span class="num">9</span>{{text:s9_title}}</h3>
-<h4>{{text:what}}</h4>
 {{copy:s9_what}}
 <ol class="flow"><li>{{text:rl_1}}</li><li>{{text:rl_2}}</li><li>{{text:rl_3}}</li><li>{{text:rl_4}}</li></ol><p class="status">{{text:rl_status}}</p>
-<div class="pair"><div><h4>{{text:did}}</h4>{{copy:s9_did}}</div><div class="learn"><h4>{{text:learned}}</h4>{{copy:s9_learned}}</div></div>
+<div class="learn"><h4>{{text:learned}}</h4>{{copy:s9_learned}}</div>
+<details><summary>{{text:did}}</summary>{{copy:s9_did}}</details>
 
 </section>
 <p class="back"><a href="#contents">{{text:back}} &uarr;</a></p></section>
 <section id="part-c" class="part"><h2>{{text:part_c}}</h2>
-<section id="wrong"><h3>{{text:wrong_title}}</h3><ul class="wrong"><li><small>{{text:wrong_bad}}</small><strong>{{text:w2_bad}}</strong><p><small>{{text:wrong_fix}}</small>{{text:w2_fix}}</p></li>
-<li><small>{{text:wrong_bad}}</small><strong>{{text:w3_bad}}</strong><p><small>{{text:wrong_fix}}</small>{{text:w3_fix}}</p></li>
-<li><small>{{text:wrong_bad}}</small><strong>{{text:w4_bad}}</strong><p><small>{{text:wrong_fix}}</small>{{text:w4_fix}}</p></li></ul></section>
+<section id="wrong"><h3>{{text:wrong_title}}</h3><ul class="wrong"><li><strong>{{text:w2_bad}}</strong><p>{{text:w2_fix}}</p></li>
+<li><strong>{{text:w3_bad}}</strong><p>{{text:w3_fix}}</p></li>
+<li><strong>{{text:w4_bad}}</strong><p>{{text:w4_fix}}</p></li></ul></section>
 <section id="again"><h3>{{text:again_title}}</h3>{{copy:again}}</section>
-<section id="words"><h3>{{text:words_title}}</h3><dl><dt>{{text:t_model}}</dt><dd>{{text:d_model}}</dd>
+<section id="words"><details><summary>{{text:words_title}}</summary><dl><dt>{{text:t_model}}</dt><dd>{{text:d_model}}</dd>
 <dt>{{text:t_param}}</dt><dd>{{text:d_param}}</dd>
 <dt>{{text:t_token}}</dt><dd>{{text:d_token}}</dd>
 <dt>{{text:t_prompt}}</dt><dd>{{text:d_prompt}}</dd>
 <dt>{{text:t_finetune}}</dt><dd>{{text:d_finetune}}</dd>
 <dt>{{text:t_compiler}}</dt><dd>{{text:d_compiler}}</dd>
 <dt>{{text:t_pass}}</dt><dd>{{text:d_pass}}</dd>
-<dt>{{text:t_think}}</dt><dd>{{text:d_think}}</dd></dl></section>
+<dt>{{text:t_think}}</dt><dd>{{text:d_think}}</dd></dl></details></section>
 <p class="back"><a href="#contents">{{text:back}} &uarr;</a></p></section>
 <section id="links" class="part"><h2>{{text:part_d}}</h2>
 <section id="videos"><h3>{{text:videos_title}}</h3>
