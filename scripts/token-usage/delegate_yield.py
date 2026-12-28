@@ -422,14 +422,13 @@ def _git_out(common, args, input_text=None):
 def _common_git_dirs(swarm_dir, repo=None):
     dirs = set()
     def add_gitfile(path):
-        if os.path.islink(path):
-            return
-        if not (repo and path == os.path.join(repo, ".git")) and os.path.islink(os.path.dirname(path)):
-            return
+        try: path = os.fspath(check_input(path))
+        except (OSError, ValueError): return
         if os.path.isdir(path): dirs.add(os.path.abspath(path)); return
         if not os.path.isfile(path): return
-        try: text = open(path, encoding="utf-8").read().strip()
-        except OSError: return
+        try:
+            with check_input(path).open(encoding="utf-8") as fh: text = fh.read().strip()
+        except (OSError, ValueError): return
         m = re.match(r"gitdir:\s*(.+)$", text)
         if not m: return
         p = os.path.abspath(os.path.join(os.path.dirname(path), m.group(1)))
