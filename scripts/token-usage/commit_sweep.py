@@ -147,30 +147,37 @@ def sweep_store(common, d, cache):
     for ref in ("refs/heads/main", "refs/heads/master", "refs/remotes/origin/main", "refs/remotes/origin/master"):
         if git(d, "rev-parse", "--verify", "-q", ref).returncode == 0:
             main |= set(git_ok(d, "rev-list", "--no-merges", ref).split())
-    rs, us = "\x1e", "\x1f"
-    fmt = rs + us.join(["%H", "%P", "%an", "%ae", "%aI", "%s", "%B"]) + us + "END"
+    # NUL separators and -z numstat: git metadata and paths cannot inject rows or fake diff lines.
+    nul = "%x00"
+    fmt = nul + nul.join(["%H", "%P", "%an", "%ae", "%aI", "%s", "%B"]) + nul + "END"
     shas = git_ok(d, "rev-list", "--branches", "--remotes", "--tags", *sorted(set(tips))).split()
     for k in set(cache) - set(shas):
         del cache[k]  # history was rewritten or a ref was deleted
     new = [h for h in shas if h not in cache]
     out = ""
     if new:
-        p = subprocess.run(["git", "-C", d, "log", "--no-walk", "--stdin", "--no-renames", "--numstat", "--format=" + fmt], input="\n".join(new) + "\n",
+        p = subprocess.run(["git", "-C", d, "log", "--no-walk", "--stdin", "--no-renames", "--numstat", "-z", "--format=" + fmt], input="\n".join(new) + "\n",
                            capture_output=True, text=True, errors="replace", timeout=1500, check=False)
         if p.returncode != 0:
             raise RuntimeError(f"git log failed in {d}: {p.stderr.strip()[:200]}")
         out = p.stdout
-    for rec in out.split(rs)[1:]:
-        head, _, stat = rec.partition(us + "END")
-        f = head.split(us)
-        if len(f) < 7 or "\0" in f[0]:
-            continue
-        sha, parents, author, email, adate, subject, body = f[0], f[1].split(), f[2], f[3], f[4], f[5], us.join(f[6:])
+    tokens = out.split("\0")
+    i = 1 if tokens and tokens[0] == "" else 0
+    while i < len(tokens) and tokens[i]:
+        if i + 8 > len(tokens) or tokens[i + 7] != "END":
+            raise RuntimeError(f"git log returned a malformed record in {d}")
+        sha, parents, author, email, adate, subject, body = tokens[i], tokens[i + 1].split(), tokens[i + 2], tokens[i + 3], tokens[i + 4], tokens[i + 5], tokens[i + 6]
+        i += 8
+        stat = []
+        while i < len(tokens) and tokens[i]:
+            stat.append(tokens[i])
+            i += 1
+        i += 1  # empty token after the previous record's NUL terminator
         add = dict.fromkeys(CATS, 0)
         rem = dict.fromkeys(CATS, 0)
         files = binary = 0
-        for l in stat.strip().splitlines():
-            x = l.split("\t")
+        for entry in stat:
+            x = entry.lstrip("\n").split("\t", 2)
             if len(x) != 3:
                 continue
             files += 1
