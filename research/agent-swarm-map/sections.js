@@ -31,7 +31,7 @@ function initSections() {
   const replayData = function () { return load("REPLAY", "data/replay.js"); };
   let full = null;
   function replay() {
-    return full || (full = replayData().then(() => { const box = $("replay-mount"); window.mountReplay(box, $(box.dataset.more)); motion(box.querySelector(".rp-stage"), $("rp-play"), window.replayView.begin); window.drawProviders(); }, () => { full = null; failed($("replay-mount")); }));
+    return full || (full = replayData().then(() => { const box = $("replay-mount"); window.mountReplay(box, $(box.dataset.more)); motion(box.querySelector(".rp-stage"), $("rp-play"), window.replayView.begin); }, () => { full = null; failed($("replay-mount")); }));
   }
   function mycelium() {
     return Promise.all([replayData(), load("mountMycelium", "mycelium.js")]).then(() => { window.mountMycelium($("myc-mount")); motion($("myc-mount").querySelector(".my-stage"), $("myc-play")); }, () => { failed($("myc-mount")); });
@@ -151,7 +151,7 @@ function initSections() {
 
   // paper shows every section
   let shut = [];
-  window.addEventListener("beforeprint", () => { shut = Array.prototype.slice.call(document.querySelectorAll("details:not([open])")); shut.forEach((d) => { d.open = true; }); work(); replay(); mycelium(); });
+  window.addEventListener("beforeprint", () => { shut = Array.prototype.slice.call(document.querySelectorAll("details:not([open])")); shut.forEach((d) => { d.open = true; }); work(); tokens(); replay(); mycelium(); });
   window.addEventListener("afterprint", () => { shut.forEach((d) => { d.open = false; }); });
 }
 initSections();
