@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bloodling: the film — ChimericLabs</title>
-<meta name="description" content="Bloodling is an open model fine-tuned to write Blood. A 55-second film.">
+<title>How we taught an open model a new language — ChimericLabs</title>
+<meta name="description" content="How we trained an open model to write Blood, step by step, with charts and a film.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/bloodling/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,25 +14,69 @@
 <link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
 <link rel="stylesheet" href="../../assets/site.css">
 <link rel="stylesheet" href="../../assets/article.css">
-<style>.film.tall { display: block; width: 100%; height: auto; max-width: 30rem; margin: var(--space-4) auto 0; border: 1px solid var(--line); }
-.art h2 { margin-top: var(--space-6); }</style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/bloodling/", "description": "Bloodling is an open model fine-tuned to write Blood. A 55-second film.", "inLanguage": "en", "headline": "Bloodling", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<style>
+.art { max-width: 44rem; }
+.film.tall { display: block; width: 100%; height: auto; max-width: 24rem; margin: var(--space-4) auto 0; border: 1px solid var(--line); }
+.art section { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+.art .answer { font-size: 1.25rem; }
+.num { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-right: var(--space-3); vertical-align: .15em; background: var(--ink); color: var(--bg); font: 700 1rem var(--f-mono); }
+.toc h2 { margin-top: var(--space-6); }
+.toc ol { columns: 2 16rem; padding-left: 1.4rem; }
+.art .toc li { margin: .6rem 0; break-inside: avoid; }
+.art figure { margin: var(--space-5) 0 0; }
+.art figcaption { font-size: .875rem; color: var(--ink-2); }
+.bar { display: grid; grid-template-columns: 1fr 4rem; align-items: center; column-gap: var(--space-3); margin-top: var(--space-3); }
+.bar-l { grid-column: 1 / -1; font-size: .875rem; }
+.bar-t { display: block; height: 1.5rem; background: var(--surface-2); }
+.bar-t i { display: block; height: 100%; min-width: 2px; background: var(--chart-3); }
+.bar b { font: 700 1.125rem var(--f-mono); text-align: right; }
+.bar.hot i { background: var(--chart-1); } .bar.hot b { color: var(--accent-ink); }
+.bar.mini { margin-top: var(--space-1); } .bar.mini .bar-t { height: .75rem; } .bar.mini b { font-size: .875rem; }
+.art .round p { font-size: .875rem; }
+.pair { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+.pair > div { padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--line); }
+.pair > .learn { border-left: 4px solid var(--accent-ink); }
+.art .pair h3 { margin: 0; } .art .pair p { margin-top: var(--space-2); }
+.art .flow { list-style: none; margin: var(--space-4) 0 0; padding: 0; }
+.art .flow li { position: relative; margin: 0 0 1.5rem; padding: var(--space-3) var(--space-4); border: 1.5px solid var(--ink); background: var(--surface); font-weight: 600; }
+.art .flow li:not(:last-child)::after { content: "↓"; position: absolute; left: 1.25rem; bottom: -1.55rem; line-height: 1.5rem; }
+.art .flow li a { display: block; min-height: 1.75rem; text-decoration: none; }
+.boxes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-4); }
+.boxes div { padding: var(--space-4) var(--space-3); border: 1.5px solid var(--ink); background: var(--surface); }
+.boxes div + div { border-style: dashed; border-color: var(--accent-ink); }
+.boxes strong, .boxes span { display: block; } .boxes span { font-size: .875rem; color: var(--ink-2); }
+.boxes.lora { grid-template-columns: 3fr 2fr; } .boxes.lora div + div { border-style: solid; border-width: 3px; }
+.grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; max-width: 18rem; margin-top: var(--space-2); }
+.grid i { aspect-ratio: 1; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
+.grid i.on { background: var(--chart-3); border-color: var(--chart-3); }
+.art pre, .art pre code { font-size: .75rem; }
+.art #links li { margin-top: var(--space-3); }
+.hot .grid i.on { background: var(--chart-1); border-color: var(--chart-1); }
+.art .status { padding: var(--space-4); border: 3px dashed var(--accent-ink); font-weight: 700; text-align: center; }
+.art .wrong { list-style: none; padding: 0; }
+.art .wrong li { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--line); }
+.art .wrong p { margin-top: var(--space-3); }
+.wrong small { display: block; font: var(--t-label); text-transform: uppercase; color: var(--ink-2); }
+@media (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; } }
+</style>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/bloodling/", "description": "How we trained an open model to write Blood, step by step, with charts and a film.", "inLanguage": "en", "headline": "How we taught an open model a new language", "datePublished": "2026-12-30", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
-<meta property="og:title" content="Bloodling: the film">
-<meta property="og:description" content="Bloodling is an open model fine-tuned to write Blood. A 55-second film.">
+<meta property="og:title" content="How we taught an open model a new language — ChimericLabs">
+<meta property="og:description" content="How we trained an open model to write Blood, step by step, with charts and a film.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/bloodling/">
-<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-bloodling.jpg?v=6926bcab">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-bloodling.jpg?v=b6329641">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
-<meta property="og:image:alt" content="Bloodling: the film">
+<meta property="og:image:alt" content="How we taught an open model a new language — ChimericLabs">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Bloodling: the film">
-<meta name="twitter:description" content="Bloodling is an open model fine-tuned to write Blood. A 55-second film.">
-<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-bloodling.jpg?v=6926bcab">
-<meta name="twitter:image:alt" content="Bloodling: the film">
+<meta name="twitter:title" content="How we taught an open model a new language — ChimericLabs">
+<meta name="twitter:description" content="How we trained an open model to write Blood, step by step, with charts and a film.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-bloodling.jpg?v=b6329641">
+<meta name="twitter:image:alt" content="How we taught an open model a new language — ChimericLabs">
 <link rel="stylesheet" href="../../assets/share.css">
+<link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
 </head>
@@ -53,14 +97,23 @@
 
 <main class="art-wrap">
 <nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">&larr; Research</a></nav>
-
 <article class="art" id="article">
 <header class="art-head">
-<p class="fl-label">Film &middot; <time datetime="2026-12-30">30 Dec 2026</time></p>
-<h1>Bloodling</h1>
-<p class="art-lede">We took <a href="https://huggingface.co/thinkingmachines/Inkling-2-Small">Inkling 2 Small</a>, an open model from Thinking Machines, and fine-tuned it on <a href="https://github.com/anomalyco/blood">Blood</a> code. Reinforcement learning on whole programs started on 28 December and has not been scored.</p>
+<p class="fl-label"><time datetime="2026-12-30">30 Dec 2026</time></p>
+<h1>How we taught an open model a new language</h1>
+<p class="art-lede">For anyone curious how a model learns a language it barely knows. No machine-learning background needed.</p>
 </header>
-
+<p class="answer">We took an open model and trained it on <a href="https://github.com/anomalyco/blood">Blood</a>, a brand new programming language. It went from <strong>9 to 105 of 129</strong> small tasks solved, one try each.</p>
+<ul><li>Out of the box, it solved 9.</li><li>Handed the manual, with time to think, it solved 86.</li><li>After training, without the manual, it solved 105.</li></ul>
+<figure aria-label="Tasks solved, out of 129">
+<figcaption>Tasks solved, out of 129</figcaption>
+<div class="bar "><span class="bar-l">Out of the box</span><span class="bar-t"><i style="width:7.0%"></i></span><b>9</b></div>
+<div class="bar "><span class="bar-l">With the manual and time to think</span><span class="bar-t"><i style="width:66.7%"></i></span><b>86</b></div>
+<div class="bar hot"><span class="bar-l">After training, no manual</span><span class="bar-t"><i style="width:81.4%"></i></span><b>105</b></div>
+</figure>
+<p class="small">We call the trained model Bloodling. 7 test tasks are close to training material. On the other 122 it goes 9 to 98.</p>
+<nav class="toc" aria-label="Contents"><h2>Contents</h2><ol><li><a href="#film">The film</a></li><li><a href="#map">The whole process in one picture</a></li><li><a href="#s1">Write the test first</a></li><li><a href="#s2">Try the model untouched</a></li><li><a href="#s3">Try handing it the manual</a></li><li><a href="#s4">Write training tasks, let the compiler mark them</a></li><li><a href="#s5">Train</a></li><li><a href="#s6">Score it on the test tasks</a></li><li><a href="#s7">Repeat</a></li><li><a href="#s8">Move on to whole programs</a></li><li><a href="#s9">Learn by trial and reward</a></li><li><a href="#wrong">What went wrong, and what we changed</a></li><li><a href="#again">If you did this again</a></li><li><a href="#words">Words explained</a></li><li><a href="#links">Everything in one place</a></li></ol></nav>
+<section id="film"><h2>The film</h2>
 <video class="film tall" aria-label="Bloodling, 55-second film" controls preload="none" playsinline poster="poster.jpg" width="1080" height="1350">
 <source src="bloodling.mp4" type="video/mp4">
 Your browser cannot play this video. <a href="bloodling.mp4">Download it (9 MB).</a>
@@ -74,23 +127,149 @@ Your browser cannot play this video. <a href="bloodling.mp4">Download it (9 MB).
 <!-- /share:bar -->
 
 
-<p>Before training, the model solved 9 of 129 small Blood tasks. After training (round 4), Bloodling solves 105, one try each, with no manual in either prompt. The original model, given a 47,000-character manual and time to think, solves 86.</p>
-<p>Bloodling uses 727 tokens per solved task against 31,519 for that run with the manual: 43 times fewer. On the 122 tasks not close to training material, it goes from 9 before to 98 after.</p>
-<p>Whole programs are still weaker. On 100 public problems, both with the manual and thinking first, the model solved 45 before training and 65 after.</p>
-<p><a href="https://github.com/chimera-defi/blood-finetune">Scores, answers and code on GitHub &rarr;</a></p>
+<p class="small">AI video: Seedance 2.5. First frame: Seedream 5.0 Pro. Music: Lyria 3.5. Voice: Chatterbox (AI).</p></section>
+<section id="map"><h2>The whole process in one picture</h2>
+<ol class="flow"><li><a href="#s1">1. Write test tasks, and lock them away</a></li><li><a href="#s2">2. Try the model untouched</a></li><li><a href="#s3">3. Try handing it the manual</a></li><li><a href="#s4">4. Write training tasks, let the compiler mark answers</a></li><li><a href="#s5">5. Train</a></li><li><a href="#s6">6. Score on the test tasks</a></li><li><a href="#s7">7. Repeat with more examples</a></li><li><a href="#s8">8. Move on to whole programs</a></li><li><a href="#s9">9. Learn by trial and reward</a></li></ol>
+<p class="small">Steps 4 to 6 repeat. We did four rounds.</p></section>
+<section id="s1">
+<h2><span class="num">1</span>Write the test first</h2>
+<p>A test task is one question with hidden checks. Write these before any training. Otherwise you cannot tell learning from memorising.</p>
+<div class="boxes"><div><strong>Training topics</strong><span>the model learns from these</span></div><div><strong>Test topics</strong><span>kept apart, used only to score</span></div></div>
+<div class="pair"><div><h3>What we did</h3><p>We wrote 129 tasks. 92 are general puzzles and 37 use Blood features. Topics were split into train and test before any task was written.</p></div><div class="learn"><h3>What we learned</h3><p>Keeping topics apart was not enough. A later reading found 7 test tasks too close to training material.</p></div></div>
+</section>
+<section id="s2">
+<h2><span class="num">2</span>Try the model untouched</h2>
+<p>Take a score before you change anything. Every later step has to beat it.</p>
+<figure class="dots "><figcaption>Out of the box: 9 solved. One dot is one task.</figcaption><div class="grid" data-grid="grid_before" role="img" aria-label="Out of the box: 9 solved. One dot is one task."></div></figure>
 
-<h2 id="credits">Credits</h2>
-<p>AI video: Seedance 2.5. First frame: Seedream 5.0 Pro. Music: Lyria 3.5. Voice: Chatterbox (AI).</p>
-<p class="small">Not affiliated with or endorsed by any company named.</p>
-<p class="small">On behalf of ChimericLabs.</p>
+<div class="pair"><div><h3>What we did</h3><p>We used <a href="https://huggingface.co/thinkingmachines/Inkling-2-Small">Inkling 2 Small</a>, an open model from Thinking Machines. Small is only its name. It has 594 billion parameters, 17 billion active at a time.</p></div><div class="learn"><h3>What we learned</h3><p>Out of the box it solved 9 of 129. It guesses from other languages, and the compiler says no.</p></div></div>
+</section>
+<section id="s3">
+<h2><span class="num">3</span>Try handing it the manual</h2>
+<p>The cheap alternative to training: paste the language manual into every question. Try this first.</p>
+<figure><figcaption>Tasks solved, out of 129</figcaption><div class="bar "><span class="bar-l">No manual, answers at once</span><span class="bar-t"><i style="width:7.0%"></i></span><b>9</b></div>
+<div class="bar "><span class="bar-l">Manual, answers at once</span><span class="bar-t"><i style="width:28.7%"></i></span><b>37</b></div>
+<div class="bar hot"><span class="bar-l">Manual, time to think</span><span class="bar-t"><i style="width:66.7%"></i></span><b>86</b></div>
+</figure>
+<div class="pair"><div><h3>What we did</h3><p>We pasted in a 47,000-character <a href="https://github.com/chimera-defi/blood-finetune/blob/main/GUIDE.md">language guide</a>. We ran it answering at once, and again with time to think.</p></div><div class="learn"><h3>What we learned</h3><p>The manual helps a lot. But the model has to read it again for every answer.</p></div></div>
+</section>
+<section id="s4">
+<h2><span class="num">4</span>Write training tasks, let the compiler mark them</h2>
+<p>Training needs worked examples that are right. Nobody has to grade them by hand. The compiler and the tests do it.</p>
+<ol class="flow"><li>A model writes an answer</li><li>Blood compiles it</li><li>Hidden tests run</li><li>Pass: keep it. Fail: throw it out.</li></ol>
+<div class="pair"><div><h3>What we did</h3><p>Another model, DeepSeek V4.1 Flash, wrote answers with the manual and several tries. Only answers that passed every test were kept. A failed try followed by a fix also became an example.</p></div><div class="learn"><h3>What we learned</h3><p>A compiler is a strict, automatic teacher. A language with a compiler and tests can grow its own training data.</p></div></div>
+</section>
+<section id="s5">
+<h2><span class="num">5</span>Train</h2>
+<p>We did not build a model. We adjusted one. A LoRA adapter is a small add-on beside the original model. The original stays frozen and only the add-on changes.</p>
+<div class="boxes lora"><div><strong>The original model</strong><span>frozen, not changed</span></div><div><strong>LoRA adapter</strong><span>small, this is what learns</span></div></div>
+<div class="pair"><div><h3>What we did</h3><p>Round 1 used 18 checked tasks. Round 2 used 302, plus 96 fixes. Each of these rounds also had 300 functions of public Blood code. <a href="https://fireworks.ai">Fireworks</a> ran the training on its free tier.</p></div><div class="learn"><h3>What we learned</h3><p>A pass is one trip through all the examples. More passes over a small set soon stop helping.</p></div></div>
+</section>
+<section id="s6">
+<h2><span class="num">6</span>Score it on the test tasks</h2>
+<p>Run the same 129 tasks again. An answer counts only if it compiles and passes every hidden test.</p>
+<figure class="dots "><figcaption>Out of the box: 9 solved. One dot is one task.</figcaption><div class="grid" data-grid="grid_before" role="img" aria-label="Out of the box: 9 solved. One dot is one task."></div></figure>
+<figure class="dots "><figcaption>Original with manual and time to think.</figcaption><div class="grid" data-grid="grid_manual" role="img" aria-label="Original with manual and time to think."></div></figure>
+<figure class="dots hot"><figcaption>Bloodling, no manual: 105 solved.</figcaption><div class="grid" data-grid="grid_after" role="img" aria-label="Bloodling, no manual: 105 solved."></div></figure>
+<figure><figcaption>Tokens used per solved task, failed tries included</figcaption><div class="bar "><span class="bar-l">Out of the box, no manual</span><span class="bar-t"><i style="width:29.8%"></i></span><b>9,389</b></div>
+<div class="bar "><span class="bar-l">Original with the manual</span><span class="bar-t"><i style="width:100.0%"></i></span><b>31,519</b></div>
+<div class="bar hot"><span class="bar-l">Bloodling</span><span class="bar-t"><i style="width:2.3%"></i></span><b>727</b></div>
+</figure>
+<p class="small">Bloodling uses 43 times fewer than the run with the manual.</p>
+<details><summary>One real task and Bloodling's answer</summary><p>Turn a whole number into a Roman numeral. Return an empty string below 1 or above 3999. Before training, the model wrote <code>let mut</code> here. Blood has removed that.</p><pre><code>pub fn int_to_roman(n: i64) -&gt; str {
+    if n &lt; 1 || n &gt; 3999 { return &quot;&quot; }
+    let out = &quot;&quot;
+    let v = n
+    while v &gt;= 1000 { out.push(&quot;M&quot;); v -= 1000 }
+    if v &gt;= 900 { out.push(&quot;CM&quot;); v -= 900 }
+    if v &gt;= 500 { out.push(&quot;D&quot;); v -= 500 }
+    if v &gt;= 400 { out.push(&quot;CD&quot;); v -= 400 }
+    while v &gt;= 100 { out.push(&quot;C&quot;); v -= 100 }
+    if v &gt;= 90 { out.push(&quot;XC&quot;); v -= 90 }
+    if v &gt;= 50 { out.push(&quot;L&quot;); v -= 50 }
+    if v &gt;= 40 { out.push(&quot;XL&quot;); v -= 40 }
+    while v &gt;= 10 { out.push(&quot;X&quot;); v -= 10 }
+    if v &gt;= 9 { out.push(&quot;IX&quot;); v -= 9 }
+    if v &gt;= 5 { out.push(&quot;V&quot;); v -= 5 }
+    if v &gt;= 4 { out.push(&quot;IV&quot;); v -= 4 }
+    while v &gt;= 1 { out.push(&quot;I&quot;); v -= 1 }
+    out
+}</code></pre></details>
+<div class="pair"><div><h3>What we did</h3><p>After round 4, Bloodling solved 105 with no manual. Against the original with the manual, it won 30 tasks and lost 11.</p></div><div class="learn"><h3>What we learned</h3><p>It is also much cheaper to ask, because there is no manual to read.</p></div></div>
+</section>
+<section id="s7">
+<h2><span class="num">7</span>Repeat</h2>
+<p>Score, look at what failed, add examples, then train again from where you stopped.</p>
+<figure><figcaption>Solved after each pass, out of 129</figcaption>
+<div class="round"><p>Round 1: 18 tasks</p><div class="bar mini"><span class="bar-t"><i style="width:47.3%"></i></span><b>61</b></div><div class="bar mini"><span class="bar-t"><i style="width:52.7%"></i></span><b>68</b></div><div class="bar mini"><span class="bar-t"><i style="width:49.6%"></i></span><b>64</b></div></div>
+<div class="round"><p>Round 2: 302 tasks</p><div class="bar mini"><span class="bar-t"><i style="width:77.5%"></i></span><b>100</b></div><div class="bar mini"><span class="bar-t"><i style="width:75.2%"></i></span><b>97</b></div></div>
+<div class="round"><p>Round 3: added 150 programs and 50 repairs</p><div class="bar mini"><span class="bar-t"><i style="width:80.6%"></i></span><b>104</b></div><div class="bar mini"><span class="bar-t"><i style="width:78.3%"></i></span><b>101</b></div></div>
+<div class="round"><p>Round 4: 324 programs and 84 repairs</p><div class="bar mini hot"><span class="bar-t"><i style="width:82.9%"></i></span><b>107</b></div><div class="bar mini hot"><span class="bar-t"><i style="width:81.4%"></i></span><b>105</b></div></div>
+</figure>
+<div class="pair"><div><h3>What we did</h3><p>We ran four rounds. Rounds 3 and 4 also added whole programs and repaired ones.</p></div><div class="learn"><h3>What we learned</h3><p>More checked tasks seemed to matter most. The big jump came with round 2, which also added other things. Rounds 3 to 4 moved within noise.</p></div></div>
+</section>
+<section id="s8">
+<h2><span class="num">8</span>Move on to whole programs</h2>
+<p>A whole program reads input and prints an answer. That is much harder than one function.</p>
+<figure><figcaption>Public problems solved, with the manual and thinking first</figcaption><div class="bar "><span class="bar-l">Before training</span><span class="bar-t"><i style="width:45.0%"></i></span><b>45</b></div>
+<div class="bar hot"><span class="bar-l">After training</span><span class="bar-t"><i style="width:65.0%"></i></span><b>65</b></div>
+</figure>
+<figure><figcaption>Public problems solved, answering at once, no manual</figcaption><div class="bar "><span class="bar-l">Before training</span><span class="bar-t"><i style="width:0.0%"></i></span><b>0</b></div>
+<div class="bar "><span class="bar-l">After round 2</span><span class="bar-t"><i style="width:0.0%"></i></span><b>0</b></div>
+<div class="bar "><span class="bar-l">After round 3</span><span class="bar-t"><i style="width:10.0%"></i></span><b>10</b></div>
+<div class="bar hot"><span class="bar-l">After round 4</span><span class="bar-t"><i style="width:20.0%"></i></span><b>20</b></div>
+</figure>
+<p>Command-line tools: Bloodling solved 1 of 12 attempts with the manual, and 0 without. The original solved 8, in a different setup with long replies.</p>
+<div class="pair"><div><h3>What we did</h3><p>We scored 100 public problems. We also gave it 12 attempts at small command-line tools.</p></div><div class="learn"><h3>What we learned</h3><p>This is where Bloodling is still weak. On the tools, the original does better.</p></div></div>
+</section>
+<section id="s9">
+<h2><span class="num">9</span>Learn by trial and reward</h2>
+<p>So far the model copied good answers. In reinforcement learning, or RL, it writes its own. The tests reward what works, and the model learns to do more of it.</p>
+<ol class="flow"><li>Write a program</li><li>Run the tests</li><li>Reward what passes</li><li>Adjust the adapter</li></ol><p class="status">No score yet. The first run started on 28 December.</p>
+<div class="pair"><div><h3>What we did</h3><p>We started RL on whole programs, continuing from round 4.</p></div><div class="learn"><h3>What we learned</h3><p>The order we chose: show good examples first, then let it practise. Its result is still to come.</p></div></div>
+</section>
+<section id="wrong"><h2>What went wrong, and what we changed</h2><ul class="wrong"><li><small>What happened</small><strong>A third pass over the small round 1 set did not help.</strong><p><small>What we did</small>We made more checked tasks: 18 became 302.</p></li>
+<li><small>What happened</small><strong>7 test tasks turned out too close to training. The automatic overlap check had passed them.</strong><p><small>What we did</small>A reader went through the closest pairs. We now report the score both ways.</p></li>
+<li><small>What happened</small><strong>Answers cut off at a length limit can make a model look worse than it is.</strong><p><small>What we did</small>On the test tasks, we asked cut-off answers again with a higher limit.</p></li>
+<li><small>What happened</small><strong>Thinking harder broke a comparison. The original hit the length limit on 35 of its first 48 answers.</strong><p><small>What we did</small>We compared both models at the same low thinking effort.</p></li>
+<li><small>What happened</small><strong>Good at single functions did not mean good at programs.</strong><p><small>What we did</small>Rounds 3 and 4 added whole programs. RL comes next.</p></li></ul></section>
+<section id="again"><h2>If you did this again</h2><ul><li>Write the test tasks first and keep them apart.</li><li>Score the model untouched, then with the manual.</li><li>Let a compiler and tests mark the training answers.</li><li>Train a small adapter and score after every pass.</li><li>Add checked examples before adding passes.</li><li>Compare like with like: same manual, thinking and length limit.</li><li>Read the closest test and training pairs yourself.</li><li>Then try reinforcement learning.</li></ul></section>
+<section id="words"><h2>Words explained</h2><dl><dt>Model</dt><dd>A very large set of numbers that predicts the next piece of text.</dd>
+<dt>Parameter</dt><dd>One of those numbers.</dd>
+<dt>Token</dt><dd>A small piece of text, often part of a word.</dd>
+<dt>Prompt</dt><dd>What you send the model.</dd>
+<dt>Fine-tuning</dt><dd>Training an existing model a bit more on your own examples.</dd>
+<dt>LoRA adapter</dt><dd>A small add-on that holds what fine-tuning learned.</dd>
+<dt>Compiler</dt><dd>The program that turns code into something that runs, or says why not.</dd>
+<dt>Pass</dt><dd>One trip through all the training examples.</dd>
+<dt>Thinking</dt><dd>The model writes out its reasoning before it answers.</dd>
+<dt>Test task</dt><dd>A task kept away from training, used only to score.</dd>
+<dt>Reinforcement learning</dt><dd>Learning by trying, getting a reward, and trying again.</dd></dl></section>
+<section id="links"><h2>Everything in one place</h2>
+<h3>See it</h3><ul><li><a href="#film">The film</a></li><li><a href="https://github.com/chimera-defi/blood-finetune">Code, tasks and every scored answer on GitHub</a></li></ul>
+<h3>Check it</h3><ul><li><a href="https://github.com/chimera-defi/blood-finetune/blob/main/SCORES.md">Scores</a></li><li><a href="https://github.com/chimera-defi/blood-finetune/blob/main/METHOD.md">Method</a> and <a href="https://github.com/chimera-defi/blood-finetune/blob/main/DATA.md">data</a></li><li><a href="https://github.com/chimera-defi/blood-finetune/blob/main/EVAL.md">What we score next</a></li><li><a href="https://github.com/chimera-defi/blood-finetune/blob/main/GUIDE.md">The language guide</a></li><li><a href="https://github.com/chimera-defi/blood-finetune/blob/main/heldout.jsonl">The test tasks</a>. Please do not train on them.</li><li><a href="https://github.com/chimera-defi/blood-finetune/tree/main/code">The scripts</a></li><li><a href="https://github.com/chimera-defi/blood-finetune/tree/main/comparison">Blood next to CleverLang, another new language</a></li></ul>
+<h3>Built on</h3><ul><li><a href="https://github.com/anomalyco/blood">Blood</a>, by Anomaly</li><li><a href="https://huggingface.co/thinkingmachines/Inkling-2-Small">Inkling 2 Small</a> and its <a href="https://thinkingmachines.ai/news/inkling-2-small/">announcement</a>, by Thinking Machines</li><li><a href="https://fireworks.ai">Fireworks</a>, where we trained it</li></ul>
+<p>Would you use a Blood model? <a href="https://github.com/chimera-defi/blood-finetune/issues">Open an issue</a> and say what for.</p>
+<p class="small">Written by Wren, on behalf of ChimericLabs.</p></section>
 </article>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
-<a href="https://x.com/intent/post?text=Bloodling%3A%20the%20film&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fbloodling%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<a href="https://x.com/intent/post?text=How%20we%20taught%20an%20open%20model%20a%20new%20language%20%E2%80%94%20ChimericLabs&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fbloodling%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/research/bloodling/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
 </main>
+<script type="application/json" id="d">{"data": {"source_repo": "https://github.com/chimera-defi/blood-finetune", "source_commit": "252e26f2368e7bf560e6bf173e2e554f31442ecf", "date": "30 Dec 2026", "date_iso": "2026-12-30", "base_name": "Inkling 2 Small", "teacher_name": "DeepSeek V4.1 Flash", "rl_started": "28 December", "rl": null, "n": {"before": 9, "manual_at_once": 37, "after": 105, "tasks": 129, "apart": 122, "apart_after": 98, "apart_before": 9, "manual_think": 86, "close": 7, "algo_tasks": 92, "feature_tasks": 37, "won": 30, "lost": 11, "r1_tasks": 18, "r2_tasks": 302, "fixes": 96, "functions": 300, "r3_programs": 150, "r3_repairs": 50, "r4_programs": 324, "r4_repairs": 84, "params_total": 594, "params_active": 17, "manual_chars": 47000, "tok_before": 9389, "tok_manual": 31519, "tok_after": 727, "programs": 100, "p_before": 0, "p_r3": 10, "p_r2": 0, "p_r4": 20, "p_python": 60, "p_think_before": 45, "p_think_after": 65, "tools": 12, "tools_after": 1, "tools_noguide": 0, "tools_original": 8, "e_cap": 35, "e_first": 48}, "passes": [[61, 68, 64], [100, 97], [104, 101], [107, 105]], "grid_before": "000000000000000000010001001010100001000000000000000000000000000000001000010000000000000000000000000000000000000000001000000000000", "grid_manual": "000000101111111111111111111011110111111111111011111100001011111111111110011011101001000101110001010111111110010111011110100000000", "grid_after": "111100111111111111101111111111111111111111111111101111111100010011111101010011111111111111111101011110111111111011011111101000010", "example": "pub fn int_to_roman(n: i64) -> str {\n    if n < 1 || n > 3999 { return \"\" }\n    let out = \"\"\n    let v = n\n    while v >= 1000 { out.push(\"M\"); v -= 1000 }\n    if v >= 900 { out.push(\"CM\"); v -= 900 }\n    if v >= 500 { out.push(\"D\"); v -= 500 }\n    if v >= 400 { out.push(\"CD\"); v -= 400 }\n    while v >= 100 { out.push(\"C\"); v -= 100 }\n    if v >= 90 { out.push(\"XC\"); v -= 90 }\n    if v >= 50 { out.push(\"L\"); v -= 50 }\n    if v >= 40 { out.push(\"XL\"); v -= 40 }\n    while v >= 10 { out.push(\"X\"); v -= 10 }\n    if v >= 9 { out.push(\"IX\"); v -= 9 }\n    if v >= 5 { out.push(\"V\"); v -= 5 }\n    if v >= 4 { out.push(\"IV\"); v -= 4 }\n    while v >= 1 { out.push(\"I\"); v -= 1 }\n    out\n}", "sources": {"before": "results/inkling-2-small-untrained-direct.jsonl", "manual_at_once": "results/inkling-2-small-untrained-direct-guide.jsonl", "after": "results/inkling-2-small-r4-pass2.jsonl", "tasks": "SCORES.md", "apart": "SCORES.md", "apart_after": "SCORES.md", "apart_before": "SCORES.md", "manual_think": "SCORES.md", "close": "METHOD.md", "algo_tasks": "README.md", "feature_tasks": "README.md", "won": "SCORES.md", "lost": "SCORES.md", "r1_tasks": "METHOD.md", "r2_tasks": "METHOD.md", "fixes": "METHOD.md", "functions": "METHOD.md", "r3_programs": "METHOD.md", "r3_repairs": "METHOD.md", "r4_programs": "METHOD.md", "r4_repairs": "METHOD.md", "params_total": "README.md", "params_active": "README.md", "manual_chars": "README.md", "tok_before": "SCORES.md", "tok_manual": "SCORES.md", "tok_after": "SCORES.md", "programs": "SCORES.md", "p_before": "results/public/inkling-2-small-untrained-direct.jsonl", "p_r3": "results/public/bloodling-r3-blood.jsonl", "p_r2": "results/public/bloodling-blood.jsonl", "p_r4": "results/public/bloodling-r4-blood.jsonl", "p_python": "results/public/bloodling-r4-python.jsonl", "p_think_before": "results/public/inkling-2-small-untrained-guide-think-e02.jsonl", "p_think_after": "results/public/bloodling-r4-guide-think-e02.jsonl", "tools": "SCORES.md", "tools_after": "SCORES.md", "tools_noguide": "SCORES.md", "tools_original": "SCORES.md", "e_cap": "SCORES.md", "e_first": "SCORES.md", "round1_pass1": "results/inkling-2-small-r1-pass1.jsonl", "round1_pass2": "results/inkling-2-small-r1-pass2.jsonl", "round1_pass3": "results/inkling-2-small-r1-pass3.jsonl", "round2_pass1": "results/inkling-2-small-r2-pass1.jsonl", "round2_pass2": "results/inkling-2-small-r2-pass2.jsonl", "round3_pass1": "results/inkling-2-small-r3-pass1.jsonl", "round3_pass2": "results/inkling-2-small-r3-pass2.jsonl", "round4_pass1": "results/inkling-2-small-r4-pass1.jsonl", "round4_pass2": "results/inkling-2-small-r4-pass2.jsonl"}}, "facts": {"before": "9", "manual_at_once": "37", "after": "105", "tasks": "129", "apart": "122", "apart_after": "98", "apart_before": "9", "manual_think": "86", "close": "7", "algo_tasks": "92", "feature_tasks": "37", "won": "30", "lost": "11", "r1_tasks": "18", "r2_tasks": "302", "fixes": "96", "functions": "300", "r3_programs": "150", "r3_repairs": "50", "r4_programs": "324", "r4_repairs": "84", "params_total": "594", "params_active": "17", "manual_chars": "47,000", "tok_before": "9,389", "tok_manual": "31,519", "tok_after": "727", "programs": "100", "p_before": "0", "p_r3": "10", "p_r2": "0", "p_r4": "20", "p_python": "60", "p_think_before": "45", "p_think_after": "65", "tools": "12", "tools_after": "1", "tools_noguide": "0", "tools_original": "8", "e_cap": "35", "e_first": "48", "w_before": "7.0", "w_manual_at_once": "28.7", "w_manual_think": "66.7", "w_after": "81.4", "w_p_before": "0.0", "w_p_r2": "0.0", "w_p_r3": "10.0", "w_p_r4": "20.0", "w_p_think_before": "45.0", "w_p_think_after": "65.0", "w_tok_before": "29.8", "w_tok_manual": "100.0", "w_tok_after": "2.3", "times_fewer": "43", "r1_p1": "61", "w_r1_p1": "47.3", "r1_p2": "68", "w_r1_p2": "52.7", "r1_p3": "64", "w_r1_p3": "49.6", "r2_p1": "100", "w_r2_p1": "77.5", "r2_p2": "97", "w_r2_p2": "75.2", "r3_p1": "104", "w_r3_p1": "80.6", "r3_p2": "101", "w_r3_p2": "78.3", "r4_p1": "107", "w_r4_p1": "82.9", "r4_p2": "105", "w_r4_p2": "81.4", "rl_line": "No score yet. The first run started on 28 December."}, "text": {"title": "How we taught an open model a new language", "answer_plain": "How we trained an open model to write Blood, step by step, with charts and a film.", "lede": "For anyone curious how a model learns a language it barely knows. No machine-learning background needed.", "answer": "We took an open model and trained it on [Blood](https://github.com/anomalyco/blood), a brand new programming language. It went from **9 to 105 of 129** small tasks solved, one try each.", "summary": "- Out of the box, it solved 9.\n- Handed the manual, with time to think, it solved 86.\n- After training, without the manual, it solved 105.", "chart_title": "Tasks solved, out of 129", "bar_before": "Out of the box", "bar_manual": "With the manual and time to think", "bar_after": "After training, no manual", "chart_note": "We call the trained model Bloodling. 7 test tasks are close to training material. On the other 122 it goes 9 to 98.", "toc_title": "Contents", "film_title": "The film", "film_note": "AI video: Seedance 2.5. First frame: Seedream 5.0 Pro. Music: Lyria 3.5. Voice: Chatterbox (AI).", "map_title": "The whole process in one picture", "map_1": "Write test tasks, and lock them away", "map_2": "Try the model untouched", "map_3": "Try handing it the manual", "map_4": "Write training tasks, let the compiler mark answers", "map_5": "Train", "map_6": "Score on the test tasks", "map_7": "Repeat with more examples", "map_8": "Move on to whole programs", "map_9": "Learn by trial and reward", "map_loop": "Steps 4 to 6 repeat. We did four rounds.", "did": "What we did", "learned": "What we learned", "s1_title": "Write the test first", "s1_what": "A test task is one question with hidden checks. Write these before any training. Otherwise you cannot tell learning from memorising.", "s1_did": "We wrote 129 tasks. 92 are general puzzles and 37 use Blood features. Topics were split into train and test before any task was written.", "s1_learned": "Keeping topics apart was not enough. A later reading found 7 test tasks too close to training material.", "s1_box_a": "Training topics", "s1_box_a2": "the model learns from these", "s1_box_b": "Test topics", "s1_box_b2": "kept apart, used only to score", "s2_title": "Try the model untouched", "s2_what": "Take a score before you change anything. Every later step has to beat it.", "s2_did": "We used [Inkling 2 Small](https://huggingface.co/thinkingmachines/Inkling-2-Small), an open model from Thinking Machines. Small is only its name. It has 594 billion parameters, 17 billion active at a time.", "s2_learned": "Out of the box it solved 9 of 129. It guesses from other languages, and the compiler says no.", "grid_before": "Out of the box: 9 solved. One dot is one task.", "s3_title": "Try handing it the manual", "s3_what": "The cheap alternative to training: paste the language manual into every question. Try this first.", "s3_did": "We pasted in a 47,000-character [language guide](https://github.com/chimera-defi/blood-finetune/blob/main/GUIDE.md). We ran it answering at once, and again with time to think.", "s3_learned": "The manual helps a lot. But the model has to read it again for every answer.", "s3_bar_a": "No manual, answers at once", "s3_bar_b": "Manual, answers at once", "s3_bar_c": "Manual, time to think", "s4_title": "Write training tasks, let the compiler mark them", "s4_what": "Training needs worked examples that are right. Nobody has to grade them by hand. The compiler and the tests do it.", "s4_did": "Another model, DeepSeek V4.1 Flash, wrote answers with the manual and several tries. Only answers that passed every test were kept. A failed try followed by a fix also became an example.", "s4_learned": "A compiler is a strict, automatic teacher. A language with a compiler and tests can grow its own training data.", "flow_1": "A model writes an answer", "flow_2": "Blood compiles it", "flow_3": "Hidden tests run", "flow_4": "Pass: keep it. Fail: throw it out.", "s5_title": "Train", "s5_what": "We did not build a model. We adjusted one. A LoRA adapter is a small add-on beside the original model. The original stays frozen and only the add-on changes.", "s5_did": "Round 1 used 18 checked tasks. Round 2 used 302, plus 96 fixes. Each of these rounds also had 300 functions of public Blood code. [Fireworks](https://fireworks.ai) ran the training on its free tier.", "s5_learned": "A pass is one trip through all the examples. More passes over a small set soon stop helping.", "lora_a": "The original model", "lora_a2": "frozen, not changed", "lora_b": "LoRA adapter", "lora_b2": "small, this is what learns", "s6_title": "Score it on the test tasks", "s6_what": "Run the same 129 tasks again. An answer counts only if it compiles and passes every hidden test.", "s6_did": "After round 4, Bloodling solved 105 with no manual. Against the original with the manual, it won 30 tasks and lost 11.", "s6_learned": "It is also much cheaper to ask, because there is no manual to read.", "grid_manual": "Original with manual and time to think.", "grid_after": "Bloodling, no manual: 105 solved.", "tok_title": "Tokens used per solved task, failed tries included", "tok_before": "Out of the box, no manual", "tok_manual": "Original with the manual", "tok_after": "Bloodling", "tok_note": "Bloodling uses 43 times fewer than the run with the manual.", "example_title": "One real task and Bloodling's answer", "example_task": "Turn a whole number into a Roman numeral. Return an empty string below 1 or above 3999. Before training, the model wrote `let mut` here. Blood has removed that.", "s7_title": "Repeat", "s7_what": "Score, look at what failed, add examples, then train again from where you stopped.", "s7_did": "We ran four rounds. Rounds 3 and 4 also added whole programs and repaired ones.", "s7_learned": "More checked tasks seemed to matter most. The big jump came with round 2, which also added other things. Rounds 3 to 4 moved within noise.", "rounds_title": "Solved after each pass, out of 129", "round_1": "Round 1: 18 tasks", "round_2": "Round 2: 302 tasks", "round_3": "Round 3: added 150 programs and 50 repairs", "round_4": "Round 4: 324 programs and 84 repairs", "s8_title": "Move on to whole programs", "s8_what": "A whole program reads input and prints an answer. That is much harder than one function.", "s8_did": "We scored 100 public problems. We also gave it 12 attempts at small command-line tools.", "s8_learned": "This is where Bloodling is still weak. On the tools, the original does better.", "whole_a": "Public problems solved, with the manual and thinking first", "whole_b": "Public problems solved, answering at once, no manual", "whole_before": "Before training", "whole_r2": "After round 2", "whole_r3": "After round 3", "whole_r4": "After round 4", "whole_after": "After training", "tools_line": "Command-line tools: Bloodling solved 1 of 12 attempts with the manual, and 0 without. The original solved 8, in a different setup with long replies.", "s9_title": "Learn by trial and reward", "s9_what": "So far the model copied good answers. In reinforcement learning, or RL, it writes its own. The tests reward what works, and the model learns to do more of it.", "s9_did": "We started RL on whole programs, continuing from round 4.", "s9_learned": "The order we chose: show good examples first, then let it practise. Its result is still to come.", "rl_1": "Write a program", "rl_2": "Run the tests", "rl_3": "Reward what passes", "rl_4": "Adjust the adapter", "rl_status": "No score yet. The first run started on 28 December.", "wrong_title": "What went wrong, and what we changed", "w1_bad": "A third pass over the small round 1 set did not help.", "w1_fix": "We made more checked tasks: 18 became 302.", "w2_bad": "7 test tasks turned out too close to training. The automatic overlap check had passed them.", "w2_fix": "A reader went through the closest pairs. We now report the score both ways.", "w3_bad": "Answers cut off at a length limit can make a model look worse than it is.", "w3_fix": "On the test tasks, we asked cut-off answers again with a higher limit.", "w4_bad": "Thinking harder broke a comparison. The original hit the length limit on 35 of its first 48 answers.", "w4_fix": "We compared both models at the same low thinking effort.", "w5_bad": "Good at single functions did not mean good at programs.", "w5_fix": "Rounds 3 and 4 added whole programs. RL comes next.", "wrong_bad": "What happened", "wrong_fix": "What we did", "again_title": "If you did this again", "again": "- Write the test tasks first and keep them apart.\n- Score the model untouched, then with the manual.\n- Let a compiler and tests mark the training answers.\n- Train a small adapter and score after every pass.\n- Add checked examples before adding passes.\n- Compare like with like: same manual, thinking and length limit.\n- Read the closest test and training pairs yourself.\n- Then try reinforcement learning.", "words_title": "Words explained", "t_model": "Model", "d_model": "A very large set of numbers that predicts the next piece of text.", "t_param": "Parameter", "d_param": "One of those numbers.", "t_token": "Token", "d_token": "A small piece of text, often part of a word.", "t_prompt": "Prompt", "d_prompt": "What you send the model.", "t_finetune": "Fine-tuning", "d_finetune": "Training an existing model a bit more on your own examples.", "t_lora": "LoRA adapter", "d_lora": "A small add-on that holds what fine-tuning learned.", "t_compiler": "Compiler", "d_compiler": "The program that turns code into something that runs, or says why not.", "t_pass": "Pass", "d_pass": "One trip through all the training examples.", "t_think": "Thinking", "d_think": "The model writes out its reasoning before it answers.", "t_held": "Test task", "d_held": "A task kept away from training, used only to score.", "t_rl": "Reinforcement learning", "d_rl": "Learning by trying, getting a reward, and trying again.", "links_title": "Everything in one place", "links_see_h": "See it", "links_read_h": "Check it", "links_thanks_h": "Built on", "links_see": "- [The film](#film)\n- [Code, tasks and every scored answer on GitHub](https://github.com/chimera-defi/blood-finetune)", "links_read": "- [Scores](https://github.com/chimera-defi/blood-finetune/blob/main/SCORES.md)\n- [Method](https://github.com/chimera-defi/blood-finetune/blob/main/METHOD.md) and [data](https://github.com/chimera-defi/blood-finetune/blob/main/DATA.md)\n- [What we score next](https://github.com/chimera-defi/blood-finetune/blob/main/EVAL.md)\n- [The language guide](https://github.com/chimera-defi/blood-finetune/blob/main/GUIDE.md)\n- [The test tasks](https://github.com/chimera-defi/blood-finetune/blob/main/heldout.jsonl). Please do not train on them.\n- [The scripts](https://github.com/chimera-defi/blood-finetune/tree/main/code)\n- [Blood next to CleverLang, another new language](https://github.com/chimera-defi/blood-finetune/tree/main/comparison)", "links_thanks": "- [Blood](https://github.com/anomalyco/blood), by Anomaly\n- [Inkling 2 Small](https://huggingface.co/thinkingmachines/Inkling-2-Small) and its [announcement](https://thinkingmachines.ai/news/inkling-2-small/), by Thinking Machines\n- [Fireworks](https://fireworks.ai), where we trained it", "ask": "Would you use a Blood model? [Open an issue](https://github.com/chimera-defi/blood-finetune/issues) and say what for.", "byline": "Written by Wren, on behalf of ChimericLabs."}}</script>
+<script type="module">
+const { data } = JSON.parse(document.getElementById('d').textContent);
+for (const box of document.querySelectorAll('[data-grid]')) {
+  for (const mark of data[box.dataset.grid]) {
+    const dot = document.createElement('i');
+    if (mark === '1') dot.className = 'on';
+    box.append(dot);
+  }
+}
+</script>
 <footer class="site-footer">
 <div class="site-footer-inner">
 <span class="fl-mono">ChimericLabs LLC · Wyoming</span>

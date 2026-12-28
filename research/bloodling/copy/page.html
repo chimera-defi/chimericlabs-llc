@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{plain:title}} — ChimericLabs</title>
+<meta name="description" content="{{plain:answer_plain}}">
+<link rel="canonical" href="https://chimericlabs.xyz/research/bloodling/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<style>
+.art { max-width: 44rem; }
+.film.tall { display: block; width: 100%; height: auto; max-width: 24rem; margin: var(--space-4) auto 0; border: 1px solid var(--line); }
+.art section { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+.art .answer { font-size: 1.25rem; }
+.num { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-right: var(--space-3); vertical-align: .15em; background: var(--ink); color: var(--bg); font: 700 1rem var(--f-mono); }
+.toc h2 { margin-top: var(--space-6); }
+.toc ol { columns: 2 16rem; padding-left: 1.4rem; }
+.art .toc li { margin: .6rem 0; break-inside: avoid; }
+.art figure { margin: var(--space-5) 0 0; }
+.art figcaption { font-size: .875rem; color: var(--ink-2); }
+.bar { display: grid; grid-template-columns: 1fr 4rem; align-items: center; column-gap: var(--space-3); margin-top: var(--space-3); }
+.bar-l { grid-column: 1 / -1; font-size: .875rem; }
+.bar-t { display: block; height: 1.5rem; background: var(--surface-2); }
+.bar-t i { display: block; height: 100%; min-width: 2px; background: var(--chart-3); }
+.bar b { font: 700 1.125rem var(--f-mono); text-align: right; }
+.bar.hot i { background: var(--chart-1); } .bar.hot b { color: var(--accent-ink); }
+.bar.mini { margin-top: var(--space-1); } .bar.mini .bar-t { height: .75rem; } .bar.mini b { font-size: .875rem; }
+.art .round p { font-size: .875rem; }
+.pair { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+.pair > div { padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--line); }
+.pair > .learn { border-left: 4px solid var(--accent-ink); }
+.art .pair h3 { margin: 0; } .art .pair p { margin-top: var(--space-2); }
+.art .flow { list-style: none; margin: var(--space-4) 0 0; padding: 0; }
+.art .flow li { position: relative; margin: 0 0 1.5rem; padding: var(--space-3) var(--space-4); border: 1.5px solid var(--ink); background: var(--surface); font-weight: 600; }
+.art .flow li:not(:last-child)::after { content: "↓"; position: absolute; left: 1.25rem; bottom: -1.55rem; line-height: 1.5rem; }
+.art .flow li a { display: block; min-height: 1.75rem; text-decoration: none; }
+.boxes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-4); }
+.boxes div { padding: var(--space-4) var(--space-3); border: 1.5px solid var(--ink); background: var(--surface); }
+.boxes div + div { border-style: dashed; border-color: var(--accent-ink); }
+.boxes strong, .boxes span { display: block; } .boxes span { font-size: .875rem; color: var(--ink-2); }
+.boxes.lora { grid-template-columns: 3fr 2fr; } .boxes.lora div + div { border-style: solid; border-width: 3px; }
+.grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; max-width: 18rem; margin-top: var(--space-2); }
+.grid i { aspect-ratio: 1; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
+.grid i.on { background: var(--chart-3); border-color: var(--chart-3); }
+.art pre, .art pre code { font-size: .75rem; }
+.art #links li { margin-top: var(--space-3); }
+.hot .grid i.on { background: var(--chart-1); border-color: var(--chart-1); }
+.art .status { padding: var(--space-4); border: 3px dashed var(--accent-ink); font-weight: 700; text-align: center; }
+.art .wrong { list-style: none; padding: 0; }
+.art .wrong li { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--line); }
+.art .wrong p { margin-top: var(--space-3); }
+.wrong small { display: block; font: var(--t-label); text-transform: uppercase; color: var(--ink-2); }
+@media (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; } }
+</style>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/bloodling/", "description": "{{plain:answer_plain}}", "inLanguage": "en", "headline": "{{plain:title}}", "datePublished": "{{data.date_iso}}", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+</head>
+<body>
+<a class="skip" href="#article">Skip to content</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
+
+<main class="art-wrap">
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">&larr; Research</a></nav>
+<article class="art" id="article">
+<header class="art-head">
+<p class="fl-label"><time datetime="{{data.date_iso}}">{{data.date}}</time></p>
+<h1>{{text:title}}</h1>
+<p class="art-lede">{{text:lede}}</p>
+</header>
+<p class="answer">{{text:answer}}</p>
+{{copy:summary}}
+<figure aria-label="{{plain:chart_title}}">
+<figcaption>{{text:chart_title}}</figcaption>
+<div class="bar "><span class="bar-l">{{text:bar_before}}</span><span class="bar-t"><i style="width:{{w_before}}%"></i></span><b>{{before}}</b></div>
+<div class="bar "><span class="bar-l">{{text:bar_manual}}</span><span class="bar-t"><i style="width:{{w_manual_think}}%"></i></span><b>{{manual_think}}</b></div>
+<div class="bar hot"><span class="bar-l">{{text:bar_after}}</span><span class="bar-t"><i style="width:{{w_after}}%"></i></span><b>{{after}}</b></div>
+</figure>
+<p class="small">{{text:chart_note}}</p>
+<nav class="toc" aria-label="{{plain:toc_title}}"><h2>{{text:toc_title}}</h2><ol><li><a href="#film">{{text:film_title}}</a></li><li><a href="#map">{{text:map_title}}</a></li><li><a href="#s1">{{text:s1_title}}</a></li><li><a href="#s2">{{text:s2_title}}</a></li><li><a href="#s3">{{text:s3_title}}</a></li><li><a href="#s4">{{text:s4_title}}</a></li><li><a href="#s5">{{text:s5_title}}</a></li><li><a href="#s6">{{text:s6_title}}</a></li><li><a href="#s7">{{text:s7_title}}</a></li><li><a href="#s8">{{text:s8_title}}</a></li><li><a href="#s9">{{text:s9_title}}</a></li><li><a href="#wrong">{{text:wrong_title}}</a></li><li><a href="#again">{{text:again_title}}</a></li><li><a href="#words">{{text:words_title}}</a></li><li><a href="#links">{{text:links_title}}</a></li></ol></nav>
+<section id="film"><h2>{{text:film_title}}</h2>
+<video class="film tall" aria-label="Bloodling, 55-second film" controls preload="none" playsinline poster="poster.jpg" width="1080" height="1350">
+<source src="bloodling.mp4" type="video/mp4">
+Your browser cannot play this video. <a href="bloodling.mp4">Download it (9 MB).</a>
+</video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Bloodling, 55-second film">
+<span class="share-h">Share</span>
+<a href="../../watch/research-bloodling/bloodling/">Video page</a>
+<a href="https://x.com/intent/post?text=Bloodling%2C%2055-second%20film&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-bloodling%2Fbloodling%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-bloodling/bloodling/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
+
+<p class="small">{{text:film_note}}</p></section>
+<section id="map"><h2>{{text:map_title}}</h2>
+<ol class="flow"><li><a href="#s1">1. {{text:map_1}}</a></li><li><a href="#s2">2. {{text:map_2}}</a></li><li><a href="#s3">3. {{text:map_3}}</a></li><li><a href="#s4">4. {{text:map_4}}</a></li><li><a href="#s5">5. {{text:map_5}}</a></li><li><a href="#s6">6. {{text:map_6}}</a></li><li><a href="#s7">7. {{text:map_7}}</a></li><li><a href="#s8">8. {{text:map_8}}</a></li><li><a href="#s9">9. {{text:map_9}}</a></li></ol>
+<p class="small">{{text:map_loop}}</p></section>
+<section id="s1">
+<h2><span class="num">1</span>{{text:s1_title}}</h2>
+{{copy:s1_what}}
+<div class="boxes"><div><strong>{{text:s1_box_a}}</strong><span>{{text:s1_box_a2}}</span></div><div><strong>{{text:s1_box_b}}</strong><span>{{text:s1_box_b2}}</span></div></div>
+<div class="pair"><div><h3>{{text:did}}</h3>{{copy:s1_did}}</div><div class="learn"><h3>{{text:learned}}</h3>{{copy:s1_learned}}</div></div>
+</section>
+<section id="s2">
+<h2><span class="num">2</span>{{text:s2_title}}</h2>
+{{copy:s2_what}}
+<figure class="dots "><figcaption>{{text:grid_before}}</figcaption><div class="grid" data-grid="grid_before" role="img" aria-label="{{plain:grid_before}}"></div></figure>
+
+<div class="pair"><div><h3>{{text:did}}</h3>{{copy:s2_did}}</div><div class="learn"><h3>{{text:learned}}</h3>{{copy:s2_learned}}</div></div>
+</section>
+<section id="s3">
+<h2><span class="num">3</span>{{text:s3_title}}</h2>
+{{copy:s3_what}}
+<figure><figcaption>{{text:chart_title}}</figcaption><div class="bar "><span class="bar-l">{{text:s3_bar_a}}</span><span class="bar-t"><i style="width:{{w_before}}%"></i></span><b>{{before}}</b></div>
+<div class="bar "><span class="bar-l">{{text:s3_bar_b}}</span><span class="bar-t"><i style="width:{{w_manual_at_once}}%"></i></span><b>{{manual_at_once}}</b></div>
+<div class="bar hot"><span class="bar-l">{{text:s3_bar_c}}</span><span class="bar-t"><i style="width:{{w_manual_think}}%"></i></span><b>{{manual_think}}</b></div>
+</figure>
+<div class="pair"><div><h3>{{text:did}}</h3>{{copy:s3_did}}</div><div class="learn"><h3>{{text:learned}}</h3>{{copy:s3_learned}}</div></div>
+</section>
+<section id="s4">
+<h2><span class="num">4</span>{{text:s4_title}}</h2>
+{{copy:s4_what}}
+<ol class="flow"><li>{{text:flow_1}}</li><li>{{text:flow_2}}</li><li>{{text:flow_3}}</li><li>{{text:flow_4}}</li></ol>
+<div class="pair"><div><h3>{{text:did}}</h3>{{copy:s4_did}}</div><div class="learn"><h3>{{text:learned}}</h3>{{copy:s4_learned}}</div></div>
+</section>
+<section id="s5">
+<h2><span class="num">5</span>{{text:s5_title}}</h2>
+{{copy:s5_what}}
+<div class="boxes lora"><div><strong>{{text:lora_a}}</strong><span>{{text:lora_a2}}</span></div><div><strong>{{text:lora_b}}</strong><span>{{text:lora_b2}}</span></div></div>
+<div class="pair"><div><h3>{{text:did}}</h3>{{copy:s5_did}}</div><div class="learn"><h3>{{text:learned}}</h3>{{copy:s5_learned}}</div></div>
+</section>
+<section id="s6">
+<h2><span class="num">6</span>{{text:s6_title}}</h2>
+{{copy:s6_what}}
+<figure class="dots "><figcaption>{{text:grid_before}}</figcaption><div class="grid" data-grid="grid_before" role="img" aria-label="{{plain:grid_before}}"></div></figure>
+<figure class="dots "><figcaption>{{text:grid_manual}}</figcaption><div class="grid" data-grid="grid_manual" role="img" aria-label="{{plain:grid_manual}}"></div></figure>
+<figure class="dots hot"><figcaption>{{text:grid_after}}</figcaption><div class="grid" data-grid="grid_after" role="img" aria-label="{{plain:grid_after}}"></div></figure>
+<figure><figcaption>{{text:tok_title}}</figcaption><div class="bar "><span class="bar-l">{{text:tok_before}}</span><span class="bar-t"><i style="width:{{w_tok_before}}%"></i></span><b>{{tok_before}}</b></div>
+<div class="bar "><span class="bar-l">{{text:tok_manual}}</span><span class="bar-t"><i style="width:{{w_tok_manual}}%"></i></span><b>{{tok_manual}}</b></div>
+<div class="bar hot"><span class="bar-l">{{text:tok_after}}</span><span class="bar-t"><i style="width:{{w_tok_after}}%"></i></span><b>{{tok_after}}</b></div>
+</figure>
+<p class="small">{{text:tok_note}}</p>
+<details><summary>{{text:example_title}}</summary>{{copy:example_task}}<pre><code>{{data.example}}</code></pre></details>
+<div class="pair"><div><h3>{{text:did}}</h3>{{copy:s6_did}}</div><div class="learn"><h3>{{text:learned}}</h3>{{copy:s6_learned}}</div></div>
+</section>
+<section id="s7">
+<h2><span class="num">7</span>{{text:s7_title}}</h2>
+{{copy:s7_what}}
+<figure><figcaption>{{text:rounds_title}}</figcaption>
+<div class="round"><p>{{text:round_1}}</p><div class="bar mini"><span class="bar-t"><i style="width:{{w_r1_p1}}%"></i></span><b>{{r1_p1}}</b></div><div class="bar mini"><span class="bar-t"><i style="width:{{w_r1_p2}}%"></i></span><b>{{r1_p2}}</b></div><div class="bar mini"><span class="bar-t"><i style="width:{{w_r1_p3}}%"></i></span><b>{{r1_p3}}</b></div></div>
+<div class="round"><p>{{text:round_2}}</p><div class="bar mini"><span class="bar-t"><i style="width:{{w_r2_p1}}%"></i></span><b>{{r2_p1}}</b></div><div class="bar mini"><span class="bar-t"><i style="width:{{w_r2_p2}}%"></i></span><b>{{r2_p2}}</b></div></div>
+<div class="round"><p>{{text:round_3}}</p><div class="bar mini"><span class="bar-t"><i style="width:{{w_r3_p1}}%"></i></span><b>{{r3_p1}}</b></div><div class="bar mini"><span class="bar-t"><i style="width:{{w_r3_p2}}%"></i></span><b>{{r3_p2}}</b></div></div>
+<div class="round"><p>{{text:round_4}}</p><div class="bar mini hot"><span class="bar-t"><i style="width:{{w_r4_p1}}%"></i></span><b>{{r4_p1}}</b></div><div class="bar mini hot"><span class="bar-t"><i style="width:{{w_r4_p2}}%"></i></span><b>{{r4_p2}}</b></div></div>
+</figure>
+<div class="pair"><div><h3>{{text:did}}</h3>{{copy:s7_did}}</div><div class="learn"><h3>{{text:learned}}</h3>{{copy:s7_learned}}</div></div>
+</section>
+<section id="s8">
+<h2><span class="num">8</span>{{text:s8_title}}</h2>
+{{copy:s8_what}}
+<figure><figcaption>{{text:whole_a}}</figcaption><div class="bar "><span class="bar-l">{{text:whole_before}}</span><span class="bar-t"><i style="width:{{w_p_think_before}}%"></i></span><b>{{p_think_before}}</b></div>
+<div class="bar hot"><span class="bar-l">{{text:whole_after}}</span><span class="bar-t"><i style="width:{{w_p_think_after}}%"></i></span><b>{{p_think_after}}</b></div>
+</figure>
+<figure><figcaption>{{text:whole_b}}</figcaption><div class="bar "><span class="bar-l">{{text:whole_before}}</span><span class="bar-t"><i style="width:{{w_p_before}}%"></i></span><b>{{p_before}}</b></div>
+<div class="bar "><span class="bar-l">{{text:whole_r2}}</span><span class="bar-t"><i style="width:{{w_p_r2}}%"></i></span><b>{{p_r2}}</b></div>
+<div class="bar "><span class="bar-l">{{text:whole_r3}}</span><span class="bar-t"><i style="width:{{w_p_r3}}%"></i></span><b>{{p_r3}}</b></div>
+<div class="bar hot"><span class="bar-l">{{text:whole_r4}}</span><span class="bar-t"><i style="width:{{w_p_r4}}%"></i></span><b>{{p_r4}}</b></div>
+</figure>
+{{copy:tools_line}}
+<div class="pair"><div><h3>{{text:did}}</h3>{{copy:s8_did}}</div><div class="learn"><h3>{{text:learned}}</h3>{{copy:s8_learned}}</div></div>
+</section>
+<section id="s9">
+<h2><span class="num">9</span>{{text:s9_title}}</h2>
+{{copy:s9_what}}
+<ol class="flow"><li>{{text:rl_1}}</li><li>{{text:rl_2}}</li><li>{{text:rl_3}}</li><li>{{text:rl_4}}</li></ol><p class="status">{{text:rl_status}}</p>
+<div class="pair"><div><h3>{{text:did}}</h3>{{copy:s9_did}}</div><div class="learn"><h3>{{text:learned}}</h3>{{copy:s9_learned}}</div></div>
+</section>
+<section id="wrong"><h2>{{text:wrong_title}}</h2><ul class="wrong"><li><small>{{text:wrong_bad}}</small><strong>{{text:w1_bad}}</strong><p><small>{{text:wrong_fix}}</small>{{text:w1_fix}}</p></li>
+<li><small>{{text:wrong_bad}}</small><strong>{{text:w2_bad}}</strong><p><small>{{text:wrong_fix}}</small>{{text:w2_fix}}</p></li>
+<li><small>{{text:wrong_bad}}</small><strong>{{text:w3_bad}}</strong><p><small>{{text:wrong_fix}}</small>{{text:w3_fix}}</p></li>
+<li><small>{{text:wrong_bad}}</small><strong>{{text:w4_bad}}</strong><p><small>{{text:wrong_fix}}</small>{{text:w4_fix}}</p></li>
+<li><small>{{text:wrong_bad}}</small><strong>{{text:w5_bad}}</strong><p><small>{{text:wrong_fix}}</small>{{text:w5_fix}}</p></li></ul></section>
+<section id="again"><h2>{{text:again_title}}</h2>{{copy:again}}</section>
+<section id="words"><h2>{{text:words_title}}</h2><dl><dt>{{text:t_model}}</dt><dd>{{text:d_model}}</dd>
+<dt>{{text:t_param}}</dt><dd>{{text:d_param}}</dd>
+<dt>{{text:t_token}}</dt><dd>{{text:d_token}}</dd>
+<dt>{{text:t_prompt}}</dt><dd>{{text:d_prompt}}</dd>
+<dt>{{text:t_finetune}}</dt><dd>{{text:d_finetune}}</dd>
+<dt>{{text:t_lora}}</dt><dd>{{text:d_lora}}</dd>
+<dt>{{text:t_compiler}}</dt><dd>{{text:d_compiler}}</dd>
+<dt>{{text:t_pass}}</dt><dd>{{text:d_pass}}</dd>
+<dt>{{text:t_think}}</dt><dd>{{text:d_think}}</dd>
+<dt>{{text:t_held}}</dt><dd>{{text:d_held}}</dd>
+<dt>{{text:t_rl}}</dt><dd>{{text:d_rl}}</dd></dl></section>
+<section id="links"><h2>{{text:links_title}}</h2>
+<h3>{{text:links_see_h}}</h3>{{copy:links_see}}
+<h3>{{text:links_read_h}}</h3>{{copy:links_read}}
+<h3>{{text:links_thanks_h}}</h3>{{copy:links_thanks}}
+<p>{{text:ask}}</p>
+<p class="small">{{text:byline}}</p></section>
+</article>
+<!-- share:bar --><!-- /share:bar -->
+</main>
+<script type="application/json" id="d">{{data_json}}</script>
+<script type="module">
+const { data } = JSON.parse(document.getElementById('d').textContent);
+for (const box of document.querySelectorAll('[data-grid]')) {
+  for (const mark of data[box.dataset.grid]) {
+    const dot = document.createElement('i');
+    if (mark === '1') dot.className = 'on';
+    box.append(dot);
+  }
+}
+</script>
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>
