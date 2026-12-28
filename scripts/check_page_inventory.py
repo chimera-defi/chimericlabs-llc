@@ -8,7 +8,8 @@ commit line "removes: <what>" waives the headings containing <what>, a block kin
 (table, svg, figure), or everything on a page whose path contains <what>.
 
 `live` compares the deployed site with the most it has held, kept in a local file:
-  python3 scripts/check_page_inventory.py live https://SITE/ --baseline FILE [--notify SESSION] [--accept TEXT]
+  python3 scripts/check_page_inventory.py live https://SITE/ --baseline FILE [--render TEXT] [--notify SESSION] [--accept TEXT]
+--render loads pages that draw their charts with a script in headless Chrome.
 Run it on a timer; it blocks nothing. A removal that was meant is recorded with --accept PATH-TEXT.
 """
 import argparse
@@ -132,11 +133,22 @@ def fetch(url):
                 return e
 
 
+def drawn(url):
+    """The page after its scripts have run, from headless Chrome, or an OSError."""
+    try:
+        r = subprocess.run(["google-chrome", "--headless=new", "--disable-gpu", "--virtual-time-budget=10000",
+                            "--dump-dom", url], capture_output=True, text=True, errors="replace", timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return OSError(str(e))
+    return r.stdout if r.returncode == 0 and "<body" in r.stdout else OSError(f"chrome exit {r.returncode}")
+
+
 def live(argv):
     ap = argparse.ArgumentParser(prog="check_page_inventory.py live")
     ap.add_argument("url")
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--accept", action="append", default=[], help="take today's version of pages containing TEXT")
+    ap.add_argument("--render", action="append", default=[], help="run the scripts of pages containing TEXT first")
     ap.add_argument("--notify", help="crss session to tell when the findings change")
     a = ap.parse_args(argv)
     root = a.url.rstrip("/") + "/"
@@ -152,6 +164,9 @@ def live(argv):
     paths = sorted({u[len(root):] for u in listed if u.startswith(root)} | set(state["pages"]))
     with ThreadPoolExecutor(6) as pool:
         texts = dict(zip(paths, pool.map(lambda p: fetch(root + p), paths)))
+    for path, text in texts.items():  # one browser at a time: the host is shared
+        if isinstance(text, str) and any(t in "/" + path for t in a.render):
+            texts[path] = drawn(root + path)
     out = []
     for path, text in texts.items():
         name = "/" + path
