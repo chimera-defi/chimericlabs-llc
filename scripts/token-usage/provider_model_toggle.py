@@ -3,6 +3,7 @@
 import csv
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -180,6 +181,14 @@ def lane_provider(lane):
     return None
 
 
+def _finite(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
 def _delegate_rows(csv_path):
     if not csv_path or not os.path.isfile(csv_path):
         return
@@ -193,11 +202,8 @@ def _delegate_rows(csv_path):
             raw = (row.get("tokens") or "").strip()
             if not provider or not raw:
                 continue
-            try:
-                tokens = float(raw)
-            except ValueError:
-                continue
-            if tokens > 0:
+            tokens = _finite(raw)
+            if tokens is not None and tokens > 0:
                 yield provider, model, (row.get("week") or "").strip(), tokens
 
 
@@ -220,11 +226,8 @@ def provider_totals(provider_rows):
         for index, key in enumerate(PROVIDER_NAMES):
             if len(row) <= index + 1:
                 continue
-            try:
-                value = float(row[index + 1] or 0)
-            except (TypeError, ValueError):
-                continue
-            if value > 0:
+            value = _finite(row[index + 1] or 0)
+            if value is not None and value > 0:
                 totals[key] = totals.get(key, 0.0) + value
     return totals
 
@@ -248,17 +251,14 @@ def model_meta(data, delegate=None, delegate_weeks=None):
                 raw = week.get("raw") or []
                 if not isinstance(raw, list):
                     continue
-                try:
-                    if any(float(value or 0) > 0 for value in raw):
-                        weekly[str(week["week_start"])] = raw
-                except (TypeError, ValueError):
+                numbers = [_finite(value or 0) for value in raw]
+                if any(number is None for number in numbers):
                     continue
+                if any(number > 0 for number in numbers):
+                    weekly[str(week["week_start"])] = raw
         present = []
         for index, group in enumerate(groups):
-            try:
-                has_data = any(len(raw) > index and float(raw[index] or 0) > 0 for raw in weekly.values())
-            except (TypeError, ValueError):
-                has_data = False
+            has_data = any(len(raw) > index and float(raw[index] or 0) > 0 for raw in weekly.values())
             if has_data and str(group):
                 present.append(index)
         if present:
@@ -272,26 +272,33 @@ def model_meta(data, delegate=None, delegate_weeks=None):
             }
             continue
         weeks = delegate_weeks.get(provider) or {}
-        models = dict(delegate.get(provider) or {})
+        models = {}
+        for name, tokens in (delegate.get(provider) or {}).items():
+            number = _finite(tokens)
+            if name and number is not None and number > 0:
+                models[name] = number
         for by_model in weeks.values():
             for name, tokens in by_model.items():
-                if name and tokens > 0 and name not in models:
-                    models[name] = sum(other.get(name, 0.0) for other in weeks.values())
-        ordered = sorted(((name, tokens) for name, tokens in models.items() if name and tokens > 0), key=lambda item: (-item[1], item[0]))
+                if name and name not in models:
+                    number = _finite(sum(_finite(other.get(name, 0.0)) or 0.0 for other in weeks.values()))
+                    if number is not None and number > 0:
+                        models[name] = number
+        ordered = sorted(models.items(), key=lambda item: (-item[1], item[0]))
         if not ordered:
             continue
         names = [name for name, _ in ordered]
         weekly = {}
         for week, by_model in weeks.items():
-            denominator = sum(by_model.values())
-            if denominator > 0:
-                weekly[week] = [by_model.get(name, 0.0) / denominator for name in names]
+            clean = {name: _finite(tokens) or 0.0 for name, tokens in by_model.items()}
+            denominator = sum(value for value in clean.values() if value > 0)
+            if math.isfinite(denominator) and denominator > 0:
+                weekly[week] = [max(0.0, clean.get(name, 0.0)) / denominator for name in names]
         if weekly:
             meta[provider] = {"groups": names, "weekly": weekly, "shares": None}
             continue
         model_sum = sum(tokens for _, tokens in ordered)
         denominator = max(totals.get(provider, 0.0), model_sum)
-        if denominator > 0:
+        if math.isfinite(denominator) and denominator > 0:
             meta[provider] = {
                 "groups": names,
                 "weekly": {},

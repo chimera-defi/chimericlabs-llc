@@ -62,10 +62,13 @@ def load(text):
     if not isinstance(snap, dict) or not isinstance(snap.get("repos"), list):
         sys.exit("portfolio.html: repo-snapshot has no repos list")
     for i, repo in enumerate(snap["repos"]):
+        bad_size = isinstance(repo, dict) and "size" in repo and (not isinstance(repo.get("size"), int) or isinstance(repo.get("size"), bool))
+        bad_fork = isinstance(repo, dict) and "fork" in repo and not isinstance(repo.get("fork"), bool)
         if (not isinstance(repo, dict) or not isinstance(repo.get("name"), str)
                 or not isinstance(repo.get("html_url"), str) or not isinstance(repo.get("archived"), bool)
-                or not isinstance(repo.get("id"), int) or isinstance(repo.get("id"), bool)):
-            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url, archived and an integer id")
+                or not isinstance(repo.get("id"), int) or isinstance(repo.get("id"), bool)
+                or bad_size or bad_fork):
+            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url, archived, an integer id and valid size/fork")
     return snap
 
 def matched(pattern, text, name, label):
