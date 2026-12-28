@@ -67,11 +67,19 @@ def read_rows(path):
 
 
 def is_inside(root, path):
-    """True when path resolves inside root, following symlinks."""
+    """True when path resolves inside root, following symlinks, and is not hardlinked elsewhere."""
     try:
-        return Path(path).resolve().is_relative_to(Path(root).resolve())
+        target = Path(path).resolve()
+        if not target.is_relative_to(Path(root).resolve()):
+            return False
     except (OSError, ValueError, RuntimeError):
         return False
+    try:
+        if not target.is_dir() and target.stat().st_nlink > 1:
+            return False
+    except OSError:
+        pass
+    return True
 
 
 def check_input(path):

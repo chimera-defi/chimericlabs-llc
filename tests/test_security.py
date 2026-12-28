@@ -581,6 +581,16 @@ class LocalFileBoundaries(unittest.TestCase):
                 write_text(root / "site" / "link" / "sub" / "pwn.txt", "PWNED")
             self.assertEqual(list((outside / "sub").iterdir()), [])
 
+    def test_is_inside_refuses_hardlinked_file_outside_root(self):
+        from safe_write import is_inside
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "site"
+            root.mkdir()
+            secret = pathlib.Path(d) / "secret.txt"
+            secret.write_text("SECRET")
+            os.link(secret, root / "page.html")
+            self.assertFalse(is_inside(root, root / "page.html"))
+
     def test_share_atomic_save_refuses_a_symlinked_parent_directory(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
