@@ -758,8 +758,11 @@ function initMap() {
     if (!key) sheet(false);
     panel.hidden = !key;
     detail(); paint(); reveal(); remember();
+    if (key) headIn();
+  }
+  function headIn() {
     // on a wide window the panel stands under the map: bring its head into view, but never push the picked team under the header
-    if (key && getComputedStyle(panel).position === "static") {
+    if (getComputedStyle(panel).position === "static") {
       const el = nodeSvg.querySelector('[data-key="' + focus + '"]'), header = document.querySelector(".site-header");
       let below = panel.getBoundingClientRect().top - (window.innerHeight - 260);
       if (el) below = Math.min(below, el.getBoundingClientRect().top - (header ? header.getBoundingClientRect().bottom : 0) - 8);
@@ -802,7 +805,7 @@ function initMap() {
   function label() { $("pause").textContent = paused ? "Play" : "Pause"; $("pause").setAttribute("aria-label", paused ? "Play motion" : "Pause motion"); }
 
   // To the view and period now set, as soon as that view's groups have their places.
-  let due = null;
+  let due = null, fromRanks = false;               // a team picked from the Legend in another view: its panel is brought in too
   function show(how) { const waiting = due; due = how; if (!waiting) step(); }
   function step() {
     const first = !scene.view;
@@ -827,6 +830,8 @@ function initMap() {
     if (!picked) sheet(false);
     swap(old, how); standing(); drawRanks(); aim(how);
     detail(); paint();
+    if (fromRanks && picked) headIn();
+    fromRanks = false;
     if (old && old.view) reveal();   // a page opening from an address is placed by the article, not scrolled again here
     if (key) { active = nodeSvg.querySelector('[data-key="' + key + '"]') || (chanKey && chanKey.querySelector('[data-key="' + key + '"]')); if (active) { putBack = true; active.focus({ preventScroll: true }); putBack = false; } }
   }
@@ -917,7 +922,7 @@ function initMap() {
     const row = e.target.closest("[data-key]"), k = row && row.dataset.key;
     if (!k || !scene || !scene.view) return;
     if (viewKey === "team") pick(k === picked ? null : k);
-    else { viewKey = "team"; picked = k; press(); show("fly"); remember(); }
+    else { viewKey = "team"; picked = k; fromRanks = true; press(); show("fly"); remember(); }
   });
 
   // ---- legend ----
