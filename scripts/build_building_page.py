@@ -121,6 +121,10 @@ def build_groups(projects, carried=()):
         groups[key] = empty_group(key, label)
     for p in projects:
         key, label, aliased = assign_group(p)
+        if key in groups and groups[key]["label"] != label:  # an alias label can slugify to a named group's key
+            base, n = key, 2
+            while key in groups and groups[key]["label"] != label:
+                key, n = f"{base}-{n}", n + 1
         g = groups.setdefault(key, empty_group(key, label, aliased))
         g["n"] += p["commits_all_refs"]
         g["first"] = p["first"] if g["first"] is None else min(g["first"], p["first"])
