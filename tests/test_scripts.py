@@ -103,6 +103,16 @@ class BuildGroupsCarried(unittest.TestCase):
         self.assertEqual(bp.build_groups([project], {label: {} for label in labels})["experiments"]["n"], 1)
         self.assertEqual(bp.build_groups([project], labels)["experiments"]["n"], 1)
 
+    def test_alias_label_slugifying_to_a_named_key_gets_its_own_group(self):
+        carried = [label for _, label, _ in bp.GROUPS]
+        project = {"label": "skills", "commits_all_refs": 5,
+                   "first": "2026-01-01", "last": "2026-01-02", "repos": {}}
+        groups = bp.build_groups([project], carried)
+        alias = [g for g in groups.values() if g["label"] == "skills"]
+        self.assertEqual(len(alias), 1)
+        self.assertEqual((alias[0]["n"], alias[0]["aliased"]), (5, True))
+        self.assertEqual(groups["skills"]["n"], 0)
+
 
 class ShareAttributes(unittest.TestCase):
     def test_meta_and_attr_accept_attribute_order_quotes_and_entities(self):
