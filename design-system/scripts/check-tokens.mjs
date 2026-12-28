@@ -22,9 +22,10 @@ const root = process.argv[2] ?? ".";
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
-  if (lstatSync(path).isSymbolicLink()) return [];
-  if (lstatSync(path).isDirectory()) return skipDirs.has(name) || name.startsWith(".") ? [] : walk(path);
-  return /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" && relative(root, path) !== "demos/breach/game.card.html" ? [path] : [];
+  const info = lstatSync(path);
+  if (info.isSymbolicLink()) return [];
+  if (info.isDirectory()) return skipDirs.has(name) || name.startsWith(".") ? [] : walk(path);
+  return info.isFile() && /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" && relative(root, path) !== "demos/breach/game.card.html" ? [path] : [];
 });
 
 // Text between tags is prose ("spec #5975") and comments are not style: blank both, keeping <style>/<script> bodies and line numbers.
