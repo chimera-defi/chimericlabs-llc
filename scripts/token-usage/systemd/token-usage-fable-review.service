@@ -4,6 +4,6 @@ Description=Weekly Fable review of the token-usage page, pipeline and checker, p
 [Service]
 Type=oneshot
 Environment=PATH=%h/.local/bin:%h/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
-ExecStart=%h/workspace/chimericlabs-data-refresh-src/scripts/token-usage/fable_review.sh wren-owner-1214
+ExecStart=%h/workspace/chimericlabs-data-refresh-src/scripts/token-usage/fable_review.sh claude-launcher
 TimeoutStartSec=20min
 Nice=10
