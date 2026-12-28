@@ -178,8 +178,12 @@ def main():
                                 and all(isinstance(part, str) for part in f["link"])):
             sys.exit(f"films.json: film {fid} field link must be [href, label]")
         for key in ("mp4", "poster"):
-            target = (DIR / f[key]).resolve()
-            if not target.is_relative_to(Path(ROOT).resolve()):
+            try:
+                target = (DIR / f[key]).resolve()
+                inside = target.is_relative_to(Path(ROOT).resolve())
+            except (OSError, ValueError, RuntimeError):
+                sys.exit(f'{fid}: {key} {f[key]} is not a valid path')
+            if not inside:
                 sys.exit(f'{fid}: {key} {f[key]} is outside the repo')
             if not target.is_file():
                 sys.exit(f'{fid}: {key} {f[key]} is missing')
