@@ -233,6 +233,8 @@ def main():
         sys.exit(__doc__)
     if monthly_csv is None:
         monthly_csv = os.path.join(os.path.dirname(os.path.abspath(args[0])), "monthly.csv")
+        if not os.path.exists(monthly_csv):
+            monthly_csv = None
     try:
         errors, warnings = validate(args[0], args[1], "--legacy" in sys.argv, monthly_csv)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:

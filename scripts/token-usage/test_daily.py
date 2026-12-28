@@ -287,6 +287,17 @@ class Daily(unittest.TestCase):
         json.dump(d, open(self.j, "w"))
         self.assertTrue(any("page total 99999" in e for e in validate_daily.validate(self.o, self.j)[0]))
 
+    def test_default_monthly_is_optional_but_explicit_missing_fails(self):
+        os.remove(self.m)
+        with mock.patch.object(sys, "argv", ["validate_daily.py", self.o, self.j, "--legacy"]):
+            with self.assertRaises(SystemExit) as cm:
+                validate_daily.main()
+        self.assertEqual(cm.exception.code, 0)
+        with mock.patch.object(sys, "argv", ["validate_daily.py", self.o, self.j, "--legacy", "--monthly", self.m]):
+            with self.assertRaises(SystemExit) as cm:
+                validate_daily.main()
+        self.assertEqual(cm.exception.code, 1)
+
     def test_monthly_is_exact_sum(self):
         m = {r["month"]: r for r in csv.DictReader(open(self.m))}
         self.assertEqual(sorted(m), ["2026-09", "2026-10"])
