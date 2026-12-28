@@ -731,6 +731,15 @@ class FoundSitemapBoundary(unittest.TestCase):
                 found.apply_cmd(root, "https://example.test/", None)
             self.assertEqual(outside.read_text(), "<keep/>")
 
+    def test_apply_skips_unquoted_robots_noindex(self):
+        import found
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "index.html").write_text("<html><head><title>H</title><meta name=description content=d><meta name=robots content=noindex></head><body></body></html>")
+            src = (root / "index.html").read_text()
+            found.apply_cmd(root, "https://example.test/", None)
+            self.assertEqual((root / "index.html").read_text(), src)
+
     def test_directory_urls_map_to_index_html(self):
         import found
         with tempfile.TemporaryDirectory() as d:
