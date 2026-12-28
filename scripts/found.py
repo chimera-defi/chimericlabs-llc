@@ -23,8 +23,7 @@ def head_of(src):
     parts = HEAD_END.split(src, maxsplit=1)
     return parts[0], (parts[1] if len(parts) > 1 else "")
 def noindex(head):
-    m = re.search(r"""<meta\b[^>]*\bname\s*=\s*["']robots["'][^>]*>""", head, re.I)
-    return bool(m and re.search(r"\bnoindex\b", m.group(0), re.I))
+    return any(re.search(r"\bnoindex\b", v or "", re.I) for k, v in meta_map(head).items() if k.lower() == "robots")
 def page_url(base, root, p):
     return base.rstrip("/") + "/" + p.relative_to(root).as_posix().removesuffix("index.html")
 def repo_root(site_dir):
