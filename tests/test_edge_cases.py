@@ -59,6 +59,32 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertIn("no rows for Benchmark, Router, Task runs", p.stderr)
             self.assertEqual((root / "out.json").read_text(), "old")
 
+    def test_nonadditive_daily_refuses_negative_and_oversized_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-12-01,-1,10,1,2\n")
+            (root / "dispatchbench_requests_daily.csv").write_text(
+                "date,requests,input,cached_subset,output\n2026-12-01,1,10,99,2\n")
+            (root / "delegate_router_daily.csv").write_text(
+                "date,invocations,wrapper_input_tokens,wrapper_output_tokens\n2026-12-01,1,10,2\n")
+            (root / "server_task_runs_daily.csv").write_text(
+                "date,agent,runs,input,cached_input,output\n2026-12-01,claude,1,10,1,2\n")
+            (root / "out.json").write_text("old")
+            p = run("token-usage/nonadditive_daily.py", d, str(root / "out.json"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("negative requests", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual((root / "out.json").read_text(), "old")
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-12-01,1,10,1,2\n")
+            p = run("token-usage/nonadditive_daily.py", d, str(root / "out.json"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("cached_subset exceeds input", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
     def test_explainer_copy_without_argument_prints_usage(self):
         p = run("build_explainer_copy.py")
         self.assertEqual(p.returncode, 1)
