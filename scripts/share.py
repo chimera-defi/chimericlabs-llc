@@ -383,7 +383,8 @@ def safe_tracks(tracks, pre, at):
             if a.get(key):
                 bits.append(f'{key}="{esc(a[key])}"')
         if a.get("src"):
-            rel = at(a["src"])
+            probe = a["src"].replace("\\", "/")  # a browser reads a backslash as a slash in an http(s) URL
+            rel = at(probe)
             if rel == ".." or rel.startswith("../"):
                 sys.exit(f"track src {a['src']} leaves the site")
             bits.append(f'src="{esc(pre + rel)}"')
@@ -450,9 +451,10 @@ def watch_page(root, p, info, v):
     at = lambda f: posixpath.normpath(f.lstrip("/") if f.startswith("/") else f"{base}/{f}")  # a video reused from another page keeps a clean URL
 
     def site_rel(f, what):
-        if "://" in f or f.startswith("//"):
+        probe = f.replace("\\", "/")  # a browser reads a backslash as a slash in an http(s) URL
+        if "://" in probe or probe.startswith("//"):
             sys.exit(f"{p.relative_to(root)}: video {what} {f} is not on this site")
-        rel = at(f)
+        rel = at(probe)
         if rel == ".." or rel.startswith("../"):
             sys.exit(f"{p.relative_to(root)}: video {what} {f} leaves the site")
         return rel
