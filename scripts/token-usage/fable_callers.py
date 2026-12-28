@@ -358,6 +358,11 @@ def refuse_input(path):
         raise SystemExit(f"fable_callers: {error}")
     if os.path.islink(path):
         raise SystemExit(f"fable_callers: refusing symlinked input: {path}")
+    try:
+        if not os.path.isdir(path) and os.stat(path).st_nlink > 1:
+            raise SystemExit(f"fable_callers: refusing hardlinked input: {path}")
+    except OSError:
+        pass
 
 
 def flag_value(flag):
