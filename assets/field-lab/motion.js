@@ -75,4 +75,8 @@ if (cv && cx && cv.parentElement) {
   }).observe(cv.parentElement);
   document.addEventListener('visibilitychange', sync);
   reduce.addEventListener('change', sync);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    col = { mint: token('--band-mint'), acc: token('--accent'), line: token('--band-line') };
+    if (visible) draw(performance.now());
+  });
 }

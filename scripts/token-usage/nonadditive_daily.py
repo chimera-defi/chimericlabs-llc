@@ -17,6 +17,29 @@ def _run():
     DATA = Path(sys.argv[3]) if len(sys.argv) > 3 else None
     rd = lambda f: [r for r in csv.DictReader(check_input(H/f).open()) if r['date']]
 
+    def validate(source, rows):
+        bad = []
+        for r in rows:
+            fields = {'grok_requests_daily.csv': ('requests', 'prompt_tokens', 'cached_prompt_subset', 'completion_tokens'),
+                      'dispatchbench_requests_daily.csv': ('requests', 'input', 'cached_subset', 'output'),
+                      'delegate_router_daily.csv': ('invocations', 'wrapper_input_tokens', 'wrapper_output_tokens'),
+                      'server_task_runs_daily.csv': ('runs', 'input', 'cached_input', 'output')}[source]
+            for c in fields:
+                if int(r[c]) < 0:
+                    bad.append(f"{source} {r['date']}: negative {c}")
+            if source == 'grok_requests_daily.csv' and int(r['cached_prompt_subset']) > int(r['prompt_tokens']):
+                bad.append(f"{source} {r['date']}: cached_prompt_subset exceeds prompt_tokens")
+            if source == 'dispatchbench_requests_daily.csv' and int(r['cached_subset']) > int(r['input']):
+                bad.append(f"{source} {r['date']}: cached_subset exceeds input")
+            if source == 'server_task_runs_daily.csv':
+                if r['agent'] not in ('claude', 'codex'):
+                    bad.append(f"{source} {r['date']}: unknown agent {r['agent']!r}")
+                if r['agent'] == 'codex' and int(r['cached_input']) > int(r['input']):
+                    bad.append(f"{source} {r['date']}: cached_input exceeds input")
+        if bad:
+            raise ValueError('; '.join(bad))
+        return rows
+
     def fold(rows, f):
         acc = defaultdict(lambda: [0, 0, 0, 0])
         for r in rows:
@@ -32,10 +55,10 @@ def _run():
          lambda r: (int(r['invocations']), int(r['wrapper_input_tokens']), 0, int(r['wrapper_output_tokens']))),
         # Claude task rows report input without cache reads, Codex rows with them; fold both to input-including-cached.
         ('Task runs', 'SUBSET', 'server_task_runs_daily.csv',
-         lambda r: (int(r['runs']), max(int(r['input']), 0) + int(r['cached_input']) if r['agent'] == 'claude' else int(r['input']),
+         lambda r: (int(r['runs']), int(r['input']) + int(r['cached_input']) if r['agent'] == 'claude' else int(r['input']),
                     int(r['cached_input']), int(r['output']))),
     ]
-    series = [{'name': n, 'tag': t, 'source': s, 'fields': ['date', 'requests', 'input', 'cached', 'output'], 'rows': fold(rd(s), f)}
+    series = [{'name': n, 'tag': t, 'source': s, 'fields': ['date', 'requests', 'input', 'cached', 'output'], 'rows': fold(validate(s, rd(s)), f)}
               for n, t, s, f in SERIES]
     empty = [s['name'] for s in series if not s['rows']]
     if empty:
