@@ -35,6 +35,9 @@ We call the trained model Bloodling. {{close}} test tasks are close to training 
 <!-- block: toc_title -->
 Contents
 
+<!-- block: credits_title -->
+Credits
+
 <!-- block: film_title -->
 The film
 
