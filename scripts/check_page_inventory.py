@@ -7,13 +7,15 @@ finding unless the head page links to it by name or keeps most of its words; a
 commit line "removes: <what>" waives the headings containing <what>, a block kind
 (table, svg, figure), or everything on a page whose path contains <what>.
 
-`live` compares the deployed site with the most it has held, kept in a local file:
+`live` compares the deployed site with what it held before, kept in a local file:
   python3 scripts/check_page_inventory.py live https://SITE/ --baseline FILE [--render TEXT] [--notify SESSION] [--accept TEXT]
 --render loads pages that draw their charts with a script in headless Chrome.
 Run it on a timer; it blocks nothing. A removal that was meant is recorded with --accept PATH-TEXT.
 """
 import argparse
+import http.client
 import json
+import os
 import re
 import subprocess
 import sys
@@ -117,7 +119,7 @@ def losses(old, new):
 
 
 def fetch(url):
-    """The page text, None when the server says it is not there, or an OSError."""
+    """The page text, None when the server says it is not there, or the error."""
     req = urllib.request.Request(url, headers={"User-Agent": "content-check", "Cache-Control": "no-cache"})
     for attempt in (1, 2):
         try:
@@ -128,7 +130,7 @@ def fetch(url):
                 return None
             if attempt == 2:
                 return e
-        except OSError as e:
+        except (OSError, http.client.HTTPException) as e:
             if attempt == 2:
                 return e
 
@@ -147,51 +149,59 @@ def live(argv):
     ap = argparse.ArgumentParser(prog="check_page_inventory.py live")
     ap.add_argument("url")
     ap.add_argument("--baseline", required=True)
-    ap.add_argument("--accept", action="append", default=[], help="take today's version of pages containing TEXT")
+    ap.add_argument("--accept", action="append", default=[], help="take today's version of this exact path, e.g. /research/x/")
     ap.add_argument("--render", action="append", default=[], help="run the scripts of pages containing TEXT first")
-    ap.add_argument("--notify", help="crss session to tell when the findings change")
+    ap.add_argument("--notify", help="crss session to tell about a finding seen on two runs in a row")
     a = ap.parse_args(argv)
     root = a.url.rstrip("/") + "/"
     try:
         with open(a.baseline) as f:
             state = json.load(f)
     except FileNotFoundError:
-        state = {"pages": {}, "told": []}
+        state = {"pages": {}}
+    pages, seen, told = state["pages"], set(state.get("seen", [])), set(state.get("told", []))
+    found = {}
     sitemap = fetch(root + "sitemap.xml")
     listed = re.findall(r"<loc>\s*([^<\s]+)", sitemap) if isinstance(sitemap, str) else []
     if not listed:
-        sys.exit(f"check_page_inventory: no sitemap at {root}sitemap.xml: {sitemap}")
-    paths = sorted({u[len(root):] for u in listed if u.startswith(root)} | set(state["pages"]))
+        found["/sitemap.xml"] = f"no pages listed: {sitemap}"
+    paths = sorted({u[len(root):] for u in listed if u.startswith(root)} | set(pages))
     with ThreadPoolExecutor(6) as pool:
         texts = dict(zip(paths, pool.map(lambda p: fetch(root + p), paths)))
     for path, text in texts.items():  # one browser at a time: the host is shared
         if isinstance(text, str) and any(t in "/" + path for t in a.render):
             texts[path] = drawn(root + path)
-    out = []
     for path, text in texts.items():
         name = "/" + path
-        if isinstance(text, OSError):
-            out.append(f"{name}: could not fetch: {text}")
+        if isinstance(text, Exception):
+            found[name] = f"could not check: {text}"
             continue
-        new = measure(text) if text else None
-        old = state["pages"].get(path)
-        lost = [] if old is None or any(t in name for t in a.accept) else losses(old, new)
+        new = measure(text) if text is not None else None
+        old = pages.get(path)
+        lost = [] if old is None or name in a.accept else losses(old, new)
         if lost:
-            out.append(f"{name}: {'; '.join(lost)}")
-        elif new:
-            state["pages"][path] = new
-        else:
-            state["pages"].pop(path, None)
-    print("\n".join(out))
-    print(f"{len(out)} page(s) with losses of {len(paths)} checked")
-    if a.notify and out != state["told"]:
-        note = (f"Content check: {len(out)} live page(s) lost content. Restore it, or if meant run --accept. "
-                + " | ".join(out[:5]))
-        if not out or subprocess.run(["crss", "send", a.notify, note]).returncode == 0:
-            state["told"] = out  # an undelivered alert is retried next run
-    with open(a.baseline, "w") as f:
+            found[name] = "; ".join(lost)
+        elif new is None:
+            pages.pop(path, None)
+        elif old is None or name in a.accept:
+            pages[path] = new
+        else:  # keep the peak of the loose counts, so small drops add up
+            pages[path] = {**new, **{k: max(new[k], old.get(k, 0)) for k in LOOSE}}
+    print("\n".join(f"{n}: {t}" for n, t in found.items()))
+    print(f"{len(found)} page(s) with findings of {len(paths)} checked")
+    state["seen"] = sorted(found)
+    told &= set(found)
+    due = sorted((set(found) & seen) - told)
+    if a.notify and due:
+        note = (f"Content check: {len(due)} live page(s) lost content or cannot be checked. Restore, or if meant "
+                "run --accept PATH. " + " | ".join(f"{n}: {found[n]}" for n in due[:5]))
+        if subprocess.run(["crss", "send", a.notify, note]).returncode == 0:
+            told |= set(due)  # an undelivered alert is retried next run
+    state["told"] = sorted(told)
+    with open(a.baseline + ".tmp", "w") as f:
         json.dump(state, f, indent=0, sort_keys=True)
-    sys.exit(1 if out else 0)
+    os.replace(a.baseline + ".tmp", a.baseline)
+    sys.exit(1 if found else 0)
 
 
 def main():

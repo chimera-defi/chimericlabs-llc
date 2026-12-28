@@ -40,6 +40,32 @@ class LiveLosses(unittest.TestCase):
         self.assertEqual(losses(old, None), ["page gone"])
 
 
+    def test_live_keeps_the_peak_waits_for_a_second_run_and_accepts_by_path(self):
+        import json
+        from unittest import mock
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_page_inventory as c
+        rows = lambda n: "<table>" + "<tr></tr>" * n + "</table>"
+        site, sent = {"sitemap.xml": "<loc>https://s/p</loc>"}, []
+        with tempfile.TemporaryDirectory() as tmp:
+            base = tmp + "/b.json"
+
+            def go(n, *extra):
+                site["p"] = rows(n)
+                with mock.patch.object(c, "fetch", lambda u: site[u[len("https://s/"):]]), \
+                     mock.patch.object(c.subprocess, "run", lambda cmd: sent.append(cmd) or mock.Mock(returncode=0)), \
+                     self.assertRaises(SystemExit) as end:
+                    c.live(["https://s/", "--baseline", base, "--notify", "x", *extra])
+                return end.exception.code
+
+            self.assertEqual([go(20), go(17), go(14)], [0, 0, 1])  # two small drops add up
+            self.assertEqual(sent, [])
+            self.assertEqual([go(14), go(13), len(sent)], [1, 1, 1])  # told once, on the second run
+            self.assertEqual(go(13, "--accept", "/p"), 0)
+            with open(base) as f:
+                self.assertEqual(json.load(f)["pages"]["p"]["tr"], 13)
+
+
 class PageInventory(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
