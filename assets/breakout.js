@@ -152,7 +152,7 @@ const renderTokens = () => keepFocus(() => {
 const renderInvest = () => {
   const t = TOKENS.find((item) => item.id === state.tokenId);
   // Quote only what the raise can still take, so the readout matches the simulated fill.
-  const requested = Math.max(0, Number(investAmount.value) || 0);
+  const requested = Math.max(0, cash(investAmount.value));
   const amount = Math.min(requested, t.goal - state.raised[t.id]);
   const supply = t.goal / t.price;
   const tokens = amount / t.price;
@@ -199,7 +199,7 @@ setPressed(scenarioButtons, scenarioButtons[state.scenario]);
 
 for (const node of document.querySelectorAll("[data-add-inv]")) {
   node.addEventListener("click", () => {
-    investAmount.value = (Number(investAmount.value) || 0) + Number(node.dataset.addInv);
+    investAmount.value = cash(investAmount.value) + cash(node.dataset.addInv);
     investDone.hidden = true;
     renderInvest();
   });
@@ -208,7 +208,7 @@ investAmount.addEventListener("input", () => { investDone.hidden = true; renderI
 investCta.addEventListener("click", () => {
   const t = TOKENS.find((item) => item.id === state.tokenId);
   // Fill at most what is left of the raise, and count it toward the raise.
-  const amount = Math.min(Math.max(0, Number(investAmount.value) || 0), t.goal - state.raised[t.id]);
+  const amount = Math.min(Math.max(0, cash(investAmount.value)), t.goal - state.raised[t.id]);
   if (amount <= 0) return;
   state.raised[t.id] += amount;
   state.holdings[t.id] = (state.holdings[t.id] || 0) + amount / t.price;
@@ -289,8 +289,9 @@ const goalInput = $("#goal");
 const shareInput = $("#share");
 const consequence = $("#consequence");
 const renderConsequence = () => {
-  const goal = Number(goalInput.value) || 0;
-  consequence.textContent = `You receive ${usd(goal * 0.95)} after the 5% launch fee (placeholder). Holders get ${shareInput.value || 0}% of net album profits, paid each royalty period for 5 years (placeholder).`;
+  const goal = Math.max(0, cash(goalInput.value));
+  const share = Math.min(50, Math.max(0, cash(shareInput.value)));
+  consequence.textContent = `You receive ${usd(goal * 0.95)} after the 5% launch fee (placeholder). Holders get ${share}% of net album profits, paid each royalty period for 5 years (placeholder).`;
 };
 goalInput.addEventListener("input", renderConsequence);
 shareInput.addEventListener("input", renderConsequence);
