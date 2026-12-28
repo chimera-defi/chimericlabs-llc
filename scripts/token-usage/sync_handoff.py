@@ -13,7 +13,11 @@ ACQ, H = (Path(sys.argv[1]), Path(sys.argv[2])) if len(sys.argv) > 2 else sys.ex
 ACQ_ROOT = ACQ.resolve()
 SUBDIRS = ['.', 'data_refresh', 'ledger', 'commits', 'loc', 'models', 'eth2']
 def safe_source(path):
-    return path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(ACQ_ROOT)
+    try:
+        check_input(path)
+    except ValueError:
+        return False
+    return path.is_file() and path.resolve().is_relative_to(ACQ_ROOT)
 def safe_target(path):
     try:
         check_input(path)

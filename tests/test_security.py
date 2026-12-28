@@ -593,6 +593,21 @@ class LocalFileBoundaries(unittest.TestCase):
                                   lambda tmp: tmp.write_text("PWNED"))
             self.assertEqual(list((outside / "sub").iterdir()), [])
 
+    def test_sync_handoff_skips_hardlinked_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            acq, handoff = root / "acq", root / "handoff"
+            acq.mkdir()
+            handoff.mkdir()
+            secret = root / "secret.txt"
+            secret.write_text("SECRET\n")
+            os.link(secret, acq / "report.txt")
+            (handoff / "report.txt").write_text("old\n")
+            p = subprocess.run([sys.executable, "-I", str(REPO / "scripts/token-usage/sync_handoff.py"),
+                                str(acq), str(handoff)], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual((handoff / "report.txt").read_text(), "old\n")
+
     def test_snapshot_weekly_refuses_a_symlinked_parent_directory(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
