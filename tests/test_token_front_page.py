@@ -72,6 +72,13 @@ class TokenFrontPage(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "lead sentence"):
                     front_page.regions(d, DEEPSEEK)
 
+    def test_deepseek_days_accepts_float_token_counts(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            daily = Path(tmp) / "daily.csv"
+            daily.write_text("date,tokens_deepseek\n2026-12-15,2000000000.0\n2026-12-16,0\n", encoding="utf-8")
+            assert front_page.deepseek_days(daily) == {"2026-12-15": 2_000_000_000}
+
     def test_weekly_sums_match_daily_columns(self):
         import csv
         weekly = front_page.weekly_totals(PAGE.with_name("daily.csv"))

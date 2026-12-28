@@ -44,4 +44,9 @@ for (const k of [1, .5, -1]) {
     assert.ok(Math.abs(clouds.deckTopAt(x, z) - want) < 1e-9, `covK=${k} at ${x},${z}: ${clouds.deckTopAt(x, z)} != ${want}`);
   }
 }
-console.log('clouds deckTopAt follows covK');
+for (const bad of [NaN, Infinity, -Infinity]) {
+  u.covK.value = bad;
+  const v = clouds.deckTopAt(0, 0);
+  assert.ok(Number.isFinite(v), `covK=${bad} leaked into deckTopAt: ${v}`);
+}
+console.log('clouds deckTopAt follows covK and ignores a non-finite cover');
