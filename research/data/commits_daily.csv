@@ -466,7 +466,7 @@ date,project,commits_landed,commits_all_refs
 2026-06-08,Agent skills,12,12
 2026-06-08,Experiments monorepo,4,8
 2026-06-08,Intelex,7,22
-2026-06-08,Other private work,7,9
+2026-06-08,Other private work,6,8
 2026-06-08,Other public,0,3
 2026-06-08,SharedStake,0,12
 2026-06-08,SpecForge,4,4
@@ -1082,7 +1082,7 @@ date,project,commits_landed,commits_all_refs
 2026-11-01,Agent skills,2,5
 2026-11-01,Claudefolio,15,18
 2026-11-01,DispatchBench,10,24
-2026-11-01,Other private work,4,4
+2026-11-01,Other private work,3,3
 2026-11-01,This site,51,84
 2026-11-01,Trading tools,18,24
 2026-11-01,crss,6,26
@@ -1213,7 +1213,7 @@ date,project,commits_landed,commits_all_refs
 2026-11-26,Agent skills,5,7
 2026-11-26,Claudefolio,5,8
 2026-11-26,DispatchBench,8,12
-2026-11-26,Other private work,48,83
+2026-11-26,Other private work,47,81
 2026-11-26,This site,10,18
 2026-11-27,Agent skills,0,1
 2026-11-27,Claudefolio,1,2
@@ -1225,7 +1225,7 @@ date,project,commits_landed,commits_all_refs
 2026-11-28,This site,2,4
 2026-11-28,crss,2,3
 2026-11-29,Claudefolio,12,23
-2026-11-29,Other private work,57,95
+2026-11-29,Other private work,56,93
 2026-11-29,This site,19,29
 2026-11-29,Trading tools,3,5
 2026-11-29,crss,4,6
@@ -1258,7 +1258,7 @@ date,project,commits_landed,commits_all_refs
 2026-12-03,Agent skills,4,6
 2026-12-03,Claudefolio,38,71
 2026-12-03,DispatchBench,21,31
-2026-12-03,Other private work,130,200
+2026-12-03,Other private work,129,199
 2026-12-03,SharedStake,0,2
 2026-12-03,This site,10,17
 2026-12-03,Trading tools,5,7
@@ -1283,7 +1283,7 @@ date,project,commits_landed,commits_all_refs
 2026-12-05,Wallet Radar,31,56
 2026-12-05,eth2-quickstart,5,8
 2026-12-06,Claudefolio,6,10
-2026-12-06,Other private work,70,116
+2026-12-06,Other private work,66,109
 2026-12-06,This site,10,14
 2026-12-06,Trading tools,16,24
 2026-12-06,Wallet Radar,25,78
@@ -1298,11 +1298,11 @@ date,project,commits_landed,commits_all_refs
 2026-12-08,Trading tools,16,21
 2026-12-08,Wallet Radar,1,14
 2026-12-09,Claudefolio,23,45
-2026-12-09,Other private work,18,35
+2026-12-09,Other private work,15,29
 2026-12-09,This site,17,30
 2026-12-09,Trading tools,16,26
 2026-12-10,Claudefolio,45,69
-2026-12-10,Other private work,34,63
+2026-12-10,Other private work,33,61
 2026-12-10,This site,6,10
 2026-12-10,Trading tools,11,15
 2026-12-10,Wallet Radar,21,234
@@ -1322,7 +1322,7 @@ date,project,commits_landed,commits_all_refs
 2026-12-12,crss,4,14
 2026-12-12,eth2-quickstart,1,2
 2026-12-13,Claudefolio,38,53
-2026-12-13,Other private work,106,154
+2026-12-13,Other private work,103,149
 2026-12-13,This site,44,80
 2026-12-13,Trading tools,42,57
 2026-12-13,crss,2,3
@@ -1331,37 +1331,37 @@ date,project,commits_landed,commits_all_refs
 2026-12-14,Claudefolio,87,143
 2026-12-14,DispatchBench,2,3
 2026-12-14,Intelex,1,9
-2026-12-14,Other private work,787,1265
+2026-12-14,Other private work,701,1135
 2026-12-14,SharedStake,4,24
 2026-12-14,This site,94,150
 2026-12-14,Trading tools,143,213
 2026-12-14,Wallet Radar,25,264
 2026-12-14,crss,60,82
 2026-12-14,eth2-quickstart,5,9
-2026-12-15,Agent skills,55,113
-2026-12-15,Claudefolio,106,142
-2026-12-15,DispatchBench,59,129
-2026-12-15,Other private work,859,1482
+2026-12-15,Agent skills,55,117
+2026-12-15,Claudefolio,108,141
+2026-12-15,DispatchBench,59,134
+2026-12-15,Other private work,845,1473
 2026-12-15,SharedStake,0,1
 2026-12-15,This site,52,84
 2026-12-15,Trading tools,47,81
 2026-12-15,Wallet Radar,62,598
-2026-12-15,crss,41,64
+2026-12-15,crss,41,65
 2026-12-15,eth2-quickstart,31,72
 2026-12-16,Agent skills,34,119
-2026-12-16,Claudefolio,80,149
+2026-12-16,Claudefolio,81,152
 2026-12-16,DispatchBench,14,47
-2026-12-16,Other private work,557,1178
+2026-12-16,Other private work,545,1173
 2026-12-16,SharedStake,0,2
 2026-12-16,This site,24,37
 2026-12-16,Trading tools,20,34
 2026-12-16,Wallet Radar,40,455
 2026-12-16,crss,16,47
 2026-12-16,eth2-quickstart,7,24
-2026-12-17,Agent skills,78,366
+2026-12-17,Agent skills,78,368
 2026-12-17,Claudefolio,123,189
 2026-12-17,DispatchBench,42,206
-2026-12-17,Other private work,743,1704
+2026-12-17,Other private work,735,1684
 2026-12-17,This site,80,112
 2026-12-17,Trading tools,53,81
 2026-12-17,Wallet Radar,39,334
@@ -1369,8 +1369,8 @@ date,project,commits_landed,commits_all_refs
 2026-12-17,eth2-quickstart,4,20
 2026-12-18,Agent skills,38,236
 2026-12-18,Claudefolio,78,112
-2026-12-18,DispatchBench,30,142
-2026-12-18,Other private work,454,1229
+2026-12-18,DispatchBench,30,144
+2026-12-18,Other private work,449,1218
 2026-12-18,This site,43,77
 2026-12-18,Trading tools,51,120
 2026-12-18,Wallet Radar,18,135
@@ -1386,76 +1386,78 @@ date,project,commits_landed,commits_all_refs
 2026-12-20,Agent skills,2,8
 2026-12-20,Claudefolio,77,161
 2026-12-20,DispatchBench,3,8
-2026-12-20,Other private work,235,595
+2026-12-20,Other private work,221,519
 2026-12-20,SharedStake,0,3
 2026-12-20,This site,1,1
 2026-12-20,Trading tools,7,23
 2026-12-20,Wallet Radar,0,2
 2026-12-20,crss,6,7
-2026-12-21,Agent skills,33,70
-2026-12-21,Claudefolio,153,320
-2026-12-21,DispatchBench,86,244
-2026-12-21,Other private work,790,2071
+2026-12-21,Agent skills,33,72
+2026-12-21,Claudefolio,153,321
+2026-12-21,DispatchBench,86,246
+2026-12-21,Other private work,783,2066
 2026-12-21,SharedStake,0,3
 2026-12-21,This site,29,40
 2026-12-21,Trading tools,34,56
 2026-12-21,Wallet Radar,13,47
 2026-12-21,crss,47,77
 2026-12-21,eth2-quickstart,1,15
-2026-12-22,Agent skills,15,68
+2026-12-22,Agent skills,16,69
 2026-12-22,Claudefolio,244,444
 2026-12-22,DispatchBench,51,183
 2026-12-22,Experiments monorepo,1,15
-2026-12-22,Other private work,1508,3514
+2026-12-22,Other private work,1476,3457
 2026-12-22,SharedStake,0,20
 2026-12-22,This site,41,147
 2026-12-22,Trading tools,53,89
 2026-12-22,Wallet Radar,57,113
 2026-12-22,crss,25,49
 2026-12-22,eth2-quickstart,15,182
-2026-12-23,Agent skills,29,102
+2026-12-23,Agent skills,31,103
 2026-12-23,Claudefolio,97,145
 2026-12-23,DispatchBench,22,53
 2026-12-23,Experiments monorepo,7,19
 2026-12-23,Intelex,0,10
-2026-12-23,Other private work,959,2390
+2026-12-23,Other private work,923,2331
 2026-12-23,SharedStake,0,26
 2026-12-23,This site,22,38
 2026-12-23,Trading tools,45,67
 2026-12-23,Wallet Radar,15,39
-2026-12-23,crss,45,132
+2026-12-23,crss,45,133
 2026-12-23,eth2-quickstart,20,89
 2026-12-24,Agent skills,10,22
 2026-12-24,Claudefolio,76,154
 2026-12-24,DispatchBench,0,4
 2026-12-24,Experiments monorepo,2,12
 2026-12-24,Intelex,0,1
-2026-12-24,Other private work,699,1333
+2026-12-24,Other private work,676,1281
 2026-12-24,Other public,2,4
 2026-12-24,SharedStake,0,1
-2026-12-24,This site,103,162
+2026-12-24,This site,103,164
 2026-12-24,Trading tools,1,2
 2026-12-24,Wallet Radar,47,85
 2026-12-24,crss,26,56
 2026-12-24,eth2-quickstart,0,2
-2026-12-25,Claudefolio,230,403
+2026-12-25,Claudefolio,230,401
 2026-12-25,Experiments monorepo,0,1
-2026-12-25,Other private work,844,1728
-2026-12-25,This site,95,223
-2026-12-25,Wallet Radar,74,149
-2026-12-25,crss,53,103
+2026-12-25,Other private work,791,1602
+2026-12-25,This site,95,218
+2026-12-25,Wallet Radar,74,144
+2026-12-25,crss,53,99
 2026-12-26,Agent skills,13,46
-2026-12-26,Claudefolio,163,324
+2026-12-26,Claudefolio,166,322
 2026-12-26,DispatchBench,2,13
 2026-12-26,Intelex,0,4
-2026-12-26,Other private work,1026,2726
-2026-12-26,This site,70,164
-2026-12-26,Wallet Radar,51,153
-2026-12-26,crss,92,184
-2026-12-27,Agent skills,2,9
-2026-12-27,Claudefolio,5,23
-2026-12-27,DispatchBench,0,21
-2026-12-27,Other private work,59,283
-2026-12-27,This site,4,8
-2026-12-27,Wallet Radar,4,14
-2026-12-27,crss,4,9
+2026-12-26,Other private work,1025,2493
+2026-12-26,This site,70,154
+2026-12-26,Wallet Radar,52,150
+2026-12-26,crss,96,181
+2026-12-27,Agent skills,18,113
+2026-12-27,Claudefolio,60,144
+2026-12-27,DispatchBench,20,77
+2026-12-27,Other private work,828,2110
+2026-12-27,This site,57,144
+2026-12-27,Wallet Radar,23,97
+2026-12-27,crss,40,93
+2026-12-28,Other private work,1,66
+2026-12-28,This site,1,5
