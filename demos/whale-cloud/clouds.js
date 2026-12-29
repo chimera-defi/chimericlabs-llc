@@ -328,7 +328,7 @@ export function createClouds(renderer) {
       const p = u.hfP.value, fx = ((((x + p.w) * p.x) % 1) + 1) % 1 * HF - .5, fz = (((z * p.x) % 1) + 1) % 1 * HF - .5, ix = Math.floor(fx), iz = Math.floor(fz), ax = fx - ix, az = fz - iz;
       const g = (i, j) => deckData[((iz + j + HF) % HF) * HF + (ix + i + HF) % HF] / 255;
       let hv = (g(0, 0) * (1 - ax) + g(1, 0) * ax) * (1 - az) + (g(0, 1) * (1 - ax) + g(1, 1) * ax) * az, k = u.covK.value;
-      if (!Number.isFinite(k)) k = 0;
+      if (!(Math.fround(k) > Math.fround(-1e38) && Math.fround(k) < Math.fround(1e38))) k = 0;
       hv = k >= 0 ? hv + (Math.sqrt(hv) - hv) * k + .12 * k : (hv + .4 * k) / (1 + .4 * k);
       return p.y + p.z * hv + Math.min(hv, 0) * 2.5;
     },
