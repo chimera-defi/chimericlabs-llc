@@ -86,8 +86,6 @@ assert example["passed"]
 data = {
     "source_repo": "https://github.com/chimera-defi/blood-finetune",
     "source_commit": subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(),
-    "date": "30 Dec 2026",
-    "date_iso": "2026-12-30",
     "base_name": "Inkling 2 Small",
     "teacher_name": "DeepSeek V4.1 Flash",
     "rl_started": "28 December",
