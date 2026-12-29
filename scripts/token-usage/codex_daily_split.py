@@ -53,16 +53,20 @@ def parse(path):
             o = json.loads(ln)
         except Exception:
             continue
-        p = o.get('payload') or {}
+        if not isinstance(o, dict):
+            continue
+        p = o.get('payload') if isinstance(o.get('payload'), dict) else {}
         if o.get('type') == 'session_meta':
             sid = p.get('id', '')
             fork = p.get('forked_from_id') or p.get('forked_from') or ''
         if o.get('type') == 'turn_context':
             model = p.get('model', model)
-        if p.get('type') == 'token_count' and p.get('info'):
-            u = p['info'].get('total_token_usage') or {}
+        info = p.get('info')
+        if p.get('type') == 'token_count' and isinstance(info, dict):
+            u = info.get('total_token_usage') if isinstance(info.get('total_token_usage'), dict) else {}
+            ts = o.get('timestamp') if isinstance(o.get('timestamp'), str) else ''
             ev.append((
-                o.get('timestamp', '')[:10],
+                ts[:10],
                 model,
                 u.get('input_tokens', 0),
                 u.get('cached_input_tokens', 0),
