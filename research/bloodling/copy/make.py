@@ -16,6 +16,8 @@ if len(sys.argv) > 1:
 run(kit, "build", here)
 posts = json.loads((here / "data.json").read_text())["posts"]
 def post_href(url):
+    if not isinstance(url, str):
+        sys.exit(f"posts url {url!r} is not a link")
     try:
         u = urlsplit(url)
     except ValueError:
