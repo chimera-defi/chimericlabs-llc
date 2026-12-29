@@ -273,7 +273,8 @@ def ping_cmd(base, key, dry):
             locs.append(n.text.strip())
     payload = {"host": urlsplit(base).netloc, "key": key, "keyLocation": base + key + ".txt", "urlList": locs[:10000]}
     if dry:
-        print(json.dumps(payload, indent=1))
+        shown = dict(payload, key="<redacted>", keyLocation=base + "<redacted>.txt")
+        print(json.dumps(shown, indent=1))
         return 0
     req = Request("https://api.indexnow.org/indexnow", data=json.dumps(payload).encode(),
                   headers={"Content-Type": "application/json"}, method="POST")
