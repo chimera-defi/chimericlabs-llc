@@ -4,7 +4,7 @@ import html, json, os, pathlib, re, shutil, subprocess, sys
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "scripts"))
-from safe_write import write_text  # noqa: E402
+from safe_write import check_input, write_text  # noqa: E402
 
 here = pathlib.Path(__file__).parent
 kit = pathlib.Path(os.environ.get("WREN_KIT") or pathlib.Path.home() / ".claude/skills/wren/scripts/wren.py")
@@ -14,7 +14,7 @@ run = lambda *a: subprocess.run([sys.executable, "-I", *map(str, a)], check=True
 if len(sys.argv) > 1:
     run(here / "make_data.py", sys.argv[1])
 run(kit, "build", here)
-posts = json.loads((here / "data.json").read_text())["posts"]
+posts = json.loads(check_input(here / "data.json").read_text())["posts"]
 def post_href(url):
     if not isinstance(url, str):
         sys.exit(f"posts url {url!r} is not a link")
