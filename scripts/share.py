@@ -459,10 +459,10 @@ def watch_page(root, p, info, v):
             sys.exit(f"{p.relative_to(root)}: video {what} {f} leaves the site")
         return rel
 
-    site_rel(v["mp4"], "mp4"), site_rel(v["poster"], "poster")
-    mp4 = esc(f"{SITE}/{at(v['mp4'])}")
+    mp4_rel, poster_rel = site_rel(v["mp4"], "mp4"), site_rel(v["poster"], "poster")
+    mp4 = esc(f"{SITE}/{mp4_rel}")
     pre = "../" * len(d.relative_to(root).parts)
-    rel_mp4, rel_poster = esc(f"{pre}{at(v['mp4'])}"), esc(f"{pre}{at(v['poster'])}")
+    rel_mp4, rel_poster = esc(f"{pre}{mp4_rel}"), esc(f"{pre}{poster_rel}")
     vtags = (f'<meta property="og:video" content="{mp4}">\n<meta property="og:video:secure_url" content="{mp4}">\n'
              f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{w}">\n'
              f'<meta property="og:video:height" content="{h}">\n')
