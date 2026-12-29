@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from check_orphans import has_meta_refresh, inside_root  # noqa: E402
 from safe_write import check_input, write_text  # noqa: E402
 from seo import HEAD_END, Metadata  # noqa: E402
-from share import attrs, meta_map, pages, write_inside  # noqa: E402
+from share import meta_map, pages, write_inside  # noqa: E402
 BOTS = ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot")
 SM = "http://www.sitemaps.org/schemas/sitemap/0.9"
 RSSALT = re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*alternate[^"']*["'])(?=[^>]*type\s*=\s*["']application/rss\+xml["'])[^>]*>""", re.I)
@@ -218,14 +218,13 @@ def audit_cmd(base):
         for k, v in meta_map(body).items():
             metas.setdefault(k.lower(), v)
         t = re.search(r"<title>(.*?)</title>", body, re.S | re.I)
-        c = re.search(r"""<link\b[^>]*rel\s*=\s*["']canonical["'][^>]*>""", body, re.I)
         lds = re.findall(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>(.*?)</script>""", body, re.S | re.I)
         types = ",".join(sorted({m for ld in lds for m in re.findall(r'"@type"\s*:\s*"([^"]+)"', ld)})) or "-"
         h = re.search(r"<h1\b[^>]*>(.*?)</h1>", body, re.S | re.I)
         h1 = re.sub(r"<[^>]+>", " ", h.group(1)) if h else "-"
         nix = "noindex" if noindex(body) else ""
         desc = metas.get("description") or "-"
-        canon = attrs(c.group(0)).get("href", "-") if c else "-"
+        canon = canonical(head_of(body)[0]) or "-"  # HTMLParser sees unquoted and multi-token rel
         og = metas.get("og:image") or "-"
         title = re.sub(r"<[^>]+>", "", t.group(1)).strip() if t else "-"
         print(f"{st} {url} title={short(title)} desc={short(desc)} canonical={short(canon)} og:image={short(og)} ld={short(types)} h1={short(h1)} {nix}")
