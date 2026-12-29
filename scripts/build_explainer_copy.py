@@ -106,13 +106,29 @@ def inline_asset(path):
     return target.read_text().strip()
 
 
+def inline_css(path):
+    """A stylesheet with its self-hosted fonts inlined as data URIs, so the copy requests nothing."""
+    import base64 as _base64
+
+    def font_url(match):
+        quote, name = match.group(1), match.group(2)
+        root = ROOT.resolve()
+        target = (root / "assets" / "fonts" / name).resolve()
+        if not target.is_relative_to(root):
+            raise ValueError(f"refusing to inline font {name} outside the site")
+        data = _base64.b64encode(target.read_bytes()).decode("ascii")
+        return f'url({quote}data:font/woff2;base64,{data}{quote})'
+
+    return re.sub(r'url\((["\']?)fonts/([^"\')\s]+)\1\)', font_url, inline_asset(path))
+
+
 def build(html, canonical):
     if "<main" not in html:
         raise ValueError("source page has no <main>")
     html = re.sub(r'<link rel="(?:preconnect|stylesheet)"[^>]*fonts\.g[^>]*>\n?', '', html)
     html = re.sub(r'<link href="https://fonts\.googleapis[^>]*>\n?', '', html)
     html = re.sub(r'<link rel="stylesheet" href="\.\./\.\./([^"]+)">',
-                  lambda m: "<style>\n" + inline_asset(m.group(1)) + "\n</style>", html)
+                  lambda m: "<style>\n" + inline_css(m.group(1)) + "\n</style>", html)
     html = re.sub(r'<script type="module" src="\.\./\.\./([^"]+)"></script>',
                   lambda m: '<script type="module">\n' + inline_asset(m.group(1)) + '\n</script>', html)
     html = re.sub(r'<link rel="icon"[^\n]*>', lambda m: FAVICON, html)
