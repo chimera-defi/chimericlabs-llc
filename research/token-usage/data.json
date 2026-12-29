@@ -1,6 +1,6 @@
 {
   "schema": "token-usage-v5",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "all_branch_commits": 15691,
   "row_fields": [
     "date",
@@ -7670,30 +7670,39 @@
     ],
     [
       "2026-12-28",
+      "claude_transcripts:advisor",
+      1307521,
+      55028,
+      0,
+      0,
+      13
+    ],
+    [
+      "2026-12-28",
       "claude_transcripts:cli",
-      366,
-      96242,
-      900070,
-      20824822,
-      161
+      21594,
+      5562000,
+      40070382,
+      1088743050,
+      9189
     ],
     [
       "2026-12-28",
       "claude_transcripts:cli:sidechain",
-      14,
-      2132,
-      51030,
-      272081,
-      7
+      3206,
+      1974274,
+      17074787,
+      119143403,
+      1593
     ],
     [
       "2026-12-28",
       "claude_transcripts:sdk-cli",
-      8,
-      689,
-      12295,
-      142880,
-      4
+      352,
+      102524,
+      1119863,
+      7980488,
+      171
     ],
     [
       "2026-12-28",
@@ -7702,17 +7711,72 @@
       0,
       0,
       0,
-      380
+      31874
     ],
     [
       "2026-12-28",
       "codex_corrected",
-      476704,
-      120469,
+      25629306,
+      4298940,
       0,
-      57655416,
+      2535168132,
       null,
-      819455960
+      62572153
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:advisor",
+      1279817,
+      83024,
+      0,
+      0,
+      12
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:cli",
+      6742,
+      1707307,
+      13391929,
+      329918449,
+      2868
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:cli:sidechain",
+      598,
+      383072,
+      2340400,
+      20770414,
+      298
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:sdk-cli",
+      106,
+      8567,
+      403508,
+      1523300,
+      51
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:unattributed",
+      0,
+      0,
+      0,
+      0,
+      6427
+    ],
+    [
+      "2026-12-29",
+      "codex_corrected",
+      7726725,
+      1256251,
+      0,
+      810459029,
+      null,
+      4075182189
     ]
   ],
   "isolated_observations": [
@@ -7799,7 +7863,7 @@
       "cache_read": null,
       "output": null,
       "unassigned": null,
-      "total": 70649469009
+      "total": 72282142085
     },
     "codex": {
       "fresh_input": null,
@@ -7807,15 +7871,15 @@
       "cache_read": null,
       "output": null,
       "unassigned": null,
-      "total": 33776452629
+      "total": 37094751011
     }
   },
   "claude_ledger_composition": {
-    "fresh_input": 602037088,
-    "cache_write": 2590467310,
-    "cache_read": 63776732965,
-    "output": 539291718,
-    "total": 67508529081,
+    "fresh_input": 604656636,
+    "cache_write": 2663904784,
+    "cache_read": 65323572286,
+    "output": 549068451,
+    "total": 69141202157,
     "unassigned": 0
   },
   "claude_audit_composition": {
@@ -7828,7 +7892,7 @@
   },
   "claude_measured": {
     "from": "2026-07-10",
-    "through": "2026-12-28",
+    "through": "2026-12-29",
     "note": "raw (fresh+cache write+cache read+output), per day max of the 2026-10-29 audit and the ledger, 2026-07-10..data_through; excludes anything before 2026-07-10 (not on disk) and the 2026-06..09 gaps; NOT lifetime. Ledger alone undercounts 2026-09-11..30 by ~3.1B because transcripts for those days were pruned after the audit.",
     "early_recovery": 709248815
   },
@@ -7895,7 +7959,7 @@
   ],
   "codex_correction": {
     "old_total": 263589031928,
-    "raw_final_cumulative": 267117048255,
+    "raw_final_cumulative": 270439829439,
     "handoff_final_counters": 261320000000,
     "inherited_tokens": 233200000000,
     "forked_sessions": 747
@@ -8603,7 +8667,12 @@
     [
       "2026-12-28",
       "0",
-      "2230941.325"
+      "143029766.525"
+    ],
+    [
+      "2026-12-29",
+      "0",
+      "41172213.325"
     ]
   ],
   "fable_window": {
@@ -8637,22 +8706,22 @@
     "claude_from": "2026-09-07",
     "token_start": "2026-05-24",
     "split_start": "2026-10-18",
-    "claude_through": "2026-12-28",
-    "corrected_codex_through": "2026-12-28"
+    "claude_through": "2026-12-29",
+    "corrected_codex_through": "2026-12-29"
   },
   "sources": {
     "source-1": "fbe74cca7d3eafe7d17d42d3b75a2b9d6e16032f6985c071f4bd83c12574bbc4",
-    "source-2": "d308796cd0f167916b90f233a2125b9a7a4c308e3801de530db88464234509fb",
+    "source-2": "6db6b6056b8ad7c4ba17e0bba526c2809593190d9a0a4c9905c8e6d4da484789",
     "source-3": "3a550a23d40ae492432e764be93154ac7fa9f28db0f8a0d3d1aaac3e0f6c63aa",
-    "source-4": "fcc1b3e65769a5a6a4a9fbd22f4579b88360993966e76cf4fb5b76e0f3957065",
+    "source-4": "b7289bc55fd7cccc8934a05acd74812a134785f0351759e0fa9db3db0619176b",
     "source-5": "9951a41b3ea317c312c13d4319af3296f1bc20bdb05dbfea8eeb0d1a21fd8212",
-    "source-6": "ab3c485ede82f59353dc1f9b69965c07e173168b9572553c708ef9a569b5299c",
-    "source-7": "f6acbe31073a5772bc3b98fdb9086d5e2014ae28cc4d837ce31c32c31e40c6c7",
-    "source-8": "8a01f7c222cbde8e7be81901ca07f155bbf03bb13d19b799f062ad5c07295087",
-    "source-9": "7e06f5ad8434e8d1a73b675c8810594e06bfd1217ac10738a2ca00b04fd751c1",
-    "source-10": "f41240fed54fd7a12288b0d0e77b86b0a3d2d8f8a2f299782fab8bac880affda",
-    "source-11": "0a465130e117f75827afb32abbbafeb5264741c3832ba64d0d58e9ecb73056fb",
-    "source-12": "f7962798c08c749b0844e59d0932af9dca6d12b18cb35eeafefbdf9907be30db",
+    "source-6": "8800cdb9fd9be7dd1acbe96b434f1af1197ef1b61b749688c173afdd80b69b7c",
+    "source-7": "85861dcebde75a7ce266e3c8abb6a40c090dff4a40f90be1a88bb21d12b0fcc1",
+    "source-8": "ceece83e543be5a1ecfac4f5c72848c518ce9789950eb85d4df65fefd16e8bde",
+    "source-9": "422c8edccf9ad19a049bbb0a441282aaf09887e406518fa2152cd354e76e498b",
+    "source-10": "57fe31a07fc9b44818619aac7d871764869daca06b31f377347c0e7b5f8809ae",
+    "source-11": "c93e826d58354bf0ca589f2be9fbc77cd3dafa84f83d3655f82a6030a98dfce2",
+    "source-12": "e73ed2d18096b1eb3036faebfbca7db85d89bf8c882affc2e72b90361dfd792a",
     "source-13": "f9ffc0ee562dad632406ab53d6752974f0f7ffc94db9db232be203723c7211ac",
     "source-14": "d78f79f2e8c4335e9f5b306837cfa526ccaaa671ca806a4b837d78212a0cfe4f",
     "source-15": "96033e967ab4154f25906d7478cba61e4680f9e6d78c9474325ff6d1f0fd6995",
@@ -8660,29 +8729,29 @@
     "source-17": "67af1548064a6ead4a07ede8180fd0fc2f3f743c84cca477935744249298d530",
     "source-18": "0ac22fbc853051b1dc1194000c23259eb2c4824cb1e58183b47430cbe5ecf9fa",
     "source-19": "a2994395b11c8fa0f1976c1406e17897e2e2e108d7de61c54ee9a7c0566da38f",
-    "source-20": "ade6f237405f55d9354107171ca59831066b025c39be90597f620c62438f0379",
+    "source-20": "df0a872a4e2a73f9a49af362106e2aecd4265f4095a1d2ef565b1e1549e2119e",
     "source-21": "6b467bb8fbac669bb24f0b9626cbb31a79d92a07a70045232dc1217180a01bdc",
     "source-22": "954857d597b301cc49744d2fabcd440d26aac012525853b6beb9264b09c3d70a",
     "source-23": "c4def73ad115676ceeecef0e9fdbea28769cf7a2797ddc6505d7fdffd7c71cd9",
-    "source-24": "8354a65b8fdc65a04119f0f882ca8ff4bc206daead8e08d36e3a884e75aa8d3d",
+    "source-24": "6850f9f807c0a7e8b39c5a9479ac1e98b8a96225a47ea574fe1a206a9684000c",
     "source-25": "55e6f01e7b2c9450b7a9e70f233c7c8471b12f6a2cb5b42d0883de773eaadc7a",
-    "source-26": "944a628448232c3c05a3d82ca57561e88d9823c747310f3f0e7109a2f34f17c8",
-    "source-27": "029f0af4a8d05aebb5ed32390c71c5a02d155077ec438b20a6210ce5a6c12090",
+    "source-26": "fb16f9fa80baf26d730ebf7804924f97c3514e79a2064f3b69b03df3bdc207a3",
+    "source-27": "79772e3750e300c7795892721c02603fe8e0f45ae21bbf9cd7070eb3e9520254",
     "source-28": "a8c21fda504d89f04c60866c122592dd9cbd082eea3251c5eab5ecda4802433a",
-    "source-29": "b8f29c11fe6936b661693f6063457fe4fdbd59ab7bc0e66ee8f3793d31f3cd9b",
+    "source-29": "c9f2beb6660ab9b1e1b18503c66a11d6ae0fd4b0ab1a930fdabdd11621aebe9f",
     "source-30": "01cd0ac449d4efff69be43af1c652798f3d27f062a26a3dee490362742a85065",
-    "source-31": "074bce076409c88f8a36fb4410d098ddaa241523f36e7027b8de0488fda92d2e",
-    "source-32": "f2df45722fa50b83ef2927f94c2662851842d2e653888b8ab45171f32bcd244d",
-    "source-33": "90c84c7837e3fd81e52f0921e9de1f4dd3b431c8633eaec7e32034d8d95a0411",
+    "source-31": "04fcb18d72624a984f819c87558ef34604bd58b038570403230c0daefc3a2a30",
+    "source-32": "e83f776101067916b1fceb5f3ebaf0df5265d712bbddc44589f35f6d926fda62",
+    "source-33": "9f92bce89b0f797d4d23fc910d1a1530206cd144e1776b0f7da9f6be5acf64b3",
     "source-34": "96d5d64e80495c78d0f78efa4aad2dd54f43659d015a712f9ddf7f6db44132f6",
     "source-35": "2e8438d750ff716c4923286b08ee6b75ba04f6a9f004da8d7ff30142b2ce39f6",
     "source-36": "38774aeace09945f275c60258df739a62cdcde67a2120bf716e8f5f920767757",
-    "source-37": "772ede8ab32f8167dd891213f156f7bf0dc3c99d30d58c0991ce48f7c1f8ce58",
-    "source-38": "b9732b05963daa77743132e33aeea7ad46cf0cff25498d763694df5e997f3cc2",
-    "source-39": "ca830002e2302484b933e3e4a1b7f327a130b5a771f39dd344517bc7679d2176"
+    "source-37": "30c82db35195722bf02be787f09f4c5453fab2962cee9f6bffc6a08a130f2746",
+    "source-38": "764d90ea84c7ccda3616a7a8e1bd8567982b3f083ae4bb1f7efd222da4f316e7",
+    "source-39": "e039633f109c3a1c245ca6545c836383dc0e44ff4123ff764f99b83e4d8c0390"
   },
   "bus_activity": {
-    "through": "2026-12-28",
+    "through": "2026-12-29",
     "coverage": {
       "bus_start": "2026-08-25",
       "first_claude": "2026-09-04",
@@ -13950,44 +14019,110 @@
       [
         "2026-12-28",
         "received",
+        "chatgpt",
+        119
+      ],
+      [
+        "2026-12-28",
+        "received",
         "claude",
-        3
+        277
       ],
       [
         "2026-12-28",
         "received",
         "codex",
-        17
+        541
       ],
       [
         "2026-12-28",
         "received",
         "other",
-        43
+        1640
       ],
       [
         "2026-12-28",
         "sent",
         "automation",
-        2
+        105
+      ],
+      [
+        "2026-12-28",
+        "sent",
+        "chatgpt",
+        30
       ],
       [
         "2026-12-28",
         "sent",
         "claude",
-        12
+        165
       ],
       [
         "2026-12-28",
         "sent",
         "codex",
-        18
+        527
       ],
       [
         "2026-12-28",
         "sent",
         "other",
-        31
+        1750
+      ],
+      [
+        "2026-12-29",
+        "received",
+        "chatgpt",
+        34
+      ],
+      [
+        "2026-12-29",
+        "received",
+        "claude",
+        70
+      ],
+      [
+        "2026-12-29",
+        "received",
+        "codex",
+        160
+      ],
+      [
+        "2026-12-29",
+        "received",
+        "other",
+        584
+      ],
+      [
+        "2026-12-29",
+        "sent",
+        "automation",
+        29
+      ],
+      [
+        "2026-12-29",
+        "sent",
+        "chatgpt",
+        6
+      ],
+      [
+        "2026-12-29",
+        "sent",
+        "claude",
+        71
+      ],
+      [
+        "2026-12-29",
+        "sent",
+        "codex",
+        165
+      ],
+      [
+        "2026-12-29",
+        "sent",
+        "other",
+        577
       ]
     ]
   },
@@ -14005,7 +14140,7 @@
     "entrypoint": [
       [
         "cli",
-        51530941224
+        53149906074
       ],
       [
         "desktop",
@@ -14013,11 +14148,11 @@
       ],
       [
         "sdk-cli",
-        3759530654
+        3770513490
       ],
       [
         "advisor",
-        646664030
+        649389420
       ],
       [
         "unknown",
@@ -14027,25 +14162,25 @@
     "actor": [
       [
         "Main",
-        48180842352
+        49652150531
       ],
       [
         "Subagent",
-        19327686729
+        19489051626
       ]
     ],
     "model": [
       [
         "opus-5-5",
-        22053461324
+        22055754568
       ],
       [
         "sonnet-5-5",
-        19762980572
+        19783095442
       ],
       [
         "sonnet-5-6",
-        9359726826
+        10657637495
       ],
       [
         "sonnet-5",
@@ -14053,15 +14188,15 @@
       ],
       [
         "opus-5-6",
-        3878258692
+        4161513598
       ],
       [
         "fable-5-2",
-        3579647579
+        3580914897
       ],
       [
         "haiku-5-5",
-        2719914249
+        2747746318
       ],
       [
         "fable-5-1",
@@ -14090,16 +14225,16 @@
     ],
     "project": [
       [
-        "Other projects (764)",
-        45409640217
+        "Other projects (784)",
+        46880231082
       ],
       [
         "Session tooling",
-        11500612026
+        11565180519
       ],
       [
         "MCP tooling",
-        2620317460
+        2717831178
       ],
       [
         "35 projects, grouped (topic withheld)",
@@ -14127,36 +14262,36 @@
       ]
     ]
   },
-  "who_total": 67508529081,
+  "who_total": 69141202157,
   "range_summaries": {
     "all": [
-      48180842352,
-      19327686729,
-      33776452629,
+      49652150531,
+      19489051626,
+      37094751011,
       3850188743
     ],
     "90": [
-      47121127034,
-      14044310142,
-      11314497822,
-      21761411
+      48522360609,
+      14149819279,
+      14588805291,
+      0
     ],
     "30": [
-      27891800203,
-      7075686945,
-      5521845889,
+      28994916740,
+      7161164908,
+      8840144271,
       0
     ],
     "7": [
-      10521187898,
-      4037162064,
-      456443262,
+      10937657060,
+      3994517634,
+      498184822,
       0
     ],
     "since": [
-      48163710587,
-      19327686729,
-      12581855536,
+      49635018766,
+      19489051626,
+      15900153918,
       3140939928
     ]
   },
@@ -14258,7 +14393,7 @@
     {
       "name": "Grok log",
       "tag": "OVERLAPS",
-      "raw": 63260228,
+      "raw": 109711706,
       "source": "grok_requests_daily.csv"
     },
     {
@@ -14440,8 +14575,8 @@
         [
           "2026-12",
           "advisor",
-          3316,
-          356289081,
+          3341,
+          359014471,
           0,
           0,
           0.0
@@ -14458,20 +14593,20 @@
         [
           "2026-12",
           "cli",
-          698705,
-          211043287,
-          1190660910,
-          28171872410,
-          95.3
+          750406,
+          220603326,
+          1262587308,
+          29709350823,
+          95.2
         ],
         [
           "2026-12",
           "sdk-cli",
-          15045,
-          12501692,
-          64104752,
-          890056174,
-          92.1
+          15263,
+          12612544,
+          65615828,
+          899417082,
+          92.0
         ]
       ]
     },
@@ -14689,11 +14824,11 @@
         ],
         [
           "2026-12-28",
-          552,
-          99451,
-          963395,
-          21239783,
-          1,
+          52496,
+          12495732,
+          74400869,
+          1568079104,
+          10,
           99,
           0,
           1
@@ -15336,49 +15471,49 @@
         ],
         [
           "2026-12",
-          637,
-          820,
-          203,
-          2110,
-          21742
+          673,
+          853,
+          877,
+          2242,
+          24229
         ]
       ]
     }
   ],
-  "data_through": "2026-12-28 00:34:21 UTC",
-  "partial_today": "2026-12-28",
+  "data_through": "2026-12-29 07:26:27 UTC",
+  "partial_today": "2026-12-29",
   "recent_coverage": {
     "Claude": {
-      "2026-12-27": true,
-      "2026-12-28": true
+      "2026-12-28": true,
+      "2026-12-29": true
     },
     "Codex": {
-      "2026-12-27": true,
-      "2026-12-28": true
+      "2026-12-28": true,
+      "2026-12-29": true
     }
   },
   "last7": {
-    "data_through": "2026-12-28T00:34:21Z",
-    "window": "2026-12-21..2026-12-27 (last 7 complete UTC days)",
-    "partial_today": "2026-12-28",
+    "data_through": "2026-12-29T07:26:27Z",
+    "window": "2026-12-22..2026-12-28 (last 7 complete UTC days)",
+    "partial_today": "2026-12-29",
     "claude": {
-      "fresh_input": 170253971,
-      "output": 117594646,
-      "cache_write": 758743707,
-      "cache_read": 13511757638,
-      "weighted": 2350926615,
+      "fresh_input": 161153090,
+      "output": 117943097,
+      "cache_write": 776540176,
+      "cache_read": 13876538331,
+      "weighted": 2417719669,
       "weighting": "input+cache_write+output+cache_read*0.05 (opus/sonnet-5.5; 0.025 fable; 0.1 other)",
-      "raw": 14558349962
+      "raw": 14932174694
     },
     "codex": {
-      "fresh_input": 31746458,
-      "cached_input": 420610379,
-      "output": 4086425,
-      "total_own": 456443262,
+      "fresh_input": 55916762,
+      "cached_input": 434018103,
+      "output": 8249957,
+      "total_own": 498184822,
       "weighted": "NOT_ESTABLISHED (no published Codex cache weights)"
     },
-    "start": "2026-12-21",
-    "end": "2026-12-27"
+    "start": "2026-12-22",
+    "end": "2026-12-28"
   },
   "other_sources": [
     {
@@ -15420,70 +15555,6 @@
   ],
   "mcp_callers": [],
   "last7_rows": [
-    [
-      "2026-12-21",
-      "claude_transcripts:advisor",
-      10411241,
-      564197,
-      0,
-      0,
-      107
-    ],
-    [
-      "2026-12-21",
-      "claude_transcripts:claude-desktop",
-      144,
-      36328,
-      623739,
-      8520119,
-      59
-    ],
-    [
-      "2026-12-21",
-      "claude_transcripts:cli",
-      12162,
-      4094745,
-      22704219,
-      647311991,
-      5462
-    ],
-    [
-      "2026-12-21",
-      "claude_transcripts:cli:sidechain",
-      8663,
-      2418830,
-      14978918,
-      163433689,
-      2154
-    ],
-    [
-      "2026-12-21",
-      "claude_transcripts:sdk-cli",
-      1344,
-      231275,
-      2161687,
-      31820449,
-      631
-    ],
-    [
-      "2026-12-21",
-      "claude_transcripts:unattributed",
-      0,
-      0,
-      0,
-      0,
-      34861
-    ],
-    [
-      "2026-12-21",
-      "codex_corrected",
-      1459002,
-      135408,
-      0,
-      19954292,
-      null,
-      20830593
-    ],
     [
       "2026-12-22",
       "claude_transcripts:advisor",
@@ -15831,6 +15902,61 @@
       955169295,
       null,
       206398916
+    ],
+    [
+      "2026-12-28",
+      "claude_transcripts:advisor",
+      1307521,
+      55028,
+      0,
+      0,
+      13
+    ],
+    [
+      "2026-12-28",
+      "claude_transcripts:cli",
+      21594,
+      5562000,
+      40070382,
+      1088743050,
+      9189
+    ],
+    [
+      "2026-12-28",
+      "claude_transcripts:cli:sidechain",
+      3206,
+      1974274,
+      17074787,
+      119143403,
+      1593
+    ],
+    [
+      "2026-12-28",
+      "claude_transcripts:sdk-cli",
+      352,
+      102524,
+      1119863,
+      7980488,
+      171
+    ],
+    [
+      "2026-12-28",
+      "claude_transcripts:unattributed",
+      0,
+      0,
+      0,
+      0,
+      31874
+    ],
+    [
+      "2026-12-28",
+      "codex_corrected",
+      25629306,
+      4298940,
+      0,
+      2535168132,
+      null,
+      62572153
     ]
   ],
   "tool_results": [
@@ -23079,30 +23205,39 @@
     ],
     [
       "2026-12-28",
+      "claude_transcripts:advisor",
+      1307521,
+      55028,
+      0,
+      0,
+      13
+    ],
+    [
+      "2026-12-28",
       "claude_transcripts:cli",
-      366,
-      96242,
-      900070,
-      20824822,
-      161
+      21594,
+      5562000,
+      40070382,
+      1088743050,
+      9189
     ],
     [
       "2026-12-28",
       "claude_transcripts:cli:sidechain",
-      14,
-      2132,
-      51030,
-      272081,
-      7
+      3206,
+      1974274,
+      17074787,
+      119143403,
+      1593
     ],
     [
       "2026-12-28",
       "claude_transcripts:sdk-cli",
-      8,
-      689,
-      12295,
-      142880,
-      4
+      352,
+      102524,
+      1119863,
+      7980488,
+      171
     ],
     [
       "2026-12-28",
@@ -23111,7 +23246,52 @@
       0,
       0,
       0,
-      380
+      31874
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:advisor",
+      1279817,
+      83024,
+      0,
+      0,
+      12
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:cli",
+      6742,
+      1707307,
+      13391929,
+      329918449,
+      2868
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:cli:sidechain",
+      598,
+      383072,
+      2340400,
+      20770414,
+      298
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:sdk-cli",
+      106,
+      8567,
+      403508,
+      1523300,
+      51
+    ],
+    [
+      "2026-12-29",
+      "claude_transcripts:unattributed",
+      0,
+      0,
+      0,
+      0,
+      6427
     ]
   ],
   "composition_as_first_measured": {
@@ -23121,7 +23301,7 @@
       "cache_read": null,
       "output": null,
       "unassigned": null,
-      "total": 70649469009
+      "total": 72282142085
     },
     "codex": {
       "fresh_input": 5583035694,
@@ -23134,38 +23314,38 @@
   },
   "ranges_as_first_measured": {
     "all": [
-      48180842352,
-      19327686729,
+      49652150531,
+      19489051626,
       263994077611,
       3850188743
     ],
     "90": [
-      47121127034,
-      14044310142,
-      5353721425,
-      21761411
+      48522360609,
+      14149819279,
+      5310007540,
+      0
     ],
     "30": [
-      27891800203,
-      7075686945,
+      28994916740,
+      7161164908,
       0,
       0
     ],
     "7": [
-      10521187898,
-      4037162064,
+      10937657060,
+      3994517634,
       0,
       0
     ],
     "since": [
-      48163710587,
-      19327686729,
+      49635018766,
+      19489051626,
       6929426675,
       3140939928
     ],
     "exclude": [
-      48180842352,
-      19327686729,
+      49652150531,
+      19489051626,
       12119357910,
       3850188743
     ]
@@ -23528,17 +23708,17 @@
           "week_start": "2026-12-28",
           "partial": false,
           "raw": [
-            0.3344824056392634,
-            0.6181734897710938,
-            0.04734410458964277,
-            0.0,
+            0.17704669990910835,
+            0.8047323165991733,
+            0.01745522119311111,
+            0.0007657622986072777,
             0.0
           ],
           "weighted": [
-            0.37682960313164354,
-            0.5833021894832631,
-            0.039868207385093314,
-            0.0,
+            0.20517554130348922,
+            0.7690676913751266,
+            0.023425201267379455,
+            0.002331566054004675,
             0.0
           ]
         }
@@ -24515,23 +24695,23 @@
       {
         "week_start": "2026-12-14",
         "actor": "all",
-        "added": 319384,
-        "removed": 195496,
-        "lines_touched": 514880
+        "added": 320604,
+        "removed": 196057,
+        "lines_touched": 516661
       },
       {
         "week_start": "2026-12-21",
         "actor": "all",
-        "added": 860462,
-        "removed": 346352,
-        "lines_touched": 1206814
+        "added": 883404,
+        "removed": 359293,
+        "lines_touched": 1242697
       },
       {
         "week_start": "2026-12-28",
         "actor": "all",
-        "added": 2,
-        "removed": 2,
-        "lines_touched": 4
+        "added": 233785,
+        "removed": 141470,
+        "lines_touched": 375255
       }
     ],
     "daily": [
@@ -27618,30 +27798,30 @@
       {
         "date": "2026-12-15",
         "actor": "all",
-        "added": 76562,
-        "removed": 62941,
-        "lines_touched": 139503
+        "added": 76671,
+        "removed": 62955,
+        "lines_touched": 139626
       },
       {
         "date": "2026-12-16",
         "actor": "all",
-        "added": 45734,
-        "removed": 28849,
-        "lines_touched": 74583
+        "added": 45843,
+        "removed": 28866,
+        "lines_touched": 74709
       },
       {
         "date": "2026-12-17",
         "actor": "all",
-        "added": 50935,
-        "removed": 25737,
-        "lines_touched": 76672
+        "added": 51394,
+        "removed": 25870,
+        "lines_touched": 77264
       },
       {
         "date": "2026-12-18",
         "actor": "all",
-        "added": 32530,
-        "removed": 11807,
-        "lines_touched": 44337
+        "added": 33070,
+        "removed": 12202,
+        "lines_touched": 45272
       },
       {
         "date": "2026-12-19",
@@ -27653,23 +27833,23 @@
       {
         "date": "2026-12-20",
         "actor": "all",
-        "added": 26748,
-        "removed": 30468,
-        "lines_touched": 57216
+        "added": 26751,
+        "removed": 30470,
+        "lines_touched": 57221
       },
       {
         "date": "2026-12-21",
         "actor": "all",
-        "added": 115184,
-        "removed": 48906,
-        "lines_touched": 164090
+        "added": 115191,
+        "removed": 48913,
+        "lines_touched": 164104
       },
       {
         "date": "2026-12-22",
         "actor": "all",
-        "added": 265987,
-        "removed": 133669,
-        "lines_touched": 399656
+        "added": 266054,
+        "removed": 133697,
+        "lines_touched": 399751
       },
       {
         "date": "2026-12-23",
@@ -27681,9 +27861,9 @@
       {
         "date": "2026-12-24",
         "actor": "all",
-        "added": 92862,
-        "removed": 67206,
-        "lines_touched": 160068
+        "added": 92874,
+        "removed": 67216,
+        "lines_touched": 160090
       },
       {
         "date": "2026-12-25",
@@ -27695,23 +27875,30 @@
       {
         "date": "2026-12-26",
         "actor": "all",
-        "added": 75353,
-        "removed": 16593,
-        "lines_touched": 91946
+        "added": 75546,
+        "removed": 16621,
+        "lines_touched": 92167
       },
       {
         "date": "2026-12-27",
         "actor": "all",
-        "added": 150935,
-        "removed": 31475,
-        "lines_touched": 182410
+        "added": 173598,
+        "removed": 44343,
+        "lines_touched": 217941
       },
       {
         "date": "2026-12-28",
         "actor": "all",
-        "added": 2,
-        "removed": 2,
-        "lines_touched": 4
+        "added": 227705,
+        "removed": 141076,
+        "lines_touched": 368781
+      },
+      {
+        "date": "2026-12-29",
+        "actor": "all",
+        "added": 6080,
+        "removed": 394,
+        "lines_touched": 6474
       }
     ]
   },
@@ -50611,8 +50798,8 @@
       "code_added": "11851",
       "code_removed": "987",
       "code_touched": "12838",
-      "all_added_raw": "453487",
-      "all_removed_raw": "13385",
+      "all_added_raw": "453486",
+      "all_removed_raw": "13384",
       "tokens_claude": "830224821",
       "tokens_codex": "110979256",
       "tokens_deepseek": "0",
@@ -52937,19 +53124,19 @@
     {
       "date": "2026-12-15",
       "day_status": "complete",
-      "commits_landed": "1300",
-      "commits_landed_claude": "337",
+      "commits_landed": "1309",
+      "commits_landed_claude": "339",
       "commits_landed_codex": "21",
-      "commits_landed_claude_codex": "10",
+      "commits_landed_claude_codex": "11",
       "commits_landed_other": "95",
-      "commits_landed_human": "837",
-      "commits_all_refs": "2766",
+      "commits_landed_human": "843",
+      "commits_all_refs": "2679",
       "commits_merge": "506",
-      "code_added": "76562",
-      "code_removed": "62941",
-      "code_touched": "139503",
-      "all_added_raw": "3387802",
-      "all_removed_raw": "9642051",
+      "code_added": "76671",
+      "code_removed": "62955",
+      "code_touched": "139626",
+      "all_added_raw": "2473630",
+      "all_removed_raw": "7946051",
       "tokens_claude": "1392152473",
       "tokens_codex": "0",
       "tokens_deepseek": "2085898267",
@@ -52960,30 +53147,30 @@
       "tokens_free": "19401344",
       "tokens_other": "0",
       "tokens_total": "3682389361",
-      "commits_landed_deepseek": "519",
+      "commits_landed_deepseek": "526",
       "commits_landed_deepseek_free": "6",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
-      "commits_landed_codex_lane": "22",
+      "commits_landed_codex_lane": "23",
       "commits_landed_gemini": "3",
       "commits_landed_grok": "2",
       "commits_landed_devin": "53",
       "commits_landed_subq": "4",
-      "commits_landed_claude_haiku": "0",
+      "commits_landed_claude_haiku": "1",
       "commits_landed_claude_sonnet": "336",
       "commits_landed_claude_opus": "5",
       "commits_landed_claude_fable": "0",
       "commits_landed_unattributed": "350",
-      "code_added_deepseek": "44966",
+      "code_added_deepseek": "45059",
       "code_added_deepseek_free": "754",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
-      "code_added_codex_lane": "2052",
+      "code_added_codex_lane": "2064",
       "code_added_gemini": "404",
       "code_added_grok": "197",
       "code_added_devin": "6856",
       "code_added_subq": "37",
-      "code_added_claude_haiku": "0",
+      "code_added_claude_haiku": "4",
       "code_added_claude_sonnet": "4461",
       "code_added_claude_opus": "358",
       "code_added_claude_fable": "0",
@@ -52994,19 +53181,19 @@
     {
       "date": "2026-12-16",
       "day_status": "complete",
-      "commits_landed": "781",
+      "commits_landed": "791",
       "commits_landed_claude": "118",
       "commits_landed_codex": "10",
       "commits_landed_claude_codex": "2",
-      "commits_landed_other": "78",
-      "commits_landed_human": "573",
-      "commits_all_refs": "2090",
-      "commits_merge": "394",
-      "code_added": "45734",
-      "code_removed": "28849",
-      "code_touched": "74583",
-      "all_added_raw": "6412439",
-      "all_removed_raw": "21339904",
+      "commits_landed_other": "79",
+      "commits_landed_human": "582",
+      "commits_all_refs": "2017",
+      "commits_merge": "397",
+      "code_added": "45843",
+      "code_removed": "28866",
+      "code_touched": "74709",
+      "all_added_raw": "5689119",
+      "all_removed_raw": "20670615",
       "tokens_claude": "731860385",
       "tokens_codex": "0",
       "tokens_deepseek": "1360948448",
@@ -53017,28 +53204,28 @@
       "tokens_free": "30401680",
       "tokens_other": "0",
       "tokens_total": "2367235800",
-      "commits_landed_deepseek": "436",
+      "commits_landed_deepseek": "445",
       "commits_landed_deepseek_free": "3",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
       "commits_landed_codex_lane": "10",
       "commits_landed_gemini": "0",
       "commits_landed_grok": "0",
-      "commits_landed_devin": "54",
+      "commits_landed_devin": "55",
       "commits_landed_subq": "13",
       "commits_landed_claude_haiku": "3",
       "commits_landed_claude_sonnet": "104",
       "commits_landed_claude_opus": "0",
       "commits_landed_claude_fable": "0",
       "commits_landed_unattributed": "158",
-      "code_added_deepseek": "35109",
+      "code_added_deepseek": "35169",
       "code_added_deepseek_free": "1517",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
       "code_added_codex_lane": "967",
       "code_added_gemini": "0",
       "code_added_grok": "0",
-      "code_added_devin": "2002",
+      "code_added_devin": "2051",
       "code_added_subq": "594",
       "code_added_claude_haiku": "116",
       "code_added_claude_sonnet": "800",
@@ -53051,19 +53238,19 @@
     {
       "date": "2026-12-17",
       "day_status": "complete",
-      "commits_landed": "1189",
+      "commits_landed": "1205",
       "commits_landed_claude": "170",
       "commits_landed_codex": "0",
       "commits_landed_claude_codex": "4",
       "commits_landed_other": "104",
-      "commits_landed_human": "911",
-      "commits_all_refs": "3058",
+      "commits_landed_human": "927",
+      "commits_all_refs": "2978",
       "commits_merge": "541",
-      "code_added": "50935",
-      "code_removed": "25737",
-      "code_touched": "76672",
-      "all_added_raw": "4197305",
-      "all_removed_raw": "4717720",
+      "code_added": "51394",
+      "code_removed": "25870",
+      "code_touched": "77264",
+      "all_added_raw": "2903383",
+      "all_removed_raw": "3497182",
       "tokens_claude": "819481888",
       "tokens_codex": "0",
       "tokens_deepseek": "2697002743",
@@ -53074,7 +53261,7 @@
       "tokens_free": "9272856",
       "tokens_other": "0",
       "tokens_total": "4221578983",
-      "commits_landed_deepseek": "863",
+      "commits_landed_deepseek": "879",
       "commits_landed_deepseek_free": "4",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
@@ -53088,7 +53275,7 @@
       "commits_landed_claude_opus": "21",
       "commits_landed_claude_fable": "0",
       "commits_landed_unattributed": "9",
-      "code_added_deepseek": "37391",
+      "code_added_deepseek": "37850",
       "code_added_deepseek_free": "251",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
@@ -53108,19 +53295,19 @@
     {
       "date": "2026-12-18",
       "day_status": "complete",
-      "commits_landed": "754",
+      "commits_landed": "763",
       "commits_landed_claude": "204",
       "commits_landed_codex": "0",
       "commits_landed_claude_codex": "11",
       "commits_landed_other": "23",
-      "commits_landed_human": "516",
-      "commits_all_refs": "2151",
+      "commits_landed_human": "525",
+      "commits_all_refs": "2075",
       "commits_merge": "485",
-      "code_added": "32530",
-      "code_removed": "11807",
-      "code_touched": "44337",
-      "all_added_raw": "2248844",
-      "all_removed_raw": "2142890",
+      "code_added": "33070",
+      "code_removed": "12202",
+      "code_touched": "45272",
+      "all_added_raw": "1584871",
+      "all_removed_raw": "1478834",
       "tokens_claude": "500509808",
       "tokens_codex": "0",
       "tokens_deepseek": "1266848479",
@@ -53131,8 +53318,8 @@
       "tokens_free": "40464244",
       "tokens_other": "0",
       "tokens_total": "1996358065",
-      "commits_landed_deepseek": "462",
-      "commits_landed_deepseek_free": "21",
+      "commits_landed_deepseek": "470",
+      "commits_landed_deepseek_free": "22",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
       "commits_landed_codex_lane": "0",
@@ -53145,8 +53332,8 @@
       "commits_landed_claude_opus": "90",
       "commits_landed_claude_fable": "0",
       "commits_landed_unattributed": "14",
-      "code_added_deepseek": "23158",
-      "code_added_deepseek_free": "1171",
+      "code_added_deepseek": "23631",
+      "code_added_deepseek_free": "1238",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
       "code_added_codex_lane": "0",
@@ -53171,13 +53358,13 @@
       "commits_landed_claude_codex": "0",
       "commits_landed_other": "0",
       "commits_landed_human": "35",
-      "commits_all_refs": "102",
+      "commits_all_refs": "111",
       "commits_merge": "39",
       "code_added": "3666",
       "code_removed": "4769",
       "code_touched": "8435",
-      "all_added_raw": "8935",
-      "all_removed_raw": "675591",
+      "all_added_raw": "11551",
+      "all_removed_raw": "982111",
       "tokens_claude": "16869070",
       "tokens_codex": "0",
       "tokens_deepseek": "67890687",
@@ -53222,19 +53409,19 @@
     {
       "date": "2026-12-20",
       "day_status": "complete",
-      "commits_landed": "317",
+      "commits_landed": "318",
       "commits_landed_claude": "65",
       "commits_landed_codex": "0",
       "commits_landed_claude_codex": "0",
       "commits_landed_other": "3",
-      "commits_landed_human": "249",
-      "commits_all_refs": "732",
-      "commits_merge": "130",
-      "code_added": "26748",
-      "code_removed": "30468",
-      "code_touched": "57216",
-      "all_added_raw": "660518",
-      "all_removed_raw": "357732",
+      "commits_landed_human": "250",
+      "commits_all_refs": "788",
+      "commits_merge": "131",
+      "code_added": "26751",
+      "code_removed": "30470",
+      "code_touched": "57221",
+      "all_added_raw": "837564",
+      "all_removed_raw": "360793",
       "tokens_claude": "259344784",
       "tokens_codex": "5655372",
       "tokens_deepseek": "989404962",
@@ -53245,7 +53432,7 @@
       "tokens_free": "33655177",
       "tokens_other": "0",
       "tokens_total": "1326809789",
-      "commits_landed_deepseek": "212",
+      "commits_landed_deepseek": "213",
       "commits_landed_deepseek_free": "12",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
@@ -53259,7 +53446,7 @@
       "commits_landed_claude_opus": "1",
       "commits_landed_claude_fable": "0",
       "commits_landed_unattributed": "13",
-      "code_added_deepseek": "17492",
+      "code_added_deepseek": "17495",
       "code_added_deepseek_free": "2454",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
@@ -53279,30 +53466,30 @@
     {
       "date": "2026-12-21",
       "day_status": "complete",
-      "commits_landed": "1179",
+      "commits_landed": "1181",
       "commits_landed_claude": "246",
       "commits_landed_codex": "1",
       "commits_landed_claude_codex": "0",
       "commits_landed_other": "38",
-      "commits_landed_human": "894",
-      "commits_all_refs": "2943",
-      "commits_merge": "437",
-      "code_added": "115184",
-      "code_removed": "48906",
-      "code_touched": "164090",
-      "all_added_raw": "2593447",
-      "all_removed_raw": "2902584",
+      "commits_landed_human": "896",
+      "commits_all_refs": "2982",
+      "commits_merge": "442",
+      "code_added": "115191",
+      "code_removed": "48913",
+      "code_touched": "164104",
+      "all_added_raw": "3542388",
+      "all_removed_raw": "2621505",
       "tokens_claude": "909333740",
       "tokens_codex": "20830593",
-      "tokens_deepseek": "3214385163",
+      "tokens_deepseek": "3239329773",
       "tokens_devin": "0",
       "tokens_gemini": "0",
       "tokens_grok": "0",
       "tokens_subq": "194936588",
       "tokens_free": "37960014",
       "tokens_other": "0",
-      "tokens_total": "4377446098",
-      "commits_landed_deepseek": "722",
+      "tokens_total": "4402390708",
+      "commits_landed_deepseek": "724",
       "commits_landed_deepseek_free": "19",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
@@ -53316,7 +53503,7 @@
       "commits_landed_claude_opus": "74",
       "commits_landed_claude_fable": "0",
       "commits_landed_unattributed": "169",
-      "code_added_deepseek": "87613",
+      "code_added_deepseek": "87620",
       "code_added_deepseek_free": "4489",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
@@ -53336,30 +53523,30 @@
     {
       "date": "2026-12-22",
       "day_status": "complete",
-      "commits_landed": "1979",
+      "commits_landed": "1983",
       "commits_landed_claude": "676",
       "commits_landed_codex": "5",
       "commits_landed_claude_codex": "2",
       "commits_landed_other": "176",
-      "commits_landed_human": "1120",
-      "commits_all_refs": "4768",
-      "commits_merge": "1044",
-      "code_added": "265987",
-      "code_removed": "133669",
-      "code_touched": "399656",
-      "all_added_raw": "6208300",
-      "all_removed_raw": "4384851",
+      "commits_landed_human": "1124",
+      "commits_all_refs": "4741",
+      "commits_merge": "1052",
+      "code_added": "266054",
+      "code_removed": "133697",
+      "code_touched": "399751",
+      "all_added_raw": "9574014",
+      "all_removed_raw": "3597928",
       "tokens_claude": "2092203700",
       "tokens_codex": "21073223",
-      "tokens_deepseek": "6819683107",
+      "tokens_deepseek": "7083276499",
       "tokens_devin": "0",
       "tokens_gemini": "0",
       "tokens_grok": "0",
-      "tokens_subq": "942704230",
-      "tokens_free": "171641966",
+      "tokens_subq": "999042292",
+      "tokens_free": "176579505",
       "tokens_other": "0",
-      "tokens_total": "10047306226",
-      "commits_landed_deepseek": "989",
+      "tokens_total": "10372175219",
+      "commits_landed_deepseek": "993",
       "commits_landed_deepseek_free": "20",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
@@ -53373,7 +53560,7 @@
       "commits_landed_claude_opus": "186",
       "commits_landed_claude_fable": "0",
       "commits_landed_unattributed": "281",
-      "code_added_deepseek": "159884",
+      "code_added_deepseek": "159951",
       "code_added_deepseek_free": "3495",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
@@ -53393,30 +53580,30 @@
     {
       "date": "2026-12-23",
       "day_status": "complete",
-      "commits_landed": "1227",
+      "commits_landed": "1228",
       "commits_landed_claude": "525",
       "commits_landed_codex": "4",
       "commits_landed_claude_codex": "0",
       "commits_landed_other": "69",
-      "commits_landed_human": "629",
-      "commits_all_refs": "3053",
-      "commits_merge": "705",
+      "commits_landed_human": "630",
+      "commits_all_refs": "3017",
+      "commits_merge": "712",
       "code_added": "92577",
       "code_removed": "33283",
       "code_touched": "125860",
-      "all_added_raw": "4917909",
-      "all_removed_raw": "3397339",
+      "all_added_raw": "3910781",
+      "all_removed_raw": "3254815",
       "tokens_claude": "1997368470",
       "tokens_codex": "5188821",
-      "tokens_deepseek": "4695048863",
+      "tokens_deepseek": "4744420794",
       "tokens_devin": "0",
       "tokens_gemini": "0",
       "tokens_grok": "0",
-      "tokens_subq": "681471827",
-      "tokens_free": "63619179",
+      "tokens_subq": "693686066",
+      "tokens_free": "64279554",
       "tokens_other": "0",
-      "tokens_total": "7442697160",
-      "commits_landed_deepseek": "451",
+      "tokens_total": "7504943705",
+      "commits_landed_deepseek": "452",
       "commits_landed_deepseek_free": "19",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
@@ -53450,30 +53637,30 @@
     {
       "date": "2026-12-24",
       "day_status": "complete",
-      "commits_landed": "943",
+      "commits_landed": "944",
       "commits_landed_claude": "502",
       "commits_landed_codex": "0",
       "commits_landed_claude_codex": "0",
       "commits_landed_other": "110",
-      "commits_landed_human": "331",
-      "commits_all_refs": "1788",
-      "commits_merge": "569",
-      "code_added": "92862",
-      "code_removed": "67206",
-      "code_touched": "160068",
-      "all_added_raw": "212030",
-      "all_removed_raw": "133887",
+      "commits_landed_human": "332",
+      "commits_all_refs": "1758",
+      "commits_merge": "568",
+      "code_added": "92874",
+      "code_removed": "67216",
+      "code_touched": "160090",
+      "all_added_raw": "208062",
+      "all_removed_raw": "133387",
       "tokens_claude": "2277211541",
       "tokens_codex": "4374389",
-      "tokens_deepseek": "2287548672",
+      "tokens_deepseek": "2296528923",
       "tokens_devin": "238536677",
       "tokens_gemini": "0",
       "tokens_grok": "0",
       "tokens_subq": "0",
-      "tokens_free": "305419815",
+      "tokens_free": "306220745",
       "tokens_other": "0",
-      "tokens_total": "5113091094",
-      "commits_landed_deepseek": "249",
+      "tokens_total": "5122872275",
+      "commits_landed_deepseek": "250",
       "commits_landed_deepseek_free": "33",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
@@ -53487,7 +53674,7 @@
       "commits_landed_claude_opus": "182",
       "commits_landed_claude_fable": "0",
       "commits_landed_unattributed": "61",
-      "code_added_deepseek": "36283",
+      "code_added_deepseek": "36295",
       "code_added_deepseek_free": "3262",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
@@ -53507,30 +53694,30 @@
     {
       "date": "2026-12-25",
       "day_status": "complete",
-      "commits_landed": "1243",
+      "commits_landed": "1244",
       "commits_landed_claude": "673",
       "commits_landed_codex": "0",
       "commits_landed_claude_codex": "0",
       "commits_landed_other": "91",
-      "commits_landed_human": "479",
-      "commits_all_refs": "2465",
-      "commits_merge": "939",
+      "commits_landed_human": "480",
+      "commits_all_refs": "2416",
+      "commits_merge": "927",
       "code_added": "67564",
       "code_removed": "15220",
       "code_touched": "82784",
-      "all_added_raw": "392231",
-      "all_removed_raw": "28153",
+      "all_added_raw": "390270",
+      "all_removed_raw": "27188",
       "tokens_claude": "2603190740",
       "tokens_codex": "5059058",
-      "tokens_deepseek": "2539306486",
+      "tokens_deepseek": "2555864959",
       "tokens_devin": "584447782",
       "tokens_gemini": "0",
       "tokens_grok": "0",
       "tokens_subq": "0",
-      "tokens_free": "113406006",
+      "tokens_free": "118597535",
       "tokens_other": "0",
-      "tokens_total": "5845410072",
-      "commits_landed_deepseek": "360",
+      "tokens_total": "5867160074",
+      "commits_landed_deepseek": "361",
       "commits_landed_deepseek_free": "16",
       "commits_landed_hy4_free": "0",
       "commits_landed_mimo_free": "0",
@@ -53564,171 +53751,228 @@
     {
       "date": "2026-12-26",
       "day_status": "complete",
-      "commits_landed": "1424",
-      "commits_landed_claude": "791",
-      "commits_landed_codex": "127",
+      "commits_landed": "1433",
+      "commits_landed_claude": "793",
+      "commits_landed_codex": "128",
       "commits_landed_claude_codex": "0",
       "commits_landed_other": "100",
-      "commits_landed_human": "406",
-      "commits_all_refs": "3363",
-      "commits_merge": "1046",
-      "code_added": "75353",
-      "code_removed": "16593",
-      "code_touched": "91946",
-      "all_added_raw": "400565",
-      "all_removed_raw": "159361",
+      "commits_landed_human": "412",
+      "commits_all_refs": "3219",
+      "commits_merge": "1066",
+      "code_added": "75546",
+      "code_removed": "16621",
+      "code_touched": "92167",
+      "all_added_raw": "396719",
+      "all_removed_raw": "159147",
       "tokens_claude": "2704210081",
       "tokens_codex": "193518262",
-      "tokens_deepseek": "2854891869",
+      "tokens_deepseek": "2882784760",
       "tokens_devin": "875961161",
       "tokens_gemini": "0",
       "tokens_grok": "0",
       "tokens_subq": "0",
-      "tokens_free": "130523692",
+      "tokens_free": "137951577",
       "tokens_other": "0",
-      "tokens_total": "6759105065",
-      "commits_landed_deepseek": "289",
+      "tokens_total": "6794425841",
+      "commits_landed_deepseek": "294",
       "commits_landed_deepseek_free": "11",
       "commits_landed_hy4_free": "6",
       "commits_landed_mimo_free": "0",
-      "commits_landed_codex_lane": "127",
+      "commits_landed_codex_lane": "128",
       "commits_landed_gemini": "0",
       "commits_landed_grok": "0",
       "commits_landed_devin": "45",
       "commits_landed_subq": "0",
       "commits_landed_claude_haiku": "126",
-      "commits_landed_claude_sonnet": "328",
+      "commits_landed_claude_sonnet": "330",
       "commits_landed_claude_opus": "350",
       "commits_landed_claude_fable": "8",
-      "commits_landed_unattributed": "134",
-      "code_added_deepseek": "13859",
+      "commits_landed_unattributed": "135",
+      "code_added_deepseek": "13893",
       "code_added_deepseek_free": "896",
       "code_added_hy4_free": "458",
       "code_added_mimo_free": "0",
-      "code_added_codex_lane": "6688",
+      "code_added_codex_lane": "6696",
       "code_added_gemini": "0",
       "code_added_grok": "0",
       "code_added_devin": "7010",
       "code_added_subq": "0",
       "code_added_claude_haiku": "5799",
-      "code_added_claude_sonnet": "12346",
+      "code_added_claude_sonnet": "12493",
       "code_added_claude_opus": "22951",
       "code_added_claude_fable": "206",
-      "code_added_unattributed": "5140",
+      "code_added_unattributed": "5144",
       "claude_token_status": "measured",
       "codex_token_status": "measured"
     },
     {
       "date": "2026-12-27",
       "day_status": "complete",
-      "commits_landed": "1046",
-      "commits_landed_claude": "447",
-      "commits_landed_codex": "61",
+      "commits_landed": "1121",
+      "commits_landed_claude": "458",
+      "commits_landed_codex": "65",
       "commits_landed_claude_codex": "0",
-      "commits_landed_other": "66",
-      "commits_landed_human": "472",
-      "commits_all_refs": "2778",
-      "commits_merge": "906",
-      "code_added": "150935",
-      "code_removed": "31475",
-      "code_touched": "182410",
-      "all_added_raw": "295806",
-      "all_removed_raw": "66730",
+      "commits_landed_other": "80",
+      "commits_landed_human": "518",
+      "commits_all_refs": "2644",
+      "commits_merge": "929",
+      "code_added": "173598",
+      "code_removed": "44343",
+      "code_touched": "217941",
+      "all_added_raw": "289115",
+      "all_removed_raw": "66724",
       "tokens_claude": "1974831690",
       "tokens_codex": "206398916",
-      "tokens_deepseek": "1768614587",
+      "tokens_deepseek": "1810585687",
       "tokens_devin": "645766294",
       "tokens_gemini": "0",
       "tokens_grok": "0",
       "tokens_subq": "0",
-      "tokens_free": "88626907",
+      "tokens_free": "94876657",
       "tokens_other": "0",
-      "tokens_total": "4684238394",
-      "commits_landed_deepseek": "163",
+      "tokens_total": "4732459244",
+      "commits_landed_deepseek": "176",
       "commits_landed_deepseek_free": "6",
       "commits_landed_hy4_free": "1",
       "commits_landed_mimo_free": "0",
-      "commits_landed_codex_lane": "61",
+      "commits_landed_codex_lane": "65",
       "commits_landed_gemini": "0",
       "commits_landed_grok": "0",
-      "commits_landed_devin": "38",
+      "commits_landed_devin": "52",
       "commits_landed_subq": "0",
-      "commits_landed_claude_haiku": "38",
-      "commits_landed_claude_sonnet": "210",
-      "commits_landed_claude_opus": "207",
+      "commits_landed_claude_haiku": "41",
+      "commits_landed_claude_sonnet": "217",
+      "commits_landed_claude_opus": "208",
       "commits_landed_claude_fable": "5",
-      "commits_landed_unattributed": "317",
-      "code_added_deepseek": "11541",
+      "commits_landed_unattributed": "350",
+      "code_added_deepseek": "12201",
       "code_added_deepseek_free": "23",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
-      "code_added_codex_lane": "1382",
+      "code_added_codex_lane": "1431",
       "code_added_gemini": "0",
       "code_added_grok": "0",
-      "code_added_devin": "2152",
+      "code_added_devin": "2306",
       "code_added_subq": "0",
-      "code_added_claude_haiku": "1884",
-      "code_added_claude_sonnet": "28303",
-      "code_added_claude_opus": "9606",
+      "code_added_claude_haiku": "2883",
+      "code_added_claude_sonnet": "28501",
+      "code_added_claude_opus": "9660",
       "code_added_claude_fable": "63",
-      "code_added_unattributed": "95981",
+      "code_added_unattributed": "116530",
       "claude_token_status": "measured",
       "codex_token_status": "measured"
     },
     {
       "date": "2026-12-28",
-      "day_status": "partial",
-      "commits_landed": "2",
-      "commits_landed_claude": "2",
-      "commits_landed_codex": "0",
-      "commits_landed_claude_codex": "0",
-      "commits_landed_other": "0",
-      "commits_landed_human": "0",
-      "commits_all_refs": "71",
-      "commits_merge": "18",
-      "code_added": "2",
-      "code_removed": "2",
-      "code_touched": "4",
-      "all_added_raw": "4345",
-      "all_removed_raw": "1278",
-      "tokens_claude": "22302629",
-      "tokens_codex": "819455960",
-      "tokens_deepseek": "12546921",
-      "tokens_devin": "4594762",
+      "day_status": "complete",
+      "commits_landed": "1147",
+      "commits_landed_claude": "286",
+      "commits_landed_codex": "43",
+      "commits_landed_claude_codex": "1",
+      "commits_landed_other": "73",
+      "commits_landed_human": "744",
+      "commits_all_refs": "3245",
+      "commits_merge": "1091",
+      "code_added": "227705",
+      "code_removed": "141076",
+      "code_touched": "368781",
+      "all_added_raw": "359584",
+      "all_removed_raw": "163284",
+      "tokens_claude": "1283158472",
+      "tokens_codex": "62572153",
+      "tokens_deepseek": "2587748404",
+      "tokens_devin": "657002548",
       "tokens_gemini": "0",
       "tokens_grok": "0",
       "tokens_subq": "0",
-      "tokens_free": "0",
+      "tokens_free": "104902732",
       "tokens_other": "0",
-      "tokens_total": "858900272",
-      "commits_landed_deepseek": "0",
-      "commits_landed_deepseek_free": "0",
-      "commits_landed_hy4_free": "0",
+      "tokens_total": "4695384309",
+      "commits_landed_deepseek": "204",
+      "commits_landed_deepseek_free": "3",
+      "commits_landed_hy4_free": "2",
       "commits_landed_mimo_free": "0",
-      "commits_landed_codex_lane": "0",
+      "commits_landed_codex_lane": "47",
+      "commits_landed_gemini": "0",
+      "commits_landed_grok": "2",
+      "commits_landed_devin": "59",
+      "commits_landed_subq": "0",
+      "commits_landed_claude_haiku": "19",
+      "commits_landed_claude_sonnet": "214",
+      "commits_landed_claude_opus": "52",
+      "commits_landed_claude_fable": "0",
+      "commits_landed_unattributed": "545",
+      "code_added_deepseek": "10873",
+      "code_added_deepseek_free": "3",
+      "code_added_hy4_free": "6",
+      "code_added_mimo_free": "0",
+      "code_added_codex_lane": "893",
+      "code_added_gemini": "0",
+      "code_added_grok": "33",
+      "code_added_devin": "6526",
+      "code_added_subq": "0",
+      "code_added_claude_haiku": "790",
+      "code_added_claude_sonnet": "8798",
+      "code_added_claude_opus": "1779",
+      "code_added_claude_fable": "0",
+      "code_added_unattributed": "198004",
+      "claude_token_status": "measured",
+      "codex_token_status": "measured"
+    },
+    {
+      "date": "2026-12-29",
+      "day_status": "partial",
+      "commits_landed": "118",
+      "commits_landed_claude": "39",
+      "commits_landed_codex": "3",
+      "commits_landed_claude_codex": "0",
+      "commits_landed_other": "9",
+      "commits_landed_human": "67",
+      "commits_all_refs": "620",
+      "commits_merge": "149",
+      "code_added": "6080",
+      "code_removed": "394",
+      "code_touched": "6474",
+      "all_added_raw": "20778",
+      "all_removed_raw": "2997",
+      "tokens_claude": "371817233",
+      "tokens_codex": "4075182189",
+      "tokens_deepseek": "929267700",
+      "tokens_devin": "142371338",
+      "tokens_gemini": "0",
+      "tokens_grok": "0",
+      "tokens_subq": "0",
+      "tokens_free": "88019512",
+      "tokens_other": "0",
+      "tokens_total": "5606657972",
+      "commits_landed_deepseek": "29",
+      "commits_landed_deepseek_free": "0",
+      "commits_landed_hy4_free": "2",
+      "commits_landed_mimo_free": "2",
+      "commits_landed_codex_lane": "3",
       "commits_landed_gemini": "0",
       "commits_landed_grok": "0",
-      "commits_landed_devin": "0",
+      "commits_landed_devin": "3",
       "commits_landed_subq": "0",
-      "commits_landed_claude_haiku": "0",
-      "commits_landed_claude_sonnet": "0",
-      "commits_landed_claude_opus": "2",
+      "commits_landed_claude_haiku": "5",
+      "commits_landed_claude_sonnet": "26",
+      "commits_landed_claude_opus": "13",
       "commits_landed_claude_fable": "0",
-      "commits_landed_unattributed": "0",
-      "code_added_deepseek": "0",
+      "commits_landed_unattributed": "35",
+      "code_added_deepseek": "617",
       "code_added_deepseek_free": "0",
       "code_added_hy4_free": "0",
       "code_added_mimo_free": "0",
-      "code_added_codex_lane": "0",
+      "code_added_codex_lane": "101",
       "code_added_gemini": "0",
       "code_added_grok": "0",
-      "code_added_devin": "0",
+      "code_added_devin": "422",
       "code_added_subq": "0",
-      "code_added_claude_haiku": "0",
-      "code_added_claude_sonnet": "0",
-      "code_added_claude_opus": "2",
+      "code_added_claude_haiku": "135",
+      "code_added_claude_sonnet": "653",
+      "code_added_claude_opus": "266",
       "code_added_claude_fable": "0",
-      "code_added_unattributed": "0",
+      "code_added_unattributed": "3886",
       "claude_token_status": "measured",
       "codex_token_status": "measured"
     }
@@ -55938,7 +56182,7 @@
       "2026-12-21",
       909333740,
       20830593,
-      3214385163,
+      3239329773,
       0,
       0,
       0,
@@ -55949,78 +56193,89 @@
       "2026-12-22",
       2092203700,
       21073223,
-      6819683107,
+      7083276499,
       0,
       0,
       0,
-      942704230,
-      171641966
+      999042292,
+      176579505
     ],
     [
       "2026-12-23",
       1997368470,
       5188821,
-      4695048863,
+      4744420794,
       0,
       0,
       0,
-      681471827,
-      63619179
+      693686066,
+      64279554
     ],
     [
       "2026-12-24",
       2277211541,
       4374389,
-      2287548672,
+      2296528923,
       238536677,
       0,
       0,
       0,
-      305419815
+      306220745
     ],
     [
       "2026-12-25",
       2603190740,
       5059058,
-      2539306486,
+      2555864959,
       584447782,
       0,
       0,
       0,
-      113406006
+      118597535
     ],
     [
       "2026-12-26",
       2704210081,
       193518262,
-      2854891869,
+      2882784760,
       875961161,
       0,
       0,
       0,
-      130523692
+      137951577
     ],
     [
       "2026-12-27",
       1974831690,
       206398916,
-      1768614587,
+      1810585687,
       645766294,
       0,
       0,
       0,
-      88626907
+      94876657
     ],
     [
       "2026-12-28",
-      22302629,
-      819455960,
-      12546921,
-      4594762,
+      1283158472,
+      62572153,
+      2587748404,
+      657002548,
       0,
       0,
       0,
-      0
+      104902732
+    ],
+    [
+      "2026-12-29",
+      371817233,
+      4075182189,
+      929267700,
+      142371338,
+      0,
+      0,
+      0,
+      88019512
     ]
   ],
   "outcome": {
@@ -56991,32 +57246,32 @@
       [
         "2026-12-14",
         "claude",
-        84614,
-        1772,
+        84618,
+        1773,
         222,
         8359591114
       ],
       [
         "2026-12-14",
         "codex",
-        24713,
-        247,
+        24725,
+        248,
         18,
         1380362051
       ],
       [
         "2026-12-14",
         "deepseek",
-        202848,
-        3213,
+        204901,
+        3276,
         158,
         8467993586
       ],
       [
         "2026-12-14",
         "devin",
-        12667,
-        210,
+        12716,
+        211,
         35,
         83635488
       ],
@@ -57039,50 +57294,58 @@
       [
         "2026-12-14",
         "subq",
-        6708,
-        229,
+        6494,
+        224,
         40,
         1268841535
       ],
       [
         "2026-12-14",
         "free",
-        6556,
-        58,
+        6623,
+        59,
         7,
         152456846
       ],
       [
         "2026-12-21",
         "claude",
-        216235,
-        3825,
+        217746,
+        3842,
         426,
         14558349962
       ],
       [
         "2026-12-21",
         "codex",
-        8442,
-        194,
+        8499,
+        199,
         6,
         456443262
       ],
       [
         "2026-12-21",
         "deepseek",
-        435509,
-        3691,
+        436325,
+        3720,
         264,
-        24179478747
+        24612791395
       ],
       [
         "2026-12-21",
         "devin",
-        53541,
-        439,
+        53695,
+        455,
         27,
         2344711914
+      ],
+      [
+        "2026-12-21",
+        "gemini",
+        0,
+        0,
+        0,
+        0
       ],
       [
         "2026-12-21",
@@ -57098,7 +57361,7 @@
         8924,
         144,
         30,
-        1819112645
+        1887664946
       ],
       [
         "2026-12-21",
@@ -57106,39 +57369,39 @@
         24728,
         159,
         19,
-        911197579
+        936465587
       ],
       [
         "2026-12-28",
         "claude",
-        2,
-        2,
-        1,
-        22302629
+        12575,
+        323,
+        24,
+        1654975705
       ],
       [
         "2026-12-28",
         "codex",
-        0,
-        0,
-        0,
-        819455960
+        1086,
+        44,
+        8,
+        4137754342
       ],
       [
         "2026-12-28",
         "deepseek",
-        0,
-        0,
-        1,
-        12546921
+        12922,
+        281,
+        69,
+        3517016104
       ],
       [
         "2026-12-28",
         "devin",
-        0,
-        0,
-        0,
-        4594762
+        6899,
+        68,
+        9,
+        799373886
       ],
       [
         "2026-12-28",
@@ -57150,6 +57413,14 @@
       ],
       [
         "2026-12-28",
+        "grok",
+        49,
+        3,
+        1,
+        0
+      ],
+      [
+        "2026-12-28",
         "subq",
         0,
         0,
@@ -57159,60 +57430,60 @@
       [
         "2026-12-28",
         "free",
-        0,
-        0,
-        0,
-        0
+        9,
+        9,
+        8,
+        192922244
       ]
     ],
     "ranking": [
       [
         "devin",
-        919,
-        101784,
-        88,
-        3212212796,
-        0.2860956164374859
-      ],
-      [
-        "deepseek",
-        6961,
-        639462,
-        423,
-        32660019254,
-        0.21313520809230568
-      ],
-      [
-        "free",
-        217,
-        31284,
-        26,
-        1063654425,
-        0.204013629708728
+        1004,
+        108886,
+        97,
+        4006991920,
+        0.2505620225957431
       ],
       [
         "claude",
-        14348,
-        1645270,
-        1868,
-        71358717824,
-        0.20106863516505552
+        14687,
+        1659358,
+        1891,
+        72991390900,
+        0.2012155107459392
       ],
       [
-        "codex",
-        4257,
-        964104,
-        259,
-        33776452629,
-        0.12603454977225756
+        "deepseek",
+        7334,
+        655253,
+        491,
+        36597801085,
+        0.20039455329478575
+      ],
+      [
+        "free",
+        227,
+        31360,
+        34,
+        1281844677,
+        0.1770885381614765
       ],
       [
         "subq",
-        373,
-        15632,
+        368,
+        15418,
         70,
-        3087954180,
-        0.12079194776134923
+        3156506481,
+        0.11658458559014756
+      ],
+      [
+        "codex",
+        4307,
+        965259,
+        267,
+        37094751011,
+        0.11610807142829484
       ],
       [
         "gemini",
@@ -57224,9 +57495,9 @@
       ],
       [
         "grok",
-        9,
-        351,
-        2,
+        12,
+        400,
+        3,
         0,
         null
       ]
@@ -61195,39 +61466,39 @@
     },
     {
       "date": "2026-12-15",
-      "human": 837,
-      "claude": 337,
+      "human": 843,
+      "claude": 339,
       "codex": 21,
-      "claude_codex": 10,
+      "claude_codex": 11,
       "other": 95,
-      "total": 1300
+      "total": 1309
     },
     {
       "date": "2026-12-16",
-      "human": 573,
+      "human": 582,
       "claude": 118,
       "codex": 10,
       "claude_codex": 2,
-      "other": 78,
-      "total": 781
+      "other": 79,
+      "total": 791
     },
     {
       "date": "2026-12-17",
-      "human": 911,
+      "human": 927,
       "claude": 170,
       "codex": 0,
       "claude_codex": 4,
       "other": 104,
-      "total": 1189
+      "total": 1205
     },
     {
       "date": "2026-12-18",
-      "human": 516,
+      "human": 525,
       "claude": 204,
       "codex": 0,
       "claude_codex": 11,
       "other": 23,
-      "total": 754
+      "total": 763
     },
     {
       "date": "2026-12-19",
@@ -61240,84 +61511,93 @@
     },
     {
       "date": "2026-12-20",
-      "human": 249,
+      "human": 250,
       "claude": 65,
       "codex": 0,
       "claude_codex": 0,
       "other": 3,
-      "total": 317
+      "total": 318
     },
     {
       "date": "2026-12-21",
-      "human": 894,
+      "human": 896,
       "claude": 246,
       "codex": 1,
       "claude_codex": 0,
       "other": 38,
-      "total": 1179
+      "total": 1181
     },
     {
       "date": "2026-12-22",
-      "human": 1120,
+      "human": 1124,
       "claude": 676,
       "codex": 5,
       "claude_codex": 2,
       "other": 176,
-      "total": 1979
+      "total": 1983
     },
     {
       "date": "2026-12-23",
-      "human": 629,
+      "human": 630,
       "claude": 525,
       "codex": 4,
       "claude_codex": 0,
       "other": 69,
-      "total": 1227
+      "total": 1228
     },
     {
       "date": "2026-12-24",
-      "human": 331,
+      "human": 332,
       "claude": 502,
       "codex": 0,
       "claude_codex": 0,
       "other": 110,
-      "total": 943
+      "total": 944
     },
     {
       "date": "2026-12-25",
-      "human": 479,
+      "human": 480,
       "claude": 673,
       "codex": 0,
       "claude_codex": 0,
       "other": 91,
-      "total": 1243
+      "total": 1244
     },
     {
       "date": "2026-12-26",
-      "human": 406,
-      "claude": 791,
-      "codex": 127,
+      "human": 412,
+      "claude": 793,
+      "codex": 128,
       "claude_codex": 0,
       "other": 100,
-      "total": 1424
+      "total": 1433
     },
     {
       "date": "2026-12-27",
-      "human": 472,
-      "claude": 447,
-      "codex": 61,
+      "human": 518,
+      "claude": 458,
+      "codex": 65,
       "claude_codex": 0,
-      "other": 66,
-      "total": 1046
+      "other": 80,
+      "total": 1121
     },
     {
       "date": "2026-12-28",
-      "human": 0,
-      "claude": 2,
-      "codex": 0,
+      "human": 744,
+      "claude": 286,
+      "codex": 43,
+      "claude_codex": 1,
+      "other": 73,
+      "total": 1147
+    },
+    {
+      "date": "2026-12-29",
+      "human": 67,
+      "claude": 39,
+      "codex": 3,
       "claude_codex": 0,
-      "other": 0,
-      "total": 2
+      "other": 9,
+      "total": 118
     }
   ],
   "commit_log": {
@@ -61464,13 +61744,13 @@
       },
       {
         "date": "2026-12-01",
-        "human": 7553,
-        "claude": 7676,
-        "codex": 590,
-        "claude_codex": 108,
-        "other": 1163,
-        "total": 17090,
-        "days": 28
+        "human": 8466,
+        "claude": 8014,
+        "codex": 641,
+        "claude_codex": 110,
+        "other": 1260,
+        "total": 18491,
+        "days": 29
       }
     ],
     "events": [
@@ -61486,12 +61766,12 @@
   },
   "mcp": {
     "summary": {
-      "calls_completed": 348009,
-      "request_failed": 2764,
+      "calls_completed": 354184,
+      "request_failed": 2797,
       "transport_failed": 9470,
       "tools": 66,
       "first": "2026-08-24",
-      "last": "2026-12-27"
+      "last": "2026-12-29"
     },
     "coverage": [
       [
@@ -61573,8 +61853,8 @@
     "months": "June to October",
     "sessions": 43,
     "own_tokens": 347244558,
-    "lifetime": 33776452629,
-    "share": 1.0280669844584585,
+    "lifetime": 37094751011,
+    "share": 0.9361016007279004,
     "commits": 667,
     "note": "Node-operations campaign, June to October: 43 Codex sessions, about 0.35B own tokens (about 1% of the Codex measured total); 667 commits in that period.",
     "public": true
