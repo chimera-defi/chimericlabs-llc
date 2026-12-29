@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven Refunds · A four-dimensional aquarium</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0d2833;--paper:#fbf3dd;--red:#b5361d;--line:#b2b2a0;--teal:#0b7772}
+body{margin:0;background:#0b232a;font:16px/1.48 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--ink)}
+main{max-width:948px;margin:0 auto;background:var(--paper);min-height:100vh}
+header,footer{padding:22px clamp(15px,3.5vw,34px)}
+header{padding-bottom:16px}
+nav,.line,.action,.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav,.mono,output{font:12px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.08em}
+nav{border-bottom:2px solid currentColor;padding-bottom:12px}
+strong{font-weight:690}
+h1{font:normal clamp(30px,5.35vw,57px)/1 Georgia,serif;letter-spacing:-.06em;margin:17px 0 4px}
+.hdr{align-items:baseline;gap:0;flex-wrap:wrap}
+#due{font:italic clamp(20px,3.3vw,36px)/1.15 Georgia,serif;letter-spacing:-.04em;color:var(--red);margin-top:3px}
+canvas{width:100%;aspect-ratio:1.57;display:block;cursor:ew-resize;touch-action:pan-y;background:#0c4045}
+figure{padding:0;margin:0;position:relative}
+button,input{cursor:pointer;accent-color:var(--red)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+button{background:var(--ink);color:var(--paper);border-radius:8px;font-size:16px;font-weight:600;letter-spacing:-.025em;border:0;padding:14px 22px;min-height:48px}
+button:hover{background:#164548}
+button:active{transform:translateY(1px)}
+input{width:100%;height:34px;margin:0;display:block}
+.knob{flex:1;min-width:80px}
+.action{gap:24px;align-items:center}
+output{color:var(--red);font-size:14px}
+#read{padding:11px clamp(15px,3.5vw,34px);color:var(--paper);background:#09252c;gap:15px}
+#read span{font-size:15px}
+#count{font:20px ui-monospace,Menlo,monospace;color:#ffb47b;white-space:nowrap}
+details{margin-top:15px;border-top:1px dashed var(--line);padding-top:13px;font-size:15px}
+summary{font-weight:600;cursor:pointer}
+p{margin:9px 0}
+.detail{display:grid;grid-template-columns:1.3fr 1fr;gap:26px;align-items:center}
+.detail label{display:flex;align-items:center;gap:10px}
+.detail input[type="checkbox"]{width:20px;height:20px;display:inline-block}
+.badge{border:1.2px solid var(--red);color:var(--red);padding:4px 8px;border-radius:4px;font-weight:bold}
+@media(max-width:680px){header,footer{padding-top:14px}nav,.mono{font-size:10px}h1{margin-top:13px}#due{font-size:21px}.action{gap:12px}.action button{font-size:14px;padding:12px 13px}.detail{display:block}.detail label{min-height:44px}canvas{aspect-ratio:1.28}#count{font-size:16px}#read span{font-size:13px}.line{gap:6px}.action .mono{font-size:10px;letter-spacing:.015em}output{font-size:12px}}
+@media(max-width:380px){nav{letter-spacing:0}.action{flex-wrap:wrap}.action .knob{min-width:136px}button{font-size:13px}.action button{padding:10px}}
+#paper{width:100%;height:auto;aspect-ratio:16/9;cursor:default;background:#ffe7ac;margin:8px 0}#slip > summary{color:var(--red)}#slip .line{margin-top:10px}#slip .line input{flex:1;min-width:0}#slip .line button{font-size:14px;padding:8px 15px}#slipSave{font-size:15px}#slipPose{font-size:13px}
+</style>
+</head><body>
+<main>
+<header>
+<nav aria-label="Purchase"><strong>Pelagic Pet Supply</strong><span class="badge">Receipt &nbsp; 0008</span></nav>
+<div class="hdr"><h1>I paid for eight octopuses.</h1><span id="due">How many did I get?</span></div>
+</header>
+<figure>
+<canvas id="tank" role="img" aria-label="Eight glass jars hold orange coiled shapes. Rotating the 3D slice of a four-dimensional animal reveals what joins the pieces."></canvas>
+<figcaption class="line" id="read"><span id="line">Tap a jar to mark it, then check the order.</span><b id="count">8 pieces</b></figcaption>
+</figure>
+<footer>
+<div class="action">
+<button id="turn">Check the order</button>
+<div class="knob"><label class="line mono" for="dial"><span>4D slice angle</span><output id="degrees">0°</output></label>
+<input type="range" id="dial" min="0" max="90" step=".5" value="0"></div>
+</div>
+<details id="slip">
+<summary>Fold the receipt into a movie</summary>
+<div class="detail"><div>
+<p class="mono" id="slipTitle">Eight exposures</p>
+<canvas id="paper" width="1024" height="576" aria-label="Simulated backlit print of the eight measured silhouettes"></canvas>
+<div class="line"><span id="slipPose">Body slice</span><output id="slipAngle">0°</output></div>
+<div class="line"><button type="button" id="slipPlay">Tilt</button><input id="slipLight" type="range" min="0" max="7" step=".005" value="0" aria-label="Tilt the optical receipt"></div>
+</div><div>
+<p>This receipt contains eight slices of your order. The simulation averages light across each strip and adds a warm tint.</p>
+<p>Print on clear film at actual size. Four folds put the two panels 8 mm apart. Turn the sleeve slowly in direct sunlight and watch the tracing paper on the back.</p>
+<p>The SVG measures 200 × 260 mm.</p>
+<button type="button" id="slipSave">Save this receipt ↓</button>
+</div></div></details><details>
+<summary>How can they all be connected?</summary>
+<div class="detail"><div>
+<p id="how"></p>
+<p>A flat slice through your fingertips shows five separate circles. Turn the slice toward your palm and they meet. Here each slice has three dimensions.</p>
+<p>Only the body and arms enter the count. Eyes, spots, suckers and glass are decoration. The jars mark where the tips first appeared.</p>
+</div>
+<div>
+<label class="line mono" for="orbit">Camera orbit <output id="cam">0°</output></label>
+<input type="range" id="orbit" min="-40" max="40" value="0">
+<label><input id="paint" type="checkbox">Mark one arm in blue</label>
+<label><input id="jars" type="checkbox" checked>Show jar outlines</label>
+</div></div></details>
+<div id="state" role="status" aria-live="polite"></div>
+</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('tank'),c=canvas.getContext('2d',{alpha:false});
+const {PI,sin,cos,sqrt,max,min,abs,round,floor,ceil,hypot,exp}=Math,TAU=PI*2,rad=PI/180;
+const D=document.createElement('canvas'),bg=D.getContext('2d'),L=document.createElement('canvas'),lc=L.getContext('2d');
+let traceId=6;
+let W,H,S,ox,oy,zBuf,idBuf,layer,yaw=0,angle=0,time=0,clock=null,drag=null,visible=0,components=8,selected=false,showJars=true,anim=0;
+const smooth=p=>{p=max(0,min(1,p));return p*p*(3-2*p)};
+let seed=395;const ran=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+const balls=[],cases=[],deco=[];
+function ball(x,y,z,w,r,id=0){balls.push([x,y,z,w,r,id])}
+function trim(x,y,z,w,r,m,id=0){deco.push([x,y,z,w,r,id,m])}
+const bezier=(a,b,c,d,t)=>a*(1-t)**3+3*b*t*(1-t)**2+3*c*t*t*(1-t)+d*t**3;
+// Four-dimensional animal. The first five fields are X, Y, Z, W and radius.
+ball(0,.69,.02,-2.03,1.28);
+ball(0,1.01,0,-2.1,1.18);
+ball(0,.17,0,-1.985,1.11);
+ball(0,-.31,0,-1.82,.85);
+for(let side of [-1,1]){
+ // One half of the animal. Each target sits at the center of a different jar.
+ for(let i=0;i<4;i++){
+  const [x,y,mx,my,qx,qy]=[
+   [2.07,2.20,1.54,1.68,2.34,-.48],
+   [3.89,1.02,3.62,.13,1.75,.45],
+   [3.89,-1.62,3.10,-1.14,2.17,-.15],
+   [1.57,-2.24,2.35,-1.94,.41,-1.46]
+  ][i],id=i+1+(side>0?4:0);
+  const X=side*x,Y=y;cases.push({x:X,y:Y,id});
+  let s=i<2?-1:1;
+  for(let j=0;j<=63;j++){
+   let t=j/63,aa=(.48+1.31*t)*PI;
+   const xx=X+side*(.225*cos(aa)-.023),yy=Y+s*(.23*sin(aa)-.015);
+   const r=.102+.068*t;
+   ball(xx,yy,0,-.006-.46*t*t,r,id);
+   if(j%18===2)trim(xx,yy,.81*r,-.006-.46*t*t+.12*r,r*.48,6,id)
+  }
+  const start=balls.at(-1);
+  for(let j=1;j<=240;j++){
+   const t=j/240,xx=bezier(start[0],side*mx,side*qx,side*(.03+.168*i),t),yy=bezier(start[1],my,qy,-.36,t);
+   const zz=0;
+   const ww=-.466-1.42*(.84*t+.16*smooth(t)),r=.17+.105*t+.09*t*t*t;
+   ball(xx,yy,zz,ww,r,id);
+   if(j%21===2&&t<.91){
+    let k=(i<2?-1:1),cx=xx+side*.03,cy=yy+.18*r*k;
+    trim(cx,cy,zz,ww+.75*r,r*.49,6,id);
+    trim(cx,cy,zz,ww+1.13*r,r*.20,7,id);
+   }
+  }
+ }
+}
+for(let dir of [-1,1]){
+ let x=.53*dir;
+ trim(x,.58,0,-.91,.438,1);
+ trim(x,.58,0,-.725,.337,2);
+ trim(x-.039*dir,.582,0,-.485,.202,3);
+ trim(x-.055*dir-.062,.66,0,-.317,.071,4);
+ trim(x-.039*dir+.04,.518,0,-.30,.025,4);
+ for(let j=0;j<5;j++)trim(dir*(.80+.055*j),.128+sin(j*1.33)*.084,0,-1.08-.047*j,.055+.022*ran(),5)
+}
+for(let j=0;j<=12;j++){let x=(j/12-.5)*.32;trim(x,.252+3*x*x,0,-.817,.04,3)}
+for(let i=0;i<14;i++){
+ let a=ran()*TAU,t=.58*ran()+.16,x=1.19*t*cos(a),y=1.01+1.18*t*sin(a);
+ if(y<1.19)continue;
+ let f=max(-2.10+sqrt(max(0,1.18**2-x*x-(y-1.01)**2)),-2.03+sqrt(max(0,1.28**2-x*x-(y-.69)**2)));
+ trim(x,y,0,f-.068,.075+ran()*.005,5)
+}
+$('how').textContent='The animal is built from '+balls.length.toLocaleString("en-US")+' overlapping four-dimensional balls. Each one cuts the viewing space in a sphere, a point or nothing. The counter joins overlapping spheres to see how many pieces remain.';
+function slice(a,parts){
+ let t=a*rad,st=sin(t),ct=cos(t),result=[];
+ for(let p of parts){
+  const q=p[3]*ct-p[2]*st,r2=p[4]*p[4]-q*q;
+  if(r2<=0)continue;
+  result.push([p[0],p[1],p[2]*ct+p[3]*st,sqrt(r2),p[5],p[6]||0]);
+ }
+ return result
+}
+function groups(q){
+ const root=new Int32Array(q.length);
+ function find(i){while(i!==root[i]){root[i]=root[root[i]];i=root[i]}return i}
+ let parts=q.length;
+ // Sweep by minimum x. The next sphere cannot touch any earlier
+ // sphere whose maximum x falls outside its interval.
+ q=q.slice().sort((a,b)=>a[0]-a[3]-(b[0]-b[3]));
+ const active=[];
+ for(let i=0;i<q.length;i++){
+  root[i]=i;
+  const p=q[i];
+  for(let a=active.length-1;a>=0;a--){
+   let j=active[a];
+   const k=q[j],dist=p[3]+k[3];
+   if(k[0]+k[3]<p[0]-p[3]){active[a]=active[active.length-1];active.pop();continue}
+   if(abs(p[0]-k[0])>dist||abs(p[1]-k[1])>dist)continue;
+   if((p[0]-k[0])**2+(p[1]-k[1])**2+(p[2]-k[2])**2<=dist**2){
+    const a=find(i),b=find(j);if(a!==b){root[a]=b;parts--}
+   }
+  }
+  active.push(i)
+ }
+ return parts
+}
+function sky(){
+ seed=20261226;
+ let g=bg.createLinearGradient(0,0,0,H);
+ for(let [k,f] of [[0,'#218186'],[.24,'#0c5963'],[.62,'#074150'],[1,'#032435']])g.addColorStop(k,f);
+ bg.fillStyle=g;bg.fillRect(0,0,W,H);bg.save();
+ bg.globalCompositeOperation='screen';
+ for(let i=0;i<32;i++){
+  let x=ran()*W,w=ran()*S*.9;
+  let col=bg.createLinearGradient(x,0,x-S,H);col.addColorStop(0,'#54eec8');col.addColorStop(1,'rgba(13,128,131,0)');
+  bg.globalAlpha=ran()*.063;bg.fillStyle=col;bg.beginPath();bg.moveTo(x,0);bg.lineTo(x+w,0);bg.lineTo(x+w-S*1.4,H);bg.lineTo(x-w*.8-S*1.4,H);bg.fill()
+ }
+ for(let i=0;i<850;i++){
+  let x=ran()*W,y=ran()*H,r=(.002+.013*ran()**3)*S;
+  bg.fillStyle=ran()<.94?'#b0edde':'#ffa68b';bg.globalAlpha=(.08+.28*ran());bg.beginPath();bg.arc(x,y,r,0,TAU);bg.fill()
+ }
+ for(let j=0;j<33;j++){
+  bg.beginPath();let y=ran()*.43*S;
+  for(let i=0;i<W;i+=3){let t=i/S;bg.lineTo(i,y+S*(.024*sin(t*13+j)+.04*sin(t*3+j*3.2)+.014*sin(t*24+j)))}
+  bg.globalAlpha=.06*ran();bg.strokeStyle='#d9ffcc';bg.lineWidth=1+ran()*4;bg.stroke()
+ }
+ bg.restore()
+}
+
+function project(x,y,z){
+ const co=cos(yaw*rad),si=sin(yaw*rad);
+ return [ox+(x*co+(z+.83)*si)*S,oy-(y+.084*(z*co-x*si))*S,(z*co-x*si)*S]
+}
+function jars(front){
+ if(!showJars)return;
+ c.save();let fade=1-.91*smooth((angle-42)/42);c.globalAlpha=fade;
+ for(let box of cases){
+  let [mx,my]=project(box.x,box.y,0);c.save();c.translate(mx,my);
+  let w=S*.588,h=S*.64;
+  if(!front){
+   let g=c.createLinearGradient(-w,0,w,0);for(let [p,t] of [[0,'#81eddf55'],[.16,'#69cbc62e'],[.48,'#209ca722'],[.87,'#01506450'],[1,'#dbfff978']])g.addColorStop(p,t);
+   c.fillStyle=g;c.beginPath();c.roundRect(-w,-h,w*2,h*2,[.19*S,.19*S,.12*S,.12*S]);c.fill();
+   c.fillStyle='#00161d50';c.beginPath();c.ellipse(0,h,.56*S,.092*S,0,0,TAU);c.fill();
+   c.strokeStyle='#d8fff38c';c.lineWidth=S*.012;
+   c.beginPath();c.roundRect(-w,-h,w*2,h*2,[.19*S,.19*S,.12*S,.12*S]);c.stroke()
+  }else{
+   c.lineCap='round';c.lineWidth=max(1,S*.023);c.strokeStyle='#d0fffa90';
+   c.beginPath();c.moveTo(-w+.065*S,-.33*S);c.lineTo(-w+.065*S,.22*S);c.stroke();
+   c.lineWidth=.013*S;c.beginPath();c.moveTo(w-.07*S,-.21*S);c.lineTo(w-.07*S,.05*S);c.stroke();
+   c.strokeStyle='#a6eadecc';c.lineWidth=S*.028;c.beginPath();c.ellipse(0,h,.53*S,S*.055,0,0,PI);c.stroke();
+   let g=c.createLinearGradient(-w,0,w,0);for(let [p,t] of [[0,'#a4bcb6'],[.21,'#fffce4'],[.46,'#9db9b8'],[.81,'#497787'],[1,'#aacdcd']])g.addColorStop(p,t);
+   c.fillStyle='#0c3541';c.beginPath();c.roundRect(-w*.87,-h-.057*S,w*1.74,.183*S,.048*S);c.fill();
+   c.fillStyle=selected&&box.id===traceId?'#62cfff':g;c.beginPath();c.roundRect(-w*.85,-h-.105*S,w*1.7,.157*S,.031*S);c.fill();
+   c.fillStyle='#1436434a';for(let i=-7;i<=7;i++)c.fillRect(i*.059*S,-h-.075*S,.019*S,.094*S);
+   c.fillStyle='#c7ffed';c.font='500 '+max(11,S*.123)+'px ui-monospace,Menlo,monospace';c.textAlign='center';
+   c.fillText('0'+box.id,0,h+.261*S)
+  }
+  c.restore()
+ }
+ c.restore()
+}
+const colors=[
+ [247,87,37],[245,94,36],[255,228,154],[34,15,34],[255,255,249],[255,161,77],[255,175,119],[185,47,41],[23,175,238],[255,220,100]
+];
+function surface(arr){
+ zBuf.fill(-1e6);idBuf.fill(-1);
+ const pts=[];
+ for(let j=0;j<arr.length;j++){
+  const p=arr[j],proj=project(p[0],p[1],p[2]),[cx,cy,cz]=proj,r=p[3]*S;
+  const u=selected&&p[4]===traceId&&p[5]===0?8:p[5];
+  pts.push([cx,cy,cz,r,u,p[4]]);
+  const top=max(0,ceil(cy-r)),bottom=min(H-1,floor(cy+r));
+  const rr=r*r;
+  for(let y=top;y<=bottom;y++){
+   let ys=rr-(y-cy)*(y-cy),span=sqrt(max(0,ys));
+   let x0=max(0,ceil(cx-span)),x1=min(W-1,floor(cx+span));
+   for(let x=x0,k=y*W+x0;x<=x1;x++,k++){
+    let dep=cz+sqrt(max(0,ys-(x-cx)*(x-cx)));
+    if(dep>zBuf[k]){idBuf[k]=j;zBuf[k]=dep}
+   }
+  }
+ }
+ const D=layer.data;D.fill(0);
+ for(let k=0;k<W*H;k++){
+  let id=idBuf[k];if(id<0)continue;
+  const pj=pts[id],r=pj[3],m=pj[4],base=colors[m],x=k%W,y=(k/W)|0;
+  let nx=(x-pj[0])/r,ny=(pj[1]-y)/r,nz=(zBuf[k]-pj[2])/r;
+  if(m===0||m===8){
+   let xx=zBuf[k-1]-zBuf[k+1],yy=zBuf[k+W]-zBuf[k-W];
+   if(abs(xx)<8&&abs(yy)<8){
+    let inv=1/sqrt(xx*xx+yy*yy+4);
+    nx=.31*nx+.69*xx*inv;ny=.31*ny+.69*yy*inv;nz=.31*nz+1.38*inv;
+   }
+  }
+  const dif=max(0,-.331*nx+.691*ny+.641*nz);
+  const spec=max(0,-.267*nx+.52*ny+.811*nz)**20;
+  const rim=(1-max(0,min(1,nz)))**3;
+  const f=m===3?.61:m===4?1.0:.53+.52*dif;
+  const ink=m===3||m===4;
+  const sheen=ink?spec*35:spec*(m===2?95:62)+34*rim;
+  const n=((x*43+y*271+(x*y*13)%113)%47-22)*.16;
+  const i=k*4;
+  D[i]=base[0]*f+sheen+n;
+  D[i+1]=base[1]*(f*f*.68+f*.32)+sheen+n+(!ink?dif*11:0);
+  D[i+2]=base[2]*(.70+f*.32)+sheen+rim*28+n+(1-dif)*14;
+  D[i+3]=255;
+ }
+ lc.putImageData(layer,0,0);c.save();c.shadowColor='#00161a9a';c.shadowBlur=S*.095;c.shadowOffsetY=S*.115;c.drawImage(L,0,0);c.restore();
+}
+function display(){
+ c.drawImage(D,0,0);
+ let body=slice(angle,balls),extras=slice(angle,deco);
+ // Tiny eye glints stay on the pupil once the section reaches the eyes.
+ if(angle>=69&&angle<80){
+  for(let sign of [-1,1]){
+   const pupil=extras.find(p=>p[5]===3&&p[0]*sign>.3);
+   if(pupil)extras.push([pupil[0]-.051,pupil[1]+.041,pupil[2]+pupil[3]*.84,pupil[3]*.31,0,4])
+  }
+ }
+ visible=body.length;components=groups(body);
+ jars(false);
+ if(angle<62){
+  c.save();c.textAlign='center';let k=1-smooth((angle-31)/21);c.globalAlpha=k;
+  c.fillStyle='#b9efcd';c.font='italic '+S*1.79+'px Georgia,serif';c.fillText('8',ox,oy+.33*S);
+  c.font='600 '+max(11,S*.136)+'px ui-monospace,Menlo,monospace';c.fillText('SOLD SEPARATELY',ox,oy+.82*S);
+  c.restore()
+ }
+ surface(body.concat(extras));jars(true);
+ 
+ $('dial').value=angle;$('degrees').textContent=angle.toFixed(angle%1===0?0:1)+'°';$('cam').textContent=yaw+'°';
+ $('count').textContent=components+(components===1?' piece':' pieces');
+ $('line').textContent=components===1?'All eight arms lead to the same animal.':components===9?'Hold on. Where did the ninth one come from?':selected?'Watch jar 0'+traceId+'. Follow the blue piece.':angle<18?'Tap a jar to mark it, then check the order.':'Keep turning. Watch the space between the jars.';
+ $('due').textContent=components===1?'I want seven refunds.':components===9?'Wait. A free one?':'How many did I get?';
+ $('turn').textContent=clock?'Pause':angle===90?'Start over':'Check the order';
+}
+function resize(){
+ let rect=canvas.getBoundingClientRect();W=canvas.width=max(650,min(1350,round(rect.width*max(1.2,devicePixelRatio))));H=canvas.height=round(W*rect.height/rect.width);
+ D.width=L.width=W;D.height=L.height=H;S=min(W/9.9,H/6.7);ox=W*.5;oy=H*.486;
+ layer=lc.createImageData(W,H);zBuf=new Float32Array(W*H);idBuf=new Int32Array(W*H);
+ sky();display()
+}
+function stop(){
+ cancelAnimationFrame(anim);clock=null
+}
+function move(a){angle=round(max(0,min(90,a))*2)/2;display()}
+function update(t){
+ if(!clock)return;
+ let s=(t-clock.start)/1000;
+ let a=0;
+ if(s<1.3)a=smooth(s/1.3)*73;
+ else if(s<2.30)a=73+smooth((s-1.3)/1)*3;
+ else if(s<3.9)a=76+smooth((s-2.30)/1.6)*14;
+ else {stop();move(90);return}
+ move(a);anim=requestAnimationFrame(update);
+}
+$('turn').onclick=()=>{
+ if(clock){stop();display();return}
+ if(angle===90){move(0);return}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){move(angle<51?74:90);return}
+ let t=0;
+ if(angle>0&&angle<90){
+  let f=angle<73?angle/73:angle<76?(angle-73)/3:(angle-76)/14;
+  let p=.5-Math.sin(Math.asin(1-2*f)/3);
+  t=angle<73?p*1.3:angle<76?1.3+p:2.3+p*1.6;
+ }
+ clock={start:performance.now()-t*1000};anim=requestAnimationFrame(update)
+};
+$('dial').oninput=e=>{stop();move(Number(e.target.value))};
+$('orbit').oninput=e=>{yaw=Number(e.target.value);display()};
+$('paint').oninput=e=>{selected=e.target.checked;display()};
+$('jars').oninput=e=>{showJars=e.target.checked;display()};
+canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,a:angle};display()};
+canvas.onpointermove=e=>{if(drag)move(drag.a+(e.clientX-drag.x)/canvas.clientWidth*112)};
+canvas.onpointerup=e=>{
+ if(drag&&abs(e.clientX-drag.x)<4){
+  let r=canvas.getBoundingClientRect(),dx=(e.clientX-r.left)*W/r.width,dy=(e.clientY-r.top)*H/r.height;
+  for(let b of cases){let [x,y]=project(b.x,b.y,0);if(abs(x-dx)<S*.61&&abs(y-dy)<S*.73){selected=!(selected&&traceId===b.id);traceId=b.id;$('paint').checked=selected;display();break}}
+ }
+ drag=null
+};
+canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null};
+resize();new ResizeObserver(resize).observe(canvas);
+
+// Eight orthographic exposures from the actual 4D body, front camera, no glass.
+// A film cell is transmissive (1) or opaque (0). No new poses are drawn by hand.
+let slipMask=null,slipFrames=null,previewRaf=0,slipId='';
+function exposure(a){
+ const X=512,Y=288,s=X/9.96,ids=new Int16Array(X*Y),z=new Float32Array(X*Y);z.fill(-1e6);ids.fill(-1);
+ let all=slice(a,balls).concat(slice(a,deco));
+ for(let p of all){
+  let xx=X*.5+p[0]*s,yy=Y*.5-(p[1]+.084*p[2])*s,r=p[3]*s;
+  for(let j=max(0,ceil(yy-r));j<=min(Y-1,floor(yy+r));j++){
+   const t=r*r-(j-yy)**2,u=sqrt(max(0,t));
+   for(let i=max(0,ceil(xx-u));i<=min(X-1,floor(xx+u));i++){
+    let index=j*X+i,d=p[2]*s+sqrt(max(0,t-(xx-i)**2));
+    if(d>z[index]){z[index]=d;ids[index]=p[5]}
+   }
+  }
+ }
+ const pose=new Uint8Array(64*144);
+ for(let v=0;v<144;v++)for(let u=0;u<64;u++){
+  let darkness=0;
+  for(let y=v*2;y<v*2+2;y++)for(let x=u*8;x<u*8+8;x++){
+   let i=ids[y*512+x];darkness+=i>=0&&i!==2&&i!==4&&i!==6
+  }
+  pose[64*v+u]=darkness>=8?0:1
+ }
+ return pose
+}
+function prepareSlip(){
+ if(slipMask)return;
+ const A=typeof focus==='number'?focus:90;
+ slipFrames=[0,A-43,A-28,A-16,A-12,A-10,A-8,A];
+ slipMask=new Uint8Array(512*144);
+ for(let k=0;k<8;k++){
+  let pose=exposure(slipFrames[k]);
+  for(let j=0;j<pose.length;j++)slipMask[8*j+k]=pose[j];
+ }
+ slipId=typeof gameCode==='number'?String(gameCode).padStart(5,'0')+'-'+(roundNo+1):'00008';
+ $('slipTitle').textContent='Order '+slipId+'   /   8 exposures';
+}
+function resetSlip(){
+ if(previewRaf)cancelAnimationFrame(previewRaf);previewRaf=0;slipMask=null;
+ $('slip').open=false;$('slip').hidden=true;$('slipLight').value=0;$('slipPlay').textContent='Tilt';
+}
+function previewSlip(){
+ prepareSlip();
+ const s=Number($('slipLight').value),dx=(s-3.5)*.32;
+ const angle=Math.atan(dx/8)/rad;
+ let mix=Array(8).fill(0),tot=0;
+ for(let j=-30;j<=30;j++){
+  let t=j/30.5,q=sqrt(1-t*t),x=8*Math.tan((angle+.265*t)*rad);
+  tot+=q;
+  for(let l=0;l<8;l++){
+   let v=(l-3.5)*.32;
+   mix[l]+=q*max(0,min(v+.16,x+.09)-max(v-.16,x-.09))/.18
+  }
+ }
+ const k=$('paper').getContext('2d');
+ k.fillStyle='#ffe7ac';k.fillRect(0,0,1024,576);
+ k.fillStyle='#162b30';
+ for(let j=0;j<64*144;j++){
+  let light=0;for(let i=0;i<8;i++)light+=mix[i]*slipMask[8*j+i];
+  k.globalAlpha=max(0,min(1,1-light/tot));k.fillRect((j%64)*16,(j>>6)*4,16,4)
+ }
+ k.globalAlpha=1;$('slipAngle').textContent=angle.toFixed(2)+'°';
+ $('slipPose').textContent=max(...mix)/tot>.99?'Body slice '+slipFrames[mix.indexOf(max(...mix))]+'°':'Between slices';
+}
+function sheetSVG(){
+ prepareSlip();let r='';
+ function b(x,y,w,h){r+='M'+x.toFixed(3)+' '+y.toFixed(3)+'h'+w.toFixed(3)+'v'+h.toFixed(3)+'h-'+w.toFixed(3)+'Z'}
+ let start=0;
+ for(let i=0;i<64;i++){let p=(i+.5)*2.56-.09;b(6+start,6,p-start,92.16);start=p+.18}
+ b(6+start,6,163.84-start,92.16);
+ for(let k=0;k<512;k++){
+  let j0=-1;
+  for(let j=0;j<=144;j++){
+   if(j<144&&!slipMask[512*j+k]){if(j0===-1)j0=j}
+   else if(j0!==-1){b(6+k*.32,118.16+j0*.64,.32,(j-j0)*.64);j0=-1}
+  }
+ }
+ let head='<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="260mm" viewBox="0 0 200 260"><rect width="200" height="260" fill="white"/><g transform="translate(12.08 13.84)">';
+ let marks='<g fill="none" stroke="black" stroke-width="0.15"><rect width="175.84" height="232.32"/><path stroke-dasharray="1.4,1" d="M0 104.16H175.84M0 112.16H175.84M0 216.32H175.84M0 224.32H175.84"/><path d="M0 240H100M0 238V242M100 238V242M87.92 1v4M87.92 99v4M87.92 113v4M87.92 211v4"/></g>';
+ let text='<g fill="black" font-family="monospace" font-size="2.55"><text y="-7" font-size="4.4">PELAGIC PET SUPPLY    /    RECEIPT '+slipId+'</text><text y="-2">Clear film at 100%. Trim the solid outline. Fold all four dashes the same way.</text><text x="3" y="4">A / SLITS</text><text x="2" y="109.3">8 mm SIDE</text><text x="3" y="116">B / 8 EXPOSURES</text><text x="2" y="221.55">8 mm SIDE</text><text x="3" y="229.45">TAPE TAB TO THE OUTSIDE OF A. LIGHT ENTERS A. PLACE TRACING PAPER AGAINST B.</text><text x="109" y="241">SCALE CHECK / 100 mm</text></g>';
+ return head+'<path fill="black" d="'+r+'"/>'+marks+text+'</g></svg>'
+}
+$('slip').ontoggle=()=>{if($('slip').open)previewSlip();else{cancelAnimationFrame(previewRaf);previewRaf=0;$('slipPlay').textContent='Tilt'}};
+$('slipLight').oninput=()=>{cancelAnimationFrame(previewRaf);previewRaf=0;$('slipPlay').textContent='Tilt';previewSlip()};
+$('slipPlay').onclick=()=>{
+ if(previewRaf){cancelAnimationFrame(previewRaf);previewRaf=0;$('slipPlay').textContent='Tilt';return}
+ let at=performance.now();$('slipPlay').textContent='Pause';
+ function run(t){
+  let u=min(7,max(0,(t-at)/433)),i=floor(u);
+  $('slipLight').value=i+smooth((u-i-.37)/.63);previewSlip();
+  if(u<7)previewRaf=requestAnimationFrame(run);else{previewRaf=0;$('slipPlay').textContent='Tilt'}
+ }
+ previewRaf=requestAnimationFrame(run)
+};
+$('slipSave').onclick=()=>{
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([sheetSVG()],{type:'image/svg+xml'}));link.download='receipt-'+slipId+'.svg';link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),40000)
+};
+
+</script></body></html>

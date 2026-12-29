@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch the light · A Light for You</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme:light dark; --paper:#f8f3e7; --ink:#212c37; --line:#bcbab2; --dim:#495c67; --accent:#9e3b25; --good:#086451; --bright:#ffdaa4 }
+@media(prefers-color-scheme:dark) {
+ :root { --paper:#101e2b; --ink:#fff5e0; --line:#405264; --dim:#bfd0d9; --accent:#ffb390; --good:#89eaca }
+}
+* { box-sizing:border-box }
+body { margin:auto; max-width:1100px; padding:24px 4vw; background:var(--paper); color:var(--ink); font:16px/1.5 Arial,Helvetica,sans-serif }
+h1,p { margin:0 }
+header,.meters,.dial,.buttons,.reel,.caption { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header,output,.take,.meters { font:600 14px/1.4 'Courier New',monospace }
+header { color:var(--accent); text-transform:uppercase; font-size:13px; letter-spacing:.12em; border-bottom:1px solid var(--line); padding-bottom:13px }
+header span:first-child::before { content:'◆'; margin-right:12px }
+h1 { margin:20px 0 8px; font:400 clamp(44px,6.6vw,74px)/1.08 Georgia,serif; letter-spacing:-.05em }
+h1 i { color:var(--accent) }
+p { color:var(--dim); text-wrap:pretty }
+.reel { margin-top:23px; align-items:stretch; gap:20px }
+article { width:calc(50% - 10px) }
+.caption { margin-bottom:8px; font-weight:600 }
+.take { color:var(--dim) }
+canvas { display:block; background:#0b182c; width:100%; height:auto; border-radius:12px }
+.meters { margin:10px 0 0; color:var(--dim); flex-wrap:wrap }
+.meters b { color:var(--ink) }
+.meters .yes { color:var(--good) }
+.dial { font-size:16px; margin:21px 0 4px; padding-top:14px; border-top:1px solid var(--line) }
+output { font-size:21px; color:var(--accent) }
+input { display:block; margin:0; width:100%; height:44px; cursor:pointer; accent-color:var(--accent) }
+.buttons { justify-content:flex-start; flex-wrap:wrap; gap:10px }
+button { min-height:46px; font:600 15px Arial,sans-serif; color:var(--ink); border:1px solid var(--line); border-radius:24px; padding:10px 19px; background:transparent; cursor:pointer }
+button[aria-pressed=true], button:hover { border-color:var(--accent); color:var(--accent) }
+#play { background:var(--ink); color:var(--paper); border-color:var(--ink); min-width:127px }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+details { margin:17px 0 0; color:var(--dim); border-top:1px solid var(--line) }
+summary { display:list-item; color:var(--ink); font-weight:600; padding:14px 0; cursor:pointer }
+details p { max-width:68ch; margin-bottom:12px }
+@media (max-width:680px) {
+ body { padding:18px 4vw }
+ header { font-size:12px; letter-spacing:.05em }
+ header span:first-child::before { margin-right:7px }
+ h1 { margin:20px 0 12px }
+ .reel { gap:10px }
+ article { width:calc(50% - 5px) }
+ .caption { flex-wrap:wrap; font-size:15px; gap:3px }
+ canvas { border-radius:8px }
+ .take,.meters { font-size:13px }
+ .meters { gap:3px; flex-direction:column; align-items:start }
+ .buttons { display:grid; grid-template-columns:1fr 1fr; gap:9px }
+ button { padding:10px 6px; font-size:14px }
+ #play { grid-column:1/-1 }
+ .dial { margin-top:16px }
+}
+</style>
+</head>
+<body>
+<header><span>A Light for You</span><span>Shutter study 01</span></header>
+<h1>Catch <i>the light.</i></h1>
+<p>Two guests bring different waves from Undertow. Move the shutter until the lantern’s reflection reaches the white brackets.</p>
+<div class="reel">
+ <article aria-label="42 percent push">
+  <div class="caption"><span>42% push</span><span class="take">A</span></div>
+  <canvas width="960" height="628" role="img" aria-label="Lantern reflected in the late wave"></canvas>
+  <div class="meters"><b></b><span></span></div>
+ </article>
+ <article aria-label="72 percent push">
+  <div class="caption"><span>72% push</span><span class="take">B</span></div>
+  <canvas width="960" height="628" role="img" aria-label="Lantern reflected in the early wave"></canvas>
+  <div class="meters"><b></b><span></span></div>
+ </article>
+</div>
+<div class="dial"><label for="time">Shutter timing</label><output id="clock" for="time">0.500 s</output></div>
+<input type="range" min="0" max="1000" value="500" step="1" id="time" aria-describedby="hint">
+<div class="buttons">
+ <button id="play">Play slowly</button>
+ <button id="early">Early · 0.500 s</button>
+ <button id="late">Late · 0.875 s</button>
+</div>
+<details>
+ <summary>What makes the second photo different?</summary>
+ <p id="hint">The 72% push lifts the water first. The smaller wave peaks later. The same opening can catch either reflection depending on when you press the shutter. Both guests have a way to make the picture.</p>
+ <p>Each ride starts from the same 18° crash at 12.5 m/s. The nine measured heights cover one second. Dragging between readings uses straight-line interpolation. Slow playback stretches that second to eight.</p>
+ <p>The diagram uses a level mirror and a fixed lamp. In this side view the reflection moves twice as far as the waterline. The study puts the frame at a water height of 740 mm, with 75 mm of leeway in either direction. The glints are decorative. These framing choices can change in rehearsal.</p>
+ <p>Astra and Rivet supplied the wave measurements. The two lanterns stand in for the hands Lin Xia and Xu Qing are trying to fit into the same photograph.</p>
+</details>
+<script>
+const wakes = [[0,0,0,3,26,141,421,699,658],[5,42,201,538,800,684,411,210,58]]
+const aim = 740, margin = 75, scale = .052, lamp = 67
+const surface = mm => 167 - mm*scale
+const imageY = mm => 2*surface(mm)-lamp
+function sample(trace,ms) {
+ const i = Math.min(7,Math.floor(ms/125))
+ return trace[i] + (trace[i+1]-trace[i])*(ms/125-i)
+}
+const backdrop=document.createElement('canvas')
+backdrop.width=960
+backdrop.height=628
+function brush(canvas) {
+ const g=canvas.getContext('2d')
+ g.setTransform(2,0,0,2,0,0)
+ return g
+}
+function wash(g,a,b,...colors) {
+ const fill=g.createLinearGradient(0,a,0,b)
+ colors.forEach((v,i)=>fill.addColorStop(i/(colors.length-1),v))
+ return fill
+}
+function glow(g,x,y,r,color) {
+ const fill=g.createRadialGradient(x,y,0,x,y,r)
+ fill.addColorStop(0,color)
+ fill.addColorStop(1,'#f74c1600')
+ g.fillStyle=fill
+ g.fillRect(x-r,y-r,2*r,2*r)
+}
+function line(g,color,w,...points) {
+ g.strokeStyle=color
+ g.lineWidth=w
+ g.beginPath()
+ g.moveTo(...points[0])
+ for(const p of points.slice(1)) g.lineTo(...p)
+ g.stroke()
+}
+function oval(g,x,y,w,h,fill) {
+ g.fillStyle=fill
+ g.beginPath()
+ g.ellipse(x,y,w,h,0,0,Math.PI*2)
+ g.fill()
+}
+function harbor(g) {
+ g.fillStyle=wash(g,0,166,'#122440','#25355c','#795675','#f6956a')
+ g.fillRect(0,0,480,314)
+ for(let i=1;i<76;i++) oval(g,i*183%477,i*i*47%95,.8,.8,'#ffecbc')
+ glow(g,387,58,66,'#ffebc94d')
+ oval(g,387,58,24,24,'#ffe0ab')
+ for(let i=0;i<34;i++){
+  const h=14+(i*91)%37
+  g.fillStyle=i%2?'#382e4b':'#494464'
+  g.fillRect(i*15,138-h,15,h+32)
+  for(let n=0;n<3;n++) oval(g,i*15+6,143-h+n*9,2,2,i%3?'#ffc383':'#bd8580')
+ }
+ for(const x of [18,96,301,412]) {
+  const y= x===412?72:105
+  g.fillStyle='#19273c'
+  g.fillRect(x,y+21,50,87)
+  for(let i=0;i<4;i++) g.fillRect(x+i*15,y+25,4,43)
+  for(let i=0;i<3;i++){ g.fillStyle='#df8761';g.fillRect(x+5+i*15,y+26,7,9) }
+  line(g,'#112035',8,[x-9,y+19],[x+5,y+15],[x+25,y],[x+49,y+15],[x+59,y+18])
+  line(g,'#f1a86c',2,[x-9,y+16],[x+5,y+12],[x+25,y-3],[x+49,y+12],[x+59,y+15])
+ }
+ line(g,'#101f32',3,[0,3],[120,17],[240,21],[360,16],[480,4])
+ for(let i=0;i<13;i++) {
+  const x=i*40,y=23-(6-i)**2*.54
+  line(g,'#121b2c',1,[x,y-3],[x,y+8])
+  oval(g,x,y+9,3,4,'#ffe6a5')
+  glow(g,x,y+9,15,'#ff953778')
+ }
+ line(g,'#111a2a',3,[240,0],[240,46])
+ glow(g,240,67,77,'#ff7b32ac')
+ oval(g,240,67,34,32,wash(g,35,99,'#ee6035','#ffb04e','#ff6136'))
+ for(const r of [30,22,12]) {
+  oval(g,240,67,r,32,'#ffca65')
+  g.strokeStyle='#e24732'
+  g.lineWidth=1.5
+  g.stroke()
+ }
+ for(let y=43;y<97;y+=6) line(g,'#f355304d',1,[210,y],[270,y])
+ glow(g,240,67,32,'#ffe99b')
+ for(const y of [34,94]){
+  g.fillStyle='#502633'
+  g.fillRect(226,y,28,6)
+  g.fillStyle='#ffc361'
+  g.fillRect(227,y+1,26,1)
+ }
+ line(g,'#f6b750',3,[240,99],[240,108])
+ line(g,'#ed4e26',7,[240,108],[240,120])
+}
+harbor(brush(backdrop))
+function expose(g,mm,t,hit) {
+ g.drawImage(backdrop,0,0,480,314)
+ const water=surface(mm), y=imageY(mm), focus=imageY(aim)
+ g.fillStyle=wash(g,water,314,'#356984','#122d49','#071529')
+ g.fillRect(0,water,480,314-water)
+ g.globalAlpha=.68
+ for(let r=0;r<water;r+=2) {
+  const wobble=Math.sin(r*.37+t*.006)*r*.044 + Math.sin(r*.62+t*.012)*2
+  g.drawImage(backdrop,0,2*(water-r-2),960,4,wobble,water+r,480,2.1)
+ }
+ g.globalAlpha=1
+ g.fillStyle=wash(g,water,314,'#29456912','#10293940','#0d192cb2')
+ g.fillRect(0,water,480,314-water)
+ for(let i=1;i<236;i++) {
+  const x=i*377%503-20, v=water+(i*47)%188
+  const w=2+(i*37)%24
+  line(g,Math.abs(x-226)<29?'#ffcd8744':'#9ddce022',1.6,[x,v],[x+w,v])
+ }
+ glow(g,240,y,47,hit?'#ffda82b8':'#ff92277a')
+ oval(g,240,y,5,5,'#fff2bb')
+ const color=hit?'#fffbd9':'#f0fcff'
+ for(const side of [-1,1]) {
+  const x=240+side*54, h=margin*scale*2
+  line(g,color,3,[x-side*12,focus-h],[x,focus-h],[x,focus+h],[x-side*12,focus+h])
+  line(g,color,1.3,[x,focus],[x+side*24,focus])
+ }
+}
+const by=id=>document.getElementById(id)
+const timer=by('time'),play=by('play')
+const panes=[...document.querySelectorAll('article')].map(a=>({
+ g:brush(a.querySelector('canvas')),text:a.querySelector('.meters b'),value:a.querySelector('.meters span')
+}))
+function show(ms) {
+ timer.value=ms
+ by('clock').value=(ms/1000).toFixed(3)+' s'
+ const labels=[]
+ panes.forEach(({g,text,value},i)=>{
+  const mm=sample(wakes[i],ms),hit=Math.abs(mm-aim)<=margin
+  expose(g,mm,ms,hit)
+  text.textContent=hit?'In frame':mm<aim?'Below frame':'Above frame'
+  text.className=hit?'yes':''
+  value.textContent=Math.round(mm)+' mm'
+  labels.push((i?'B ':'A ')+text.textContent)
+ })
+ timer.setAttribute('aria-valuetext',ms+' milliseconds. '+labels.join('. '))
+ for(const [id,t] of [['early',500],['late',875]]) by(id).setAttribute('aria-pressed',String(t===ms))
+}
+let frame
+function stop() { cancelAnimationFrame(frame);frame=null;play.textContent='Play slowly' }
+timer.oninput=()=>{stop();show(+timer.value)}
+by('early').onclick=()=>{stop();show(500)}
+by('late').onclick=()=>{stop();show(875)}
+play.onclick=()=>{
+ if(frame) return stop()
+ play.textContent='Pause'
+ const start=performance.now()
+ function next(now) {
+  const ms=Math.min(1000,Math.max(0,Math.round((now-start)/8)))
+  show(ms)
+  if(ms<1000) frame=requestAnimationFrame(next)
+  else stop()
+ }
+ frame=requestAnimationFrame(next)
+}
+show(+timer.value)
+</script>
+</body>
+</html>

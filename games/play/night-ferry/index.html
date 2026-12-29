@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#082436">
+  <link rel="icon" href="data:,">
+  <title>Night Ferry</title>
+  <style>:root {
+  color-scheme:light dark;
+  --paper:#f8f3e7; --ink:#112f40; --muted:#415663; --trim:#c5c6b8; --sea:#126657; --gold:#ffd46b;
+  font:16px/1.45 Arial,Helvetica,sans-serif; color:var(--ink); background:var(--paper)
+}
+@media (prefers-color-scheme:dark) {
+  :root { --paper:#081b28; --ink:#fff5da; --muted:#b0c6ce; --trim:#345061; --sea:#8be3c6 }
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+[hidden] { display:none !important }
+button { position:relative; font:inherit; font-weight:600; color:inherit; background:none; padding:0; border:0; cursor:pointer; touch-action:manipulation; min-height:44px }
+button:focus-visible { outline:3px solid #009dba; outline-offset:4px }
+main { width:min(1136px,92%); margin:auto; padding-bottom:max(env(safe-area-inset-bottom),12px) }
+header,footer,.line,.brand,.link,.actions,.rail,.station,.stub,.tag { display:flex; align-items:center }
+header,footer,.rail { justify-content:space-between }
+header { min-height:79px; padding-top:env(safe-area-inset-top) }
+.brand { gap:12px; font-size:17px; font-weight:700; letter-spacing:-.03em }
+.brand svg { color:var(--sea) }
+.link { font-size:15px; gap:9px }
+.link span { display:grid; place-items:center; border:1.6px solid; border-radius:50%; width:23px; height:23px }
+.link:hover { text-decoration:underline }
+#warning:not(:empty) { padding:12px 16px; margin:0 0 18px; border-left:4px solid var(--sea); font-weight:600 }
+.banner { position:relative; overflow:hidden; background:#0b283c url(games/harbor.svg) right bottom / auto 100% no-repeat; border-radius:20px; color:#fff6da }
+.copy { position:relative; padding:45px 4.7% 46px; background:linear-gradient(90deg,#0b283c 0%,#0b283cfa 26%,#0b283cbd 39%,transparent 61%) }
+.tag,small,footer,em,#cargo,#where,.stub { font:600 13px/1.35 'Courier New',monospace }
+.tag { color:var(--gold); gap:10px; text-transform:uppercase; letter-spacing:.135em }
+.tag span { display:inline-block; width:8px; height:8px; background:currentColor; border-radius:50% }
+h1,h2 { font-family:Georgia,'Times New Roman',serif; font-weight:400; line-height:1 }
+h1 { font-size:clamp(64px,7vw,98px); letter-spacing:-.063em; margin:17px 0 }
+h1 i { font-weight:400; letter-spacing:-.06em }
+p { font-size:clamp(16px,1.52vw,19px) }
+.banner p { max-width:min(420px,46%); color:#e0e9e9; text-wrap:pretty }
+.actions { margin-top:26px; gap:24px; flex-wrap:wrap }
+#board,form button { color:#102b3b; background:var(--gold); padding:14px 22px; border-radius:50px; font-size:17px }
+#board::after { content:'→'; margin-left:28px; font-size:21px; line-height:1; vertical-align:-1px }
+#board:hover,form button:hover { background:#ffdf89 }
+#pass p { font-size:16px }
+.stub { gap:26px; flex-wrap:wrap; margin:5px 0 8px; color:#a3f2d9 }
+.stub div { display:flex; gap:7px; align-items:center }
+.stub svg { width:68px; fill:none; stroke:currentColor; stroke-width:3; stroke-linejoin:round }
+#roof { color:var(--gold) }
+.line { margin:30px 0 19px; gap:19px }
+h2 { font-size:33px; letter-spacing:-.044em }
+.line span { flex:1; height:1px; border-top:1px dashed var(--trim) }
+.line small,footer { color:var(--muted) }
+nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px }
+nav button { text-align:left; border-radius:12px }
+nav img { display:block; object-fit:cover; object-position:50% 49%; border-radius:12px; width:100%; height:clamp(100px,12vw,159px); transition:filter .25s ease }
+nav button:hover img { filter:brightness(1.12) }
+nav button:last-child img { object-position:50% 54% }
+.station { margin:14px 0 5px; gap:10px; font:500 clamp(23px,2.4vw,32px)/1.1 Georgia,serif; letter-spacing:-.04em }
+.station small { border:1px solid var(--trim); border-radius:50%; display:grid; place-items:center; width:29px; height:29px; letter-spacing:0 }
+.station em { margin-left:auto; color:var(--sea); letter-spacing:0 }
+.station em:after { content:' ↗' }
+nav button[aria-current=location] img { outline:3px solid var(--sea); outline-offset:3px }
+.detail { color:var(--muted); font-weight:400; font-size:16px }
+footer { margin-top:34px; padding:17px 0 9px; border-top:1px solid var(--trim) }
+dialog { background:var(--paper); color:var(--ink); width:min(480px,92%); border:none; border-radius:20px; padding:30px }
+dialog::backdrop { background:#021828cc }
+dialog .tag { margin-bottom:12px; color:var(--sea) }
+dialog p { margin:15px 0; font-size:16px }
+dialog button { width:100% }
+#deck { display:flex; flex-direction:column; position:fixed; inset:0; background:#081a2a; color:#fff4d7 }
+#deck.away { visibility:hidden; pointer-events:none }
+.rail { background:#092637; padding:max(2px,env(safe-area-inset-top)) 3vw 2px; border-bottom:1px solid #345162; gap:8px }
+#home { padding:0 8px; color:var(--gold); font-size:16px }
+#cargo { color:#a6f6d4 }
+#berth { flex:1; min-height:0 }
+iframe { display:block; border:0; width:100%; height:100% }
+@media (max-width:980px) {
+  nav { gap:16px }
+  .station { gap:6px; font-size:22px }
+  .detail { font-size:14px }
+  .banner { background-size:98% auto }
+  .copy { padding-block:34px; background:linear-gradient(90deg,#0b283c 7%,#0b283cdf 36%,transparent 65%) }
+  .stub { gap:12px }
+  .stub svg { width:46px }
+}
+@media (max-width:780px) {
+  header { min-height:62px }
+  .brand { gap:8px; font-size:16px }
+  .brand svg { width:31px }
+  .banner { background-size:auto min(50vw,265px); border-radius:14px }
+  .copy { padding:23px 6% min(42vw,214px); background:linear-gradient(0deg,transparent 0 min(34vw,183px),#0b283c min(50vw,265px)) }
+  .tag { font-size:12px; letter-spacing:.09em }
+  h1 { font-size:clamp(47px,14vw,75px); margin:10px 0 12px }
+  .banner p { max-width:100% }
+  .actions { margin-top:17px; gap:12px }
+  #board { font-size:16px; padding:11px 17px }
+  #board::after { margin-left:13px }
+  .line { margin:21px 0 12px; gap:10px }
+  .line small { font-size:12px }
+  h2 { font-size:26px }
+  nav { display:flex; flex-direction:column; gap:0 }
+  nav button { display:grid; grid-template-columns:24% 1fr; column-gap:13px; align-items:center; padding:10px 0; border-radius:0 }
+  nav button+button { border-top:1px solid var(--trim) }
+  nav img { grid-row:1/3; height:68px; border-radius:8px }
+  .station { align-self:end; margin:0 0 5px; font-size:clamp(20px,5.6vw,27px) }
+  .station small { width:auto; height:auto; border:0; color:var(--sea) }
+  .station em,.station small { font-size:12px }
+  .detail { align-self:start }
+  footer { margin-top:13px; font-size:12px }
+  #where,#cargo { font-size:12px }
+}
+@media (max-width:460px) {
+  #cargo { max-width:28vw; text-align:right }
+  #home { font-size:15px; padding:0 3px }
+  .stub div { gap:4px; font-size:12px }
+  .stub svg { width:34px }
+}
+@media (max-width:370px) {
+  .station em::after { content:'' }
+  .line span { border:0 }
+  .detail,.brand,.link { font-size:13px }
+  .stub { gap:6px }
+  #cargo { max-width:23vw }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important } }
+</style>
+</head>
+<body>
+<main id="map">
+  <header>
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 36" width="38" height="32"><path d="M1 22h39l-7 8H8zM9 10h24v10H9zm4-6h10v4H13z" fill="currentColor"/><path d="M13 15h4m2 0h4m2 0h4" stroke="var(--paper)" stroke-width="4"/><path d="M3 34q5-4 9 0t9 0 9 0 9 0" stroke="currentColor" fill="none" stroke-width="2"/></svg>Chimaera DeFi</div>
+    <button id="guide" class="link">How to play <span aria-hidden="true">?</span></button>
+  </header>
+  <div id="warning" role="status"></div>
+  <section class="banner" aria-label="Your trip">
+    <div class="copy">
+      <div class="tag"><span></span> Harbour line &nbsp; / &nbsp; 01–03</div>
+      <h1>Night <i>Ferry</i></h1>
+      <p id="intro">Drop a car. Ride a whale. Land the jump.<br>Each stop changes the next.</p>
+      <div id="pass" hidden>
+        <b id="now"></b>
+        <div class="stub">
+          <div id="roof" hidden><svg aria-hidden="true" viewBox="-2 0 100 35"><polyline/></svg><span></span></div>
+          <div id="wake" hidden><svg aria-hidden="true" viewBox="-2 0 100 35"><polyline/></svg><span></span></div>
+        </div>
+        <p id="receipt"></p>
+      </div>
+      <div class="actions">
+        <button id="board">Start the trip</button>
+        <button class="link" id="new" hidden>Clear trip</button>
+      </div>
+    </div>
+  </section>
+  <div class="line"><h2>Choose a stop</h2><span></span><small>Play in any order</small></div>
+  <nav aria-label="Ferry stops">
+    <button data-stop="The-Pileup">
+      <img src="games/crash.jpg" alt="" width="360" height="142">
+      <span class="station"><small>01</small> The Pileup <em>Board</em></span>
+      <span class="detail">Bend the roof into a ramp.</span>
+    </button>
+    <button data-stop="Undertow" id="backToSea">
+      <img src="games/aim.jpg" alt="" width="360" height="142">
+      <span class="station"><small>02</small> Undertow <em>Board</em></span>
+      <span class="detail">Catch the whale. Make a wave.</span>
+    </button>
+    <button data-stop="Tin-Circus">
+      <img src="games/acrobat.jpg" alt="" width="360" height="142">
+      <span class="station"><small>03</small> Tin Circus <em>Board</em></span>
+      <span class="detail">Leap onto the moving drum.</span>
+    </button>
+  </nav>
+  <footer><span>Astra &amp; Rivet</span><span>Offline edition &nbsp; ◇ &nbsp; WebGL 2</span></footer>
+</main>
+<section id="deck" class="away" inert aria-label="Current game">
+  <div class="rail">
+    <button id="home"><span aria-hidden="true">←</span> Map</button>
+    <b id="where" aria-live="polite"></b>
+    <span id="cargo"></span>
+  </div>
+  <div id="berth"></div>
+</section>
+<dialog id="tips" aria-labelledby="tipsTitle">
+  <div class="tag">Night Ferry</div>
+  <h2 id="tipsTitle">One dent, two waves.</h2>
+  <p>Drop the car at <b>18° and 12.5 m/s</b>. Choose <b>Ride the whale</b>. The bent roof becomes your ramp.</p>
+  <p>Set the push to <b>42%</b> and launch. After you land, ride to Tin Circus and jump with the kick at <b>2.50 m/s</b>.</p>
+  <p>Tap <b>Map</b> or press <b>Esc</b>. Board Undertow again with the same roof. Try <b>72%</b>. Can you catch the drum now?</p>
+  <p>The map pauses your run. The same stop resumes it. A different stop starts a fresh attempt with the cargo it can use. Reloading restarts a stop with the ticket you arrived on.</p>
+  <form method="dialog"><button autofocus>Got it</button></form>
+</dialog>
+<script>(() => {
+  // ../worlds/breach/src/Surface.mjs
+  function check(pkt, key, id, max2) {
+    if (!pkt || Object.getPrototypeOf(pkt) !== Object.prototype || Object.keys(pkt).sort().join(",") !== ["v", "id", key].sort().join(",") || pkt.v !== 1 || pkt.id !== id || !Array.isArray(pkt[key]) || pkt[key].length !== 9 || !Array.from(pkt[key]).every((y) => Number.isInteger(y) && y >= 0 && y <= max2)) throw Error("That ride needs a different file.");
+    return { v: 1, id, [key]: pkt[key].slice() };
+  }
+  var roof = (pkt) => check(pkt, "roof_mm", "impact-01", 2100);
+  var wake = (pkt) => check(pkt, "wake_mm", "breach-01", 900);
+  var { sin, cos, hypot, exp, abs, atan2, sqrt, round, max, min, PI } = Math;
+
+  // route.mjs
+  var stops = ["The-Pileup", "Undertow", "Tin-Circus"];
+  function readTicket(stop, hash) {
+    if (!stops.includes(stop) || typeof hash !== "string" || hash.length > 1550) throw Error("Unknown stop");
+    if (hash === "") return { stop };
+    if (stop === stops[0] || !hash.startsWith("#")) throw Error("Unexpected cargo");
+    const rows = new URLSearchParams(hash.slice(1));
+    const keys = [...rows.keys()].join("&");
+    const both = stop === stops[2] && keys === "wake&roof";
+    if (keys !== "roof" && !both) throw Error("Check the ticket");
+    const ticket = { stop, roof: roof(JSON.parse(rows.get("roof"))) };
+    if (both) ticket.wake = wake(JSON.parse(rows.get("wake")));
+    return ticket;
+  }
+  function cargo(stop, trip2) {
+    if (stop === stops[0] || !trip2?.roof) return "";
+    const pair = (key) => key + "=" + encodeURIComponent(JSON.stringify(trip2[key]));
+    return "#" + (stop === stops[2] && trip2.wake ? pair("wake") + "&" : "") + pair("roof");
+  }
+  function readAddress(hash) {
+    if (!hash) return null;
+    const i = hash.indexOf("&");
+    return readTicket(
+      i < 0 ? hash.slice(1) : hash.slice(1, i),
+      i < 0 ? "" : "#" + hash.slice(i + 1)
+    );
+  }
+  function address(ticket) {
+    return ticket ? "#" + ticket.stop + cargo(ticket.stop, ticket).replace("#", "&") : "";
+  }
+
+  // map.mjs
+  var $ = (id) => document.getElementById(id);
+  var label = (name) => name.replaceAll("-", " ");
+  var target = location.protocol === "file:" ? "*" : location.origin;
+  var trip = null;
+  var frame = null;
+  function draw() {
+    $("board").textContent = trip ? "Resume " + label(trip.stop) : "Start the trip";
+    $("new").hidden = !trip;
+    $("pass").hidden = !trip;
+    $("intro").hidden = !!trip;
+    document.querySelectorAll("[data-stop]").forEach((el, i2) => {
+      const here = trip?.stop === stops[i2];
+      el.setAttribute("aria-current", here ? "location" : "false");
+      el.querySelector("em").textContent = here ? "Resume" : i2 === 0 && trip ? "New trip" : "Board";
+    });
+    if (!trip) return;
+    const i = stops.indexOf(trip.stop);
+    const place = label(trip.stop);
+    $("where").textContent = "0" + (i + 1) + " / " + place;
+    frame.title = place;
+    $("now").textContent = "Paused at " + place;
+    $("cargo").textContent = trip.wake ? "Roof + " + Math.max(...trip.wake.wake_mm) + " mm wave" : trip.roof ? "Dented roof" : "No cargo";
+    $("receipt").textContent = trip.wake ? "Your roof and wave move the drum. Board Undertow to try another wave with this roof." : trip.roof ? i === 1 ? "Your roof is the ramp. Land on the whale and ride to Tin Circus to take your wave." : "You took the shortcut. Board Undertow to make a wave with this roof." : ["After the drop, choose \u201CRide the whale\u201D to take your roof.", "Land in the ring and ride to Tin Circus to take your wave.", "Try a jump, or board the first stop to bring a roof of your own."][i];
+    for (const kind of ["roof", "wake"]) {
+      $(kind).hidden = !trip[kind];
+      if (trip[kind]) {
+        const samples = trip[kind][kind + "_mm"];
+        const caption = kind === "roof" ? "Roof" : "Wave";
+        $(kind).querySelector("span").textContent = caption + " \xB7 " + Math.max(...samples) + " mm";
+        $(kind).querySelector("polyline").setAttribute("points", samples.map((v, j) => [j * 12, 32 - v * 30 / (kind === "roof" ? 2100 : 900)].join(",")).join(" "));
+      }
+    }
+  }
+  function toggleMap(show) {
+    $("map").hidden = !show;
+    $("deck").inert = show;
+    $("deck").classList.toggle("away", show);
+    frame?.contentWindow.postMessage(show ? "pause" : "resume", target);
+    document.title = (show ? "" : label(trip.stop) + " \xB7 ") + "Night Ferry";
+    if (show) {
+      window.scrollTo(0, 0);
+      $("board").focus({ preventScroll: true });
+    } else frame.focus();
+  }
+  function reset(message = "") {
+    frame?.remove();
+    trip = frame = null;
+    history.replaceState(null, "", location.href.split("#")[0]);
+    $("warning").textContent = message;
+    draw();
+    toggleMap(true);
+  }
+  function invalid() {
+    reset("That ticket is damaged. Pick any stop for a fresh ride.");
+  }
+  function enter(ticket) {
+    $("warning").textContent = "";
+    trip = ticket;
+    frame = document.createElement("iframe");
+    frame.src = "games/" + ticket.stop + ".html" + cargo(ticket.stop, ticket);
+    $("berth").replaceChildren(frame);
+    history.replaceState(null, "", address(trip));
+    draw();
+    toggleMap(false);
+  }
+  function visit(stop) {
+    if (stop === trip?.stop) return toggleMap(false);
+    enter(readTicket(stop, cargo(stop, trip)));
+  }
+  $("board").onclick = () => visit(trip?.stop || stops[0]);
+  $("new").onclick = () => reset();
+  $("home").onclick = () => toggleMap(true);
+  $("guide").onclick = () => $("tips").showModal();
+  document.querySelectorAll("[data-stop]").forEach((el) => {
+    el.onclick = () => visit(el.dataset.stop);
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !e.repeat && $("map").hidden) toggleMap(true);
+  });
+  addEventListener("message", (e) => {
+    if (!frame || e.source !== frame.contentWindow) return;
+    if (e.origin !== location.origin && !(target === "*" && e.origin === "null")) return;
+    if (e.data?.type === "map") return toggleMap(true);
+    if (e.data?.type !== "arrival") return;
+    try {
+      trip = readTicket(e.data.stop, e.data.hash);
+    } catch {
+      return invalid();
+    }
+    history.replaceState(null, "", address(trip));
+    draw();
+    if (!$("map").hidden) frame.contentWindow.postMessage("pause", target);
+    else document.title = label(trip.stop) + " \xB7 Night Ferry";
+  });
+  function openAddress() {
+    try {
+      const first = readAddress(location.hash);
+      if (first) enter(first);
+      else if (frame) reset();
+      else draw();
+    } catch {
+      invalid();
+    }
+  }
+  addEventListener("hashchange", openAddress);
+  openAddress();
+})();
+</script>
+</body>
+</html>
