@@ -42,6 +42,7 @@ GROUPS = [
         ("moon", "Moon on a String", "Pull the red cord until the moon touches the star."),
         ("pileup", "The Pileup", "Set the tilt and drop a car to make a ramp."),
         ("tincircus", "Tin Circus", "Choose a speed. Jump from the roof onto the drum."),
+        ("under-the-18", "Under the 18", "A longer Fetch ride that grew out of The Red Line."),
     ]),
 ]
 HREF = {
@@ -58,7 +59,8 @@ HREF = {
     "understudy": "play/arcade/Understudy.html",
     "sunseed": "play/arcade/Sunseed.html",
     "lantern": "play/arcade/Lantern.html",
-    "redline": "play/arcade/Tram.html",
+    "redline": "play/fair/Red-Line.html",
+    "under-the-18": "play/arcade/Tram.html",
     "tidefold": "play/fair/Tidefold.html",
     "undertow": "play/fair/Undertow.html",
     "sunthief": "play/fair/Sunthief.html",
