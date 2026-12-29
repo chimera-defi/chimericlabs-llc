@@ -54,8 +54,10 @@ class Metadata(HTMLParser):
                   "url": self.url, "description": self.meta["description"],
                   "inLanguage": "en"}
         if kind == "Article":
-            result.update(headline=self.headline, image=self.meta["og:image"],
-                          publisher=ORG, author=ORG)
+            result.update(headline=self.headline, publisher=ORG, author=ORG)
+            og_image = self.meta.get("og:image")
+            if og_image:
+                result["image"] = og_image
             if self.meta.get("article:published_time"):
                 result["datePublished"] = self.meta["article:published_time"]
             if self.meta.get("article:modified_time"):
