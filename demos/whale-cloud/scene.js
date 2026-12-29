@@ -267,7 +267,10 @@ if (film) {
   const FT = 14, spd = s => 1 - .62 * Math.exp(-(((s - TM) / 1.3) ** 2)), tab = [0]; for (let s = 0; s < T; s += .005) tab.push(tab[tab.length - 1] + .005 / spd(s));
   const sceneAt = t => { const x = clamp(t / FT) * tab[tab.length - 1]; let i = 0, j = tab.length - 1; while (j - i > 1) { const m = (i + j) >> 1; tab[m] < x ? (i = m) : (j = m); } return (i + (x - tab[i]) / (tab[j] - tab[i])) * .005; };
   const todAt = s => lerp(TOD[2].at, 1, sm(2.6, 4.2, s)), filmCam = s => { const u = (s - TM) / (s < TM ? TM : T - TM), k = 1 - Math.abs(u), n = sm(2.6, TM + 1.6, s), e = sm(7, 9.6, s); return { yaw: HOME.yaw - .36 * u * (1 - .2 * Math.abs(u)), pitch: HOME.pitch + .04 * Math.sin(u * 1.6) + .08 * n , r: HOME.r * (1 - .16 * sm(.2, 1, k)) }; };
-  window.drawAt = (t, fmt = 'jpeg') => { const s = sceneAt(t); P.tod = todAt(s); Object.assign(view, filmCam(s)); place(view); cam.lookAt(P0.x, P0.y + 3.6 * sm(6.6, 9.4, s), P0.z); cam.updateMatrixWorld(); frame(s, { reset: true, passes: SPP }); return fmt === 'png' ? canvas.toDataURL('image/png').slice(22) : canvas.toDataURL('image/jpeg', .93).slice(23); };
+  window.drawAt = (t, fmt = 'jpeg') => {
+    if (!Number.isFinite(t)) throw Error('Pass finite film seconds');
+    const s = sceneAt(t); P.tod = todAt(s); Object.assign(view, filmCam(s)); place(view); cam.lookAt(P0.x, P0.y + 3.6 * sm(6.6, 9.4, s), P0.z); cam.updateMatrixWorld(); frame(s, { reset: true, passes: SPP }); return fmt === 'png' ? canvas.toDataURL('image/png').slice(22) : canvas.toDataURL('image/jpeg', .93).slice(23);
+  };
   window.filmSeconds = FT; window.sceneAt = sceneAt;
   window.report = report; msg.remove(); window.ready = true;
 } else startLive();
