@@ -35,7 +35,7 @@ def _run():
             if source == 'server_task_runs_daily.csv':
                 if r['agent'] not in ('claude', 'codex', 'swarm'):
                     bad.append(f"{source} {r['date']}: unknown agent {r['agent']!r}")
-                if r['agent'] == 'codex' and int(r['cached_input']) > int(r['input']):
+                if r['agent'] in ('codex', 'swarm') and int(r['cached_input']) > int(r['input']):
                     bad.append(f"{source} {r['date']}: cached_input exceeds input")
         if bad:
             raise ValueError('; '.join(bad))
@@ -47,11 +47,21 @@ def _run():
             for i, x in enumerate(f(r)): acc[r['date']][i] += x
         return [[d, *v] for d, v in sorted(acc.items())]
 
+    # Benchmark lifetime totals use reported input + output. Preserve separate
+    # agy reads without counting them as a subset of fresh input.
+    agy_reads = defaultdict(int)
+
+    def benchmark(r):
+        cached = int(r['cached_subset'])
+        if r.get('cli') == 'agy':
+            agy_reads[r['date']] += cached
+            cached = 0
+        return int(r['requests']), int(r['input']), cached, int(r['output'])
+
     SERIES = [
         ('Grok log', 'OVERLAPS', 'grok_requests_daily.csv',
          lambda r: (int(r['requests']), int(r['prompt_tokens']), int(r['cached_prompt_subset']), int(r['completion_tokens']))),
-        ('Benchmark', 'OVERLAPS', 'dispatchbench_requests_daily.csv',
-         lambda r: (int(r['requests']), int(r['input']), int(r['cached_subset']), int(r['output']))),
+        ('Benchmark', 'OVERLAPS', 'dispatchbench_requests_daily.csv', benchmark),
         ('Router', 'ESTIMATE', 'delegate_router_daily.csv',
          lambda r: (int(r['invocations']), int(r['wrapper_input_tokens']), 0, int(r['wrapper_output_tokens']))),
         # Claude task rows report input without cache reads, Codex rows with them; fold both to input-including-cached.
@@ -61,6 +71,8 @@ def _run():
     ]
     series = [{'name': n, 'tag': t, 'source': s, 'fields': ['date', 'requests', 'input', 'cached', 'output'], 'rows': fold(validate(s, rd(s)), f)}
               for n, t, s, f in SERIES]
+    if agy_reads:
+        next(s for s in series if s['name'] == 'Benchmark')['agy_cache_reads_outside_input'] = dict(sorted(agy_reads.items()))
     empty = [s['name'] for s in series if not s['rows']]
     if empty:
         sys.exit('nonadditive_daily: no rows for ' + ', '.join(empty))

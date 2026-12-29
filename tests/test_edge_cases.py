@@ -102,7 +102,8 @@ class EmptyAndMalformedInput(unittest.TestCase):
             p = run("token-usage/nonadditive_daily.py", d, str(out))
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertIn("\"Benchmark\"", out.read_text())
-            self.assertIn("[\"2026-11-25\",96,773792,984301,727796]", out.read_text())
+            self.assertIn("[\"2026-11-25\",96,773792,0,727796]", out.read_text())
+            self.assertIn('"agy_cache_reads_outside_input":{"2026-11-25":984301}', out.read_text())
 
     def test_last7_oversized_csv_field_exits_cleanly(self):
         with tempfile.TemporaryDirectory() as d:
