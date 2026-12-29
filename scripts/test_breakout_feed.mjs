@@ -87,3 +87,12 @@ byId.get('share').value = '-5';
 fire(byId.get('share'), 'input');
 assert.match(byId.get('consequence').textContent, /get 0% of net/);
 console.log('creator consequence clamps bad goal/share');
+
+// A caller-set amount past what the pool's price can price must not print Infinity shares or a ∞ payout, and must not trade.
+byId.get('mkt-amount').value = '1e308';
+fire(byId.get('mkt-amount'), 'input');
+assert.doesNotMatch(byId.get('mkt-readout').all().map((n) => n.textContent).join(' '), /Infinity|∞/);
+byId.get('mkt-cta').click();
+assert.equal(byId.get('mkt-position').textContent, 'None');
+assert.equal(byId.get('mkt-done').hidden, true);
+console.log('market calculator refuses an unpriceable amount');

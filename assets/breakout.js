@@ -437,6 +437,7 @@ const renderTrade = () => {
   const price = state.side === "yes" ? m.yes : 100 - m.yes;
   const amount = Math.max(0, cash(mktAmount.value));
   const shares = price ? amount / (price / 100) : 0;
+  const quote = Number.isFinite(shares) ? shares : 0;
   $("#mkt-title").textContent = m.artist;
   $("#mkt-question").textContent = m.question;
   $("#mkt-yes").textContent = `Yes · ${m.yes}¢`;
@@ -444,9 +445,9 @@ const renderTrade = () => {
   setPressed(sideButtons, sideButtons[state.side === "yes" ? 0 : 1]);
   const rows = [
     ["Avg price", `${price}¢`],
-    ["Shares", shares.toFixed(1)],
+    ["Shares", quote.toFixed(1)],
     ["To artist (1%)", money(amount * 0.01)],
-    [`Payout if ${state.side}`, money(shares)],
+    [`Payout if ${state.side}`, money(quote)],
   ];
   mktReadout.replaceChildren();
   for (const [label, value] of rows) mktReadout.append(el("dt", "", label), el("dd", label.startsWith("Payout") ? "ds-final" : "", value));
@@ -473,9 +474,10 @@ $("#mkt-cta").addEventListener("click", () => {
   const m = MARKETS.find((item) => item.id === state.marketId);
   const price = state.side === "yes" ? m.yes : 100 - m.yes;
   const amount = Math.max(0, cash(mktAmount.value));
-  if (!amount || !price) return;
+  const shares = price ? amount / (price / 100) : 0;
+  if (!amount || !price || !Number.isFinite(shares)) return;
   const pos = state.positions[m.id] || { yes: 0, no: 0 };
-  pos[state.side] += amount / (price / 100);
+  pos[state.side] += shares;
   state.positions[m.id] = pos;
   mktDone.hidden = false;
   renderTrade();
