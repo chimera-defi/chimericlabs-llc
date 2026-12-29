@@ -475,9 +475,10 @@ $("#mkt-cta").addEventListener("click", () => {
   const price = state.side === "yes" ? m.yes : 100 - m.yes;
   const amount = Math.max(0, cash(mktAmount.value));
   const shares = price ? amount / (price / 100) : 0;
-  if (!amount || !price || !Number.isFinite(shares)) return;
   const pos = state.positions[m.id] || { yes: 0, no: 0 };
-  pos[state.side] += shares;
+  const next = pos[state.side] + shares;
+  if (!amount || !price || !Number.isFinite(shares) || !Number.isFinite(next)) return;
+  pos[state.side] = next;
   state.positions[m.id] = pos;
   mktDone.hidden = false;
   renderTrade();
