@@ -206,16 +206,16 @@ export function makeWhale(uniforms) {
   }
   function apply(geo, q, time, side = 0) {
     const r = geo.userData.rest, p = geo.attributes.position.array;
-    const spread = side > 0 ? q.finR : q.finL, recovery = time * 1.85 + side * .56;
+    const spread = side > 0 ? q.finR : q.finL, recovery = time * 1.85;
     let lastX, B;
     for (let o = 0; o < r.length; o += 3) {
       let x = r[o], y = r[o + 1], z = r[o + 2];
       if (side) {
         const reach = side * z / FIN_LENGTH;
         const pitch = .91 - .21 * spread + .23 * Math.sin(recovery - reach)
-          + side * (.5 * spread - .33 * q.roll);
+          + .5 * spread - .33 * q.roll;
         const c = Math.cos(pitch), s = side * Math.sin(pitch);
-        x += .154 - side * z * (.45 - .21 * spread + .29 * side);
+        x += .154 - side * z * (.45 - .21 * spread);
         const dy = y * c - z * s;
         z = side * .08 + z * c + y * s;
         y = dy - .042;
