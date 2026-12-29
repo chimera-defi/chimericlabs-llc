@@ -19,8 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "research" / "agent-swarm-speed"
 SHARE = re.compile(r'<!-- share:(meta|bar)( video)? -->.*?<!-- /share:\1 -->\n?|<script type="application/ld\+json" id="seo-ld">.*?</script>\n?', re.DOTALL)
 FULL = ("bench2", "bench3")  # the two halves of the 24-task run
-DATA = json.loads(check_input(DIR / "data.json").read_text(encoding="utf-8"))
-RUNS = [dict(zip(DATA["run_columns"], r)) for r in DATA["runs"]]
+try:
+    DATA = json.loads(check_input(DIR / "data.json").read_text(encoding="utf-8"))
+    RUNS = [dict(zip(DATA["run_columns"], r)) for r in DATA["runs"]]
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f"research/agent-swarm-speed/data.json: {error}")
 
 
 def arm(name, batches=FULL):
@@ -583,7 +586,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="fail if the page differs from data.json")
     args = ap.parse_args()
     out = DIR / "index.html"
-    root = ROOT if DIR.absolute().is_relative_to(ROOT.absolute()) else DIR
+    root = ROOT
     if not inside_root(root, out):
         sys.exit("research/agent-swarm-speed/index.html: refusing to read or write outside the repo")
     try:
@@ -591,7 +594,10 @@ def main():
         old = out.read_text(encoding="utf-8") if out.exists() else ""
     except (OSError, ValueError) as error:
         sys.exit(f"research/agent-swarm-speed/index.html: {error}")
-    new = build()
+    try:
+        new = build()
+    except (KeyError, TypeError, IndexError, ZeroDivisionError, AssertionError) as error:
+        sys.exit(f"research/agent-swarm-speed/data.json: {error or 'bad data'}")
     if args.check:
         if bare(old) != bare(new):
             sys.exit("research/agent-swarm-speed/index.html differs from data.json: run scripts/build_agent_speed_page.py")
