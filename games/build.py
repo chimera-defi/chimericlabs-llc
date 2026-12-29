@@ -44,6 +44,17 @@ GROUPS = [
         ("tincircus", "Tin Circus", "Choose a speed. Jump from the roof onto the drum."),
         ("under-the-18", "Under the 18", "A longer Fetch ride that grew out of The Red Line."),
     ]),
+    ("studies", "Studies", [
+        ("night-ferry", "Night Ferry", "Drop a car, ride a whale, land the jump. Each stop changes the next."),
+        ("soundings", "Soundings", "Drag the ball until the dot meets the paw, then let go to get the dog home."),
+        ("homebound", "Homebound", "Hold to rise, let go to dive. A longer cut of The Red Line."),
+        ("a-light-for-you-rehearsal", "A Light for You, in 2D", "Lin Xia and Xu Qing are getting married on a ferry. Take their picture."),
+        ("shutter-study", "Catch the Light", "In progress. Move the shutter until the lantern’s reflection reaches the white brackets."),
+    ]),
+    ("coming", "Coming", [
+        ("the-missing-brick", "The Missing Brick", "Ring a bell at sea and a brick falls out of a wall across town."),
+        ("night-line", "The Night Line", "A first crossing: San Francisco, the bay, Jin Lake, the Sky Market."),
+    ]),
 ]
 HREF = {
     "lowwater": "play/arcade/Low-Water.html",
@@ -74,6 +85,7 @@ HREF = {
     "a-light-for-you": "play/a-light-for-you/",
     "between-our-hands": "play/between-our-hands/",
     "exit-strategy": "play/exit-strategy/",
+    **{s: f"play/{s}/" for s in ("night-ferry", "soundings", "homebound", "a-light-for-you-rehearsal", "shutter-study")},
 }
 SPAWN = {
     "undertow": "https://www.spawn.co/@chimeradefi/undertow",
@@ -89,13 +101,16 @@ LINK = 'class="inline-flex min-h-11 min-w-11 items-center font-medium text-ink u
 
 
 def card(slug, title, line):
-    href = HREF[slug]
-    target = HERE / href
-    if slug != "breach" and not (target / "index.html" if href.endswith("/") else target).is_file():
+    href = HREF.get(slug)  # none: shown as coming, with no play link
+    target = HERE / (href or "")
+    if href and slug != "breach" and not (target / "index.html" if href.endswith("/") else target).is_file():
         raise SystemExit(f"no build for {slug}")
     e = html.escape
-    shot = (f'<a href="{href}"><img src="shots/{slug}.jpg" alt="{e(title)}, game screen" width="640" height="400" loading="lazy" class="block w-full h-auto border border-line"></a>'
+    shot = (f'<img src="shots/{slug}.jpg" alt="{e(title)}, game screen" width="640" height="400" loading="lazy" class="block w-full h-auto border border-line">'
             if (HERE / "shots" / f"{slug}.jpg").is_file() else "")
+    if href and shot:
+        shot = f'<a href="{href}">{shot}</a>'
+    play = f'<a href="{href}" {LINK}>Play {e(title)} &rarr;</a>' if href else "Coming"
     spawn = f'\n    <a href="{SPAWN[slug]}" target="_blank" rel="noreferrer" {LINK}>On Spawn</a>' if slug in SPAWN else ""
     return f"""<article class="flex flex-col gap-4 fl-card fl-card--link">
   {shot}
@@ -103,7 +118,7 @@ def card(slug, title, line):
   <p class="flex-1 text-base text-slate-400 leading-relaxed">{e(line)}</p>
   {f'<p class="text-xs text-slate-400 leading-relaxed">{NOTES[slug]}</p>' if slug in NOTES else ""}
   <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
-    <a href="{href}" {LINK}>Play {e(title)} &rarr;</a>{spawn}
+    {play}{spawn}
   </div>
 </article>"""
 
@@ -126,19 +141,20 @@ def main():
         f'<h2 id="{key}" class="fl-label mt-14 mb-6">{html.escape(name)}</h2>{ARCADE_LINK if key == "arcade" else ""}\n<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">\n'
         + "\n".join(card(*g) for g in games) + "\n</div>"
         for key, name, games in GROUPS)
-    count = sum(len(g) for _, _, g in GROUPS)
+    count = sum(len(g) for k, _, g in GROUPS if k not in ("studies", "coming"))
+    studies = sum(len(g) for k, _, g in GROUPS if k == "studies")
     main_html = f"""<main class="pt-14 share-inset">
 <section class="border-b border-line" aria-labelledby="games-heading">
 <div class="mx-auto max-w-6xl px-5 sm:px-8 py-[calc(var(--section-y)/2)]">
 <h1 id="games-heading" class="break-words font-serif text-3xl sm:text-5xl text-slate-50">Games</h1>
-<p class="mt-5 text-slate-400 leading-relaxed max-w-xl">{count} games built by our Astra agents, free to play in your browser. The big 3D ones are large downloads and run best on a computer.</p>
+<p class="mt-5 text-slate-400 leading-relaxed max-w-xl">{count} games and {studies} playable studies built by our Astra agents, free to play in your browser. The big 3D ones are large downloads and run best on a computer.</p>
 {sections}
 </div>
 </section>
 </main>
 """
     (HERE / "index.html").write_text(head + "</head>\n\n" + body + main_html + foot)
-    print(count, "cards")
+    print(count, "games,", studies, "studies")
 
 
 if __name__ == "__main__":
