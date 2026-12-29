@@ -639,12 +639,14 @@ class MalformedEncodingAndHugeInput(unittest.TestCase):
 
 class DecompressionFailure(unittest.TestCase):
     def test_codex_split_raises_when_zstd_fails_instead_of_returning_empty(self):
-        import types
         from unittest import mock
         sys.path.insert(0, str(SCRIPTS / "token-usage"))
         import codex_daily_split
-        failed = types.SimpleNamespace(returncode=1, stdout=b"", stderr=b"corrupt archive")
-        with mock.patch.object(codex_daily_split.subprocess, "run", return_value=failed):
+        failed = mock.Mock()
+        failed.stdout.read.return_value = b""
+        failed.stderr.read.return_value = b"corrupt archive"
+        failed.returncode = 1
+        with mock.patch.object(codex_daily_split.subprocess, "Popen", return_value=failed):
             with self.assertRaises(RuntimeError) as cm:
                 codex_daily_split.parse("/tmp/session.jsonl.zst")
             self.assertIn("zstd failed", str(cm.exception))
