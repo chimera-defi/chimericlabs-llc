@@ -23,11 +23,19 @@ def _run():
         own = int(r['input']) + int(r['output'])
         if own > 0:
             claude_first[r['model']] = min(claude_first.get(r['model'], '9'), r['date']); claude_tot[r['model']] += own
-    codex = defaultdict(lambda: ['9', '', 0])
+    codex = {}
     for r in rd(check_input(H / 'codex_session_files.csv')):
-        if r['first_ts']:
-            a = codex[r['model']]; a[0] = min(a[0], r['first_ts'][:10]); a[1] = max(a[1], r['last_ts'][:10]); a[2] += 1
-    end = max(a[1] for a in codex.values()); start = min(a[0] for a in codex.values())   # a model already in use on the first data day has no known start
+        first_ts, last_ts = r.get('first_ts') or '', r.get('last_ts') or ''
+        if not first_ts or not last_ts: continue
+        first, last = first_ts[:10], last_ts[:10]
+        try:
+            dt.date.fromisoformat(first); dt.date.fromisoformat(last)
+        except ValueError:
+            continue
+        a = codex.setdefault(r['model'], [first, last, 0])
+        a[0] = min(a[0], first); a[1] = max(a[1], last); a[2] += 1
+    if codex:
+        end = max(a[1] for a in codex.values()); start = min(a[0] for a in codex.values())   # a model already in use on the first data day has no known start
 
     rows = []
     for m, d in claude_first.items():
