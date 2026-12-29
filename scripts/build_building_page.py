@@ -372,7 +372,8 @@ def _main():
     last_month_name = month_names[int(last_month[0][5:]) - 1]
     top_private = next((s for s in slices if s["key"] == OTHER_PRIVATE[0]), None)
     private_line = ""
-    if top_private and top_private["n"] == largest_slice:
+    tied = top_private is not None and any(s is not top_private and s["n"] == largest_slice for s in slices)
+    if top_private and top_private["n"] == largest_slice and not tied:
         pct = next(p for s, p in zip(slices, tenths(slices, total)) if s["key"] == OTHER_PRIVATE[0])
         private_line = (f"<li>The largest slice, {html.escape(top_private['label'])} at {top_private['n']:,} "
                         f"({pct:.1f}%), is unnamed private repos.</li>")
