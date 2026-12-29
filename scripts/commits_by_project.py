@@ -94,6 +94,7 @@ def main():
     if not scoped_rows:
         sys.exit(f"{args.scoped}: no data rows")
 
+    stub = {project for project in prev if project not in stats}
     for project in prev:
         stats.setdefault(project, {"by": {}, "since": 0, "all": 0, "first": "", "last": ""})
 
@@ -106,6 +107,10 @@ def main():
         for c in count_cols:
             row[c] = s["by"].get(c.removeprefix("commits_since_2025-10_"), 0)
         row.update({"commits_since_2025-10_total": s["since"], "first_commit_all_history": s["first"], "last_commit": s["last"], "commits_all_history_total": s["all"]})
+        if project in stub:
+            row.update({"first_commit_all_history": old.get("first_commit_all_history", ""),
+                        "last_commit": old.get("last_commit", ""),
+                        "commits_all_history_total": old.get("commits_all_history_total", 0)})
         rows.append(row)
         if project not in prev:
             print(f"new project, treated as private: {project} ({s['since']} commits)", file=sys.stderr)
