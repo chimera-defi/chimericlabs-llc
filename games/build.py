@@ -44,8 +44,10 @@ GROUPS = [
         ("tincircus", "Tin Circus", "Choose a speed. Jump from the roof onto the drum."),
         ("under-the-18", "Under the 18", "A longer Fetch ride that grew out of The Red Line."),
     ]),
+    ("trip", "A trip", [
+        ("night-ferry", "Night Ferry", "One ride through The Pileup, Undertow and Tin Circus. Drop a car, ride a whale, land the jump. Each stop changes the next."),
+    ]),
     ("studies", "Studies", [
-        ("night-ferry", "Night Ferry", "Drop a car, ride a whale, land the jump. Each stop changes the next."),
         ("soundings", "Soundings", "Drag the ball until the dot meets the paw, then let go to get the dog home."),
         ("homebound", "Homebound", "Hold to rise, let go to dive. A longer cut of The Red Line."),
         ("a-light-for-you-rehearsal", "A Light for You, in 2D", "Lin Xia and Xu Qing are getting married on a ferry. Take their picture."),
@@ -141,7 +143,7 @@ def main():
         f'<h2 id="{key}" class="fl-label mt-14 mb-6">{html.escape(name)}</h2>{ARCADE_LINK if key == "arcade" else ""}\n<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">\n'
         + "\n".join(card(*g) for g in games) + "\n</div>"
         for key, name, games in GROUPS)
-    count = sum(len(g) for k, _, g in GROUPS if k not in ("studies", "coming"))
+    count = sum(len(g) for k, _, g in GROUPS if k not in ("trip", "studies", "coming"))
     studies = sum(len(g) for k, _, g in GROUPS if k == "studies")
     main_html = f"""<main class="pt-14 share-inset">
 <section class="border-b border-line" aria-labelledby="games-heading">
