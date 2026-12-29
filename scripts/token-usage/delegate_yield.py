@@ -771,4 +771,4 @@ def main():
     print(f"wrote {out_csv} ({len(ranked)} lane-models, {len(weekly)} lane-model-weeks)")
 if __name__ == "__main__":
     try: main()
-    except (OSError, ValueError) as error: sys.exit(f"delegate_yield: {error}")
+    except (OSError, ValueError, csv.Error) as error: sys.exit(f"delegate_yield: {error}")

@@ -19,7 +19,7 @@ export const mountUI = live => {
     $('cycle').setAttribute('aria-pressed', cycling);
     const mode = sun ? 'sun' : p.cam;
     for (const id of modes) $(id).setAttribute('aria-pressed', mode === id);
-    $('hint').textContent = p.cam === 'ride' ? 'Steer ← → · W speeds up · Space jumps' : sun ? 'Drag to move the sun · pinch or scroll to zoom' : 'Drag to orbit · pinch or scroll to zoom · G flies';
+    $('hint').textContent = p.cam === 'ride' ? 'Steer ← → · W speeds up · Space jumps' : p.cam === 'fly' ? 'Drag to steer · pinch or scroll to zoom · G orbits' : sun ? 'Drag to move the sun · pinch or scroll to zoom' : 'Drag to orbit · pinch or scroll to zoom · G flies';
     $('touch').hidden = p.cam !== 'ride';
     $('time').disabled = p.cam === 'ride';
     for (const id of ['cover', 'wind', 'cut']) $(id).value = p[id] ?? 0;

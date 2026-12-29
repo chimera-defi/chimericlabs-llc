@@ -17,9 +17,14 @@ hd="$PAGE/handoff"
 if [ -e "$hd" ] || [ -L "$hd" ]; then
   [ "$(readlink -f "$hd")" = "$(readlink -f "$PAGE")/handoff" ] || { echo "refusing symlinked handoff dir: $hd" >&2; exit 1; }
 fi
-for d in research/token-usage research/data; do
+pub="$PAGE/public"
+[ ! -L "$pub" ] || { echo "refusing symlinked public dir: $pub" >&2; exit 1; }
+for f in "$pub/index.html" "$pub/data.json"; do
+  [ ! -L "$f" ] || { echo "refusing symlinked generator output: $f" >&2; exit 1; }
+done
+for d in research/token-usage research/data research/lane-bench; do
   if [ -e "$REPO/$d" ] || [ -L "$REPO/$d" ]; then
-    [ "$(readlink -f "$REPO/$d")" = "$(readlink -f "$REPO")/$d" ] || { echo "refusing symlinked repo dir: $REPO/$d" >&2; exit 1; }
+    [ ! -L "$REPO/$d" ] && [ "$(readlink -f "$REPO/$d")" = "$(readlink -f "$REPO")/$d" ] || { echo "refusing symlinked repo dir: $REPO/$d" >&2; exit 1; }
   fi
 done
 old_data() {  # write the live data.json to handoff/ via a fresh temp file, so a symlink there is replaced, not followed

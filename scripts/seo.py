@@ -36,8 +36,8 @@ class Metadata(HTMLParser):
         elif tag == "meta":
             key = attrs.get("name") or attrs.get("property")
             if key:
-                self.meta[key] = attrs.get("content", "")
-        elif tag == "link" and "canonical" in attrs.get("rel", "").split():
+                self.meta[key.lower()] = attrs.get("content", "")
+        elif tag == "link" and "canonical" in attrs.get("rel", "").lower().split():
             self.url = attrs.get("href", "")
     def handle_endtag(self, tag):
         if tag == "title":
