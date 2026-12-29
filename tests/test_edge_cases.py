@@ -302,6 +302,22 @@ class BuildAndParseEdgeCases(unittest.TestCase):
                     bf.main()
                 self.assertIn("not a valid path", str(cm.exception))
 
+    def test_filmkit_huge_integer_exits_cleanly(self):
+        import json
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            film = {"id": "x", "title": "X", "seconds": 1, "aspect": "1:1", "w": 10 ** 400, "h": 1,
+                    "poster": "p.jpg", "mp4": "m.mp4", "line": "L", "credits": "C"}
+            (root / "films.json").write_text(json.dumps({"description": "d", "films": [film]}))
+            (root / "index.html").write_text("<html></html>")
+            with mock.patch.object(bf, "ROOT", root), mock.patch.object(bf, "DIR", root), \
+                    mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                with self.assertRaises(SystemExit) as cm:
+                    bf.main()
+                self.assertIn("field w must be a positive number", str(cm.exception))
+
 
 class RetryEdgeCases(unittest.TestCase):
     def test_mirror_refreshes_articles_between_runs(self):
