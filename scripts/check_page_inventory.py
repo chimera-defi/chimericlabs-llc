@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
@@ -153,6 +154,10 @@ def live(argv):
     ap.add_argument("--render", action="append", default=[], help="run the scripts of pages containing TEXT first")
     ap.add_argument("--notify", help="crss session to tell about a finding seen on two runs in a row")
     a = ap.parse_args(argv)
+    if urllib.parse.urlparse(a.url).scheme not in ("http", "https"):
+        sys.exit(f"check_page_inventory live: not an http(s) url: {a.url}")
+    if a.notify and a.notify.startswith("-"):
+        sys.exit(f"check_page_inventory live: not a session name: {a.notify}")
     root = a.url.rstrip("/") + "/"
     try:
         with open(a.baseline) as f:
@@ -195,7 +200,11 @@ def live(argv):
     if a.notify and due:
         note = (f"Content check: {len(due)} live page(s) lost content or cannot be checked. Restore, or if meant "
                 "run --accept PATH. " + " | ".join(f"{n}: {found[n]}" for n in due[:5]))
-        if subprocess.run(["crss", "send", a.notify, note]).returncode == 0:
+        try:
+            delivered = subprocess.run(["crss", "send", a.notify, note]).returncode == 0
+        except OSError:
+            delivered = False
+        if delivered:
             told |= set(due)  # an undelivered alert is retried next run
     state["told"] = sorted(told)
     with open(a.baseline + ".tmp", "w") as f:
