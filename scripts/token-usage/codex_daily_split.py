@@ -62,7 +62,7 @@ def parse(path):
         if o.get('type') == 'turn_context':
             model = p.get('model', model)
         info = p.get('info')
-        if p.get('type') == 'token_count' and isinstance(info, dict):
+        if p.get('type') == 'token_count' and isinstance(info, dict) and info:
             u = info.get('total_token_usage') if isinstance(info.get('total_token_usage'), dict) else {}
             ts = o.get('timestamp') if isinstance(o.get('timestamp'), str) else ''
             ev.append((

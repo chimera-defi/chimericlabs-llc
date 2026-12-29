@@ -25,6 +25,8 @@ def _run():
             claude_first[r['model']] = min(claude_first.get(r['model'], '9'), r['date']); claude_tot[r['model']] += own
     codex = {}
     for r in rd(check_input(H / 'codex_session_files.csv')):
+        if r.get('model') is None:
+            continue
         first_ts, last_ts = r.get('first_ts') or '', r.get('last_ts') or ''
         if not first_ts or not last_ts: continue
         first, last = first_ts[:10], last_ts[:10]
