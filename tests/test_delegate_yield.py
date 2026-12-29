@@ -2,6 +2,7 @@ import csv
 import datetime
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -198,6 +199,39 @@ class DelegateYieldPass(unittest.TestCase):
             self.assertIn("<th>Tokens per quality-landed commit</th>", page)
             self.assertIn("tokens per quality-landed commit</title>", page)
             self.assertNotIn("okens per landed commit", page)
+
+    def test_chart_value_labels_do_not_clip_at_phone_width(self):
+        with tempfile.TemporaryDirectory() as t:
+            home, swarm, handoff, repo = (os.path.join(t, n) for n in ("home", "swarm", "handoff", "repo"))
+            os.makedirs(os.path.join(home, ".local", "share", "opencode"))
+            os.makedirs(swarm); os.mkdir(handoff); os.mkdir(repo)
+            open(os.path.join(swarm, "STATUS.tsv"), "w").close()
+            with open(os.path.join(handoff, "claude_daily_dim.csv"), "w") as fh:
+                fh.write("date,model,input,output,cache_creation,cache_read,records\n")
+            with open(os.path.join(handoff, "codex_daily_corrected.csv"), "w") as fh:
+                fh.write("date,own_tokens_corrected\n")
+            commits = os.path.join(t, "commits.csv")
+            write_commits(commits, [commit_row("abc123456789", "2026-12-15", coauthors="DeepSeek V4.1 Flash")])
+            db = os.path.join(home, ".local", "share", "opencode", "opencode.db")
+            con = sqlite3.connect(db)
+            con.execute("create table session(model text, time_created integer, tokens_input integer, tokens_output integer, tokens_reasoning integer, tokens_cache_read integer, tokens_cache_write integer, cost real)")
+            ts = int(datetime.datetime(2026, 12, 15, 12, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+            con.execute("insert into session values(?,?,?,?,?,?,?,?)",
+                        (json.dumps({"providerID": "opencode-go", "id": "deepseek-v4.1-flash"}), ts, 1000, 0, 0, 0, 0, 0))
+            con.commit(); con.close()
+            out_html, out_json, out_csv = (os.path.join(t, n) for n in ("o.html", "o.json", "o.csv"))
+            argv = ["delegate_yield.py", out_html, out_json, out_csv, commits, handoff, repo]
+            with mock.patch.object(delegate_yield, "HOME", home), \
+                    mock.patch.object(delegate_yield, "SWARM", swarm), \
+                    mock.patch.dict(os.environ, {"SWARM_ROUTING": os.path.join(t, "no-routing.json")}), \
+                    mock.patch.object(delegate_yield.sys, "argv", argv):
+                delegate_yield.main()
+            page = open(out_html, encoding="utf-8").read()
+            svg = page[page.index('<svg id="delegate-yield-chart"'):page.index("</svg>") + 6]
+            xs = [float(x) for x in re.findall(r'<rect[^>]*width="([\d.]+)%"', svg)]
+            self.assertTrue(xs, "chart has bars")
+            for x in xs:
+                self.assertLessEqual(x, 65.0, f"bar width {x}% leaves no room for the value label on phones")
 
     def test_worktree_log_refuses_a_symlinked_worktree(self):
         with tempfile.TemporaryDirectory() as t:

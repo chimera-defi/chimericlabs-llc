@@ -756,7 +756,7 @@ def main():
     svg = ['<svg id="delegate-yield-chart" width="100%%" style="height:%dpx" role="img" aria-label="Tokens per quality-landed commit by lane"><title>Tokens per quality-landed commit by lane</title>' % (len(chart) * 38)]
     def label(r): return r["lane"] + (f" \u00b7 {r['model']}" if r["model"] else "")
     for i, r in enumerate(chart):
-        y, w = i * 38, max(.3, 70 * r["tokens_per_landed_commit"] / mx); lab = html.escape(label(r), quote=True)
+        y, w = i * 38, min(max(.3, 70 * r["tokens_per_landed_commit"] / mx), 65); lab = html.escape(label(r), quote=True)
         svg.append('<text x="0" y="%d" font-size="12" fill="currentColor">%s</text><rect x="0" y="%d" width="%.2f%%" height="14" fill="var(--data-claude)"><title>%s: %s tokens per quality-landed commit</title></rect><text x="%.2f%%" dx="6" y="%d" font-size="12" fill="currentColor">%s</text>' % (y + 12, lab, y + 17, w, lab, f"{r['tokens_per_landed_commit']:,}", w, y + 29, f"{r['tokens_per_landed_commit']:,}"))
     svg.append("</svg>")
     parts = ['<h3 id="delegate-yield-title">Delegate yield by lane</h3>', table(heads, ranked_rows, "delegate-yield"), "".join(svg),
