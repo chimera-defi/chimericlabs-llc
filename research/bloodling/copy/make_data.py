@@ -5,11 +5,14 @@ Scores are counted from results/. The other figures are typed below with their s
 script fails if that file no longer says them. Reinforcement learning: fill RL when a score is public."""
 import json, pathlib, subprocess, sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "scripts"))
+from safe_write import check_input, write_text  # noqa: E402
+
 here = pathlib.Path(__file__).parent
 # The reinforcement learning result is added by hand in data.json, as "rl": {"solved": N, "of": N, "before": N,
 # "source": "SCORES.md"}. It is read back here, so a rebuild from the repo keeps it.
 old = here / "data.json"
-kept = json.loads(old.read_text()) if old.exists() else {}
+kept = json.loads(check_input(old).read_text()) if old.exists() else {}
 rl = kept.get("rl")
 posts = kept.get("posts") or [{"label": x, "url": None} for x in ("Launch post", "Follow-up post", "X article")]
 repo = pathlib.Path(sys.argv[1])
@@ -101,5 +104,5 @@ data = {
     "example": example["code"].rstrip(),
     "sources": sources,
 }
-(here / "data.json").write_text(json.dumps(data, indent=1) + "\n")
+write_text(here / "data.json", json.dumps(data, indent=1) + "\n")
 print("data.json", n["before"], n["manual_think"], n["after"], passes)
