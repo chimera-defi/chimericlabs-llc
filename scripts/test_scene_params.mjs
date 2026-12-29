@@ -82,6 +82,9 @@ globalThis.document = {
 await import('../demos/whale-cloud/scene.js');
 const renderer = THREE.WebGLRenderer.instances[0];
 assert.ok(window.ready, 'film scene did not become ready');
+assert.throws(() => window.drawAt(NaN), /finite film seconds/);
+assert.throws(() => window.drawAt(), /finite film seconds/);
+assert.equal(cloudsRuns.length, 0, 'invalid film seconds must not render');
 window.drawAt(2);
 assert.deepEqual(renderer.sizes, [1280, 720, false], 'film render size must fall back/clamp to valid pixels');
 assert.ok(cloudsRuns.length >= 1 && cloudsRuns.length <= 64, `cloud passes must be clamped, got ${cloudsRuns.length}`);
