@@ -65,7 +65,8 @@ class Metadata(HTMLParser):
         else:
             result["name"] = self.headline if kind == "CollectionPage" else ORG["name"]
         if kind == "WebSite":
-            result = {"@context": result.pop("@context"), "@graph": [result, ORG]}
+            home_org = dict(ORG, sameAs=["https://github.com/chimera-defi"], logo="https://chimericlabs.xyz/assets/cards/home.jpg")
+            result = {"@context": result.pop("@context"), "@graph": [result, home_org]}
         return result
 
     def link(self):
@@ -149,7 +150,9 @@ def check_or_apply(apply):
                 errors.append(f"{path.relative_to(ROOT)}: missing or incorrect seo-ld")
     listing = "\n".join(["# ChimericLabs", "", f"> {studio['index.html'].meta['description']}",
                          "", "## Research", "", *articles, "", "## Studio", "",
-                         studio["index.html"].link(), studio["portfolio.html"].link(), ""])
+                         studio["index.html"].link(), studio["portfolio.html"].link(), "",
+                         "## Feeds", "", "- [Sitemap](https://chimericlabs.xyz/sitemap.xml)",
+                         "- [Feed](https://chimericlabs.xyz/feed.xml)", ""])
     if apply:
         write(llms, listing)
         write(sitemap, xml.replace("</urlset>", entries + "</urlset>", 1))
