@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Write games/index.html. Game builds live in games/play/<slug>/, card pictures in games/shots/<slug>.jpg."""
+import html
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TITLE = "Games — ChimericLabs"
+DESC = "Play the games our Astra agents built: 3D worlds, the twelve-game Chimaera Arcade, the Lantern Fair and BREACH. Free, in your browser."
+
+# (slug, title, how to play)
+GROUPS = [
+    ("big", "Big games", [
+        ("a-light-for-you", "A Light for You", "A wedding on Jin Lake in 3D. Start as Lin Xia or Xu Qing, take her hand or go straight to the altar."),
+        ("between-our-hands", "Between Our Hands", "Row to the pier, step ashore, ring the bell and bring five gifts back."),
+        ("exit-strategy", "Exit Strategy", "A physics chase down the hills of San Francisco."),
+        ("breach", "BREACH", "Ride a hoverboard down a mountain, hit the gates, then jump onto a whale."),
+    ]),
+    ("arcade", "Chimaera Arcade", [
+        ("lowwater", "Low Water", "Crush the taxi. Jump off its roof and ring the bell."),
+        ("fetch", "One Brick Short", "Catch the dog midair. Slide up and release to jump."),
+        ("ferry", "Last Ferry", "Hold the plank. Let go in the green band."),
+        ("ducklings", "Mind the Gap", "Steer the tug under the bridge. Save five ducklings."),
+        ("dryrun", "Dry Run", "Drag the board through four holes in the rain."),
+        ("tea", "A Thousand Years of Tea", "Trace a seam in the bowl. Fire it and follow the water."),
+        ("warmhands", "Warm Hands", "Rub the frost off the glowing mitten."),
+        ("oneseed", "One Seed", "Cut the wedding cake. Help the ants cross the gap."),
+        ("onetake", "One More Take", "Launch the bike. Catch your own jump with the truck."),
+        ("reddress", "Red Dress", "Aim the ruby to put out the guards’ lights."),
+        ("understudy", "Understudy", "Tap once to spring the net under the falling actor."),
+        ("sunseed", "Sunseed", "Drag back and release to roll Pip home."),
+    ]),
+    ("fair", "Lantern Fair", [
+        ("tidefold", "Tidefold", "Pull a red tab. Hold left or right to steer to Pip."),
+        ("undertow", "Undertow", "Set the power. Launch onto the whale."),
+        ("sunthief", "Sunthief", "Draw with light and call the whale."),
+        ("nightball", "Nightball", "Serve. Tap as the bright ring closes around the sun."),
+        ("skyspine", "Skyspine", "Steer the bike. Jump through the high rings."),
+        ("redline", "The Red Line", "Hold to rise. Let go to dive. Catch the red scarf."),
+        ("lantern", "Lantern", "Pick a rival. Hold and drag to beat their time."),
+        ("thirtythird", "The Thirty-Third", "Hold to raise the choir. Release as the guard turns."),
+        ("moon", "Moon on a String", "Pull the red cord until the moon touches the star."),
+        ("pileup", "The Pileup", "Set the tilt and drop a car to make a ramp."),
+        ("tincircus", "Tin Circus", "Choose a speed. Jump from the roof onto the drum."),
+        ("under-the-18", "Under the 18", "A longer Fetch ride that grew out of The Red Line."),
+    ]),
+]
+HREF = {
+    "lowwater": "play/arcade/Low-Water.html",
+    "fetch": "play/arcade/Fetch.html",
+    "ferry": "play/arcade/Last-Ferry.html",
+    "ducklings": "play/arcade/Mind-the-Gap.html",
+    "dryrun": "play/arcade/Dry-Run.html",
+    "tea": "play/arcade/Tea.html",
+    "warmhands": "play/arcade/Warm-Hands.html",
+    "oneseed": "play/arcade/One-Seed.html",
+    "onetake": "play/arcade/One-More-Take.html",
+    "reddress": "play/arcade/Red-Dress.html",
+    "understudy": "play/arcade/Understudy.html",
+    "sunseed": "play/arcade/Sunseed.html",
+    "lantern": "play/arcade/Lantern.html",
+    "redline": "play/fair/Red-Line.html",
+    "under-the-18": "play/arcade/Tram.html",
+    "tidefold": "play/fair/Tidefold.html",
+    "undertow": "play/fair/Undertow.html",
+    "sunthief": "play/fair/Sunthief.html",
+    "nightball": "play/fair/Nightball.html",
+    "skyspine": "play/fair/Skyspine.html",
+    "thirtythird": "play/fair/The-Thirty-Third.html",
+    "moon": "play/fair/Moon.html",
+    "pileup": "play/fair/The-Pileup.html",
+    "tincircus": "play/fair/Tin-Circus.html",
+    "breach": "../demos/breach/",
+    "a-light-for-you": "play/a-light-for-you/",
+    "between-our-hands": "play/between-our-hands/",
+    "exit-strategy": "play/exit-strategy/",
+}
+SPAWN = {
+    "undertow": "https://www.spawn.co/@chimeradefi/undertow",
+    "fetch": "https://www.spawn.co/@chimeradefi/fetch-the-far-side",
+}
+ARCADE_LINK = '\n<p class="mb-6"><a href="play/arcade/" class="inline-flex min-h-11 min-w-11 items-center font-medium text-ink underline underline-offset-4">Open the whole arcade &rarr;</a></p>'
+NOTES = {
+    "a-light-for-you": "23 MB, plays on phone and computer. Credits: tea service by NVIDIA SimReady, CC BY 4.0; MakeHuman, CC0; Chinese Garden sky, Poly Haven, CC0; Noto Serif CJK, OFL; QR Code Generator, MIT.",
+    "between-our-hands": "30 MB, plays on phone and computer. Credits: tea service by NVIDIA SimReady, CC BY 4.0; <a href=\"play/between-our-hands/Notices.txt\">other notices</a>.",
+    "exit-strategy": "14 MB, plays on phone and computer. Credits: sky and road textures from Poly Haven, CC0; music and effects made for the game; three (MIT), Barlow Condensed (OFL), Mediabunny (MPL-2.0); poster made with OpenAI image generation.",
+}
+LINK = 'class="inline-flex min-h-11 min-w-11 items-center font-medium text-ink underline underline-offset-4 decoration-1 hover:decoration-2"'
+
+
+def card(slug, title, line):
+    href = HREF[slug]
+    target = HERE / href
+    if slug != "breach" and not (target / "index.html" if href.endswith("/") else target).is_file():
+        raise SystemExit(f"no build for {slug}")
+    e = html.escape
+    shot = (f'<a href="{href}"><img src="shots/{slug}.jpg" alt="{e(title)}, game screen" width="640" height="400" loading="lazy" class="block w-full h-auto border border-line"></a>'
+            if (HERE / "shots" / f"{slug}.jpg").is_file() else "")
+    spawn = f'\n    <a href="{SPAWN[slug]}" target="_blank" rel="noreferrer" {LINK}>On Spawn</a>' if slug in SPAWN else ""
+    return f"""<article class="flex flex-col gap-4 fl-card fl-card--link">
+  {shot}
+  <h3 class="font-serif text-2xl text-slate-100">{e(title)}</h3>
+  <p class="flex-1 text-base text-slate-400 leading-relaxed">{e(line)}</p>
+  {f'<p class="text-xs text-slate-400 leading-relaxed">{NOTES[slug]}</p>' if slug in NOTES else ""}
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
+    <a href="{href}" {LINK}>Play {e(title)} &rarr;</a>{spawn}
+  </div>
+</article>"""
+
+
+def main():
+    site = (HERE.parent / "research.html").read_text()
+    head = site[:site.index('<script type="application/ld+json"')]
+    head = re.sub(r"<title>.*?</title>", f"<title>{TITLE}</title>", head)
+    head = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*', lambda m: m[1] + DESC, head)
+    head = head.replace("https://chimericlabs.xyz/research.html", "https://chimericlabs.xyz/games/")
+    head = head.replace('href="assets/', 'href="../assets/')
+    body = site[site.index("<body"):site.index("<main")]
+    foot = site[site.index("<footer"):]
+    for part in ("body", "foot"):
+        text = {"body": body, "foot": foot}[part]
+        text = re.sub(r'href="(index\.html|portfolio\.html|research\.html)', r'href="../\1', text)
+        text = text.replace(' aria-current="page"', "").replace('href="../games/"', 'href="./" aria-current="page"').replace('href="games/"', 'href="./" aria-current="page"')
+        body, foot = (text, foot) if part == "body" else (body, text)
+    sections = "\n".join(
+        f'<h2 id="{key}" class="fl-label mt-14 mb-6">{html.escape(name)}</h2>{ARCADE_LINK if key == "arcade" else ""}\n<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">\n'
+        + "\n".join(card(*g) for g in games) + "\n</div>"
+        for key, name, games in GROUPS)
+    count = sum(len(g) for _, _, g in GROUPS)
+    main_html = f"""<main class="pt-14 share-inset">
+<section class="border-b border-line" aria-labelledby="games-heading">
+<div class="mx-auto max-w-6xl px-5 sm:px-8 py-[calc(var(--section-y)/2)]">
+<h1 id="games-heading" class="break-words font-serif text-3xl sm:text-5xl text-slate-50">Games</h1>
+<p class="mt-5 text-slate-400 leading-relaxed max-w-xl">{count} games built by our Astra agents, free to play in your browser. The big 3D ones are large downloads and run best on a computer.</p>
+{sections}
+</div>
+</section>
+</main>
+"""
+    (HERE / "index.html").write_text(head + "</head>\n\n" + body + main_html + foot)
+    print(count, "cards")
+
+
+if __name__ == "__main__":
+    main()

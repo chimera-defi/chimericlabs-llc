@@ -154,7 +154,7 @@ def atomic_save(dst, save):
 def pages(root):
     for p in sorted(root.rglob("*.html")):
         rel = p.relative_to(root)
-        if SKIP & set(rel.parts[:-1]) or rel.name in SKIP_FILES or rel.name.endswith(".card.html"):
+        if SKIP & set(rel.parts[:-1]) or rel.name in SKIP_FILES or rel.name.endswith(".card.html") or rel.parts[:2] == ("games", "play"):
             continue
         if not inside_root(root, p) or not is_page(p):
             continue

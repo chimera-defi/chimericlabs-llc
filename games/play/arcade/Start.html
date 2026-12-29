@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#081618">
+<meta name="referrer" content="no-referrer">
+<title>Chimaera Arcade · Low Water</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#ffcb6a;--ice:#8cddce;--ink:#081618;--paper:#fcf6e6;--smoke:#b2c1bd;--rule:1px solid #d3ebe02b;--gutter:clamp(18px,4.4vw,78px);color:var(--paper);background:var(--ink);font:16px/1.45 Inter,'Avenir Next',Arial,sans-serif}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,figure{margin:0}
+body{background:radial-gradient(ellipse 91% 480px at 35% 99%,#10272a,transparent),var(--ink);min-height:100svh}
+button,a{font:inherit;text-decoration:none;color:inherit;border:none;background:none;cursor:pointer;padding:0;outline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #91efdb}
+.wrap{width:min(100%,1790px);margin:auto;padding-inline:var(--gutter)}
+.mono,.num,.label,.navText,.fine{font:600 11px/1.4 ui-monospace,'SFMono-Regular','DejaVu Sans Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.bar,header,.group,nav,.buttons,.section-title,footer,.pair,figcaption,.travelBox,.closeRow,.steps{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{height:76px;position:relative;z-index:4}
+.logo{display:flex;align-items:center;text-align:left;gap:12px;font-size:22px;line-height:1;letter-spacing:-.059em;font-weight:790;color:#fff7df}
+.logo svg{width:43px;height:41px}.logo i{font-family:Georgia,serif;font-weight:400}
+nav{gap:clamp(14px,3vw,50px)}
+header .navText{font-size:12px;letter-spacing:.033em;color:#e5efea;text-transform:none;font-family:inherit}
+.navText:hover{color:white;text-decoration:underline;text-underline-offset:5px}
+#bring{color:var(--gold);border:1px solid #e2ba6c55;padding:10px 18px;border-radius:24px;display:flex;gap:9px;align-items:center;font-size:14px;font-weight:690;white-space:nowrap;min-height:43px}
+#bring:hover{background:#4b391f}
+#bring svg{width:17px;height:17px}
+.hero{position:relative;min-height:clamp(425px,min(64svh,44vw),805px);isolation:isolate;display:flex;align-items:center}
+#backdrop{margin:0;position:absolute;inset:0 0 0 auto;width:76%;overflow:hidden;z-index:-2;mask-image:linear-gradient(90deg,transparent 0%,#000 22%);border-radius:3px}
+#backdrop img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:50% 45%;animation:focus .42s ease-out}
+#backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#081618 0%,#08161883 18%,#08161811 42%,transparent 62%),linear-gradient(0deg,#08161898,transparent 23%)}
+#backdrop[data-style=portrait]{width:65%;background:radial-gradient(ellipse,#80553599,transparent 70%)}
+#backdrop[data-style=portrait] img{object-fit:contain;object-position:64% center;height:94%;top:3%;filter:drop-shadow(0 10px 40px #0009)}
+#backdrop[data-style=portrait]:after{background:linear-gradient(90deg,var(--ink),transparent 38%)}
+#backdrop[data-style=glass] img{object-position:50% 40%}
+#backdrop[data-style=wide] img{object-position:40% center}
+#backdrop[data-style=night] img{object-position:43% 24%}
+#backdrop[data-style=rain] img{object-position:58% 53%}
+.tile[data-game=rain] img{object-position:55% 58%}
+@keyframes focus{from{opacity:.53;transform:scale(1.012)}}
+.copy{padding:32px 0;width:49%;max-width:700px}
+.num,.label{color:var(--gold)}
+.num{display:flex;align-items:center;gap:13px;letter-spacing:.116em}
+.num:before{content:"";width:25px;height:2px;background:currentColor}
+h1,.heading{font-family:Georgia,'Times New Roman',serif;font-size:clamp(68px,8.4vw,152px);line-height:.97;letter-spacing:-.074em;font-weight:400;margin:20px 0 16px;text-wrap:balance}
+h1 em,.heading em{color:#ffe0a5;font-weight:400}
+h1.long{font-size:clamp(49px,5.6vw,98px)}
+.copy p,.transportIntro{font-size:clamp(17px,1.45vw,24px);line-height:1.49;max-width:min(540px,85%);text-wrap:pretty;color:#d4dfd9;letter-spacing:-.016em}
+.buttons{margin-top:clamp(22px,2.7vw,48px);justify-content:flex-start;gap:13px;flex-wrap:wrap}
+.play,.subtle{height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:28px;padding:0 clamp(19px,2vw,35px);font-size:16px;font-weight:bold;gap:12px;white-space:nowrap}
+.play{background:var(--gold);color:#192119}.play:hover{background:#ffe5ae}
+.play svg,.subtle svg{width:15px;height:15px}
+.subtle{background:#0913158f;border:1px solid #a0b1ad69}.subtle:hover{border-color:#e0e4d5}
+#extra{display:inline-block;color:#cfdfd5;border-bottom:1px solid #cdcfa74d;font-size:14px;padding-bottom:1px;margin-top:21px}
+#extra:hover{color:white}
+#byline{font-size:10px;letter-spacing:.09em;color:#fffbeb;position:absolute;bottom:18px;right:22px;text-shadow:1px 2px 5px #000}
+.section-title{margin:32px 0 14px}
+h2{font:670 clamp(19px,2vw,28px)/1.15 Inter,'Avenir Next',Arial,sans-serif;letter-spacing:-.042em}
+.section-title span{font-weight:500;color:var(--smoke);font-size:13px}
+#shelf{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(11px,1.4vw,24px)}
+.tile{text-align:left;position:relative;display:flex;flex-direction:column;align-items:flex-start;font-weight:700;font-size:clamp(14px,1.08vw,19px);letter-spacing:-.027em;border:0;gap:10px}
+.tile .art{width:100%;overflow:hidden;border-radius:3px;aspect-ratio:1.57;background:#152c2e;position:relative;isolation:isolate}
+.tile img{width:100%;height:100%;object-fit:cover;transition:transform .28s ease-out;object-position:center 38%}
+.tile:hover img{transform:scale(1.06)}
+.tile[aria-pressed=true] .art{outline:2px solid var(--gold);outline-offset:3px}
+.tile[aria-pressed=true]{color:var(--gold)}
+.tile .art:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #fff2;pointer-events:none}
+.tile small{color:#b8cdc5;font-weight:500;letter-spacing:0;font-size:13px;margin-top:-6px}
+.tile span:last-child{padding-right:3px}
+footer{padding:20px 0 28px;border-top:var(--rule);margin-top:32px;color:var(--smoke);flex-wrap:wrap;font-size:13px}
+footer .fine{font-weight:500;font-size:10px}
+footer a:hover{color:white;text-decoration:underline}
+#send{padding:clamp(30px,5vh,66px) 0}
+#send .heading{font-size:clamp(45px,5.9vw,94px)}
+#send .transportIntro{max-width:36em}
+#send .arrive{display:flex;justify-content:space-between;align-items:center;gap:18px}
+#plot{width:min(30%,410px);height:auto;color:var(--ice)}
+.pair{align-items:stretch;margin-top:33px;gap:clamp(18px,2.4vw,36px)}
+.destination{flex:1;display:flex;align-items:center;isolation:isolate;position:relative;min-height:clamp(244px,23vw,450px);background:#182932;color:var(--paper);overflow:hidden;border-radius:6px;padding:clamp(21px,3vw,52px)}
+.destination img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:65% 33%;z-index:-2;transition:transform .36s}
+.destination:hover img{transform:scale(1.04)}
+.destination:after{content:"";z-index:-1;position:absolute;inset:0;background:linear-gradient(90deg,#06242bf9 0%,#07272cda 23%,#0719287a 55%,transparent 83%)}
+#pierPic img{left:24%;width:98%;object-position:45% center}
+#pierPic:after{background:linear-gradient(90deg,#031626 5%,#061621d4 33%,#11193140 67%,transparent 89%)}
+#orbit img{object-position:30% center;left:25%;width:85%}
+#orbit.port img{left:auto;right:25%;scale:-1 1}
+#orbit.port:after{scale:-1 1}
+#orbit.port{justify-content:flex-end}
+#orbit.port div{max-width:57%}
+#orbit:after{background:linear-gradient(90deg,#091727f9 0%,#091727e6 26%,#09172778 56%,transparent 81%)}
+.destination div{max-width:62%}
+.destination span{font-size:11px}.destination h2{font-size:clamp(26px,2.95vw,50px);line-height:1.03;margin:14px 0}
+.destination p{font-size:clamp(15px,1.2vw,20px);line-height:1.38;color:#e3e6de;margin-bottom:23px;text-wrap:pretty}
+.destination strong,.ocean-link{color:#ffe2a4}
+.travelBox{border-bottom:var(--rule);border-top:var(--rule);padding:23px 0;margin-top:30px;gap:24px;align-items:center}
+.travelBox h2{font-size:22px;margin-bottom:5px}
+.travelBox p{font-size:15px;color:#c1d3ca;text-wrap:pretty;max-width:670px}
+.travelBox .buttons{margin:0;gap:8px;flex-shrink:0}
+#native,.privateLink{font-size:13px;color:#b7cec6;display:inline-block;margin-top:10px}
+#native{color:#e7d59d;border-bottom:1px solid #e7d59d6e;margin-right:12px}
+.privateLink{color:#a7bab8}
+@media(max-width:935px){.travelBox .buttons{flex-shrink:1}}
+@media(max-width:745px){.travelBox .buttons{width:100%}#jumpBack,#again{padding:0 12px;font-size:14px;flex:1;white-space:nowrap}}
+@media(max-width:355px){#jumpBack,#again{font-size:12px;padding:0 9px}}
+#jumpBack,#again{padding:0 20px;font-size:14px;height:44px}
+#same{text-decoration:underline;text-underline-offset:3px;font-size:14px;color:#cedfd8;display:inline-block;padding:15px 0}
+dialog{background:#0f2226;color:var(--paper);border:var(--rule);border-radius:16px;box-shadow:0 28px 120px #010609bb;max-width:min(94%,510px);width:100%;padding:clamp(18px,2.35vw,32px)}
+dialog::backdrop{background:#030a10d9;backdrop-filter:blur(6px)}
+dialog p{color:#c0cfcd;line-height:1.42;margin:14px 0 17px}
+dialog .close{font-size:25px;line-height:1;width:42px;height:42px;background:#ffffff12;border-radius:50%;flex-shrink:0}
+dialog h2{font-size:28px}
+dialog label{display:block;margin:18px 0 8px}
+input{background:#081416;border:1px solid #acc7bd76;width:100%;height:59px;border-radius:7px;color:var(--paper);font:600 28px/1.2 var(--monospace,monospace);padding:8px 15px;letter-spacing:.18em}
+input::placeholder{color:#90a9a6}
+.samples{display:flex;gap:10px;margin:10px 0}
+.samples button{background:#ffffff0b;color:var(--ice);padding:10px 13px;font-size:14px;border-radius:6px;flex:1}
+#result{font-size:15px;min-height:2.8em;text-wrap:pretty;margin:16px 0;color:#e4e6d5}
+#go{width:100%;font-size:15px}
+#go:disabled{opacity:.38;cursor:default}
+#notice{margin-top:20px;font-size:14px;min-height:22px}
+#openLight{color:var(--ice);font-weight:bold}
+#code a{color:#ffdfa4}
+#cinema{max-width:min(95%,1500px);width:100%;background:#030808;border-radius:10px;padding:14px}
+#cinema h2{font-size:20px;margin:3px 0 10px}
+video{display:block;width:100%;max-height:76vh;background:#000;border-radius:3px}
+#cinema p{margin:10px 0 1px;font-size:14px}
+@media(max-height:530px){#cinema{padding:9px;max-height:99svh}#cinema p{display:none}#cinema video{max-height:calc(99svh - 66px)}}
+@media(min-width:746px) and (max-width:1120px){
+ .pair{gap:12px}
+ .destination{padding:15px;align-items:end;min-height:305px}
+ .destination div,#orbit.port div{max-width:100%}
+ .destination h2{font-size:23px;margin:9px 0}
+ .destination p{font-size:14px;margin-bottom:12px}
+ .pair .destination:after,.pair #pierPic:after,.pair #orbit:after{background:linear-gradient(0deg,#041623 2%,#051422e0 28%,#0513255c 71%,transparent)}
+ .pair .destination img,.pair #pierPic img,.pair #orbit img,.pair #orbit.port img{left:0;right:0;width:100%;height:65%;object-position:center center}
+}
+@media(max-width:1070px){
+ #shelf .tile{font-size:15px}
+ .hero{min-height:490px}.copy{width:52%}#shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px}
+ .tile .art{aspect-ratio:1.97}.tile{font-size:17px}
+ .travelBox{align-items:flex-start;flex-wrap:wrap}
+}
+@media(max-width:745px){
+ .logo{gap:7px;font-size:19px}.logo svg{width:35px}.logo i{display:none}
+ .navText{display:none}header{height:60px}.wrap{padding-inline:17px}#bring{font-size:13px;padding:0 13px;min-height:39px}
+ .hero{display:flex;flex-direction:column;align-items:stretch;min-height:0}
+ #backdrop,#backdrop[data-style=portrait]{position:relative;inset:unset;width:calc(100% + 34px);margin-inline:-17px;aspect-ratio:1.18;height:clamp(240px,41svh,510px);border-radius:0;mask-image:none;max-height:94vw}
+ #backdrop img{object-position:center 50%;object-fit:cover}
+ #backdrop[data-style=portrait] img{object-position:50% 34%;object-fit:cover;height:100%;top:0;filter:none}
+ #backdrop:after,#backdrop[data-style=portrait]:after{background:linear-gradient(0deg,#081618 0%,#081618b7 11%,#0816181c 41%,transparent 58%)}
+ #byline{display:none}
+ .copy{width:100%;padding:0;margin-top:-42px}
+ .copy p{max-width:100%;font-size:16px;line-height:1.38}
+ .num{font-size:10px;gap:9px}
+ h1,h1.long{margin:10px 0 11px;font-size:clamp(47px,14vw,79px)}
+ h1.long{font-size:clamp(37px,11vw,72px)}
+ .buttons{gap:8px;margin-top:19px}.play,.subtle{height:46px;padding:0 19px;gap:8px;font-size:14px}.play{flex:1}
+ #extra{font-size:13px;margin-top:14px}
+ .section-title{margin:25px 0 12px;align-items:baseline}
+ .section-title span{font-size:11px}
+ #shelf{grid-template-columns:1fr 1fr;gap:19px 12px}
+ #shelf .tile:last-child{grid-column:1/-1}
+ #shelf .tile:last-child .art{aspect-ratio:3.6}
+ .tile .art{aspect-ratio:1.41}.tile{font-size:15px;gap:8px}.tile small{font-size:12px}
+ .pair{flex-direction:column;margin-top:22px;gap:12px}
+ #send{padding:20px 0 2px}#send .arrive{display:block}#plot{width:116px;position:absolute;right:17px;top:65px}
+ #send .heading{font-size:clamp(40px,11.25vw,68px);margin:16px 0 13px}
+ .transportIntro{font-size:16px;max-width:none}
+ .destination{min-height:194px;padding:18px}
+ .destination h2{font-size:25px;margin:7px 0 5px}
+ .destination p{font-size:14px;margin-bottom:12px}
+ .destination strong{font-size:14px}
+ .destination div{max-width:66%}
+ .travelBox{gap:12px;margin-top:19px;padding:16px 0}
+ .travelBox h2{font-size:20px}.travelBox p{font-size:14px}
+ footer{gap:10px;margin-top:24px;font-size:12px}
+}
+@media(max-width:350px){#plot{width:75px}.logo{font-size:16px}#bring{font-size:12px}.buttons .play,.buttons .subtle{padding:0 14px;font-size:13px}.section-title span{display:none}.destination h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*,*:after{transition:none!important;animation:none!important}}
+/* West Pier, the player's real brick. */
+#code.cash[open]{
+ display:grid;grid-template-columns:minmax(265px,55%) 1fr;
+ width:min(900px,96vw,calc(115dvh + 36px));max-width:none;max-height:96dvh;
+ background:radial-gradient(ellipse at 30% 20%,#28474b,transparent 66%),#07171b;
+ padding:0;isolation:isolate
+}
+#code.cash>.closeRow{position:absolute;right:14px;top:14px;z-index:4}
+#code.cash .close{background:#081818cd;box-shadow:0 0 0 1px #dcf9e62b}
+#code.cash .closeRow h2,#code.cash>p,#code.cash #notice,#code.cash #entry>label,
+#code.cash #digits,#code.cash .samples{display:none}
+#stampStage{display:grid;place-items:center;background:#031b1e;overflow:hidden}
+#machine{width:100%;position:relative;max-height:96dvh;aspect-ratio:3/4;user-select:none;container-type:inline-size}
+#metal,#armature,#tileTray{position:absolute;top:0;left:0;display:block;width:100%;height:100%;pointer-events:none}
+#tileTray{height:39.8%;top:60.2%;overflow:hidden}
+#keycard{position:absolute;left:26%;top:26.6332%;width:48%;height:55.2764%;line-height:0;container-type:inline-size;
+ pointer-events:auto;display:block;cursor:grab;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:none;
+ border-radius:14%;filter:drop-shadow(1.7cqw 2.0cqw 1.25cqw #000c)}
+#keycard:active{cursor:grabbing}
+#keycard:focus-visible{outline:2px dashed #ffd281;outline-offset:-.9cqw}
+#code.cash #go:disabled{opacity:.94;color:#152d25;background:#8cddce}
+#code.cash #go{letter-spacing:.005em}
+@media (pointer:coarse){
+ #keycard:focus-visible{outline-offset:-.9cqw;outline:2px solid #fcd17a85}
+}
+#keycard img{display:block;width:100%;height:100%;pointer-events:none}
+#chisel{position:absolute;color:#2b2116;left:64.6%;top:43.94%;transform:translate(-50%,-50%);
+ font:900 12cqw/.95 'DejaVu Sans Mono',monospace;letter-spacing:-.04em;text-shadow:0 .35cqw .09cqw #fff6;pointer-events:none}
+#code.cash #entry{padding:clamp(18px,4vw,48px);align-self:center}
+#stampName{color:var(--gold);font-size:12px}
+#code.cash #stampTitle{font:400 clamp(40px,5vw,73px)/.96 Georgia,serif;letter-spacing:-.06em;margin:19px 0 26px}
+#stampTitle em{font-weight:normal;color:#ffdda0}
+#code.cash #result{font-size:15px;color:var(--ice);margin:12px 0 26px}
+#directions{font-size:clamp(16px,1.8vw,21px);line-height:1.32}
+#another{display:block;color:#aec7c2;text-decoration:underline;text-underline-offset:4px;font-size:13px;min-height:42px;margin:8px auto 0}
+@media (max-width:660px) and (orientation:portrait){
+ #code.cash[open]{display:block;width:min(98vw,calc(72dvh - 151px));min-width:min(246px,96vw)}
+ #code.cash>.closeRow{right:6px;top:5px}
+ #stampStage{width:100%}
+ #code.cash #entry{padding:12px 11px 1px;text-align:center}
+ #stampTitle,#directions{display:none}
+ #stampName{font-size:11px}
+ #code.cash #result{font-size:clamp(13px,3.55vw,15px);margin:4px auto 12px}
+ #code.cash #go{height:45px}
+ #another{margin:0 auto}
+}
+@media (max-height:480px) and (orientation:landscape){
+ #code.cash[open]{width:min(97vw,calc(72dvh + 325px));grid-template-columns:71.3dvh 1fr}
+ #code.cash #entry{padding:12px 20px 1px}
+ #stampTitle{display:none}
+ #directions{font-size:15px;margin-block:11px}
+ #code.cash #result{font-size:13px;margin:7px 0 14px}
+ #another{margin-top:0}
+ #code.cash #go{height:44px;font-size:14px}
+ #code.cash>.closeRow{right:6px;top:5px}
+}
+
+#watchTrip{padding-inline:clamp(18px,1.8vw,26px)}
+#minor{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 21px}
+#minor #watch{font-size:14px;padding:0 0 1px;gap:6px;color:var(--ice);background:transparent;border-radius:0;border:none;height:auto;border-bottom:1px solid #8cddce77;font-weight:500}
+#minor #watch:hover{color:#d7ffee}
+#minor #watch svg{height:14px;width:14px}
+#cinema[data-trip]{max-width:min(96vw,1540px,max(320px,calc((96svh - 196px) * 16 / 9 + 32px)));width:100%;background:#0c1a1c;border:1px solid #334849;overflow:auto;overscroll-behavior:contain;max-height:98svh;padding:13px}
+#cinema[data-trip] .closeRow{margin:0 0 10px;min-height:40px}
+#cinema[data-trip] h2{font:italic 27px/1.1 Georgia,serif;margin:0 0 0 5px;letter-spacing:-.7px}
+#cinema[data-trip] h2:after{content:'  /  Play a chapter';white-space:pre;font:500 12px/1.1 ui-monospace,monospace;color:var(--ice);letter-spacing:.03em}
+#cinema[data-trip] video{aspect-ratio:16/9;object-fit:contain;max-height:unset;background:#061013}
+#projector{padding:2px 2px 0}
+#splices{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;padding-top:6px;counter-reset:reel}
+#splices button{font:600 12px/1.2 Inter,Arial,sans-serif;min-width:0;min-height:39px;color:#aec1bd;position:relative;counter-increment:reel}
+#splices button:before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px;background:#304442}
+#splices button[aria-current=step]{color:var(--gold)}
+#splices button[aria-current=step]:before{background:var(--gold)}
+#splices button:hover{color:#fff}
+#splices button:hover:before{background:#b0ede5}
+#instructions{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:60px}
+#onset{color:var(--ice);font:600 12px/1.2 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
+#sceneDetail{display:block;font-size:clamp(14px,1.15vw,18px);line-height:1.25;margin-top:4px;color:var(--paper)}
+#enterShot{flex:none;height:46px;min-width:181px;gap:12px;border-radius:24px;padding:0 20px}
+#enterShot span:last-child{font-size:20px}
+@media(max-width:770px){
+ #splices{gap:3px}
+ #splices button{color:transparent;font-size:0;height:39px}
+ #splices button:after{content:counter(reel);font:500 11px/1.2 ui-monospace,monospace;color:#97aead}
+ #splices button[aria-current=step]:after{color:var(--gold)}
+ #minor{gap:6px 14px}
+ #minor #watch{font-size:13px}
+}
+@media(max-width:520px){
+ #cinema[data-trip]{max-width:96vw;padding:9px}
+ #cinema[data-trip] h2{font-size:21px}#cinema[data-trip] h2:after{font-size:10px}
+ #instructions{flex-direction:column;align-items:stretch;gap:11px;padding:5px 3px}
+ #onset{font-size:11px}
+ #sceneDetail{min-height:36px;font-size:14px}
+ #minor #watch svg{display:none}
+ .buttons #watchTrip{padding-inline:15px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #cinema[data-trip]{max-width:99vw;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,24vw);grid-template-rows:auto 1fr;align-items:center;padding:7px;gap:5px 12px}
+ #cinema[data-trip]:not([open]){display:none}
+ #cinema[data-trip] video{grid-column:1;grid-row:1/3;max-height:calc(96svh - 18px)}
+ #cinema[data-trip] .closeRow{grid-area:1/2/2/3;margin:0;gap:4px}
+ #cinema[data-trip] h2{font-size:19px;margin:0}
+ #cinema[data-trip] h2:after{content:''}
+ #projector{grid-area:2/2/3/3;display:flex;flex-flow:column;justify-content:space-between;align-self:stretch;gap:12px}
+ #splices{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #splices button{min-height:27px;height:clamp(27px,8vh,40px);font-size:11px}
+ #splices button:after{content:none}
+ #instructions{flex-direction:column;align-items:stretch;gap:9px}
+ #onset{font-size:10px}
+ #sceneDetail{font-size:13px}
+ #enterShot{padding:0 8px;min-width:0;font-size:13px;gap:6px}
+}
+@media(max-height:330px){#sceneDetail{display:none}}
+@media(max-width:355px){.buttons #watchTrip{padding-inline:10px}.buttons #watchTrip svg{display:none}#minor #watch{font-size:12px}}
+
+#code:not(.cash) .options{display:none}
+#code.cash .options{display:flex;gap:12px;align-items:center;justify-content:space-evenly;flex-wrap:wrap}
+#cutRuby,#another{display:inline-flex;min-height:41px;align-items:center;margin:0;line-height:1.18;white-space:nowrap;font:600 13px Inter,Arial,sans-serif;text-decoration:none}
+#cutRuby{color:var(--gold)}
+#code.cash #result{margin-bottom:15px}
+#code.cash #entry{padding:clamp(14px,3.6vw,42px)}
+#code.cash .options :is(button,a):hover,#raceDare:hover{text-decoration:underline;text-underline-offset:4px}
+#raceDare{color:var(--gold);font-weight:650;font-size:14px;min-height:36px;padding-block:6px}
+#raceDare[hidden]{display:none}
+@media(min-width:1071px){
+ #shelf{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:25px}
+ #shelf .tile .art{aspect-ratio:1.86}
+}
+@media(min-width:670px) and (max-width:1070px){
+ #shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:21px 12px}
+}
+@media(max-width:669px){
+ #shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 12px}
+ #shelf .tile:last-child{grid-column:auto}
+ #shelf .tile:last-child .art{aspect-ratio:1.41}
+ #code.cash #entry{padding:9px 11px 2px}
+ #code.cash #result{margin:4px auto 8px}
+ #code.cash .options{gap:5px}
+ #code.cash #another,#cutRuby{font-size:12.5px}
+}
+@media(max-height:480px) and (orientation:landscape){#code.cash #entry{padding:9px 15px 1px}#code.cash #result{margin-bottom:7px}}
+@media(max-width:770px){
+ #selection:has([data-game=red][aria-pressed=true]) #backdrop[data-style=portrait] img{object-position:50% 47%}
+}
+
+#paw{display:inline-block;text-decoration:none;color:#ffdda0;border-bottom:1px solid #ffd78480;font-size:14px;padding-bottom:1px;margin-top:21px}
+#paw[hidden]{display:none}
+#paw:hover{color:white}
+@media(max-width:650px){#paw{font-size:13px;margin-top:14px}#minor:has(#paw:not([hidden])){display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;row-gap:0}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <button class="logo" id="brand" aria-label="Chimaera Arcade home">
+ <svg viewBox="0 0 48 41" fill="none" aria-hidden="true"><path d="M6 20a18 18 0 1 1 36 0Z" fill="#ffca71"/><path d="M3 25q5 4 11 0t10 0t10 0t11 0M7 31q4 4 9 0t9 0t9 0t7 0M14 37q4-3 9 0t10 0" stroke="#8adccf" stroke-width="2.4" stroke-linecap="round"/></svg>
+ <span>Chimaera <i>Arcade</i></span>
+ </button>
+ <nav><a class="navText" id="how" href="Travel.html">The return trip</a>
+ <button type="button" id="bring" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M2 9 13 3l9 4v8l-11 6-9-4zM2 9l9 4 11-6m-11 6v8"/><ellipse cx="9" cy="8.9" rx="1.2" ry=".6"/><ellipse cx="14" cy="6.4" rx="1.2" ry=".6"/></svg>Bring a brick</button></nav>
+</header>
+<main id="selection">
+ <section class="hero">
+  <figure id="backdrop"><img id="scene" src="reel/bay.jpg" alt=""></figure>
+  <article class="copy">
+   <div id="where" class="num">01 &nbsp;·&nbsp; 1982 to 2026</div>
+   <h1 id="name">Low <em>Water</em></h1>
+   <p id="pitch">Crush a taxi. Ride its roof onto a whale. The wave you make can ring a bell forty-four years later.</p>
+   <div class="buttons">
+     <a id="play" class="play" href="Low-Water.html?arcade=1"><svg viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M3 1.5v15L16 9z"/></svg><span id="playName">Play Low Water</span></a>
+     <button id="watchTrip" type="button" class="subtle" aria-label="Watch the 30 second film and play a chapter" aria-haspopup="dialog"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="9"/><path d="M8 6v8l6-4z" fill="currentColor" stroke="none"/></svg><span>Watch 30s</span></button>
+     <button id="watch" class="subtle" type="button"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="9"/><path d="M8 6v8l6-4z" fill="currentColor" stroke="none"/></svg><span id="length">Watch 18s</span></button>
+   </div>
+   <div id="minor"><a href="#send/1.18.125.56.754" id="extra">Try the wave from the film &nbsp;↗</a><a id="paw" hidden href="Tram.html">Under the 18 ↗</a><a id="raceDare" hidden href="Lantern.html">Race the studios ↗</a></div>
+  </article>
+  <span class="mono" id="byline">03 &nbsp;/&nbsp; The last bell</span>
+ </section>
+ <div class="section-title"><h2>The collection</h2><span>12 games · Pick a scene</span></div>
+ <nav id="shelf" aria-label="Choose a game"></nav>
+</main>
+<main id="send" hidden>
+ <div class="arrive">
+  <div><div class="num" id="sourceLabel">Low Water</div>
+   <h2 class="heading" id="question" tabindex="-1">Where next?</h2>
+   <p class="transportIntro" id="copy"></p>
+  </div>
+  <svg id="plot" viewBox="-4 -6 316 122" fill="none" role="img" aria-label="Nine heights of the incoming wave"><path stroke="#82a69e" d="M1 101H300" opacity=".5"/><path stroke="currentColor" stroke-width="2.6" id="shape"/><g id="points"></g><path id="beat" stroke="#ffcb6a" stroke-width="1.5" stroke-dasharray="3 3"/><circle id="signal" r="5" fill="#ffcb6a"/></svg>
+ </div>
+ <section class="pair">
+  <a class="destination" id="ferry" href="Mind-the-Gap.html"><img src="reel/gap.jpg" alt="">
+   <div><span class="label">At the bridge</span><h2>Mind the Gap</h2><p>The bridge is opening. Your wave lifts the tug under five falling ducks.</p><strong>Catch them →</strong></div>
+  </a>
+  <a class="destination" id="pierPic" href="Last-Ferry.html?arcade=1"><img src="reel/sailing.jpg" alt="">
+   <div><span class="label">On the pier</span><h2>Last Ferry</h2><p id="predict">The wave loads the plank under Mabel’s boots.</p><strong>Catch the boat →</strong></div>
+  </a>
+  <a class="destination" id="orbit" href="Warm-Hands.html?arcade=1"><img src="reel/glass.jpg" alt="">
+   <div><span class="label">In orbit</span><h2>Warm Hands</h2><p id="lift">Your wave moves a pilot across a frosted window.</p><strong>Find her glove →</strong></div>
+  </a>
+ </section>
+ <aside class="travelBox">
+  <div><h2 id="toWall">Send it to the wall</h2><p id="translated"></p><a href="Travel.html" id="native" target="_blank" rel="noopener noreferrer">Or open in Spawn ↗</a><span class="privateLink">Unlisted · sign-in may be required</span></div>
+  <div class="buttons">
+  <a id="jumpBack" class="play" href="Fetch.html?arcade=1">Play Fetch →</a>
+  <button class="subtle" id="again">Save the light ↓</button>
+  </div>
+ </aside>
+ <a id="same" href="Low-Water.html?arcade=1">Back to the pier</a>
+</main>
+<footer>
+ <span class="fine">Chimaera DeFi &nbsp; / &nbsp; Free to play</span>
+ <div class="group"><a href="Travel.html">Compare the jumps</a><a href="Breakwater.ply" download>3D splats ↓</a><a href="NOTICES.txt">Credits</a></div>
+</footer>
+</div>
+<dialog id="code">
+ <div class="closeRow"><h2>Bring a brick</h2><button class="close" aria-label="Close">×</button></div>
+ <p>Take the brick the dog brought back to the crane. Its position sets the angle of your taxi. <a href="Fetch.html?arcade=1#4424">Earn a brick →</a></p>
+ <div id="stampStage" aria-label="West Pier crane controls" hidden>
+  <div id="machine">
+   <img src="reel/cabinet.webp" alt="" id="metal" draggable="false">
+   <canvas width="750" height="1000" id="armature" aria-hidden="true"></canvas>
+   <div id="tileTray">
+    <button type="button" id="keycard" aria-label="Slide the returned brick up into the press, or tap to insert">
+     <img src="reel/brick.webp" alt="" draggable="false">
+     <b id="chisel"></b>
+    </button>
+   </div>
+  </div>
+ </div>
+ <form id="entry" autocomplete="off">
+  <div id="returnStory" hidden>
+   <div id="stampName" class="label"></div>
+   <h2 id="stampTitle">Back at<br>the <em>pier.</em></h2>
+   <p id="directions">Slide the brick into the slot to tilt the crane.</p>
+  </div>
+  <label class="label" for="digits">Return code</label>
+  <input id="digits" placeholder="0000000" type="text" inputmode="numeric" pattern="[0-9]{7}" minlength="7" aria-describedby="result">
+  <div class="samples"><button type="button" id="g2">Try G2 · 4424020</button><button type="button" id="l4">Try L4 · 4724051</button></div>
+  <p id="result" role="status">Use a code above to practise. Try 84% boost on both ramps.</p>
+  <button id="go" class="play" type="submit" disabled>Take it to the crane →</button>
+  <div class="options"><a id="cutRuby">Cut a ruby ↗</a><button type="button" id="another" hidden>Change brick</button></div>
+ </form>
+ <div id="notice">
+  <button id="openLight">Open a saved brick or light</button>
+  <input type="file" id="inFile" accept=".json,application/json" hidden>
+ </div>
+</dialog>
+<dialog id="cinema" aria-labelledby="filmTitle">
+ <div class="closeRow"><h2 id="filmTitle">Low Water</h2><button class="close" aria-label="Close film">×</button></div>
+ <video controls playsinline preload="none"></video>
+ <p id="filmText"></p><div id="projector" hidden>
+ <nav id="splices" aria-label="Jump to a chapter"></nav>
+ <div id="instructions">
+  <div><div id="onset"></div><span id="sceneDetail"></span></div>
+  <a id="enterShot" href="#water" class="play"><span id="destination">Play this part</span><span aria-hidden="true">→</span></a>
+ </div>
+</div>
+</dialog>
+<noscript>Open Low Water from this folder or enable JavaScript to play through the collection.</noscript>
+<script>(()=>{function xe(e,t){let r=m=>document.getElementById(m),n=r("cinema"),o=n.querySelector("video"),c=r("splices"),l=r("enterShot"),h=r("filmTitle"),s=r("projector"),d=r("watchTrip"),u=-1,p=!1,g=0,x="",y=-1,E=null,b=!1,v=0,L=m=>Math.max(0,Math.min(899,Math.floor(m+1e-5))),W=m=>e.reduce((w,M,P)=>m>=M.frame?P:w,0);function T(m){if(!p)return;let w=W(L(m));if(w===u)return;let M=e[w];for(let[P,ne]of[...c.children].entries())ne.setAttribute("aria-current",P===w?"step":"false");r("onset").textContent=M.place,r("destination").textContent=M.action,r("sceneDetail").textContent=M.tip,l.dataset.at=String(M.frame),l.href=M.url,u=w}function S(){cancelAnimationFrame(g),g=0,!(!p||y>=0)&&(T(o.currentTime*30),!o.paused&&!o.ended&&(g=requestAnimationFrame(S)))}function D(m){if(!p)return;o.pause();let w=L(m);o.currentTime=(w+.08)/30,T(w)}for(let[m,w]of e.entries()){let M=document.createElement("button");M.textContent=w.label;let P=String(m+1)+" \xB7 "+w.action;M.title=P,M.setAttribute("aria-label","Jump to "+P),M.type="button",M.onclick=()=>D(w.frame),c.append(M)}function f(m){if(!/^#cut\/(?:0|[1-9][0-9]{0,2})$/.test(m))return null;let w=Number(m.slice(5));return w>=0&&w<900?w:null}function F(m){let w="#cut/"+L(m);location.hash!==w&&history.replaceState(null,"",w)}function i(m=0,w=!1){if(p){D(m);return}b=!1,E=document.activeElement,h.textContent="Bring It Home",r("filmText").hidden=!0,n.dataset.trip="yes",s.hidden=!1,p=!0,y=-1,u=-1,T(m),o.src="Bring-It-Home.mp4",n.open||n.showModal(),w?(o.addEventListener("loadedmetadata",()=>{p&&D(m)},{once:!0}),o.load()):(x=location.hash,m&&(o.currentTime=(m+.08)/30),o.play().catch(()=>{p&&S()}))}function k(){p=!1,y=-1,u=-1,cancelAnimationFrame(g),delete n.dataset.trip,s.hidden=!0,r("filmText").hidden=!1}d.onclick=()=>i();for(let m of["playing","timeupdate","seeking","seeked","pause","ended","loadedmetadata","ratechange"])o.addEventListener(m,S);l.addEventListener("pointerdown",m=>{!p||!m.isPrimary||m.button!==0||(S(),y=u)});function A(){y=-1,S()}l.addEventListener("pointercancel",A),window.addEventListener("pointerup",()=>{y>=0&&setTimeout(A,130)},!0),window.addEventListener("blur",A),l.addEventListener("click",m=>{if(!p||b||m.metaKey||m.shiftKey||m.ctrlKey||m.altKey)return;m.preventDefault();let w=y>=0?y:W(L(o.currentTime*30)),M=e[w],P=w===W(L(o.currentTime*30))?L(o.currentTime*30):M.frame;b=!0,v=P,o.pause(),F(P),M.url.startsWith("#")&&(k(),n.open&&n.close()),location.href=M.url}),n.addEventListener("close",()=>{let m=p,w=E;k(),!b&&f(location.hash)!==null&&history.replaceState(null,"",x||"#water"),b=!1,m&&w?.isConnected&&w!==document.body&&!w.hidden&&w.focus({preventScroll:!0})});function C(){let m=f(location.hash);return m===null?(p&&(b=!0,k(),n.close()),!1):(p?(b=!1,y=-1,D(m)):(x="#water",i(m,!0)),!0)}return window.addEventListener("pageshow",m=>{m.persisted&&C()}),window.addEventListener("pagehide",()=>{p&&(o.pause(),cancelAnimationFrame(g))}),{restore:C}}function ke(e){let t=f=>document.getElementById(f),r=t("code"),n=t("keycard"),o=t("another"),c=t("armature").getContext("2d"),l=t("machine"),h=matchMedia("(prefers-reduced-motion: reduce)"),s=null,d=null,u=0,p=0,g=0,x=0,y=0,E=!1,b=f=>Math.min(Math.max(0,f),1);function v(f,F){g=b(f),n.style.transform="translateY("+-g*300/220*100+"%)",l.dataset.angle=String(Math.round(F*10)/10);let i=c;if(!i)return;i.clearRect(0,0,750,1e3),i.save(),i.translate(375,316.4),i.scale(1,.98418),i.rotate((F-20)*3.54*Math.PI/180);function k(){i.beginPath(),i.moveTo(-6,39),i.lineTo(-5,17),i.lineTo(-3.4,-147),i.lineTo(0,-200),i.lineTo(3.4,-147),i.lineTo(5,17),i.lineTo(6,39),i.closePath()}i.save(),i.shadowColor="rgba(49,30,7,.48)",i.shadowBlur=4,i.shadowOffsetX=2,i.shadowOffsetY=4;let A=i.createLinearGradient(-5,0,5,0);A.addColorStop(0,"#70200e"),A.addColorStop(.29,"#f76b2a"),A.addColorStop(.66,"#b53818"),A.addColorStop(1,"#7a160d"),i.fillStyle=A,k(),i.fill(),i.restore();let C=i.createRadialGradient(-7,-9,1,0,0,20);C.addColorStop(0,"#fef3b9"),C.addColorStop(.22,"#e2b879"),C.addColorStop(.49,"#a26b30"),C.addColorStop(.54,"#222623"),C.addColorStop(.86,"#141817"),C.addColorStop(.91,"#444137"),C.addColorStop(1,"#131918"),i.fillStyle=C,i.beginPath(),i.arc(0,0,20,0,Math.PI*2),i.fill(),i.rotate(.94),i.fillStyle="#4b321e",i.fillRect(-6,-1,12,2),i.restore()}function L(){cancelAnimationFrame(y),d=null,y=0,x=0,E=!1,s&&(v(0,0),o.disabled=!1,l.dataset.state="ready")}function W(f){L(),s=f||null,r.classList.toggle("cash",!!s);for(let F of["stampStage","returnStory","another"])t(F).hidden=!s;if(!s){t("go").textContent="Take it to the crane \u2192";return}l.dataset.state="ready",t("chisel").textContent=s.cell,t("stampName").textContent=s.cell+"   /   "+s.parcel,t("result").textContent="Your brick sets the crane to "+s.angle+"\xB0. Try 84% boost.",t("go").textContent="Insert the brick \u2191",t("go").disabled=!1,o.disabled=!1,n.setAttribute("aria-label","Insert "+s.cell+" and set the crane to "+s.angle+" degrees"),v(0,0)}function T(){if(!s||E||!r.open||s.parcel!==t("digits").value)return;E=!0,d=null;let f=s,F=g,i=performance.now();if(l.dataset.state="pulling",t("go").disabled=!0,o.disabled=!0,n.blur(),h.matches){v(1,s.angle),e(f);return}function k(A){if(!r.open||f!==s)return;let C=Math.max(0,A-i),m=b(C/312),w=F+(1-F)*(1-(1-m)**2),M=b((C-155)/550),P=1-Math.pow(1-M,3)*Math.cos(M*7.6),ne=(.56*S(w)+.44*P)*s.angle;if(v(w,ne),M>=1&&(l.dataset.state="latched",t("go").textContent="West Pier  \xB7  "+s.angle+"\xB0"),C>=940){e(f);return}y=requestAnimationFrame(k)}cancelAnimationFrame(y),y=requestAnimationFrame(k)}function S(f){let F=b((f-.15)/.65);return F*F*(3-2*F)}function D(){let f=g,F=performance.now();l.dataset.state="ready";let i=k=>{let A=h.matches?1:b((k-F)/220),C=f*(1-A)*(1-A);v(C,.56*s.angle*S(C)),A<1&&(y=requestAnimationFrame(i))};y=requestAnimationFrame(i)}n.addEventListener("pointerdown",f=>{E||!s||!f.isPrimary||f.button!==0||d!==null||(f.preventDefault(),cancelAnimationFrame(y),d=f.pointerId,u=f.clientY,p=g,x=f.timeStamp,n.setPointerCapture(d),l.dataset.state="sliding")}),n.addEventListener("pointermove",f=>{if(d!==f.pointerId||E||!s)return;let F=l.getBoundingClientRect().height,i=b(p+(u-f.clientY)/Math.max(64,F*.27));v(i,.56*s.angle*S(i))}),n.addEventListener("pointerup",f=>{d!==f.pointerId||E||!s||(d=null,g>=.47||Math.abs(u-f.clientY)<9&&f.timeStamp-x<520?T():D())});for(let f of["lostpointercapture","pointercancel"])n.addEventListener(f,F=>{d===F.pointerId&&(d=null,D())});return n.addEventListener("click",f=>{f.detail||T()}),n.addEventListener("keydown",f=>{f.key==="ArrowUp"&&(f.preventDefault(),T())}),r.addEventListener("close",()=>{!r.open&&s&&W(null)}),window.addEventListener("pageshow",f=>{f.persisted&&s&&r.open&&W(s)}),o.onclick=()=>{W(null),t("digits").focus(),t("digits").select(),t("digits").dispatchEvent(new Event("input"))},{show:W,commit:T,active:()=>!!s}}function Te(e,t,r,n){if(!e||Object.getPrototypeOf(e)!==Object.prototype||Object.keys(e).sort().join(",")!==["v","id",t].sort().join(",")||e.v!==1||e.id!==r||!Array.isArray(e[t])||e[t].length!==9||!Array.from(e[t]).every(o=>Number.isInteger(o)&&o>=0&&o<=n))throw Error("That ride needs a different file.");return{v:1,id:r,[t]:e[t].slice()}}var ie=e=>Te(e,"roof_mm","impact-01",2100),se=e=>Te(e,"wake_mm","breach-01",900);var Y=(e,t=0,r=1)=>Math.min(r,Math.max(t,e)),le=(e,t,r)=>e+(t-e)*r;var{sin:_,cos:K,hypot:He,exp:B,abs:Ke,atan2:Le,sqrt:Se,round:Je,max:ae,min:vt,PI:Tt}=Math,ve=e=>B(-e*e),H=9.81,$e=1.14,ze=1.04,U=.19;function Ve(e){let t=ie(e).roof_mm.map(d=>d/1e3+ze),r=4,n=0,o=0,c=0,l=0,h=[];for(let d=0;d<8;d++){let u=t[d+1]-t[d],p=He(.5,u),g=Le(u,.5),x=g-n,y=r*(.47+.53*ae(0,K(x))),E=4.2-1.55*_(g),b=Se(y*y+2*E*p),v=2*p/(b+y);c=c*B(-v/.29)+(r-y)*ae(0,K(g)),l=le(l,g,.49),h.push({i:d,x:.5*d-4,y:t[d],theta:g,initial:y,a:E,L:p,start:o,dt:v}),r=b,n=g,o+=v}return{y:t,clock:o,legs:h,v:r,lean:l,angle:n,compression:c,ride:d=>{let u=h.find(x=>d<=x.start+x.dt)||h[7],p=Y(d-u.start,0,u.dt),g=p*(u.initial+p*.5*u.a);return{x:u.x+g*K(u.theta),y:u.y+U+g*_(u.theta),slope:u.theta,v:u.initial+u.a*p}}}}function oe(e){return{x:6.58+1.06*e,y:1.08+.59*_((e-.35)*1.83),vx:1.06,vy:.59*1.83*K((e-.35)*1.83)}}function Ce(e,t){if(!Number.isFinite(t)||t<0||t>1)throw Error("Set launch pressure between 0 and 1.");let r=Ve(e),n=r.y[8]+U,o=Y(.41*r.lean+.17*r.angle,-.38,.38),c=r.v*K(o)*(.815+.245*t),l=1.78+4.68*t+r.v*_(o)+.28*r.compression,h=i=>({x:i*c,y:n+i*(l-.5*H*i),vx:c,vy:l-H*i}),s=Y(l/H,0,2),d=(l+Se(l*l+2*H*(n-U)))/H,u=i=>h(i).y-oe(i).y-U,p=s,g=d,x=u(p)>=0;if(x)for(let i=0;i<36;i++){let k=(p+g)/2;u(k)>0?p=k:g=k}let y=g,E=h(y),b=oe(y),v=E.x-b.x,L=x&&Ke(v)<=$e&&E.vy<b.vy,W=L?y:d,T=ae(0,b.vy-E.vy),S=L?"caught":v<0?"short":"long",D=i=>{if(i<0)return r.ride(i+r.clock);if(i<W){let C=h(i);return{...C,slope:Le(C.vy,c)}}let k=i-W;if(!L)return{x:h(d).x+c*.15*(1-B(-k*6)),y:U-.2*_(10*k)*B(-3.8*k),slope:-.29*B(-6*k)};let A=oe(i);return{x:A.x+v+.065*(c-A.vx)*(1-B(-k*8)),y:A.y+U-.014*T*_(k*17)*B(-k*6),slope:-.075*_(3.7*k)}},f=i=>{if(!L)return 0;let k=.73-.2*v,A=Y(.114*T,.08,.874);return Y(A*(ve((i-k)/.23)+.18*ve((i-k-.31)/.16)),0,.9)},F=L?se({v:1,id:"breach-01",wake_mm:Array.from({length:9},(i,k)=>Je(1e3*f(k*.125)))}):null;return{power:t,rail:r,vx:c,vy:l,apex:s,splash:d,when:y,at:E,mark:b,error:v,hit:L,end:W,depth:T,state:S,hold:D,pulse:f,reply:F}}var J=(e,t,r)=>Number.isInteger(e)&&e>=t&&e<=r,O=e=>{if(!e)throw Error("Use a Low Water ticket from the previous shore.")},Qe=(e,t)=>JSON.stringify(e)===JSON.stringify(t);function Xe(e){let t=Math.floor(e);return e-t===.5?t+t%2:Math.round(e)}function Ze(e=18,t=125){O(J(e,5,34)&&J(t,100,162));let r=t/10,n=1e3*r**2/100,o=Math.tan(e*Math.PI/180),c=Array.from({length:9},(l,h)=>{let s=h*500;return Xe(Math.max(0,1600-Math.max(0,n+280*Math.max(0,1-Math.abs(s-1e3)/1e3)-s*o)))});return ie({v:1,id:"impact-01",roof_mm:c})}function $(e,t){let r=Y(t*8,0,8),n=Math.min(7,Math.floor(r));return le(e[n],e[n+1],r-n)}function et(e){let t=se(e),r=t.wake_mm,n=Math.max(...r);O(n>=100);let o=r.indexOf(n)*125,c=n>=610?545:n>=410?355:Math.floor(n*.8),l=u=>$(r,u/1e3);function h(u){O(J(u,0,1e3));let p=l(u),g=p>=c,x=g?"rang":u<o?"early":"late";return{at_ms:u,hit:g,gate:c,rise:p,state:x,peak:n}}let s=o,d=o;for(;s>0&&l(s-1)>=c;)s--;for(;d<1e3&&l(d+1)>=c;)d++;return{where:l,strike:h,at:o,gate:c,start:s,stop:d,peak:n,packet:t}}function N(e=18,t=125,r=-1,n=-1){let o=Ze(e,t);O(J(r,-1,100)&&J(n,-1,1e3));let c=r<0?null:Ce(o,r/100),l=c?.reply??null,h=l?et(l):null;O(n===-1||!!h);let s=n>=0?h.strike(n):null,d=[1,e,t,r,n],u=d.join(".");return{data:d,code:u,angle:e,speed:t,power:r,pull:n,metal:o,launch:c,wave:l,bell:h,result:s}}function G(e){O(typeof e=="string"&&e.length<=19&&/^1\.\d{1,2}\.\d{3}\.(?:-1|\d{1,3})\.(?:-1|\d{1,4})$/.test(e));let t=N(...e.split(".").slice(1).map(Number));return O(t.code===e),t}function Me(e){return JSON.stringify({low_water:G(e.code).data})}function ce(e){O(typeof e=="string"&&e.length<=96);let t=JSON.parse(e);O(t&&Object.keys(t).join(",")==="low_water"&&Array.isArray(t.low_water)&&t.low_water.length===5&&t.low_water.every(Number.isInteger));let r=G(t.low_water.join("."));return O(Qe(t.low_water,r.data)),r}function de(e,t){O(["dock","ride","bell","home"].includes(t));let r=G(e.code);return t==="bell"&&O(!!r.wave),t==="home"&&O(!!r.result?.hit),"#"+t+"/"+e.code}var{sin:Et,cos:tt,round:q,min:Ee,max:ue,floor:rt,abs:he,PI:nt}=Math,z=(e,t,r)=>Ee(r,ue(t,e));function fe(e){if(typeof e!="string"||e.length!==4||!/^\d{3}[0-8]$/.test(e))return null;let t=+e[0],r=Number(e.slice(1,3)),n=+e[3],o=6.5-5*t/9,c=0,l=0,h=0;for(let T=1;T<8;T++){let S=q(2*Ee(T,8-T)+16*ue(0,1-he(T-o)/2.35));c+=S,l+=S*(T-4),T===7&&(h=S)}let s=h*.72+l/26,d=64+1.08*r-1.47*s,u=54+.67*r+2.25*s,p=.5,g=1.3;for(let T=0;T<13;T++){let S=(p+g)*.5;394-29*S-4*u*S*(1-S)<365+.005*(138+d*S-258)**2?p=S:g=S}let x=138+d*g;if(he(x-258)>29)return null;let y=z(q((x-258)*.16+8+n-4),0,12),E=(23+r*.19+c*.1)*tt(2*nt*(n-4)*.022),b=z(rt((E-34)/2.5),0,7),v=b*13+y+1,L=z(q(4.5+(y-6)*.83+(b-3.5)*.85),0,9);L===t&&(L+=t<5?1:-1);let W=5+q(L*29/9);return{parcel:e+String(v).padStart(3,"0"),digits:e,cell:"ABCDEFGHIJKLM"[y]+(b+1),next:L,brick:v,angle:W,x}}function me(e){if(typeof e!="string"||e.length!==7||!/^\d{7}$/.test(e))return null;let t=fe(e.slice(0,4));return t&&t.parcel===e?{...t,href:"Low-Water.html?arcade=1#dock/"+N(t.angle,125).code}:null}function pe(e){let t=typeof e=="string"?G(e):e;if(!t?.result?.hit||!t?.wave)throw Error("Finish the crossing and ring the bell first.");let r=q((t.angle-5)*9/29),n=z(q(8*(t.pull-t.bell.start)/ue(1,t.bell.stop-t.bell.start)),0,8),o=258+z(t.launch.error/1.14,-1,1)*29,c=null,l=1/0;for(let h=0;h<100;h++){let s=fe(""+r+String(h).padStart(2,"0")+n);if(!s)continue;let d=he(s.x-o);d<l&&(l=d,c=s)}if(!c)throw Error("Unreachable bell");return{v:t,spawn:c,spawnLink:"https://www.spawn.co/@chimeradefi/fetch-the-far-side@dev?linkQuery=k%3D"+c.digits}}var Fe=e=>pe(ce(e));var{round:jt,max:ot,min:at,abs:it,hypot:Ot}=Math,Pt={early:N(18,125,72,500),late:N(18,125,42,900)};function st(e){if(!e?.wave||e.result&&!e.result.hit)throw Error("Open a wave or a lit harbour from Low Water.");return e}function Ae(e){st(e);let t=[...e.wave.wake_mm],r=e.pull<0?e.bell.at:e.pull,n=t.reduce((b,v)=>b+v,0),o=t.reduce((b,v,L)=>b+L*v,0)/n,c=o<5?-1:1,l=e.bell.peak,h=(r-e.bell.at)/ot(100,e.bell.stop-e.bell.start),s=c*(.5+at(.08,it(o-5)*.031)),d=b=>(t[b]/900-.4)*.28,u=$(t,r/1e3),p=[s,-.303+d(3)],g=[s*.71,.319+d(6)+h*.124],x=[s*.87,-.109+(u-655)/1100],y=[p,g,x],E=e.result?.hit?de(e,"home"):de(e,"bell");return{arr:t,mean:o,pic:l,side:c,touch:y,code:e.code,T:r,back:"Low-Water.html"+E,lit:!!e.result?.hit}}var{round:Nt,abs:lt,sin:We,cos:Bt,min:ct,max:dt,sqrt:ht,acos:ut,PI:Yt}=Math,Pe=(e,t=0,r=1)=>ct(r,dt(t,e)),ft=1.27,mt=1.13,ge=.196,we=9.81,Z=16,je=.6,ye=.8,_t=[N(18,125,42,810),N(18,125,62,810)];var pt=e=>e?.result?.hit?e:(()=>{throw Error("Bring a lit harbour from Low Water.")})();function Re(e){pt(e);let t=e.wave.wake_mm,r=t.reduce((h,s,d)=>h+s*[1,2,4,9,23,29,18,10,4][d],0)/100,n=$(t,e.pull/1e3),c=.351+.049*Pe((r-175)/315),l=e.pull*.00414;return{travel:c,hs:t,mass:r,h:n,phase:l,code:e.code,pull:e.pull,angle:e.angle}}function Oe(e,t){return .044*We(3.11*t+e.phase)+.011*We(5.81*t+.0018*e.mass)}var X=ye*we/(Z*Z);function gt(e,t=1){let r=e.travel*Pe(t);if(r<=X*2)return null;let n=ut(-X/(r-X))/Z,o=Z*ht(r*(r-2*X)),c=2*ye*o/we;return{d:r,recoil:n,speed:o,time:c,dx:je*o,dy:ye*o,range:c*je*o}}function yt(e,t,r=1){let n=gt(e,r);if(!n)return{caught:!1,stalled:!0};let o=t+n.recoil,c=n.time*.5,l=n.time+.15;for(let g=0;g<27;g++){let x=(c+l)*.5;x*(n.dy-we*.5*x)>Oe(e,o+x)?c=x:l=x}let h=(c+l)/2,s=o+h,d=h*n.dx,u=ft+mt*s,p=d-u;return{...n,air:h,release:t,t:s,launch:o,x:d,seat:u,y:Oe(e,s),error:p,caught:lt(p)<=ge,stalled:!1}}function Ie(e,t=1){let r=n=>{let o=-.6,c=1.55;for(let l=0;l<24;l++){let h=(o+c)/2;yt(e,h,t).error>n?o=h:c=h}return(o+c)/2};return{start:r(ge),target:r(0),end:r(-ge)}}var a=e=>document.getElementById(e),wt=[{id:"red",title:"Red Dress",short:"Red Dress",flag:"The mechanical stage",hint:"Turn the ruby",tag:"01  /  Before the escape",art:"opera",tiny:"ruby",style:"portrait",slug:"Red-Dress.html?arcade=1",text:"She can only move in the dark. Use the ruby to put out the stage lights. The brick you bring from Fetch changes the cut.",next:["Use the G2 brick","Red-Dress.html?arcade=1#brick/4424020"]},{id:"under",title:"Understudy",short:"Understudy",flag:"One night only",hint:"Catch five acrobats",tag:"02  /  The somersault",art:"theatre",tiny:"net",style:"portrait",slug:"Understudy.html",text:"The stagehands follow the exact course of your tugboat. You have one tap to soften a landing. The duck director wants five hats.",next:["Steer the tug first","Mind-the-Gap.html"]},{id:"sun",title:"Sunseed",short:"Sunseed",flag:"The wedding table",hint:"Roll Pip home",tag:"01  /  Sugar and light",art:"sugar",tiny:"berry",style:"portrait",slug:"Sunseed.html",text:"The light you let in has melted a path through the icing. Pull back and roll Pip home before the berry sticks in the jam.",next:["Wipe the window first","Warm-Hands.html?arcade=1#1.18.125.56.754"]},{id:"water",title:"Low Water",short:"Low Water",flag:"1982 to 2026",hint:"Crane  /  Whale  /  Bell",tag:"03  /  The last bell",art:"bay",tiny:"crane",slug:"Low-Water.html?arcade=1",text:"Crush a taxi. Ride its roof onto a whale. The wave you make can ring a bell forty-four years later.",video:["Low-Water.mp4",18,"A recorded playthrough. The clock steps one frame at a time for the full 3D reflections."],next:["Play the wave from the film","#send/1.18.125.56.754"]},{id:"fetch",title:"Fetch the Far Side",short:"Fetch",flag:"1996 to 2026",hint:"Change the ending",tag:"02  /  A way home",art:"fetch",tiny:"dog",style:"portrait",slug:"Fetch.html?arcade=1",text:"The dog misses a jump in a film. Touch the wall to change the throw, or hold the dog mid-leap to turn the scene into a game.",next:["Take a bell to the wall","Fetch.html?arcade=1#4424"]},{id:"last",title:"Last Ferry",short:"Last Ferry",flag:"Night crossing",hint:"Time the launch",tag:"01  /  Last sailing",art:"passage",tiny:"sailing",style:"night",slug:"Last-Ferry.html?arcade=1",text:"Mabel is late. Bend the plank under her boots and fling her to the ferry. Where she lands changes the wall in Fetch.",next:["Take the stronger wave","Last-Ferry.html?arcade=1#1.18.125.62.810"]},{id:"rain",title:"Dry Run",short:"Dry Run",flag:"1996 to 2096",hint:"Ride the rain",tag:"04  /  Last delivery",art:"rain",tiny:"rain",style:"rain",slug:"Dry-Run.html?arcade=1#4424",text:"Those holes you punched in the wall are the dry way through a curtain of rain. Steer the dog through four of them and take the brick home.",next:["Take the M4 route","Dry-Run.html?arcade=1#4725"]},{id:"gap",title:"Mind the Gap",short:"Mind the Gap",flag:"The drawbridge",hint:"Steer the tug",tag:"01  /  First toss",art:"gap",tiny:"bridge",style:"portrait",slug:"Mind-the-Gap.html",text:"Five ducklings are crossing the bridge. It opens. Catch all five. Your tug\u2019s path becomes a circus act.",next:["Bring the early wave","Mind-the-Gap.html#1.18.125.72.500"]},{id:"warm",title:"Warm Hands",short:"Warm Hands",flag:"The other side",hint:"Wipe the glass",tag:"03  /  The wave back",art:"glass",style:"glass",tiny:"glass",slug:"Warm-Hands.html?arcade=1",text:"Someone\u2019s knocking from orbit. Rub the frost where her glove meets the glass. The light you let in melts the icing in Sunseed.",next:["Bring the late wave","Warm-Hands.html?arcade=1#1.18.125.42.900"]},{id:"tea",title:"A Thousand Years of Tea",short:"A Thousand Years of Tea",flag:"Kiln to city",hint:"Mend the bowl",tag:"02  /  After firing",art:"gold",tiny:"tea",slug:"Tea.html",text:"Draw a gold seam. Catch three drops in the city, then pour the light over Pip’s cake."},{id:"seed",title:"One Seed",short:"One Seed",flag:"An ant at a wedding",hint:"Save the strawberry",tag:"02  /  Across the icing",art:"seed",tiny:"cake",style:"portrait",slug:"One-Seed.html",text:"Pinch the cake. Dot has to carry a berry across your cut. Keep the roots alive and brew a pot of tea."},{id:"take",title:"One More Take",short:"One More Take",flag:"GPTina on set",hint:"Stage three stunts",tag:"03  /  Paint drop",art:"walk",tiny:"walk",style:"wide",slug:"One-More-Take.html?arcade=1",text:"GPTina walks through once. Catch your own rider and cue the paint. Where the wheels land tips the ramp at the pier.",video:["One-More-Take.mp4",5,"The original walk plays on the set. The rider, catch and paint burst come from the three recorded performances."]}],te=["water","last","fetch","rain","red","take","gap","under","warm","sun","tea","seed"].map(e=>wt.find(t=>t.id===e)),De=0,j=null,I=null,Ne=a("shelf"),Be=a("cinema"),V=document.querySelector("video"),R=a("code");function re(e){let t=te[e];De=e;for(let[c,l]of Array.from(Ne.children).entries())l.setAttribute("aria-pressed",String(c===e));document.title=t.title+" \xB7 Chimaera Arcade",a("scene").src="reel/"+t.art+".jpg",a("scene").alt="",a("backdrop").dataset.style=t.style||"plain",a("name").className=t.title.length>11?"long":"";let r=t.title.split(" "),n=document.createElement("em");n.textContent=r.pop(),a("name").replaceChildren(r.join(" ")+" ",n),a("pitch").textContent=t.text,a("where").textContent=String(e+1).padStart(2,"0")+" \xB7 "+t.flag,a("byline").textContent=t.tag,a("play").href=t.slug,a("playName").textContent=t.short.length>16?"Play the game":"Play "+t.short,a("watchTrip").hidden=!["water","last","rain","fetch"].includes(t.id);let o=t.id==="water"?a("minor"):a("play").parentElement;a("watch").parentElement!==o&&o.append(a("watch")),a("watch").hidden=!t.video,a("length").textContent=t.id==="water"?"Low Water \xB7 18s":"Watch "+(t.video?.[1]||"")+"s",a("paw").hidden=t.id!=="fetch",a("raceDare").hidden=t.id!=="rain",a("extra").hidden=!t.next,t.next&&(a("extra").href=t.next[1],a("extra").textContent=t.next[0]+"  \u2197")}te.forEach((e,t)=>{let r=document.createElement("button");r.className="tile",r.type="button",r.dataset.game=e.id;let n=document.createElement("img");n.alt="",n.src="reel/"+e.tiny+".jpg";let o=document.createElement("div");o.className="art",o.append(n);let c=document.createElement("span");c.textContent=e.short;let l=document.createElement("small");l.textContent=e.hint,r.append(o,c,l),r.addEventListener("click",()=>{re(t),history.replaceState(null,"","#"+e.id),window.scrollTo(0,0),a("play").focus({preventScroll:!0})}),Ne.append(r)});a("watch").onclick=()=>{let e=te[De];e.video&&(a("filmTitle").textContent=e.title,a("filmText").textContent=e.video[2],V.src=e.video[0],Be.showModal(),V.play().catch(()=>{}))};Be.addEventListener("close",()=>{V.pause(),V.removeAttribute("src"),V.load()});document.querySelectorAll("dialog .close").forEach(e=>e.onclick=()=>e.closest("dialog").close());var Ye=()=>{R.open&&R.close(),a("selection").hidden=!1,a("send").hidden=!0,window.scrollTo(0,0)};function _e(){history.replaceState(null,"","#water"),Ye(),re(0)}a("brand").onclick=_e;a("again").onclick=()=>{if(!j?.result?.hit)return;let e=document.createElement("a"),t=URL.createObjectURL(new Blob([Me(j)],{type:"application/json"}));e.download="Low-Water-Light-"+j.angle+"deg-"+j.power+".json",e.href=t,document.body.appendChild(e),e.click(),e.remove(),setTimeout(()=>URL.revokeObjectURL(t),2500)};function Ge(e){j=e.v;let t=Ae(j),r=e.spawn;a("selection").hidden=!0,a("send").hidden=!1,document.title="Pass the wave \xB7 Chimaera Arcade",a("sourceLabel").textContent="Your wave  \xB7  "+t.pic+" mm",a("question").textContent="Where next?",a("copy").textContent="Your bell rang at "+j.pull+" ms. Try the same wave in three places.",a("ferry").href="Mind-the-Gap.html#"+j.code,a("orbit").href="Warm-Hands.html?arcade=1#"+j.code,a("pierPic").href="Last-Ferry.html?arcade=1#"+j.code;let n=Ie(Re(j)).target;a("predict").textContent=n<.37?"A light pull. Let go early to reach the ferry.":n>.66?"The spring is loaded. Give the ferry a head start.":"A steady swell. Let go near the middle of the crossing.",a("same").href="Low-Water.html?arcade=1#home/"+j.code,a("orbit").classList.toggle("port",t.side!==1),a("lift").textContent="Look for the glove on the "+(t.side===1?"right":"left")+". Your wave put it there.",a("toWall").textContent="Break the wall  \xB7  "+r.digits,a("translated").textContent="Your bell knocks out "+r.cell+". Help the dog through the wall and bring that brick back to change the angle of the next taxi.",a("jumpBack").href="Fetch.html?arcade=1#"+r.digits,a("native").href=e.spawnLink;let o=t.arr.map((h,s)=>[4+s*36.5,101-h*.11]);a("shape").setAttribute("d","M"+o.map(h=>h.join(",")).join(" L")),a("points").replaceChildren(...o.map(([h,s])=>{let d=document.createElementNS("http://www.w3.org/2000/svg","circle");for(let[u,p]of Object.entries({cx:h,cy:s,r:3,fill:"#8cddce"}))d.setAttribute(u,p);return d}));let c=4+292*j.pull/1e3,l=101-j.result.rise*.11;a("beat").setAttribute("d","M"+c+" 1V104"),a("signal").setAttribute("cx",c),a("signal").setAttribute("cy",l),window.scrollTo(0,0)}function Ue(e){let t=me(e);I=t,a("go").disabled=!t,a("result").textContent=t?t.cell+" sets notch "+t.next+". The crane is ready at "+t.angle+"\xB0. Try 84% boost.":e?"Enter seven matching digits from the wall. Leading zeroes count.":"Try both samples. Keep the boost at 84% to compare them."}var ee=ke(e=>{R.open&&I===e&&a("digits").value===e.parcel&&(location.href=e.href.replace("arcade=1#","arcade=1&brick="+e.parcel+"#"))}),Q=e=>{a("digits").value=e,Ue(e),ee.show(I),I?a("cutRuby").href="Red-Dress.html?arcade=1#brick/"+I.parcel:a("cutRuby").removeAttribute("href"),I&&R.open&&a("keycard").focus({preventScroll:!0})},be=(e="")=>{Q(e),R.open||R.showModal(),R.scrollTop=0,I&&a("keycard").focus({preventScroll:!0})};a("entry").onsubmit=e=>{e.preventDefault(),!(!I||I.parcel!==a("digits").value)&&(ee.active()?ee.commit():location.href=I.href)};a("bring").onclick=()=>be();a("digits").oninput=e=>{ee.show(null),Ue(e.target.value)};a("g2").onclick=()=>Q("4424020");a("l4").onclick=()=>Q("4724051");a("openLight").onclick=()=>a("inFile").click();a("inFile").onchange=async()=>{let e=a("inFile").files[0];if(a("inFile").value="",!e)return;let t="Choose a valid brick or a completed Light save.";try{if(e.size>96||e.size<8)throw Error();let r=await e.text(),n=JSON.parse(r);if(!R.open)return;if(n&&Object.keys(n).length===1&&me(n.brick)){Q(n.brick);return}let o=Fe(r);R.close(),history.replaceState(null,"","#send/"+o.v.code),Ge(o)}catch{Q(""),a("result").textContent=t}};var bt=xe([{frame:0,label:"Crane",action:"Drop the press",place:"West Pier \xB7 1982",tip:"The dent you leave is the next game\u2019s ramp.",url:"Low-Water.html?arcade=1#dock/1.18.125.-1.-1"},{frame:91,label:"Whale",action:"Ride the roof",place:"Open water \xB7 1998",tip:"Keep the 18\xB0 roof. Choose how fast to leave it.",url:"Low-Water.html?arcade=1#ride/1.18.125.56.-1"},{frame:234,label:"Bell",action:"Ring the bell",place:"Outer bay \xB7 2026",tip:"The whale sent a 762 mm wave. Strike on the rise.",url:"Low-Water.html?arcade=1#bell/1.18.125.56.-1"},{frame:364,label:"Ferry",action:"Launch Mabel",place:"Last Ferry",tip:"The wave loads the plank. Mabel\u2019s landing breaks a brick.",url:"Last-Ferry.html?arcade=1#1.18.125.56.754"},{frame:458,label:"Wall",action:"Try the wall",place:"Fetch the Far Side",tip:"Mabel knocked out L4. Find a way through.",url:"Fetch.html?arcade=1#4655"},{frame:492,label:"Rain",action:"Ride the rain",place:"Dry Run \xB7 1996 to 2096",tip:"Steer through the holes in the wall. Watch for L4.",url:"Dry-Run.html?arcade=1#B1-4655-F1-C3G4F6.L4-06553"},{frame:714,label:"Dog",action:"Try the jump",place:"Fetch the Far Side",tip:"Your ride opened L6. Take the last jump through L4.",url:"Fetch.html?arcade=1#B1-4655-F1-C3G4L6.L4-11573"},{frame:802,label:"Brick",action:"Slide the brick",place:"The return trip",tip:"The dog brought back L4. Drop it into the slot.",url:"#brick/4655051"},{frame:856,label:"Again",action:"Try 31\xB0",place:"West Pier \xB7 1982",tip:"The dots mark your first roof. Drop the press at 31\xB0.",url:"Low-Water.html?arcade=1&brick=4655051&before=1.18.125.56.754&release=656#dock/1.31.125.-1.-1"}]);function qe(){if(bt.restore()){R.open&&R.close();return}let e=location.hash.slice(1);if(e.startsWith("send/"))try{Ge(pe(e.slice(5)));return}catch{_e(),be(),a("result").textContent="This trip needs a successful bell strike. Choose a Light save.";return}Ye(),re(Math.max(0,te.findIndex(t=>t.id===e))),e.startsWith("brick/")&&be(e.slice(6))}window.addEventListener("hashchange",qe);re(0);qe();})();
+</script></body></html>
