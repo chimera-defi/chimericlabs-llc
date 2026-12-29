@@ -52,10 +52,16 @@ GROUPS = [
         ("homebound", "Homebound", "Hold to rise, let go to dive. A longer cut of The Red Line."),
         ("a-light-for-you-rehearsal", "A Light for You, in 2D", "Lin Xia and Xu Qing are getting married on a ferry. Take their picture."),
         ("shutter-study", "Catch the Light", "In progress. Move the shutter until the lantern’s reflection reaches the white brackets."),
+        ("sunfish", "Sunfish", "Hold to wind. Let go when the key turns blue."),
+        ("line-6", "The 6:03 to the Pacific", "Tap a tower or the whale to trace the same lights in both."),
+        ("refunds", "Seven Refunds", "I paid for eight octopuses. How many did I get?"),
+        ("landlord", "The Landlord", "Every evening, the landlord comes to collect."),
+        ("sun-mov", "SUN.MOV", "The cat who ended the day."),
     ]),
     ("coming", "Coming", [
         ("the-missing-brick", "The Missing Brick", "Ring a bell at sea and a brick falls out of a wall across town."),
         ("night-line", "The Night Line", "A first crossing: San Francisco, the bay, Jin Lake, the Sky Market."),
+        ("borrowed-sun", "Borrowed Sun", "Draw a shape and a hillside of mirrors turns."),
     ]),
 ]
 HREF = {
@@ -87,7 +93,7 @@ HREF = {
     "a-light-for-you": "play/a-light-for-you/",
     "between-our-hands": "play/between-our-hands/",
     "exit-strategy": "play/exit-strategy/",
-    **{s: f"play/{s}/" for s in ("night-ferry", "soundings", "homebound", "a-light-for-you-rehearsal", "shutter-study")},
+    **{s: f"play/{s}/" for s in ("night-ferry", "soundings", "homebound", "a-light-for-you-rehearsal", "shutter-study", "sunfish", "line-6", "refunds", "landlord", "sun-mov")},
 }
 SPAWN = {
     "undertow": "https://www.spawn.co/@chimeradefi/undertow",
