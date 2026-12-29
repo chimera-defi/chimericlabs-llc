@@ -50,6 +50,12 @@ GROUPS = [
     ("opencode-free", "OpenCode Free", "free", ["free"]),
     ("hy4-free", "Hy4 Free", "free", ["hy4free"]),
     ("flyrouter-free", "FlyRouter Free", "free", ["flyrouter"]),
+    ("mimo-free", "MiMo Free", "free", ["mimofree"]),
+    ("muse-ember-free", "Muse Ember Free", "free", ["museember"]),
+    ("nemotron-free", "Nemotron Free", "free", ["nemolite"]),
+    ("iceman-free", "Iceman Free", "free", ["iceman"]),
+    ("flint-free", "Flint Free", "free", ["flint"]),
+    ("grok", "Grok", "unpriced", ["grok"]),
 ]
 PRIVATE_ONLY = {"claude-large", "claude-haiku-plan"}  # in the private object only; the public page leaves them out
 KIND_ORDER = ["plan", "pay as you go", "trial credit", "free"]
