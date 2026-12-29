@@ -29,10 +29,11 @@ def _run():
                     bad.append(f"{source} {r['date']}: negative {c}")
             if source == 'grok_requests_daily.csv' and int(r['cached_prompt_subset']) > int(r['prompt_tokens']):
                 bad.append(f"{source} {r['date']}: cached_prompt_subset exceeds prompt_tokens")
-            if source == 'dispatchbench_requests_daily.csv' and int(r['cached_subset']) > int(r['input']):
+            # agy CLI rows report fresh input with cache reads separate, so cached_subset can exceed input.
+            if source == 'dispatchbench_requests_daily.csv' and r.get('cli') != 'agy' and int(r['cached_subset']) > int(r['input']):
                 bad.append(f"{source} {r['date']}: cached_subset exceeds input")
             if source == 'server_task_runs_daily.csv':
-                if r['agent'] not in ('claude', 'codex'):
+                if r['agent'] not in ('claude', 'codex', 'swarm'):
                     bad.append(f"{source} {r['date']}: unknown agent {r['agent']!r}")
                 if r['agent'] == 'codex' and int(r['cached_input']) > int(r['input']):
                     bad.append(f"{source} {r['date']}: cached_input exceeds input")
