@@ -85,6 +85,26 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertIn("cached_subset exceeds input", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
 
+    def test_nonadditive_daily_accepts_agy_fresh_input_above_cached(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-11-25,1,10,1,2\n")
+            (root / "dispatchbench_requests_daily.csv").write_text(
+                "date,cli,model,cost_kind,requests,input,cached_subset,output\n"
+                "2026-11-25,agy,gemini-4-neon,subscription,96,773792,984301,727796\n")
+            (root / "delegate_router_daily.csv").write_text(
+                "date,invocations,wrapper_input_tokens,wrapper_output_tokens\n2026-11-25,1,10,2\n")
+            (root / "server_task_runs_daily.csv").write_text(
+                "date,agent,runs,input,cached_input,output\n2026-11-25,claude,1,10,1,2\n")
+            out = root / "out.json"
+            p = run("token-usage/nonadditive_daily.py", d, str(out))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("\"Benchmark\"", out.read_text())
+            self.assertIn("[\"2026-11-25\",96,773792,0,727796]", out.read_text())
+            self.assertIn('"agy_cache_reads_outside_input":{"2026-11-25":984301}', out.read_text())
+
     def test_last7_oversized_csv_field_exits_cleanly(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
