@@ -743,6 +743,16 @@ class SqliteReadOnlyUri(unittest.TestCase):
 
 
 class FoundSitemapBoundary(unittest.TestCase):
+    def test_fetch_refuses_cross_origin_redirect_before_following(self):
+        import found
+        handler = found._SameOriginRedirectHandler()
+        req = found.Request("https://example.test/a/")
+        with self.assertRaises(ValueError):
+            handler.redirect_request(req, None, 302, "Found", {}, "https://internal.example/x")
+        self.assertEqual(handler.redirect_request(req, None, 302, "Found", {},
+                                                   "https://example.test/b/").full_url,
+                         "https://example.test/b/")
+
     def test_apply_refuses_symlinked_sitemap_outside_site(self):
         import found
         with tempfile.TemporaryDirectory() as d:

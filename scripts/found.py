@@ -8,7 +8,7 @@ from email.utils import format_datetime
 from html import escape
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 sys.path.insert(0, str(Path(__file__).parent))
 from check_orphans import has_meta_refresh, inside_root  # noqa: E402
 from safe_write import check_input, write_text  # noqa: E402
@@ -183,6 +183,21 @@ def _origin(url):
 def same_origin(url, base):
     a, b = _origin(url), _origin(base)
     return a is not None and a == b
+
+
+class _SameOriginRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urljoin(req.full_url, newurl)
+        if not same_origin(target, req.full_url):
+            raise ValueError(f"Refusing redirect outside the source origin: {target}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_opener = build_opener(_SameOriginRedirectHandler())
+
+
+def urlopen(req, timeout=None):
+    return _opener.open(req, timeout=timeout)
 
 
 def fetch(url, ua="found-audit/1.0", timeout=30):
