@@ -1,5 +1,7 @@
 # Bloodling article sources
 
+Rebuilding needs the Wren page kit (`wren.py`), which is not in this repo; point `WREN_KIT` at it if it is not under `~/.claude/skills/wren/`. The built page is committed, so reading or serving it needs nothing.
+
 Words: `copy.md`. Numbers: `data.json`. Layout: `page.html`. `../index.html` is built, do not edit it.
 
 1. Add the reinforcement learning score: set `rl` in `data.json` to `{"solved": N, "of": N, "before": N, "source": "SCORES.md"}`.

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Rebuild ../index.html. usage: make.py [BLOOD_FINETUNE_DIR] (with a dir, data.json is made again first)"""
-import html, json, pathlib, shutil, subprocess, sys
+import html, json, os, pathlib, shutil, subprocess, sys
 
 here = pathlib.Path(__file__).parent
-kit = pathlib.Path.home() / ".claude/skills/wren/scripts/wren.py"
+kit = pathlib.Path(os.environ.get("WREN_KIT") or pathlib.Path.home() / ".claude/skills/wren/scripts/wren.py")
+if not kit.is_file():
+    sys.exit("rebuilding needs the Wren page kit, which is not in this repo: set WREN_KIT to its wren.py. The built ../index.html is committed.")
 run = lambda *a: subprocess.run([sys.executable, "-I", *map(str, a)], check=True)
 if len(sys.argv) > 1:
     run(here / "make_data.py", sys.argv[1])
