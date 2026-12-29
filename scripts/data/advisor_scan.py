@@ -24,9 +24,13 @@ def scan(path):
         if b'advisor_message' not in line: continue
         try: d = json.loads(line)
         except Exception: continue
-        m, ts = d.get('message') or {}, d.get('timestamp', '')
-        for i, it in enumerate((m.get('usage') or {}).get('iterations') or []):
-            if it.get('type') == 'advisor_message':
+        if not isinstance(d, dict): continue
+        m = d.get('message') if isinstance(d.get('message'), dict) else {}
+        ts = d.get('timestamp') if isinstance(d.get('timestamp'), str) else ''
+        usage = m.get('usage') if isinstance(m.get('usage'), dict) else {}
+        iterations = usage.get('iterations') if isinstance(usage.get('iterations'), list) else []
+        for i, it in enumerate(iterations):
+            if isinstance(it, dict) and it.get('type') == 'advisor_message':
                 cc = it.get('cache_creation_input_tokens', 0) or 0
                 out.append(((m.get('id') or '') + '|' + (d.get('requestId') or '') + f'#{i}', ts[:10], it.get('model', '?'),
                             it.get('input_tokens', 0) or 0, cc, it.get('cache_read_input_tokens', 0) or 0, it.get('output_tokens', 0) or 0))
