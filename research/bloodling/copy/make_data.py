@@ -39,6 +39,8 @@ n = {
     "apart_before": said("apart_before", 9, "SCORES.md", "| 9 | 0.0.22 | [inkling-2-small-untrained-direct]"),
     # the published row: judged on Blood 0.0.25 (85 on 0.0.22)
     "manual_think": said("manual_think", 86, "SCORES.md", "solves 86 (85 on 0.0.22)"),
+    "deepseek_guide": said("deepseek_guide", 75, "SCORES.md", "| yes | 75 (58%) |"),
+    "glm_guide": said("glm_guide", 42, "SCORES.md", "| yes | 42 (33%) |"),
     "close": said("close", 7, "METHOD.md", "found 7 of the 129 test tasks too close"),
     "algo_tasks": said("algo_tasks", 92, "README.md", "92 general algorithm tasks"),
     "feature_tasks": said("feature_tasks", 37, "README.md", "37 tasks on Blood features"),

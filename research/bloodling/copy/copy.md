@@ -1,4 +1,4 @@
-<!-- allow-numbers: 0 1 2 3 4 6 18 55 5.0 2.5 3.5 3999 -->
+<!-- allow-numbers: 0 1 2 3 4 6 18 55 5.0 2.5 3.5 3999 5.3 4.1 -->
 
 <!-- block: title -->
 How we taught an open model a new language
@@ -116,6 +116,9 @@ We pasted in a {{manual_chars}}-character [language guide](https://github.com/ch
 
 <!-- block: s3_learned -->
 The manual helps a lot. But the model has to read it again for every answer.
+
+<!-- block: s3_others -->
+For comparison, with the same manual and time to think, DeepSeek V4.1 Flash solved {{deepseek_guide}} and GLM 5.3 solved {{glm_guide}}, neither trained on Blood.
 
 <!-- block: s3_bar_a -->
 No manual, answers at once
