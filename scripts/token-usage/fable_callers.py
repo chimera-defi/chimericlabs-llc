@@ -119,7 +119,7 @@ def parent_model(main_model, f):
     """Main model of the session whose subagents dir holds f: the session file sits next to the subagents dir."""
     sub = os.path.dirname(f)
     if os.path.basename(sub) != "subagents":
-        return None
+        return main_model.get(f.split("/subagents/")[0] + ".jsonl")
     pardir = os.path.dirname(sub)
     cands = [k for k in main_model if os.path.dirname(k) == pardir]
     if len(cands) == 1:
@@ -127,7 +127,7 @@ def parent_model(main_model, f):
     for k in cands:
         if os.path.basename(k) == "session.jsonl":
             return main_model[k]
-    return None
+    return main_model.get(f.split("/subagents/")[0] + ".jsonl")
 
 
 def summarize(runs, main_model):
