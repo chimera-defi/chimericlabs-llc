@@ -376,6 +376,14 @@ class MirrorSanitizer(unittest.TestCase):
                 m.mirror("https://example.test", "https://example.test", out)
             self.assertEqual(list((root / "outside").iterdir()), [])
 
+    def test_mirror_refuses_symlink_loop_output_root(self):
+        import mirror_eth2_articles as m
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d) / "out"
+            out.symlink_to(out)
+            with self.assertRaisesRegex(ValueError, "refusing symlinked output path"):
+                m.mirror("https://example.test", "https://example.test", out)
+
     def test_drops_event_handlers_and_javascript_urls(self):
         from mirror_eth2_articles import ArticleMirror
         with tempfile.TemporaryDirectory() as d:
