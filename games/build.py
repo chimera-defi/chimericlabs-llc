@@ -106,7 +106,7 @@ LINK = 'class="inline-flex min-h-11 min-w-11 items-center font-medium text-ink u
 def card(slug, title, line):
     href = HREF[slug]
     target = HERE / href
-    if slug != "breach" and not (target / "index.html" if href.endswith("/") else target).is_file():
+    if not (target / "index.html" if href.endswith("/") else target).is_file():
         raise SystemExit(f"no build for {slug}")
     e = html.escape
     shot = (f'<img src="shots/{slug}.jpg" alt="{e(title)}, game screen" width="640" height="400" loading="lazy" class="block w-full h-auto border border-line">'
