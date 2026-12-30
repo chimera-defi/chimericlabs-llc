@@ -23,7 +23,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from html.parser import HTMLParser
+
+from safe_write import write_text
 
 BLOCKS = ("table", "svg", "figure")
 def git(repo, *args):
@@ -207,9 +210,7 @@ def live(argv):
         if delivered:
             told |= set(due)  # an undelivered alert is retried next run
     state["told"] = sorted(told)
-    with open(a.baseline + ".tmp", "w") as f:
-        json.dump(state, f, indent=0, sort_keys=True)
-    os.replace(a.baseline + ".tmp", a.baseline)
+    write_text(a.baseline, json.dumps(state, indent=0, sort_keys=True))
     sys.exit(1 if found else 0)
 
 
