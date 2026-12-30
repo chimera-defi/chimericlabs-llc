@@ -305,6 +305,20 @@ class LaneBench(unittest.TestCase):
         self.assertTrue(link.is_symlink())
         self.assertFalse(outside.exists())
 
+    def test_symlinked_meter_and_quota_inputs_are_refused(self):
+        for name, content in (("METERS.md", f"fireworks weekly=100 at={stamp(UNTIL).replace('T', ' ')}\n"),
+                              ("QUOTA_LOG.tsv", "12-22 01:00Z\t2\t10\t43\t1.0\n")):
+            with self.subTest(name=name):
+                target = self.dir / "outside.txt"
+                target.write_text(content)
+                link = self.dir / name
+                link.symlink_to(target)
+                out = self.dir / f"{name}.json"
+                out.write_text("PUBLISHED")
+                self.assertEqual(self.run_main(out=out), 1)
+                self.assertEqual(out.read_text(), "PUBLISHED")
+                link.unlink()
+
     def test_unknown_lane_with_ten_jobs_keeps_published_file(self):
         out = self.dir / "out.json"
         out.write_text("PUBLISHED")
