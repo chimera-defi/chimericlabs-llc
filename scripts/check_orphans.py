@@ -18,6 +18,7 @@ from safe_write import is_inside as inside_root
 
 SITE_HOSTS = {"chimericlabs.xyz", "www.chimericlabs.xyz"}
 GH_PAGES_PREFIX = "chimera-defi.github.io/chimericlabs-llc"
+UNLISTED = {"games/play/bread-or-alive/index.html"}  # test pages shared by URL only, so nothing links to them
 
 
 def split_host_port(netloc):
@@ -178,7 +179,7 @@ def main():
             print(f"{p}  <-  {', '.join(sorted(linked_from[p])) or '(nothing)'}")
     for page, href in broken:
         print(f"BROKEN: {page} -> {href}")
-    orphans = sorted(pages - seen)
+    orphans = sorted(pages - seen - UNLISTED)
     for p in orphans:
         print(f"ORPHAN: /{p} is not reachable from the home page; link it from research.html")
     print(f"{len(seen)} of {len(pages)} pages reachable from the home page")
