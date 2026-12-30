@@ -141,8 +141,17 @@ def feature():
   <p class="text-xs text-slate-400 leading-relaxed">{NOTES["exit-strategy"]}</p>
   <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
     <a href="{href}" {LINK}>Play Exit Strategy &rarr;</a>
+    <a href="{href}#scores" {LINK}>High scores &rarr;</a>
     <a href="play/take-the-chair/" {LINK}>Take the chair &rarr;</a>
     <a href="play/exit-strategy/fifth-chair/" {LINK}>Practice swing &rarr;</a>
+  </div>
+</article>
+<article class="mt-5 flex flex-col gap-3 fl-card">
+  <h2 class="font-serif text-2xl text-slate-100">Bread or Alive</h2>
+  <p class="text-base text-slate-400 leading-relaxed">Steal the last croissant. A one-minute poolside shootout at Hôtel Miette. 18 MB, plays in your browser.</p>
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
+    <a href="play/bread-or-alive/" {LINK}>Play Bread or Alive &rarr;</a>
+    <a href="play/bread-or-alive/#scores" {LINK}>High scores &rarr;</a>
   </div>
 </article>"""
 
@@ -168,7 +177,7 @@ def main():
         f'<h2 id="{key}" class="fl-label mt-14 mb-6">{html.escape(name)}</h2>{ARCADE_LINK if key == "arcade" else ""}\n<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">\n'
         + "\n".join(card(*g) for g in games if g[0] != "exit-strategy") + "\n</div>"
         for key, name, games in GROUPS)
-    count = sum(len(g) for k, _, g in GROUPS if k not in ("trip", "studies"))
+    count = 1 + sum(len(g) for k, _, g in GROUPS if k not in ("trip", "studies"))  # + Bread or Alive's own block
     studies = sum(len(g) for k, _, g in GROUPS if k == "studies")
     main_html = f"""<main class="pt-14 share-inset">
 <section class="border-b border-line" aria-labelledby="games-heading">
