@@ -50,6 +50,11 @@
     };
   }
   function play({ arrival, passport }) {
+    // The envelope is URL input: coerce passport to the shape visit/earn/checkpoint use.
+    if (!passport || typeof passport !== "object" || Array.isArray(passport)) passport = { visited: [], stamps: [], hands: 0 };
+    if (!Array.isArray(passport.visited)) passport.visited = [];
+    if (!Array.isArray(passport.stamps)) passport.stamps = [];
+    if (typeof passport.hands !== "number" || !Number.isFinite(passport.hands)) passport.hands = 0;
     const release = captureList();
     const doors = define_DESTINATIONS_default;
     const destinations = doors.filter((d) => d.id !== arrival.route);
@@ -150,7 +155,7 @@
     if (envelope) {
       try { arrival = JSON.parse(envelope); } catch { arrival = null; }
     }
-    if (arrival && typeof arrival === "object" && !Array.isArray(arrival) && arrival.arrival && typeof arrival.arrival === "object") play(arrival);
+    if (arrival && typeof arrival === "object" && !Array.isArray(arrival) && arrival.arrival && typeof arrival.arrival === "object" && !Array.isArray(arrival.arrival)) play(arrival);
     else send("start", { id: here, search: location.search, hash: location.hash });
     window.addEventListener("load", () => send("loaded", { title: document.title }), { once: true });
   }
