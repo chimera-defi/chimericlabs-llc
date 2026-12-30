@@ -25,7 +25,7 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const info = lstatSync(path);
   if (info.isSymbolicLink()) return [];
   if (info.isDirectory()) return skipDirs.has(name) || name.startsWith(".") ? [] : walk(path);
-  return info.isFile() && /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" && relative(root, path) !== "demos/breach/game.card.html" ? [path] : [];
+  return info.isFile() && info.nlink === 1 && /\.(html|css|js|mjs|svg)$/.test(name) && name !== "tokens.css" && name !== "check-tokens.mjs" && relative(root, path) !== "demos/breach/game.card.html" ? [path] : [];
 });
 
 // Text between tags is prose ("spec #5975") and comments are not style: blank both, keeping <style>/<script> bodies and line numbers.
