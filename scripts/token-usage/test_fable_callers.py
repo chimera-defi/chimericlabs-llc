@@ -220,6 +220,21 @@ class FableFixtures(unittest.TestCase):
             self.run_main(str(self.base / "out.json"), "--merge", str(hard))
         self.assertIn("refusing hardlinked input", str(cm.exception))
 
+    def test_subagent_parent_is_the_session_file_next_to_the_subagents_dir(self):
+        project = self.tr / "proj"
+        (project / "subagents").mkdir(parents=True)
+        (project / "session.jsonl").write_text(json.dumps(
+            {"type": "assistant", "entrypoint": "cli", "timestamp": "2026-12-01T00:00:00Z",
+             "message": {"model": "claude-opus-5-5"}}) + "\n")
+        (project / "subagents" / "sub.jsonl").write_text(json.dumps(
+            {"type": "assistant", "entrypoint": "sdk-cli", "timestamp": "2026-12-02T00:00:00Z",
+             "message": {"model": "claude-fable"}}) + "\n")
+        with self.env():
+            runs, main_model, nfiles, launches = fable.transcripts()
+            by_model, inv, paths, sub_type, weekly = fable.summarize(runs, main_model)
+        self.assertEqual(inv["Claude opus-5-5 session, via Agent tool"], 1)
+        self.assertNotIn("Claude parent not mirrored session, via Agent tool", inv)
+
     def test_masked_removes_nested_keys_naming_paused_consumer(self):
         out = fable.masked({"kepler_sent_to": [["x", 1]], "ok": {"Kepler": "x", "keep": "Kepler text"}})
         self.assertNotIn("kepler", json.dumps(out).lower())
