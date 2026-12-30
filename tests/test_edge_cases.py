@@ -216,6 +216,20 @@ class MoreEdgeCases(unittest.TestCase):
             self.assertIn("missing header row", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
 
+    def test_commits_by_project_refuses_date_utc_that_is_not_ymd(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "prev.csv").write_text(
+                "project,github_repo,visibility,commits_since_2025-10_total,first_commit_all_history,"
+                "last_commit,commits_all_history_total\n")
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nproj,mine,2026-13-45,claude\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("not YYYY-MM-DD", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertFalse((root / "out.csv").exists())
+
     def test_check_wren_jobs_missing_page_exits_cleanly(self):
         import check_wren_jobs
         from unittest import mock
