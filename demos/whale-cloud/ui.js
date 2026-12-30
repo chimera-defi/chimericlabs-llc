@@ -112,6 +112,7 @@ export const mountUI = live => {
     sync();
   };
   addEventListener('keydown', e => {
+    if (e.repeat) return;
     if (e.key === 'Escape' && !panel.hidden) { setPanel(false); more.focus(); }
     const fly = e.key === 'g' || e.key === 'G';
     if (e.target !== document.body && !(fly && e.target.closest('button'))) return;
