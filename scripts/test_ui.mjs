@@ -10,6 +10,7 @@ const makeEl = id => {
     setAttribute(name, value) { this.attrs[name] = String(value); },
     getAttribute(name) { return this.attrs[name]; },
     focus() { document.activeElement = this; },
+    click() { this.onclick?.(); },
     blur() { document.activeElement = document.body; },
     setPointerCapture() {},
     closest() { return null; },
@@ -26,7 +27,8 @@ globalThis.document = {
 };
 document.activeElement = document.body;
 globalThis.matchMedia = () => ({matches: false});
-globalThis.addEventListener = () => {};
+let onKeydown;
+globalThis.addEventListener = (type, fn) => { if (type === 'keydown') onKeydown = fn; };
 
 const params = {tod: .67, azimuth: null, elevation: null, cover: .5, wind: 1, bearing: 0, cam: 'orbit', cut: 0, nightBlend: null, auroraGain: null};
 const live = {
@@ -50,4 +52,14 @@ els.sun.onclick();
 assert.match(hint(), /Drag to move the sun/, 'Sun explains sun drag');
 els.ride.onclick();
 assert.match(hint(), /Steer/, 'Ride explains steering');
-console.log('ui hint follows the active camera mode');
+els.orbit.onclick();
+const key = (k, repeat = false) => onKeydown({ key: k, repeat, target: document.body, preventDefault() {} });
+key(' ');
+assert.equal(live.playing, false, 'Space pauses playback');
+key(' ', true);
+assert.equal(live.playing, false, 'holding Space does not toggle playback again');
+key('g');
+assert.equal(params.cam, 'fly', 'G enters Fly');
+key('g', true);
+assert.equal(params.cam, 'fly', 'holding G does not toggle Fly again');
+console.log('ui hint follows the active camera mode and shortcuts ignore key repeat');
