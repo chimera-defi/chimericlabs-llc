@@ -146,7 +146,11 @@
     button.onclick = () => v.open(record(), "pier");
   }
   if (window !== parent) {
-    if (envelope) play(JSON.parse(envelope));
+    let arrival = null;
+    if (envelope) {
+      try { arrival = JSON.parse(envelope); } catch { arrival = null; }
+    }
+    if (arrival && typeof arrival === "object" && !Array.isArray(arrival) && arrival.arrival && typeof arrival.arrival === "object") play(arrival);
     else send("start", { id: here, search: location.search, hash: location.hash });
     window.addEventListener("load", () => send("loaded", { title: document.title }), { once: true });
   }
