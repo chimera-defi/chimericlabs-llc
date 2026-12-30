@@ -138,6 +138,9 @@ def main():
         text = {"body": body, "foot": foot}[part]
         text = re.sub(r'href="(index\.html|portfolio\.html|research\.html)', r'href="../\1', text)
         text = text.replace(' aria-current="page"', "").replace('href="../games/"', 'href="./" aria-current="page"').replace('href="games/"', 'href="./" aria-current="page"')
+        # research.html marks itself active by colour too; move that to Games
+        on, off = "sm:text-sm text-slate-200 transition-colors", "sm:text-sm text-slate-400 hover:text-slate-200 transition-colors"
+        text = text.replace(on, off).replace(f'aria-current="page" class="site-nav-link inline-flex min-h-11 min-w-11 items-center {off}', f'aria-current="page" class="site-nav-link inline-flex min-h-11 min-w-11 items-center {on}')
         body, foot = (text, foot) if part == "body" else (body, text)
     sections = "\n".join(
         f'<h2 id="{key}" class="fl-label mt-14 mb-6">{html.escape(name)}</h2>{ARCADE_LINK if key == "arcade" else ""}\n<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">\n'
