@@ -177,7 +177,7 @@ def main():
         f'<h2 id="{key}" class="fl-label mt-14 mb-6">{html.escape(name)}</h2>{ARCADE_LINK if key == "arcade" else ""}\n<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">\n'
         + "\n".join(card(*g) for g in games if g[0] != "exit-strategy") + "\n</div>"
         for key, name, games in GROUPS)
-    count = sum(len(g) for k, _, g in GROUPS if k not in ("trip", "studies"))
+    count = 1 + sum(len(g) for k, _, g in GROUPS if k not in ("trip", "studies"))  # + Bread or Alive's own block
     studies = sum(len(g) for k, _, g in GROUPS if k == "studies")
     main_html = f"""<main class="pt-14 share-inset">
 <section class="border-b border-line" aria-labelledby="games-heading">
