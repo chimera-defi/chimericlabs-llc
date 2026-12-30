@@ -142,6 +142,7 @@ def feature():
   <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
     <a href="{href}" {LINK}>Play Exit Strategy &rarr;</a>
     <a href="play/take-the-chair/" {LINK}>Take the chair &rarr;</a>
+    <a href="play/exit-strategy/fifth-chair/" {LINK}>Practice swing &rarr;</a>
   </div>
 </article>"""
 
