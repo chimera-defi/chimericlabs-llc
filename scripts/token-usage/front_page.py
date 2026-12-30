@@ -347,5 +347,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, TypeError, StopIteration, IndexError, csv.Error) as error:
+    except (OSError, ValueError, KeyError, TypeError, StopIteration, IndexError, ZeroDivisionError, csv.Error) as error:
         sys.exit(f"front_page: {type(error).__name__}: {error}")
