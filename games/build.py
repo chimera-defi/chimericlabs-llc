@@ -179,7 +179,18 @@ def main():
 </section>
 </main>
 """
-    (HERE / "index.html").write_text(head + "</head>\n\n" + body + main_html + foot)
+    page = head + "</head>\n\n" + body + main_html + foot
+    old = (HERE / "index.html").read_text() if (HERE / "index.html").is_file() else ""
+    share_meta = re.search(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", old, re.DOTALL)
+    share_bar = re.search(r"<!-- share:bar -->.*?<!-- /share:bar -->\n?", old, re.DOTALL)
+    if share_meta and "share:meta" not in page:
+        page = page.replace("</head>", share_meta.group(0) + "</head>", 1)
+    if share_bar and "share:bar" not in page:
+        for anchor in ("</main>", "<footer", "</body>"):
+            if anchor in page:
+                page = page.replace(anchor, share_bar.group(0) + anchor, 1)
+                break
+    (HERE / "index.html").write_text(page)
     print(count, "games,", studies, "studies")
 
 
