@@ -244,5 +244,36 @@ class RefreshSymlinkGuards(unittest.TestCase):
                 self.assertIn("refusing symlinked", p.stderr)
 
 
+    def test_refresh_refuses_hardlinked_generator_output(self):
+        for name in ("index.html", "data.json"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as d:
+                tmp = Path(d)
+                home, src = tmp / "home", tmp / "src"
+                acq, page = src / "dashboard-v3-20261031", src / "dashboard-v5-20261031"
+                home.mkdir(); acq.mkdir(parents=True); page.mkdir(parents=True)
+                marker = tmp / "ran"
+                (acq / "refresh.sh").write_text('#!/usr/bin/env bash\nprintf ran > "$MARKER"\nexit 1\n')
+                (acq / "refresh.sh").chmod(0o755)
+                for script in ("build_v5.py", "check_v5.py", "public_leak_scan.py", "site_shell.py", "codex_daily.py"):
+                    (page / script).write_text("")
+                git = ["git", "-C", str(page), "-c", "user.name=t", "-c", "user.email=t@x"]
+                subprocess.run(git[:3] + ["init", "-q"], check=True)
+                subprocess.run(git + ["add", "-A"], check=True)
+                subprocess.run(git + ["commit", "-qm", "init"], check=True)
+                repo = tmp / "repo"
+                (repo / "scripts/token-usage").mkdir(parents=True)
+                shutil.copy2(ROOT / "scripts/token-usage/refresh.sh", repo / "scripts/token-usage/refresh.sh")
+                (page / "public").mkdir()
+                victim = tmp / "victim"
+                victim.write_text("untouched\n")
+                os.link(victim, page / "public" / name)
+                env = dict(os.environ, HOME=str(home), TOKEN_USAGE_SRC=str(src), MARKER=str(marker))
+                p = subprocess.run(["bash", str(repo / "scripts/token-usage/refresh.sh")],
+                                   env=env, capture_output=True, text=True)
+                self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertFalse(marker.exists(), "refresh ran before refusing the hardlinked output")
+                self.assertIn("refusing hardlinked generator output", p.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
