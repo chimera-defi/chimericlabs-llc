@@ -112,11 +112,12 @@ export const mountUI = live => {
     sync();
   };
   addEventListener('keydown', e => {
+    if (e.key === ' ' && p.cam !== 'ride' && e.target === document.body) e.preventDefault();
     if (e.repeat) return;
     if (e.key === 'Escape' && !panel.hidden) { setPanel(false); more.focus(); }
     const fly = e.key === 'g' || e.key === 'G';
     if (e.target !== document.body && !(fly && e.target.closest('button'))) return;
-    if (e.key === ' ' && p.cam !== 'ride') { e.preventDefault(); play.click(); }
+    if (e.key === ' ' && p.cam !== 'ride') play.click();
     if (fly) setCam(p.cam === 'fly' ? 'orbit' : 'fly');
   });
 
