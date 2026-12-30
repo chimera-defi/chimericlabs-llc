@@ -61,6 +61,9 @@ def load(text):
         sys.exit(f"portfolio.html: repo-snapshot is not valid JSON: {error}")
     if not isinstance(snap, dict) or not isinstance(snap.get("repos"), list):
         sys.exit("portfolio.html: repo-snapshot has no repos list")
+    as_of = snap.get("as_of")
+    if not isinstance(as_of, str) or not as_of:
+        sys.exit("portfolio.html: repo-snapshot has no as_of date")
     for i, repo in enumerate(snap["repos"]):
         bad_size = isinstance(repo, dict) and "size" in repo and (not isinstance(repo.get("size"), int) or isinstance(repo.get("size"), bool))
         bad_fork = isinstance(repo, dict) and "fork" in repo and not isinstance(repo.get("fork"), bool)
