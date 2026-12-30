@@ -602,7 +602,7 @@ def main():
         sys.exit(f"research/agent-swarm-speed/index.html: {error}")
     try:
         new = build()
-    except (KeyError, TypeError, IndexError, ZeroDivisionError, AssertionError) as error:
+    except (KeyError, TypeError, IndexError, ZeroDivisionError, AssertionError, ValueError) as error:
         sys.exit(f"research/agent-swarm-speed/data.json: {error or 'bad data'}")
     if args.check:
         if bare(old) != bare(new):
