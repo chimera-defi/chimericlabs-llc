@@ -264,9 +264,10 @@ THE SOFTWARE.
    }
   }
  }
- addEventListener('message',e=>{
-  if(e.source!==parent||e.data?.line!==1||e.data.kind!=='intermission')return
-  paused=e.data.paused
+  const origin = location.protocol === 'file:' ? '*' : location.origin
+  addEventListener('message',e=>{
+   if(e.source!==parent||e.origin!==location.origin&&!(origin==='*'&&e.origin==='null')||e.data?.line!==1||e.data.kind!=='intermission')return
+   paused=e.data.paused
   if(paused){
    for(const c of contexts)if(c.state==='running'){audible.add(c);c.suspend().catch(()=>{})}
    for(const video of document.querySelectorAll('audio,video'))if(!video.paused){audible.add(video);video.pause()}

@@ -125,6 +125,27 @@ def card(slug, title, line):
 </article>"""
 
 
+def feature():
+    """Exit Strategy leads the page (ASKS 1163); its card is this block, not a second one in Big games."""
+    href = HREF["exit-strategy"]
+    return f"""<article class="mt-8 flex flex-col gap-4 fl-card">
+  <a href="{href}"><img src="shots/exit-strategy-run.jpg" alt="Exit Strategy: a chain of office chairs racing down a San Francisco street at dusk" width="1280" height="800" class="block w-full h-auto border border-line"></a>
+  <h2 class="font-serif text-3xl sm:text-4xl text-slate-50">Exit Strategy</h2>
+  <p class="text-base text-slate-400 leading-relaxed">A physics chase down the hills of San Francisco. Three levels:</p>
+  <ul class="list-disc pl-5 text-base text-slate-400 leading-relaxed">
+    <li>The ferry run: pick up three cofounders and catch the last ferry.</li>
+    <li>Series B: a night run to catch the last cable car home. Its button is on the title screen.</li>
+    <li>Demo Day: the west side street and its investor gongs. Its button is on the title screen.</li>
+  </ul>
+  <p class="text-base text-slate-400 leading-relaxed">Keys: arrows steer, Space boosts, Down drifts, F flies in Free ride. Phone: drag to steer, hold the bolt to boost, Drift button.</p>
+  <p class="text-xs text-slate-400 leading-relaxed">{NOTES["exit-strategy"]}</p>
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
+    <a href="{href}" {LINK}>Play Exit Strategy &rarr;</a>
+    <a href="play/take-the-chair/" {LINK}>Take the chair &rarr;</a>
+  </div>
+</article>"""
+
+
 def main():
     site = (HERE.parent / "research.html").read_text()
     head = site[:site.index('<script type="application/ld+json"')]
@@ -138,10 +159,13 @@ def main():
         text = {"body": body, "foot": foot}[part]
         text = re.sub(r'href="(index\.html|portfolio\.html|research\.html)', r'href="../\1', text)
         text = text.replace(' aria-current="page"', "").replace('href="../games/"', 'href="./" aria-current="page"').replace('href="games/"', 'href="./" aria-current="page"')
+        # research.html marks itself active by colour too; move that to Games
+        on, off = "sm:text-sm text-slate-200 transition-colors", "sm:text-sm text-slate-400 hover:text-slate-200 transition-colors"
+        text = text.replace(on, off).replace(f'aria-current="page" class="site-nav-link inline-flex min-h-11 min-w-11 items-center {off}', f'aria-current="page" class="site-nav-link inline-flex min-h-11 min-w-11 items-center {on}')
         body, foot = (text, foot) if part == "body" else (body, text)
     sections = "\n".join(
         f'<h2 id="{key}" class="fl-label mt-14 mb-6">{html.escape(name)}</h2>{ARCADE_LINK if key == "arcade" else ""}\n<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">\n'
-        + "\n".join(card(*g) for g in games) + "\n</div>"
+        + "\n".join(card(*g) for g in games if g[0] != "exit-strategy") + "\n</div>"
         for key, name, games in GROUPS)
     count = sum(len(g) for k, _, g in GROUPS if k not in ("trip", "studies"))
     studies = sum(len(g) for k, _, g in GROUPS if k == "studies")
@@ -149,6 +173,7 @@ def main():
 <section class="border-b border-line" aria-labelledby="games-heading">
 <div class="mx-auto max-w-6xl px-5 sm:px-8 py-[calc(var(--section-y)/2)]">
 <h1 id="games-heading" class="break-words font-serif text-3xl sm:text-5xl text-slate-50">Games</h1>
+{feature()}
 <p class="mt-5 text-slate-400 leading-relaxed max-w-xl">{count} games and {studies} playable studies built by our Astra agents, free to play in your browser. The big 3D ones are large downloads and run best on a computer.</p>
 {sections}
 </div>

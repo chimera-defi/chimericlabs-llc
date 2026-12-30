@@ -43,13 +43,27 @@ def change(a, b, key):
 def batch_line(batch):
     """The live A/B of the "batch your tool calls" line; the range is a normal 95% range for the gap."""
     a, b = batch["with"], batch["without"]
-    p, q = a["ok"] / a["jobs"], b["ok"] / b["jobs"]
-    half = 1.96 * (p * (1 - p) / a["jobs"] + q * (1 - q) / b["jobs"]) ** 0.5
+    jobs_a, jobs_b = int(a["jobs"]), int(b["jobs"])
+    ok_a, ok_b = int(a["ok"]), int(b["ok"])
+    seconds_a, seconds_b = float(a["seconds"]), float(b["seconds"])
+    merged_a, merged_b = int(a["merged"]), int(b["merged"])
+    if min(jobs_a, jobs_b) <= 0:
+        raise ValueError("batch jobs must be positive")
+    for arm, jobs_n, ok_n, merged_n in (("with", jobs_a, ok_a, merged_a), ("without", jobs_b, ok_b, merged_b)):
+        if not 0 <= ok_n <= jobs_n:
+            raise ValueError(f"batch {arm} ok count out of range")
+        if not 0 <= merged_n <= jobs_n:
+            raise ValueError(f"batch {arm} merged count out of range")
+    for raw, n in ((a["jobs"], jobs_a), (a["ok"], ok_a), (a["merged"], merged_a), (b["jobs"], jobs_b), (b["ok"], ok_b), (b["merged"], merged_b)):
+        if float(raw) != n:
+            raise ValueError("batch counts must be whole numbers")
+    p, q = ok_a / jobs_a, ok_b / jobs_b
+    half = 1.96 * (p * (1 - p) / jobs_a + q * (1 - q) / jobs_b) ** 0.5
     return (f'Skip a “batch your tool calls” line. We tried it on live build jobs, picked at random to get it or not. '
-            f'With the line, {100 * p:.0f}% succeeded ({a["jobs"]} jobs). Without it, {100 * q:.0f}% did ({b["jobs"]} jobs). '
+            f'With the line, {100 * p:.0f}% succeeded ({jobs_a} jobs). Without it, {100 * q:.0f}% did ({jobs_b} jobs). '
             f'On success, the 95% range puts the line {100 * (q - p - half):.0f} to {100 * (q - p + half):.0f} points worse. '
-            f'Jobs with it averaged {a["seconds"]} seconds, against {b["seconds"]} without. '
-            f'We merged the work of {100 * a["merged"] / a["jobs"]:.0f}% with it and {100 * b["merged"] / b["jobs"]:.0f}% without. '
+            f'Jobs with it averaged {seconds_a:.0f} seconds, against {seconds_b:.0f} without. '
+            f'We merged the work of {100 * merged_a / jobs_a:.0f}% with it and {100 * merged_b / jobs_b:.0f}% without. '
             'We removed the line.')
 
 
@@ -596,7 +610,7 @@ def main():
         sys.exit(f"research/agent-swarm-speed/index.html: {error}")
     try:
         new = build()
-    except (KeyError, TypeError, IndexError, ZeroDivisionError, AssertionError) as error:
+    except (KeyError, TypeError, IndexError, ZeroDivisionError, AssertionError, ValueError) as error:
         sys.exit(f"research/agent-swarm-speed/data.json: {error or 'bad data'}")
     if args.check:
         if bare(old) != bare(new):

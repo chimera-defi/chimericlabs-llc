@@ -36,10 +36,10 @@ class TokenFrontPage(unittest.TestCase):
 
     def test_numbers_follow_the_data_and_sections_keep_their_ids(self):
         d = copy.deepcopy(DATA)
-        d["composition"]["claude"]["total"] = 70_000_000_000
+        d["composition"]["claude"]["total"] = 900_000_000_000  # must stay above the live ledger total
         d["audit"]["subagent"]["percent"] = 12.3
         text = front_page.build(d, DEEPSEEK)
-        assert "70.0B" in text and "12.3%" in text and "87.7%" in text
+        assert "900.0B" in text and "12.3%" in text and "87.7%" in text
         ids = re.findall(r'<section class="part" id="([^"]+)"', text)
         assert ids == ["hero", "composition", "sessions", "model-weeks", "changes", "method", "sources"]
         assert re.findall(r'<li><a href="#([^"]+)"', text) == ids
