@@ -1,4 +1,4 @@
-<!-- allow-numbers: 0 1 2 3 4 6 18 55 5.0 2.5 3.5 3999 5.3 4.1 -->
+<!-- allow-numbers: 0 1 2 3 4 6 18 29 35 36 47 51 55 60 63 75 78 96 98 100 122 172 190 253 300 5.0 2.5 3.5 3999 5.3 4.1 -->
 
 <!-- block: title -->
 How we taught an open model a new language
@@ -277,7 +277,7 @@ Learn by trial and reward
 Now it writes its own answers. Reward is 1 if every test passes, otherwise 0.
 
 <!-- block: s9_did -->
-We started RL on whole programs, continuing from round 4.
+We ran RL on whole programs, continuing from round 4. It stopped at its time limit of 36 hours, after step 78. The 300 problems are public ones, kept aside to score this run.
 
 <!-- block: s9_learned -->
 Show good examples first, then let it practise. That is the order we chose.
@@ -294,8 +294,27 @@ Reward what passes
 <!-- block: rl_4 -->
 Adjust the adapter
 
+<!-- block: rl_chart -->
+First RL run: whole programs solved out of 300, answering at once, no manual
+
+<!-- block: rl_before -->
+After round 4
+
+<!-- block: rl_after -->
+After the RL run
+
 <!-- block: rl_status -->
-{{rl_line}}
+The control run is not scored yet. So we cannot say how much of this gain is reinforcement learning and how much is extra practice.
+
+<!-- block: rl_more -->
+Other scores
+
+<!-- block: rl_others -->
+- With the manual, on the first 100 of those problems: 29 before, 35 after.
+- Tasks RL practised on: 172 before, 190 after, of 253.
+- New tasks of the same kind: 47 before, 51 after, of 75.
+- Small functions: 98 before, 96 after, of 122. No real change.
+- Python: 60 before, 63 after, of 100. No real change.
 
 <!-- block: wrong_title -->
 What went wrong, and what we changed

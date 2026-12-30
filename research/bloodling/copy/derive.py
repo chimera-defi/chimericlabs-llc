@@ -30,9 +30,8 @@ def derive(data, need):
             f["r%d_p%d" % (i, j)] = str(v)
             f["w_r%d_p%d" % (i, j)] = pct(v)
     rl = data["rl"]
-    if rl:
-        need(set(rl) >= {"solved", "of", "before", "source"}, "rl needs solved, of, before and source")
-        f["rl_line"] = "%d of %d whole programs after reinforcement learning. %d before it." % (rl["solved"], rl["of"], rl["before"])
-    else:
-        f["rl_line"] = "No score yet. The first run started on %s." % data["rl_started"]
+    need(set(rl or ()) >= {"solved", "of", "before", "source"}, "rl needs solved, of, before and source")
+    for k, v in (("before", rl["before"]), ("after", rl["solved"])):
+        f["rl_" + k] = str(v)
+        f["w_rl_" + k] = pct(v, rl["of"])
     return f
