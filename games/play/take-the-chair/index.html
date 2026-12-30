@@ -20,8 +20,8 @@ h1,h2,.logo,.buttons button,#premiere,nav button,.cut b{font:var(--face);text-tr
 h1,h2,p{margin:0}
 header,.hero,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{border-bottom:1px solid var(--line);padding-bottom:16px}
-.logo{padding:5px 13px 7px;background:var(--accent);font-size:clamp(22px,3.8vmin,39px);transform:rotate(-3deg);border:2px solid #ff7756}
-.edition,footer,#time,.cut small,#playing{font:bold clamp(11px,1.52vmin,16px)/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
+.logo{padding:5px 13px 7px;background:var(--accent);color:var(--deep);font-size:clamp(22px,3.8vmin,39px);transform:rotate(-3deg);border:2px solid #ff7756}
+.edition,footer,#time,.cut small,#playing{font:bold clamp(12px,1.52vmin,16px)/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
 .edition{display:flex;align-items:center;gap:10px;color:var(--sea)}
 .edition i{background:currentColor;width:.83em;height:.83em;box-shadow:0 0 .99em #48ffd37a;border-radius:50%}
 .hero{margin:clamp(11px,2.1vh,28px) 0 clamp(20px,3vh,38px)}
@@ -37,7 +37,7 @@ video,#surface,#cover{position:absolute;inset:0;width:100%;height:100%;border:0;
 #premiere{position:absolute;left:4%;bottom:7%;font-size:clamp(25px,3.5vmin,49px);padding:.38em .82em;background:var(--cream);color:var(--deep);display:flex;gap:.38em;align-items:center;box-shadow:0 5px var(--accent),0 9px 18px #01101c5e;transform:skew(-9deg)}
 #premiere svg{color:var(--accent);width:.79em}
 #playing{position:absolute;left:4%;bottom:6%;color:var(--cream);background:var(--deep);font-size:clamp(13px,1.9vmin,21px);padding:.56em .7em;pointer-events:none}
-.transport{position:relative;display:flex;align-items:center;gap:13px;padding:2px 0;margin:3px -8px 8px}
+.transport{position:relative;display:flex;align-items:center;gap:13px;padding:2px 0;margin:3px 0 8px}
 .transport button{font-size:22px;height:44px;width:44px;flex-shrink:0}
 .rail{flex:1;position:relative;min-width:62px;height:44px;display:grid;align-items:center;--split:0%}
 #track{height:6px;position:relative;margin:0 9px;background:linear-gradient(to right,var(--accent) var(--split),#476272 var(--split))}
@@ -49,14 +49,14 @@ video,#surface,#cover{position:absolute;inset:0;width:100%;height:100%;border:0;
 .buttons{display:flex;gap:clamp(12px,1.75vw,24px);padding:0 6px}
 .buttons button{min-height:47px;font-size:clamp(26px,4.2vmin,54px);transform:skew(-10deg);padding:.32em .62em .39em}
 .buttons svg{width:.75em}
-#jump{flex:1.61;background:var(--accent);box-shadow:0 .114em #b63220}
+#jump{flex:1.61;background:var(--accent);color:var(--deep);box-shadow:0 .114em #b63220}
 #print{flex:1;color:var(--sea);font-size:clamp(20px,3.1vmin,38px);box-shadow:inset 0 0 0 2px currentColor}
 #notice{color:#c1d9df;font-size:clamp(13px,1.69vmin,18px);margin:18px 0 6px;text-align:center;min-height:1.4em}
 aside{min-width:0;display:flex;flex-direction:column}
 h2{font-size:clamp(20px,3.5vmin,39px);margin:0 0 15px}
 #cuts{display:grid;grid-template-rows:repeat(4,1fr);gap:10px;flex:1;padding-bottom:8px}
 .cut{width:100%;min-width:0;display:grid;grid-template-columns:31% 1fr;gap:clamp(9px,1.4vw,26px);text-align:left;border-top:1px solid var(--line);position:relative;padding:11px 0 3px}
-.cut small{color:var(--muted);font-size:clamp(11px,1.55vmin,16px);display:block;letter-spacing:.03em}
+.cut small{color:var(--muted);font-size:clamp(12px,1.55vmin,16px);display:block;letter-spacing:.03em}
 .cut b{font-size:clamp(24px,3.4vmin,44px);display:block;margin:.19em 0;white-space:nowrap}
 .cut span{display:block;color:#c1d9df;font-size:clamp(13px,1.72vmin,18px);line-height:1.27}
 .thumb{position:relative;width:100%;height:100%;overflow:hidden;box-shadow:0 5px 15px #03101b8c}
@@ -64,11 +64,11 @@ h2{font-size:clamp(20px,3.5vmin,39px);margin:0 0 15px}
 .cut:nth-child(1) img{object-position:56% center}
 .cut[aria-current=true] small,.cut[aria-current=true] b,footer i{color:var(--sea)}
 .cut[aria-current=true] .thumb{outline:2px solid var(--sea)}
-footer{color:var(--muted);margin:clamp(13px,2.75vh,28px) 0 9px;padding-top:16px;border-top:1px solid var(--line);font-size:clamp(10px,1.4vmin,17px)}
+footer{color:var(--muted);margin:clamp(13px,2.75vh,28px) 0 9px;padding-top:16px;border-top:1px solid var(--line);font-size:clamp(12px,1.4vmin,17px)}
 footer i{font-style:normal;padding:0 .36em}
 #game{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;background:#08151f}
 nav{padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));padding-top:max(env(safe-area-inset-top),6px);text-align:right}
-nav button{background:var(--accent);font-size:22px;padding:7px 14px;min-width:max-content;min-height:38px}
+nav button{background:var(--accent);color:var(--deep);font-size:22px;padding:7px 14px;min-width:max-content;min-height:44px}
 nav span{font-size:clamp(14px,1.9vmin,20px);color:var(--cream)}
 #stage{min-height:0;flex:1;position:relative}
 #stage iframe,#wait{width:100%;height:100%;inset:0;position:absolute;border:0}
@@ -90,16 +90,15 @@ body.inside{overflow:hidden}
  aside{margin-top:22px}
  #cuts{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:10px 18px}
  .cut{grid-template-columns:30% auto;justify-content:stretch;gap:10px;padding:10px 0}
- .cut small{font-size:10px}
  .cut b{font-size:clamp(18px,4.9vw,29px)}
  .cut span{font-size:13px}
  h2{font-size:24px;margin-bottom:12px}
- .transport{gap:4px;padding-top:0;margin:0 -8px 5px}
+ .transport{gap:4px;padding-top:0;margin:0 0 5px}
  .transport button{font-size:20px}
  .buttons button{padding-inline:.43em}
  #notice{margin:16px 0 0}
 }
-@media(max-width:550px){
+@media(max-width:620px){
  .hero{display:block}
  h1{font-size:clamp(41px,12.8vw,68px)}
  .hero p{max-width:405px;margin-top:12px;font-size:15px;line-height:1.34}
@@ -107,39 +106,47 @@ body.inside{overflow:hidden}
  .cut span{font-size:12px}
  .buttons{gap:11px}
  .buttons button{min-height:45px}
- .edition{font-size:10px;letter-spacing:.04em}
- footer{letter-spacing:.035em}
+ .edition{letter-spacing:.04em}
+ footer{letter-spacing:.025em;flex-wrap:wrap}
 }
 @media(max-width:375px){
  #cuts{gap:6px 12px}
  .cut{gap:7px}
  #time{font-size:12px}
  .hero p{font-size:14px}
- .cut small{font-size:9px}
+ .cut small{letter-spacing:0}
  .buttons button{font-size:22px}
  #print{font-size:18px}
  #notice{font-size:12px}
  header{gap:8px}
+ .logo{white-space:nowrap;font-size:20px;padding-inline:8px}
+ .edition{gap:6px;letter-spacing:0}
 }
 @media(max-height:500px) and (orientation:landscape){
- main{padding-top:8px;width:96vw}
+ main{padding:8px 0 0;width:96vw}
  header{display:none}
- .hero{margin:0 0 10px}
+ .hero{display:flex;margin:0 0 10px}
  h1{font-size:6.4vh}
- .hero p{max-width:70%;font-size:12px}
+ .hero p{max-width:70%;font-size:12px;margin:0}
  .layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(188px,1fr);gap:23px}
  .theatre{position:relative}
- .screen{max-height:62vh}
- .transport{margin:-1px -6px 2px;gap:7px}
+ .screen{max-height:min(62vh,max(144px,100svh - 171px))}
+ .transport{margin:-1px 0 2px;gap:7px}
  .transport button{font-size:18px;height:36px;width:36px}
  #print,.buttons button{font-size:20px;min-height:34px}
  #premiere{font-size:20px}
- #notice,footer,.cut span{display:none}
+ #notice,footer,.cut span span{display:none}
  aside{margin:0}
  h2{font-size:21px;margin:0 0 7px}
  #cuts{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:7px}
- .cut{padding:7px 0 0;grid-template-columns:26% auto;gap:12px}
- .cut b{font-size:23px}
+ .cut{padding:7px 0 0;grid-template-columns:26% minmax(0,1fr);gap:12px}
+ .cut b{font-size:clamp(18px,2.65vw,24px)}
+}
+@media(max-height:360px) and (orientation:landscape){
+ .hero{margin-bottom:5px}
+ .screen{max-height:min(58vh,max(137px,100svh - 180px))}
+ #cuts{gap:4px}
+ .cut{padding-top:4px}
 }
 
 @media (min-width:791px) and (min-aspect-ratio:6/5) and (max-height:900px) and (min-height:501px){
@@ -148,7 +155,7 @@ body.inside{overflow:hidden}
  .hero{margin:1.75vh 0 2.8vh}
  .hero h1{font-size:min(6.7vw,9.3vh)}
  .hero p{font-size:clamp(14px,1.98vh,18px)}
- .transport{padding:0;margin:0 -8px 6px}
+ .transport{padding:0;margin:0 0 6px}
  .transport button{height:40px}
  #notice{margin:13px 0 0}
  h2{margin-bottom:11px}
@@ -174,11 +181,12 @@ body.inside{overflow:hidden}
 #address{width:100%;margin-top:5px;border:1px solid var(--sea);padding:9px;color:var(--cream);background:var(--deep);font-size:16px}
 @media (max-width:980px) and (min-height:501px){
  .share{margin-top:10px;display:grid;justify-items:center;gap:0}
+ #link{min-height:44px}
  .share:has(#link:not([hidden])){justify-content:center}
 }
 @media (max-height:500px) and (orientation:landscape){
  .share{margin-top:7px;gap:7px}
- .share #notice{display:block;font-size:11px;text-align:left}
+ .share #notice{display:block;font-size:12px;text-align:left}
  #link{font-size:13px}
 }
 </style>
