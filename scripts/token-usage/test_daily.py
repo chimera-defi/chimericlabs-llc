@@ -335,6 +335,17 @@ class Daily(unittest.TestCase):
         with open(self.o, "w", newline="") as fh:
             csv.writer(fh).writerows(rows)
 
+    def test_validate_rejects_loc_daily_after_the_table_range(self):
+        d = json.load(open(self.j))
+        d["loc"]["daily"] = [
+            {"date": "2026-09-29", "actor": "all", "added": 1, "removed": 1},
+            {"date": "2026-10-04", "actor": "all", "added": 1, "removed": 1},
+        ]
+        json.dump(d, open(self.j, "w"))
+        errors, warnings = validate_daily.validate(self.o, self.j, legacy=True)
+        self.assertTrue(any("loc.daily" in e and "2026-10-04" in e for e in errors), errors)
+        self.assertTrue(any("pre-window" in w and "1 days" in w for w in warnings), warnings)
+
     def test_validate_rejects_invalid_day_status_before_the_last_row(self):
         def change(header, rows):
             i = header.index("day_status")

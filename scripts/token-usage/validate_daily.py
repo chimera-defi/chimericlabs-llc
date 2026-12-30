@@ -144,10 +144,12 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
     for name, ds in series.items():
         if not ds:
             continue
-        outside = [x for x in ds if x < dates[0] or x > dates[-1]]
-        if outside and name == "loc.daily":
-            warnings.append(f"loc.daily keeps {len(outside)} days of pre-window history (ignored)")
-        elif outside:
+        before = [x for x in ds if x < dates[0]]
+        after = [x for x in ds if x > dates[-1]]
+        if before and name == "loc.daily":
+            warnings.append(f"loc.daily keeps {len(before)} days of pre-window history (ignored)")
+        outside = after if name == "loc.daily" else before + after
+        if outside:
             errors.append(f"{name} has dates outside the table range: {outside[:5]}")
         if name != "loc.daily" and set(ds) != set(dates):
             gap = sorted(set(dates) - set(ds))
