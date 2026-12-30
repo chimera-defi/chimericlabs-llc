@@ -136,6 +136,13 @@ class Sweep(unittest.TestCase):
                 day = build_daily.load_commits(path, "2026-10-02", "2026-10-02")["2026-10-02"]
             self.assertEqual((day["commits_landed"], day["commits_all_refs"]), (1, 2))
 
+    def test_empty_commits_csv_reports_instead_of_traceback(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            open(path, "w").close()
+            with self.assertRaises(ValueError):
+                build_daily.load_commits(path, "2026-10-02", "2026-10-02")
+
 
 def commit_row(sha, d, added, removed, files=1, tools="", on_main=1, merge=False, scope="operator", project="p"):
     r = dict.fromkeys(["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject", "coauthors"], "")
