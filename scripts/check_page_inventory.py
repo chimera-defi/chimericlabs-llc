@@ -30,7 +30,10 @@ from safe_write import write_text
 
 BLOCKS = ("table", "svg", "figure")
 def git(repo, *args):
-    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True).stdout
+    run = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(f"check_page_inventory: git {' '.join(args[:3])} failed: {run.stderr.strip()[:200]}")
+    return run.stdout
 def resolves(repo, rev):
     return subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", rev + "^{commit}"],
                           capture_output=True, text=True).returncode == 0
@@ -122,12 +125,31 @@ def losses(old, new):
     return out
 
 
+class SameHost(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to the same host, scheme included, so an open redirect cannot send the check elsewhere."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        here, there = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if there.scheme not in ("http", "https") or (there.hostname or "").lower() != (here.hostname or "").lower():
+            return None
+        port = lambda u: u.port or {"http": 80, "https": 443}[u.scheme]
+        if there.scheme != here.scheme:
+            if not (here.scheme == "http" and there.scheme == "https") or (there.port not in (None, 443) and there.port != here.port):
+                return None
+        elif port(there) != port(here):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(SameHost())
+
+
 def fetch(url):
     """The page text, None when the server says it is not there, or the error."""
     req = urllib.request.Request(url, headers={"User-Agent": "content-check", "Cache-Control": "no-cache"})
     for attempt in (1, 2):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with OPENER.open(req, timeout=60) as r:
                 return r.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             if e.code in (404, 410):
@@ -141,6 +163,22 @@ def fetch(url):
 
 def drawn(url):
     """The page after its scripts have run, from headless Chrome, or an OSError."""
+    try:
+        probe = OPENER.open(urllib.request.Request(url, headers={"User-Agent": "content-check", "Cache-Control": "no-cache"}), timeout=60)
+    except urllib.error.HTTPError as e:
+        if e.code in (301, 302, 303, 307, 308):
+            return OSError(f"redirects off site: {url}")
+        probe = None
+    except OSError:
+        probe = None
+    if probe is not None:
+        try:
+            final = urllib.parse.urlsplit(probe.geturl())
+            here = urllib.parse.urlsplit(url)
+            if (final.hostname or "").lower() != (here.hostname or "").lower() or final.port != here.port:
+                return OSError(f"redirects off site: {url}")
+        finally:
+            probe.close()
     try:
         r = subprocess.run(["google-chrome", "--headless=new", "--disable-gpu", "--virtual-time-budget=10000",
                             "--dump-dom", url], capture_output=True, text=True, errors="replace", timeout=120)
@@ -167,6 +205,14 @@ def live(argv):
             state = json.load(f)
     except FileNotFoundError:
         state = {"pages": {}}
+    except ValueError as error:
+        sys.exit(f"check_page_inventory live: baseline {a.baseline} is not JSON: {error}")
+    if not isinstance(state, dict) or not isinstance(state.get("pages"), dict) \
+            or not isinstance(state.get("seen", []), list) or not isinstance(state.get("told", []), list):
+        sys.exit(f"check_page_inventory live: baseline {a.baseline} has the wrong shape")
+    for path, page in state["pages"].items():
+        if not isinstance(page, dict) or not isinstance(page.get("titles"), list) or any(k not in page for k in EXACT + LOOSE):
+            sys.exit(f"check_page_inventory live: baseline page {path} has the wrong shape")
     pages, seen, told = state["pages"], set(state.get("seen", [])), set(state.get("told", []))
     found = {}
     sitemap = fetch(root + "sitemap.xml")
@@ -204,8 +250,8 @@ def live(argv):
         note = (f"Content check: {len(due)} live page(s) lost content or cannot be checked. Restore, or if meant "
                 "run --accept PATH. " + " | ".join(f"{n}: {found[n]}" for n in due[:5]))
         try:
-            delivered = subprocess.run(["crss", "send", a.notify, note]).returncode == 0
-        except OSError:
+            delivered = subprocess.run(["crss", "send", a.notify, note], timeout=60).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
             delivered = False
         if delivered:
             told |= set(due)  # an undelivered alert is retried next run
@@ -225,7 +271,7 @@ def main():
     for rev in (a.base, a.head):
         if not resolves(a.repo, rev):
             sys.exit(f"check_page_inventory: not a commit: {rev}")
-    changed = [p for p in git(a.repo, "diff", "--name-only", a.base, a.head, "--", "research").split() if p.endswith("/index.html")]
+    changed = [p for p in git(a.repo, "diff", "--name-only", "-z", a.base, a.head, "--", "research").split("\0") if p.endswith("/index.html")]
     waived = [m.strip().lower() for m in re.findall(r"removes:\s*(.+)", git(a.repo, "log", "--format=%B", f"{a.base}..{a.head}"))]
     out = []
     for path in changed:
