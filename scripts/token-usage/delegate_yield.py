@@ -434,6 +434,16 @@ def _common_git_dirs(swarm_dir, repo=None):
         p = os.path.abspath(os.path.join(os.path.dirname(path), m.group(1)))
         mm = re.match(r"(.+?)/worktrees/[^/]+$", p)
         if not mm: return
+        # The gitdir target is input too: trust it only when the worktree's own admin file
+        # points back at this .git, so a gitfile cannot reroute ref reads to another repo.
+        back = os.path.join(p, "gitdir")
+        try:
+            with check_input(back).open(encoding="utf-8") as fh: want = fh.read().strip()
+        except (OSError, ValueError): return
+        back_p = want if os.path.isabs(want) else os.path.abspath(os.path.join(p, want))
+        try:
+            if os.path.realpath(back_p) != os.path.realpath(path): return
+        except OSError: return
         dirs.add(mm.group(1))
     if repo: add_gitfile(os.path.join(repo, ".git"))
     work = os.path.join(swarm_dir, "work")

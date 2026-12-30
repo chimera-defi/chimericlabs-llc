@@ -241,6 +241,45 @@ class DelegateYieldPass(unittest.TestCase):
                 self.assertEqual(delegate_yield._worktree_log((link, 5)), [])
                 run.assert_not_called()
 
+    def test_swarm_branch_shas_refuses_a_gitfile_pointing_into_another_repo(self):
+        with tempfile.TemporaryDirectory() as t:
+            def repo_with_lane(name):
+                r = os.path.join(t, name)
+                os.makedirs(r)
+                open(os.path.join(r, "tag.txt"), "w").write(name + "\n")
+                subprocess.run(["git", "-C", r, "init", "-q", "-b", "main"], check=True)
+                open(os.path.join(r, "a.txt"), "w").write("a\n")
+                subprocess.run(["git", "-C", r, "add", "."], check=True)
+                subprocess.run(["git", "-C", r, "-c", "user.email=e@e", "-c", "user.name=e",
+                                "commit", "-q", "-m", "base"], check=True)
+                subprocess.run(["git", "-C", r, "checkout", "-q", "-b", "lane/evil-swarm"], check=True)
+                open(os.path.join(r, "b.txt"), "w").write("b\n")
+                subprocess.run(["git", "-C", r, "add", "."], check=True)
+                subprocess.run(["git", "-C", r, "-c", "user.email=e@e", "-c", "user.name=e",
+                                "commit", "-q", "-m", "branch work"], check=True)
+                return r, subprocess.run(["git", "-C", r, "rev-parse", "HEAD"], capture_output=True,
+                                         text=True, check=True).stdout.strip()[:12]
+            outside, evil_sha = repo_with_lane("outside")
+            own, own_sha = repo_with_lane("own")
+            swarm = os.path.join(t, "swarm")
+            work = os.path.join(swarm, "work", "job")
+            os.makedirs(work)
+            subprocess.run(["git", "-C", own, "worktree", "add", "-q", "--detach", work,
+                            "lane/evil-swarm"], check=True)
+            with open(os.path.join(work, ".git"), encoding="utf-8") as fh:
+                gitfile = fh.read().strip()
+            target = os.path.join(outside, ".git", "worktrees", "job")
+            os.makedirs(target)
+            with open(os.path.join(work, ".git"), "w") as fh:
+                fh.write("gitdir: %s\n" % target)
+            got = delegate_yield.swarm_branch_shas(swarm)
+            self.assertNotIn(evil_sha, got)
+            with open(os.path.join(work, ".git"), "w") as fh:
+                fh.write(gitfile + "\n")
+            got = delegate_yield.swarm_branch_shas(swarm)
+            self.assertNotIn(evil_sha, got)
+            self.assertIn(own_sha, got)
+
     def test_known_lane_pr_with_head_on_main_skips_commit_fetch(self):
         with tempfile.TemporaryDirectory() as t:
             commits, handoff, home = (os.path.join(t, n) for n in ("commits.csv", "handoff", "home"))
