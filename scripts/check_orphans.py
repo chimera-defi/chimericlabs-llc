@@ -18,7 +18,7 @@ from safe_write import is_inside as inside_root
 
 SITE_HOSTS = {"chimericlabs.xyz", "www.chimericlabs.xyz"}
 GH_PAGES_PREFIX = "chimera-defi.github.io/chimericlabs-llc"
-UNLISTED = {"games/play/bread-or-alive/index.html"}  # test pages shared by URL only, so nothing links to them
+UNLISTED = set()  # test pages shared by URL only, so nothing links to them
 
 
 def split_host_port(netloc):
