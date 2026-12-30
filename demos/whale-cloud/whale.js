@@ -240,7 +240,7 @@ export function makeWhale(uniforms) {
   let lastQ = null, lastTime = 0;
   const poseFields = ['kappa', 'roll', 'tau', 'lat', 'flap', 'finL', 'finR'];
   function mapRest(rest, q = lastQ, time = lastTime) {
-    if (!q || !poseFields.every(k => fin(q[k])) || !fin(time) || !fin(rest[0]) || !fin(rest[1]) || !fin(rest[2])) throw Error('Pass finite pose parameters and rest point');
+    if (!q || !poseFields.every(k => fin(q[k])) || !fin(time) || !fin(rest?.[0]) || !fin(rest?.[1]) || !fin(rest?.[2])) throw Error('Pass finite pose parameters and rest point');
     let x = rest[0], y = rest[1], z = rest[2];
     const anchor = Math.max(hinge, x), B = bendAt(anchor, q, time, false);
     if (anchor < waveStart) {
@@ -252,7 +252,7 @@ export function makeWhale(uniforms) {
     return [radius * B.sa + dx * B.ca, B.R - radius * B.ca + dx * B.sa, y * B.sn + z * B.cs + q.lat * (x + .5) ** 2];
   }
   function pose(q) {
-    const time = uniforms.clock?.value;
+    const time = uniforms?.clock?.value;
     if (!q || !poseFields.every(k => fin(q[k])) || !fin(time)) throw Error('Pass finite pose parameters and a finite clock');
     lastQ = { ...q }; lastTime = time;
     apply(body, q, time); apply(dorsal, q, time); apply(fluke, q, time);
