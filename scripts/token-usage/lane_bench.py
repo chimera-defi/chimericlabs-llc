@@ -158,4 +158,7 @@ def main():
     print(f"wrote {out_html} ({len(rows)} providers)")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, OverflowError, csv.Error) as error:
+        sys.exit(f"lane_bench: {error}")
