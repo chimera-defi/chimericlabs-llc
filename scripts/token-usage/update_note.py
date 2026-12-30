@@ -49,7 +49,7 @@ def _run():
       f"That total includes {b(total)} Claude tokens from days when all Claude records were recovered.{split}",
     ]
     read = utc(wk['sampled_at']).strftime('%Y-%m-%d %H:%M:%S UTC') if wk.get('sampled_at') else wk['date']   # the reading time, so the number is not mistaken for end of day
-    notes['changes'].append(f"Weekly limit: {wk['percent_used']}% used, read {read}.")
+    notes['changes'].append(f"Weekly limit: {wk['percent_used']}% used. Read {read}.")
     if wk.get('sampled_at'):
         now, reset = utc(wk['sampled_at']), utc(wk['week_reset'])
         gone = 1 - (reset - now) / dt.timedelta(days=7)
