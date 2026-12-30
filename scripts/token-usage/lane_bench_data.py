@@ -55,6 +55,8 @@ GROUPS = [
     ("nemotron-free", "Nemotron Free", "free", ["nemolite"]),
     ("iceman-free", "Iceman Free", "free", ["iceman"]),
     ("flint-free", "Flint Free", "free", ["flint"]),
+    ("nemosuper-free", "Nemotron Super Free", "free", ["nemosuper"]),
+    ("bigpickle-free", "Big Pickle Free", "free", ["bigpickle"]),
     ("grok", "Grok", "unpriced", ["grok"]),
 ]
 PRIVATE_ONLY = {"claude-large", "claude-haiku-plan"}  # in the private object only; the public page leaves them out
