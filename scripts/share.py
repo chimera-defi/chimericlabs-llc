@@ -455,8 +455,9 @@ def watch_page(root, p, info, v):
 
     def site_rel(f, what):
         probe = f.replace("\\", "/")  # a browser reads a backslash as a slash in an http(s) URL
-        if probe.startswith(SITE + "/"):
-            probe = probe[len(SITE) + 1:]
+        rest = probe[len(SITE) + 1:] if probe.startswith(SITE + "/") else None
+        if rest:
+            probe = "/" + rest  # site-root absolute, not relative to this page
         elif "://" in probe or probe.startswith("//"):
             sys.exit(f"{p.relative_to(root)}: video {what} {f} is not on this site")
         rel = at(probe)
