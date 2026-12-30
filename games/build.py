@@ -147,13 +147,14 @@ def feature():
   </div>
 </article>
 <article class="mt-5 flex flex-col gap-3 fl-card">
-  <video controls playsinline preload="none" width="1280" height="720" poster="../assets/bread-foundry/foundry.jpg" aria-label="Bread or Alive gameplay" class="block w-full h-auto border border-line">
-    <source src="../assets/bread-foundry/foundry.mp4" type="video/mp4">
+  <video controls playsinline preload="none" width="1280" height="720" poster="../assets/bread-district/foundry.jpg" aria-label="Bread or Alive District gameplay" class="block w-full h-auto border border-line">
+    <source src="../assets/bread-district/foundry.mp4" type="video/mp4">
   </video>
-  <h2 class="font-serif text-2xl text-slate-100">Bread or Alive</h2>
-  <p class="text-base text-slate-400 leading-relaxed">A first-person shooter at the Foundry: rocket launchers, Gatling guns, jump pads and loot crates, first to 15 kills against 5 bots. Download for Linux x64 (388 MB, needs a Vulkan graphics card), extract and run ./BreadOrAlive.sh.</p>
+  <h2 class="font-serif text-2xl text-slate-100">Bread or Alive · District</h2>
+  <p class="text-base text-slate-400 leading-relaxed">Run through the neon racks to grab a rocket launcher and a Gatling gun. Beat five rivals to 15 kills. Bank your bounty on the gold pads or risk it for a bigger payday. Take the Collector’s crown. One player against five CPU rivals, scores saved on your device. WASD to move, left click to fire, Q to switch, V for first or third person, C to inspect. Download for Linux x64 (408 MB, needs a Vulkan graphics card), extract and run ./BreadOrAlive.sh.</p>
   <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
-    <a href="https://github.com/chimera-defi/chimericlabs-llc/releases/download/bread-foundry/Bread-or-Alive-Foundry-linux-x64.tar.gz" {LINK}>Download for Linux &rarr;</a>
+    <a href="https://github.com/chimera-defi/chimericlabs-llc/releases/download/bread-district/Bread-or-Alive-District-linux-x64.tar.gz" {LINK}>Download for Linux &rarr;</a>
+    <a href="https://github.com/chimera-defi/chimericlabs-llc/releases/tag/bread-foundry" {LINK}>Earlier Foundry release &rarr;</a>
     <a href="play/bread-or-alive/" {LINK}>Earlier web version &rarr;</a>
     <a href="play/bread-or-alive/#scores" {LINK}>Web high scores &rarr;</a>
   </div>
