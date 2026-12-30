@@ -72,6 +72,18 @@ class BrokenLinkCheck(unittest.TestCase):
             self.assertIn("index.html -> missing.html", p.stdout)
 
 
+class OrphanLinkRel(unittest.TestCase):
+    def test_link_rel_values_match_case_insensitively_and_by_token(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text("<html><link rel='AlTeRnAtE' href='f.html'></html>")
+            (root / "f.html").write_text("<html><head><title>F</title></head></html>")
+            p = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_orphans.py"), str(root)],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stdout)
+            self.assertIn("2 of 2 pages reachable", p.stdout)
+
+
 class DonutHtml(unittest.TestCase):
     def test_fewer_than_three_slices_do_not_crash(self):
         for n in (1, 2):

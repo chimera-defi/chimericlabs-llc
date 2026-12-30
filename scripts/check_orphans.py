@@ -44,7 +44,8 @@ class Links(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag in ("a", "area", "link") and a.get("href"):
-            if tag != "link" or a.get("rel") in ("alternate", "next", "prev"):
+            rel = (a.get("rel") or "").split()
+            if tag != "link" or any(token.lower() in ("alternate", "next", "prev") for token in rel):
                 self.found.append(a["href"])
         if tag in ("iframe", "frame") and a.get("src"):
             self.found.append(a["src"])
