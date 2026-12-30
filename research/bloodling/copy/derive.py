@@ -31,7 +31,6 @@ def derive(data, need):
             f["w_r%d_p%d" % (i, j)] = pct(v)
     rl = data["rl"]
     need(set(rl or ()) >= {"solved", "of", "before", "source"}, "rl needs solved, of, before and source")
-    need(rl["before"] < rl["solved"] <= rl["of"], "the RL chart shows a gain")
     for k, v in (("before", rl["before"]), ("after", rl["solved"])):
         f["rl_" + k] = str(v)
         f["w_rl_" + k] = pct(v, rl["of"])

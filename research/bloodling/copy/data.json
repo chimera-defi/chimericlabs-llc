@@ -4,7 +4,7 @@
  "base_name": "Inkling 2 Small",
  "teacher_name": "DeepSeek V4.1 Flash",
  "rl_started": "28 December",
- "rl": {"solved": 85, "of": 300, "before": 47, "source": "run records, not yet in SCORES.md"},
+ "rl": {"solved": 85, "of": 300, "before": 47, "source": "Blood run records"},
  "posts": [
   {
    "label": "Launch post",
