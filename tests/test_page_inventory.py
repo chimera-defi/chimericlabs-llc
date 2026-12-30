@@ -53,7 +53,7 @@ class LiveLosses(unittest.TestCase):
             def go(n, *extra):
                 site["p"] = rows(n)
                 with mock.patch.object(c, "fetch", lambda u: site[u[len("https://s/"):]]), \
-                     mock.patch.object(c.subprocess, "run", lambda cmd: sent.append(cmd) or mock.Mock(returncode=0)), \
+                     mock.patch.object(c.subprocess, "run", lambda cmd, **kw: sent.append(cmd) or mock.Mock(returncode=0)), \
                      self.assertRaises(SystemExit) as end:
                     c.live(["https://s/", "--baseline", base, "--notify", "x", *extra])
                 return end.exception.code
