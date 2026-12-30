@@ -151,7 +151,7 @@ def feature():
     <source src="../assets/bread-foundry/foundry.mp4" type="video/mp4">
   </video>
   <h2 class="font-serif text-2xl text-slate-100">Bread or Alive</h2>
-  <p class="text-base text-slate-400 leading-relaxed">A first-person shooter at the Foundry: rocket launchers and gatling guns. Download for Linux (x64).</p>
+  <p class="text-base text-slate-400 leading-relaxed">A first-person shooter at the Foundry: rocket launchers, Gatling guns, jump pads and loot crates, first to 15 kills against 5 bots. Download for Linux x64 (388 MB, needs a Vulkan graphics card), extract and run ./BreadOrAlive.sh.</p>
   <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
     <a href="https://github.com/chimera-defi/chimericlabs-llc/releases/download/bread-foundry/Bread-or-Alive-Foundry-linux-x64.tar.gz" {LINK}>Download for Linux &rarr;</a>
     <a href="play/bread-or-alive/" {LINK}>Earlier web version &rarr;</a>
