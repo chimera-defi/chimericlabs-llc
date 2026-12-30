@@ -280,7 +280,7 @@ Now it writes its own answers. Reward is 1 if every test passes, otherwise 0.
 We ran RL on whole programs, continuing from round 4. As a control, we also trained round 4 the ordinary way on the answers from the RL run that passed: 1,456 examples, 78 updates. It stopped at its time limit of 36 hours, after step 78. The 300 problems are public ones, kept aside to score this run.
 
 <!-- block: s9_learned -->
-Check RL against plain training on its passing answers. Here plain training won the main test, and RL was ahead on three smaller sets.
+Check RL against plain training on its passing answers. Here plain training won the main test, and RL was slightly ahead on three smaller sets, within noise.
 
 <!-- block: rl_1 -->
 Write a program
