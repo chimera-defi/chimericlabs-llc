@@ -1,5 +1,6 @@
 """Edge-case tests for the site scripts. Run: python3 -m unittest tests/test_edge_cases.py"""
 import base64
+import json
 import pathlib
 import subprocess
 import sys
@@ -120,6 +121,26 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertEqual(p.returncode, 1)
             self.assertIn("last7:", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
+
+    def test_last7_negative_counts_stay_summed_without_aborting(self):
+        with tempfile.TemporaryDirectory() as d:
+            hand = pathlib.Path(d) / "handoff"
+            hand.mkdir()
+            (hand / "data_through.txt").write_text("2026-12-28\n")
+            rows = ["date,model,input,output,cache_creation,cache_read"]
+            for day in range(21, 28):
+                rows.append(f"2026-12-{day},claude-sonnet-5-5,{'-1' if day == 22 else '10'},2,3,4")
+            (hand / "claude_daily_dim.csv").write_text("\n".join(rows) + "\n")
+            (hand / "codex_daily_split.csv").write_text(
+                "date,fresh_input,cached_input,output\n2026-12-25,5,-2,3\n")
+            corrected = ["date,own_tokens_corrected"] + [
+                f"2026-12-{day},{'20' if day == 25 else '0'}" for day in range(21, 28)]
+            (hand / "codex_daily_corrected.csv").write_text("\n".join(corrected) + "\n")
+            p = run("token-usage/last7.py", str(hand))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            doc = json.loads((hand / "last7.json").read_text())
+            self.assertEqual(doc["claude"]["fresh_input"], 59)
+            self.assertEqual(doc["codex"]["cached_input"], 12)
 
     def test_explainer_copy_without_argument_prints_usage(self):
         p = run("build_explainer_copy.py")
