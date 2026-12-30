@@ -270,6 +270,8 @@ def videos(src):
                     "w": attr(tag, "width") or "1280", "h": attr(tag, "height") or "720",
                     "watch_href": attr(tag, "data-watch-href"), "watch_label": attr(tag, "data-watch-label"),
                     "watch_at": attr(tag, "data-watch-at"), "watch_at_label": attr(tag, "data-watch-at-label"),
+                    "get": attr(tag, "data-watch-get"), "get_label": attr(tag, "data-watch-get-label"),
+                    "get_note": attr(tag, "data-watch-get-note"),
                     "lang": attr(tag, "lang"), "anchor": anchor, "end": m.end(),
                     "tracks": re.findall(r"<track\b[^>]*>", inner)})
         prev_end = m.end()
@@ -498,6 +500,11 @@ def watch_page(root, p, info, v):
         more = f'<p><a href="{esc(href)}">{esc(label)}</a></p>\n'
         if v.get("watch_at") and v.get("watch_at_label"):
             more += f'<p><a href="{esc(href)}#t={int(v["watch_at"])}">{esc(v["watch_at_label"])}</a></p>\n'
+    get, get_label = v.get("get"), v.get("get_label")
+    if get_label and re.fullmatch(r"https://github\.com/chimera-defi/chimericlabs-llc/releases/download/[a-z0-9-]+/[A-Za-z0-9._-]+", get or ""):
+        more += f'<p><a href="{esc(get)}">{esc(get_label)}</a></p>\n'
+        if v.get("get_note"):
+            more += f'<p>{esc(v["get_note"])}</p>\n'
     back = f'{pre}{base + "/" if base != "." else ""}{"" if p.name == "index.html" else p.name}'
     back_href = esc(back + ("#" + v["anchor"] if v["anchor"] else ""))
     doc = (f'<!doctype html>\n<html lang="{vlang or "en"}">\n<head>\n<meta charset="utf-8">\n'
