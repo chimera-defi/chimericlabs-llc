@@ -147,7 +147,7 @@ def feature():
   </div>
 </article>
 <article class="mt-5 flex flex-col gap-3 fl-card">
-  <video controls playsinline preload="none" width="1920" height="1080" poster="../assets/bread-foundry/foundry.jpg" aria-label="Bread or Alive gameplay" class="block w-full h-auto border border-line">
+  <video controls playsinline preload="none" width="1280" height="720" poster="../assets/bread-foundry/foundry.jpg" aria-label="Bread or Alive gameplay" class="block w-full h-auto border border-line">
     <source src="../assets/bread-foundry/foundry.mp4" type="video/mp4">
   </video>
   <h2 class="font-serif text-2xl text-slate-100">Bread or Alive</h2>
