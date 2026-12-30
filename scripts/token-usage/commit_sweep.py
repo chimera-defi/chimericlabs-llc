@@ -128,12 +128,14 @@ def find_checkouts(roots):
                 dn[:] = [x for x in dn if x not in (".git", "node_modules", ".venv")]
             if dp[len(r):].count("/") >= 3:
                 dn[:] = []
-    stores = {}
+    stores, errors = {}, []
     for d in sorted(found):
         p = git(d, "rev-parse", "--path-format=absolute", "--git-common-dir")
-        if p.returncode == 0:
-            stores.setdefault(p.stdout.strip(), d)
-    return stores
+        if p.returncode != 0:
+            errors.append(f"git rev-parse failed in {d}: {p.stderr.strip()[:200]}")
+            continue
+        stores.setdefault(p.stdout.strip(), d)
+    return stores, errors
 
 
 def sweep_store(common, d, cache):
@@ -213,9 +215,12 @@ def main():
     ap.add_argument("--full", action="store_true", help="ignore the row cache and read every commit")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any repo could not be read (default: warn, skip it, exit 0)")
     args = ap.parse_args()
-    stores = find_checkouts(args.roots)
+    stores, errors = find_checkouts(args.roots)
     print(f"object stores: {len(stores)}", file=sys.stderr)
     seen, rows, skipped = {}, [], []
+    for error in errors:
+        skipped.append(error)
+        print(f"WARNING skipped unreadable repo: {error}", file=sys.stderr)
     store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.json")
     ver = rules_version()
     try:

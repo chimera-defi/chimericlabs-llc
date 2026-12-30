@@ -81,6 +81,15 @@ class Sweep(unittest.TestCase):
             self.assertEqual(len(cache), 1)
             self.assertEqual((rows[0][0][7], rows[0][0][11]), (1, 1))
 
+    def test_unreadable_checkout_is_reported(self):
+        with tempfile.TemporaryDirectory() as t:
+            os.makedirs(os.path.join(t, "bad", ".git"))
+            env = dict(os.environ, HOME=t)
+            p = subprocess.run([sys.executable, "-I", commit_sweep.__file__, os.path.join(t, "out.csv"),
+                                "--roots", t, "--strict"], capture_output=True, text=True, env=env)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("WARNING skipped unreadable repo", p.stderr)
+
     def test_cache_version_stays_when_cli_changes(self):
         import importlib.util, pathlib
         with tempfile.TemporaryDirectory() as t:
