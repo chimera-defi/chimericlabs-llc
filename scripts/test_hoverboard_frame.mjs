@@ -21,4 +21,12 @@ for (const u of [1e300, -1, 1.01]) {
 }
 const f = surfaceFrame(THREE, whale, pointAt, 0, .5, 1);
 assert.ok([f.surface.x, f.front.x, f.normal.x].every(Number.isFinite));
-console.log('hoverboard surfaceFrame rejects out-of-range u');
+const bounded = { surfacePoint: (u, phi) => {
+  if (u < 0 || u > 1) throw Error('Pass finite surface coordinates with u in [0, 1]');
+  return [u, Math.sin(phi), Math.cos(phi)];
+} };
+for (const u of [0, 1]) {
+  const edge = surfaceFrame(THREE, bounded, pointAt, 0, u, 1);
+  assert.ok([edge.surface.x, edge.front.x, edge.normal.x, edge.cross.x].every(Number.isFinite));
+}
+console.log('hoverboard surfaceFrame rejects out-of-range u and frames both edges');
