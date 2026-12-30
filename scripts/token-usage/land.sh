@@ -69,7 +69,7 @@ if [ -n "$(git status --porcelain)" ]; then
   # the same leak grep as the manual pre-push gate, over added lines only (not removals or file headers)
   if git diff --cached -U0 --no-color | awk '/^diff --git /{h=0;next} /^@@ /{h=1;next} h && /^\+/{print substr($0,2)}' | grep -iE 'hetzner|P&L|not for public|private;|costs_ledger|claude-session|claude\.ai/'; then echo "refusing: leak string in the staged diff"; exit 1; fi
   # lane-bench data is public numbers only: no private fields may appear in it
-  if git diff --cached --name-only | grep -qx 'research/lane-bench/data.json' && git diff --cached -U0 -- research/lane-bench/data.json | grep -E '^\+.*"(api_key|secret|password|session_text|transcript|prompt|balance|monthly_price|plan_price|quota)"'; then echo "refusing: private field in lane-bench data"; exit 1; fi
+  if git diff --cached --name-only | grep -qx 'research/lane-bench/data.json' && git diff --cached -U0 -- research/lane-bench/data.json | grep -iE '^\+.*"[^"]*(api_key|secret|password|session_text|transcript|prompt|balance|monthly_price|plan_price|quota)[^"]*"[[:space:]]*:'; then echo "refusing: private field in lane-bench data"; exit 1; fi
   git commit -q -m "Data refresh through $DAY (unattended)
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
@@ -79,7 +79,7 @@ fi
 OUT=$(git diff --name-only refs/remotes/origin/main...HEAD -- . ':!research' ':!docs')
 [ -z "$OUT" ] || { echo "refusing: files outside research/ and docs/:"; echo "$OUT"; exit 1; }
 if git diff -U0 --no-color refs/remotes/origin/main...HEAD | awk '/^diff --git /{h=0;next} /^@@ /{h=1;next} h && /^\+/{print substr($0,2)}' | grep -iE 'hetzner|P&L|not for public|private;|costs_ledger|claude-session|claude\.ai/'; then echo "refusing: leak string in the branch diff"; exit 1; fi
-if git diff -U0 --no-color refs/remotes/origin/main...HEAD -- research/lane-bench/data.json | grep -E '^\+.*"(api_key|secret|password|session_text|transcript|prompt|balance|monthly_price|plan_price|quota)"'; then echo "refusing: private field in lane-bench data"; exit 1; fi
+if git diff -U0 --no-color refs/remotes/origin/main...HEAD -- research/lane-bench/data.json | grep -iE '^\+.*"[^"]*(api_key|secret|password|session_text|transcript|prompt|balance|monthly_price|plan_price|quota)[^"]*"[[:space:]]*:'; then echo "refusing: private field in lane-bench data"; exit 1; fi
 git push -q origin "$BR"
 if ! URL=$(gh pr create -R "$GH" --base main --head "$BR" --title "Data refresh through $DAY" --body "Unattended refresh by token-usage-refresh.service. Data-only diff; check_data.py --fresh and the building check passed before this PR.
 

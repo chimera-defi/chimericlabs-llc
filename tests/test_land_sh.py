@@ -44,6 +44,7 @@ class LandSh(unittest.TestCase):
             "case \"${REFRESH_MODE:-write}\" in\n"
             "  write) printf '%s\\n' \"${REFRESH_CONTENT:-value: 1}\" > research/data/refresh.txt ;;\n"
             "  delete-leak) printf 'keep\\n' > research/data/hetzner-notes.txt ;;\n"
+            "  write-lane-bench) mkdir -p research/lane-bench; printf '{\"balance_usd\": 999}\\n' > research/lane-bench/data.json ;;\n"
             "esac\n")
         for name in ("scripts/token-usage/restate_drops.py", "scripts/data/check_data.py",
                      "scripts/build_building_page.py", "scripts/share.py",
@@ -196,6 +197,49 @@ class LandSh(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("refusing: private field in lane-bench data", result.stdout + result.stderr)
         self.assertNotIn("landed", result.stdout)
+
+
+    def test_reused_branch_private_lane_bench_field_variants_refused(self):
+        for content in ('{"balance_usd": 999}\n', '{"Balance": 999}\n'):
+            with self.subTest(content=content):
+                tmp, home, bin_dir, gh_state, repo, remote = self.make_repo()
+                day = subprocess.check_output(["date", "-u", "+%F"], text=True).strip()
+                branch = f"data-refresh/{day}"
+                self.git(repo, "checkout", "-q", "-b", branch)
+                (repo / "research/lane-bench").mkdir(parents=True, exist_ok=True)
+                (repo / "research/lane-bench/data.json").write_text(content)
+                self.git(repo, "add", "-A")
+                self.git(repo, "commit", "-q", "-m", "poison")
+                self.git(repo, "push", "-q", "origin", branch)
+                self.git(repo, "checkout", "-q", "main")
+                self.git(repo, "branch", "-q", "-D", branch)
+                result = self.run_land(tmp, home, bin_dir, gh_state, repo)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("refusing: private field in lane-bench data", result.stdout + result.stderr)
+                self.assertNotIn("landed", result.stdout)
+
+    def test_fresh_branch_private_lane_bench_field_variant_refused(self):
+        tmp, home, bin_dir, gh_state, repo, remote = self.make_repo()
+        result = self.run_land(tmp, home, bin_dir, gh_state, repo, REFRESH_MODE="write-lane-bench")
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("refusing: private field in lane-bench data", result.stdout + result.stderr)
+        self.assertFalse(self.git(remote, "for-each-ref", "refs/heads/data-refresh"))
+
+    def test_reused_branch_quoted_quota_word_in_prose_is_allowed(self):
+        tmp, home, bin_dir, gh_state, repo, remote = self.make_repo()
+        day = subprocess.check_output(["date", "-u", "+%F"], text=True).strip()
+        branch = f"data-refresh/{day}"
+        self.git(repo, "checkout", "-q", "-b", branch)
+        (repo / "research/lane-bench").mkdir(parents=True, exist_ok=True)
+        (repo / "research/lane-bench/data.json").write_text('{"notes": ["quota"]}\n')
+        self.git(repo, "add", "-A")
+        self.git(repo, "commit", "-q", "-m", "notes")
+        self.git(repo, "push", "-q", "origin", branch)
+        self.git(repo, "checkout", "-q", "main")
+        self.git(repo, "branch", "-q", "-D", branch)
+        result = self.run_land(tmp, home, bin_dir, gh_state, repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("landed https://example.test/pr/1", result.stdout)
 
 
 if __name__ == "__main__":
