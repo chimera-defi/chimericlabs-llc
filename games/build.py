@@ -141,6 +141,7 @@ def feature():
   <p class="text-xs text-slate-400 leading-relaxed">{NOTES["exit-strategy"]}</p>
   <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
     <a href="{href}" {LINK}>Play Exit Strategy &rarr;</a>
+    <a href="play/take-the-chair/" {LINK}>Take the chair &rarr;</a>
   </div>
 </article>"""
 
