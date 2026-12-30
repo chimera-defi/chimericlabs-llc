@@ -30,8 +30,8 @@ def derive(data, need):
             f["r%d_p%d" % (i, j)] = str(v)
             f["w_r%d_p%d" % (i, j)] = pct(v)
     rl = data["rl"]
-    need(set(rl or ()) >= {"solved", "of", "before", "source"}, "rl needs solved, of, before and source")
-    for k, v in (("before", rl["before"]), ("after", rl["solved"])):
+    need(set(rl or ()) >= {"solved", "of", "before", "control", "source"}, "rl needs solved, of, before, control and source")
+    for k, v in (("before", rl["before"]), ("after", rl["solved"]), ("control", rl["control"])):
         f["rl_" + k] = str(v)
         f["w_rl_" + k] = pct(v, rl["of"])
     return f

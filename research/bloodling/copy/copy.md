@@ -1,4 +1,4 @@
-<!-- allow-numbers: 0 1 2 3 4 6 18 29 35 36 47 51 55 60 63 75 78 96 98 100 122 172 190 253 300 5.0 2.5 3.5 3999 5.3 4.1 -->
+<!-- allow-numbers: 1,456 0 1 2 3 4 6 18 29 35 36 47 51 46 55 60 63 66 75 78 91 96 98 100 110 122 172 190 182 253 300 456 5.0 2.5 3.5 3999 5.3 4.1 -->
 
 <!-- block: title -->
 How we taught an open model a new language
@@ -277,10 +277,10 @@ Learn by trial and reward
 Now it writes its own answers. Reward is 1 if every test passes, otherwise 0.
 
 <!-- block: s9_did -->
-We ran RL on whole programs, continuing from round 4. It stopped at its time limit of 36 hours, after step 78. The 300 problems are public ones, kept aside to score this run.
+We ran RL on whole programs, continuing from round 4. As a control, we also trained round 4 the ordinary way on the answers from the RL run that passed: 1,456 examples, 78 updates. It stopped at its time limit of 36 hours, after step 78. The 300 problems are public ones, kept aside to score this run.
 
 <!-- block: s9_learned -->
-Show good examples first, then let it practise. That is the order we chose.
+Before reinforcement learning, try plain training on the answers that pass. This is one run of each.
 
 <!-- block: rl_1 -->
 Write a program
@@ -295,7 +295,7 @@ Reward what passes
 Adjust the adapter
 
 <!-- block: rl_chart -->
-First RL run: whole programs solved out of 300, answering at once, no manual
+Two ways to continue from round 4: whole programs solved out of 300, answering at once, no manual
 
 <!-- block: rl_before -->
 After round 4
@@ -303,18 +303,21 @@ After round 4
 <!-- block: rl_after -->
 After the RL run
 
+<!-- block: rl_control -->
+Plain training on the RL run's passing answers
+
 <!-- block: rl_status -->
-The control run is not scored yet. So we cannot say how much of this gain is reinforcement learning and how much is extra practice.
+Practising good answers the plain way did more than the reinforcement learning itself.
 
 <!-- block: rl_more -->
 Other scores
 
 <!-- block: rl_others -->
-- With the manual, on the first 100 of those problems: 29 before, 35 after.
-- Tasks RL practised on: 172 before, 190 after, of 253.
-- New tasks of the same kind: 47 before, 51 after, of 75.
-- Small functions: 98 before, 96 after, of 122. No real change.
-- Python: 60 before, 63 after, of 100. No real change.
+- With the manual, on the first 100 of those problems: 29 before, 35 after RL. The control was not run this way.
+- Tasks RL practised on, of 253: 172 before, 190 after RL, 182 after plain training.
+- New tasks of the same kind, of 75: 47 before, 51 after RL, 46 after plain training.
+- Small functions, of 122: 98 before, 96 after RL, 91 after plain training.
+- Python, of 100: 60 before, 63 after RL, 66 after plain training.
 
 <!-- block: wrong_title -->
 What went wrong, and what we changed
@@ -348,7 +351,7 @@ If you did this again
 - Add checked examples before adding passes.
 - Compare like with like: same manual, thinking and length limit.
 - Read the closest test and training pairs yourself.
-- Then try reinforcement learning.
+- Before reinforcement learning, train again on the answers that pass.
 
 <!-- block: words_title -->
 Words explained
