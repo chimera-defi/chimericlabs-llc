@@ -49,6 +49,14 @@ def batch_line(batch):
     merged_a, merged_b = int(a["merged"]), int(b["merged"])
     if min(jobs_a, jobs_b) <= 0:
         raise ValueError("batch jobs must be positive")
+    for arm, jobs_n, ok_n, merged_n in (("with", jobs_a, ok_a, merged_a), ("without", jobs_b, ok_b, merged_b)):
+        if not 0 <= ok_n <= jobs_n:
+            raise ValueError(f"batch {arm} ok count out of range")
+        if not 0 <= merged_n <= jobs_n:
+            raise ValueError(f"batch {arm} merged count out of range")
+    for raw, n in ((a["jobs"], jobs_a), (a["ok"], ok_a), (a["merged"], merged_a), (b["jobs"], jobs_b), (b["ok"], ok_b), (b["merged"], merged_b)):
+        if float(raw) != n:
+            raise ValueError("batch counts must be whole numbers")
     p, q = ok_a / jobs_a, ok_b / jobs_b
     half = 1.96 * (p * (1 - p) / jobs_a + q * (1 - q) / jobs_b) ** 0.5
     return (f'Skip a “batch your tool calls” line. We tried it on live build jobs, picked at random to get it or not. '
