@@ -271,6 +271,25 @@ class Cards(unittest.TestCase):
 
 
 class EndToEnd(unittest.TestCase):
+    def test_absolute_site_video_urls_apply(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            from PIL import Image
+            (root / "posters").mkdir()
+            (root / "films").mkdir()
+            Image.new("RGB", (320, 180), "#000").save(root / "posters" / "a.png")
+            (root / "films" / "a.mp4").write_bytes(b"x")
+            write(root, "index.html", PAGE.format(title="Home", desc="Home page.",
+                  body='<h2 id="film">A film</h2><video controls poster="https://chimericlabs.xyz/posters/a.png" aria-label="Clip one" width="1280" height="720"><source src="https://chimericlabs.xyz/films/a.mp4" type="video/mp4"></video>'))
+            card(root)
+            info = share.page_info(root, root / "index.html")
+            (v,) = share.videos(info["src"])
+            card(root, str(share.watch_dir(root, root / "index.html", v).relative_to(root)) + "/card.jpg")
+            share.apply(root)
+            doc = (share.watch_dir(root, root / "index.html", v) / "index.html").read_text()
+            self.assertIn('src="../../films/a.mp4"', doc)
+            self.assertIn('poster="../../posters/a.png"', doc)
+
     def test_bundled_page_with_video_gets_no_video_page_and_passes_check(self):
         with tempfile.TemporaryDirectory() as t:
             root = pathlib.Path(t)
