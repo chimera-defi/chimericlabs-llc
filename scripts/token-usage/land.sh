@@ -61,7 +61,7 @@ python3 scripts/build_building_page.py --check
 python3 scripts/token-usage/front_page.py --check # the short page's numbers match its data
 python3 scripts/share.py check .                  # Deploy Pages runs this; a page without share tags blocks the deploy after the merge
 # share.py apply (run by refresh.sh for the generator page) reorders tags on other pages: keep only the refresh's own paths
-git checkout -q -- . ':!research/data' ':!research/token-usage' ':!research/building' ':!research/lane-bench/data.json' ':!research/routers' ':!research/meshproof' ':!docs'
+git checkout -q -- . ':!research/data' ':!research/token-usage' ':!research/building' ':!research/lane-bench/data.json' ':!research/routers' ':!research/meshproof' ':!research/inference-prices' ':!docs'
 git add -A
 if [ -n "$(git status --porcelain)" ]; then
   OUT=$(git diff --cached --name-only -- . ':!research' ':!docs')
