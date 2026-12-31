@@ -81,7 +81,7 @@ def _run():
 
     wkl = rd(D / 'weekly_limit.csv')[-1]
     read = utc(wkl['sampled_at']).strftime('%Y-%m-%d %H:%M:%S UTC') if wkl.get('sampled_at') else wkl['date']
-    if f'{wkl["percent_used"]}% used, read {read}' not in page: fail(f'token page weekly limit does not show the last sample with its reading time ({wkl["percent_used"]}%, read {read})')
+    if not (f'{wkl["percent_used"]}% used, read {read}' in page or f'{wkl["percent_used"]}% used. Read {read}' in page): fail(f'token page weekly limit does not show the last sample with its reading time ({wkl["percent_used"]}%, read {read})')
 
     # 3b. events: one file, every row sourced, every plan row cited by URL, every chart-range model or policy event named on the page (tooling rows show on the private build only), partial day marked
     ev = rd(D / 'events.csv')

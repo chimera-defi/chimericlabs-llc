@@ -95,7 +95,7 @@ def load_commits(path, start, end):
     with check_input(path).open(encoding="utf-8", newline="") as fh:
         r = csv.reader(fh)
         header = next(r, None)
-        if header is None:
+        if not header:
             raise ValueError(f"{path}: empty commits CSV, no header row") from None
         ix = {name: i for i, name in enumerate(header)}
         i_date, i_scope = ix["date_utc"], ix["scope"]
