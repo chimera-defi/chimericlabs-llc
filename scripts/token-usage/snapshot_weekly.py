@@ -3,7 +3,7 @@
 
 Reads `claude -p /usage` (the CLI's own local slash command: no model call, no token handled here).
 usage: snapshot_weekly.py [--csv PATH] [--sync-from PATH]
-  --csv PATH        file to append to (default research/token-usage/weekly_limit.csv in this repo)
+  --csv PATH        file to append to (default research/data/weekly_limit.csv in this repo)
   --sync-from PATH  also copy rows out of PATH (the timer's state file); they replace same-date rows in --csv
 Product split (Claude Code / Chats / Cowork / Other) is only on the web Settings > Usage page; the CLI does
 not print it, so those columns stay empty until something supplies them.
@@ -66,7 +66,7 @@ def load(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--csv", type=Path, default=Path(__file__).resolve().parents[2] / "research/token-usage/weekly_limit.csv")
+    ap.add_argument("--csv", type=Path, default=Path(__file__).resolve().parents[2] / "research/data/weekly_limit.csv")
     ap.add_argument("--sync-from", type=Path)
     a = ap.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
