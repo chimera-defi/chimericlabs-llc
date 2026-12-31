@@ -32,11 +32,14 @@ changed = []
 def merge_dim(old, new):
     """Claude prunes old transcripts, so a fresh export loses early days. Per date keep the larger copy; fresh wins ties."""
     def split(b):
-        rows = list(csv.DictReader(io.StringIO(b.decode()))); out = {}
+        reader = csv.DictReader(io.StringIO(b.decode()))
+        rows = list(reader); out = {}
         for r in rows: out.setdefault(r['date'], []).append(r)
-        return rows[0].keys(), out
+        return reader.fieldnames, out
     def total(rs): return sum(int(r[k]) for r in rs if r['model'] != '<synthetic>' for k in ('input', 'output', 'cache_creation', 'cache_read'))
-    cols, o = split(old); _, n = split(new)
+    cols, o = split(old); ncols, n = split(new)
+    cols = list(dict.fromkeys([*(cols or []), *(ncols or [])]))
+    if not cols: return new
     buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=list(cols), lineterminator='\n'); w.writeheader()
     for d in sorted(set(o) | set(n)):
         pick = o[d] if d in o and (d not in n or total(o[d]) > total(n[d])) else n[d]

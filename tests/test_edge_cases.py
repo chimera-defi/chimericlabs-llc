@@ -106,6 +106,20 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertIn("[\"2026-11-25\",96,773792,0,727796]", out.read_text())
             self.assertIn('"agy_cache_reads_outside_input":{"2026-11-25":984301}', out.read_text())
 
+    def test_sync_handoff_keeps_dim_rows_when_fresh_export_is_header_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            acq, hdir = root / "acq", root / "handoff"
+            acq.mkdir(); hdir.mkdir()
+            hdr = "date,model,input,output,cache_creation,cache_read\n"
+            (acq / "claude_daily_dim.csv").write_text(hdr)
+            (hdir / "claude_daily_dim.csv").write_text(hdr + "2026-01-01,m,1,2,3,4\n")
+            (acq / "zz_report.txt").write_text("new\n"); (hdir / "zz_report.txt").write_text("old\n")
+            p = run("token-usage/sync_handoff.py", str(acq), str(hdir))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual((hdir / "claude_daily_dim.csv").read_text(), hdr + "2026-01-01,m,1,2,3,4\n")
+            self.assertEqual((hdir / "zz_report.txt").read_text(), "new\n")
+
     def test_last7_oversized_csv_field_exits_cleanly(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
