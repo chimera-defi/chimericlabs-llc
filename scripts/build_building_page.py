@@ -230,15 +230,22 @@ def donut_html(slices, total, data_through, *, compact=False, folded_note="", si
     aria = (f"Commits by project since {month_year(since)}, {total:,} in all, merged or not. Largest: "
             f"{', '.join(top) or 'none'}.")
     private_pct = next((p for s, p in zip(slices, pcts) if s["key"] == OTHER_PRIVATE[0]), 0.0)
-    caption = (f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named in this chart; '
-               f'“Other private work” ({private_pct:.1f}%) is unnamed private repos, including Agent Host '
-               f'and the Questrade UI adapter. “Trading tools” holds the other unnamed private repos. {folded_note}</figcaption>'
+    private_n = next((s["n"] for s in slices if s["key"] == OTHER_PRIVATE[0]), 0)
+    biggest_private = private_n > 0 and all(s["n"] < private_n for s in slices if s["key"] != OTHER_PRIVATE[0])
+    finding = (f'“Other private work” is the largest slice: {private_n:,} commits. ' if biggest_private
+               else f'“Other private work” has {private_n:,} commits. ')
+    folded = (f'<details><summary>What is in “Other public”?</summary><p>{folded_note}</p></details>' if folded_note else "")
+    caption = (f'<figcaption>{finding}It is {private_pct:.1f}% of all commits. '
+               f'It holds unnamed private repos (code folders), including Agent Host and the Questrade UI adapter. '
+               f'“Trading tools” holds the other unnamed private repos. '
+               f'Data through {html.escape(str(data_through))}. '
+               f'<a href="https://github.com/chimera-defi/chimericlabs-llc/tree/main/research/data">Commit data</a>.</figcaption>{folded}'
                if compact else
                f'<figcaption>Data through {html.escape(str(data_through))}. Private repos are not named; '
                f'they sit in “Trading tools” or “Other private work”.</figcaption>')
     figure = "\n".join([
         '<figure class="article-chart article-donut">',
-        '<h3>Commits by project, merged or not</h3>' if compact else f'<h3>Commits by project since {month_year(since)}, merged or not</h3>',
+        '<h2 class="article-chart-title">Commits by project, merged or not</h2>' if compact else f'<h3>Commits by project since {month_year(since)}, merged or not</h3>',
         '<div class="donut-wrap">',
         f'<svg viewBox="0 0 200 200" role="img" aria-label="{aria}" xmlns="http://www.w3.org/2000/svg">',
         '<g transform="rotate(-90 100 100)">',
@@ -293,12 +300,13 @@ def monthly_html(months, before_ai):
     return "\n".join([
         '<figure class="article-chart article-bars">',
         '<h3>Monthly commits</h3>',
+        f'<p>Commits went from {first[1]:,} in {html.escape(month_name(first[0]))} to {last[1]:,} in {html.escape(month_name(last[0]))}.</p>',
         f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(aria)}" xmlns="http://www.w3.org/2000/svg">',
         *parts,
         '</svg>',
         ('<p class="article-legend"><span><i class="swatch-bars" aria-hidden="true"></i>Commits that month</span>'
-         f'<span><i class="swatch-base" aria-hidden="true"></i>About {base:.0f} commits a month before AI agents ({ai_from}–{ai_to}, this GitHub account)</span></p>'),
-        *([f'<figcaption>{last[1]:,} commits in {last[2]} of {last[3]} days in {html.escape(month_name(last[0]))} (lighter bar). The last day is partial.</figcaption>'] if last[2] < last[3] else []),
+         f'<span><i class="swatch-base" aria-hidden="true"></i><span>About {base:.0f} commits a month before AI agents ({ai_from}–{ai_to}, <a href="https://github.com/chimera-defi">this GitHub account</a>)</span></span></p>'),
+        *([f'<figcaption>The lighter bar is partial. It has {last[1]:,} commits. It covers {last[2]} of {last[3]} days. The last day is partial.</figcaption>'] if last[2] < last[3] else []),
         '</figure>',
     ])
 
@@ -355,7 +363,7 @@ def _main():
     since_month = month_year(since)
     with check_input(os.path.join(args.data, "meta.json")).open(encoding="utf-8") as fh:
         swept = json.load(fh)["commits"]["generated_at"]
-    part_day = f", the last one to {swept[11:16]} UTC" if swept[:10] == data_through else ""
+    part_day = f" The last day runs to {swept[11:16]} UTC." if swept[:10] == data_through else ""
     carried = {c["label"]: c for c in pj.get("carried", [])}
     groups = build_groups(pj["projects"], carried)
     total = sum(g["n"] for g in groups.values())
@@ -383,21 +391,15 @@ def _main():
     month_names = ["January", "February", "March", "April", "May", "June", "July",
                    "August", "September", "October", "November", "December"]
     last_month_name = month_names[int(last_month[0][5:]) - 1]
-    top_private = next((s for s in slices if s["key"] == OTHER_PRIVATE[0]), None)
-    private_line = ""
-    tied = top_private is not None and any(s is not top_private and s["n"] == largest_slice for s in slices)
-    if top_private and top_private["n"] == largest_slice and not tied:
-        pct = next(p for s, p in zip(slices, tenths(slices, total)) if s["key"] == OTHER_PRIVATE[0])
-        private_line = (f"<li>The largest slice, {html.escape(top_private['label'])} at {top_private['n']:,} "
-                        f"({pct:.1f}%), is unnamed private repos.</li>")
     hero = "\n".join([
-        f"<li>{total:,} commits since {since_month}, merged or not ({landed:,} landed on main), across public and private work: trading research, "
-        f"Ethereum staking tools, wallet data, specs and agent skills.</li>",
-        f"<li>{last_month_name} alone is {last_month[1]:,} of the total ({last_month[2]} of {last_month[3]} days counted{part_day}). "
-        f"Commits measure activity, not value.</li>",
-        private_line,
-        f"<li>{biggest['n']:,} commits from {html.escape(biggest['label'])}, the biggest {biggest_kind}.</li>",
+        f"<li>The total counts merged and unmerged work. {landed:,} commits landed on main, each project’s shared copy.</li>",
+        f"<li>{last_month_name} alone had {last_month[1]:,} commits. {last_month[2]} of {last_month[3]} days are counted."
+        f"{part_day} Commits measure activity, not value.</li>",
+        f"<li>{html.escape(biggest['label'])} is the biggest {biggest_kind}, with {biggest['n']:,} commits.</li>",
     ])
+    answer = (f"<p class=\"article-answer\"><strong>{total:,} commits since {since_month}.</strong> "
+              f"A commit is one saved change to code. The work spans public and private projects.</p>"
+              f"<p>It covers trading research, Ethereum staking tools, wallet data, specs and agent skills.</p>")
     chart_counts = {(s["key"], s["label"], s["n"]) for s in slices}
 
     since_short = f"{datetime.date.fromisoformat(since):%b %Y}"
@@ -459,32 +461,45 @@ def _main():
         token_card("Codex", codex, 1),
         token_card("Film and video", film_all, 2,
                    f'<p>Part of Claude’s total, from {html.escape(str(film["first_day"]))} to {html.escape(str(film["last_day"]))}.</p>'
-                   f'<p>{film_kit:.2f} billion on FilmKit and the map films, {film_ghibli:.2f} billion on the Ghibli and Astra films.</p>'),
+                   f'<p>FilmKit and the map films used {film_kit:.2f} billion.</p>'
+                   f'<p>The Ghibli and Astra films used {film_ghibli:.2f} billion.</p>'),
         '</div>',
-        f'<p>Claude covers {claude_first} to {last_day} and Codex {codex_first} to {last_day}. '
-        f'The last day is partial: the token count runs to {counted_to[11:16]} UTC.</p>',
-        f'<p>Claude used {d30_claude:.1f} billion tokens and Codex {d30_codex:.1f} billion in the last 30 days.</p>',
-        f'<p>Claude used {d7_claude:.1f} billion and Codex {d7_codex:.1f} billion in the last {DAYS} full days.</p>',
-        ('<details><summary>What the token totals include</summary><p>All figures are raw tokens, including cache reads. '
-         f'The Claude total leaves out {early / 1e9:.1f} billion tokens of recovered records from before {claude_from}.</p></details>'),
+        '<table class="table">',
+        '<caption>Recent use, in billions of tokens</caption>',
+        f'<thead><tr><th scope="col">Tool</th><th scope="col">Last 30 days</th><th scope="col">Last {DAYS} full days</th></tr></thead>',
+        '<tbody>',
+        f'<tr><th scope="row">Claude</th><td>{d30_claude:.1f}</td><td>{d7_claude:.1f}</td></tr>',
+        f'<tr><th scope="row">Codex</th><td>{d30_codex:.1f}</td><td>{d7_codex:.1f}</td></tr>',
+        '</tbody></table>',
+        f'<p>Claude is counted from {claude_first} to {last_day}.</p>',
+        f'<p>Codex is counted from {codex_first} to {last_day}.</p>',
+        f'<p>The last day is partial. The token count runs to {counted_to[11:16]} UTC.</p>',
+        '<p><a href="../token-usage/">Read the full token usage study.</a></p>',
+        ('<details><summary>What the token totals include</summary><p>All figures are raw tokens. '
+         'They include cache reads, which are re-reads.</p>'
+         f'<p>The Claude total leaves out {early / 1e9:.1f} billion tokens of recovered records. '
+         f'Those date from before {claude_from}.</p></details>'),
     ])
     method = "\n".join([
-        f"<li><strong>What is counted:</strong> every commit on any branch, remote or tag of each git repo on "
-        f"this server, once per commit across clones, from {since} to {html.escape(str(data_through))}. "
-        f"Outside authors are left out; merge and pull-request branch commits count. The same sweep feeds "
-        f"the token study.</li>",
-        "<li>Private repos are unnamed and sit under “Trading tools” or “Other private work”.</li>",
-        "<li>Claude tokens come from local session logs, each message counted once, using the higher of the "
-        "2026-10-29 audit or the daily ledger. Film and video tokens use the same method on the film and "
-        "Ghibli logs. For Codex only the session’s own use counts, not history from its parent session.</li>",
-        "<li><strong>Not counted:</strong> ChatGPT chat usage (no readable token meter), small Grok, Devin and "
-        "Kimi runs, and outside authors’ commits.</li>",
+        "<li><strong>What is counted:</strong> commits in every git repo on this server.</li>",
+        "<li>Every branch, remote and tag counts. A commit found in several copies counts once.</li>",
+        f"<li>The count runs from {since} to {html.escape(str(data_through))}.</li>",
+        "<li>Outside authors are left out. Merge and pull-request branch commits count.</li>",
+        "<li>The same sweep feeds <a href=\"../token-usage/\">the token study</a>.</li>",
+        "<li>Private repos are unnamed. They sit under “Trading tools” or “Other private work”.</li>",
+        "<li>Claude tokens come from local session logs. Each message counts once.</li>",
+        "<li>The figure is the higher of the 2026-10-29 audit or the daily ledger.</li>",
+        "<li>Film and video tokens use the same method on the film and Ghibli logs.</li>",
+        "<li>For Codex, only the session’s own use counts. History from its parent session does not.</li>",
+        "<li><strong>Not counted:</strong> ChatGPT chat usage, which has no readable token meter.</li>",
+        "<li>Also left out: small Grok, Devin and Kimi runs, and outside authors’ commits.</li>",
         "<li>Tokens are shown because there is no invoice-backed dollar total yet.</li>",
     ])
 
     root, page = Path(REPO_ROOT), Path(DEFAULT_PAGE)
     text = check_input(SOURCE_PAGE).read_text(encoding="utf-8")
     text = fill(text, "kicker", f"Lab notes · Data through {html.escape(str(data_through))}")
+    text = fill(text, "answer", answer)
     text = fill(text, "hero-bullets", "\n" + hero + "\n")
     cut = html.escape(str(data_through))
     text = fill(text, "data-cut", f'<time class="ds-when" datetime="{cut}">{cut}</time>')
