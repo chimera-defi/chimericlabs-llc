@@ -34,6 +34,7 @@ class Text(HTMLParser):
         self.cell = None         # text of the cell being read
         self.buffer = []         # inline text of the current block
         self.prefix = ""         # "- " for a list item, "# " marks for a heading
+        self.closed = False      # an element just ended
 
     # -- helpers ---------------------------------------------------------
     def drop(self):
@@ -82,6 +83,7 @@ class Text(HTMLParser):
             self.prefix = "- "
 
     def handle_endtag(self, tag):
+        self.closed = True
         if not self.stack:
             return
         if self.stack[-1][0] == tag:
@@ -127,10 +129,12 @@ class Text(HTMLParser):
     def handle_data(self, data):
         if self.drop():
             return
-        if self.cell is not None:
-            self.cell.append(data)
-        else:
-            self.buffer.append(data)
+        into = self.cell if self.cell is not None else self.buffer
+        # labels set apart only by CSS ("<b>Step 1 of 8</b>What was claimed")
+        if self.closed and (data[:1].isupper() or data[:1].isdigit()) and into and into[-1][-1:].isalnum():
+            into.append(" ")
+        self.closed = False
+        into.append(data)
 
 
 def body_text(src):
