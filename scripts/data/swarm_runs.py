@@ -47,7 +47,7 @@ def day_cost(con, billing, lanes, jobs, a, notes, readings):
         usd, basis, _ = lb.plan_basis(con, lanes, a, a + dt.timedelta(days=1), usd, notes, readings)
         weight = [sum(j[k] or 0 for k in ('tok_in_fresh', 'tok_cache_read', 'tok_output')) for j in jobs]
         weight = weight if sum(weight) else [1] * len(jobs)
-        return [usd * w / sum(weight) for w in weight], {'used': 'plan, share used', 'floor': 'plan, at least', 'even': 'plan, even spread'}[basis]
+        return [usd * w / sum(weight) for w in weight], {'used': 'plan (share used)', 'floor': 'plan (at least)', 'even': 'plan (even spread)'}[basis]
     if billing == 'free':
         return [0.0] * len(jobs), 'free'
     if billing in ('unmetered', 'unpriced'):
