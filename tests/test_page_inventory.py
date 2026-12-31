@@ -148,5 +148,61 @@ class PageInventory(unittest.TestCase):
         self.assertEqual(out.returncode, 0)
 
 
+class RedirectConfinement(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import threading
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/same":
+                    self.send_response(302)
+                    self.send_header("Location", "/ok")
+                elif self.path == "/off":
+                    self.send_response(302)
+                    self.send_header("Location", "https://example.com/off")
+                else:
+                    body = b"<html><body>ok</body></html>"
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.url = f"http://127.0.0.1:{cls.server.server_address[1]}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def test_fetch_follows_same_host_and_refuses_off_site(self):
+        import urllib.error
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_page_inventory as c
+        self.assertIn("ok", c.fetch(self.url + "/same"))
+        refused = c.fetch(self.url + "/off")
+        self.assertIsInstance(refused, urllib.error.HTTPError)
+        self.assertEqual(refused.code, 302)
+
+    def test_drawn_refuses_off_site_before_running_chrome(self):
+        from unittest import mock
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_page_inventory as c
+        with mock.patch.object(c.subprocess, "run") as run:
+            out = c.drawn(self.url + "/off")
+        self.assertIsInstance(out, OSError)
+        self.assertIn("redirects off site", str(out))
+        run.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
