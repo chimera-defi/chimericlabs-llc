@@ -258,6 +258,7 @@ const pauseButton = $("#feed-toggle");
 let timer = 0;
 let onScreen = false;
 let paused = motionQuery.matches;
+let manualPause = false;
 const syncTicker = () => {
   clearInterval(timer);
   const running = !paused && onScreen && !document.hidden;
@@ -265,9 +266,17 @@ const syncTicker = () => {
   pauseButton.setAttribute("aria-pressed", String(paused));
   pauseButton.textContent = paused ? "Resume live feed" : "Pause live feed";
 };
-pauseButton.addEventListener("click", () => { paused = !paused; syncTicker(); });
+pauseButton.addEventListener("click", () => {
+  manualPause = !paused;
+  paused = !paused;
+  syncTicker();
+});
 document.addEventListener("visibilitychange", syncTicker);
-motionQuery.addEventListener("change", (e) => { paused = e.matches; syncTicker(); });
+motionQuery.addEventListener("change", (e) => {
+  if (e.matches) paused = true;
+  else if (!manualPause) paused = false;
+  syncTicker();
+});
 const observer = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; syncTicker(); });
 observer.observe($("#invest"));
 syncTicker();

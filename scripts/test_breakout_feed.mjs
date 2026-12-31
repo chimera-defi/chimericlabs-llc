@@ -44,19 +44,19 @@ const document = {
   },
   addEventListener(type, fn) { (listeners.get(type) ?? listeners.set(type, []).get(type)).push(fn); },
 };
-let observer, tick;
+let observer, tick, running = false, motionChange;
 const ctx = {
   document, console, Math: Object.create(Math), Date,
-  matchMedia: () => ({matches: false, addEventListener() {}}),
+  matchMedia: () => ({matches: false, addEventListener(type, fn) { motionChange = fn; }}),
   IntersectionObserver: class { constructor(fn) { this.fn = fn; observer = this; } observe() {} },
-  setInterval: (fn) => { tick = fn; return 1; }, clearInterval() {}, setTimeout() {},
+  setInterval: (fn) => { tick = fn; running = true; return 1; }, clearInterval() { running = false; }, setTimeout() {},
   addEventListener() {},
 };
 ctx.Math.random = () => 0.5;
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL('../assets/breakout.js', import.meta.url), 'utf8'), ctx);
 observer.fn([{isIntersecting: true}]);
-assert.ok(tick, 'ticker started');
+assert.ok(tick && running, 'ticker started');
 
 const find = (pred) => created.find(pred);
 find((n) => n.attrs['data-focus'] === 'tok-ns').click();
@@ -96,3 +96,10 @@ byId.get('mkt-cta').click();
 assert.equal(byId.get('mkt-position').textContent, 'None');
 assert.equal(byId.get('mkt-done').hidden, true);
 console.log('market calculator refuses an unpriceable amount');
+
+// A manual pause must survive a prefers-reduced-motion change event instead of silently restarting the ticker.
+byId.get('feed-toggle').click();
+assert.equal(running, false, 'manual pause stops the ticker');
+motionChange({matches: false});
+assert.equal(running, false, 'motion query change leaves a manual pause alone');
+console.log('manual pause survives a motion preference change');
