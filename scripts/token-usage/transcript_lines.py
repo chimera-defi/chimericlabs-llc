@@ -26,8 +26,11 @@ def lines(path):
     with open(path, 'rb') as source:
         if path.endswith('.zst'):
             with subprocess.Popen(['zstd', '-dc'], stdin=source, stdout=subprocess.PIPE) as proc:
-                yield from proc.stdout
-            if proc.returncode:
+                yielded = False
+                for raw in proc.stdout:
+                    yielded = True
+                    yield raw
+            if proc.returncode and not yielded:
                 raise RuntimeError(f'zstd failed on a transcript (exit {proc.returncode})')
         else:
             yield from source
