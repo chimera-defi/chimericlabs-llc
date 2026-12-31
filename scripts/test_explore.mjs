@@ -113,6 +113,18 @@ test('prices keep the latest read per service, model and day', () => {
   assert.equal(measureValue('sum', prices), (4.5 + 3) / 2);
 });
 
+test('blank price cells leave sum null, so a mean rests on the reads it has', () => {
+  const prices = loadTable('prices', `read_utc,service,model,kind,in_usd,out_usd
+2026-12-05T08:00Z,S,m,list,,
+2026-12-05T08:00Z,U,m,list,,5
+2026-12-05T08:00Z,T,m,list,2,3
+`);
+  assert.deepEqual(prices.map(r => r.sum), [null, null, 5]);
+  assert.equal(measureValue('sum', prices), 5);
+  assert.equal(sampleSize('sum', prices), 1);
+  assert.equal(sampleSize('out', prices), 2);
+});
+
 test('list prices and best offers stay apart unless asked', () => {
   const prices = loadTable('prices', `read_utc,service,model,kind,in_usd,out_usd,cached_in_usd,median_discount_pct,offers,sellers,source
 2026-12-05T08:00Z,Svc,m,list,1,9,,,,,u
