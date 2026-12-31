@@ -30,6 +30,6 @@ if [ "$PART" != map ]; then
   fi
 fi
 if [ "$PART" != tokens ]; then
-  bash "$HOME/workspace/agent-swarm-map/weekly.sh"
+  bash -l "$HOME/workspace/agent-swarm-map/weekly.sh"   # a login shell, as swarm-map-weekly.service runs it
 fi
 python3 "$SRC/scripts/page_dates.py"
