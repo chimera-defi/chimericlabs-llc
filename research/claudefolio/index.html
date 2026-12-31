@@ -148,26 +148,129 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
     <section class="ds-wrap ds-hero article-hero article-stack" aria-labelledby="page-title">
       <span class="ds-kicker">Systems · 3 Nov 2026 · updated 31 Dec 2026</span>
       <h1 class="ds-h1" id="page-title">How Claudefolio works</h1>
-      <p class="ds-lede">Any AI agent can use Claudefolio to research portfolios and prepare a checked order sheet. A human must approve every trade.</p>
+      <p class="ds-lede">For readers who want to understand how Claudefolio works.</p>
+      <p class="ds-lede">Claudefolio lets any AI agent research portfolios and prepare a checked order sheet. A human must approve every trade.</p>
+      <ul class="article-list">
+        <li>An optimizer tests portfolio ideas. Most mixes fail, and a human picks a target from the shortlist.</li>
+        <li>Agents research and draft orders. A script checks the order sheet, and a human approves and submits every trade.</li>
+        <li>A ledger records requests and reads of sealed market data. The data is kept for a final test.</li>
+      </ul>
+      <figure class="article-chart">
+<h3>Who does each step</h3>
+<div class="ds-diagram">
+<svg class="chart-desktop" viewBox="0 0 1100 352" role="img" aria-label="Who does each step: a read-only snapshot comes in, agents research, review and write the order sheet, a script checks it, the human approves, ChatGPT drafts the orders, the human submits them in the broker, and the fills come back as fresh data." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="who-desktop" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+<path d="M0 0 L7 3.5 L0 7 Z" class="ds-arrow" />
+</marker>
+</defs>
+<rect class="who-lane" x="0" y="0" width="1100" height="112" rx="8" />
+<text x="10" y="22" class="chart-small who-lane-label" text-anchor="start" >Data and checks</text>
+<rect class="who-lane" x="0" y="120" width="1100" height="112" rx="8" />
+<text x="10" y="142" class="chart-small who-lane-label" text-anchor="start" >Agents</text>
+<rect class="who-lane" x="0" y="240" width="1100" height="112" rx="8" />
+<text x="10" y="262" class="chart-small who-lane-label" text-anchor="start" >Human</text>
+<rect class="ds-node" x="11.0" y="32" width="115.5" height="70" rx="8" />
+<text x="68.8" y="63.0" class="node-title" text-anchor="middle" >Snapshot</text>
+<text x="68.8" y="87.0" class="chart-small" text-anchor="middle" >read-only</text>
+<rect class="ds-node" x="148.5" y="152" width="115.5" height="70" rx="8" />
+<text x="206.2" y="183.0" class="node-title" text-anchor="middle" >Research</text>
+<text x="206.2" y="207.0" class="chart-small" text-anchor="middle" >and review</text>
+<rect class="ds-node" x="286.0" y="152" width="115.5" height="70" rx="8" />
+<text x="343.8" y="183.0" class="node-title" text-anchor="middle" >Order sheet</text>
+<text x="343.8" y="207.0" class="chart-small" text-anchor="middle" >one owner</text>
+<rect class="ds-node" x="423.5" y="32" width="115.5" height="70" rx="8" />
+<text x="481.2" y="63.0" class="node-title" text-anchor="middle" >Check</text>
+<text x="481.2" y="87.0" class="chart-small" text-anchor="middle" >maths, limits</text>
+<rect class="ds-node ds-node--key" x="561.0" y="272" width="115.5" height="70" rx="8" />
+<text x="618.8" y="303.0" class="node-title" text-anchor="middle" >Approve</text>
+<text x="618.8" y="327.0" class="node-key-sub chart-small" text-anchor="middle" >explicit</text>
+<rect class="ds-node" x="698.5" y="152" width="115.5" height="70" rx="8" />
+<text x="756.2" y="183.0" class="node-title" text-anchor="middle" >Draft</text>
+<text x="756.2" y="207.0" class="chart-small" text-anchor="middle" >ChatGPT</text>
+<rect class="ds-node" x="836.0" y="272" width="115.5" height="70" rx="8" />
+<text x="893.8" y="303.0" class="node-title" text-anchor="middle" >Submit</text>
+<text x="893.8" y="327.0" class="chart-small" text-anchor="middle" >in the broker</text>
+<rect class="ds-node" x="973.5" y="32" width="115.5" height="70" rx="8" />
+<text x="1031.2" y="63.0" class="node-title" text-anchor="middle" >Readback</text>
+<text x="1031.2" y="87.0" class="chart-small" text-anchor="middle" >fresh data</text>
+<path d="M126.5 67.0 H137.5 V187.0 H140.5" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
+<path d="M264.0 187.0 H278.0" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
+<path d="M401.5 187.0 H412.5 V67.0 H415.5" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
+<path d="M539.0 67.0 H550.0 V307.0 H553.0" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
+<path d="M676.5 307.0 H687.5 V187.0 H690.5" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
+<path d="M814.0 187.0 H825.0 V307.0 H828.0" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
+<path d="M951.5 307.0 H962.5 V67.0 H965.5" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
+</svg>
+<svg class="chart-mobile" viewBox="0 0 350 736" role="img" aria-label="Who does each step: a read-only snapshot comes in, agents research, review and write the order sheet, a script checks it, the human approves, ChatGPT drafts the orders, the human submits them in the broker, and the fills come back as fresh data." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="who-mobile" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+<path d="M0 0 L7 3.5 L0 7 Z" class="ds-arrow" />
+</marker>
+</defs>
+<text x="0" y="45.0" class="chart-small who-lane-label" text-anchor="start" >Data</text>
+<rect class="ds-node" x="96" y="4" width="250" height="70" rx="8" />
+<text x="221.0" y="35.0" class="node-title" text-anchor="middle" >Snapshot</text>
+<text x="221.0" y="59.0" class="chart-small" text-anchor="middle" >read-only</text>
+<path d="M221 74 V92" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
+<text x="0" y="137.0" class="chart-small who-lane-label" text-anchor="start" >Agents</text>
+<rect class="ds-node" x="96" y="96" width="250" height="70" rx="8" />
+<text x="221.0" y="127.0" class="node-title" text-anchor="middle" >Research</text>
+<text x="221.0" y="151.0" class="chart-small" text-anchor="middle" >and review</text>
+<path d="M221 166 V184" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
+<text x="0" y="229.0" class="chart-small who-lane-label" text-anchor="start" >Agents</text>
+<rect class="ds-node" x="96" y="188" width="250" height="70" rx="8" />
+<text x="221.0" y="219.0" class="node-title" text-anchor="middle" >Order sheet</text>
+<text x="221.0" y="243.0" class="chart-small" text-anchor="middle" >one owner</text>
+<path d="M221 258 V276" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
+<text x="0" y="321.0" class="chart-small who-lane-label" text-anchor="start" >Script</text>
+<rect class="ds-node" x="96" y="280" width="250" height="70" rx="8" />
+<text x="221.0" y="311.0" class="node-title" text-anchor="middle" >Check</text>
+<text x="221.0" y="335.0" class="chart-small" text-anchor="middle" >maths, limits</text>
+<path d="M221 350 V368" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
+<text x="0" y="413.0" class="chart-small who-lane-label" text-anchor="start" >Human</text>
+<rect class="ds-node ds-node--key" x="96" y="372" width="250" height="70" rx="8" />
+<text x="221.0" y="403.0" class="node-title" text-anchor="middle" >Approve</text>
+<text x="221.0" y="427.0" class="node-key-sub chart-small" text-anchor="middle" >explicit</text>
+<path d="M221 442 V460" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
+<text x="0" y="505.0" class="chart-small who-lane-label" text-anchor="start" >Agents</text>
+<rect class="ds-node" x="96" y="464" width="250" height="70" rx="8" />
+<text x="221.0" y="495.0" class="node-title" text-anchor="middle" >Draft</text>
+<text x="221.0" y="519.0" class="chart-small" text-anchor="middle" >ChatGPT</text>
+<path d="M221 534 V552" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
+<text x="0" y="597.0" class="chart-small who-lane-label" text-anchor="start" >Human</text>
+<rect class="ds-node" x="96" y="556" width="250" height="70" rx="8" />
+<text x="221.0" y="587.0" class="node-title" text-anchor="middle" >Submit</text>
+<text x="221.0" y="611.0" class="chart-small" text-anchor="middle" >in the broker</text>
+<path d="M221 626 V644" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
+<text x="0" y="689.0" class="chart-small who-lane-label" text-anchor="start" >Data</text>
+<rect class="ds-node" x="96" y="648" width="250" height="70" rx="8" />
+<text x="221.0" y="679.0" class="node-title" text-anchor="middle" >Readback</text>
+<text x="221.0" y="703.0" class="chart-small" text-anchor="middle" >fresh data</text>
+</svg>
+</div>
+</figure>
       <nav class="article-toc" aria-label="Contents">
 <ul>
-<li><a href="#picking">How portfolios are picked</a>
+<li><a href="#picking">How are portfolios picked?</a>
 </li>
-<li><a href="#pipeline">From order sheet to trade</a>
+<li><a href="#pipeline">How does an order sheet become a trade?</a>
 </li>
-<li><a href="#agent-host">Agent Host</a>
+<li><a href="#agent-host">What is Agent Host?</a>
 </li>
-<li><a href="#fleet">The agent fleet</a>
+<li><a href="#fleet">Who is in the agent fleet?</a>
 </li>
-<li><a href="#findings">Sealed-data requests and reads</a>
+<li><a href="#findings">What are the sealed-data requests and reads?</a>
 </li>
-<li><a href="#timeline">Timeline</a>
+<li><a href="#timeline">What is the timeline?</a>
+</li>
+<li><a href="#sources">Sources and credits</a>
 </li>
 </ul></nav>
     </section>
     <section class="ds-section ds-wrap article-stack" id="picking">
-<h2 class="ds-title">How portfolios are picked</h2>
-<p class="ds-lede">An optimizer tests portfolio ideas. Most mixes fail. A human picks a target from the shortlist.</p>
+<h2 class="ds-title">How are portfolios picked?</h2>
+<p class="ds-lede">An optimizer tests portfolio ideas. The optimizer tries mixes, which set how much of the portfolio goes into each holding. Most mixes fail. A human picks a target from the shortlist. Up to six search methods propose these mixes.</p>
 <figure class="article-chart">
 <h3>The optimizer, one run</h3>
 <div class="ds-diagram">
@@ -367,102 +470,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <div class="hr">
 </div>
     <section class="ds-section ds-wrap article-stack" id="pipeline">
-<h2 class="ds-title">From order sheet to trade</h2>
-<figure class="article-chart">
-<h3>Who does each step</h3>
-<div class="ds-diagram">
-<svg class="chart-desktop" viewBox="0 0 1100 352" role="img" aria-label="Who does each step: a read-only snapshot comes in, agents research, review and write the order sheet, a script checks it, the human approves, ChatGPT drafts the orders, the human submits them in the broker, and the fills come back as fresh data." xmlns="http://www.w3.org/2000/svg">
-<defs>
-<marker id="who-desktop" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
-<path d="M0 0 L7 3.5 L0 7 Z" class="ds-arrow" />
-</marker>
-</defs>
-<rect class="who-lane" x="0" y="0" width="1100" height="112" rx="8" />
-<text x="10" y="22" class="chart-small who-lane-label" text-anchor="start" >Data and checks</text>
-<rect class="who-lane" x="0" y="120" width="1100" height="112" rx="8" />
-<text x="10" y="142" class="chart-small who-lane-label" text-anchor="start" >Agents</text>
-<rect class="who-lane" x="0" y="240" width="1100" height="112" rx="8" />
-<text x="10" y="262" class="chart-small who-lane-label" text-anchor="start" >Human</text>
-<rect class="ds-node" x="11.0" y="32" width="115.5" height="70" rx="8" />
-<text x="68.8" y="63.0" class="node-title" text-anchor="middle" >Snapshot</text>
-<text x="68.8" y="87.0" class="chart-small" text-anchor="middle" >read-only</text>
-<rect class="ds-node" x="148.5" y="152" width="115.5" height="70" rx="8" />
-<text x="206.2" y="183.0" class="node-title" text-anchor="middle" >Research</text>
-<text x="206.2" y="207.0" class="chart-small" text-anchor="middle" >and review</text>
-<rect class="ds-node" x="286.0" y="152" width="115.5" height="70" rx="8" />
-<text x="343.8" y="183.0" class="node-title" text-anchor="middle" >Order sheet</text>
-<text x="343.8" y="207.0" class="chart-small" text-anchor="middle" >one owner</text>
-<rect class="ds-node" x="423.5" y="32" width="115.5" height="70" rx="8" />
-<text x="481.2" y="63.0" class="node-title" text-anchor="middle" >Check</text>
-<text x="481.2" y="87.0" class="chart-small" text-anchor="middle" >maths, limits</text>
-<rect class="ds-node ds-node--key" x="561.0" y="272" width="115.5" height="70" rx="8" />
-<text x="618.8" y="303.0" class="node-title" text-anchor="middle" >Approve</text>
-<text x="618.8" y="327.0" class="node-key-sub chart-small" text-anchor="middle" >explicit</text>
-<rect class="ds-node" x="698.5" y="152" width="115.5" height="70" rx="8" />
-<text x="756.2" y="183.0" class="node-title" text-anchor="middle" >Draft</text>
-<text x="756.2" y="207.0" class="chart-small" text-anchor="middle" >ChatGPT</text>
-<rect class="ds-node" x="836.0" y="272" width="115.5" height="70" rx="8" />
-<text x="893.8" y="303.0" class="node-title" text-anchor="middle" >Submit</text>
-<text x="893.8" y="327.0" class="chart-small" text-anchor="middle" >in the broker</text>
-<rect class="ds-node" x="973.5" y="32" width="115.5" height="70" rx="8" />
-<text x="1031.2" y="63.0" class="node-title" text-anchor="middle" >Readback</text>
-<text x="1031.2" y="87.0" class="chart-small" text-anchor="middle" >fresh data</text>
-<path d="M126.5 67.0 H137.5 V187.0 H140.5" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
-<path d="M264.0 187.0 H278.0" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
-<path d="M401.5 187.0 H412.5 V67.0 H415.5" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
-<path d="M539.0 67.0 H550.0 V307.0 H553.0" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
-<path d="M676.5 307.0 H687.5 V187.0 H690.5" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
-<path d="M814.0 187.0 H825.0 V307.0 H828.0" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
-<path d="M951.5 307.0 H962.5 V67.0 H965.5" class="ds-edge" fill="none" marker-end="url(#who-desktop)" />
-</svg>
-<svg class="chart-mobile" viewBox="0 0 350 736" role="img" aria-label="Who does each step: a read-only snapshot comes in, agents research, review and write the order sheet, a script checks it, the human approves, ChatGPT drafts the orders, the human submits them in the broker, and the fills come back as fresh data." xmlns="http://www.w3.org/2000/svg">
-<defs>
-<marker id="who-mobile" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
-<path d="M0 0 L7 3.5 L0 7 Z" class="ds-arrow" />
-</marker>
-</defs>
-<text x="0" y="45.0" class="chart-small who-lane-label" text-anchor="start" >Data</text>
-<rect class="ds-node" x="96" y="4" width="250" height="70" rx="8" />
-<text x="221.0" y="35.0" class="node-title" text-anchor="middle" >Snapshot</text>
-<text x="221.0" y="59.0" class="chart-small" text-anchor="middle" >read-only</text>
-<path d="M221 74 V92" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
-<text x="0" y="137.0" class="chart-small who-lane-label" text-anchor="start" >Agents</text>
-<rect class="ds-node" x="96" y="96" width="250" height="70" rx="8" />
-<text x="221.0" y="127.0" class="node-title" text-anchor="middle" >Research</text>
-<text x="221.0" y="151.0" class="chart-small" text-anchor="middle" >and review</text>
-<path d="M221 166 V184" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
-<text x="0" y="229.0" class="chart-small who-lane-label" text-anchor="start" >Agents</text>
-<rect class="ds-node" x="96" y="188" width="250" height="70" rx="8" />
-<text x="221.0" y="219.0" class="node-title" text-anchor="middle" >Order sheet</text>
-<text x="221.0" y="243.0" class="chart-small" text-anchor="middle" >one owner</text>
-<path d="M221 258 V276" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
-<text x="0" y="321.0" class="chart-small who-lane-label" text-anchor="start" >Script</text>
-<rect class="ds-node" x="96" y="280" width="250" height="70" rx="8" />
-<text x="221.0" y="311.0" class="node-title" text-anchor="middle" >Check</text>
-<text x="221.0" y="335.0" class="chart-small" text-anchor="middle" >maths, limits</text>
-<path d="M221 350 V368" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
-<text x="0" y="413.0" class="chart-small who-lane-label" text-anchor="start" >Human</text>
-<rect class="ds-node ds-node--key" x="96" y="372" width="250" height="70" rx="8" />
-<text x="221.0" y="403.0" class="node-title" text-anchor="middle" >Approve</text>
-<text x="221.0" y="427.0" class="node-key-sub chart-small" text-anchor="middle" >explicit</text>
-<path d="M221 442 V460" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
-<text x="0" y="505.0" class="chart-small who-lane-label" text-anchor="start" >Agents</text>
-<rect class="ds-node" x="96" y="464" width="250" height="70" rx="8" />
-<text x="221.0" y="495.0" class="node-title" text-anchor="middle" >Draft</text>
-<text x="221.0" y="519.0" class="chart-small" text-anchor="middle" >ChatGPT</text>
-<path d="M221 534 V552" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
-<text x="0" y="597.0" class="chart-small who-lane-label" text-anchor="start" >Human</text>
-<rect class="ds-node" x="96" y="556" width="250" height="70" rx="8" />
-<text x="221.0" y="587.0" class="node-title" text-anchor="middle" >Submit</text>
-<text x="221.0" y="611.0" class="chart-small" text-anchor="middle" >in the broker</text>
-<path d="M221 626 V644" class="ds-edge" fill="none" marker-end="url(#who-mobile)" />
-<text x="0" y="689.0" class="chart-small who-lane-label" text-anchor="start" >Data</text>
-<rect class="ds-node" x="96" y="648" width="250" height="70" rx="8" />
-<text x="221.0" y="679.0" class="node-title" text-anchor="middle" >Readback</text>
-<text x="221.0" y="703.0" class="chart-small" text-anchor="middle" >fresh data</text>
-</svg>
-</div>
-</figure>
+<h2 class="ds-title">How does an order sheet become a trade?</h2>
+<p class="ds-lede">An order sheet lists the trades needed to reach the chosen target. Agents draft the sheet. A script checks the order sheet, and a human approves and submits every trade.</p>
 <details>
 <summary>Order sheet checks and handoffs</summary>
 <ol class="ds-steps article-pipeline">
@@ -494,8 +503,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <div class="hr">
 </div>
 <section class="ds-section ds-wrap article-stack" id="agent-host">
-<h2 class="ds-title">Agent Host</h2>
-<p class="ds-lede">Agent Host lets ChatGPT and Claude read code, run long jobs and share messages on my server. It uses MCP, a standard for giving AI models tools.</p>
+<h2 class="ds-title">What is Agent Host?</h2>
+<p class="ds-lede">Agent Host is a server for AI agents. The server lets ChatGPT and Claude read code, run long jobs and share messages. Agents connect to Agent Host through MCP, a standard for giving AI models tools.</p>
 <figure class="article-chart">
 <h3>How agents reach the server</h3>
 <div class="ds-diagram">
@@ -655,16 +664,16 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </figure>
 <details>
 <summary>Server and message log</summary>
-<p>The server runs Python and JSON-RPC, with state in SQLite.</p>
+<p>The server runs Python and JSON-RPC, a format for remote procedure calls. It keeps state in SQLite, a database.</p>
 <p>Agents post, read and acknowledge messages in an append-only log. Messages share context and cannot authorize trades.</p>
 </details>
 </section>
 <div class="hr">
 </div>
 <section class="ds-section ds-wrap article-stack" id="fleet">
-<h2 class="ds-title">The agent fleet</h2>
-<p class="ds-lede">Claude Opus makes the calls. Each job goes to the cheapest model that passes our tests, and most of the work goes to models that cost less than Opus.</p>
-<p>This fleet table is as of 2 November 2026. Since then, Codex gpt-6.1-terra was last used on 12 December 2026 and Claude Opus 5.6 first appears on 21 December 2026, per the <a href="../token-usage/data.html#model-weeks">token-usage data</a>. In the seven days to 23 December, DeepSeek used 20.1B tokens and Claude 6.6B.</p>
+<h2 class="ds-title">Who is in the agent fleet?</h2>
+<p class="ds-lede">The agent fleet is the set of models that do the work. Claude Opus makes the calls. Each job goes to the cheapest model that passes our tests. Most of the work goes to models that cost less than Opus.</p>
+<p>This fleet table is as of 2 November 2026. Since then, Codex gpt-6.1-terra was last used on 12 December 2026. Claude Opus 5.6 first appears on 21 December 2026. The <a href="../token-usage/data.html#model-weeks">token-usage data</a> records that. In the seven days to 23 December, DeepSeek used 20.1B tokens. Claude used 6.6B.</p>
 <figure class="article-chart">
 <div class="ds-diagram">
 <svg class="chart-desktop" viewBox="0 0 1100 292" role="img" aria-label="Operator to Claude Opus, branching to Codex, Sonnet and Haiku. Opus connects through the coordination bus to ChatGPT." xmlns="http://www.w3.org/2000/svg">
@@ -786,9 +795,9 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <div class="hr">
 </div>
 <section class="ds-section ds-wrap article-stack" id="findings">
-<h2 class="ds-title">Sealed-data requests and reads</h2>
-<p>We save this data to score a finished strategy once. Tuning on the answers can make a strategy look good. Seeing the data early spoils the final test.</p>
-<p>The counter covers sealed market data from 2025 on. It tracks requests to open it, reads allowed by an order or ruling, and reads without approval. It excludes other projects' holdouts.</p>
+<h2 class="ds-title">What are the sealed-data requests and reads?</h2>
+<p>Sealed data is market data we save to score a finished strategy once. Tuning on the answers can make a strategy look good. Seeing the data early spoils the final test.</p>
+<p>A holdout is a sealed set kept for a final test. The counter covers sealed market data from 2025 on. The counter tracks requests to open the data. The counter also tracks reads allowed by an order or ruling, and reads without approval. The counter excludes other projects' holdouts.</p>
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">12</p></div>
@@ -830,7 +839,6 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </tbody></table></div>
 <p><a href="seal-ledger.csv">Open the full event log (CSV, 293 rows)</a></p>
 <!-- seal-ledger:end -->
-<p>One script builds the counter from the public ledger CSV in this repo.</p>
 <details>
 <summary>How the requests and reads were handled</summary>
 <ul class="article-list">
@@ -851,29 +859,29 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <div class="hr">
 </div>
 <section class="ds-section ds-wrap article-stack" id="timeline">
-<h2 class="ds-title">Timeline</h2>
+<h2 class="ds-title">What is the timeline?</h2>
 <ol class="ds-steps article-timeline">
-<li><time class="ds-when" datetime="2026-06-08">2026-06-08</time><p>— crss: sessions that survive on a server.</p>
+<li><time class="ds-when" datetime="2026-06-08">2026-06-08</time><p>crss: sessions that survive on a server. See the <a href="https://github.com/chimera-defi/claude-remote-session-skill" rel="noreferrer">crss references</a>.</p>
 </li>
-<li><time class="ds-when" datetime="2026-06-12">2026-06-12</time><p>— Claudefolio starts.</p>
+<li><time class="ds-when" datetime="2026-06-12">2026-06-12</time><p>Claudefolio starts.</p>
 </li>
-<li><time class="ds-when" datetime="2026-08-22">2026-08-22</time><p>— Agent Host first version.</p>
+<li><time class="ds-when" datetime="2026-08-22">2026-08-22</time><p>Agent Host first version.</p>
 </li>
-<li><time class="ds-when" datetime="2026-08-24">2026-08-24</time><p>— Agent Host adds a lightweight layer for remote tools.</p>
+<li><time class="ds-when" datetime="2026-08-24">2026-08-24</time><p>Agent Host adds a lightweight layer for remote tools.</p>
 </li>
-<li><time class="ds-when" datetime="2026-10-06">2026-10-06</time><p>— Agent Host rebuilt around long-running tasks.</p>
+<li><time class="ds-when" datetime="2026-10-06">2026-10-06</time><p>Agent Host rebuilt around long-running tasks.</p>
 </li>
-<li><time class="ds-when" datetime="2026-10-23">2026-10-23</time><p>— Review workflow lands. Codex sol-high becomes the default builder.</p>
+<li><time class="ds-when" datetime="2026-10-23">2026-10-23</time><p>Review workflow lands. Codex sol-high becomes the default builder.</p>
 </li>
-<li><time class="ds-when" datetime="2026-10-25">2026-10-25</time><p>— Agent Host adds resumable file transfers, its latest change covered here.</p>
+<li><time class="ds-when" datetime="2026-10-25">2026-10-25</time><p>Agent Host adds resumable file transfers, the latest change to Agent Host.</p>
 </li>
-<li><time class="ds-when" datetime="2026-10-27">2026-10-27</time><p>— Order sheets show side-by-side decisions.</p>
+<li><time class="ds-when" datetime="2026-10-27">2026-10-27</time><p>Order sheets show side-by-side decisions.</p>
 </li>
-<li><time class="ds-when" datetime="2026-10-30">2026-10-30</time><p>— Routing refreshed after new speed tests.</p>
+<li><time class="ds-when" datetime="2026-10-30">2026-10-30</time><p>Routing refreshed after new speed tests.</p>
 </li>
-<li><time class="ds-when" datetime="2026-11-02">2026-11-02</time><p>— Codex gpt-6.1-terra at low effort becomes the default builder; sol-high is kept for harder work.</p>
+<li><time class="ds-when" datetime="2026-11-02">2026-11-02</time><p>Codex gpt-6.1-terra at low effort becomes the default builder; sol-high is kept for harder work.</p>
 </li>
-<li><time class="ds-when" datetime="2026-11-15">2026-11-15</time><p>— Sealed-window counter starts, backfilled from 2026-11-02.</p>
+<li><time class="ds-when" datetime="2026-11-15">2026-11-15</time><p>Sealed-window counter starts, backfilled from 2026-11-02.</p>
 </li>
 </ol>
 <details>
@@ -887,6 +895,20 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 </section>
 <div class="hr">
 </div>
+<section class="ds-section ds-wrap article-stack" id="sources">
+<h2 class="ds-title">Sources and credits</h2>
+<ul class="article-list">
+<li>Claudefolio repo: the review-and-trade workflow and the approval ledger (private repo).</li>
+<li>Agent Host repo: the architecture doc and its MCP tool registry (private repo).</li>
+<li>crss: references/orchestration-flow.md, <a href="https://github.com/chimera-defi/claude-remote-session-skill" rel="noreferrer">https://github.com/chimera-defi/claude-remote-session-skill</a></li>
+<li>Dates from each repo&#x27;s git log.</li>
+<li>The sealed-window ledger in the research repo (private). A script builds the counter from the public ledger CSV in this repo.</li>
+<li>Agent message bus, 2026-10-09 to 2026-11-15 (private).</li>
+<li>The operator&#x27;s holdout tally (private).</li>
+</ul>
+</section>
+<div class="hr">
+</div>
 <p class="byline">On behalf of ChimericLabs.</p>
   <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
@@ -896,18 +918,6 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- /share:bar -->
 </main>
 <div class="ds-wrap ds-related">
-<details class="article-sources">
-<summary>Sources</summary>
-<ul class="article-list">
-<li>Claudefolio repo: the review-and-trade workflow and the approval ledger (private repo).</li>
-<li>Agent Host repo: the architecture doc and its MCP tool registry (private repo).</li>
-<li>crss: references/orchestration-flow.md, https://github.com/chimera-defi/claude-remote-session-skill</li>
-<li>Dates from each repo&#x27;s git log.</li>
-<li>The sealed-window ledger in the research repo (private).</li>
-<li>Agent message bus, 2026-10-09 to 2026-11-15 (private).</li>
-<li>The operator&#x27;s holdout tally (private).</li>
-</ul>
-</details>
 <nav class="ds-row" aria-label="Related research"><a href="../building/">What we've been building</a><a href="../token-usage/">Where our AI tokens went</a><a href="../wren/">Wren: our own Claude Duet</a></nav>
 </div>
 <footer class="site-footer">
