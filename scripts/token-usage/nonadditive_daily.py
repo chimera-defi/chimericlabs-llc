@@ -5,12 +5,14 @@ research/token-usage/nonadditive_daily.json so the page can plot them. Never add
 Every series uses the same row: [date, requests, input, cached, output]; input INCLUDES cached (cached is a subset).
 usage: nonadditive_daily.py HANDOFF_DIR OUT_JSON [DATA_JSON]
   DATA_JSON (optional) is checked: per-series input+output must equal its nonadditive[] raw total, else exit 1."""
-import csv, json, sys
+import csv, datetime, json, re, sys
 from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from safe_write import check_input, write_text  # noqa: E402
+
+_DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 def _run():
     H, OUT = Path(sys.argv[1]), Path(sys.argv[2])
@@ -20,6 +22,12 @@ def _run():
     def validate(source, rows):
         bad = []
         for r in rows:
+            try:
+                ok = _DATE.fullmatch(r['date']) and datetime.date.fromisoformat(r['date'])
+            except (ValueError, TypeError):
+                ok = None
+            if not ok:
+                bad.append(f"{source} {r['date']!r}: not a YYYY-MM-DD date")
             fields = {'grok_requests_daily.csv': ('requests', 'prompt_tokens', 'cached_prompt_subset', 'completion_tokens'),
                       'dispatchbench_requests_daily.csv': ('requests', 'input', 'cached_subset', 'output'),
                       'delegate_router_daily.csv': ('invocations', 'wrapper_input_tokens', 'wrapper_output_tokens'),
