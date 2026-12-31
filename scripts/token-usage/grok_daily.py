@@ -15,6 +15,7 @@ import csv
 import datetime
 import io
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -30,6 +31,7 @@ ALIASES = {
     'output': ('completion_tokens', 'output'),
 }
 MSG = 'shell.turn.inference_done'
+DATE_RE = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 
 def day(ts):
@@ -104,9 +106,16 @@ def read_ledger(path):
         if missing:
             sys.exit(f"grok_daily: {path}: ledger header lacks {', '.join(missing)}")
         for r in reader:
-            if not r.get('date'):
+            date = r.get('date')
+            if not date:
                 continue
-            rows[r['date']] = [ledger_count(r.get(c), path, r['date']) for c in
+            try:
+                valid = DATE_RE.fullmatch(date) and datetime.date.fromisoformat(date)
+            except (TypeError, ValueError):
+                valid = False
+            if not valid:
+                raise ValueError(f"{path}: ledger date must be YYYY-MM-DD, got {date!r}")
+            rows[date] = [ledger_count(r.get(c), path, date) for c in
                                (cols['requests'], cols['input'], cols['cached'], cols['output'])]
     return rows
 
