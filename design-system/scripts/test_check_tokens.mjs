@@ -2,7 +2,7 @@
 // and text that is not style (prose, HTML comments) is not.
 // Run: node design-system/scripts/test_check_tokens.mjs
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -47,6 +47,20 @@ case_("mixed-case function and named colour inside color-mix", `<style>.a{--b:CO
     const ok = r.status === 0;
     if (!ok) failed++;
     console.log(`${ok ? "ok" : "FAIL"} non-regular file is skipped`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+{
+  const dir = mkdtempSync(join(tmpdir(), "check-tokens-"));
+  try {
+    const root = join(dir, "root");
+    execFileSync("mkdir", [root]);
+    writeFileSync(join(dir, "outside.css"), `<style>.a{color:${h("ff0000")}}</style>\n`);
+    linkSync(join(dir, "outside.css"), join(root, "leak.css"));
+    const r = spawnSync(process.execPath, [script, root], { stdio: "pipe", timeout: 2000 });
+    const ok = r.status === 0;
+    if (!ok) failed++;
+    console.log(`${ok ? "ok" : "FAIL"} hardlinked file is skipped`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
