@@ -137,7 +137,7 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertIn("last7:", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
 
-    def test_last7_negative_counts_stay_summed_without_aborting(self):
+    def test_last7_negative_counts_exit_cleanly(self):
         with tempfile.TemporaryDirectory() as d:
             hand = pathlib.Path(d) / "handoff"
             hand.mkdir()
@@ -147,15 +147,14 @@ class EmptyAndMalformedInput(unittest.TestCase):
                 rows.append(f"2026-12-{day},claude-sonnet-5-5,{'-1' if day == 22 else '10'},2,3,4")
             (hand / "claude_daily_dim.csv").write_text("\n".join(rows) + "\n")
             (hand / "codex_daily_split.csv").write_text(
-                "date,fresh_input,cached_input,output\n2026-12-25,5,-2,3\n")
+                "date,fresh_input,cached_input,output\n2026-12-25,5,3,0\n")
             corrected = ["date,own_tokens_corrected"] + [
                 f"2026-12-{day},{'20' if day == 25 else '0'}" for day in range(21, 28)]
             (hand / "codex_daily_corrected.csv").write_text("\n".join(corrected) + "\n")
             p = run("token-usage/last7.py", str(hand))
-            self.assertEqual(p.returncode, 0, p.stderr)
-            doc = json.loads((hand / "last7.json").read_text())
-            self.assertEqual(doc["claude"]["fresh_input"], 59)
-            self.assertEqual(doc["codex"]["cached_input"], 12)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("negative input", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
 
     def test_restate_drops_refuses_non_date_daily_max(self):
         # daily.csv is handoff input and its max date becomes the changelog stamp unchecked: a
