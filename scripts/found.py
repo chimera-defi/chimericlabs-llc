@@ -291,7 +291,7 @@ def audit_cmd(base):
     with ThreadPoolExecutor(max_workers=4) as pool:
         rows = list(pool.map(one, locs))
     bad = [url for url, row in zip(locs, rows) if row[0] != 200 or row[4] or not (row[1] and row[2] and row[3])]
-    for name in ("robots.txt", "llms.txt", "feed.xml"):
+    for name in ("robots.txt", "llms.txt", "llms-full.txt", "feed.xml"):
         st, _ = fetch(base + name)
         print(f"{name} {st}")
         if st != 200:
