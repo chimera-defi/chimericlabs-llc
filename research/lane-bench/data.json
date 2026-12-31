@@ -15,7 +15,7 @@
   "Pay-as-you-go and trial cost is the recorded cost, reported or estimated, and counts only jobs that have one. When under half of a provider's jobs have one, the cost shows as not recorded.",
   "Keep or drop is judged on builds only. Reviews, scans and plan jobs do not count. Providers with fewer than 10 builds are not judged.",
   "Savant and SubQ are counted as one provider. SubQ is paid, but its cost per call is not recorded, so no cost is shown.",
-  "Writing tok/s is how fast the model writes: output and reasoning tokens divided by the time spent writing them, in replies with no tool call, so the wait for the first token and tool runs are left out. Whole-reply tok/s is output tokens divided by the time of the whole reply, that wait and tool runs included. Both are for the provider's busiest route over the last 7 days: the median of each day, then the middle day weighted by runs, blank under 20 runs.",
+  "Writing tok/s is how fast the model writes: output and reasoning tokens divided by the time spent writing them, in replies with no tool call, so the wait for the first token and tool runs are left out. Whole-reply tok/s is output tokens divided by the time of the whole reply, that wait and tool runs included. Both are for the provider's busiest route over the last 7 days: the median of each day, then the middle day weighted by the runs that speed was measured on, blank when fewer than 20 runs were measured.",
   "Providers with fewer than 10 jobs in the window are left out.",
   "Providers marked about equal have a cost per landed build so close to the lowest that chance could explain the gap, given how few builds landed (95% level)."
  ],
