@@ -263,6 +263,9 @@ def audit_cmd(base):
     return 1 if bad else 0
 def ping_cmd(base, key, dry):
     base = base if base.endswith("/") else base + "/"
+    parts = urlsplit(base)
+    netloc = parts.netloc.rsplit("@", 1)[-1]  # userinfo in the base URL never reaches IndexNow
+    base = parts._replace(netloc=netloc).geturl()
     status, text = fetch(base + "sitemap.xml")
     if status != 200:
         print(f"sitemap.xml {status}", file=sys.stderr)

@@ -1000,6 +1000,38 @@ class FoundSitemapBoundary(unittest.TestCase):
             self.assertNotIn("research/a", (root / "feed.xml").read_text())
             self.assertNotIn("research/a", (root / "sitemap.xml").read_text())
 
+    def test_ping_never_sends_base_url_userinfo_to_indexnow(self):
+        import found
+        from unittest import mock
+        posts = []
+
+        def fake_urlopen(req, timeout=None):
+            if "indexnow" in req.full_url:
+                posts.append(req.data.decode())
+                status = 202
+            else:
+                status = 200
+            body = b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>'
+
+            class R:
+                def read(self):
+                    return body
+                def geturl(self):
+                    return req.full_url
+                def __enter__(self):
+                    return self
+                def __exit__(self, *a):
+                    return False
+            R.status = status
+            return R()
+
+        with mock.patch.object(found, "urlopen", fake_urlopen):
+            found.ping_cmd("https://user:sekret@example.test/", "k", "")
+        self.assertEqual(len(posts), 1)
+        self.assertNotIn("sekret", posts[0])
+        self.assertIn('"host": "example.test"', posts[0])
+        self.assertIn("https://example.test/k.txt", posts[0])
+
 
 if __name__ == "__main__":
     unittest.main()
