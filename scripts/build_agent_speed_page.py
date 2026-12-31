@@ -44,7 +44,7 @@ def change(a, b, key):
 
 
 MODELS = {"deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "intellect-4-free": "INTELLECT-4", "claude-haiku-5-5-medium": "Claude Haiku",
-          "swe-2-1": "SWE", "swe-2-1-max": "SWE", "particle-1": "Particle 1", "not recorded": "model not recorded"}
+          "swe-2-1": "SWE", "swe-2-1-max": "SWE Max", "particle-1": "Particle 1", "not recorded": "model not recorded"}
 
 
 def providers(rows=None):
