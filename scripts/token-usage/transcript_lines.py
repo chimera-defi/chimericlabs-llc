@@ -1,5 +1,6 @@
 """Stream complete transcript scans, including compressed archives."""
 import os
+import re
 import subprocess
 import sys
 
@@ -25,9 +26,14 @@ def transcripts(root):
 def lines(path):
     with open(path, 'rb') as source:
         if path.endswith('.zst'):
-            with subprocess.Popen(['zstd', '-dc'], stdin=source, stdout=subprocess.PIPE) as proc:
-                yield from proc.stdout
-            if proc.returncode:
+            with subprocess.Popen(['zstd', '-dc'], stdin=source, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+                yielded = False
+                for raw in proc.stdout:
+                    yielded = True
+                    yield raw
+                err = proc.stderr.read().decode('utf8', 'replace') if proc.stderr else ''
+                proc.wait()
+            if proc.returncode and (not yielded or re.search(r'premature end|corruption|checksum|Read error|Decoding error|Src size|truncat', err)):
                 raise RuntimeError(f'zstd failed on a transcript (exit {proc.returncode})')
         else:
             yield from source

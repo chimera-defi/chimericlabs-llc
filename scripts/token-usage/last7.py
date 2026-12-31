@@ -49,15 +49,21 @@ try:
     for r in csv_rows('claude_daily_dim.csv'):
         if r['model'] == '<synthetic>': continue
         c = claude[r['date']]
+        for col in ('input', 'output', 'cache_creation', 'cache_read'):
+            if int(r[col]) < 0: raise ValueError(f'negative {col} {r["date"]} {r["model"]}')
         c['fresh_input'] += int(r['input']); c['output'] += int(r['output'])
         c['cache_write'] += int(r['cache_creation']); c['cache_read'] += int(r['cache_read'])
         c['weighted'] += int(r['input']) + int(r['cache_creation']) + int(r['output']) + cache_read_weight(r['model'])*int(r['cache_read'])
     codex = defaultdict(lambda: {'fresh_input': 0, 'cached_input': 0, 'output': 0})
     for r in csv_rows('codex_daily_split.csv'):
         c = codex[r['date']]
+        for col in ('fresh_input', 'output'):
+            if int(r[col]) < 0: raise ValueError(f'negative {col} {r["date"]}')
         c['fresh_input'] += int(r['fresh_input']); c['output'] += int(r['output'])
     # Own-token totals come from the corrected series the daily table and the main chart use; the event-date split only supplies fresh and output.
     corrected = {r['date']: int(r['own_tokens_corrected']) for r in csv_rows('codex_daily_corrected.csv')}
+    for d, v in corrected.items():
+        if v < 0: raise ValueError(f'negative own_tokens_corrected {d}')
 except (KeyError, ValueError, TypeError) as error:
     sys.exit(f'last7: bad input row: {error}')
 for d, x in codex.items():
