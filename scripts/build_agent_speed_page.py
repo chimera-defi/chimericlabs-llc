@@ -5,6 +5,8 @@
 Python 3 standard library only.
 """
 import argparse
+import datetime as dt
+import html
 import json
 import random
 import re
@@ -12,7 +14,7 @@ import statistics
 import sys
 from pathlib import Path
 
-from safe_write import check_input
+from safe_write import check_input, read_rows
 from share import inside_root, write_inside
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +40,33 @@ def change(a, b, key):
     total = lambda s: sum(y for _, y in s) / sum(x for x, _ in s) - 1
     boot = sorted(total(rng.choices(pairs, k=len(pairs))) for _ in range(4000))
     return 100 * total(pairs), 100 * boot[100], 100 * boot[3899]
+
+
+MODELS = {"deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "intellect-4-free": "INTELLECT-4", "claude-haiku-5-5-medium": "Claude Haiku",
+          "swe-2-1": "SWE", "swe-2-1-max": "SWE", "particle-1": "Particle 1", "not recorded": "model not recorded"}
+
+
+def providers(rows=None):
+    """Live jobs by provider and model over the last 7 days of research/data/swarm_daily.csv, the table the routers page uses."""
+    rows = read_rows(ROOT / "research" / "data" / "swarm_daily.csv") if rows is None else rows
+    last = dt.date.fromisoformat(max(r["date"] for r in rows))
+    first = last - dt.timedelta(days=6)
+    total = {}
+    for r in rows:
+        if r["date"] >= str(first):
+            t = total.setdefault((r["provider"], MODELS.get(r["model"], r["model"])), [0, 0])
+            t[0] += int(r["jobs"])
+            t[1] += int(r["good_jobs"])
+    line = lambda k, j, g: f'<tr><th scope="row">{html.escape(k[0])}, {html.escape(k[1])}</th><td><b>{100 * g / j:.0f}%</b></td><td>{j:,}</td></tr>'
+    ranked = sorted(((k, j, g) for k, (j, g) in total.items() if j), key=lambda x: (-x[1], x[0]))
+    head = '<thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>\n'
+    big = "\n".join(line(*x) for x in ranked if x[1] >= 100)
+    small = [line(*x) for x in ranked if x[1] < 100]
+    span = f"{first.day} {first:%b} to {last.day} {last:%b}"
+    out = f'<table class="versus"><caption>Providers on live jobs, {span}. Each got a different mix of work, so this is not a ranking.</caption>{head}{big}</tbody></table>'
+    if small:
+        out += f'\n<details><summary>{len(small)} with under 100 jobs</summary>\n<table class="versus"><caption>Providers with few jobs, {span}.</caption>{head}' + "\n".join(small) + "</tbody></table></details>"
+    return out
 
 
 def batch_line(batch):
@@ -498,24 +527,21 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. With the cap on, it cut {cap["capped"]} of {cap["tool_results"]} tool results, on {cap["capped_tasks"]} tasks. Passes: {cap_pass} with the cap, {cap_base_pass} without. List cost {pct(cap_cost[0])} (95% range {pct(cap_cost[1])} to {pct(cap_cost[2])}). New input tokens {pct(cap_input[0])} ({pct(cap_input[1])} to {pct(cap_input[2])}). Time {pct(cap_wall[0])} ({pct(cap_wall[1])} to {pct(cap_wall[2])}). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
 </section>
 <section class="part" id="now"><h2>What our swarm runs now</h2>
-<p>Checked 27 Dec. These are settings on live jobs, so some come from tests not shown above.</p>
+<p>Checked 31 Dec. These are settings on live jobs, so some come from tests not shown above.</p>
 <table class="versus"><caption>Settings we kept, dropped or are still testing.</caption><thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">Why</th></tr></thead><tbody>
 <tr><th scope="row">OpenCode 1.19.6, low effort</th><td><b>On</b></td><td>Passed 23 of 24. Default effort cost 49% more and took 48% longer on 8 tasks.</td></tr>
 <tr><th scope="row">OpenCode Code Mode</th><td>Off</td><td>Live jobs: 10 of 16 succeeded, against 80% of 160 without.</td></tr>
-<tr><th scope="row">Spotlight</th><td>Retest</td><td>On for half the builds in 11 public repos, on two providers. No real job measured yet.</td></tr>
+<tr><th scope="row">Spotlight</th><td>Retest</td><td>On for some builds in 10 public repos, on two providers. 13 of 16 succeeded with it, 214 of 232 without.</td></tr>
 <tr><th scope="row">goose, pi, Oppi, omp, Codex CLI, DeepSeek Harness</th><td>Off</td><td>No gain held.</td></tr>
 <tr><th scope="row">“Batch your tool calls” line</th><td>Off</td><td>Fewer builds succeeded with it.</td></tr>
 <tr><th scope="row">Merged briefs</th><td>Off</td><td>Graded 5 of 14 against 13 of 14, then 8 of 14 against 7 of 14.</td></tr>
-<tr><th scope="row">New build frame, repo context pack, job token cap, lighter reviews</th><td>Testing</td><td>Live A/B test. No winner yet.</td></tr>
+<tr><th scope="row">Lighter reviews</th><td><b>On</b></td><td>For low-risk changes. 91% of jobs succeeded with it and without.</td></tr>
+<tr><th scope="row">New build frame</th><td>Off</td><td>82% of jobs succeeded with it, 87% without.</td></tr>
+<tr><th scope="row">Repo context pack</th><td>Off</td><td>87% of jobs succeeded with it, 91% without.</td></tr>
+<tr><th scope="row">Job token cap</th><td>Off</td><td>It never stopped a job.</td></tr>
 <tr><th scope="row">Reasoning off</th><td>Off</td><td>Passed 6 of 12.</td></tr></tbody></table>
-<table class="versus"><caption>Providers on live jobs, 26 Dec 00:00 to 27 Dec 03:41 UTC, as read on 27 Dec 04:50. Each got a different mix of work, so this is not a ranking.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
-<tr><th scope="row">Fireworks, DeepSeek V4.1 Flash on flex, low</th><td><b>90.1%</b></td><td>939</td></tr>
-<tr><th scope="row">Vercel gateway, DeepSeek V4.1 Flash, low</th><td><b>90.6%</b></td><td>880</td></tr>
-<tr><th scope="row">Prime free, INTELLECT-4, low, public repos</th><td><b>78.2%</b></td><td>467</td></tr>
-<tr><th scope="row">Devin, Claude Haiku</th><td><b>70.6%</b></td><td>378</td></tr>
-<tr><th scope="row">Codex, gpt-6.3-astra, medium</th><td><b>76.4%</b></td><td>275</td></tr>
-<tr><th scope="row">Devin, SWE</th><td><b>77.6%</b></td><td>58</td></tr></tbody></table>
-<p>Two are off: Fireworks Spot refused our account tier, and our OpenCode Go quota is used up.</p>
+{providers()}
+<p>Two are off: Fireworks Spot refused our account tier, and Codex has been off since 29 Dec.</p>
 <p><a href="../lane-bench/">What each provider costs per good job</a>.</p>
 </section>
 <section class="part" id="do"><h2>What to do</h2>

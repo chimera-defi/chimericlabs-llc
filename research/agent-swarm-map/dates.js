@@ -11,7 +11,7 @@
   // dates written into notes, labels and table cells by the extractors
   const SHORT = "(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])";
   const RULES = [
-    [/\b20\d\d-\d\d-\d\d(?:T[\d:]+Z?)?/g, function (s) { return day(s); }],
+    [/\b20\d\d-\d\d-\d\d(?:T[\d:]+(?:[.,]\d+)?(?:Z|[+-]\d\d:?\d\d)?)?/g, function (s) { return day(s); }],
     [/\b20\d\d-(?:0[1-9]|1[0-2])\b/g, month],
     [new RegExp("^(" + SHORT + ")(?= to |\\s\\(|$)"), function (s) { return day(s); }],
     [new RegExp("\\b(since|before|from|to|on|until) (" + SHORT + ")\\b", "gi"), function (_s, word, d) { return word + " " + day(d); }]
