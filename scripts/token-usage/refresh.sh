@@ -21,6 +21,7 @@ pub="$PAGE/public"
 [ ! -L "$pub" ] || { echo "refusing symlinked public dir: $pub" >&2; exit 1; }
 for f in "$pub/index.html" "$pub/data.json"; do
   [ ! -L "$f" ] || { echo "refusing symlinked generator output: $f" >&2; exit 1; }
+  [ ! -f "$f" ] || [ "$(stat -c %h "$f")" -eq 1 ] || { echo "refusing hardlinked generator output: $f" >&2; exit 1; }
 done
 for d in research/token-usage research/data research/lane-bench; do
   if [ -e "$REPO/$d" ] || [ -L "$REPO/$d" ]; then
