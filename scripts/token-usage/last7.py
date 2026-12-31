@@ -55,7 +55,7 @@ try:
     codex = defaultdict(lambda: {'fresh_input': 0, 'cached_input': 0, 'output': 0})
     for r in csv_rows('codex_daily_split.csv'):
         c = codex[r['date']]
-        c['fresh_input'] += int(r['fresh_input']); c['cached_input'] += int(r['cached_input']); c['output'] += int(r['output'])
+        c['fresh_input'] += int(r['fresh_input']); c['output'] += int(r['output'])
     # Own-token totals come from the corrected series the daily table and the main chart use; the event-date split only supplies fresh and output.
     corrected = {r['date']: int(r['own_tokens_corrected']) for r in csv_rows('codex_daily_corrected.csv')}
 except (KeyError, ValueError, TypeError) as error:
