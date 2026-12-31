@@ -801,10 +801,10 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <!-- seal-ledger:start -->
 <div class="ds-seams seal-counter" role="group" aria-label="Sealed-window counter">
 <div><span class="ds-label">Asked to open it</span><p class="seal-count ds-num">12</p></div>
-<div><span class="ds-label">Allowed reads</span><p class="seal-count ds-num">66</p></div>
-<div><span class="ds-label">Reads without approval</span><p class="seal-count ds-num">216</p></div>
-<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">76</p></div>
-<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-29">2026-12-29</time></p></div>
+<div><span class="ds-label">Allowed reads</span><p class="seal-count ds-num">70</p></div>
+<div><span class="ds-label">Reads without approval</span><p class="seal-count ds-num">215</p></div>
+<div><span class="ds-label">Used in a live call</span><p class="seal-count ds-num">79</p></div>
+<div><span class="ds-label">Latest</span><p class="seal-count ds-num"><time datetime="2026-12-31">2026-12-31</time></p></div>
 </div>
 <p>Approved uses so far: 1, on 2026-11-10. It scored one finished strategy, by operator ruling. It is not counted above.</p>
 <p>A read is allowed when the operator or the launcher approved it, and every other read is without approval. A read used in a live call can be in either group.</p>
@@ -820,7 +820,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <tr><th scope="row">7 Dec</th><td><b>11</b><span class="seal-bar" role="img" aria-label="2 allowed, 9 without approval"><i class="ok" style="width:18.18%"></i><i class="no" style="width:81.82%"></i></span></td></tr>
 <tr><th scope="row">14 Dec</th><td><b>23</b><span class="seal-bar" role="img" aria-label="15 allowed, 8 without approval"><i class="ok" style="width:65.22%"></i><i class="no" style="width:34.78%"></i></span></td></tr>
 <tr><th scope="row">21 Dec</th><td><b>90</b><span class="seal-bar" role="img" aria-label="39 allowed, 51 without approval"><i class="ok" style="width:43.33%"></i><i class="no" style="width:56.67%"></i></span></td></tr>
-<tr><th scope="row">28 Dec</th><td><b>14</b><span class="seal-bar" role="img" aria-label="9 allowed, 5 without approval"><i class="ok" style="width:64.29%"></i><i class="no" style="width:35.71%"></i></span></td></tr>
+<tr><th scope="row">28 Dec</th><td><b>17</b><span class="seal-bar" role="img" aria-label="13 allowed, 4 without approval"><i class="ok" style="width:76.47%"></i><i class="no" style="width:23.53%"></i></span></td></tr>
 </tbody></table>
 <figcaption>11 asks with no read are not shown.</figcaption>
 </figure>
@@ -837,7 +837,7 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 <tr><th scope="row"><time datetime="2026-12-24">2026-12-24</time></th><td data-label="Kind">asked</td><td data-label="Who">Claude, research owner</td><td data-label="What">Let the January sector ranking read sealed closes and company filings for its trailing averages, as a live use with no backtest</td><td data-label="Use">live</td><td data-label="Outcome">The operator allowed it for the January ranking and its paper marks, live paper use only.</td></tr>
 <tr><th scope="row"><time datetime="2026-12-24">2026-12-24</time></th><td data-label="Kind">looked</td><td data-label="Who">Claude, research owner</td><td data-label="What">Warm up trailing windows in scheduled live jobs</td><td data-label="Use">live</td><td data-label="Outcome">Found in code after the reads had happened, then allowed for warm-up by a launcher ruling.</td></tr>
 </tbody></table></div>
-<p><a href="seal-ledger.csv">Open the full event log (CSV, 293 rows)</a></p>
+<p><a href="seal-ledger.csv">Open the full event log (CSV, 296 rows)</a></p>
 <!-- seal-ledger:end -->
 <details>
 <summary>How the requests and reads were handled</summary>
