@@ -2,6 +2,7 @@
 """Regression tests for uncovered site-check and data helpers. Run: python3 -m unittest tests/test_scripts.py"""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -312,6 +313,37 @@ class RefreshSymlinkGuards(unittest.TestCase):
             self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertFalse(marker.exists(), "refresh ran before refusing the symlinked handoff dir")
             self.assertIn("refusing symlinked handoff dir", p.stderr)
+
+
+class DatasetJsonLd(unittest.TestCase):
+    def test_dataset_ld_added_with_only_existing_data_files(self):
+        import found
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            page = root / "research/lane-bench"
+            page.mkdir(parents=True)
+            (page / "data.json").write_text('{"as_of": "2026-12-31"}', encoding="utf-8")
+            (page / "index.html").write_text(
+                '<!doctype html><html><head><title>Lane bench — ChimericLabs</title>'
+                '<meta name="description" content="lane description">'
+                '<meta property="article:modified_time" content="2026-12-30">'
+                '<script type="application/ld+json" id="seo-ld">{"@type":"Article"}</script>'
+                '</head><body></body></html>', encoding="utf-8")
+            found.apply_cmd(root, "https://example.test/", None)
+            found.apply_cmd(root, "https://example.test/", None)
+            text = (page / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(text.count('id="dataset-ld"'), 1)
+            blocks = re.findall(r'<script type="application/ld\+json" id="dataset-ld">(.*?)</script>', text)
+            ld = json.loads(blocks[0])
+            self.assertEqual(ld["@type"], "Dataset")
+            self.assertEqual(ld["name"], "Lane bench")
+            self.assertEqual(ld["description"], "lane description")
+            self.assertEqual(ld["url"], "https://example.test/research/lane-bench/")
+            self.assertEqual(ld["creator"]["name"], "ChimericLabs")
+            self.assertEqual(ld["dateModified"], "2026-12-30")
+            self.assertEqual([d["contentUrl"] for d in ld["distribution"]],
+                             ["https://example.test/research/lane-bench/data.json"])
+            self.assertEqual(ld["distribution"][0]["encodingFormat"], "application/json")
 
 
 if __name__ == "__main__":
