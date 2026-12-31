@@ -710,6 +710,25 @@ class MalformedEncodingAndHugeInput(unittest.TestCase):
                     check_wren_jobs.main()
                 self.assertIn("check_wren_jobs", str(cm.exception))
 
+    def test_commits_by_project_refuses_symlinked_output_parent(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = root / "outside"
+            (outside / "sub").mkdir(parents=True)
+            (root / "site").mkdir()
+            (root / "site" / "link").symlink_to(outside, target_is_directory=True)
+            (root / "prev.csv").write_text(
+                "project,github_repo,visibility,commits_since_2025-10_total,first_commit_all_history,"
+                "last_commit,commits_all_history_total\n")
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nproj,mine,2026-01-02,claude\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"),
+                    str(root / "site" / "link" / "sub" / "out.csv"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("symlinked directory", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual(list((outside / "sub").iterdir()), [])
+
     def test_commits_by_project_reports_oversized_csv_field(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
