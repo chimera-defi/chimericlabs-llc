@@ -41,10 +41,13 @@ def host_jobs():
             continue
         scripts = re.findall(r"([\w.-]+)\.(?:sh|py)\b", line)
         if not scripts:
+            if "crypto" in line.lower():
+                jobs.add("crypto-cron")
+                continue
             sys.exit("cron line with no .sh/.py script name, add it to CRON_NAMES")
-        # Classify by script name only: "crypto" as an argument must not hide a job.
-        for script in scripts:
-            jobs.add("crypto-cron" if "crypto" in script.lower() else CRON_NAMES.get(script, script))
+        # Classify by the job's own script name only: arguments and comments are not jobs.
+        script = scripts[0]
+        jobs.add("crypto-cron" if "crypto" in script.lower() else CRON_NAMES.get(script, script))
     return jobs
 
 

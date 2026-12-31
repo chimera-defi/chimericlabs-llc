@@ -431,6 +431,10 @@ class BuildAndParseEdgeCases(unittest.TestCase):
             (root / "index.html").write_text(page)
             cases = [
                 ({"groups": {}}, "groups must be a list"),
+                ({"groups": None}, "groups must be a list"),
+                ({"groups": ""}, "groups must be a list"),
+                ({"groups": 0}, "groups must be a list"),
+                ({"groups": False}, "groups must be a list"),
                 ({"groups": [{"id": "g", "title": "G", "films": ["x"], "labels": []}]},
                  "labels must map film ids to strings"),
             ]
@@ -441,6 +445,29 @@ class BuildAndParseEdgeCases(unittest.TestCase):
                     with self.assertRaises(SystemExit) as cm:
                         bf.main()
                     self.assertIn(message, str(cm.exception))
+
+    def test_filmkit_empty_groups_builds_the_default_page(self):
+        import json
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            film = {"id": "x", "title": "X", "seconds": 1, "aspect": "1:1", "w": 1, "h": 1,
+                    "poster": "p.jpg", "mp4": "m.mp4", "line": "L", "credits": "C"}
+            (root / "p.jpg").write_text("x")
+            (root / "m.mp4").write_text("x")
+            page = ('<head><meta name="description" content="old"></head><body>'
+                    '<!-- gen:toc -->x<!-- /gen:toc --><!-- gen:count -->x<!-- /gen:count -->'
+                    '<!-- gen:films -->x<!-- /gen:films --></body>')
+            (root / "index.html").write_text(page)
+            (root / "films.json").write_text(json.dumps({"description": "d", "films": [film], "groups": []}))
+            with mock.patch.object(bf, "ROOT", root), mock.patch.object(bf, "DIR", root), \
+                    mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                bf.main()
+            out = (root / "index.html").read_text()
+            self.assertIn('href="#x"', out)
+            self.assertIn('id="x"', out)
+            self.assertIn("One", out)
 
 
 class RetryEdgeCases(unittest.TestCase):
