@@ -749,16 +749,13 @@ class CodexDays(unittest.TestCase):
 
 class DecompressionFailure(unittest.TestCase):
     def test_codex_split_raises_when_zstd_fails_instead_of_returning_empty(self):
-        from unittest import mock
         sys.path.insert(0, str(SCRIPTS / "token-usage"))
         import codex_daily_split
-        failed = mock.Mock()
-        failed.stdout.read.return_value = b""
-        failed.stderr.read.return_value = b"corrupt archive"
-        failed.returncode = 1
-        with mock.patch.object(codex_daily_split.subprocess, "Popen", return_value=failed):
+        with tempfile.TemporaryDirectory() as tmp:
+            broken = pathlib.Path(tmp) / "session.jsonl.zst"
+            broken.write_bytes(b"corrupt archive")
             with self.assertRaises(RuntimeError) as cm:
-                codex_daily_split.parse("/tmp/session.jsonl.zst")
+                codex_daily_split.parse(str(broken))
             self.assertIn("zstd failed", str(cm.exception))
 
 

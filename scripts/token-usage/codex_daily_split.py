@@ -6,49 +6,22 @@ import glob
 import io
 import json
 import os
-import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from transcript_lines import map_files  # noqa: E402
+from transcript_lines import map_files, text_lines  # noqa: E402
 from safe_write import is_inside, read_rows, write_text  # noqa: E402
-
-MAX_TRANSCRIPT_BYTES = 512 * 1024 * 1024
 
 
 def parse(path):
     """Extract (sid, fork, ev) from one Codex .zst or .jsonl transcript."""
-    if path.endswith('.zst'):
-        proc = subprocess.Popen(['zstd', '-dc', '-q', path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        data = bytearray()
-        oversized = False
-        while True:
-            chunk = proc.stdout.read(1 << 20)
-            if not chunk:
-                break
-            data += chunk
-            if len(data) > MAX_TRANSCRIPT_BYTES:
-                oversized = True
-                proc.kill()
-                break
-        proc.stdout.close()
-        err = proc.stderr.read() if proc.stderr else b''
-        proc.wait()
-        if oversized:
-            raise RuntimeError(f'transcript decompresses past {MAX_TRANSCRIPT_BYTES} bytes: {path}')
-        if proc.returncode:
-            raise RuntimeError(f'zstd failed on {path} (exit {proc.returncode}): {err.decode("utf8", "replace").strip()[:200]}')
-        data = bytes(data).decode('utf8', 'replace')
-    else:
-        with open(path, errors='replace') as fh:
-            data = fh.read()
     sid = ''
     fork = ''
     model = ''
     ev = []
-    for ln in data.split('\n'):
-        if not ln:
+    for ln in text_lines(path):   # line by line: one session file can pass 1 GB
+        if '"session_meta"' not in ln and '"turn_context"' not in ln and '"token_count"' not in ln:
             continue
         try:
             o = json.loads(ln)
