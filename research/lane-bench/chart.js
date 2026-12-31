@@ -333,7 +333,7 @@ const drawAnswer = (d) => {
   const picks = [];
   const metered = plansOn("used"), partly = plansOn("floor");
   if (metered.length) picks.push(["Flat plans: ", `${listed(metered)} ${metered.length > 1 ? "are each charged for the allowance they used" : "is charged for the allowance it used"}, not for ${dayCount(d)} days of a month.`]);
-  for (const row of partly) picks.push([`${row.provider}: `, `our readings do not cover the whole window, so its cost is ${landedCostText(row)} a landed build${row.cents_per_landed_build_max ? `, and could be up to ${costText(row.cents_per_landed_build_max)}` : ""}.`]);
+  for (const row of partly) picks.push([`${row.provider}: `, `our readings do not cover the whole window, so its cost is ${landedCostText(row)} a landed build.`]);
   const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best);
   picks.push(["Speed: ", `${lowest.map((row) => `${row.provider} did ${fmt(row.good_jobs_per_running_hour)}`).join(", ")} good jobs per hour of run time.${lowest.includes(fastest)
     ? "" : ` Of the providers we keep, ${fastest.provider} did the most, ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${goodCostText(fastest)} each`}.`}`]);

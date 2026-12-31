@@ -108,7 +108,8 @@ export function measureValue(m, rows) {
     case 'landed': return sumOf(rows, 'landed');
     case 'landed_share': return ratio(sumOf(rows, 'landed'), sumOf(rows, 'builds'));
     case 'cost': return known.length ? sumOf(known, 'cost') : null;
-    case 'cost_per_landed': return ratio(sumOf(known, 'cost'), sumOf(known, 'landed'));
+    // under half the jobs priced means unknown, as in scripts/swarm_window.py
+    case 'cost_per_landed': return 2 * sumOf(known, 'jobs') < sumOf(rows, 'jobs') ? null : ratio(sumOf(known, 'cost'), sumOf(known, 'landed'));
     case 'tokens_out': return sumOf(rows, 'tokens_out');
     case 'tokens_in': return sumOf(rows, 'tokens_in');
     case 'run_hours': return sumOf(rows, 'minutes') / 60;

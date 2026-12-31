@@ -14,7 +14,8 @@ import statistics
 import sys
 from pathlib import Path
 
-from safe_write import check_input, read_rows
+import swarm_window as sw
+from safe_write import check_input
 from share import inside_root, write_inside
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,13 +48,12 @@ MODELS = {"deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "intellect-4-free": "INT
 
 
 def providers(rows=None):
-    """Live jobs by provider and model over the last 7 days of research/data/swarm_daily.csv, the table the routers page uses."""
-    rows = read_rows(ROOT / "research" / "data" / "swarm_daily.csv") if rows is None else rows
-    last = dt.date.fromisoformat(max(r["date"] for r in rows))
-    first = last - dt.timedelta(days=6)
+    """Live jobs by provider and model over the pages' shared window (swarm_window.py)."""
+    rows = sw.table("swarm_daily.csv") if rows is None else rows
+    first, last = map(dt.date.fromisoformat, sw.window(rows))
     total = {}
     for r in rows:
-        if r["date"] >= str(first):
+        if str(first) <= r["date"] <= str(last):
             t = total.setdefault((r["provider"], MODELS.get(r["model"], r["model"])), [0, 0])
             t[0] += int(r["jobs"])
             t[1] += int(r["good_jobs"])

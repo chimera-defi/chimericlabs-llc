@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 from share import write_inside
 from safe_write import check_input
+import swarm_window as sw
 
 ROOT = Path(__file__).resolve().parents[1] / "research/meshproof"
 repo = ROOT.parents[1]
@@ -258,25 +259,14 @@ def table(name):
 
 
 def swarm_week():
-    """Our own agent jobs over the last seven days in the shared tables: totals by provider, and failures by cause."""
+    """Our own agent jobs over the pages' shared window: each provider's numbers, and failures by cause."""
     daily = table('swarm_daily.csv')
-    last = max(r['date'] for r in daily)
-    first = (date.fromisoformat(last) - timedelta(days=6)).isoformat()
-    by = defaultdict(Counter)
-    for r in daily:
-        if r['date'] >= first:
-            t = by[r['provider']]
-            for k in ('jobs', 'good_jobs', 'builds', 'landed_builds'):
-                t[k] += int(r[k])
-            if r['cost_usd']:
-                t['cost'] += float(r['cost_usd'])
-                t['costed'] += int(r['landed_builds'])
-            by[r['provider']]['paid ' + r['billing']] += int(r['jobs'])
+    first, last = sw.window(daily)
     causes = Counter()
     for r in table('swarm_failures.csv'):
         if first <= r['date'] <= last:
             causes[r['cause']] += int(r['jobs'])
-    return first, last, by, causes
+    return first, last, sw.provider_rows(daily, [], first, last), causes
 
 
 BUSY = 100  # jobs in the week for a provider to be in the open table
@@ -285,20 +275,22 @@ BUSY = 100  # jobs in the week for a provider to be in the open table
 def block_swarm():
     first, last, by, causes = swarm_week()
     # each provider's busiest route, the same rows the lane bench draws
-    speeds = {s['provider']: s for s in json.loads(check_input(repo / 'research/lane-bench/data.json').read_text())['speeds'] if s.get('main')}
-    landed = lambda t: t['landed_builds'] / t['builds'] if t['builds'] else 0
+    speeds = {s['provider']: s for s in sw.speed_rows(table('swarm_speed.csv'), first, last) if s['main']}
+    landed = lambda t: t['build_lands'] / t['build_briefs'] if t['build_briefs'] else 0
+    def money(t):
+        cents = t['cents_per_landed_build']
+        return f"${cents / 100:.3f}" if cents else 'free'
     def cost(t):
-        if t['costed'] < 5:  # one or two landed builds do not make a price
+        if t['cents_per_landed_build'] is None or t['priced_lands'] < 5:  # one or two landed builds do not make a price
             return ''
-        return f"${t['cost'] / t['costed']:.3f}" if t['cost'] else 'free'
+        return ('at least ' if t['cost_basis'] == 'floor' else '') + money(t)
     def rows(items):
         for name, t in items:
-            paid = max((k for k in t if k.startswith('paid ')), key=t.get)[5:]
             s = speeds.get(name, {})
             write, whole = (f"{s[k]:.0f}" if s.get(k) else '' for k in ('write_tps', 'median_tps'))
-            share = f'<span class="bar" style="width:{60 * landed(t):.1f}%"></span> {100 * landed(t):.0f}%' if t['builds'] else ''
-            yield (f'<tr><th scope="row">{esc(name)} <span class="note">{esc(paid)}</span></th><td>{share}</td><td>{t["jobs"]:,}</td>'
-                   f'<td>{100 * t["good_jobs"] / t["jobs"]:.0f}%</td><td>{cost(t)}</td><td>{write}</td><td>{whole}</td></tr>\n')
+            share = f'<span class="bar" style="width:{60 * landed(t):.1f}%"></span> {100 * landed(t):.0f}%' if t['build_briefs'] else ''
+            yield (f'<tr><th scope="row">{esc(name)} <span class="note">{esc(t['kind'])}</span></th><td>{share}</td><td>{t["jobs"]:,}</td>'
+                   f'<td>{t["success_pct"]:.0f}%</td><td>{cost(t)}</td><td>{write}</td><td>{whole}</td></tr>\n')
     def lanes(caption, items):
         heads = ''.join(f'<th scope="col">{h}</th>' for h in ('Provider', 'Builds landed', 'Jobs', 'Jobs that worked', 'Cost per landed build', 'Writing tok/s', 'Whole-reply tok/s'))
         return f"""<div class="scroll"><table class="bars four"><caption class="sr">{caption}</caption><thead><tr>{heads}</tr></thead>
@@ -308,7 +300,16 @@ def block_swarm():
     busy = [kv for kv in ranked if kv[1]['jobs'] >= BUSY]
     rest = [kv for kv in ranked if kv[1]['jobs'] < BUSY]
     jobs, good, failed = sum(t['jobs'] for t in by.values()), sum(t['good_jobs'] for t in by.values()), sum(causes.values())
-    paying = min((kv for kv in busy if kv[1]['costed'] >= 20 and kv[1]['cost']), key=lambda kv: kv[1]['cost'] / kv[1]['costed'])
+    # the lane bench's pick: several names when the gap between them is within chance
+    lowest = sorted((kv for kv in by.items() if kv[1]['about_lowest']), key=lambda kv: kv[1]['cents_per_landed_build'])
+    names = ' and '.join(esc(name) for name, _ in lowest)
+    if len(lowest) == 1:
+        cheap = f" {names} was the cheapest paid route we keep, at {money(lowest[0][1])} per landed build."
+    elif lowest:
+        cheap = f" {names} were the cheapest paid routes we keep, too close to rank, at {money(lowest[0][1])} to {money(lowest[-1][1])} per landed build."
+    else:
+        cheap = ''
+    floor = ' “At least” means our usage readings do not cover every day, so the real cost is higher.' if any(cost(t).startswith('at least') for t in by.values()) else ''
     top = max(causes.values())
     why = ''.join(f'<tr><th scope="row">{esc(c[0].upper() + c[1:])}</th><td><span class="bar" style="width:{60 * n / top:.1f}%"></span> {n:,}</td><td>{f"{100 * n / failed:.0f}%" if n / failed >= .005 else "under 1%"}</td></tr>\n' for c, n in causes.most_common())
     more = f"""
@@ -317,13 +318,13 @@ def block_swarm():
 </details>""" if rest else ''
     yield f"""<section id="swarm">
 <h2>How they did on our own jobs</h2>
-<p>Our agents ran {jobs:,} coding, review and reading jobs through these providers from {short_day(first)} to {day(last)}, and {100 * good / jobs:.0f}% worked. {esc(busy[0][0])} landed the largest share of its builds, {100 * landed(busy[0][1]):.0f}%. {esc(paying[0])} was the cheapest paid route, at {cost(paying[1])} per landed build.</p>
+<p>Our agents ran {jobs:,} coding, review and reading jobs through these providers from {short_day(first)} to {day(last)}, and {100 * good / jobs:.0f}% worked. {esc(busy[0][0])} landed the largest share of its builds, {100 * landed(busy[0][1]):.0f}%.{cheap}</p>
 {lanes('Our agent jobs by provider: builds landed, jobs, jobs that worked, cost and speed', busy)}{more}
 <h3>Why jobs failed</h3>
 <table class="bars four"><caption class="sr">Failed jobs by cause</caption><thead><tr><th scope="col">Cause</th><th scope="col">Jobs</th><th scope="col">Share of failures</th></tr></thead>
 <tbody>
 {why}</tbody></table>
-<p>A build has landed when its code was merged. Both speeds are medians over the last week on each provider's busiest route. Writing speed is output and reasoning tokens over the time the model spent writing them, in replies with no tool call. Whole-reply speed also counts the wait for the first token and tool runs. A blank cell has too little data to measure. <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
+<p>A build has landed when its code was merged. Both speeds are medians over the last week on each provider's busiest route. Writing speed is output and reasoning tokens over the time the model spent writing them, in replies with no tool call. Whole-reply speed also counts the wait for the first token and tool runs. A blank cell has too little data to measure.{floor} <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
 </section>"""
 
 
