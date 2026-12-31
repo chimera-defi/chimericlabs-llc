@@ -16,6 +16,6 @@ $(part "$GEN/check_v5.py" 150000)"
 OUT=$(printf '%s' "$P" | timeout 14m claude -p --model fable --tools "") || fail "fable call failed or timed out (rc=$?)"
 OUT=$(cut -c1-600 <<<"$OUT" | head -c 3500 || true)  # head closes early; ignore cut's SIGPIPE under pipefail
 [ -n "$OUT" ] || fail "fable returned nothing"
-post "Weekly Fable review, token-usage: $OUT" ok
+post "Weekly Fable review, token-usage: $OUT" ok || echo "warning: findings post failed" >&2
 printf '| %s | w7-token-refresh-1214 | weekly reviewer (Fable) of the token-usage page, pipeline and check_v5 | timer token-usage-fable-review |\n' "$(date +%F)" >> "$HOME/.config/crss/fable-ledger.md"
 echo "$OUT"
