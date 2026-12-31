@@ -48,6 +48,14 @@ class WeeklyUsage(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaisesRegex(SystemExit, "^snapshot_weekly: "):
                 self.read(self.new.replace("Dec 12, 4pm (Europe/Berlin)", bad))
 
+    def test_extra_columns_fail_closed_with_a_message(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "weekly.csv"
+            path.write_text("date,extra\n2026-12-12,x\n")
+            with self.assertRaisesRegex(SystemExit, "^snapshot_weekly: "):
+                weekly.load(path)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -59,6 +59,8 @@ def load(path):
         sys.exit(f"snapshot_weekly: unreadable {path}: {error}")
     if rows and any(not r.get("date") for r in rows):
         sys.exit(f"snapshot_weekly: {path} has a row without a date")
+    if rows and any(set(r) - set(COLS) for r in rows):
+        sys.exit(f"snapshot_weekly: {path} has columns outside {', '.join(COLS)}")
     return rows
 
 
