@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import found  # noqa: E402
-from share import BAR  # noqa: E402
+from share import BAR, write_inside  # noqa: E402
 
 DROP = {"script", "style", "noscript", "svg", "iframe", "nav", "footer", "head", "template", "form"}
 LEVEL = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5, "h6": 6}
@@ -173,7 +173,9 @@ def build(site_dir, base):
             continue  # the built research pages only
         entries.append(page_entry(root, p, src, head, base))
     out = "\n".join(entries) + "\n"
-    (root / "llms-full.txt").write_text(out, encoding="utf-8")
+    target = root / "llms-full.txt"
+    if not write_inside(root, target, out):
+        raise ValueError(f"refusing to write outside the site root: {target}")
     kb = len(out.encode("utf-8")) / 1024
     print(f"llms-full.txt: {len(entries)} pages, {kb:.1f} KB")
     return 0
