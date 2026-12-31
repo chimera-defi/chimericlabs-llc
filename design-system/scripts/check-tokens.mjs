@@ -50,7 +50,9 @@ const hasNamedInColorFunc = (text) => {
 };
 
 let bad = 0;
-for (const file of walk(root)) {
+const rootInfo = lstatSync(root);
+const files = rootInfo.isSymbolicLink() || !rootInfo.isDirectory() ? [] : walk(root);
+for (const file of files) {
   const src = readFileSync(file, "utf8");
   const lines = src.split("\n");
   const checked = (/\.(html|svg)$/.test(file) ? markupOnly(src) : src).split("\n");

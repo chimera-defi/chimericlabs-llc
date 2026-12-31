@@ -64,4 +64,19 @@ case_("mixed-case function and named colour inside color-mix", `<style>.a{--b:CO
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
+{
+  const dir = mkdtempSync(join(tmpdir(), "check-tokens-"));
+  try {
+    const root = join(dir, "root");
+    execFileSync("mkdir", [root]);
+    const link = join(dir, "linkroot");
+    execFileSync("ln", ["-s", root, link]);
+    writeFileSync(join(root, "leak.css"), `<style>.a{color:${h("ff0000")}}</style>\n`);
+    const r = spawnSync(process.execPath, [script, link], { stdio: "pipe", timeout: 2000 });
+    const ok = r.status === 0;
+    if (!ok) failed++;
+    console.log(`${ok ? "ok" : "FAIL"} symlinked root is skipped`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
 process.exit(failed ? 1 : 0);

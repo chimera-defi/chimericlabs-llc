@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCsv, loadTable, lastDay, addDays, dayWindow, cutRows, measureValue, sampleSize, foldSplits, aggregate, weightedMedian, parseState, stateQuery, defaultState, csvCell } from '../assets/explore/data.js';
-import { formatValue, esc } from '../assets/explore/chart.js';
+import { formatValue, esc, drawLines } from '../assets/explore/chart.js';
 
 // Five runs: Alpha has a blank cost on a build row that did land, so cost ratios must skip it.
 const RUNS = `date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_minutes,jobs_with_tokens,tokens_fresh_in,tokens_cache_read,tokens_out,cost_usd,cost_basis
@@ -113,6 +113,18 @@ test('prices keep the latest read per service, model and day', () => {
   assert.equal(measureValue('sum', prices), (4.5 + 3) / 2);
 });
 
+test('blank price cells leave sum null, so a mean rests on the reads it has', () => {
+  const prices = loadTable('prices', `read_utc,service,model,kind,in_usd,out_usd
+2026-12-05T08:00Z,S,m,list,,
+2026-12-05T08:00Z,U,m,list,,5
+2026-12-05T08:00Z,T,m,list,2,3
+`);
+  assert.deepEqual(prices.map(r => r.sum), [null, null, 5]);
+  assert.equal(measureValue('sum', prices), 5);
+  assert.equal(sampleSize('sum', prices), 1);
+  assert.equal(sampleSize('out', prices), 2);
+});
+
 test('list prices and best offers stay apart unless asked', () => {
   const prices = loadTable('prices', `read_utc,service,model,kind,in_usd,out_usd,cached_in_usd,median_discount_pct,offers,sellers,source
 2026-12-05T08:00Z,Svc,m,list,1,9,,,,,u
@@ -161,4 +173,14 @@ test('explore page shows the custom from and to dates in its inputs', async () =
   assert.equal(made.loading.hidden, true);
   assert.equal(made['c-from'].value, '2026-12-02');
   assert.equal(made['c-to'].value, '2026-12-03');
+});
+
+test('a line named Other keeps the colour its legend swatch shows', () => {
+  const el = { clientWidth: 600 };
+  drawLines(el, ['2026-12-01', '2026-12-02'], [
+    { name: 'Other', points: [{ x: '2026-12-01', value: 1 }, { x: '2026-12-02', value: 2 }] },
+    { name: 'Alpha', points: [{ x: '2026-12-01', value: 2 }, { x: '2026-12-02', value: 1 }] },
+  ], 'int');
+  assert.match(el.innerHTML, /<i style="background:var\(--series-5\)"><\/i>Other/);
+  assert.match(el.innerHTML, /<polyline[^>]*style="stroke:var\(--series-5\)"/);
 });

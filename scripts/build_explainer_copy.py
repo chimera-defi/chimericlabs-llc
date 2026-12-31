@@ -103,6 +103,7 @@ def inline_asset(path):
     target = (root / path).resolve()
     if not target.is_relative_to(root):
         raise ValueError(f"refusing to inline {path} outside the site")
+    target = check_input(target)
     return target.read_text().strip()
 
 
@@ -116,6 +117,7 @@ def inline_css(path):
         target = (root / "assets" / "fonts" / name).resolve()
         if not target.is_relative_to(root):
             raise ValueError(f"refusing to inline font {name} outside the site")
+        target = check_input(target)
         data = _base64.b64encode(target.read_bytes()).decode("ascii")
         return f'url({quote}data:font/woff2;base64,{data}{quote})'
 

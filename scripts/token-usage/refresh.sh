@@ -14,9 +14,7 @@ SRCR="$(readlink -f "$SRC")"
 [ "$(readlink -f "$ACQ")" = "$SRCR/dashboard-v3-20261031" ] || { echo "refusing acquisition dir outside TOKEN_USAGE_SRC: $ACQ" >&2; exit 1; }
 [ "$(readlink -f "$PAGE")" = "$SRCR/dashboard-v5-20261031" ] || { echo "refusing generator dir outside TOKEN_USAGE_SRC: $PAGE" >&2; exit 1; }
 hd="$PAGE/handoff"
-if [ -e "$hd" ] || [ -L "$hd" ]; then
-  [ "$(readlink -f "$hd")" = "$(readlink -f "$PAGE")/handoff" ] || { echo "refusing symlinked handoff dir: $hd" >&2; exit 1; }
-fi
+[ ! -L "$hd" ] || { echo "refusing symlinked handoff dir: $hd" >&2; exit 1; }
 pub="$PAGE/public"
 [ ! -L "$pub" ] || { echo "refusing symlinked public dir: $pub" >&2; exit 1; }
 for f in "$pub/index.html" "$pub/data.json"; do

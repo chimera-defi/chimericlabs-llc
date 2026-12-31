@@ -79,14 +79,31 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
     # 1. dates
     dates = [r["date"] for r in rows]
     start, last = HISTORY_START, data["partial_today"]
-    expect = []
-    d = datetime.date.fromisoformat(start)
-    while d.isoformat() <= last:
-        expect.append(d.isoformat())
-        d += datetime.timedelta(days=1)
-    if dates != expect:
-        missing, extra = sorted(set(expect) - set(dates)), sorted(set(dates) - set(expect))
-        errors.append(f"dates are not {start}..{last} contiguous: missing {missing[:5]}, extra {extra[:5]}, duplicates {len(dates) - len(set(dates))}")
+    try:
+        start_date = datetime.date.fromisoformat(start)
+        last_date = datetime.date.fromisoformat(last)
+    except (TypeError, ValueError):
+        return [f"data.json partial_today is not an ISO date: {last!r}"], []
+    span = (last_date - start_date).days + 1
+    contiguous = span >= 0 and len(dates) == span and all(
+        x == (start_date + datetime.timedelta(days=i)).isoformat() for i, x in enumerate(dates))
+    if not contiguous:
+        actual = set(dates)
+        missing, d = [], start_date
+        while d <= last_date and len(missing) < 5:
+            if d.isoformat() not in actual:
+                missing.append(d.isoformat())
+            d += datetime.timedelta(days=1)
+        extra = []
+        for x in sorted(actual):
+            try:
+                parsed = datetime.date.fromisoformat(x)
+            except (TypeError, ValueError):
+                extra.append(x)
+                continue
+            if not (start_date <= parsed <= last_date) or parsed.isoformat() != x:
+                extra.append(x)
+        errors.append(f"dates are not {start}..{last} contiguous: missing {missing}, extra {extra[:5]}, duplicates {len(dates) - len(actual)}")
     if not data["data_through"].startswith(last):
         errors.append(f"data_through {data['data_through']} is not the last row date {last}")
     partial = [r["date"] for r in rows if r["day_status"] == "partial"]
