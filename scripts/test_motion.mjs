@@ -133,4 +133,10 @@ assert.equal(badDpr.canvasHeight(), 200);
 const noContext = load({hasContext: false});
 assert.equal(noContext.control(), null, 'no 2d context means no animation setup');
 assert.equal(noContext.pendingFrames(), 0);
+
+const noLayout = load({width: 0, height: 0});
+assert.equal(noLayout.control(), null, 'zero-size rect means no animation setup');
+assert.equal(noLayout.handlers.observer, null, 'zero-size rect means no observer');
+assert.equal(noLayout.pendingFrames(), 0, 'zero-size rect means no frames');
+assert.equal(noLayout.canvasWidth(), 0, 'zero-size rect leaves the backing store alone');
 console.log('ok');
