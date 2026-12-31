@@ -15,7 +15,8 @@ A number on a page is read or worked out from the files here, never typed in and
 | Landed | `swarm_daily.csv` | `builds` counts a build once per provider, on the day of its first try; `landed_builds` once, on the day of its first try that was merged into the project's main branch. Landed share = landed / builds |
 | Cost | `swarm_daily.csv` | `cost_usd` per row; `cost_basis` says how it is known. Cost per good job or landed build uses priced rows only and is blank when under half the jobs are priced. A plan's day is its allowance used that day, or 1/30 of the monthly price; `plan (at least)` is a floor and is never ranked cheapest |
 | Speed | `swarm_speed.csv` | writing and whole-reply tokens a second, defined below |
-| Tokens | `research/token-usage/daily.csv` for totals; `swarm_daily.csv` for swarm jobs | fresh input, cache read and output; the two have different scopes and each page says which it shows |
+| Tokens | `research/token-usage/daily.csv` for totals; `swarm_daily.csv` for swarm jobs | fresh input, cache read and output; the two have different scopes and each page says which it shows. Claude totals start at `claude_measured.from` in `data.json` (`token_total` in `scripts/swarm_window.py`) |
+| Commits | `commits_daily.csv`, `commits_monthly.csv` | author date in UTC; landed = non-merge on the main branch, copies of one change counted once; all refs = every commit on any branch, merges included |
 
 The agent map counts its own things (queued jobs and attempts, agents, messages) from its own export; those are not the `jobs` above.
 
