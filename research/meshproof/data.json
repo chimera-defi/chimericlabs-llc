@@ -65,7 +65,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://blockrun.ai/api/v1/models",
     "currency": "USD"
    },
@@ -146,7 +146,7 @@
     "in": 0.3,
     "out": 8.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://openrouter.ai/api/v1/models",
     "currency": "USD"
    },
@@ -169,10 +169,10 @@
    ],
    "checked": "2026-12-15",
    "price": {
-    "in": 0.028,
-    "out": 0.14,
+    "in": 0.0576,
+    "out": 0.29,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:41",
     "src": "https://www.surplusintelligence.ai/markets/kimi-k3.1-pro",
     "currency": "USD"
    },
@@ -200,7 +200,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://api.venice.ai/api/v1/models",
     "currency": "USD"
    },
@@ -322,7 +322,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -461,7 +461,7 @@
     "in": 1.5,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -487,7 +487,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://ai-gateway.vercel.sh/v1/models",
     "currency": "USD"
    },
@@ -570,7 +570,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -646,7 +646,7 @@
     "in": 1.03,
     "out": 5.15,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -841,7 +841,7 @@
     "in": 0.79,
     "out": 1.61,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1157,7 +1157,7 @@
     "in": 0.621,
     "out": 3.1,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1215,7 +1215,7 @@
     "in": 1.4,
     "out": 7.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1238,7 +1238,7 @@
     "in": 2.5,
     "out": 14.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1262,7 +1262,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1288,7 +1288,7 @@
     "in": 1.8,
     "out": 9.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmgateway.io/models/kimi-k3.1-pro",
     "currency": "USD"
    },
@@ -1329,7 +1329,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1423,7 +1423,7 @@
     "in": 1.41,
     "out": 7.09,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1478,7 +1478,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1501,7 +1501,7 @@
     "in": 2.5,
     "out": 14.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://www.morphllm.com/pricing.md",
     "currency": "USD"
    },
@@ -1525,7 +1525,7 @@
     "in": 1.5,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://docs.sailresearch.com/pricing",
     "currency": "USD"
    },
@@ -1549,7 +1549,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1573,7 +1573,7 @@
     "in": 2.0,
     "out": 10.0,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1812,7 +1812,7 @@
     "in": 4.0,
     "out": 15.0,
     "date": "2026-12-31",
-    "time": "05:21",
+    "time": "07:40",
     "src": "https://www.lyber.ai/",
     "currency": "USD"
    },
@@ -1952,10 +1952,10 @@
    ],
    "checked": "2026-12-15",
    "price": {
-    "in": 0.331,
-    "out": 1.65,
+    "in": 0.375,
+    "out": 1.87,
     "date": "2026-12-31",
-    "time": "05:30",
+    "time": "07:40",
     "src": "https://opencheap.si/llms.txt",
     "currency": "USD"
    },
@@ -2391,11 +2391,18 @@
      0.028,
      0.14
     ]
+   },
+   {
+    "utc": "2026-12-31T07:41Z",
+    "usd": [
+     0.0576,
+     0.29
+    ]
    }
   ]
  },
  "catalog": "https://openrouter.ai/api/v1/models",
- "catalogUTC": "2026-12-31 05:30",
+ "catalogUTC": "2026-12-31 07:41",
  "prices": [
   {
    "model": "anthropic/claude-opus-5.5",
@@ -2404,12 +2411,12 @@
     20.0
    ],
    "offerUSD": [
-    1.79,
-    8.94
+    1.83,
+    9.16
    ],
    "medianDiscountPct": 31.0,
-   "offers": 126,
-   "sellers": 87
+   "offers": 107,
+   "sellers": 73
   },
   {
    "model": "anthropic/claude-sonnet-5.5",
@@ -2418,12 +2425,12 @@
     10.0
    ],
    "offerUSD": [
-    1.01,
-    5.03
+    1.06,
+    5.32
    ],
-   "medianDiscountPct": 31.0,
-   "offers": 117,
-   "sellers": 69
+   "medianDiscountPct": 30.0,
+   "offers": 95,
+   "sellers": 64
   },
   {
    "model": "openai/gpt-6.2-sol",
@@ -2432,12 +2439,12 @@
     10.0
    ],
    "offerUSD": [
-    0.11,
-    0.57
+    0.23,
+    1.17
    ],
-   "medianDiscountPct": 76.0,
-   "offers": 238,
-   "sellers": 71
+   "medianDiscountPct": 74.0,
+   "offers": 247,
+   "sellers": 84
   },
   {
    "model": "google/gemini-4-neon",
@@ -2447,11 +2454,11 @@
    ],
    "offerUSD": [
     0.72,
-    3.6
+    3.59
    ],
-   "medianDiscountPct": 20.0,
-   "offers": 70,
-   "sellers": 48
+   "medianDiscountPct": 15.0,
+   "offers": 53,
+   "sellers": 38
   },
   {
    "model": "google/gemini-4-argon",
@@ -2464,7 +2471,7 @@
     13.25
    ],
    "medianDiscountPct": 25.0,
-   "offers": 47,
+   "offers": 42,
    "sellers": 31
   },
   {
@@ -2474,12 +2481,12 @@
     20.0
    ],
    "offerUSD": [
-    1.66,
-    8.3
+    1.8,
+    8.99
    ],
-   "medianDiscountPct": 49.0,
-   "offers": 47,
-   "sellers": 32
+   "medianDiscountPct": 48.0,
+   "offers": 54,
+   "sellers": 38
   },
   {
    "model": "anthropic/claude-sonnet-5.6",
@@ -2488,11 +2495,11 @@
     10.0
    ],
    "offerUSD": [
-    1.14,
-    5.72
+    1.13,
+    5.66
    ],
-   "medianDiscountPct": 33.0,
-   "offers": 70,
+   "medianDiscountPct": 31.0,
+   "offers": 67,
    "sellers": 48
   },
   {
@@ -2502,26 +2509,26 @@
     40.0
    ],
    "offerUSD": [
-    0.1,
-    0.51
+    0.77,
+    3.84
    ],
    "medianDiscountPct": 82.0,
-   "offers": 230,
-   "sellers": 59
+   "offers": 223,
+   "sellers": 62
   },
   {
    "model": "deepseek/deepseek-v4.1-flash-1214",
    "listUSD": [
-    0.15,
-    0.6
+    0.3,
+    1.2
    ],
    "offerUSD": [
-    0.0111,
-    0.0443
+    0.00809,
+    0.0323
    ],
    "medianDiscountPct": 88.0,
-   "offers": 524,
-   "sellers": 76
+   "offers": 574,
+   "sellers": 75
   }
  ],
  "crossovers": [
@@ -2532,12 +2539,12 @@
     8.0
    ],
    "offerUSD": [
-    0.028,
-    0.14
+    0.0576,
+    0.29
    ],
    "medianDiscountPct": 82.0,
-   "offers": 478,
-   "sellers": 105
+   "offers": 453,
+   "sellers": 100
   },
   {
    "model": "qwen/qwen4-35b-a3b",
@@ -2549,9 +2556,9 @@
     0.0096,
     0.0576
    ],
-   "medianDiscountPct": 52.0,
-   "offers": 58,
-   "sellers": 32
+   "medianDiscountPct": 47.0,
+   "offers": 54,
+   "sellers": 26
   },
   {
    "model": "z-ai/glm-5.2",
@@ -2564,8 +2571,8 @@
     0.044
    ],
    "medianDiscountPct": 90.0,
-   "offers": 621,
-   "sellers": 80
+   "offers": 665,
+   "sellers": 82
   }
  ],
  "earlierUTC": "2026-12-14 03:24",
