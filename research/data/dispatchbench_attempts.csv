@@ -1,0 +1,4 @@
+model,short_name,date,effort,tried,passed,total_usd,median_seconds,source
+SubQ Savant 1.4,SubQ,2026-12-03,,12,12,0.0521404,150.21382303640712,https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results
+Claude Sonnet 5.5,Sonnet,2026-10-22,medium,12,12,0.1554837,10.13702149654273,https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results
+GPT-6.3 Astra Fast,Astra,2026-12-12,medium,12,12,1.119952,9.46818103059195,https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results

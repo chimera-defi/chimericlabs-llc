@@ -101,7 +101,7 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 <div>
 <h2 class="ds-title">Router quotes</h2>
 <p class="ds-lede">Each pair shows input / output in USD per million tokens. We matched model names at the base rate for uncached text, before fees.</p>
-<p class="ds-lede"><a href="https://openrouter.ai/api/v1/models">OpenRouter list prices</a> and <a href="https://www.surplusintelligence.ai/markets">Surplus best offers</a> as of 31 Dec 2026, 07:41 UTC. We rounded after calculating totals.</p>
+<p class="ds-lede"><a href="https://openrouter.ai/api/v1/models">OpenRouter list prices</a> and <a href="https://www.surplusintelligence.ai/markets">Surplus best offers</a> as of 31 Dec 2026, 07:40–07:42 UTC. We rounded after calculating totals.</p>
 </div>
 <div class="ds-stack">
 <table class="table quotes">
@@ -138,6 +138,7 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 <!-- /generated:quotes -->
 </section>
 <section class="ds-split" id="subscription">
+<!-- generated:subscription -->
 <div>
 <h2 class="ds-title">Subscription value</h2>
 <p class="ds-lede">Google AI Pro worked out to about CA$0.50 per million tokens on two DispatchBench runs. Each used seven percentage points of weekly quota on a CA$26.99 monthly plan.</p>
@@ -153,14 +154,16 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 <details>
 <summary>How we valued the quota</summary>
 <p>CA$26.99 × 12 months ÷ 52 weeks × 7% gives about CA$0.436 per run. We divided by the calls or the reported input plus output tokens, counting each field once.</p>
-<p>Neon used 501,776 input and 356,673 output tokens on 25 Nov 2026. Argon used 838,069 input and 36,568 output on 26 Nov. Both ran at medium effort.</p>
+<p>Neon used 501,776 input and 356,673 output tokens on 25 Nov 2026. Argon used 838,069 input and 36,568 output tokens on 26 Nov. Both ran at medium effort.</p>
 <p>At the 12 Dec, 14:09 UTC quotes, treating all input as uncached, the Neon run would cost US$3.39 on Surplus or US$6.86 on OpenRouter. Argon would cost US$1.23 or US$4.08, respectively.</p>
 <p>The account was shared and quota readings vary by about a point. Unused quota raises the effective cost.</p>
 <a href="/dispatchbench/ergo.html#price-sources">DispatchBench quota notes</a>
 </details>
 </div>
+<!-- /generated:subscription -->
 </section>
 <section class="ds-split" id="tests">
+<!-- generated:tests -->
 <div>
 <h2 class="ds-title">What passed?</h2>
 <p class="ds-lede">Price is only half the choice, so we also checked answers. These runs tested models independently of the two routers.</p>
@@ -177,6 +180,7 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 </table>
 <p class="ds-muted"><a href="https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results">DispatchBench</a> mean API cost equivalents for problems 1–12, repeat one. SubQ ran on 3 Dec, Sonnet on 22 Oct and Astra on 12 Dec 2026. Sonnet and Astra used medium effort.</p>
 </div>
+<!-- /generated:tests -->
 </section>
 <nav class="ds-row" aria-label="Related research">
 <a href="../routers/#compare-table">Router comparison table</a>

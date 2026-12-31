@@ -2622,56 +2622,6 @@
   "oneIn": 355,
   "source": "https://x.com/AskSurplus/status/2131482673629540788"
  },
- "monthlyCAD": 26.99,
- "quota": [
-  {
-   "model": "neon-medium",
-   "date": "2026-11-25",
-   "calls": 60,
-   "tokens": 858449,
-   "weeklyPct": [
-    91,
-    84
-   ]
-  },
-  {
-   "model": "argon-medium",
-   "date": "2026-11-26",
-   "calls": 48,
-   "tokens": 874637,
-   "weeklyPct": [
-    40,
-    33
-   ]
-  }
- ],
- "attempts": [
-  {
-   "model": "SubQ Savant 1.4",
-   "date": "2026-12-03",
-   "tried": 12,
-   "passed": 12,
-   "totalUSD": 0.0521404,
-   "medianSeconds": 150.21382303640712
-  },
-  {
-   "model": "Claude Sonnet 5.5",
-   "date": "2026-10-22",
-   "tried": 12,
-   "passed": 12,
-   "totalUSD": 0.1554837,
-   "medianSeconds": 10.13702149654273
-  },
-  {
-   "model": "GPT-6.3 Astra Fast",
-   "date": "2026-12-12",
-   "tried": 12,
-   "passed": 12,
-   "totalUSD": 1.119952,
-   "medianSeconds": 9.46818103059195
-  }
- ],
- "bench": "https://github.com/chimera-defi/dispatchbench/tree/b68a641c00f548addb6b7a125046bc2df8b9304d/results",
  "notYet": {},
  "classes": [
   {

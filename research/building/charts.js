@@ -43,7 +43,7 @@
     var wrap = document.createElement("div");
     wrap.style.cssText = "display:grid;gap:1.5rem;justify-items:center";
     host.appendChild(wrap);
-    var s = svg(wrap, "0 0 200 200", "Commits by project since October 2025, " + fmt(total) + " in all. Largest: " + top.join(", ") + ".");
+    var s = svg(wrap, "0 0 200 200", "Commits by project since " + d.since + ", " + fmt(total) + " in all. Largest: " + top.join(", ") + ".");
     var g = el("g", { transform: "rotate(-90 100 100)" }, s), cum = 0;
     d.donut.forEach(function (sl) {
       var a = Math.round(1000 * cum / total); cum += sl.n;
