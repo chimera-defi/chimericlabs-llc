@@ -4,10 +4,12 @@
 export function surfaceFrame(THREE, whale, pointAt, time, u, phi) {
   if (!Number.isFinite(time) || !Number.isFinite(u) || !Number.isFinite(phi) || u < 0 || u > 1) throw Error('Pass finite surface coordinates with u in [0, 1]')
   const V = THREE.Vector3, Q = THREE.Quaternion
-  const at = (tm,uu,pp) => new V().fromArray(pointAt(tm,whale.surfacePoint(uu,pp)))
+  const clampU = v => Math.min(1, Math.max(0, v))
+  const at = (tm,uu,pp) => new V().fromArray(pointAt(tm,whale.surfacePoint(clampU(uu),pp)))
   const surface = at(time,u,phi)
   const front = at(time,u+.012,phi).sub(at(time,u-.012,phi)).normalize()
-  const side = at(time,u,phi+.04).sub(at(time,u,phi-.04))
+  const sideU = Math.min(1 - .012, Math.max(.012, u))   // keep the tangent inside the body at the tips
+  const side = at(time,sideU,phi+.04).sub(at(time,sideU,phi-.04))
   const normal = front.clone().cross(side).normalize()
   if (normal.y < 0) normal.negate()
   const cross = front.clone().cross(normal).normalize()
