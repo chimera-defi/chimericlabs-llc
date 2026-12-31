@@ -239,6 +239,12 @@ def main():
         cached = cached["rows"] if cached.get("ver") == ver and not args.full else {}
     except Exception:
         cached = {}
+    if not isinstance(cached, dict):
+        cached = {}
+    cached = {k: ({s: r for s, r in v.items()
+                  if isinstance(r, list) and len(r) >= 11 and isinstance(r[9], int) and isinstance(r[2], str)
+                  and all(isinstance(x, (int, str)) for x in r)} if isinstance(v, dict) else {})
+              for k, v in cached.items()}
     for common, d in stores.items():
         try:
             swept = list(sweep_store(common, d, cached.setdefault(common, {})))
