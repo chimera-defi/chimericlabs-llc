@@ -158,7 +158,8 @@ def check_or_apply(apply):
                          "", "## Research", "", *articles, "", "## Studio", "",
                          studio["index.html"].link(), studio["portfolio.html"].link(), "",
                          "## Feeds", "", "- [Sitemap](https://chimericlabs.xyz/sitemap.xml)",
-                         "- [Feed](https://chimericlabs.xyz/feed.xml)", ""])
+                         "- [Feed](https://chimericlabs.xyz/feed.xml)",
+                         "- [Full text](https://chimericlabs.xyz/llms-full.txt)", ""])
     if apply:
         write(llms, listing)
         write(sitemap, xml.replace("</urlset>", entries + "</urlset>", 1))
