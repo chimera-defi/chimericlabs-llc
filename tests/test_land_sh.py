@@ -47,7 +47,7 @@ class LandSh(unittest.TestCase):
             "  write-lane-bench) mkdir -p research/lane-bench; printf '{\"balance_usd\": 999}\\n' > research/lane-bench/data.json ;;\n"
             "esac\n")
         for name in ("scripts/token-usage/restate_drops.py", "scripts/data/check_data.py",
-                     "scripts/build_building_page.py", "scripts/share.py",
+                     "scripts/build_building_page.py", "scripts/build_agent_speed_page.py", "scripts/share.py",
                      "scripts/token-usage/front_page.py"):
             (repo / name).write_text("#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n")
         if leak_file:

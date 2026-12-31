@@ -180,24 +180,55 @@ main p code, main li code { overflow-wrap: anywhere; }
 <p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. With the cap on, it cut 5 of 237 tool results, on 3 tasks. Passes: 6/8 with the cap, 7/8 without. List cost −15% (95% range −38% to −3%). New input tokens −5% (−29% to +12%). Time −24% (−42% to −5%). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
 </section>
 <section class="part" id="now"><h2>What our swarm runs now</h2>
-<p>Checked 27 Dec. These are settings on live jobs, so some come from tests not shown above.</p>
+<p>Checked 31 Dec. These are settings on live jobs, so some come from tests not shown above.</p>
 <table class="versus"><caption>Settings we kept, dropped or are still testing.</caption><thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">Why</th></tr></thead><tbody>
 <tr><th scope="row">OpenCode 1.19.6, low effort</th><td><b>On</b></td><td>Passed 23 of 24. Default effort cost 49% more and took 48% longer on 8 tasks.</td></tr>
 <tr><th scope="row">OpenCode Code Mode</th><td>Off</td><td>Live jobs: 10 of 16 succeeded, against 80% of 160 without.</td></tr>
-<tr><th scope="row">Spotlight</th><td>Retest</td><td>On for half the builds in 11 public repos, on two providers. No real job measured yet.</td></tr>
+<tr><th scope="row">Spotlight</th><td>Retest</td><td>On for some builds in 10 public repos, on two providers. 13 of 16 succeeded with it, 214 of 232 without.</td></tr>
 <tr><th scope="row">goose, pi, Oppi, omp, Codex CLI, DeepSeek Harness</th><td>Off</td><td>No gain held.</td></tr>
 <tr><th scope="row">“Batch your tool calls” line</th><td>Off</td><td>Fewer builds succeeded with it.</td></tr>
 <tr><th scope="row">Merged briefs</th><td>Off</td><td>Graded 5 of 14 against 13 of 14, then 8 of 14 against 7 of 14.</td></tr>
-<tr><th scope="row">New build frame, repo context pack, job token cap, lighter reviews</th><td>Testing</td><td>Live A/B test. No winner yet.</td></tr>
+<tr><th scope="row">Lighter reviews</th><td><b>On</b></td><td>For low-risk changes. 91% of jobs succeeded with it and without.</td></tr>
+<tr><th scope="row">New build frame</th><td>Off</td><td>82% of jobs succeeded with it, 87% without.</td></tr>
+<tr><th scope="row">Repo context pack</th><td>Off</td><td>87% of jobs succeeded with it, 91% without.</td></tr>
+<tr><th scope="row">Job token cap</th><td>Off</td><td>It never stopped a job.</td></tr>
 <tr><th scope="row">Reasoning off</th><td>Off</td><td>Passed 6 of 12.</td></tr></tbody></table>
-<table class="versus"><caption>Providers on live jobs, 26 Dec 00:00 to 27 Dec 03:41 UTC, as read on 27 Dec 04:50. Each got a different mix of work, so this is not a ranking.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
-<tr><th scope="row">Fireworks, DeepSeek V4.1 Flash on flex, low</th><td><b>90.1%</b></td><td>939</td></tr>
-<tr><th scope="row">Vercel gateway, DeepSeek V4.1 Flash, low</th><td><b>90.6%</b></td><td>880</td></tr>
-<tr><th scope="row">Prime free, INTELLECT-4, low, public repos</th><td><b>78.2%</b></td><td>467</td></tr>
-<tr><th scope="row">Devin, Claude Haiku</th><td><b>70.6%</b></td><td>378</td></tr>
-<tr><th scope="row">Codex, gpt-6.3-astra, medium</th><td><b>76.4%</b></td><td>275</td></tr>
-<tr><th scope="row">Devin, SWE</th><td><b>77.6%</b></td><td>58</td></tr></tbody></table>
-<p>Two are off: Fireworks Spot refused our account tier, and our OpenCode Go quota is used up.</p>
+<table class="versus"><caption>Providers on live jobs, 24 Dec to 30 Dec. Each got a different mix of work, so this is not a ranking.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
+<tr><th scope="row">Fireworks, DeepSeek V4.1 Flash</th><td><b>90%</b></td><td>3,566</td></tr>
+<tr><th scope="row">Vercel, DeepSeek V4.1 Flash</th><td><b>91%</b></td><td>2,687</td></tr>
+<tr><th scope="row">Prime Free, INTELLECT-4</th><td><b>81%</b></td><td>2,544</td></tr>
+<tr><th scope="row">OMP, DeepSeek V4.1 Flash</th><td><b>94%</b></td><td>1,609</td></tr>
+<tr><th scope="row">Command Code, DeepSeek V4.1 Flash</th><td><b>93%</b></td><td>1,178</td></tr>
+<tr><th scope="row">Codex, gpt-6.3-astra</th><td><b>93%</b></td><td>739</td></tr>
+<tr><th scope="row">OpenDesign, DeepSeek V4.1 Flash</th><td><b>92%</b></td><td>687</td></tr>
+<tr><th scope="row">Hamster, Particle 1</th><td><b>86%</b></td><td>684</td></tr>
+<tr><th scope="row">Devin, Claude Haiku</th><td><b>90%</b></td><td>674</td></tr>
+<tr><th scope="row">OpenCode Go, DeepSeek V4.1 Flash</th><td><b>90%</b></td><td>511</td></tr>
+<tr><th scope="row">OpenCode Free, DeepSeek V4.1 Flash</th><td><b>63%</b></td><td>482</td></tr>
+<tr><th scope="row">Devin, SWE</th><td><b>63%</b></td><td>455</td></tr></tbody></table>
+<details><summary>20 with under 100 jobs</summary>
+<table class="versus"><caption>Providers with few jobs, 24 Dec to 30 Dec.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
+<tr><th scope="row">Hy4 Free, hy4-flash-free</th><td><b>65%</b></td><td>92</td></tr>
+<tr><th scope="row">Savant + SubQ, subq-plain</th><td><b>100%</b></td><td>76</td></tr>
+<tr><th scope="row">Iceman Free, iceman-free</th><td><b>77%</b></td><td>66</td></tr>
+<tr><th scope="row">Muse Ember Free, muse-ember-1.1-free</th><td><b>69%</b></td><td>32</td></tr>
+<tr><th scope="row">MiMo Free, mimo-v2.6-flash-free</th><td><b>52%</b></td><td>31</td></tr>
+<tr><th scope="row">Savant + SubQ, model not recorded</th><td><b>96%</b></td><td>25</td></tr>
+<tr><th scope="row">Savant + SubQ, subq-savant-1.4</th><td><b>0%</b></td><td>24</td></tr>
+<tr><th scope="row">Grok, model not recorded</th><td><b>5%</b></td><td>21</td></tr>
+<tr><th scope="row">Nemotron Free, nemotron-3.5-lightning-free</th><td><b>55%</b></td><td>20</td></tr>
+<tr><th scope="row">Flint Free, flint-v1.1-free</th><td><b>44%</b></td><td>16</td></tr>
+<tr><th scope="row">Nemotron Super Free, nemotron-3.5-super-vl-free</th><td><b>62%</b></td><td>16</td></tr>
+<tr><th scope="row">Big Pickle Free, big-pickle</th><td><b>53%</b></td><td>15</td></tr>
+<tr><th scope="row">FlyRouter Free, DeepSeek V4.1 Flash</th><td><b>33%</b></td><td>12</td></tr>
+<tr><th scope="row">DeepSeek paid (Zen), DeepSeek V4.1 Flash</th><td><b>0%</b></td><td>11</td></tr>
+<tr><th scope="row">Grok, grok</th><td><b>90%</b></td><td>10</td></tr>
+<tr><th scope="row">Devin, DeepSeek V4.1 Flash</th><td><b>0%</b></td><td>5</td></tr>
+<tr><th scope="row">Prime Free, DeepSeek V4.1 Flash</th><td><b>50%</b></td><td>2</td></tr>
+<tr><th scope="row">FlyRouter Free, subq-savant-1.4</th><td><b>100%</b></td><td>1</td></tr>
+<tr><th scope="row">Prime Free, claude-sonnet-4.6</th><td><b>100%</b></td><td>1</td></tr>
+<tr><th scope="row">Vercel, INTELLECT-4</th><td><b>100%</b></td><td>1</td></tr></tbody></table></details>
+<p>Two are off: Fireworks Spot refused our account tier, and Codex has been off since 29 Dec.</p>
 <p><a href="../lane-bench/">What each provider costs per good job</a>.</p>
 </section>
 <section class="part" id="do"><h2>What to do</h2>
