@@ -323,7 +323,7 @@ def block_swarm():
 <table class="bars four"><caption class="sr">Failed jobs by cause</caption><thead><tr><th scope="col">Cause</th><th scope="col">Jobs</th><th scope="col">Share of failures</th></tr></thead>
 <tbody>
 {why}</tbody></table>
-<p>A build has landed when its code was merged. Speed is the median over the last 48 hours on each provider's busiest model. A blank cell has too little data to measure. <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
+<p>A build has landed when its code was merged. Speed is the median over the last week on each provider's busiest model. A blank cell has too little data to measure. <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
 </section>"""
 
 
