@@ -323,7 +323,7 @@ def block_swarm():
 <table class="bars four"><caption class="sr">Failed jobs by cause</caption><thead><tr><th scope="col">Cause</th><th scope="col">Jobs</th><th scope="col">Share of failures</th></tr></thead>
 <tbody>
 {why}</tbody></table>
-<p>A build has landed when its code was merged. Speed is the median over the last 48 hours on each provider's busiest model. A blank cell has too little data to measure. <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
+<p>A build has landed when its code was merged. Speed is the median over the last week on each provider's busiest model. A blank cell has too little data to measure. <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
 </section>"""
 
 
@@ -491,7 +491,97 @@ def block_tracked():
 </section>"""
 
 
+NAMES = {'gpt': 'GPT', 'glm': 'GLM', 'deepseek': 'DeepSeek', 'qwen4': 'Qwen4', 'v4.1': 'V4.1', '35b': '35B', 'a3b': 'A3B', '1214': '14 Dec'}
+
+
+def model_name(model):
+    """anthropic/claude-opus-5.6 -> Claude Opus 5.6; openai/gpt-6.3-astra -> GPT-6.3 Astra."""
+    words = ' '.join(NAMES.get(w, w[0].upper() + w[1:]) for w in model.split('/')[1].split('-'))
+    return re.sub(r'^(GPT|GLM) ', r'\1-', words)
+
+
+def below(offer, listed):
+    return 100 * (1 - sum(offer) / sum(listed))
+
+
+LEAD = 'anthropic/claude-opus-5.6'  # the model the inference-prices page opens with
+
+
+def price_rows():
+    return sorted(data['prices'] + data['crossovers'], key=lambda r: -below(r['offerUSD'], r['listUSD']))
+
+
+def block_price_lede():
+    rows = price_rows()
+    lead = next(r for r in rows if r['model'] == LEAD)
+    off = below(lead['offerUSD'], lead['listUSD'])
+    cheaper = [r for r in rows if below(r['offerUSD'], r['listUSD']) > 0]
+    offer, listed = sum(lead['offerUSD']), sum(lead['listUSD'])
+    yield f"""<div>
+<span class="ds-kicker">Research · 12 Dec 2026 · updated {day(data['catalogUTC'][:10])}</span>
+<h1 class="ds-h1">Inference prices</h1>
+<p class="ds-lede">The best Surplus offer for {model_name(LEAD)} was {off:.0f}% below OpenRouter’s list price on {day(data['catalogUTC'][:10])}. The median offer was {lead['medianDiscountPct']:.0f}% below.</p>
+<p class="ds-lede">The best offer was cheaper on {len(cheaper)} of the {len(rows)} models we checked, by {below(cheaper[-1]['offerUSD'], cheaper[-1]['listUSD']):.0f}% to {below(cheaper[0]['offerUSD'], cheaper[0]['listUSD']):.0f}%. We have no head-to-head test of answer quality on these routes.</p>
+</div>
+<figure aria-label="Cost of one million input tokens plus one million output tokens for {model_name(LEAD)}">
+<h2 class="card-title">{model_name(LEAD)}</h2>
+<p class="ds-muted">1M input + 1M output · USD · {day(data['catalogUTC'][:10])}</p>
+<p>OpenRouter list <strong>${listed:.2f}</strong></p><i aria-hidden="true"></i>
+<p>Surplus best offer <strong>${offer:.2f}</strong></p><i aria-hidden="true" style="width:{100 * offer / listed:.1f}%"></i>
+</figure>"""
+
+
+def offer_history():
+    """Percent below list for the best Surplus offer, by model and read day (the last read of each day)."""
+    table_rows, listed, seen = table('prices.csv'), {}, defaultdict(dict)
+    for r in sorted(table_rows, key=lambda r: r['read_utc']):
+        usd_pair = [float(r['in_usd']), float(r['out_usd'])]
+        if r['service'] == 'OpenRouter':
+            listed[r['model'], r['read_utc'][:10]] = usd_pair
+        elif r['service'] == 'Surplus':
+            seen[r['model']][r['read_utc'][:10]] = usd_pair
+    return {m: {d: below(o, listed[m, d]) for d, o in days.items() if (m, d) in listed} for m, days in seen.items()}
+
+
+def block_quotes():
+    head = lambda *names: ''.join(f'<th><strong>{n}</strong></th>' for n in names)
+    pct = lambda r: below(r['offerUSD'], r['listUSD'])
+    rows = ''.join(f'<tr><td>{esc(model_name(r["model"]))}<span class="bar" style="width:{max(0, pct(r)):.0f}%" aria-hidden="true"></span></td><td>{pct(r):.0f}%</td>'
+                   f'<td>{" / ".join(map(price_value, r["listUSD"]))}</td><td>{" / ".join(map(price_value, r["offerUSD"]))}</td></tr>\n' for r in price_rows())
+    past = offer_history()
+    start = min(d for v in past.values() for d in v)
+    first = [m for m in past if start in past[m]]
+    days = sorted({d for m in first for d in past[m]})
+    days = days if len(days) <= 5 else [days[0], *days[-4:]]  # the first read and the latest four fit a phone
+    share = lambda x: f'{x:.0f}%' if x < 99.5 else f'{x:.1f}%'
+    moves = ''.join(f'<tr><td>{esc(model_name(m))}</td>' + ''.join(f'<td>{share(past[m][d])}</td>' if d in past[m] else '<td></td>' for d in days) + '</tr>\n'
+                    for m in sorted(first, key=lambda m: -past[m][days[0]]))
+    read = f"{day(data['catalogUTC'][:10])}, {data['catalogUTC'][11:]} UTC"
+    yield f"""<div>
+<h2 class="ds-title">Router quotes</h2>
+<p class="ds-lede">Each pair shows input / output in USD per million tokens. We matched model names at the base rate for uncached text, before fees.</p>
+<p class="ds-lede"><a href="{esc(data['catalog'])}">OpenRouter list prices</a> and <a href="{esc(data['market'])}">Surplus best offers</a> as of {read}. We rounded after calculating totals.</p>
+</div>
+<div class="ds-stack">
+<table class="table quotes">
+<caption class="ds-muted">Best Surplus offer, percent below OpenRouter list. Input plus output.</caption>
+<thead><tr>{head('Model', 'Below', 'OpenRouter', 'Surplus')}</tr></thead>
+<tbody>
+{rows}</tbody>
+</table>
+<table class="table quotes">
+<caption class="ds-muted">How far below list the best offer was on each day we read it. The cheapest offer can change or sell out.</caption>
+<thead><tr>{head('Model', *(short_day(d) for d in days))}</tr></thead>
+<tbody>
+{moves}</tbody>
+</table>
+<p class="ds-muted">On 12 Dec the best Opus 5.5 offer went from 0.415 / 2.077 at 14:09 UTC to 1.19 / 5.95 at 15:14 UTC. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
+</div>"""
+
+
+prices_page = ROOT.parent / 'inference-prices/index.html'
 PAGE_BLOCKS = {
+    prices_page: {'price-lede': block_price_lede, 'quotes': block_quotes},
     page: {'gas': block_gas},
     routers_page: {'answer': block_answer, 'chart': block_chart, 'swarm': block_swarm, 'table': block_table, 'providers': block_providers,
                    'features': block_copy, 'kinds': block_kinds,
@@ -526,6 +616,8 @@ def synced(text):
             display = esc(model.split(' (')[0])
             text = re.sub(r'prices for .*? and (?:\w+|\d+)(?: other)? models on the Surplus market',
                           lambda m: f'prices for {display} and {words} models on the Surplus market', text)
+    text = re.sub(r'(Surplus and OpenRouter prices for )(?:[a-z]+|\d+)( models)',
+                  lambda m: m[1] + count_word(len(data['prices']) + len(data['crossovers'])) + m[2], text)
     if 'kinds of seller' in text:
         kinds = count_word(len(data.get('classes') or []), True)
         text = re.sub(r'(?:[A-Za-z]+|\d+) kinds of seller', f'{kinds} kinds of seller', text)
