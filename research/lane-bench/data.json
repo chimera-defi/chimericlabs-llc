@@ -26,7 +26,7 @@
   "Both speeds use the provider's busiest route over the same days. We take each day's median, then the middle day. Days with more measured runs weigh more.",
   "A speed is blank when fewer than 20 runs were measured.",
   "Providers with fewer than 10 jobs in the window are left out.",
-  "About equal marks costs per landed build close to the lowest. Few builds landed, so chance could explain the gap (95% level).",
+  "\"About equal\" means a cost per landed build so close to the lowest that chance could explain the gap (95% level).",
   "Claude plan jobs are not shown. Claude API jobs on models larger than Haiku are not shown."
  ],
  "rows": [
