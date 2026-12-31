@@ -125,6 +125,18 @@ class ProviderModelToggleTest(unittest.TestCase):
         self.assertEqual(meta["devin"]["groups"], ["SWE 1.6"])
         self.assertEqual(meta["devin"]["shares"], [0.75])
 
+    def test_malformed_model_containers_fall_back_to_delegate(self):
+        data = fixture_data()
+        data["models"] = ["not", "a", "mapping"]
+        meta = MODULE.model_meta(data, {"devin": {"SWE 1.6": 300}}, {})
+        self.assertEqual(meta["devin"]["shares"], [0.75])
+        self.assertNotIn("claude", meta)
+        data["models"] = {"claude": ["not", "a", "series"]}
+        meta = MODULE.model_meta(data, {"devin": {"SWE 1.6": 300}}, {})
+        self.assertEqual(meta["devin"]["shares"], [0.75])
+        self.assertNotIn("claude", meta)
+        self.assertEqual(MODULE.model_meta(["not", "a", "mapping"]), {})
+
 
 if __name__ == "__main__":
     unittest.main()
