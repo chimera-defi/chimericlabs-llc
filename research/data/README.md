@@ -10,6 +10,8 @@ A number on a page is read or worked out from the files here, never typed in and
 
 | Measure | Kept in | Means |
 |---|---|---|
+| All-provider token total | `research/token-usage/daily.csv` | `tokens_total` summed over every day, less `tokens_claude` on days before `claude_measured.from` in `data.json` (recovered Claude days); `scripts/token-usage/front_page.py` works it out. A page that shows an all-provider total uses this rule |
+| Delegate yield cost | `swarm_daily.csv` | the Cost row's rule, over the lane and model of each table row, for the days the export holds (named in the column head); `scripts/token-usage/delegate_yield.py` |
 | Window | `scripts/swarm_window.py` | the last 7 days in `swarm_daily.csv` (UTC, full days). Lane bench, routers, the swarm-speed provider table and explore's default use it; a page with a longer range sums the same daily rows and says its range |
 | Jobs | `swarm_daily.csv` | one run of a queued brief on one provider. A job worked (`good_jobs`) when a build left a commit or a named report, a review or scan a written verdict, a plan job finished |
 | Landed | `swarm_daily.csv` | `builds` counts a build once per provider, on the day of its first try; `landed_builds` once, on the day of its first try that was merged into the project's main branch. Landed share = landed / builds |

@@ -3,7 +3,7 @@
 
 usage: front_page.py [--data DATA_JSON] [--daily DAILY_CSV] [--page OUT_HTML] [--check]
 The full generated page (every chart and table) is data.html beside it. Every number here is read from those two files
-(DeepSeek from daily.csv, the rest from data.json);
+(every token total from daily.csv, the shares and dates from data.json);
 the build stops when the data no longer supports the lead sentence, so that sentence is then rewritten by hand.
 """
 import argparse
@@ -88,12 +88,12 @@ def same(page, built):
     return strip(page) == strip(built)
 
 
-def deepseek_days(path):
-    """{date: tokens} for the days on which DeepSeek jobs recorded tokens (free models have their own column)."""
+def deepseek_days(path, column="tokens_deepseek"):
+    """{date: tokens} for the days on which the column (DeepSeek jobs unless named) recorded tokens (free models have their own)."""
     out = {}
     with check_input(path).open(encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
-            n = int(float(r["tokens_deepseek"] or 0))
+            n = int(float(r[column] or 0))
             if n:
                 out[r["date"]] = n
     return out
@@ -207,9 +207,14 @@ def weekly_chart(data, claude_from):
     return "\n".join(out)
 
 
-def regions(d, deepseek, others=0, weekly=None):
+def regions(d, deepseek, others=0, weekly=None, claude_days=None, codex_days=None):
+    """The all-provider total is daily.csv's tokens_total less the recovered Claude days before claude_measured.from."""
     ledger, audit, week7 = d["claude_ledger_composition"], d["audit"], d["last7"]
-    claude, codex = d["composition"]["claude"]["total"], d["composition"]["codex"]["total"]
+    claude_days = deepseek_days(PAGE.with_name("daily.csv"), "tokens_claude") if claude_days is None else claude_days
+    codex_days = deepseek_days(PAGE.with_name("daily.csv"), "tokens_codex") if codex_days is None else codex_days
+    claude_from = d["claude_measured"]["from"]
+    claude = sum(n for date, n in claude_days.items() if date >= claude_from)
+    codex = sum(codex_days.values())
     reread = 100 * ledger["cache_read"] / ledger["total"]
     late, sub = audit["after_hour_2"], audit["subagent"]["percent"]
     if reread < 50 or late["percent"] < 50:
@@ -221,7 +226,7 @@ def regions(d, deepseek, others=0, weekly=None):
     start, end = d["audit_window"].split("..")
     audit_week = f"{day(start)} to {day(end)} {end[:4]}"
     weighted = f"Weighted tokens, {audit_week}"
-    recovered = d["claude_measured"]["early_recovery"]
+    recovered = sum(claude_days.values()) - claude
     kinds = {k: 100 * ledger[k] / ledger["total"] for k, _, _ in KINDS}
 
     # the newest week whose seven days are all in the data; data.json marks the running week as complete
@@ -241,8 +246,8 @@ def regions(d, deepseek, others=0, weekly=None):
     combined = claude + codex + ds_total + others
     projects = sorted(d["who"]["project"], key=lambda p: (p[0].startswith("Other projects"), -p[1]))
     in_logs = sum(n for _, n in projects)
-    recent = sorted([("Claude", week7["claude"]["raw"]), ("Codex", week7["codex"]["total_own"]),
-                     ("DeepSeek", sum(n for date, n in deepseek.items() if week7["start"] <= date <= week7["end"]))],
+    recent = sorted([(name, sum(n for date, n in days.items() if week7["start"] <= date <= week7["end"]))
+                     for name, days in (("Claude", claude_days), ("Codex", codex_days), ("DeepSeek", deepseek))],
                     key=lambda r: -r[1])
     return {
         "kicker": f"Lab notes · Data to {day(through)} {year}",
@@ -315,9 +320,9 @@ def regions(d, deepseek, others=0, weekly=None):
     }
 
 
-def build(data, deepseek, others=0, weekly=None):
+def build(data, deepseek, others=0, weekly=None, claude_days=None, codex_days=None):
     text = check_input(PAGE.with_name("page.src.html")).read_text(encoding="utf-8")
-    for name, body in regions(data, deepseek, others, weekly).items():
+    for name, body in regions(data, deepseek, others, weekly, claude_days, codex_days).items():
         text = fill(text, name, body)
     title = share.text(re.search(r"<title>(.*?)</title>", text).group(1)).removesuffix(" — ChimericLabs")
     info = {"title": title, "desc": share.meta(text, "description"), "type": "article"}
@@ -334,7 +339,8 @@ def main():
     args = ap.parse_args()
     data = json.loads(check_input(args.data).read_text(encoding="utf-8"))
     text = build(data, deepseek_days(args.daily), other_tokens(args.daily),
-                 weekly_totals(args.daily, data["claude_measured"]["from"]))
+                 weekly_totals(args.daily, data["claude_measured"]["from"]),
+                 deepseek_days(args.daily, "tokens_claude"), deepseek_days(args.daily, "tokens_codex"))
     if args.check:
         if not same(check_input(args.page).read_text(encoding="utf-8"), text):
             sys.exit("token-usage front page does not match its data: run scripts/token-usage/front_page.py")
