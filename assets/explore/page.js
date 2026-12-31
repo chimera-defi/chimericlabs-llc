@@ -146,6 +146,7 @@ function cutLinks() {
     ['Cost per landed build by provider', { t: 'runs', m: 'cost_per_landed', r: 'provider', d: 'all' }],
     ['Why jobs failed', { t: 'failures', m: 'jobs', r: 'cause', d: 'all' }],
     ['Jobs a day by provider', { t: 'runs', m: 'jobs', r: 'day', s: 'provider', d: 'all' }],
+    ['Writing tokens a second by model', { t: 'speed', m: 'write', r: 'model', d: 'all' }],
     ['Whole-reply tokens a second by model', { t: 'speed', m: 'tps', r: 'model', d: 'all' }],
     ['Kimi K3.1 Pro price by service', { t: 'prices', m: 'sum', r: 'provider', s: '', mo: 'moonshotai/kimi-k3.1-pro', d: 'all' }],
   ];

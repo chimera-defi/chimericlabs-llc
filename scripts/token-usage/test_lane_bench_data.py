@@ -37,9 +37,10 @@ class LaneBench(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
         self.db = self.dir / "telemetry.db"
-        patch = mock.patch.object(lbd, "READINGS", self.dir / "plan_readings.txt")  # not the real readings
-        patch.start()
-        self.addCleanup(patch.stop)
+        for name, file in (("READINGS", "plan_readings.txt"), ("SPEED_CSV", "swarm_speed.csv")):  # not the real files
+            patch = mock.patch.object(lbd, name, self.dir / file)
+            patch.start()
+            self.addCleanup(patch.stop)
         self.con = sqlite3.connect(self.db)
         self.con.execute("PRAGMA synchronous=OFF")
         self.con.executescript(SCHEMA)
@@ -215,6 +216,16 @@ class LaneBench(unittest.TestCase):
         for word in ("api_key", "secret", "monthly_usd", "quota", "session_text", "prompt", "price"):
             self.assertNotIn(word, text, word)
 
+    def test_rows_take_their_speed_from_the_shared_daily_table(self):
+        day = (UNTIL.date() - dt.timedelta(days=1)).isoformat()
+        (self.dir / "swarm_speed.csv").write_text(
+            "date,provider,model,route,runs,median_tps,p90_tps,write_runs,median_write_tps,p90_write_tps,median_ttft_s\n"
+            f"{day},Fireworks,m,flex,40,53.0,90.0,30,138.0,298.0,1.5\n"
+            f"{day},Fireworks,m,ultra fast,25,119.0,150.0,22,1251.0,1662.0,0.7\n")
+        fireworks = self.rows_and_notes()[0]["Fireworks"]
+        self.assertEqual((fireworks["write_tps"], fireworks["tokens_per_s"], fireworks["speed_route"],
+                          fireworks["speed_runs"]), (138.0, 53.0, "flex", 40))
+
     def test_settings_row_keeps_model_effort_and_speed_public(self):
         for i in range(6):
             self.job("deepseek", "build" if i < 3 else "review", success=1, hour=40 + i,
@@ -389,103 +400,75 @@ class LaneBench(unittest.TestCase):
                                    "--now", stamp(UNTIL)]), 1)
 
 
+class SpeedTier(unittest.TestCase):
+    """Which route tier a job's speed counts for."""
+
+    def tier(self, model, fast=None, resolved=None, lane="deepseek"):
+        return lbd.speed_tier({"lane": lane, "model_key": model, "model_req": None, "model_res": resolved, "fast": fast})
+
+    def test_tier_comes_from_the_model_name_or_the_fast_flag(self):
+        self.assertEqual([self.tier("zen-flex"), self.tier("zen-ultra"), self.tier("zen-priority"),
+                          self.tier("plain", fast=1), self.tier("plain")],
+                         ["flex", "ultra fast", "priority", "fast", "regular"])
+
+    def test_resolved_route_name_sets_the_tier(self):
+        self.assertEqual(self.tier("m", fast=0, resolved="x/routers/m-ultrafast", lane="fireworks"), "ultra fast")
+
+    def test_unknown_models_have_no_tier(self):
+        self.assertEqual([self.tier(None), self.tier("nosuchmodel"), self.tier("alias:x")], [None, None, None])
+
+
 class SpeedRows(unittest.TestCase):
-    """The per-route speed rows, on a tiny fixture spread over the week before --now."""
+    """The per-route speed rows, from a tiny copy of the daily speed table."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.dir = Path(tmp.name)
-        self.db = self.dir / "telemetry.db"
-        self.con = sqlite3.connect(self.db)
-        self.con.executescript("""
-CREATE TABLE jobs (id TEXT PRIMARY KEY, lane TEXT, brief_type TEXT, brief_id TEXT, started TEXT, dur_s REAL,
-  wait_s REAL, tps REAL, cost_usd REAL, landed INTEGER DEFAULT 0, success INTEGER, ok INTEGER, model_key TEXT, effort TEXT,
-  fast INTEGER, boost INTEGER, tok_in_fresh INTEGER, tok_cache_read INTEGER, tok_output INTEGER, model_res TEXT, model_req TEXT);
-""")
-        self.n = 0
+        self.csv = Path(tmp.name) / "swarm_speed.csv"
+        self.lines = ["date,provider,model,route,runs,median_tps,p90_tps,write_runs,median_write_tps,"
+                      "p90_write_tps,median_ttft_s"]
 
-    def job(self, lane, model, tps, hour, fast=None, resolved=None):
-        self.n += 1
-        t = UNTIL - dt.timedelta(hours=hour)
-        self.con.execute("INSERT INTO jobs (id, lane, brief_type, brief_id, started, dur_s, wait_s, tps, cost_usd,"
-                         " landed, success, ok, model_key, effort, fast) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                         (f"s{self.n}", lane, "scan", "b", t.strftime("%Y-%m-%dT%H:%MZ"), 60.0, 5.0, tps, None,
-                          0, 1, 1, model, "high", fast))
-        self.con.execute("UPDATE jobs SET model_res=? WHERE id=?", (resolved, f"s{self.n}"))
-        self.con.commit()
+    def day(self, provider, tier, runs, whole, written=0, write="", model="m", back=1):
+        date = (UNTIL.date() - dt.timedelta(days=back)).isoformat()
+        wrote = f"{write},{write and write * 2},{1.5 if written else ''}"
+        self.lines.append(f"{date},{provider},{model},{tier},{runs},{whole},{whole * 2},{written},{wrote}")
 
     def speeds(self):
-        return lbd.speed_rows(self.con, UNTIL)
+        self.csv.write_text("\n".join(self.lines) + "\n")
+        return lbd.speed_rows(self.csv, UNTIL)
 
-    def test_rows_carry_provider_tier_model_n_and_both_speeds(self):
-        for i in range(25):  # one provider, regular route, 25 runs
-            self.job("deepseek", "org/deepseek-chat", 10 + i, hour=1 + i)
+    def test_days_pool_into_one_row_with_both_speeds(self):
+        self.day("Fireworks", "flex", 30, 50, 25, 100, back=1)
+        self.day("Fireworks", "flex", 10, 70, 5, 900, back=2)
+        (row,) = self.speeds()
+        self.assertEqual((row["n"], row["write_n"], row["median_tps"], row["write_tps"], row["write_p90"]),
+                         (40, 30, 50.0, 100.0, 200.0))
+        self.assertEqual((row["first_token_s"], row["main"]), (1.5, True))
+
+    def test_window_is_the_seven_full_days_before_the_end(self):
+        self.day("Fireworks", "flex", 25, 50, back=7)
+        self.day("Fireworks", "flex", 25, 90, back=8)
+        self.day("Fireworks", "flex", 25, 90, back=0)
+        self.assertEqual([(r["n"], r["median_tps"]) for r in self.speeds()], [(25, 50.0)])
+
+    def test_twenty_runs_for_a_row_and_twenty_for_writing_speed(self):
+        self.day("DeepSeek paid (Zen)", "regular", 19, 5)
+        self.day("Fireworks", "flex", 20, 6, 19, 300)
+        (row,) = self.speeds()
+        self.assertEqual((row["provider"], row["write_tps"], row["write_p90"], row["first_token_s"]),
+                         ("Fireworks", None, None, None))
+
+    def test_fastest_writing_first_and_the_busiest_route_is_main(self):
+        self.day("Fireworks", "flex", 90, 90, 80, 130)
+        self.day("Fireworks", "ultra fast", 30, 80, 25, 1200)
+        self.day("OpenCode Go", "ultra fast", 40, 70, 30, 250)
         rows = self.speeds()
-        self.assertEqual(len(rows), 1)
-        row = rows[0]
-        self.assertEqual((row["provider"], row["tier"], row["model"]), ("DeepSeek paid (Zen)", "regular", "deepseek-chat"))
-        self.assertEqual(row["n"], 25)
-        self.assertEqual((row["median_tps"], row["p90_tps"]), (22.0, 32.0))
+        self.assertEqual([(r["provider"], r["tier"], r["main"]) for r in rows],
+                         [("Fireworks", "ultra fast", False), ("OpenCode Go", "ultra fast", True),
+                          ("Fireworks", "flex", True)])
 
-    def test_tier_comes_from_the_model_name_or_the_fast_flag(self):
-        for i in range(25):
-            self.job("deepseek", "zen-flex", 5, hour=1 + i)
-        for i in range(25):
-            self.job("godeepseek", "zen-ultra", 6, hour=1 + i)  # OpenCode Go's ultra fast route
-        for i in range(25):
-            self.job("deepseek", "zen-priority", 7, hour=1 + i)
-        for i in range(25):
-            self.job("deepseek", "plain", 8, hour=1 + i, fast=1)
-        for i in range(25):
-            self.job("deepseek", "plain", 9, hour=1 + i)
-        rows = {(r["provider"], r["tier"]): r for r in self.speeds()}
-        self.assertEqual(sorted(rows), [("DeepSeek paid (Zen)", "fast"), ("DeepSeek paid (Zen)", "flex"),
-                                        ("DeepSeek paid (Zen)", "priority"), ("DeepSeek paid (Zen)", "regular"),
-                                        ("OpenCode Go", "ultra fast")])
-        self.assertEqual(rows[("DeepSeek paid (Zen)", "fast")]["model"], "plain")
-        self.assertEqual(rows[("OpenCode Go", "ultra fast")]["model"], "zen-ultra")
-        self.assertEqual(rows[("DeepSeek paid (Zen)", "fast")]["n"], 25)
-        self.assertEqual(rows[("DeepSeek paid (Zen)", "regular")]["n"], 25)
-
-    def test_resolved_route_name_sets_the_tier(self):
-        for i in range(25):
-            self.job("fireworks", "m", 9, hour=1 + i, fast=0, resolved="x/routers/m-ultrafast")
-        self.assertEqual([(r["tier"], r["model"]) for r in self.speeds()], [("ultra fast", "m")])
-
-    def test_keeps_rows_with_twenty_runs_or_more_only(self):
-        for i in range(19):
-            self.job("deepseek", "m", 5, hour=1 + i)
-        for i in range(20):
-            self.job("fireworks", "m", 6, hour=1 + i)
-        rows = self.speeds()
-        self.assertEqual([r["provider"] for r in rows], ["Fireworks"])
-        self.assertEqual(rows[0]["n"], 20)
-
-    def test_skips_unmeasured_unknown_models_and_private_groups(self):
-        for i in range(25):
-            self.job("deepseek", None, 5, hour=1 + i)
-        for i in range(25):
-            self.job("deepseek", "nosuchmodel", 5, hour=1 + i)
-        for i in range(25):
-            self.job("deepseek", "m", 0, hour=1 + i)
-        for i in range(25):
-            self.job("apihaiku", "m", 5, hour=1 + i)  # Claude API (Haiku): public
-        for i in range(25):
-            self.job("apiopus", "m", 5, hour=1 + i)  # Claude API (larger models): private only
-        names = [r["provider"] for r in self.speeds()]
-        self.assertEqual(names, ["Claude API (Haiku)"])
-        self.assertNotIn("Claude API (larger models)", names)
-
-    def test_rows_sort_fastest_median_first(self):
-        for i in range(25):
-            self.job("deepseek", "m", 3, hour=1 + i)
-        for i in range(25):
-            self.job("fireworks", "m", 9, hour=1 + i)
-        rows = self.speeds()
-        self.assertEqual([r["provider"] for r in rows], ["Fireworks", "DeepSeek paid (Zen)"])
-        self.assertGreater(rows[0]["median_tps"], rows[1]["median_tps"])
-
+    def test_no_table_means_no_rows(self):
+        self.assertEqual(lbd.speed_rows(self.csv, UNTIL), [])
 
 if __name__ == "__main__":
     unittest.main()

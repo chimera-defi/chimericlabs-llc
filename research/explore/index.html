@@ -157,7 +157,9 @@
 <li>Shares and cost per landed build are worked out from sums, never by averaging daily figures.</li>
 <li>Cost per landed build counts everything spent in the cut, reviews and failed jobs included.</li>
 <li>A paid plan&rsquo;s cost is its price split over the jobs that used it.</li>
-<li>Whole-reply tokens a second is output tokens divided by the time of the whole reply, the wait for the first token and tool runs included. It is shown as the median of the daily medians, weighted by runs.</li>
+<li>Writing tokens a second is how fast the model writes: output and reasoning tokens divided by the time spent writing them, in replies with no tool call, so the wait for the first token and tool runs are left out.</li>
+<li>Whole-reply tokens a second is output tokens divided by the time of the whole reply, that wait and tool runs included.</li>
+<li>Both speeds are shown as the median of the daily medians, weighted by the runs each speed was measured on.</li>
 <li>Prices keep the last read of each day for each service and model. Surplus prices are the best offer at that time; the rest are list prices.</li>
 </ul>
 <div class="scroll">
@@ -166,7 +168,7 @@
 <tbody>
 <tr><th scope="row">Runs</th><td><a href="../data/swarm_daily.csv">swarm_daily.csv</a></td><td id="src-runs"></td></tr>
 <tr><th scope="row">Failures</th><td><a href="../data/swarm_failures.csv">swarm_failures.csv</a></td><td id="src-failures"></td></tr>
-<tr><th scope="row">Whole-reply speed</th><td><a href="../data/swarm_speed.csv">swarm_speed.csv</a></td><td id="src-speed"></td></tr>
+<tr><th scope="row">Speed</th><td><a href="../data/swarm_speed.csv">swarm_speed.csv</a></td><td id="src-speed"></td></tr>
 <tr><th scope="row">Prices</th><td><a href="../data/prices.csv">prices.csv</a></td><td id="src-prices"></td></tr>
 </tbody>
 </table>

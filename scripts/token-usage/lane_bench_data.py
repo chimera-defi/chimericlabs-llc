@@ -7,6 +7,7 @@ private page; PATH must lie outside the repository. Any failure (unknown lane wi
 lane without a price covering the window, no database) exits 1 and writes nothing.
 """
 import argparse
+import csv
 import datetime as dt
 import json
 import math
@@ -25,10 +26,10 @@ from safe_write import check_input, sqlite_uri, write_text  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DB = Path.home() / ".sessions/launcher-ledger/swarm/telemetry.db"
 DEFAULT_OUT = REPO / "research/lane-bench/data.json"
+SPEED_CSV = REPO / "research/data/swarm_speed.csv"  # written by scripts/data/swarm_runs.py
 FMT = "%Y-%m-%dT%H:%MZ"
 HOURS = 48
 MIN_JOBS = 10
-MIN_SPEED_RUNS = 10
 # (id, name, billing, telemetry lanes). billing: plan | payg | trial | free | unmetered | unpriced (a plan with no recorded price)
 GROUPS = [
     ("fireworks", "Fireworks", "plan", ["fireworks"]),
@@ -77,7 +78,7 @@ SPEED_MIN_N = 20
 
 
 PUBLIC_ROW_KEYS = ("provider", "kind", "jobs", "good_jobs", "success_pct", "cents_per_good_job",
-                   "good_jobs_per_running_hour", "tokens_per_s", "speed_runs", "build_briefs", "build_lands",
+                   "good_jobs_per_running_hour", "write_tps", "tokens_per_s", "speed_route", "speed_runs", "build_briefs", "build_lands",
                    "land_pct", "cents_per_landed_build", "cents_per_landed_build_max", "cost_basis", "verdict", "about_lowest",
                    "models", "efforts", "speeds")
 
@@ -287,8 +288,7 @@ def group_metrics(con, name, billing, lanes, j, a, u, strict, notes, readings):
 
 def public_row(name, billing, m, j, basis, most):
     """The public page's row: the same numbers as the private object, with the public rules
-    (free lanes cost 0; speed median over runs above 0 tokens/s, as an integer)."""
-    speeds = [r["tps"] for r in j if r["tps"] is not None and r["tps"] > 0]
+    (free lanes cost 0). The speeds are filled in from the shared speed table."""
     hours = sum(r["dur_s"] or 0 for r in j) / 3600
     cents_good, cents_land = m["cents_per_good_job"], m["cents_per_landed_build"]
     if billing == "free":
@@ -299,8 +299,8 @@ def public_row(name, billing, m, j, basis, most):
         "provider": name, "kind": KIND[billing], "jobs": m["jobs"], "good_jobs": m["good_jobs"],
         "success_pct": m["success_pct"], "cents_per_good_job": cents_good,
         "good_jobs_per_running_hour": round(m["good_jobs"] / hours, 1) if hours > 0 else None,
-        "tokens_per_s": round(statistics.median(speeds)) if len(speeds) >= MIN_SPEED_RUNS else None,
-        "speed_runs": len(speeds), "build_briefs": m["build_briefs"], "build_lands": m["landed_builds"],
+        "write_tps": None, "tokens_per_s": None, "speed_route": None,
+        "speed_runs": 0, "build_briefs": m["build_briefs"], "build_lands": m["landed_builds"],
         "land_pct": m["land_pct"], "cents_per_landed_build": cents_land,
         "cents_per_landed_build_max": most, "cost_basis": basis,
         "verdict": "Not judged" if m["land_pct"] is None else "Keep" if m["land_pct"] >= 20.0 else "Drop", "about_lowest": False,
@@ -355,48 +355,67 @@ def percentile(values, pct):
     return order[min(len(order) - 1, round(pct * (len(order) - 1)))]
 
 
-def speed_rows(con, until):
-    """Per-route speed rows for the public page: one per provider + route tier over the last week,
-    jobs with a measured speed and a known model only, n>=20 kept."""
-    a = until - dt.timedelta(days=SPEED_DAYS)
-    lanes = {}
-    for pid, name, _, group in GROUPS:
-        if pid in PRIVATE_ONLY:
-            continue
-        for lane in group:
-            lanes[lane] = name
-    buckets, models = {}, {}
-    for lane, model, requested, resolved, fast, tps in con.execute(
-            "select lane, model_key, model_req, model_res, fast, tps from jobs where started>=? and started<? and tps>0",
-            (a.strftime(FMT), until.strftime(FMT))):
-        name = lanes.get(lane)
-        if name is None or not model or model == "nosuchmodel":
-            continue
-        route = route_of({"model_res": resolved, "model_req": requested, "model_key": model})
-        # an auto alias never says which route ran; a Fireworks-lane job can fall over to another provider
-        fell_over = requested and resolved and "/" in requested and "/" in resolved and provider_of(requested) != provider_of(resolved)
-        if route.endswith("/auto") or model.startswith("alias:") or fell_over:
-            continue
-        tier = route_tier(route, fast)
-        key = (name, tier)
-        buckets.setdefault(key, []).append(tps)
-        short = short_model(model)
-        models.setdefault((key, short), 0)
-        models[(key, short)] += 1
+def speed_tier(job):
+    """The route tier a job's speed belongs to, or None when it is not one route's: unknown model, an auto alias
+    that never says which route ran, or a job that fell over to another provider."""
+    model = job.get("model_key")
+    if not model or model == "nosuchmodel" or model.startswith("alias:"):
+        return None
+    route = route_of(job)
+    requested, resolved = job.get("model_req"), job.get("model_res")
+    fell_over = requested and resolved and "/" in requested and "/" in resolved and provider_of(requested) != provider_of(resolved)
+    if route.endswith("/auto") or route.startswith("alias:") or fell_over:
+        return None
+    return route_tier(route, job.get("fast"))
+
+
+def weighted_median(pairs):
+    """The middle value of (value, weight) pairs; None when there is none. assets/explore/data.js does the same."""
+    live = sorted((v, w) for v, w in pairs if v is not None and w > 0)
+    total, seen = sum(w for _, w in live), 0
+    for value, weight in live:
+        seen += weight
+        if seen * 2 >= total:
+            return value
+    return None
+
+
+def speed_rows(path, until):
+    """Per-route speed rows for the pages, from the shared daily table: one per provider and route tier over the
+    seven days before the window end, routes with 20 runs or more. "main" marks each provider's busiest route."""
+    first, end = (until.date() - dt.timedelta(days=SPEED_DAYS)).isoformat(), until.date().isoformat()
+    buckets = {}
+    if path.is_file():
+        with path.open(newline="") as handle:
+            for r in csv.DictReader(handle):
+                if first <= r["date"] < end:
+                    buckets.setdefault((r["provider"], r["route"]), []).append(r)
     rows = []
-    for (name, tier), tps in buckets.items():
-        if len(tps) < SPEED_MIN_N:
+    for (name, tier), days in buckets.items():
+        def middle(column, weight):
+            return weighted_median((float(d[column]), int(d[weight])) for d in days if d.get(column))
+        n = sum(int(d["runs"]) for d in days)
+        if n < SPEED_MIN_N:
             continue
-        counts = sorted(((q, m) for (g, m), q in models.items() if g == (name, tier)),
-                        key=lambda item: (-item[0], item[1]))
-        rows.append({"provider": name, "tier": tier, "model": counts[0][1] if counts else "",
-                     "n": len(tps), "median_tps": round(statistics.median(tps), 1),
-                     "p90_tps": round(percentile(tps, 0.9), 1)})
-    rows.sort(key=lambda r: (-r["median_tps"], r["provider"], r["tier"]))
+        written = sum(int(d.get("write_runs") or 0) for d in days)
+        measured = written >= SPEED_MIN_N
+        models = Counter()
+        for d in days:
+            models[d["model"]] += int(d["runs"])
+        rows.append({"provider": name, "tier": tier, "model": min(models, key=lambda m: (-models[m], m)),
+                     "n": n, "median_tps": middle("median_tps", "runs"), "p90_tps": middle("p90_tps", "runs"),
+                     "write_n": written,
+                     "write_tps": middle("median_write_tps", "write_runs") if measured else None,
+                     "write_p90": middle("p90_write_tps", "write_runs") if measured else None,
+                     "first_token_s": middle("median_ttft_s", "write_runs") if measured else None,
+                     "main": False})
+    for name in {r["provider"] for r in rows}:
+        max((r for r in rows if r["provider"] == name), key=lambda r: (r["n"], r["tier"]))["main"] = True
+    rows.sort(key=lambda r: (-(r["write_tps"] or 0), -r["median_tps"], r["provider"], r["tier"]))
     return rows
 
 
-def build(con, until, meters=None, readings=None):
+def build(con, until, meters=None, readings=None, speed_csv=None):
     a = until - dt.timedelta(hours=HOURS)
     jobs = [dict(r) for r in con.execute(
         "select * from jobs where started>=? and started<? order by started",
@@ -429,6 +448,12 @@ def build(con, until, meters=None, readings=None):
             public.append(public_row(name, billing, m, j, basis, most))
     if not public:
         raise Incomplete("no provider reached 10 jobs in the window")
+    speeds = speed_rows(speed_csv or SPEED_CSV, until)
+    main_route = {s["provider"]: s for s in speeds if s["main"]}
+    for row in public:  # the table shows the provider's busiest route, the same rows the speed chart draws
+        s = main_route.get(row["provider"])
+        if s:
+            row.update(write_tps=s["write_tps"], tokens_per_s=s["median_tps"], speed_route=s["tier"], speed_runs=s["n"])
     public.sort(key=lambda r: KIND_ORDER.index(r["kind"]))  # stable: plan, pay as you go, trial credit, free
     # a floor is not a cost, so a plan that only has one cannot be named the cheapest
     candidates = [r for r in public if r["kind"] != "free" and r["cost_basis"] != "floor" and r["verdict"] == "Keep" and r["cents_per_landed_build"] is not None]
@@ -457,13 +482,13 @@ def build(con, until, meters=None, readings=None):
         "Pay-as-you-go and trial cost is the recorded cost, reported or estimated, and counts only jobs that have one. When under half of a provider's jobs have one, the cost shows as not recorded.",
         f"Keep or drop is judged on builds only. Reviews, scans and plan jobs do not count. Providers with fewer than {MIN_JOBS} builds are not judged.",
         "Savant and SubQ are counted as one provider. SubQ is paid, but its cost per call is not recorded, so no cost is shown.",
-        f"Whole-reply tok/s is output tokens divided by the time of the whole reply, the wait for the first token and tool runs included: the median over measured runs, blank under {MIN_SPEED_RUNS} runs.",
+        f"Writing tok/s is how fast the model writes: output and reasoning tokens divided by the time spent writing them, in replies with no tool call, so the wait for the first token and tool runs are left out. Whole-reply tok/s is output tokens divided by the time of the whole reply, that wait and tool runs included. Both are for the provider's busiest route over the last {SPEED_DAYS} days: the median of each day, then the middle day weighted by the runs that speed was measured on, blank when fewer than {SPEED_MIN_N} runs were measured.",
         f"Providers with fewer than {MIN_JOBS} jobs in the window are left out.",
         "Providers marked about equal have a cost per landed build so close to the lowest that chance could explain the gap, given how few builds landed (95% level).",
     ] + (["Claude plan jobs and Claude API jobs on models larger than Haiku are not shown."] if hidden else [])
     start, end = a.strftime(FMT), until.strftime(FMT)
     pub = {"window": f"{HOURS} hours to {as_of}", "as_of": as_of, "start": start, "end": end,
-           "notes": notes, "rows": public, "speeds": speed_rows(con, until)}
+           "notes": notes, "rows": public, "speeds": speeds}
     left = [r for r in jobs if r["lane"] not in known]
     priv = {"schema": 1, "left_out": {"jobs": len(left), "lanes": sorted({r["lane"] for r in left})},
             "window": {"from": start, "to": end, "hours": HOURS},

@@ -2,7 +2,7 @@
 export const TABLES = {
   runs: { name: 'Runs', file: '../data/swarm_daily.csv', dims: ['provider', 'billing', 'model', 'job_type', 'day'], measures: ['jobs', 'good_share', 'landed', 'landed_share', 'cost', 'cost_per_landed', 'tokens_out', 'tokens_in', 'run_hours'], defaults: { m: 'landed_share', r: 'provider' }, filters: ['provider', 'model', 'job_type'] },
   failures: { name: 'Failures', file: '../data/swarm_failures.csv', dims: ['cause', 'provider', 'job_type', 'day'], measures: ['jobs'], defaults: { m: 'jobs', r: 'cause' }, filters: ['provider', 'job_type'] },
-  speed: { name: 'Whole-reply speed', file: '../data/swarm_speed.csv', dims: ['provider', 'model', 'route', 'day'], measures: ['tps', 'runs'], defaults: { m: 'tps', r: 'provider' }, filters: ['provider', 'model'] },
+  speed: { name: 'Speed', file: '../data/swarm_speed.csv', dims: ['provider', 'model', 'route', 'day'], measures: ['write', 'tps', 'runs'], defaults: { m: 'write', r: 'provider' }, filters: ['provider', 'model'] },
   prices: { name: 'Prices', file: '../data/prices.csv', dims: ['provider', 'model', 'kind', 'day'], measures: ['in', 'out', 'sum'], defaults: { m: 'sum', r: 'model', s: 'kind' }, filters: ['provider', 'model'] },
 };
 export const DIM_LABEL = { provider: 'Provider', billing: 'How paid', model: 'Model', job_type: 'Job type', day: 'Day', cause: 'Cause', route: 'Route', kind: 'Price type' };
@@ -11,7 +11,7 @@ export const MEASURE = {
   landed: { label: 'Builds landed', add: true, fmt: 'int' }, landed_share: { label: 'Share of builds landed', fmt: 'pct', of: 'Builds' },
   cost: { label: 'Cost (USD)', add: true, fmt: 'usd' }, cost_per_landed: { label: 'Cost per landed build (USD)', fmt: 'usd', of: 'Builds landed' },
   tokens_out: { label: 'Tokens out', add: true, fmt: 'compact' }, tokens_in: { label: 'Tokens in, not cached', add: true, fmt: 'compact' },
-  run_hours: { label: 'Run hours', add: true, fmt: 'hours' }, tps: { label: 'Median whole-reply tokens a second', fmt: 'tps', of: 'Runs' }, runs: { label: 'Runs', add: true, fmt: 'int' },
+  run_hours: { label: 'Run hours', add: true, fmt: 'hours' }, write: { label: 'Median writing tokens a second', fmt: 'tps', of: 'Runs' }, tps: { label: 'Median whole-reply tokens a second', fmt: 'tps', of: 'Runs' }, runs: { label: 'Runs', add: true, fmt: 'int' },
   in: { label: 'Mean input price (USD per 1M tokens)', fmt: 'price', of: 'Prices read' }, out: { label: 'Mean output price (USD per 1M tokens)', fmt: 'price', of: 'Prices read' },
   sum: { label: 'Mean input plus output price (USD per 1M tokens)', fmt: 'price', of: 'Prices read' },
 };
@@ -46,7 +46,7 @@ const num = s => (s === '' || s == null ? null : Number(s));
 const NORMAL = {
   runs: r => ({ day: r.date, provider: r.provider, billing: r.billing, model: r.model, job_type: r.job_type, jobs: num(r.jobs), good: num(r.good_jobs), builds: num(r.builds), landed: num(r.landed_builds), minutes: num(r.run_minutes), tokens_out: num(r.tokens_out), tokens_in: num(r.tokens_fresh_in), cost: num(r.cost_usd), basis: r.cost_basis }),
   failures: r => ({ day: r.date, provider: r.provider, job_type: r.job_type, cause: r.cause, jobs: num(r.jobs) }),
-  speed: r => ({ day: r.date, provider: r.provider, model: r.model, route: r.route, runs: num(r.runs), tps: num(r.median_tps) }),
+  speed: r => ({ day: r.date, provider: r.provider, model: r.model, route: r.route, runs: num(r.runs), tps: num(r.median_tps), writeRuns: num(r.write_runs), write: num(r.median_write_tps) }),
   prices: r => { const i = num(r.in_usd), o = num(r.out_usd); return { day: r.read_utc.slice(0, 10), read: r.read_utc, provider: r.service, model: r.model, kind: r.kind, in: i, out: o, sum: i != null && o != null ? i + o : null }; },
 };
 
@@ -112,6 +112,7 @@ export function measureValue(m, rows) {
     case 'tokens_out': return sumOf(rows, 'tokens_out');
     case 'tokens_in': return sumOf(rows, 'tokens_in');
     case 'run_hours': return sumOf(rows, 'minutes') / 60;
+    case 'write': return weightedMedian(rows.map(r => [r.write, r.writeRuns]));
     case 'tps': return weightedMedian(rows.map(r => [r.tps, r.runs]));
     case 'runs': return sumOf(rows, 'runs');
     case 'in': case 'out': case 'sum': {
@@ -128,6 +129,7 @@ export function sampleSize(m, rows) {
     case 'good_share': return sumOf(rows, 'jobs');
     case 'landed_share': return sumOf(rows, 'builds');
     case 'cost_per_landed': return sumOf(rows.filter(r => r.cost != null), 'landed');
+    case 'write': return sumOf(rows, 'writeRuns');
     case 'tps': return sumOf(rows, 'runs');
     case 'in': case 'out': case 'sum': return rows.filter(r => r[m] != null).length;
     default: return null;

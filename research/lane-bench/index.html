@@ -63,7 +63,8 @@
 .speed-track { position: relative; height: 20px; min-width: 0; }
 .speed-bar { position: absolute; left: 0; top: 7px; height: 8px; }
 .speed-ext { position: absolute; top: 9px; height: 4px; opacity: .8; }
-.speed-nums { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); font: 500 12px/1 var(--f-mono); }
+.speed-nums { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--ink); font: 500 12px/1.4 var(--f-mono); }
+.speed-whole { color: var(--ink-2); }
 @media (max-width: 640px) {
   .speed-row { grid-template-columns: 1fr auto; }
   .speed-label { grid-column: 1 / span 2; margin-bottom: 2px; }
@@ -124,7 +125,7 @@
 <p class="toc-h">On this page</p>
 <ol>
 <li><a href="#chart">Cost against speed</a></li>
-<li><a href="#speed">Whole-reply speed</a></li>
+<li><a href="#speed">Writing speed</a></li>
 <li><a href="#verdicts">Every provider</a></li>
 <li><a href="#method">Method</a></li>
 </ol>
@@ -140,6 +141,7 @@
 <div class="chart-toolbar">
 <div class="seg" role="group" aria-label="Measure on the vertical axis">
 <button type="button" data-metric="good_jobs_per_running_hour" aria-pressed="true">Good jobs / hour</button>
+<button type="button" data-metric="write_tps" aria-pressed="false">Writing tokens / second</button>
 <button type="button" data-metric="tokens_per_s" aria-pressed="false">Whole-reply tokens / second</button>
 </div>
 </div>
@@ -151,12 +153,12 @@
 </section>
 
 <section id="speed">
-<h2>Whole-reply speed by provider and route</h2>
-<p>Measured runs over the last week, one bar per provider and route. Speed is output tokens divided by the time of the whole reply, the wait for the first token and tool runs included. The solid bar is the median and the thin extension the p90; the numbers read median &ndash; p90.</p>
+<h2>Writing speed by provider and route</h2>
+<p>One bar per provider and route, over the last seven days. Writing speed is how fast the model writes: output and reasoning tokens over the time spent writing them, in replies with no tool call. Whole-reply speed also counts the wait for the first token and tool runs. The solid bar is the median writing speed and the thin extension the p90.</p>
 <figure class="lane-chart">
 <div id="speed-chart" class="speed-chart"></div>
 <div id="speed-legend" class="chart-legend" aria-label="Route tier"></div>
-<figcaption class="figcap">Routes of one provider share a colour, except Ultra Fast routes, which are purple; the tier is in the row label. Rows run from the highest median down. Runs whose route was not recorded are left out. Fastest marks the highest median.</figcaption>
+<figcaption class="figcap">Routes of one provider share a colour, except Ultra Fast routes, which are purple; the tier is in the row label. Rows run from the highest writing speed down. Runs whose route was not recorded are left out. Fastest marks the highest median writing speed.</figcaption>
 </figure>
 </section>
 
@@ -166,7 +168,7 @@
 <div class="scroll">
 <table class="verdict-table">
 <caption>Cheapest landed build first, then plans with only an "at least" cost. We keep those that land at least 20% of builds. Lowest marks the cheapest landed builds among the paid ones we keep; those marked about equal are too close to rank. "At least" means our readings do not cover the whole window, so the real cost is higher.</caption>
-<thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Cost per good job</th><th scope="col">Cost per landed build</th><th scope="col">Good jobs per running hour</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Builds landed</th><th scope="col">Landed %</th><th scope="col">Whole-reply tok/s</th><th scope="col">Verdict</th></tr></thead>
+<thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Cost per good job</th><th scope="col">Cost per landed build</th><th scope="col">Good jobs per running hour</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Builds landed</th><th scope="col">Landed %</th><th scope="col">Writing tok/s, 7 days</th><th scope="col">Whole-reply tok/s, 7 days</th><th scope="col">Verdict</th></tr></thead>
 <tbody id="verdict-body"></tbody>
 </table>
 </div>
