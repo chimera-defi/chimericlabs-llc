@@ -251,7 +251,7 @@ class MoreEdgeCases(unittest.TestCase):
                 "project,scope,date_utc,tools_scoped\nproj,mine,2026-01-02,claude\n")
             p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
             self.assertEqual(p.returncode, 0, p.stderr)
-            self.assertIn("proj", (root / "out.csv").read_text())
+            self.assertIn("\nproj,", (root / "out.csv").read_text())
 
     def test_commits_by_project_keeps_previous_project_absent_from_sweep(self):
         with tempfile.TemporaryDirectory() as d:
