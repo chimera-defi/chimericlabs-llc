@@ -4,6 +4,7 @@
 dated on the data-through day, with the old and new counts. Any other failure is left for the real check to report.
 Sentences stay within the page's prose rule (15 words, 2 numbers)."""
 import csv
+import datetime as dt
 import io
 import re
 import subprocess
@@ -25,6 +26,8 @@ if any(int(m[3]) * 2 < int(m[2]) for m in drops if m):   # a drop of more than h
 try:
     with check_input(REPO / 'research/token-usage/daily.csv').open() as f:
         last = max(r['date'] for r in csv.DictReader(f))
+        if dt.date.fromisoformat(last).isoformat() != last:  # the stamp check_data trusts must be a real ISO day, not daily.csv text
+            raise ValueError(f'daily.csv last date is not a calendar date: {last!r}')
     changelog = REPO / 'research/data/changelog.csv'
     if changelog.is_symlink():
         sys.exit('restate_drops: refusing to use a symlinked changelog')
