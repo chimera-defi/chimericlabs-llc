@@ -271,7 +271,8 @@ def main():
     for rev in (a.base, a.head):
         if not resolves(a.repo, rev):
             sys.exit(f"check_page_inventory: not a commit: {rev}")
-    changed = [p for p in git(a.repo, "diff", "--name-only", "-z", a.base, a.head, "--", "research").split("\0") if p.endswith("/index.html")]
+    # A page added since the base has nothing to lose.
+    changed = [p for p in git(a.repo, "diff", "--name-only", "--diff-filter=a", "-z", a.base, a.head, "--", "research").split("\0") if p.endswith("/index.html")]
     waived = [m.strip().lower() for m in re.findall(r"removes:\s*(.+)", git(a.repo, "log", "--format=%B", f"{a.base}..{a.head}"))]
     out = []
     for path in changed:
