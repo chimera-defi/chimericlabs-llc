@@ -21,6 +21,11 @@ mkdir "$d/empty"
 out=$(RETRY_WAIT=0 bash scripts/check_live_pages.sh "$d/empty" http://127.0.0.1:18931 2>&1); rc=$?
 { [ "$rc" = 1 ] && [[ $out == *"no .html pages"* ]]; } || { echo "FAIL empty site: rc=$rc out=$out"; fail=1; }
 cp "$d/built/a.html" "$d/live/a.html"; cp "$d/built/my page.html" "$d/live/"
+# A page in the site missing from the hash file must still be checked against the built file.
+echo '<p>old</p>' >"$d/live/my page.html"
+printf '%s  a.html\n' "$(sha256sum <"$d/built/a.html" | cut -d' ' -f1)" >"$d/hashes.txt"
+out=$(SITE_HASHES="$d/hashes.txt" RETRY_WAIT=0 bash scripts/check_live_pages.sh "$d/built" http://127.0.0.1:18931 2>&1); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"STALE my page.html"* ]]; } || { echo "FAIL hash file omits a site page: rc=$rc out=$out"; fail=1; }
 case_() {  # same, with CHECK_JOBS=abc: must fail loudly, never pass
   local out rc; out=$(CHECK_JOBS=abc RETRY_WAIT=0 bash scripts/check_live_pages.sh "$d/built" http://127.0.0.1:18931 2>&1); rc=$?
   { [ "$rc" = 2 ] && [[ $out == *"CHECK_JOBS must be"* ]]; } || { echo "FAIL bad jobs: rc=$rc out=$out"; fail=1; }
