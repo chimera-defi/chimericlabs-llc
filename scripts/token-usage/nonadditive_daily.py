@@ -17,7 +17,7 @@ _DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 def _run():
     H, OUT = Path(sys.argv[1]), Path(sys.argv[2])
     DATA = Path(sys.argv[3]) if len(sys.argv) > 3 else None
-    rd = lambda f: [r for r in csv.DictReader(check_input(H/f).open()) if r['date']]
+    rd = lambda f: list(csv.DictReader(check_input(H/f).open()))
 
     def validate(source, rows):
         bad = []
