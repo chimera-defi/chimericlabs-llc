@@ -432,6 +432,12 @@ class Daily(unittest.TestCase):
         errs = validate_daily.validate(self.o, self.j, legacy=True, monthly_csv=self.m)[0]
         self.assertTrue(any("duplicate" in e and "2026-10" in e for e in errs), errs)
 
+    def test_validate_rejects_malformed_partial_today(self):
+        d = json.load(open(self.j)); d["partial_today"] = "not-a-date"
+        json.dump(d, open(self.j, "w"))
+        errs = validate_daily.validate(self.o, self.j, legacy=True)[0]
+        self.assertTrue(any("partial_today" in e for e in errs), errs)
+
     def test_validate_uses_the_build_provider_mapping_for_token_status(self):
         with open(self.j) as fh:
             d = json.load(fh)
