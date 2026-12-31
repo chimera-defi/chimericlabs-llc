@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Print the data date each server-fed research page shows now.
 usage: page_dates.py [SITE]     SITE defaults to the live site; a checkout folder also works."""
+import csv
 import re
 import sys
 import urllib.request
 from pathlib import Path
 
 SITE = sys.argv[1] if len(sys.argv) > 1 else 'https://chimericlabs.xyz'
-LAST_ROW = r'(?s).*\n([0-9][^,]*),'   # newest first column of a csv sorted by time
+LAST_ROW = 'last csv row'
 PAGES = [
     ('token-usage/ and data.html', 'token-usage/data.json', r'"data_through": *"([^"]+)"'),
     ('building/', 'building/charts-data.json', r'"data_through": *"([^"]+)"'),
@@ -25,11 +26,24 @@ def read(path):
         return reply.read().decode()
 
 
+def last_csv_date(text):
+    for row in reversed(list(csv.reader(text.splitlines()))):
+        if row and row[0][:1].isdigit():
+            return row[0]
+    return None
+
+
 missing = 0
 for page, path, pattern in PAGES:
     try:
-        found = re.match(pattern, read(path)) if pattern == LAST_ROW else re.search(pattern, read(path))
-        date = found[1] if found else 'no date found'
+        text = read(path)
+        if pattern == LAST_ROW:
+            date = last_csv_date(text)
+            found = date is not None
+        else:
+            found = re.search(pattern, text)
+            date = found[1] if found else None
+        date = date or 'no date found'
     except OSError as error:
         found, date = None, error
     missing += not found
