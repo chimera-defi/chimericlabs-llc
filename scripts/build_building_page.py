@@ -294,13 +294,14 @@ def monthly_html(months, before_ai):
     first, last = months[0], months[-1]
     last_note = f" The last month is partial ({last[2]} of {last[3]} days)." if last[2] < last[3] else ""
     ai_from, ai_to = html.escape(str(before_ai["from"])), html.escape(str(before_ai["to"]))
+    full = months[-2] if last[2] < last[3] else last  # a running month would read as a fall
     aria = (f"Commits per month, {names[int(first[0][5:]) - 1]} {first[0][:4]} to {names[int(last[0][5:]) - 1]} {last[0][:4]}, "
             f"from {first[1]:,} to {last[1]:,}. A dashed line at about {base:.0f} a month marks the "
             f"{before_ai['from']}–{before_ai['to']} average before AI agents.{last_note}")
     return "\n".join([
         '<figure class="article-chart article-bars">',
         '<h3>Monthly commits</h3>',
-        f'<p>Commits went from {first[1]:,} in {html.escape(month_name(first[0]))} to {last[1]:,} in {html.escape(month_name(last[0]))}.</p>',
+        f'<p>Commits went from {first[1]:,} in {html.escape(month_name(first[0]))} to {full[1]:,} in {html.escape(month_name(full[0]))}.</p>',
         f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(aria)}" xmlns="http://www.w3.org/2000/svg">',
         *parts,
         '</svg>',
@@ -392,7 +393,7 @@ def _main():
                    "August", "September", "October", "November", "December"]
     last_month_name = month_names[int(last_month[0][5:]) - 1]
     hero = "\n".join([
-        f"<li>The total counts merged and unmerged work. {landed:,} commits landed on main, each project’s shared copy.</li>",
+        f"<li>The total counts merged and unmerged work. {landed:,} commits landed on main, each project’s primary branch.</li>",
         f"<li>{last_month_name} alone had {last_month[1]:,} commits. {last_month[2]} of {last_month[3]} days are counted."
         f"{part_day} Commits measure activity, not value.</li>",
         f"<li>{html.escape(biggest['label'])} is the biggest {biggest_kind}, with {biggest['n']:,} commits.</li>",
