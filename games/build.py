@@ -98,7 +98,7 @@ ARCADE_LINK = '\n<p class="mb-6"><a href="play/arcade/" class="inline-flex min-h
 NOTES = {
     "a-light-for-you": "23 MB, plays on phone and computer. Credits: tea service by NVIDIA SimReady, CC BY 4.0; MakeHuman, CC0; Chinese Garden sky, Poly Haven, CC0; Noto Serif CJK, OFL; QR Code Generator, MIT.",
     "between-our-hands": "30 MB, plays on phone and computer. Credits: tea service by NVIDIA SimReady, CC BY 4.0; <a href=\"play/between-our-hands/Notices.txt\">other notices</a>.",
-    "exit-strategy": "14 MB, plays on phone and computer. Credits: sky and road textures from Poly Haven, CC0; music and effects made for the game; three (MIT), Barlow Condensed (OFL), Mediabunny (MPL-2.0); poster made with OpenAI image generation.",
+    "exit-strategy": "About 19 MB. Plays on phone and computer. Credits: sky and road textures from Poly Haven, CC0; music and effects made for the game; three (MIT), Barlow Condensed (OFL), Mediabunny (MPL-2.0); poster made with OpenAI image generation.",
 }
 LINK = 'class="inline-flex min-h-11 min-w-11 items-center font-medium text-ink underline underline-offset-4 decoration-1 hover:decoration-2"'
 
@@ -131,11 +131,11 @@ def feature():
     return f"""<article class="mt-8 flex flex-col gap-4 fl-card">
   <a href="{href}"><img src="shots/exit-strategy-run.jpg" alt="Exit Strategy: a chain of office chairs racing down a San Francisco street at dusk" width="1280" height="800" class="block w-full h-auto border border-line"></a>
   <h2 class="font-serif text-3xl sm:text-4xl text-slate-50">Exit Strategy</h2>
-  <p class="text-base text-slate-400 leading-relaxed">A physics chase down the hills of San Francisco. Three levels:</p>
+  <p class="text-base text-slate-400 leading-relaxed">Race an office chair down the hills of San Francisco. Land the jump to continue to the next level.</p>
   <ul class="list-disc pl-5 text-base text-slate-400 leading-relaxed">
-    <li>The ferry run: pick up three cofounders and catch the last ferry.</li>
-    <li>Series B: a night run to catch the last cable car home. Its button is on the title screen.</li>
-    <li>Demo Day: the west side street and its investor gongs. Its button is on the title screen.</li>
+    <li><strong>Ferry Run</strong> · Pick up three cofounders and catch the last ferry.</li>
+    <li><strong>Series B</strong> · Follow the rails after dark and land on the last cable car.</li>
+    <li><strong>Demo Day</strong> · Swing the team into four gongs to light the lanterns. Clear the big gong for a bonus run.</li>
   </ul>
   <p class="text-base text-slate-400 leading-relaxed">Keys: arrows steer, Space boosts, Down drifts, F flies in Free ride. Phone: drag to steer, hold the bolt to boost, Drift button.</p>
   <p class="text-xs text-slate-400 leading-relaxed">{NOTES["exit-strategy"]}</p>
@@ -145,6 +145,11 @@ def feature():
     <a href="play/take-the-chair/" {LINK}>Take the chair &rarr;</a>
     <a href="play/exit-strategy/fifth-chair/" {LINK}>Practice swing &rarr;</a>
   </div>
+<div class="share" role="group" aria-label="Share Exit Strategy">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Exit%20Strategy&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fgames%2Fplay%2Fexit-strategy%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/games/play/exit-strategy/" hidden>Copy link</button>
+</div>
 </article>
 <article id="waterfront" class="mt-5 flex flex-col gap-3 fl-card">
   <img src="shots/waterfront.jpg" alt="Waterfront: Rivet in a yellow hard hat holding a rocket launcher on the quay" width="1280" height="800" loading="lazy" class="block w-full h-auto border border-line">
