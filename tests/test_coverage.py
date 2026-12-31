@@ -370,7 +370,8 @@ class MeshProof(unittest.TestCase):
         for rel in ("scripts/build_meshproof.py", "scripts/share.py", "scripts/safe_write.py",
                     "scripts/check_orphans.py", "research/meshproof/data.json",
                     "research/meshproof/checklist.json", "research/meshproof/index.html",
-                    "research/routers/index.html", "research.html", "index.html", "llms.txt"):
+                    "research/routers/index.html", "research.html", "index.html", "llms.txt",
+                    "research/data/swarm_daily.csv", "research/data/swarm_failures.csv", "research/lane-bench/data.json"):
             dst = root / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, dst)
@@ -393,7 +394,7 @@ class MeshProof(unittest.TestCase):
             self.assertEqual(recheck.returncode, 0, recheck.stderr)
             for rel in ("research/routers/index.html", "research.html", "llms.txt", "index.html"):
                 text = (root / rel).read_text()
-                self.assertIn("prices for Qwen Test and nine models on the Surplus market", text)
+                self.assertIn("prices for Qwen Test and 13 models on the Surplus market", text)
             self.assertNotIn("Kimi K3.1 Pro and eight models", (root / "index.html").read_text())
 
     def test_prose_counts_and_unit_price_follow_dataset(self):

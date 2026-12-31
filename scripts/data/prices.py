@@ -141,12 +141,21 @@ def apply():
             i, o = pair(r)
             p['price'] = {**{k: v for k, v in (p.get('price') or {}).items() if k == 'variant'}, 'in': i, 'out': o,
                           'date': r['read_utc'][:10], 'time': r['read_utc'][11:16], 'src': r['source'], 'currency': 'USD'}
+    known = {row['model'] for key in ('prices', 'crossovers') for row in data[key]}
+    data['prices'] += [{'model': m} for m in MODELS if m not in known]
     for key in ('prices', 'crossovers'):
         for row in data[key]:
             a, b = last[('OpenRouter', row['model'])], last[('Surplus', row['model'])]
             row.update(listUSD=pair(a), offerUSD=pair(b), medianDiscountPct=float(b['median_discount_pct']), offers=int(b['offers']), sellers=int(b['sellers']))
     data['catalogUTC'] = last[('Surplus', KIMI)]['read_utc'].replace('T', ' ').rstrip('Z')
-    write_text(PAGE, json.dumps(data, indent=2, ensure_ascii=False) + '\n')
+    offers = [r for r in read_rows(CSV) if r['service'] == 'Surplus']
+    today = max(r['read_utc'] for r in offers)[:10]
+    before = max((r for r in offers if r['model'] == 'anthropic/claude-opus-5.5' and r['read_utc'][:10] < today), key=lambda r: r['read_utc'])
+    data['earlierUTC'], data['earlierOpusUSD'] = before['read_utc'].replace('T', ' ').rstrip('Z'), pair(before)
+    # offers move within minutes, so the page shows the range over the last seven days of reads
+    week = (dt.date.fromisoformat(today) - dt.timedelta(days=6)).isoformat()
+    data['matched']['reads'] = [{'utc': r['read_utc'], 'usd': pair(r)} for r in offers if r['model'] == KIMI and r['read_utc'][:10] >= week]
+    write_text(PAGE, json.dumps(data, indent=1, ensure_ascii=False) + '\n')
 
 
 if __name__ == '__main__':

@@ -1,9 +1,11 @@
 """Rebuild the generated blocks of research/meshproof/ and research/routers/ from data.json.
 Run with --check to detect drift and dropped names, keys or fields (checklist.json)."""
 import argparse
+import csv
 import json
 import re
-from datetime import date
+from collections import Counter, defaultdict
+from datetime import date, timedelta
 from html import escape as esc
 from html.parser import HTMLParser
 from pathlib import Path
@@ -207,12 +209,12 @@ def block_answer():
 <p>A <b>router</b> puts one API in front of many models and hosts. A <b>provider</b> runs the models.</p>"""
 
 
-def surplus_reads():
-    """The Surplus offer for the matched model in the market read, and the later price in its row."""
-    model = data['matched']['label'].split('(')[-1].rstrip(')')
-    offer = next((r['offerUSD'] for r in data['prices'] + data['crossovers'] if r['model'] == model), None)
-    price = next((p['price'] for p in data['projects'] if p['name'] == 'Surplus' and p.get('price')), None)
-    return (offer, price) if offer and price else None
+def surplus_range():
+    """The cheapest and dearest recent Surplus offer for the matched model, or None when they agree."""
+    reads = sorted(data['matched'].get('reads') or [], key=lambda r: sum(r['usd']))
+    if not reads or reads[0]['usd'] == reads[-1]['usd']:
+        return None
+    return ' and '.join(f"{rates(*r['usd'])} ({short_day(r['utc'][:10])}, {r['utc'][11:16]} UTC)" for r in (reads[0], reads[-1]))
 
 
 LONG = 10  # input tokens per output token in the long-prompt comparison
@@ -234,9 +236,9 @@ def block_chart():
     pairs = [(p['price']['in'], p['price']['out']) for p in ps]
     common = max(pairs, key=pairs.count)
     group = [p for p in ps if (p['price']['in'], p['price']['out']) == common]
-    reads = surplus_reads()
+    spread = surplus_range()
     moved = f"""
-<li><b>Offers vary:</b> two Surplus pages showed output at ${price_value(reads[0][1])} on {short_day(data['catalogUTC'][:10])} and ${price_value(reads[1]['out'])} on {short_day(reads[1]['date'])}. <a href="#matched">Both reads are below</a>.</li>""" if reads else ''
+<li><b>Surplus offers move by the minute:</b> between {spread}.</li>""" if spread else ''
     yield f"""<section id="prices">
 <h2>What inference costs today</h2>
 <ul>
@@ -244,9 +246,84 @@ def block_chart():
 <li><b>Long prompts:</b> at {count_word(LONG)} input tokens per output token, only {names(f'{esc(p["name"])} ({times(long_ratio(p))})' for p in long)} beat OpenRouter.</li>{moved}
 </ul>
 <p>{count_word(len(group), True)} services charge the same {rates(*common)}, which is {times(ratio(group[0]))} OpenRouter's rate.</p>
-<table class="bars"><caption>{esc(price_model())} price as a multiple of OpenRouter's. Each multiple adds one input rate and one output rate. Read {day(max(p['price']['date'] for p in ps))}.</caption><thead><tr><th scope="col">Service</th><th scope="col">Multiple of OpenRouter</th><th scope="col">In / out, USD per 1M</th></tr></thead>
+<table class="bars"><caption>{esc(price_model())} price as a multiple of OpenRouter's. Each multiple adds one input rate and one output rate. OpenRouter's rate is the one on its model list, from its host with the lowest input price. Read {day(max(p['price']['date'] for p in ps))}.</caption><thead><tr><th scope="col">Service</th><th scope="col">Multiple of OpenRouter</th><th scope="col">In / out, USD per 1M</th></tr></thead>
 <tbody>
 {''.join(row(p) for p in ps)}</tbody></table>
+</section>"""
+
+
+def table(name):
+    with check_input(repo / 'research/data' / name).open(newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def swarm_week():
+    """Our own agent jobs over the last seven days in the shared tables: totals by provider, and failures by cause."""
+    daily = table('swarm_daily.csv')
+    last = max(r['date'] for r in daily)
+    first = (date.fromisoformat(last) - timedelta(days=6)).isoformat()
+    by = defaultdict(Counter)
+    for r in daily:
+        if r['date'] >= first:
+            t = by[r['provider']]
+            for k in ('jobs', 'good_jobs', 'builds', 'landed_builds'):
+                t[k] += int(r[k])
+            if r['cost_usd']:
+                t['cost'] += float(r['cost_usd'])
+                t['costed'] += int(r['landed_builds'])
+            by[r['provider']]['paid ' + r['billing']] += int(r['jobs'])
+    causes = Counter()
+    for r in table('swarm_failures.csv'):
+        if first <= r['date'] <= last:
+            causes[r['cause']] += int(r['jobs'])
+    return first, last, by, causes
+
+
+BUSY = 100  # jobs in the week for a provider to be in the open table
+
+
+def block_swarm():
+    first, last, by, causes = swarm_week()
+    speeds = defaultdict(list)
+    for s in json.loads(check_input(repo / 'research/lane-bench/data.json').read_text())['speeds']:
+        speeds[s['provider']].append(s)
+    landed = lambda t: t['landed_builds'] / t['builds'] if t['builds'] else 0
+    def cost(t):
+        if t['costed'] < 5:  # one or two landed builds do not make a price
+            return ''
+        return f"${t['cost'] / t['costed']:.3f}" if t['cost'] else 'free'
+    def rows(items):
+        for name, t in items:
+            paid = max((k for k in t if k.startswith('paid ')), key=t.get)[5:]
+            fast = max(speeds.get(name, []), key=lambda s: s['n'], default=None)
+            share = f'<span class="bar" style="width:{60 * landed(t):.1f}%"></span> {100 * landed(t):.0f}%' if t['builds'] else ''
+            yield (f'<tr><th scope="row">{esc(name)} <span class="note">{esc(paid)}</span></th><td>{share}</td><td>{t["jobs"]:,}</td>'
+                   f'<td>{100 * t["good_jobs"] / t["jobs"]:.0f}%</td><td>{cost(t)}</td><td>{f"{fast["median_tps"]:.0f}" if fast else ""}</td></tr>\n')
+    def lanes(caption, items):
+        heads = ''.join(f'<th scope="col">{h}</th>' for h in ('Provider', 'Builds landed', 'Jobs', 'Jobs that worked', 'Cost per landed build', 'Tokens a second'))
+        return f"""<div class="scroll"><table class="bars four"><caption class="sr">{caption}</caption><thead><tr>{heads}</tr></thead>
+<tbody>
+{''.join(rows(items))}</tbody></table></div>"""
+    ranked = sorted(by.items(), key=lambda kv: (-landed(kv[1]), -kv[1]['jobs']))
+    busy = [kv for kv in ranked if kv[1]['jobs'] >= BUSY]
+    rest = [kv for kv in ranked if kv[1]['jobs'] < BUSY]
+    jobs, good, failed = sum(t['jobs'] for t in by.values()), sum(t['good_jobs'] for t in by.values()), sum(causes.values())
+    paying = min((kv for kv in busy if kv[1]['costed'] >= 20 and kv[1]['cost']), key=lambda kv: kv[1]['cost'] / kv[1]['costed'])
+    top = max(causes.values())
+    why = ''.join(f'<tr><th scope="row">{esc(c[0].upper() + c[1:])}</th><td><span class="bar" style="width:{60 * n / top:.1f}%"></span> {n:,}</td><td>{f"{100 * n / failed:.0f}%" if n / failed >= .005 else "under 1%"}</td></tr>\n' for c, n in causes.most_common())
+    more = f"""
+<details><summary>{len(rest)} providers with under {BUSY} jobs</summary>
+{lanes('Providers with few jobs', rest)}
+</details>""" if rest else ''
+    yield f"""<section id="swarm">
+<h2>How they did on our own jobs</h2>
+<p>Our agents ran {jobs:,} coding, review and reading jobs through these providers from {short_day(first)} to {day(last)}, and {100 * good / jobs:.0f}% worked. {esc(busy[0][0])} landed the largest share of its builds, {100 * landed(busy[0][1]):.0f}%. {esc(paying[0])} was the cheapest paid route, at {cost(paying[1])} per landed build.</p>
+{lanes('Our agent jobs by provider: builds landed, jobs, jobs that worked, cost and speed', busy)}{more}
+<h3>Why jobs failed</h3>
+<table class="bars four"><caption class="sr">Failed jobs by cause</caption><thead><tr><th scope="col">Cause</th><th scope="col">Jobs</th><th scope="col">Share of failures</th></tr></thead>
+<tbody>
+{why}</tbody></table>
+<p>A build has landed when its code was merged. Speed is the median over the last week on each provider's busiest model. A blank cell has too little data to measure. <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
 </section>"""
 
 
@@ -303,12 +380,13 @@ def block_matched():
     read = day(data['catalogUTC'][:10])
     pair = lambda xy: f'{usd(xy[0])} / {usd(xy[1])}'
     dollars = lambda xy: f'${usd(xy[0])} / ${usd(xy[1])}'
+    earlier = data['earlierOpusUSD']
     then = short_day(data['catalogUTC'][:10])
     chart = ''.join(f'<tr><th scope="row">{name(r)}</th><td>{bar(multiple(r), top)}</td><td>{pair(r["offerUSD"])}</td><td>{pair(r["listUSD"])}</td></tr>\n' for r in ranked)
     offers = ''.join(f'<tr><th scope="row">{name(r)}</th><td>{r["medianDiscountPct"]:g}%</td><td>{esc(str(r["offers"]))}</td><td>{esc(str(r["sellers"]))}</td></tr>\n' for r in ranked)
     opus = next(r for r in rows if r['model'].endswith('opus-5.5'))
-    reads = surplus_reads()
-    moved = f"""{esc(price_model())}'s best offer was {dollars(reads[0])} on the Surplus market page on {then}. The Surplus model page showed {rates(reads[1]['in'], reads[1]['out'])} on {short_day(reads[1]['date'])}, and the first chart uses that later read. """ if reads else ''
+    spread = surplus_range()
+    moved = f"{esc(price_model())}'s best offer was between {spread}. " if spread else ''
     yield f"""<section id="matched">
 <h2>Discounts on the Surplus market</h2>
 <p>On {read} the best Surplus offer beat OpenRouter's list price, in and out, on {len(rows) - len(dearer)} of {len(rows)} models.{f' The exception was {names(dearer)}.' if dearer else ''}</p>
@@ -316,7 +394,7 @@ def block_matched():
 <thead><tr><th scope="col">Model</th><th scope="col">Multiple of OpenRouter</th><th scope="col">Surplus best</th><th scope="col">OpenRouter list</th></tr></thead>
 <tbody>
 {chart}</tbody></table>
-<p><b>Quotes differ by page and day.</b> {moved}Opus 5.5 barely moved: {dollars(data['earlierOpusUSD'])} on {short_day(data['earlierUTC'][:10])}, then {dollars(opus['offerUSD'])} on {then}.</p>
+<p><b>Quotes move.</b> {moved}Opus 5.5 went from {dollars(earlier)} on {short_day(data['earlierUTC'][:10])} to {dollars(opus['offerUSD'])} on {then}.</p>
 <details><summary>Offers, sellers and median discounts</summary>
 <table class="stage"><caption class="sr">Surplus median discount, offers and sellers per model, {read}</caption>
 <thead><tr><th scope="col">Model</th><th scope="col">Median discount</th><th scope="col">Offers</th><th scope="col">Sellers</th></tr></thead>
@@ -415,7 +493,7 @@ def block_tracked():
 
 PAGE_BLOCKS = {
     page: {'gas': block_gas},
-    routers_page: {'answer': block_answer, 'chart': block_chart, 'table': block_table, 'providers': block_providers,
+    routers_page: {'answer': block_answer, 'chart': block_chart, 'swarm': block_swarm, 'table': block_table, 'providers': block_providers,
                    'features': block_copy, 'kinds': block_kinds,
                    'matched': block_matched, 'paid': block_paid, 'subscription': block_subscription,
                    'speed': block_speed, 'tracked': block_tracked},
@@ -452,6 +530,14 @@ def synced(text):
         kinds = count_word(len(data.get('classes') or []), True)
         text = re.sub(r'(?:[A-Za-z]+|\d+) kinds of seller', f'{kinds} kinds of seller', text)
     return text
+
+
+def dated(text):
+    """The routers page's update date and price read date follow the data."""
+    read = data['catalogUTC'][:10]
+    new = max(read, data['checked'])
+    text = re.sub(r'updated <time datetime="[^"]*">[^<]*</time>', f'updated <time datetime="{new}">{day(new)}</time>', text)
+    return re.sub(r'(each price link in the chart, read )\d+ \w+ \d{4}', lambda m: m[1] + day(read), text)
 
 
 class PageMedia(HTMLParser):
@@ -607,7 +693,7 @@ def main():
             missing = check_checklist()
             if missing:
                 raise SystemExit('MeshProof checklist: ' + '; '.join(missing))
-        targets = {**{path: (lambda t, b=blocks: synced(build(t, b))) for path, blocks in PAGE_BLOCKS.items()},
+        targets = {**{path: (lambda t, b=blocks: dated(synced(build(t, b)))) for path, blocks in PAGE_BLOCKS.items()},
                    repo / 'index.html': synced, repo / 'research.html': synced, repo / 'llms.txt': synced}
         stale = []
         for path, fn in targets.items():
