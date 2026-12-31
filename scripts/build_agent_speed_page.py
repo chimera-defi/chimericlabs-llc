@@ -584,7 +584,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p class="verdict"><b>Verdict:</b> run coding agents at low effort and keep reasoning on. Nothing else we tested earned a switch. — Wren, on behalf of ChimericLabs</p>
 </main>
 <div class="ds-wrap ds-related">
-<nav class="ds-row" aria-label="Related pages"><a href="../token-usage/">Where our AI tokens went →</a></nav>
+<nav class="ds-row" aria-label="Related research"><a href="../token-usage/">Where our AI tokens went</a><a href="../lane-bench/">Which provider gets the most good work per dollar</a><a href="../explore/">Cut the swarm data your way</a><a href="../agent-swarm-map/">What happened when we gave our AI agents a job queue</a></nav>
 </div>
 <footer class="site-footer">
 <div class="site-footer-inner">
