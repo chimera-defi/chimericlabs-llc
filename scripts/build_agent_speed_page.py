@@ -398,8 +398,8 @@ def build():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Making a coding-agent swarm faster and cheaper</title>
-<meta name="description" content="Turn reasoning effort down to low. On {n} real bug fixes it cut list cost by {spread(saved["cost"])}, and nothing else we tried clearly beat it.">
+<title>Making a coding-agent swarm faster and cheaper, measured — ChimericLabs</title>
+<meta name="description" content="Turn reasoning effort down to low: on {n} real bug fixes it cut list cost by {spread(saved["cost"])} and passed {low_ok} of {len(lows) * n} attempts, and nothing else we tried clearly beat it.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-speed/">
 <link rel="stylesheet" href="../../design-system/styles.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
