@@ -354,12 +354,12 @@ export function createClouds(renderer) {
       const keep = [];
       for (const b of Array.isArray(list) ? list : []) {
         if (!b || typeof b !== 'object') continue;
-        keep.push({ p: vec(b.p), v: vec(b.v), r: fin(b.r), a: fin(b.a) });
+        keep.push({ p: vec(b.p), v: vec(b.v), r: Math.max(0, fin(b.r)), a: Math.max(0, fin(b.a)) });
         if (keep.length >= MAXB) break;
       }
       u.nBlob.value = keep.length;
       keep.forEach((b, i) => { u.blobA.value[i].set(...b.p, b.r); u.blobB.value[i].set(...b.v, b.a); });
-      for (let i = 0; i < 2; i++) { const q = bounds?.[i]; u.bound.value[i].set(fin(q?.[0]), fin(q?.[1]), fin(q?.[2]), fin(q?.[3])); }
+      for (let i = 0; i < 2; i++) { const q = bounds?.[i]; u.bound.value[i].set(fin(q?.[0]), fin(q?.[1]), fin(q?.[2]), Math.max(0, fin(q?.[3]))); }
     },
   };
 }
