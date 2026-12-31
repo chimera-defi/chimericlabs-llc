@@ -3,17 +3,17 @@ export const TABLES = {
   runs: { name: 'Runs', file: '../data/swarm_daily.csv', dims: ['provider', 'billing', 'model', 'job_type', 'day'], measures: ['jobs', 'good_share', 'landed', 'landed_share', 'cost', 'cost_per_landed', 'tokens_out', 'tokens_in', 'run_hours'], defaults: { m: 'landed_share', r: 'provider' }, filters: ['provider', 'model', 'job_type'] },
   failures: { name: 'Failures', file: '../data/swarm_failures.csv', dims: ['cause', 'provider', 'job_type', 'day'], measures: ['jobs'], defaults: { m: 'jobs', r: 'cause' }, filters: ['provider', 'job_type'] },
   speed: { name: 'Speed', file: '../data/swarm_speed.csv', dims: ['provider', 'model', 'route', 'day'], measures: ['tps', 'runs'], defaults: { m: 'tps', r: 'provider' }, filters: ['provider', 'model'] },
-  prices: { name: 'Prices', file: '../data/prices.csv', dims: ['provider', 'model', 'day'], measures: ['in', 'out', 'sum'], defaults: { m: 'sum', r: 'provider' }, filters: ['provider', 'model'] },
+  prices: { name: 'Prices', file: '../data/prices.csv', dims: ['provider', 'model', 'day'], measures: ['in', 'out', 'sum'], defaults: { m: 'sum', r: 'model' }, filters: ['provider', 'model'] },
 };
 export const DIM_LABEL = { provider: 'Provider', billing: 'How paid', model: 'Model', job_type: 'Job type', day: 'Day', cause: 'Cause', route: 'Route' };
 export const MEASURE = {
-  jobs: { label: 'Jobs', add: true, fmt: 'int' }, good_share: { label: 'Share that worked', fmt: 'pct' },
-  landed: { label: 'Builds landed', add: true, fmt: 'int' }, landed_share: { label: 'Share of builds landed', fmt: 'pct' },
-  cost: { label: 'Cost (USD)', add: true, fmt: 'usd' }, cost_per_landed: { label: 'Cost per landed build (USD)', fmt: 'usd' },
+  jobs: { label: 'Jobs', add: true, fmt: 'int' }, good_share: { label: 'Share that worked', fmt: 'pct', of: 'Jobs' },
+  landed: { label: 'Builds landed', add: true, fmt: 'int' }, landed_share: { label: 'Share of builds landed', fmt: 'pct', of: 'Builds' },
+  cost: { label: 'Cost (USD)', add: true, fmt: 'usd' }, cost_per_landed: { label: 'Cost per landed build (USD)', fmt: 'usd', of: 'Builds landed' },
   tokens_out: { label: 'Tokens out', add: true, fmt: 'compact' }, tokens_in: { label: 'Tokens in, not cached', add: true, fmt: 'compact' },
-  run_hours: { label: 'Run hours', add: true, fmt: 'hours' }, tps: { label: 'Median tokens a second', fmt: 'tps' }, runs: { label: 'Runs', add: true, fmt: 'int' },
-  in: { label: 'Input price (USD per 1M tokens)', fmt: 'price' }, out: { label: 'Output price (USD per 1M tokens)', fmt: 'price' },
-  sum: { label: 'Input plus output (USD per 1M tokens)', fmt: 'price' },
+  run_hours: { label: 'Run hours', add: true, fmt: 'hours' }, tps: { label: 'Median tokens a second', fmt: 'tps', of: 'Runs' }, runs: { label: 'Runs', add: true, fmt: 'int' },
+  in: { label: 'Mean input price (USD per 1M tokens)', fmt: 'price', of: 'Prices read' }, out: { label: 'Mean output price (USD per 1M tokens)', fmt: 'price', of: 'Prices read' },
+  sum: { label: 'Mean input plus output price (USD per 1M tokens)', fmt: 'price', of: 'Prices read' },
 };
 export const DAY_RANGES = { last: 'Last day', 7: 'Last 7 days', all: 'All days', custom: 'From and to' };
 
@@ -44,7 +44,7 @@ const num = s => (s === '' || s == null ? null : Number(s));
 
 // Each table is normalised to the same field names the cut and the filters use.
 const NORMAL = {
-  runs: r => ({ day: r.date, provider: r.provider, billing: r.billing, model: r.model, job_type: r.job_type, jobs: num(r.jobs), good: num(r.good_jobs), builds: num(r.builds), landed: num(r.landed_builds), minutes: num(r.run_minutes), tokens_out: num(r.tokens_out), tokens_in: num(r.tokens_fresh_in), cost: num(r.cost_usd) }),
+  runs: r => ({ day: r.date, provider: r.provider, billing: r.billing, model: r.model, job_type: r.job_type, jobs: num(r.jobs), good: num(r.good_jobs), builds: num(r.builds), landed: num(r.landed_builds), minutes: num(r.run_minutes), tokens_out: num(r.tokens_out), tokens_in: num(r.tokens_fresh_in), cost: num(r.cost_usd), basis: r.cost_basis }),
   failures: r => ({ day: r.date, provider: r.provider, job_type: r.job_type, cause: r.cause, jobs: num(r.jobs) }),
   speed: r => ({ day: r.date, provider: r.provider, model: r.model, route: r.route, runs: num(r.runs), tps: num(r.median_tps) }),
   prices: r => ({ day: r.read_utc.slice(0, 10), read: r.read_utc, provider: r.service, model: r.model, in: num(r.in_usd), out: num(r.out_usd), sum: num(r.in_usd) + num(r.out_usd) }),
@@ -122,6 +122,28 @@ export function measureValue(m, rows) {
   }
 }
 
+// How many jobs, builds, runs or reads a share, ratio or median rests on.
+export function sampleSize(m, rows) {
+  switch (m) {
+    case 'good_share': return sumOf(rows, 'jobs');
+    case 'landed_share': return sumOf(rows, 'builds');
+    case 'cost_per_landed': return sumOf(rows.filter(r => r.cost != null), 'landed');
+    case 'tps': return sumOf(rows, 'runs');
+    case 'in': case 'out': case 'sum': return rows.length;
+    default: return null;
+  }
+}
+
+// A chart has four series colours, so the smaller splits are recounted together as Other.
+export function foldSplits(rows, state, keep = 4) {
+  const size = MEASURE[state.m].add ? measureValue : sampleSize;
+  const names = aggregate(rows, { ...state, r: state.s, s: '' }).groups.map(g => g.row)
+    .map(n => [n, size(state.m, rows.filter(r => r[state.s] === n)) ?? 0]).sort((a, b) => b[1] - a[1]).map(([n]) => n);
+  if (names.length <= keep + 1) return { rows, names };
+  const top = names.slice(0, keep);
+  return { rows: rows.map(r => (top.includes(r[state.s]) ? r : { ...r, [state.s]: 'Other' })), names: [...top, 'Other'] };
+}
+
 // Groups rows by the row dimension, and by the split dimension when one is set.
 export function aggregate(rows, state) {
   const groups = new Map();
@@ -131,8 +153,8 @@ export function aggregate(rows, state) {
     if (!groups.has(key)) groups.set(key, { row, split, rows: [] });
     groups.get(key).rows.push(r);
   }
-  const list = [...groups.values()].map(g => ({ row: g.row, split: g.split, value: measureValue(state.m, g.rows), rows: g.rows.length, unknown: g.rows.filter(r => r.cost === null).length }));
-  return { groups: list, total: measureValue(state.m, rows), unknown: rows.filter(r => r.cost === null).length };
+  const list = [...groups.values()].map(g => ({ row: g.row, split: g.split, value: measureValue(state.m, g.rows), n: sampleSize(state.m, g.rows), rows: g.rows.length }));
+  return { groups: list, total: measureValue(state.m, rows), n: sampleSize(state.m, rows), unknown: sumOf(rows.filter(r => r.cost === null), 'jobs'), floor: sumOf(rows.filter(r => r.basis === 'plan (at least)'), 'jobs') };
 }
 
 export function defaultState(t) {

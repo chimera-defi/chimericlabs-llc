@@ -1,10 +1,11 @@
 // Wire the controls, the chart, the sortable table and the CSV button to the URL state.
-import { TABLES, MEASURE, DAY_RANGES, DIM_LABEL, loadTable, lastDay, cutRows, aggregate, parseState, stateQuery, defaultState, addDays, csvCell } from './data.js';
+import { TABLES, MEASURE, DAY_RANGES, DIM_LABEL, loadTable, lastDay, cutRows, aggregate, foldSplits, parseState, stateQuery, defaultState, addDays, csvCell } from './data.js';
 import { drawBars, drawLines, formatValue, esc } from './chart.js';
 
 const el = id => document.getElementById(id);
 const ac = new AbortController();
 const data = {}, meta = {};
+const TOP = 15; // rows shown before "Show all"
 let state, csvText = '';
 
 const dimLabel = (t, d) => (t === 'prices' && d === 'provider' ? 'Service' : DIM_LABEL[d]);
@@ -35,21 +36,22 @@ function syncControls() {
 }
 
 function drawChart(rows) {
-  const { m, r, s } = state, fmt = MEASURE[m].fmt, add = MEASURE[m].add, box = el('chart');
+  const { m, r, s, all } = state, { fmt, add, label } = MEASURE[m], box = el('chart');
   if (r === 'day') {
-    const agg = aggregate(rows, state);
-    const xs = [...new Set(agg.groups.map(g => g.row))].sort();
-    const names = [...new Set(agg.groups.map(g => g.split))];
-    const series = names.map(n => ({ name: n || MEASURE[m].label, points: agg.groups.filter(g => g.split === n).map(g => ({ x: g.row, value: g.value })) }));
-    drawLines(box, xs, series, fmt);
+    const cut = s ? foldSplits(rows, state) : { rows, names: [''] };
+    const { groups } = aggregate(cut.rows, state);
+    const xs = [...new Set(groups.map(g => g.row))].sort();
+    drawLines(box, xs, cut.names.map(n => ({ name: n || label, points: xs.map(x => ({ x, value: groups.find(g => g.row === x && g.split === n)?.value ?? null })) })), fmt);
     return;
   }
-  const split = add && s ? state : { ...state, s: '' };
-  const agg = aggregate(rows, split), rowAgg = aggregate(rows, { ...state, s: '' });
-  const items = rowAgg.groups.map(g => ({ label: g.row || '(none)', value: g.value, parts: agg.groups.filter(x => x.row === g.row).map(x => ({ name: x.split || 'All', value: x.value })) }))
-    .sort((a, b) => (a.value == null) - (b.value == null) || (b.value ?? 0) - (a.value ?? 0));
-  const names = add && s ? [...new Set(agg.groups.map(g => g.split || 'All'))] : [];
-  drawBars(box, items, fmt, Boolean(add && s), names);
+  const stacked = Boolean(add && s), cut = stacked ? foldSplits(rows, state) : { rows, names: [] };
+  // A share, ratio or median cannot be stacked, so each split gets its own bar.
+  const bars = sortGroups(aggregate(rows, stacked ? { ...state, s: '' } : state).groups);
+  const parts = stacked ? aggregate(cut.rows, state).groups : [];
+  drawBars(box, (all ? bars : bars.slice(0, TOP)).map(g => ({
+    label: [g.row || '(none)', g.split].filter(Boolean).join(' · '), value: g.value, n: g.n,
+    parts: cut.names.map(n => parts.find(p => p.row === g.row && p.split === n)?.value ?? 0),
+  })), { fmt, of: MEASURE[m].of, names: cut.names });
 }
 
 function sortGroups(groups) {
@@ -62,9 +64,9 @@ function sortGroups(groups) {
 }
 
 function drawTable(rows) {
-  const { m, r, s, all } = state, fmt = MEASURE[m].fmt, add = MEASURE[m].add;
+  const { m, r, s, all } = state, { fmt, add, of } = MEASURE[m];
   const agg = aggregate(rows, state), list = sortGroups(agg.groups);
-  const shown = all ? list : list.slice(0, 15), total = agg.total;
+  const shown = all ? list : list.slice(0, TOP), total = agg.total;
   const share = v => (add && total && v != null ? ((v / total) * 100).toFixed(1) + '%' : '—');
   const head = key => {
     const on = state.sort === key;
@@ -72,20 +74,19 @@ function drawTable(rows) {
   };
   const ariaSort = key => (state.sort === key ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
   el('cut-table').innerHTML = `<table class="xt"><caption>${esc(TABLES[state.t].name)}, ${esc(MEASURE[m].label)} by ${esc(dimLabel(state.t, r))}${s ? ' and ' + esc(dimLabel(state.t, s)) : ''}</caption>
-<thead><tr><th scope="col" aria-sort="${ariaSort('label')}">${head('label')}</th>${s ? `<th scope="col">${esc(dimLabel(state.t, s))}</th>` : ''}<th scope="col" aria-sort="${ariaSort('value')}">${head('value')}</th>${add ? '<th scope="col">Share of total</th>' : ''}</tr></thead>
-<tbody>${shown.map(g => `<tr><th scope="row">${esc(g.row || '(none)')}</th>${s ? `<td>${esc(g.split || '(none)')}</td>` : ''}<td class="num">${formatValue(g.value, fmt)}</td>${add ? `<td class="num">${share(g.value)}</td>` : ''}</tr>`).join('')}</tbody>
-<tfoot><tr><th scope="row">All rows in this cut</th>${s ? '<td></td>' : ''}<td class="num">${formatValue(total, fmt)}</td>${add ? '<td class="num">100%</td>' : ''}</tr></tfoot></table>`;
+<thead><tr><th scope="col" aria-sort="${ariaSort('label')}">${head('label')}</th>${s ? `<th scope="col">${esc(dimLabel(state.t, s))}</th>` : ''}<th scope="col" class="num" aria-sort="${ariaSort('value')}">${head('value')}</th>${of ? `<th scope="col" class="num">${of}</th>` : ''}${add ? '<th scope="col" class="num">Share of total</th>' : ''}</tr></thead>
+<tbody>${shown.map(g => `<tr><th scope="row">${esc(g.row || '(none)')}</th>${s ? `<td>${esc(g.split || '(none)')}</td>` : ''}<td class="num">${formatValue(g.value, fmt)}</td>${of ? `<td class="num">${formatValue(g.n, 'int')}</td>` : ''}${add ? `<td class="num">${share(g.value)}</td>` : ''}</tr>`).join('')}</tbody>
+<tfoot><tr><th scope="row">All rows in this cut</th>${s ? '<td></td>' : ''}<td class="num">${formatValue(total, fmt)}</td>${of ? `<td class="num">${formatValue(agg.n, 'int')}</td>` : ''}${add ? '<td class="num">100%</td>' : ''}</tr></tfoot></table>`;
   const more = el('show-all');
-  more.hidden = list.length <= 15;
-  more.textContent = all ? 'Show top 15' : `Show all ${list.length} rows`;
+  more.hidden = list.length <= TOP;
+  more.textContent = all ? `Show the first ${TOP}` : `Show all ${list.length} rows`;
   more.setAttribute('aria-pressed', String(Boolean(all)));
-  el('cost-note').textContent = fmt === 'usd' && agg.unknown ? `${agg.unknown} job rows have no recorded cost. They are left out of cost figures.` : '';
-  el('cut-count').textContent = `${rows.length} rows in this cut`;
-  const cell = (v, shown) => (v == null && fmt === 'usd' ? 'not recorded' : shown);
+  el('cost-note').textContent = fmt !== 'usd' ? '' : [agg.unknown && `${formatValue(agg.unknown, 'int')} jobs have no recorded cost and are left out.`, agg.floor && `${formatValue(agg.floor, 'int')} jobs ran on plans; their cost here is a minimum.`].filter(Boolean).join(' ');
+  el('cut-count').textContent = `${formatValue(list.length, 'int')} rows`;
   const csvRows = [
-    [dimLabel(state.t, r), ...(s ? [dimLabel(state.t, s)] : []), MEASURE[m].label, ...(add ? ['Share of total'] : [])],
-    ...list.map(g => [g.row, ...(s ? [g.split] : []), cell(g.value, g.value ?? ''), ...(add ? [share(g.value)] : [])]),
-    ['All rows in this cut', ...(s ? [''] : []), cell(total, total ?? ''), ...(add ? ['100%'] : [])],
+    [dimLabel(state.t, r), ...(s ? [dimLabel(state.t, s)] : []), MEASURE[m].label, ...(of ? [of] : []), ...(add ? ['Share of total'] : [])],
+    ...list.map(g => [g.row, ...(s ? [g.split] : []), g.value, ...(of ? [g.n] : []), ...(add ? [share(g.value)] : [])]),
+    ['All rows in this cut', ...(s ? [''] : []), total, ...(of ? [agg.n] : []), ...(add ? ['100%'] : [])],
   ];
   csvText = csvRows.map(row => row.map(csvCell).join(',')).join('\n') + '\n';
 }
@@ -93,7 +94,7 @@ function drawTable(rows) {
 function render() {
   const t = state.t, last = meta[t].last, rows = cutRows(data[t], state, last);
   syncControls();
-  el('range').textContent = `${TABLES[t].name}: ${fmtDate(meta[t].first)} to ${fmtDate(last)}. Last day read: ${fmtDate(last)}.`;
+  el('range').textContent = `${TABLES[t].name}: ${fmtDate(meta[t].first)} to ${fmtDate(last)}.`;
   drawChart(rows);
   drawTable(rows);
 }
@@ -122,8 +123,8 @@ function bind() {
     const key = b.dataset.sort;
     const dir = state.sort === key ? (state.dir === 'asc' ? 'desc' : 'asc') : key === 'value' ? 'desc' : 'asc';
     go({ ...state, sort: key, dir });
-  });
-  el('show-all').addEventListener('click', () => go({ ...state, all: state.all ? '' : '1' }));
+  }, { signal });
+  el('show-all').addEventListener('click', () => go({ ...state, all: state.all ? '' : '1' }), { signal });
   el('csv').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([csvText], { type: 'text/csv' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `explore-${state.t}-${state.m}-by-${state.r}.csv` });

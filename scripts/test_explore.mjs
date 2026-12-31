@@ -1,7 +1,7 @@
 // node --test scripts/test_explore.mjs: parsing, sums, ratios with a blank cost, day windows, medians and URL state.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, loadTable, lastDay, addDays, dayWindow, cutRows, measureValue, aggregate, weightedMedian, parseState, stateQuery, defaultState, csvCell } from '../assets/explore/data.js';
+import { parseCsv, loadTable, lastDay, addDays, dayWindow, cutRows, measureValue, sampleSize, foldSplits, aggregate, weightedMedian, parseState, stateQuery, defaultState, csvCell } from '../assets/explore/data.js';
 import { formatValue, esc } from '../assets/explore/chart.js';
 
 // Five runs: Alpha has a blank cost on a build row that did land, so cost ratios must skip it.
@@ -54,7 +54,8 @@ test('cost counts only recorded rows, and cost per landed build skips the blank 
 test('a group with no recorded cost reads as null, and a recorded 0 stays 0', () => {
   assert.equal(measureValue('cost', [runs[1]]), null);
   assert.equal(measureValue('cost', [runs[4]]), 0);
-  assert.equal(formatValue(null, 'usd'), 'not recorded');
+  assert.equal(formatValue(null, 'usd'), '—');
+  assert.equal(formatValue(0.0151, 'usd'), '$0.015');
   assert.equal(formatValue(0, 'usd'), '$0.00');
 });
 
@@ -64,7 +65,20 @@ test('aggregate groups by the row dimension and the split dimension', () => {
   const split = aggregate(runs, st({ r: 'provider', s: 'billing' }));
   assert.equal(split.groups.length, 2);
   assert.equal(split.groups.find(g => g.row === 'Beta' && g.split === 'free').rows, 2);
-  assert.equal(byProvider.unknown, 2);
+  assert.equal(byProvider.unknown, 9); // jobs, not rows
+});
+
+test('sample sizes sit under every share and ratio', () => {
+  assert.equal(sampleSize('landed_share', runs), 45);
+  assert.equal(sampleSize('cost_per_landed', runs), 19);
+  assert.equal(sampleSize('jobs', runs), null);
+});
+
+test('splits past the colours are recounted as Other, with nothing lost', () => {
+  const rows = [50, 40, 30, 20, 10, 5].map((jobs, i) => ({ ...runs[0], provider: 'P' + i, jobs }));
+  const cut = foldSplits(rows, st({ m: 'jobs', r: 'day', s: 'provider' }));
+  assert.deepEqual(cut.names, ['P0', 'P1', 'P2', 'P3', 'Other']);
+  assert.equal(aggregate(cut.rows, st({ m: 'jobs', r: 'day', s: 'provider' })).groups.find(g => g.split === 'Other').value, 15);
 });
 
 test('day windows: last day, 7 days, all, and from/to', () => {

@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="../../assets/article.css">
 <style>
 /* This page only: the control bar, ranked bars, the line chart and the sortable table. */
+:root { --series-1: #257de0; --series-2: #b8500f; --series-3: #00866b; --series-4: #8a3fc0; --series-5: var(--chart-4); }
+@media (prefers-color-scheme: dark) { :root { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #9887ef; } }
 .byline { margin-top: var(--space-2); }
 .xc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-3); margin: var(--space-4) 0 0; }
 .xc label { display: grid; gap: var(--space-1); min-width: 0; font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
@@ -27,24 +29,25 @@
 .xb { list-style: none; margin: 0; padding: 0; }
 .xb-row { display: grid; grid-template-columns: minmax(6.5rem, 11rem) 1fr auto; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
 .xb-label { overflow-wrap: anywhere; }
-.xb-track { display: flex; height: 18px; background: var(--surface-2); min-width: 0; }
-.xb-seg { display: block; height: 100%; min-width: 2px; background: var(--chart-1); }
+.xb-track { display: flex; gap: 2px; height: 18px; background: var(--surface-2); min-width: 0; }
+.xb-seg { display: block; height: 100%; min-width: 0; }
 .xb-val { font-variant-numeric: tabular-nums; white-space: nowrap; font: 500 12px/1 var(--f-mono); }
-.xb-legend, .xl-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: var(--space-3) 0 0; padding: 0; font-size: .8125rem; }
-.xb-legend li, .xl-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.xb-legend i, .xl-legend i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.xb-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: 0 0 var(--space-3); padding: 0; font-size: .8125rem; }
+.xb-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.xb-legend i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .xchart svg { display: block; max-width: 100%; height: auto; overflow: visible; }
 .xchart svg text { font: 11px var(--f-mono); fill: var(--ink-2); }
 .ln-grid { stroke: var(--line); stroke-width: 1; }
 .xnote, .xcount { font-size: .8125rem; color: var(--ink-2); margin: var(--space-2) 0 0; }
 .xtools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
 .xbtn { min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--ink); background: transparent; color: var(--ink); font: var(--t-small); cursor: pointer; }
-.xwrap { max-height: 28rem; overflow: auto; border-top: 1px solid var(--ink); }
+.xwrap { overflow-x: auto; border-top: 1px solid var(--ink); }
 .xt { width: 100%; border-collapse: collapse; font-size: .875rem; }
 .xt caption { text-align: left; font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); padding: var(--space-2) 0; }
 .xt th, .xt td { padding: var(--space-2) var(--space-2) var(--space-2) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.xt thead th { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--ink); z-index: 1; }
-.xt thead button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.xt thead th { border-bottom: 1px solid var(--ink); vertical-align: middle; }
+.xt thead .num, .xt thead .num button { text-align: right; }
+.xt thead button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 700; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
 .xt td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .xt tfoot th, .xt tfoot td { font-weight: 700; border-top: 1px solid var(--ink); }
 .xcuts { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
@@ -52,7 +55,6 @@
 .xsrc { width: 100%; border-collapse: collapse; font-size: .875rem; margin-top: var(--space-3); }
 .xsrc th, .xsrc td { padding: var(--space-2) var(--space-2) var(--space-2) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .xsrc th { white-space: nowrap; font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
-.xsrc code { font: var(--t-mono); }
 @media (max-width: 640px) {
   .xb-row { grid-template-columns: 1fr auto; }
   .xb-label { grid-column: 1 / span 2; }
@@ -125,9 +127,6 @@
 <label id="w-model">Model<select id="c-model"></select></label>
 <label id="w-job">Job type<select id="c-job"></select></label>
 </form>
-</section>
-
-<section id="cut-chart">
 <figure class="xchart">
 <div id="chart"></div>
 <figcaption class="xnote" id="cost-note"></figcaption>
@@ -153,15 +152,22 @@
 
 <section id="sources">
 <h2>Sources</h2>
-<p>Each table is a CSV in this repo, read by the page when it loads. Prices keep one read per service, model and day, the latest of that day.</p>
+<p>This page reads the four files below when it loads. Days are UTC.</p>
+<ul>
+<li>Shares and cost per landed build are worked out from sums, never by averaging daily figures.</li>
+<li>Cost per landed build counts everything spent in the cut, reviews and failed jobs included.</li>
+<li>A paid plan&rsquo;s cost is its price split over the jobs that used it.</li>
+<li>Tokens a second is the median of the daily medians, weighted by runs.</li>
+<li>Prices keep the last read of each day for each service and model.</li>
+</ul>
 <div class="scroll">
 <table class="xsrc">
-<thead><tr><th scope="col">Table</th><th scope="col">File</th><th scope="col">Dates</th><th scope="col">Written by</th></tr></thead>
+<thead><tr><th scope="col">Table</th><th scope="col">File</th><th scope="col">Dates</th></tr></thead>
 <tbody>
-<tr><th scope="row">Runs</th><td><a href="../data/swarm_daily.csv">swarm_daily.csv</a></td><td id="src-runs"></td><td><code>scripts/data/swarm_runs.py</code></td></tr>
-<tr><th scope="row">Failures</th><td><a href="../data/swarm_failures.csv">swarm_failures.csv</a></td><td id="src-failures"></td><td><code>scripts/data/swarm_runs.py</code></td></tr>
-<tr><th scope="row">Speed</th><td><a href="../data/swarm_speed.csv">swarm_speed.csv</a></td><td id="src-speed"></td><td><code>scripts/data/swarm_runs.py</code></td></tr>
-<tr><th scope="row">Prices</th><td><a href="../data/prices.csv">prices.csv</a></td><td id="src-prices"></td><td><code>scripts/data/prices.py</code></td></tr>
+<tr><th scope="row">Runs</th><td><a href="../data/swarm_daily.csv">swarm_daily.csv</a></td><td id="src-runs"></td></tr>
+<tr><th scope="row">Failures</th><td><a href="../data/swarm_failures.csv">swarm_failures.csv</a></td><td id="src-failures"></td></tr>
+<tr><th scope="row">Speed</th><td><a href="../data/swarm_speed.csv">swarm_speed.csv</a></td><td id="src-speed"></td></tr>
+<tr><th scope="row">Prices</th><td><a href="../data/prices.csv">prices.csv</a></td><td id="src-prices"></td></tr>
 </tbody>
 </table>
 </div>
