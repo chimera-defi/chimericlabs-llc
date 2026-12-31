@@ -57,8 +57,8 @@ echo "== $(date +%T) 4/6 Codex daily split, then copy datasets into handoff/ and
 ( cd "$ACQ" && python3 -I "$REPO/scripts/token-usage/codex_daily_split.py" 2026-10-18 )   # repo copy of analysis/codex_daily_split.py, with the per-file cache
 python3 -I "$REPO/scripts/token-usage/sync_handoff.py" "$ACQ" "$PAGE/handoff"
 ( cd "$ACQ" && python3 -I headline_refresh.py "$PAGE/handoff" )
-python3 -I "$REPO/scripts/token-usage/snapshot_weekly.py" --csv "$REPO/research/token-usage/weekly_limit.csv" --sync-from "${WEEKLY_LIMIT_STATE:-$HOME/.local/state/chimericlabs-llc/weekly_limit.csv}"
-cp --remove-destination "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/weekly_limit.csv"   # the page draws it
+python3 -I "$REPO/scripts/token-usage/snapshot_weekly.py" --csv "$REPO/research/data/weekly_limit.csv" --sync-from "${WEEKLY_LIMIT_STATE:-$HOME/.local/state/chimericlabs-llc/weekly_limit.csv}"
+cp --remove-destination "$REPO/research/data/weekly_limit.csv" "$PAGE/handoff/weekly_limit.csv"   # the page draws it
 python3 -I "$REPO/scripts/token-usage/last7.py" "$PAGE/handoff"
 python3 -I "$REPO/scripts/token-usage/case_studies.py" "$PAGE/handoff"   # section 9 snippet + data, from the same cutoff
 cp --remove-destination "$REPO/research/token-usage/case_studies.html" "$PAGE/handoff/case_studies.html"   # the script writes into the repo; the build reads handoff/
@@ -69,11 +69,13 @@ fi
 python3 -I "$REPO/scripts/data/commits.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/data" --through "$(cut -c1-10 "$ACQ/data_through.txt")"   # building page's series, same sweep
 python3 -I "$REPO/scripts/token-usage/project_donut.py" "$PAGE/handoff/project_donut.html"   # the building page's donut, same data file
 DAILY_THROUGH="$(date -u +%F)" python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unified.csv" "$REPO/research/token-usage/data.json" "$PAGE/handoff/daily.csv"
+# the swarm tables first: delegate yield, lane bench and the routers page all read them
+python3 -I "$REPO/scripts/data/swarm_runs.py" || echo "WARNING swarm_runs.py failed; keeping the published swarm tables"
 python3 -I "$REPO/scripts/token-usage/delegate_yield.py" "$PAGE/handoff/delegate_yield.html" "$PAGE/handoff/delegate_yield.json" "$REPO/research/token-usage/delegate_yield.csv" "$ACQ/commits/commits_unified.csv" "$PAGE/handoff" "$REPO"
 echo "== $(date +%T) 4c lane-bench: rebuild research/lane-bench/data.json from swarm telemetry"
 python3 -I "$REPO/scripts/token-usage/lane_bench_data.py" --out "$REPO/research/lane-bench/data.json" || echo "WARNING lane_bench_data.py failed; keeping published lane-bench data.json"
 old_data   # the note says what changed since the page now live
-python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
+python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/data/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
 rm -f "$PAGE/handoff/.old_data.json"
 echo "== $(date +%T) 4d events: derived model markers from the raw files, one events file the chart reads"
 python3 -I "$REPO/scripts/data/events.py" "$PAGE/handoff"
@@ -85,7 +87,7 @@ python3 -I "$REPO/scripts/token-usage/build_daily.py" "$ACQ/commits/commits_unif
 python3 -I "$REPO/scripts/token-usage/lane_bench.py" /home/agents/.sessions/launcher-ledger/swarm/LANE_BENCH.tsv "$REPO/research/token-usage/delegate_yield.csv" "$PAGE/handoff/daily.csv" "$PAGE/handoff/lane_bench.html" || echo "WARNING lane_bench.py failed; page unaffected"
 # the note at step 4b compared against the previous build's data; redo it now that this build's data.json and daily table exist
 old_data
-python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/token-usage/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
+python3 -I "$REPO/scripts/token-usage/update_note.py" "$PAGE/handoff/.old_data.json" "$PAGE/public/data.json" "$PAGE/handoff/daily.csv" "$REPO/research/data/weekly_limit.csv" "$PAGE/handoff/update_note.json" "$REPO/research/data/changelog.csv" "$PAGE/handoff/claude_daily_dim.csv"
 rm -f "$PAGE/handoff/.old_data.json"
 # section 10: who talks to Fable and how (bus + transcripts); the second build reads these two handoff files
 # the transcript scan runs weekly (#393): skipped while fable_callers.json is under 6 days old (its mtime is the scan's end, so -7 drifts to 8 days); step 6b merges it into data.json every run
@@ -132,7 +134,6 @@ python3 -I "$REPO/scripts/data/film_tokens.py" "$REPO/research/data/film_tokens.
 python3 -I "$REPO/scripts/token-usage/restate_drops.py"   # a commit-count drop only needs a "restated" row; without this the check below fails first (12-08)
 python3 -I "$REPO/scripts/data/check_data.py" --fresh
 echo "== $(date +%T) 7b swarm runs and public prices: the tables every research page reads"
-python3 -I "$REPO/scripts/data/swarm_runs.py" || echo "WARNING swarm_runs.py failed; keeping the published swarm tables"
 python3 -I "$REPO/scripts/data/prices.py" read || echo "WARNING a price page could not be read; its last price stays"
 python3 -I "$REPO/scripts/data/prices.py" apply && python3 "$REPO/scripts/build_meshproof.py" || echo "WARNING the routers page keeps yesterday's numbers"
 echo "== $(date +%T) 8 tool-error families for the weekly self-improve pass (written outside the repo, never published)"

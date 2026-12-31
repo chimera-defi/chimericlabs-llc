@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Which provider gets the most good work per dollar — ChimericLabs</title>
-<meta name="description" content="One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
+<title>Which LLM provider gives the most good coding work per dollar — ChimericLabs</title>
+<meta name="description" content="Which LLM provider gives the most good coding work per dollar: real build, review, scan and plan jobs on many providers, with what a good job cost on each and a verdict.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/lane-bench/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,18 +63,19 @@
 .speed-track { position: relative; height: 20px; min-width: 0; }
 .speed-bar { position: absolute; left: 0; top: 7px; height: 8px; }
 .speed-ext { position: absolute; top: 9px; height: 4px; opacity: .8; }
-.speed-nums { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); font: 500 12px/1 var(--f-mono); }
+.speed-nums { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--ink); font: 500 12px/1.4 var(--f-mono); }
+.speed-whole { color: var(--ink-2); }
 @media (max-width: 640px) {
   .speed-row { grid-template-columns: 1fr auto; }
   .speed-label { grid-column: 1 / span 2; margin-bottom: 2px; }
 }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/lane-bench/", "description": "One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.", "inLanguage": "en", "headline": "Which provider gets the most good work per dollar", "image": "https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/lane-bench/", "description": "Which LLM provider gives the most good coding work per dollar: real build, review, scan and plan jobs on many providers, with what a good job cost on each and a verdict.", "inLanguage": "en", "headline": "Which LLM provider gives the most good coding work per dollar", "image": "https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <script type="module" src="chart.js"></script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
-<meta property="og:title" content="Which provider gets the most good work per dollar">
-<meta property="og:description" content="One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
+<meta property="og:title" content="Which LLM provider gives the most good coding work per dollar">
+<meta property="og:description" content="Which LLM provider gives the most good coding work per dollar: real build, review, scan and plan jobs on many providers, with what a good job cost on each and a verdict.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/lane-bench/">
 <meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a">
@@ -82,8 +83,8 @@
 <meta property="og:image:height" content="600">
 <meta property="og:image:alt" content="Which provider gets the most good work per dollar">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Which provider gets the most good work per dollar">
-<meta name="twitter:description" content="One shared queue of build, review, scan and plan jobs across many model providers: what a good job cost on each, how quickly the good jobs came, and a verdict on each provider.">
+<meta name="twitter:title" content="Which LLM provider gives the most good coding work per dollar">
+<meta name="twitter:description" content="Which LLM provider gives the most good coding work per dollar: real build, review, scan and plan jobs on many providers, with what a good job cost on each and a verdict.">
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-lane-bench.jpg?v=e148b09a">
 <meta name="twitter:image:alt" content="Which provider gets the most good work per dollar">
 <link rel="stylesheet" href="../../assets/share.css">
@@ -116,67 +117,85 @@
 <p class="small byline">On behalf of ChimericLabs</p>
 
 <div id="foreword">
-<p class="art-lede" id="answer">For anyone choosing a model provider for coding agents. We ran real jobs on many providers and compared what the good ones cost.</p>
+<p class="art-lede" id="who">For anyone choosing a model provider for coding agents.</p>
+<div id="answer"><p class="art-lede">We ran real jobs on many providers and compared what the good ones cost.</p></div>
 <ul id="picks" class="picks"></ul>
 </div>
 
-<nav class="art-toc" aria-label="On this page">
-<p class="toc-h">On this page</p>
-<ol>
-<li><a href="#chart">Cost against speed</a></li>
-<li><a href="#speed">Whole-reply speed</a></li>
-<li><a href="#verdicts">Every provider</a></li>
-<li><a href="#method">Method</a></li>
-</ol>
-</nav>
 </header>
 
 <div class="art-col">
 
 <section id="chart">
-<h2>Cost against speed</h2>
-<p>We split one queue of build, review, scan and plan jobs across <span data-count>many</span> providers. Up and to the left is better.</p>
+<h2>Which providers are cheap and fast?</h2>
+<p>We split one queue of jobs across <span data-count>many</span> providers. The jobs were builds, reviews, scans and planning. Up and to the left is better.</p>
 <figure class="lane-chart">
 <div class="chart-toolbar">
 <div class="seg" role="group" aria-label="Measure on the vertical axis">
 <button type="button" data-metric="good_jobs_per_running_hour" aria-pressed="true">Good jobs / hour</button>
+<button type="button" data-metric="write_tps" aria-pressed="false">Writing tokens / second</button>
 <button type="button" data-metric="tokens_per_s" aria-pressed="false">Whole-reply tokens / second</button>
 </div>
 </div>
 <div id="lane-chart"></div>
 <div id="chart-legend" class="chart-legend" aria-label="Provider type"></div>
 <div id="chart-names" class="chart-names"></div>
-<figcaption class="figcap">Bigger bubbles did more good jobs; the shaded strip is free. No provider with a known cost beats the dashed line on both cost and speed. A dashed outline means the plan's real cost is higher, so it belongs further right. Providers with no recorded cost are left off this chart.</figcaption>
+<figcaption class="figcap">Bigger bubbles did more good jobs. The shaded strip is free. No provider with a known cost beats the dashed line on both cost and speed. A dashed outline means the plan's real cost is higher. So it belongs further right. Providers with no recorded cost are left off.</figcaption>
 </figure>
+<details id="behind-picks">
+<summary>Which providers are behind the Plans and Free points?</summary>
+<ul id="picks-more"></ul>
+</details>
 </section>
 
+<nav class="art-toc" aria-label="On this page">
+<p class="toc-h">On this page</p>
+<ol>
+<li><a href="#chart">Cheap and fast</a></li>
+<li><a href="#speed">Writing speed</a></li>
+<li><a href="#verdicts">Every provider</a></li>
+<li><a href="#method">How we measured</a></li>
+<li><a href="#delegate-lanes-before-22-december">Before 22 December</a></li>
+<li><a href="#sources">Sources and credits</a></li>
+</ol>
+</nav>
+
 <section id="speed">
-<h2>Whole-reply speed by provider and route</h2>
-<p>Measured runs over the last week, one bar per provider and route. Speed is output tokens divided by the time of the whole reply, the wait for the first token and tool runs included. The solid bar is the median and the thin extension the p90; the numbers read median &ndash; p90.</p>
+<h2>Which provider writes fastest?</h2>
+<p>Writing speed is how fast the model writes. Each bar is one provider and route, over seven days. A route is the service tier a job ran on.</p>
+<p>The solid bar is the median writing speed. The thin extension reaches the p90, a high-end speed.</p>
 <figure class="lane-chart">
 <div id="speed-chart" class="speed-chart"></div>
 <div id="speed-legend" class="chart-legend" aria-label="Route tier"></div>
-<figcaption class="figcap">Routes of one provider share a colour, except Ultra Fast routes, which are purple; the tier is in the row label. Rows run from the highest median down. Runs whose route was not recorded are left out. Fastest marks the highest median.</figcaption>
+<figcaption class="figcap">Rows run from the highest writing speed down. Fastest marks the highest median writing speed. Routes of one provider share a colour. The row label names the tier. Ultra Fast routes are purple. Runs with no recorded route are left out.</figcaption>
 </figure>
+<details>
+<summary>How is writing speed measured?</summary>
+<p>It divides output and reasoning tokens by the time spent writing them. Only replies with no tool call count.</p>
+<p>Whole-reply speed also counts the wait for the first token. It counts tool runs too.</p>
+</details>
 </section>
 
 <section id="verdicts">
-<h2>Every provider</h2>
-<p>Success covers every job type; landed covers builds only. <span id="example"></span></p>
+<h2>What did each provider cost?</h2>
+<p>Success counts every job type. Landed counts builds only. <span id="example"></span></p>
 <div class="scroll">
 <table class="verdict-table">
-<caption>Cheapest landed build first, then plans with only an "at least" cost. We keep those that land at least 20% of builds. Lowest marks the cheapest landed builds among the paid ones we keep; those marked about equal are too close to rank. "At least" means our readings do not cover the whole window, so the real cost is higher.</caption>
-<thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Cost per good job</th><th scope="col">Cost per landed build</th><th scope="col">Good jobs per running hour</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Builds landed</th><th scope="col">Landed %</th><th scope="col">Whole-reply tok/s</th><th scope="col">Verdict</th></tr></thead>
+<caption>Cheapest landed build first. Plans with only an "at least" cost follow. We keep providers that land at least 20% of builds. Lowest marks the cheapest paid landed builds we keep. "About equal" means too close to rank. "At least" means our readings miss days, so real cost is higher.</caption>
+<thead><tr><th scope="col">Provider</th><th scope="col">Type</th><th scope="col">Cost per good job</th><th scope="col">Cost per landed build</th><th scope="col">Good jobs per running hour</th><th scope="col">Good jobs</th><th scope="col">Success</th><th scope="col">Builds landed</th><th scope="col">Landed %</th><th scope="col">Writing tok/s, 7 days</th><th scope="col">Whole-reply tok/s, 7 days</th><th scope="col">Verdict</th></tr></thead>
 <tbody id="verdict-body"></tbody>
 </table>
 </div>
+<details>
+<summary>Which models and settings did each provider run?</summary>
 <div class="scroll">
 <table class="verdict-table" id="settings-table">
-<caption>What each provider ran with: the models, the reasoning-effort settings and the speed setting of its jobs, with the number of jobs each ran with. "not recorded" means the database holds no model name, effort or speed for those jobs.</caption>
+<caption>Models, thinking effort and speed setting of each provider's jobs. Bracketed numbers count jobs. "not recorded" means the database holds no value.</caption>
 <thead><tr><th scope="col">Provider</th><th scope="col">Models</th><th scope="col">Thinking effort</th><th scope="col">Speed</th></tr></thead>
 <tbody id="settings-body"></tbody>
 </table>
 </div>
+</details>
 </section>
 
 <section id="ending">
@@ -185,19 +204,22 @@
 </section>
 
 <details id="method">
-<summary>Method</summary>
+<summary>How did we measure this?</summary>
 <ul id="method-notes"></ul>
 <p><a href="data.json">The numbers behind this page</a></p>
 </details>
 
 <details id="delegate-lanes-before-22-december">
-<summary>Delegate lanes, as measured before 22 December</summary>
+<summary>How did delegate lanes do before 22 December?</summary>
+
+<p>A delegate lane is one route we hand tasks to. A brief is one written task. The briefs came from our own repos.</p>
+<p>Done% is ok runs divided by the total of ok, timeout and failed runs. Reruns count as starts.</p>
 
 <section id="work">
-<h2>Work briefs</h2>
+<h2>Which lanes finished work briefs?</h2>
 <div class="scroll">
 <table>
-<caption>Work briefs sorted by done%. Starts are n; lanes under 20 starts are marked n &lt; 20.</caption>
+<caption>Work briefs, sorted by done%. Starts is the sample size, n. Lanes under 20 starts are marked n &lt; 20.</caption>
 <thead><tr><th scope="col">Lane</th><th scope="col">Starts</th><th scope="col">Done%</th><th scope="col">Commit%</th><th scope="col">Landed</th><th scope="col">Median minutes</th><th scope="col">p90 minutes</th></tr></thead>
 <tbody>
 <tr><th scope="row">Haiku <span class="small">n &lt; 20</span></th><td>10</td><td>100%</td><td>100%</td><td>10</td><td>5.8</td><td>10.0</td></tr>
@@ -215,10 +237,10 @@
 </section>
 
 <section id="review">
-<h2>Review briefs</h2>
+<h2>Which lanes finished review briefs?</h2>
 <div class="scroll">
 <table>
-<caption>Review briefs sorted by done%. Starts are n; lanes under 20 starts are marked n &lt; 20.</caption>
+<caption>Review briefs, sorted by done%. Starts is the sample size, n. Lanes under 20 starts are marked n &lt; 20.</caption>
 <thead><tr><th scope="col">Lane</th><th scope="col">Starts</th><th scope="col">Done%</th><th scope="col">Commit%</th><th scope="col">Landed</th><th scope="col">Median minutes</th><th scope="col">p90 minutes</th></tr></thead>
 <tbody>
 <tr><th scope="row">Duet thread <span class="small">n &lt; 20</span></th><td>4</td><td>100%</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
@@ -237,25 +259,37 @@
 </section>
 
 <section id="findings">
-<h2>Findings</h2>
+<h2>What stood out?</h2>
 <ul>
 <li>DeepSeek landed the most work briefs, 743. Of its runs that finished, failed or timed out, 85% finished.</li>
-<li>The free lanes timed out on 31.6% of work starts, 117 of 370.</li>
-<li>Grok bounced on quota on all 59 starts, and Devin on 57 of 439 starts.</li>
+<li>The free lanes timed out on 31.6% of work starts. That was 117 of 370.</li>
+<li>Grok bounced on quota on all 59 starts.</li>
+<li>Devin bounced on quota on 57 of 439 starts.</li>
 </ul>
 </section>
 
 <section id="savant">
-<h2>What Savant Go is</h2>
-<p>Savant and Savant Go are two routes to SubQ Savant 1.4 through OpenCode: <code>opencode/subq-savant-1.4-free</code> and <code>opencode-go/subq-savant-1.4-free</code>. SubQ is the direct one-shot client. All three took public repos only.</p>
+<h2>What is Savant Go?</h2>
+<p>Savant and Savant Go are two routes to one model through OpenCode. The model is SubQ Savant 1.4. The routes are <code>opencode/subq-savant-1.4-free</code> and <code>opencode-go/subq-savant-1.4-free</code>. SubQ is the direct one-shot client. All three took public repos only.</p>
 </section>
 
-<p class="small">The backlog is our own repos' briefs, reruns count as starts, and done% = ok / (ok + timeouts + fails).</p>
 <p class="small">Raw data: <a href="lane_bench.tsv">lane_bench.tsv</a>. Tokens and landed totals: <a href="../token-usage/delegate_yield.csv">delegate_yield.csv</a>.</p>
 </details>
 
+<section id="sources">
+<h2>Sources and credits</h2>
+<ul>
+<li><a href="data.json">data.json</a>: the numbers behind the charts and the main tables.</li>
+<li><a href="lane_bench.tsv">lane_bench.tsv</a>: raw delegate lane data from before 22 December.</li>
+<li><a href="../token-usage/delegate_yield.csv">delegate_yield.csv</a>: tokens and landed totals.</li>
+<li>Written by Wren, on behalf of ChimericLabs.</li>
+</ul>
+</section>
+
 </div>
 </article>
+<p class="fl-label">Related research</p>
+<nav class="art-crumb" aria-label="Related research"><a href="../routers/">Inference routers and providers compared</a><a href="../token-usage/">Where our AI tokens went</a><a href="../agent-swarm-speed/">Making a coding-agent swarm faster and cheaper</a><a href="../explore/">Cut the swarm data your way</a></nav>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
 <a href="https://x.com/intent/post?text=Which%20provider%20gets%20the%20most%20good%20work%20per%20dollar&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Flane-bench%2F" target="_blank" rel="noopener noreferrer">Share on X</a>

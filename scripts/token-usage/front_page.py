@@ -3,7 +3,7 @@
 
 usage: front_page.py [--data DATA_JSON] [--daily DAILY_CSV] [--page OUT_HTML] [--check]
 The full generated page (every chart and table) is data.html beside it. Every number here is read from those two files
-(DeepSeek from daily.csv, the rest from data.json);
+(every token total from daily.csv, the shares and dates from data.json);
 the build stops when the data no longer supports the lead sentence, so that sentence is then rewritten by hand.
 """
 import argparse
@@ -25,7 +25,7 @@ from safe_write import check_input, write_text  # noqa: E402
 
 PAGE = ROOT / "research/token-usage/index.html"
 MODELS = {"opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku", "fable": "Fable", "older-other": "Older models"}
-KINDS = [("cache_read", "Cache read", "Context the model had already seen, sent again"),
+KINDS = [("cache_read", "Cache re-read", "Context the model had already seen, sent again"),
          ("cache_write", "Cache write", "Context stored for later re-reading"),
          ("output", "Output", "What the model wrote"),
          ("fresh_input", "Fresh input", "New text sent for the first time")]
@@ -88,12 +88,12 @@ def same(page, built):
     return strip(page) == strip(built)
 
 
-def deepseek_days(path):
-    """{date: tokens} for the days on which DeepSeek jobs recorded tokens (free models have their own column)."""
+def deepseek_days(path, column="tokens_deepseek"):
+    """{date: tokens} for the days on which the column (DeepSeek jobs unless named) recorded tokens (free models have their own)."""
     out = {}
     with check_input(path).open(encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
-            n = int(float(r["tokens_deepseek"] or 0))
+            n = int(float(r[column] or 0))
             if n:
                 out[r["date"]] = n
     return out
@@ -176,14 +176,14 @@ def weekly_chart(data, claude_from):
     out.append('<ul class="weekly-legend">' + "".join(
         f'<li><i style="background:{css}"></i>{name}</li>' for name, _, css in providers) + '</ul>')
     partial = last_date.weekday() != 6
-    caption = ("Each bar is one week, Monday to Sunday, stacked by provider; "
-               + (f"the last week is partial (to {day(last_date.isoformat())})." if partial
-                  else f"the last week ends {day(last_date.isoformat())}."))
+    caption = ("Each bar is one week, Monday to Sunday, split by provider. "
+               + (f"The last week is partial (to {day(last_date.isoformat())})." if partial
+                  else f"The last week ends {day(last_date.isoformat())}."))
     if data["gaps"]:
         caption += " Empty stretches mean Claude or Codex logs are missing."
     if data["claude_early"]:
         caption += (f" Claude days before {day(claude_from)} are recovered records "
-                    f"({big(data['claude_early'])}) and are not in the totals below.")
+                    f"({big(data['claude_early'])}). They are not in the totals below.")
     out.append(f'<p class="wc-caption">{html.escape(caption)}</p>')
     out.append('<details class="week-table"><summary>Weekly values</summary><table><thead><tr>'
                '<th scope="col">Week</th>' + "".join(f'<th scope="col">{name}</th>' for name, _, _ in providers)
@@ -207,9 +207,14 @@ def weekly_chart(data, claude_from):
     return "\n".join(out)
 
 
-def regions(d, deepseek, others=0, weekly=None):
+def regions(d, deepseek, others=0, weekly=None, claude_days=None, codex_days=None):
+    """The all-provider total is daily.csv's tokens_total less the recovered Claude days before claude_measured.from."""
     ledger, audit, week7 = d["claude_ledger_composition"], d["audit"], d["last7"]
-    claude, codex = d["composition"]["claude"]["total"], d["composition"]["codex"]["total"]
+    claude_days = deepseek_days(PAGE.with_name("daily.csv"), "tokens_claude") if claude_days is None else claude_days
+    codex_days = deepseek_days(PAGE.with_name("daily.csv"), "tokens_codex") if codex_days is None else codex_days
+    claude_from = d["claude_measured"]["from"]
+    claude = sum(n for date, n in claude_days.items() if date >= claude_from)
+    codex = sum(codex_days.values())
     reread = 100 * ledger["cache_read"] / ledger["total"]
     late, sub = audit["after_hour_2"], audit["subagent"]["percent"]
     if reread < 50 or late["percent"] < 50:
@@ -221,7 +226,7 @@ def regions(d, deepseek, others=0, weekly=None):
     start, end = d["audit_window"].split("..")
     audit_week = f"{day(start)} to {day(end)} {end[:4]}"
     weighted = f"Weighted tokens, {audit_week}"
-    recovered = d["claude_measured"]["early_recovery"]
+    recovered = sum(claude_days.values()) - claude
     kinds = {k: 100 * ledger[k] / ledger["total"] for k, _, _ in KINDS}
 
     # the newest week whose seven days are all in the data; data.json marks the running week as complete
@@ -241,20 +246,25 @@ def regions(d, deepseek, others=0, weekly=None):
     combined = claude + codex + ds_total + others
     projects = sorted(d["who"]["project"], key=lambda p: (p[0].startswith("Other projects"), -p[1]))
     in_logs = sum(n for _, n in projects)
-    recent = sorted([("Claude", week7["claude"]["raw"]), ("Codex", week7["codex"]["total_own"]),
-                     ("DeepSeek", sum(n for date, n in deepseek.items() if week7["start"] <= date <= week7["end"]))],
+    recent = sorted([(name, sum(n for date, n in days.items() if week7["start"] <= date <= week7["end"]))
+                     for name, days in (("Claude", claude_days), ("Codex", codex_days), ("DeepSeek", deepseek))],
                     key=lambda r: -r[1])
     return {
         "kicker": f"Lab notes · Data to {day(through)} {year}",
-        "lead-chart": f"<p><b>{big(combined)} tokens</b> across all providers, to {day(through)} {year}. "
-        '<a href="#hero">By provider and project</a>.</p>\n' + seal_line() + "\n"
-        + "<p>Raw means every token counts once. Weighted means each token counts by its estimated relative price."
-          " A session is one chat with an agent; subagents are the helpers it starts.</p>\n"
+        "lead-chart": "\n".join([
+            "<ul>",
+            f"<li>We used <b>{big(combined)} tokens</b> across all providers, to {day(through)} {year}. "
+            'A token is a small piece of text. <a href="#hero">By provider and project</a>.</li>',
+            f"<li><b>{reread:.1f}%</b> of Claude tokens were cache re-reads: old context, sent again.</li>",
+            f"<li>In one audited week, <b>{late['percent']:.1f}%</b> of weighted tokens (weighted by price) came after a session's second hour.</li>",
+            "</ul>", ""])
         + bars("Share of Claude tokens. The three overlap, so they do not add up to 100%.", [
-            ("Re-reading earlier context", f"Raw tokens, to {day(through)} {year}", f"{reread:.1f}%", reread),
+            ("Cache re-reads", f"Raw tokens, to {day(through)} {year}", f"{reread:.1f}%", reread),
             ("After a session's second hour", weighted, f"{late['percent']:.1f}%", late["percent"]),
-            ("Subagents, the helpers a session starts", weighted, f"{sub:.1f}%", sub)]),
-        "how-much": finding(f"How much: at least {big(combined)} tokens",
+            ("Subagents, the helpers a session starts", weighted, f"{sub:.1f}%", sub)])
+        + "\n<p>A session is one chat with an agent. Raw counts every token once."
+          " Weighted counts each token by its estimated relative price.</p>\n",
+        "how-much": finding(f"How much did we use? At least {big(combined)} tokens",
             weekly_chart(weekly or weekly_totals(PAGE.with_name("daily.csv"), d["claude_measured"]["from"]),
                          d["claude_measured"]["from"]),
             bars("Raw tokens in our own logs; each bar is a share of the all-provider total", [
@@ -265,44 +275,49 @@ def regions(d, deepseek, others=0, weekly=None):
                 *([("Others", "Devin, SubQ and free models", big(others), 100 * others / combined, "other")] if others else []),
                 ("All providers", "", big(combined), 100, "all")]),
             f"<p>Of Claude, Codex and DeepSeek, {recent[0][0]} used the most in the last seven full days: {big(recent[0][1])}. "
-            f"{recent[1][0]} used {big(recent[1][1])} and {recent[2][0]} {big(recent[2][1])}.</p>",
-            '<p>The <a href="data.html#hero">data page</a> splits the others out by provider.</p>',
-            bars(f"Claude raw tokens by project: {big(in_logs)} that the daily ledger can split",
+            f"{recent[1][0]} used {big(recent[1][1])}. {recent[2][0]} used {big(recent[2][1])}.</p>",
+            '<p>The daily counts are in <a href="daily.csv">daily.csv</a>. '
+            'The <a href="data.html#hero">data page</a> splits the others out by provider.</p>',
+            bars(f"Claude raw tokens by project: {big(in_logs)} where the logs name a project",
                  [(name, "", big(n), 100 * n / in_logs) for name, n in projects]),
-            '<p>Only Claude logs record a project. Commits cover every agent, so the chart below counts those.</p>',
+            '<p>Only Claude logs record a project. Commits, which are saved code changes, cover every agent. '
+            'So the chart below counts those.</p>',
             project_donut.block()),
-        "what-kind": finding(f"What kind: {reread:.1f}% is old context, read again",
+        "what-kind": finding(f"What kind of tokens? {reread:.1f}% are cache re-reads",
             bars("Claude raw tokens by kind, on days with full records",
                  [(name, note, f"{kinds[k]:.1f}%", kinds[k]) for k, name, note in KINDS]),
-            "<p>Each call sends the whole conversation again. A longer session therefore makes every later call bigger.</p>"),
-        "when": finding(f"When in a session: {late['percent']:.1f}% comes after hour two",
+            "<p>Each call sends the whole conversation again. So longer sessions make every later call bigger.</p>"),
+        "when": finding(f"When in a session? {late['percent']:.1f}% comes after the second hour",
             bars(f"{weighted}, by time since the session began", [
                 ("First two hours", "", f"{100 - late['percent']:.1f}%", 100 - late["percent"]),
-                ("After hour two", "", f"{late['percent']:.1f}%", late["percent"])]),
+                ("After the second hour", "", f"{late['percent']:.1f}%", late["percent"])]),
             f"<p>Only {late['sessions_over_2h']} of {late['sessions']} sessions ran past two hours.</p>",
             bars(f"{weighted}, by who used them", [
                 ("Main session", "the top-level chat", f"{100 - sub:.1f}%", 100 - sub), ("Subagents", "", f"{sub:.1f}%", sub)])),
-        "which-model": finding(f"Which model: {models[0][0]} used the most, at {models[0][1]:.0f}%",
+        "which-model": finding(f"Which Claude model used the most? {models[0][0]}, at {models[0][1]:.0f}%",
             bars(f"Claude raw tokens by model, week of {day(week['week_start'])} {week['week_start'][:4]}",
                  [(name, "", f"{s:.1f}%", s) for name, s in models]),
             '<p>The <a href="data.html#model-weeks">data page</a> shows every week, for Claude and Codex.</p>'),
-        "change": finding("What to change: restart sooner and send less",
+        "change": finding("What should change? Restart sooner and send less",
             bars(f"Share of tokens each change touches. {weighted}; shares overlap",
                  [(what, why, f"{p:.1f}%", p) for what, why, p in advice]),
             "<p>These shares show where tokens went. They do not promise savings of the same size.</p>"),
         "method": "\n".join([
             "<details><summary>Raw and weighted tokens</summary><ul class=\"plain\">",
-            "<li>A raw total adds fresh input, cache writes, cache reads and output.</li>",
+            "<li>A raw total adds fresh input, cache writes, cache re-reads and output.</li>",
             "<li>A weighted total counts fresh input as 1 and output as 5.</li>",
             "<li>Cache writes count 1.25, or 2 when kept longer.</li>",
-            "<li>Cache reads count 0.1. Opus 5.5 and Sonnet 5.5 reads count 0.05, and Fable reads 0.025.</li>",
+            "<li>Cache re-reads count 0.1. For Opus 5.5 and Sonnet 5.5, they count 0.05. For Fable, they count 0.025.</li>",
             "<li>The data page's daily weighted figures are simpler: output and cache writes count as 1.</li>",
             "</ul></details>",
             "<details><summary>Why the full tables show three Claude totals</summary><ul class=\"plain\">",
-            f"<li>{big(claude)} is the total used here. Each day takes the higher of two counts: a one-off audit or the daily ledger.</li>",
+            f"<li>{big(claude)} is the total used here. Each day takes the higher of two counts. They are a one-off audit and the daily ledger.</li>",
             f"<li>{big(ledger['total'])} is the ledger alone. It splits every token by kind, so the kind shares use it.</li>",
             f"<li>{big(claude + recovered)} is the daily chart. It adds {big(recovered)} recovered from older logs. The all-provider total leaves those out.</li>",
             "</ul></details>",
+            "<details><summary>Did agents look at sealed test data?</summary>",
+            seal_line(),
+            "</details>",
             "<details><summary>What is missing</summary><ul class=\"plain\">",
             "<li>Most Claude logs from before 7 September were deleted, so the Claude total is a minimum.</li>",
             "<li>Some DeepSeek jobs recorded no tokens, so its total is a minimum too.</li>",
@@ -315,9 +330,9 @@ def regions(d, deepseek, others=0, weekly=None):
     }
 
 
-def build(data, deepseek, others=0, weekly=None):
+def build(data, deepseek, others=0, weekly=None, claude_days=None, codex_days=None):
     text = check_input(PAGE.with_name("page.src.html")).read_text(encoding="utf-8")
-    for name, body in regions(data, deepseek, others, weekly).items():
+    for name, body in regions(data, deepseek, others, weekly, claude_days, codex_days).items():
         text = fill(text, name, body)
     title = share.text(re.search(r"<title>(.*?)</title>", text).group(1)).removesuffix(" — ChimericLabs")
     info = {"title": title, "desc": share.meta(text, "description"), "type": "article"}
@@ -334,7 +349,8 @@ def main():
     args = ap.parse_args()
     data = json.loads(check_input(args.data).read_text(encoding="utf-8"))
     text = build(data, deepseek_days(args.daily), other_tokens(args.daily),
-                 weekly_totals(args.daily, data["claude_measured"]["from"]))
+                 weekly_totals(args.daily, data["claude_measured"]["from"]),
+                 deepseek_days(args.daily, "tokens_claude"), deepseek_days(args.daily, "tokens_codex"))
     if args.check:
         if not same(check_input(args.page).read_text(encoding="utf-8"), text):
             sys.exit("token-usage front page does not match its data: run scripts/token-usage/front_page.py")

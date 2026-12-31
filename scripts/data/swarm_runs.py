@@ -1,10 +1,12 @@
 #!/usr/bin/env python3 -I
 """Export swarm runs from telemetry to research/data/: the one set of run, failure, cost and speed tables.
 
-usage: swarm_runs.py [--db PATH] [--through YYYY-MM-DD]
+usage: swarm_runs.py [--db PATH] [--through YYYY-MM-DD] [--out DIR]
 swarm_daily.csv     one row per UTC day, provider, model and job type; every count and cost adds up across rows
 swarm_failures.csv  failed jobs per day, provider, job type and cause
-swarm_speed.csv     tokens per second per day, provider and route
+swarm_speed.csv     per day, provider, model and route: whole-reply tokens a second (tps), writing tokens a second (write_tps)
+                    and seconds to the first token (ttft), as research/data/README.md defines them
+swarm_settings.csv  jobs per day and provider by the thinking effort and the speed they ran at
 Provider names, billing, cost rules and the private lanes come from lane_bench_data.py, so the pages agree."""
 import argparse
 import datetime as dt
@@ -20,7 +22,6 @@ import lane_bench_data as lb  # noqa: E402
 from safe_write import sqlite_uri, write_text  # noqa: E402
 
 OUT = HERE.parents[2] / 'research/data'
-lb.HOURS = 24   # its plan rules work on one window length; here the window is a day
 TYPES = ('build', 'review', 'scan', 'plan')
 CAUSES = {'restart_stopped': 'stopped by a restart', 'restart': 'stopped by a restart', 'quota': 'allowance ran out', 'rate_limit': 'rate limited',
           'noop': 'no change made', 'no_change': 'no change made', 'missing_verdict': 'no verdict', 'missing_output': 'no output', 'missing_report': 'no report',
@@ -28,8 +29,8 @@ CAUSES = {'restart_stopped': 'stopped by a restart', 'restart': 'stopped by a re
           'held': 'cancelled', 'tool_error': 'tool error', 'check_failed': 'failed a check', 'priv_report_in_diff': 'failed a check', 'key_in_diff': 'failed a check'}
 
 
-def table(name, cols, rows):
-    write_text(OUT / name, '\n'.join([','.join(cols)] + [','.join('' if x is None else str(x) for x in r) for r in rows]) + '\n')
+def table(out, name, cols, rows):
+    write_text(out / name, '\n'.join([','.join(cols)] + [','.join('' if x is None else str(x) for x in r) for r in rows]) + '\n')
     print(name, len(rows))
 
 
@@ -58,18 +59,21 @@ def day_cost(con, billing, lanes, jobs, a, notes, readings):
     return costs, 'trial credit' if billing == 'trial' else 'metered'
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument('--db', type=Path, default=lb.DEFAULT_DB)
     p.add_argument('--through', default=str(dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)))
-    a = p.parse_args()
+    p.add_argument('--out', type=Path, default=OUT)
+    a = p.parse_args(argv)
     con = sqlite3.connect(sqlite_uri(a.db), uri=True)
     con.row_factory = sqlite3.Row
     con.execute('begin')
     end = dt.datetime.fromisoformat(a.through) + dt.timedelta(days=1)
     notes = lb.meter_notes(a.db.parent / 'METERS.md')
     readings = lb.plan_readings(lb.READINGS, a.db.parent / 'QUOTA_LOG.tsv', end)
-    daily, fails, speed = [], Counter(), defaultdict(list)
+    daily, fails, speed, settings = [], Counter(), defaultdict(lambda: ([], [], [])), Counter()
+    lb.unknown_lanes(j[0] for j in con.execute("select lane from jobs where started>=? and started<?", (
+        (end - dt.timedelta(days=7)).strftime(lb.FMT), end.strftime(lb.FMT))))
     for pid, name, billing, lanes in lb.GROUPS:
         if pid in lb.PRIVATE_ONLY:
             continue
@@ -99,19 +103,31 @@ def main():
                         c[i] += t
                 if usd is not None:
                     c[9] = (c[9] or 0) + usd
+                for setting, value in (('effort', lb.effort_of(j)), ('speed', lb.speed_setting(j))):
+                    if value:
+                        settings[day, name, setting, value] += 1
                 if j['success'] != 1:
                     fails[day, name, kind, CAUSES.get(j['fail_cause'], 'other')] += 1
-                route = lb.route_of(j)
-                if j['tps'] and j['tps'] > 0 and route and not route.endswith('/auto') and not route.startswith('alias:'):
-                    speed[day, name, model(j), lb.route_tier(route, j['fast'])].append(j['tps'])
+                tier = lb.speed_tier(j)
+                if tier and j['tps'] and j['tps'] > 0:
+                    tps, write, ttft = speed[day, name, model(j), tier]
+                    tps.append(j['tps'])
+                    if j.get('write_tps'):
+                        write.append(j['write_tps'])
+                        if j.get('ttft_s') is not None:
+                            ttft.append(j['ttft_s'])
             for (m, kind), c in sorted(cells.items()):
                 daily.append([day, name, lb.KIND[billing], m, kind, *c[:4], round(c[4], 1), *c[5:9], None if c[9] is None else round(c[9], 5), basis])
+    con.close()
     daily.sort(key=lambda r: r[:5])
-    table('swarm_daily.csv', ['date', 'provider', 'billing', 'model', 'job_type', 'jobs', 'good_jobs', 'builds', 'landed_builds', 'run_minutes',
+    table(a.out, 'swarm_daily.csv', ['date', 'provider', 'billing', 'model', 'job_type', 'jobs', 'good_jobs', 'builds', 'landed_builds', 'run_minutes',
                               'jobs_with_tokens', 'tokens_fresh_in', 'tokens_cache_read', 'tokens_out', 'cost_usd', 'cost_basis'], daily)
-    table('swarm_failures.csv', ['date', 'provider', 'job_type', 'cause', 'jobs'], [[*k, n] for k, n in sorted(fails.items())])
-    table('swarm_speed.csv', ['date', 'provider', 'model', 'route', 'runs', 'median_tps', 'p90_tps'],
-          [[*k, len(v), round(statistics.median(v), 1), round(lb.percentile(v, .9), 1)] for k, v in sorted(speed.items())])
+    table(a.out, 'swarm_failures.csv', ['date', 'provider', 'job_type', 'cause', 'jobs'], [[*k, n] for k, n in sorted(fails.items())])
+    table(a.out, 'swarm_settings.csv', ['date', 'provider', 'setting', 'value', 'jobs'], [[*k, n] for k, n in sorted(settings.items())])
+    table(a.out, 'swarm_speed.csv', ['date', 'provider', 'model', 'route', 'runs', 'median_tps', 'p90_tps', 'write_runs', 'median_write_tps', 'p90_write_tps', 'median_ttft_s'],
+          [[*k, len(tps), round(statistics.median(tps), 1), round(lb.percentile(tps, .9), 1), len(write),
+            round(statistics.median(write), 1) if write else None, round(lb.percentile(write, .9), 1) if write else None,
+            round(statistics.median(ttft), 2) if ttft else None] for k, (tps, write, ttft) in sorted(speed.items())])
 
 
 if __name__ == '__main__':

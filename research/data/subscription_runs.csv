@@ -1,0 +1,3 @@
+provider,plan,monthly_cad,model,effort,date,calls,input_tokens,output_tokens,weekly_pct_before,weekly_pct_after,source
+Google,Google AI Pro,26.99,google/gemini-4-neon,medium,2026-11-25,60,501776,356673,91,84,/dispatchbench/ergo.html#price-sources
+Google,Google AI Pro,26.99,google/gemini-4-argon,medium,2026-11-26,48,838069,36568,40,33,/dispatchbench/ergo.html#price-sources

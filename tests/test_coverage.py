@@ -389,7 +389,6 @@ class MeshProof(unittest.TestCase):
         data["mesh"]["batchSize"] = payload
         data["prices"][0]["offers"] = payload
         data["prices"][0]["sellers"] = payload
-        data["attempts"][0]["passed"] = payload
         s = data["settlements"]
         ss = s["superSeeder"]
         for key in ("topThreePct", "sellers", "buyers", "thresholdPct", "loyalPct", "topThreeBuyersPct"):
@@ -397,8 +396,11 @@ class MeshProof(unittest.TestCase):
         for key in ("buyers", "days", "dashboardBuyers", "statedPct", "yieldPct"):
             ss[key] = payload
         ss["priceMultiple"] = [payload, payload]
-        with patch.object(bm, "data", data):
-            out = "".join(bm.block_gas()) + "".join(bm.block_matched()) + "".join(bm.block_paid()) + "".join(bm.block_speed())
+        real = bm.table
+        tries = real("dispatchbench_attempts.csv")
+        tries[0]["passed"] = payload
+        with patch.object(bm, "data", data), patch.object(bm, "table", lambda n: copy.deepcopy(tries) if n == "dispatchbench_attempts.csv" else real(n)):
+            out = "".join(bm.block_gas()) + "".join(bm.block_matched()) + "".join(bm.block_paid()) + "".join(bm.block_speed()) + "".join(bm.block_tests())
         self.assertNotIn("<img", out)
         self.assertIn("&lt;img", out)
 
@@ -408,7 +410,8 @@ class MeshProof(unittest.TestCase):
                     "scripts/check_orphans.py", "research/meshproof/data.json",
                     "research/meshproof/checklist.json", "research/meshproof/index.html",
                     "research/routers/index.html", "research.html", "index.html", "llms.txt",
-                    "research/data/prices.csv", "research/inference-prices/index.html", "research/data/swarm_daily.csv", "research/data/swarm_failures.csv", "research/lane-bench/data.json"):
+                    "research/data/prices.csv", "research/inference-prices/index.html", "research/data/subscription_runs.csv", "research/data/dispatchbench_attempts.csv", "research/data/swarm_daily.csv", "research/data/swarm_failures.csv", "research/data/swarm_speed.csv",
+                    "scripts/swarm_window.py"):
             dst = root / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, dst)
@@ -437,14 +440,14 @@ class MeshProof(unittest.TestCase):
     def test_prose_counts_and_unit_price_follow_dataset(self):
         data = copy.deepcopy(bm.data)
         data["classes"].append({"name": "Extra", "text": "Another kind of seller with text."})
-        data["monthlyCAD"] = 52
-        data["quota"] = [
-            {"model": "neon-medium", "date": "2026-11-25", "calls": 1, "tokens": 1_000_000, "weeklyPct": [10, 0]},
-            {"model": "argon-medium", "date": "2026-11-26", "calls": 1, "tokens": 1_000_000, "weeklyPct": [20, 0]},
-            {"model": "extra-medium", "date": "2026-11-27", "calls": 1, "tokens": 1_000_000, "weeklyPct": [30, 0]},
-        ]
-        data["attempts"].append(copy.deepcopy(data["attempts"][0]))
-        with patch.object(bm, "data", data):
+        real = bm.table
+        files = {
+            "subscription_runs.csv": [{"plan": "P", "monthly_cad": "52", "model": "g/gemini-4-neon", "effort": "medium", "date": "2026-11-25",
+                                       "calls": "1", "input_tokens": "500000", "output_tokens": "500000",
+                                       "weekly_pct_before": str(pct), "weekly_pct_after": "0", "source": "s"} for pct in (10, 20, 30)],
+            "dispatchbench_attempts.csv": real("dispatchbench_attempts.csv") + real("dispatchbench_attempts.csv")[:1],
+        }
+        with patch.object(bm, "data", data), patch.object(bm, "table", lambda n: copy.deepcopy(files.get(n)) or real(n)):
             kinds = "".join(bm.block_kinds())
             sub = "".join(bm.block_subscription())
             speed = "".join(bm.block_speed())

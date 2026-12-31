@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 from share import write_inside
 from safe_write import check_input
+import swarm_window as sw
 
 ROOT = Path(__file__).resolve().parents[1] / "research/meshproof"
 repo = ROOT.parents[1]
@@ -258,25 +259,14 @@ def table(name):
 
 
 def swarm_week():
-    """Our own agent jobs over the last seven days in the shared tables: totals by provider, and failures by cause."""
+    """Our own agent jobs over the pages' shared window: each provider's numbers, and failures by cause."""
     daily = table('swarm_daily.csv')
-    last = max(r['date'] for r in daily)
-    first = (date.fromisoformat(last) - timedelta(days=6)).isoformat()
-    by = defaultdict(Counter)
-    for r in daily:
-        if r['date'] >= first:
-            t = by[r['provider']]
-            for k in ('jobs', 'good_jobs', 'builds', 'landed_builds'):
-                t[k] += int(r[k])
-            if r['cost_usd']:
-                t['cost'] += float(r['cost_usd'])
-                t['costed'] += int(r['landed_builds'])
-            by[r['provider']]['paid ' + r['billing']] += int(r['jobs'])
+    first, last = sw.window(daily)
     causes = Counter()
     for r in table('swarm_failures.csv'):
         if first <= r['date'] <= last:
             causes[r['cause']] += int(r['jobs'])
-    return first, last, by, causes
+    return first, last, sw.provider_rows(daily, [], first, last), causes
 
 
 BUSY = 100  # jobs in the week for a provider to be in the open table
@@ -284,23 +274,25 @@ BUSY = 100  # jobs in the week for a provider to be in the open table
 
 def block_swarm():
     first, last, by, causes = swarm_week()
-    speeds = defaultdict(list)
-    for s in json.loads(check_input(repo / 'research/lane-bench/data.json').read_text())['speeds']:
-        speeds[s['provider']].append(s)
-    landed = lambda t: t['landed_builds'] / t['builds'] if t['builds'] else 0
+    # each provider's busiest route, the same rows the lane bench draws
+    speeds = {s['provider']: s for s in sw.speed_rows(table('swarm_speed.csv'), first, last) if s['main']}
+    landed = lambda t: t['build_lands'] / t['build_briefs'] if t['build_briefs'] else 0
+    def money(t):
+        cents = t['cents_per_landed_build']
+        return f"${cents / 100:.3f}" if cents else 'free'
     def cost(t):
-        if t['costed'] < 5:  # one or two landed builds do not make a price
+        if t['cents_per_landed_build'] is None or t['priced_lands'] < 5:  # one or two landed builds do not make a price
             return ''
-        return f"${t['cost'] / t['costed']:.3f}" if t['cost'] else 'free'
+        return ('at least ' if t['cost_basis'] == 'floor' else '') + money(t)
     def rows(items):
         for name, t in items:
-            paid = max((k for k in t if k.startswith('paid ')), key=t.get)[5:]
-            fast = max(speeds.get(name, []), key=lambda s: s['n'], default=None)
-            share = f'<span class="bar" style="width:{60 * landed(t):.1f}%"></span> {100 * landed(t):.0f}%' if t['builds'] else ''
-            yield (f'<tr><th scope="row">{esc(name)} <span class="note">{esc(paid)}</span></th><td>{share}</td><td>{t["jobs"]:,}</td>'
-                   f'<td>{100 * t["good_jobs"] / t["jobs"]:.0f}%</td><td>{cost(t)}</td><td>{f"{fast["median_tps"]:.0f}" if fast else ""}</td></tr>\n')
+            s = speeds.get(name, {})
+            write, whole = (f"{s[k]:.0f}" if s.get(k) else '' for k in ('write_tps', 'median_tps'))
+            share = f'<span class="bar" style="width:{60 * landed(t):.1f}%"></span> {100 * landed(t):.0f}%' if t['build_briefs'] else ''
+            yield (f'<tr><th scope="row">{esc(name)} <span class="note">{esc(t['kind'])}</span></th><td>{share}</td><td>{t["jobs"]:,}</td>'
+                   f'<td>{t["success_pct"]:.0f}%</td><td>{cost(t)}</td><td>{write}</td><td>{whole}</td></tr>\n')
     def lanes(caption, items):
-        heads = ''.join(f'<th scope="col">{h}</th>' for h in ('Provider', 'Builds landed', 'Jobs', 'Jobs that worked', 'Cost per landed build', 'Whole-reply tok/s'))
+        heads = ''.join(f'<th scope="col">{h}</th>' for h in ('Provider', 'Builds landed', 'Jobs', 'Jobs that worked', 'Cost per landed build', 'Writing tok/s', 'Whole-reply tok/s'))
         return f"""<div class="scroll"><table class="bars four"><caption class="sr">{caption}</caption><thead><tr>{heads}</tr></thead>
 <tbody>
 {''.join(rows(items))}</tbody></table></div>"""
@@ -308,7 +300,16 @@ def block_swarm():
     busy = [kv for kv in ranked if kv[1]['jobs'] >= BUSY]
     rest = [kv for kv in ranked if kv[1]['jobs'] < BUSY]
     jobs, good, failed = sum(t['jobs'] for t in by.values()), sum(t['good_jobs'] for t in by.values()), sum(causes.values())
-    paying = min((kv for kv in busy if kv[1]['costed'] >= 20 and kv[1]['cost']), key=lambda kv: kv[1]['cost'] / kv[1]['costed'])
+    # the lane bench's pick: several names when the gap between them is within chance
+    lowest = sorted((kv for kv in by.items() if kv[1]['about_lowest']), key=lambda kv: kv[1]['cents_per_landed_build'])
+    names = ' and '.join(esc(name) for name, _ in lowest)
+    if len(lowest) == 1:
+        cheap = f" {names} was the cheapest paid route we keep, at {money(lowest[0][1])} per landed build."
+    elif lowest:
+        cheap = f" {names} were the cheapest paid routes we keep, too close to rank, at {money(lowest[0][1])} to {money(lowest[-1][1])} per landed build."
+    else:
+        cheap = ''
+    floor = ' “At least” means our usage readings do not cover every day, so the real cost is higher.' if any(cost(t).startswith('at least') for t in by.values()) else ''
     top = max(causes.values())
     why = ''.join(f'<tr><th scope="row">{esc(c[0].upper() + c[1:])}</th><td><span class="bar" style="width:{60 * n / top:.1f}%"></span> {n:,}</td><td>{f"{100 * n / failed:.0f}%" if n / failed >= .005 else "under 1%"}</td></tr>\n' for c, n in causes.most_common())
     more = f"""
@@ -317,13 +318,13 @@ def block_swarm():
 </details>""" if rest else ''
     yield f"""<section id="swarm">
 <h2>How they did on our own jobs</h2>
-<p>Our agents ran {jobs:,} coding, review and reading jobs through these providers from {short_day(first)} to {day(last)}, and {100 * good / jobs:.0f}% worked. {esc(busy[0][0])} landed the largest share of its builds, {100 * landed(busy[0][1]):.0f}%. {esc(paying[0])} was the cheapest paid route, at {cost(paying[1])} per landed build.</p>
+<p>Our agents ran {jobs:,} coding, review and reading jobs through these providers from {short_day(first)} to {day(last)}, and {100 * good / jobs:.0f}% worked. {esc(busy[0][0])} landed the largest share of its builds, {100 * landed(busy[0][1]):.0f}%.{cheap}</p>
 {lanes('Our agent jobs by provider: builds landed, jobs, jobs that worked, cost and speed', busy)}{more}
 <h3>Why jobs failed</h3>
 <table class="bars four"><caption class="sr">Failed jobs by cause</caption><thead><tr><th scope="col">Cause</th><th scope="col">Jobs</th><th scope="col">Share of failures</th></tr></thead>
 <tbody>
 {why}</tbody></table>
-<p>A build has landed when its code was merged. Speed is the median over the last week on each provider's busiest model. A blank cell has too little data to measure. <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
+<p>A build has landed when its code was merged. Both speeds are medians over the last week on each provider's busiest route. Writing speed is output and reasoning tokens over the time the model spent writing them, in replies with no tool call. Whole-reply speed also counts the wait for the first token and tool runs. A blank cell has too little data to measure.{floor} <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
 </section>"""
 
 
@@ -400,7 +401,7 @@ def block_matched():
 <thead><tr><th scope="col">Model</th><th scope="col">Median discount</th><th scope="col">Offers</th><th scope="col">Sellers</th></tr></thead>
 <tbody>
 {offers}</tbody></table>
-<p>{link(data['catalog'], 'OpenRouter catalog')} and {link(data['market'], 'Surplus market')}, read {read}, {esc(data['catalogUTC'][11:])} UTC. The earlier Opus 5.5 quote was read at {esc(data['earlierUTC'][11:])} UTC.</p>
+<p>{link(data['catalog'], 'OpenRouter catalog')} and {link(data['market'], 'Surplus market')}, read {read}, {read_times()}. The earlier Opus 5.5 quote was read at {esc(data['earlierUTC'][11:])} UTC.</p>
 </details>
 </section>"""
 
@@ -445,25 +446,130 @@ def block_paid():
 </section>"""
 
 
+def subscription_runs():
+    """subscription_runs.csv with each run's quota used and its CA$ cost."""
+    runs = table('subscription_runs.csv')
+    for r in runs:
+        for k in ('calls', 'input_tokens', 'output_tokens', 'weekly_pct_before', 'weekly_pct_after'):
+            r[k] = int(r[k])
+        r['points'] = r['weekly_pct_before'] - r['weekly_pct_after']
+        r['tokens'] = r['input_tokens'] + r['output_tokens']
+        r['cad'] = float(r['monthly_cad']) * 12 / 52 * r['points'] / 100
+        r['name'] = model_name(r['model']).split()[-1]
+    return runs
+
+
+def attempts():
+    rows = table('dispatchbench_attempts.csv')
+    for a in rows:
+        a['tried'] = int(a['tried'])
+        a['per_try'] = f'${float(a["total_usd"]) / a["tried"]:.4f}'
+        a['seconds'] = float(a['median_seconds'])
+    return rows
+
+
 def block_subscription():
-    cad = data['monthlyCAD']
-    week = cad * 12 / 52
-    prices = [week * (q['weeklyPct'][0] - q['weeklyPct'][1]) / 100 / (q['tokens'] / 1e6) for q in data['quota']]
+    runs = subscription_runs()
+    per_m = sum(r['cad'] / (r['tokens'] / 1e6) for r in runs) / len(runs)
     yield f"""<section id="subscription">
 <h2>What a subscription works out to</h2>
-<p>Google AI Pro costs CA${esc(str(cad))} a month. {count_word(len(prices), True)} Gemini 4 runs put its tokens at about CA${sum(prices) / len(prices):.2f} per 1M. <a href="../inference-prices/">Runs and method</a>.</p>
+<p>{esc(runs[0]['plan'])} costs CA${esc(runs[0]['monthly_cad'])} a month. {count_word(len(runs), True)} Gemini 4 runs put its tokens at about CA${per_m:.2f} per 1M. <a href="../inference-prices/">Runs and method</a>.</p>
 </section>"""
+
+
+def all_passed(rows):
+    return all(str(a['passed']) == str(a['tried']) for a in rows)
 
 
 def block_speed():
-    tries = data['attempts']
-    cost = lambda a: f'${a["totalUSD"] / a["tried"]:.4f}'
-    slow, fast = (pick(tries, key=lambda a: a['medianSeconds']) for pick in (max, min))
-    rest = ''.join(f' {esc(a["model"])} took {a["medianSeconds"]:.1f} s at {cost(a)}.' for a in tries if a not in (slow, fast))
+    tries = attempts()
+    slow, fast = (pick(tries, key=lambda a: a['seconds']) for pick in (max, min))
+    rest = ''.join(f' {esc(a["model"])} took {a["seconds"]:.1f} s at {a["per_try"]}.' for a in tries if a not in (slow, fast))
+    solved = (f"All {count_word(len(tries))} models solved the same {slow['tried']} Python problems on the first try." if all_passed(tries) else
+              names(f"{esc(a['model'])} solved {esc(a['passed'])} of {a['tried']}" for a in tries) + ' Python problems on the first try.')
     yield f"""<section id="speed">
 <h2>Speed and correctness</h2>
-<p>All {count_word(len(tries))} models solved the same {esc(str(slow['tried']))} Python problems on the first try. {esc(slow['model'])} took a median {slow['medianSeconds']:.0f} s at {cost(slow)} a try. {esc(fast['model'])} took {fast['medianSeconds']:.1f} s at {cost(fast)}.{rest} Costs are API-price equivalents. <a href="../inference-prices/">All {count_word(len(tries))} compared</a>, with {link(data['bench'], 'raw results')}.</p>
+<p>{solved} {esc(slow['model'])} took a median {slow['seconds']:.0f} s at {slow['per_try']} a try. {esc(fast['model'])} took {fast['seconds']:.1f} s at {fast['per_try']}.{rest} Costs are API-price equivalents. <a href="../inference-prices/">All {count_word(len(tries))} compared</a>, with {link(slow['source'], 'raw results')}.</p>
 </section>"""
+
+
+def block_subscription_value():
+    runs = subscription_runs()
+    plan, monthly = esc(runs[0]['plan']), esc(runs[0]['monthly_cad'])
+    per_m = [r['cad'] / (r['tokens'] / 1e6) for r in runs]
+    n = len(runs)
+    same = len({r['points'] for r in runs}) == 1
+    used = (f"Each used {count_word(runs[0]['points'])} percentage points" if same else
+            f"They used {names(str(r['points']) for r in runs)} percentage points")
+    worked = (f"× {runs[0]['points']}% gives about CA${runs[0]['cad']:.3f} per run." if same else
+              f"× {names(f'{r['points']}%' for r in runs)} gives about {names(f'CA${r['cad']:.3f}' for r in runs)} per run.")
+    rows = ''.join(f'<tr><td>{esc(r["name"])}</td><td>{r["calls"]}</td><td>{r["cad"] / r["calls"]:.4f}</td><td>{m:.2f}</td></tr>\n' for r, m in zip(runs, per_m))
+    spent = ' '.join(f"{esc(r['name'])} used {r['input_tokens']:,} input and {r['output_tokens']:,} output tokens on {day(r['date']) if i == 0 else short_day(r['date'])}."
+                     for i, r in enumerate(runs))
+    efforts = {r['effort'] for r in runs}
+    effort = (f"{'Both' if n == 2 else 'All'} ran at {esc(runs[0]['effort'])} effort." if len(efforts) == 1 else
+              ' '.join(f"{esc(r['name'])} ran at {esc(r['effort'])} effort." for r in runs))
+    first = {}
+    for p in sorted(table('prices.csv'), key=lambda p: p['read_utc']):
+        first.setdefault((p['service'], p['model']), p)
+    def cost(r, service):
+        p = first[service, r['model']]
+        return (r['input_tokens'] * float(p['in_usd']) + r['output_tokens'] * float(p['out_usd'])) / 1e6
+    at = first['Surplus', runs[0]['model']]['read_utc']
+    quoted = ' '.join(
+        (f"At the {short_day(at[:10])}, {at[11:16]} UTC quotes, treating all input as uncached, the {esc(r['name'])} run would cost US${cost(r, 'Surplus'):.2f} on Surplus or US${cost(r, 'OpenRouter'):.2f} on OpenRouter."
+         if i == 0 else f"{esc(r['name'])} would cost US${cost(r, 'Surplus'):.2f} or US${cost(r, 'OpenRouter'):.2f}, respectively.")
+        for i, r in enumerate(runs))
+    yield f"""<div>
+<h2 class="ds-title">Subscription value</h2>
+<p class="ds-lede">{plan} worked out to about CA${sum(per_m) / n:.2f} per million tokens on {count_word(n)} DispatchBench runs. {used} of weekly quota on a CA${monthly} monthly plan.</p>
+</div>
+<div>
+<table class="table" aria-label="Estimated subscription cost in Canadian dollars">
+<thead><tr><th><strong>Gemini 4</strong></th><th><strong>Calls</strong></th><th><strong>CA$/call</strong></th><th><strong>CA$/1M</strong></th></tr></thead>
+<tbody>
+{rows}</tbody>
+</table>
+<details>
+<summary>How we valued the quota</summary>
+<p>CA${monthly} × 12 months ÷ 52 weeks {worked} We divided by the calls or the reported input plus output tokens, counting each field once.</p>
+<p>{spent} {effort}</p>
+<p>{quoted}</p>
+<p>The account was shared and quota readings vary by about a point. Unused quota raises the effective cost.</p>
+<a href="{esc(runs[0]['source'])}">DispatchBench quota notes</a>
+</details>
+</div>"""
+
+
+def block_tests():
+    tries = attempts()
+    cheap = min(tries, key=lambda a: float(a['total_usd']) / a['tried'])
+    slow = max(tries, key=lambda a: a['seconds'])
+    who = (f"{esc(cheap['short_name'])} cost the least per attempt and took the longest." if cheap is slow else
+           f"{esc(cheap['short_name'])} cost the least per attempt and {esc(slow['short_name'])} took the longest.")
+    n, problems = len(tries), tries[0]['tried']
+    passed = (f"All {count_word(n)} models passed the same {problems} Python problems on the first attempt." if all_passed(tries) else
+              names(f"{esc(a['model'])} passed {esc(a['passed'])} of {a['tried']}" for a in tries) + ' Python problems on the first attempt.')
+    rows = ''.join(f'<tr><td>{esc(a["model"])}</td><td>{esc(a["passed"])}/{a["tried"]}</td><td>{a["per_try"][1:]}</td><td>{a["seconds"]:.1f} s</td></tr>\n' for a in tries)
+    ran = names(f"{esc(a['short_name'])} {'ran ' if i == 0 else ''}on {short_day(a['date']) if i < n - 1 else day(a['date'])}" for i, a in enumerate(tries))
+    by_effort = defaultdict(list)
+    for a in tries:
+        if a['effort']:
+            by_effort[a['effort']].append(esc(a['short_name']))
+    efforts = ''.join(f" {names(who_)} used {esc(e)} effort." for e, who_ in by_effort.items())
+    yield f"""<div>
+<h2 class="ds-title">What passed?</h2>
+<p class="ds-lede">Price is only half the choice, so we also checked answers. These runs tested models independently of the two routers.</p>
+<p class="ds-lede">{passed} {who} A lower price alone tells us little about correctness or speed.</p>
+</div>
+<div class="ds-stack">
+<table class="table" aria-label="First attempts on {problems} DispatchBench problems per model">
+<thead><tr><th><strong>Model</strong></th><th><strong>Passed</strong></th><th><strong>USD/try</strong></th><th><strong>Median</strong></th></tr></thead>
+<tbody>
+{rows}</tbody>
+</table>
+<p class="ds-muted"><a href="{esc(tries[0]['source'])}">DispatchBench</a> mean API cost equivalents for problems 1–{problems}, repeat one. {ran}.{efforts}</p>
+</div>"""
 
 
 def block_kinds():
@@ -512,6 +618,16 @@ def price_rows():
     return sorted(data['prices'] + data['crossovers'], key=lambda r: -below(r['offerUSD'], r['listUSD']))
 
 
+def read_times():
+    """When the current list and offer rows were read on the catalog day, as "07:40–07:42 UTC"."""
+    on, models, last = data['catalogUTC'][:10], {r['model'] for r in price_rows()}, {}
+    for r in sorted(table('prices.csv'), key=lambda r: r['read_utc']):
+        if r['service'] in ('OpenRouter', 'Surplus') and r['model'] in models and r['read_utc'][:10] == on:
+            last[r['service'], r['model']] = r['read_utc'][11:16]
+    times = sorted(set(last.values())) or [data['catalogUTC'][11:]]
+    return esc(times[0] if len(times) == 1 else f'{times[0]}–{times[-1]}') + ' UTC'
+
+
 def block_price_lede():
     rows = price_rows()
     lead = next(r for r in rows if r['model'] == LEAD)
@@ -557,7 +673,11 @@ def block_quotes():
     share = lambda x: f'{x:.0f}%' if x < 99.5 else f'{x:.1f}%'
     moves = ''.join(f'<tr><td>{esc(model_name(m))}</td>' + ''.join(f'<td>{share(past[m][d])}</td>' if d in past[m] else '<td></td>' for d in days) + '</tr>\n'
                     for m in sorted(first, key=lambda m: -past[m][days[0]]))
-    read = f"{day(data['catalogUTC'][:10])}, {data['catalogUTC'][11:]} UTC"
+    read = f"{day(data['catalogUTC'][:10])}, {read_times()}"
+    early = sorted((r for r in table('prices.csv') if r['service'] == 'Surplus' and r['model'] == 'anthropic/claude-opus-5.5'),
+                   key=lambda r: r['read_utc'])[:2]
+    short = lambda x: x if len(x) <= 5 else f'{float(x):.3g}'
+    was, then = (f"{short(r['in_usd'])} / {short(r['out_usd'])} at {r['read_utc'][11:16]} UTC" for r in early)
     yield f"""<div>
 <h2 class="ds-title">Router quotes</h2>
 <p class="ds-lede">Each pair shows input / output in USD per million tokens. We matched model names at the base rate for uncached text, before fees.</p>
@@ -576,13 +696,13 @@ def block_quotes():
 <tbody>
 {moves}</tbody>
 </table>
-<p class="ds-muted">On 12 Dec the best Opus 5.5 offer went from 0.415 / 2.077 at 14:09 UTC to 1.19 / 5.95 at 15:14 UTC. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
+<p class="ds-muted">On {short_day(early[0]['read_utc'][:10])} the best Opus 5.5 offer went from {was} to {then}. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
 </div>"""
 
 
 prices_page = ROOT.parent / 'inference-prices/index.html'
 PAGE_BLOCKS = {
-    prices_page: {'price-lede': block_price_lede, 'quotes': block_quotes},
+    prices_page: {'price-lede': block_price_lede, 'quotes': block_quotes, 'subscription': block_subscription_value, 'tests': block_tests},
     page: {'gas': block_gas},
     routers_page: {'answer': block_answer, 'chart': block_chart, 'swarm': block_swarm, 'table': block_table, 'providers': block_providers,
                    'features': block_copy, 'kinds': block_kinds,
@@ -619,6 +739,8 @@ def synced(text):
                           lambda m: f'prices for {display} and {words} models on the Surplus market', text)
     text = re.sub(r'(Surplus and OpenRouter prices for )(?:[a-z]+|\d+)( models)',
                   lambda m: m[1] + count_word(len(data['prices']) + len(data['crossovers'])) + m[2], text)
+    if 'DispatchBench results on' in text:
+        text = re.sub(r'(DispatchBench results on )\d+( Python problems)', lambda m: m[1] + str(attempts()[0]['tried']) + m[2], text)
     if 'kinds of seller' in text:
         kinds = count_word(len(data.get('classes') or []), True)
         text = re.sub(r'(?:[A-Za-z]+|\d+) kinds of seller', f'{kinds} kinds of seller', text)

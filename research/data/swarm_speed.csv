@@ -1,149 +1,133 @@
-date,provider,model,route,runs,median_tps,p90_tps
-2026-12-17,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,9,70.1,90.4
-2026-12-17,Savant + SubQ,subq-savant-1.4,regular,4,101.1,108.9
-2026-12-18,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,305,68.3,111.7
-2026-12-18,Devin,deepseek-v4.1-flash,regular,2,49.3,63.0
-2026-12-18,Devin,subq-savant-1.4,regular,1,43.0,43.0
-2026-12-18,Hamster,deepseek-v4.1-flash,regular,1,94.9,94.9
-2026-12-18,OpenCode Free,deepseek-v4.1-flash,regular,32,68.4,132.0
-2026-12-18,Savant + SubQ,deepseek-v4.1-flash,regular,1,159.2,159.2
-2026-12-18,Savant + SubQ,subq-savant-1.4,regular,70,60.7,78.4
-2026-12-19,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,37,76.8,112.9
-2026-12-19,OpenCode Free,deepseek-v4.1-flash,regular,4,117.6,201.1
-2026-12-20,Command Code,deepseek-v4.1-flash,regular,12,56.4,77.2
-2026-12-20,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,144,74.4,108.0
-2026-12-20,Fireworks,deepseek-v4.1-flash,regular,3,124.8,194.0
-2026-12-20,Fireworks,deepseek-v4.1-flash,ultra fast,136,268.1,616.0
-2026-12-20,Hamster,particle-1,regular,1,774.6,774.6
-2026-12-20,OMP,deepseek-v4.1-flash,regular,39,127.0,179.6
-2026-12-20,OMP,deepseek-v4.1-flash,ultra fast,1,184.5,184.5
-2026-12-20,OpenCode Free,deepseek-v4.1-flash,regular,8,78.4,121.4
-2026-12-20,OpenDesign,deepseek-v4.1-flash,regular,11,72.3,138.7
-2026-12-20,Prime Free,intellect-4-free,regular,6,124.3,126.7
-2026-12-20,Prime Paid,intellect-4,regular,15,118.3,163.8
-2026-12-20,Savant + SubQ,deepseek-v4.1-flash,regular,1,70.2,70.2
-2026-12-20,Savant + SubQ,subq-savant-1.4,regular,26,55.5,80.0
-2026-12-20,Vercel,deepseek-v4.1-flash,regular,31,130.1,194.0
-2026-12-21,Claude API (Haiku),claude-haiku-5-5,regular,36,156.4,205.2
-2026-12-21,Command Code,deepseek-v4.1-flash,regular,153,44.0,75.7
-2026-12-21,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,1,54.5,54.5
-2026-12-21,Devin,deepseek-v4.1-flash,regular,1,49.5,49.5
-2026-12-21,Devin,intellect-4-free,regular,1,52.9,52.9
-2026-12-21,Fireworks,deepseek-v4.1-flash,regular,1,153.5,153.5
-2026-12-21,Fireworks,deepseek-v4.1-flash,ultra fast,25,90.6,305.8
-2026-12-21,Hamster,deepseek-v4.1-flash,regular,1,93.7,93.7
-2026-12-21,Hamster,intellect-4-free,regular,2,137.2,164.9
-2026-12-21,Hamster,subq-savant-1.4,regular,1,11.9,11.9
-2026-12-21,OMP,deepseek-v4.1-flash,regular,218,97.3,185.2
-2026-12-21,OpenCode Free,deepseek-v4.1-flash,regular,18,60.1,110.6
-2026-12-21,OpenCode Go,deepseek-v4.1-flash,regular,96,69.1,120.5
-2026-12-21,OpenDesign,deepseek-v4.1-flash,regular,191,65.1,102.1
-2026-12-21,Prime Free,intellect-4-free,regular,90,122.8,160.5
-2026-12-21,Prime Paid,intellect-4,regular,34,89.6,142.2
-2026-12-21,Savant + SubQ,subq-savant-1.4,regular,61,64.6,89.5
-2026-12-21,Vercel,deepseek-v4.1-flash,regular,156,96.8,199.5
-2026-12-22,Claude API (Haiku),claude-haiku-5-5,regular,131,64.3,168.3
-2026-12-22,Command Code,deepseek-v4.1-flash,fast,1,37.2,37.2
-2026-12-22,Command Code,deepseek-v4.1-flash,regular,363,38.1,54.2
-2026-12-22,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,24,59.9,110.5
-2026-12-22,Devin,claude-haiku-5-5,regular,1,167.0,167.0
-2026-12-22,Devin,claude-sonnet-5-6,regular,1,122.8,122.8
-2026-12-22,Devin,deepseek-v4.1-flash,regular,2,71.3,123.3
-2026-12-22,Devin,intellect-4-free,regular,1,168.8,168.8
-2026-12-22,Fireworks,claude-haiku-5-5,regular,1,170.9,170.9
-2026-12-22,Fireworks,deepseek-v4.1-flash,regular,38,80.3,115.8
-2026-12-22,Fireworks,deepseek-v4.1-flash,ultra fast,245,96.0,251.7
-2026-12-22,Fireworks,intellect-4-free,regular,1,35.0,35.0
-2026-12-22,FlyRouter Free,deepseek-v4.1-flash,regular,16,67.2,96.6
-2026-12-22,Hamster,subq-savant-1.4,regular,1,73.0,73.0
-2026-12-22,OMP,deepseek-v4.1-flash,regular,5,136.4,151.0
-2026-12-22,OpenCode Free,deepseek-v4.1-flash,regular,28,66.6,91.0
-2026-12-22,OpenCode Go,deepseek-v4.1-flash,fast,50,112.0,336.5
-2026-12-22,OpenCode Go,deepseek-v4.1-flash,regular,169,82.4,132.6
-2026-12-22,OpenDesign,deepseek-v4.1-flash,regular,78,69.0,85.4
-2026-12-22,Prime Free,intellect-4-free,regular,140,88.0,133.8
-2026-12-22,Savant + SubQ,subq-savant-1.4,regular,229,61.3,86.0
-2026-12-22,Vercel,deepseek-v4.1-flash,regular,416,68.4,132.7
-2026-12-23,Devin,deepseek-v4.1-flash,regular,7,110.5,125.2
-2026-12-23,Fireworks,deepseek-v4.1-flash,regular,621,69.8,108.2
-2026-12-23,Fireworks,subq-savant-1.4,regular,1,99.1,99.1
-2026-12-23,FlyRouter Free,deepseek-v4.1-flash,regular,2,108.0,123.4
-2026-12-23,OpenCode Free,deepseek-v4.1-flash,regular,23,79.0,118.3
-2026-12-23,OpenCode Go,deepseek-v4.1-flash,regular,352,78.7,124.0
-2026-12-23,Prime Free,intellect-4-free,regular,188,89.2,142.0
-2026-12-23,Savant + SubQ,gpt-5.6-luna,regular,1,79.2,79.2
-2026-12-23,Savant + SubQ,subq-plain,regular,5,104.4,205.5
-2026-12-23,Savant + SubQ,subq-savant-1.4,regular,263,59.0,90.2
-2026-12-24,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,1,90.0,90.0
-2026-12-24,Devin,deepseek-v4.1-flash,flex,4,112.4,130.1
-2026-12-24,Devin,deepseek-v4.1-flash,regular,1,92.0,92.0
-2026-12-24,Fireworks,deepseek-v4.1-flash,flex,305,52.9,95.3
-2026-12-24,Fireworks,deepseek-v4.1-flash,regular,37,62.6,91.3
-2026-12-24,FlyRouter Free,deepseek-v4.1-flash,regular,5,77.0,121.5
-2026-12-24,FlyRouter Free,subq-savant-1.4,regular,1,16.9,16.9
-2026-12-24,OpenCode Free,deepseek-v4.1-flash,flex,1,216.9,216.9
-2026-12-24,OpenCode Free,deepseek-v4.1-flash,regular,85,72.3,111.4
-2026-12-24,Prime Free,intellect-4-free,regular,91,79.2,127.7
-2026-12-24,Savant + SubQ,subq-plain,regular,14,235.4,309.4
-2026-12-24,Savant + SubQ,subq-savant-1.4,regular,2,96.6,109.9
-2026-12-24,Vercel,deepseek-v4.1-flash,regular,155,71.6,149.0
-2026-12-25,Fireworks,deepseek-v4.1-flash,flex,178,41.9,96.7
-2026-12-25,Fireworks,deepseek-v4.1-flash,regular,48,72.9,108.5
-2026-12-25,Fireworks,deepseek-v4.1-flash,ultra fast,188,119.3,417.0
-2026-12-25,OpenCode Free,deepseek-v4.1-flash,regular,57,66.0,109.2
-2026-12-25,Prime Free,deepseek-v4.1-flash,flex,1,88.2,88.2
-2026-12-25,Prime Free,intellect-4-free,regular,212,78.0,125.6
-2026-12-25,Savant + SubQ,subq-plain,regular,39,260.3,280.5
-2026-12-25,Vercel,deepseek-v4.1-flash,regular,812,51.8,131.5
-2026-12-25,Vercel,intellect-4-free,regular,1,90.7,90.7
-2026-12-26,Fireworks,deepseek-v4.1-flash,flex,154,56.2,98.1
-2026-12-26,Fireworks,deepseek-v4.1-flash,regular,134,51.8,94.5
-2026-12-26,Fireworks,deepseek-v4.1-flash,ultra fast,99,83.2,275.0
-2026-12-26,Hy4 Free,hy4-flash-free,regular,1,45.8,45.8
-2026-12-26,OpenCode Free,deepseek-v4.1-flash,regular,39,54.1,112.0
-2026-12-26,Prime Free,claude-sonnet-4.6,regular,1,66.5,66.5
-2026-12-26,Prime Free,intellect-4-free,regular,140,76.8,133.1
-2026-12-26,Savant + SubQ,subq-plain,regular,23,256.2,282.5
-2026-12-26,Vercel,deepseek-v4.1-flash,regular,275,53.6,132.1
-2026-12-27,Command Code,deepseek-v4.1-flash,regular,14,69.5,84.5
-2026-12-27,Fireworks,deepseek-v4.1-flash,flex,110,61.1,102.2
-2026-12-27,Hy4 Free,hy4-flash-free,regular,3,31.1,82.2
-2026-12-27,OpenDesign,deepseek-v4.1-flash,regular,8,83.1,94.8
-2026-12-27,Prime Free,intellect-4-free,fast,1,31.4,31.4
-2026-12-27,Prime Free,intellect-4-free,regular,54,62.9,135.8
-2026-12-27,Vercel,deepseek-v4.1-flash,regular,43,78.1,123.1
-2026-12-28,Command Code,deepseek-v4.1-flash,regular,121,49.2,72.7
-2026-12-28,Fireworks,deepseek-v4.1-flash,flex,27,67.6,85.8
-2026-12-28,Hy4 Free,hy4-flash-free,regular,8,39.5,46.7
-2026-12-28,OMP,deepseek-v4.1-flash,regular,28,98.6,201.9
-2026-12-28,OpenCode Go,deepseek-v4.1-flash,regular,18,68.9,103.0
-2026-12-28,OpenDesign,deepseek-v4.1-flash,regular,84,65.1,101.2
-2026-12-28,Prime Free,intellect-4-free,regular,72,82.4,137.4
-2026-12-28,Vercel,deepseek-v4.1-flash,regular,18,109.2,135.8
-2026-12-29,Big Pickle Free,big-pickle,regular,3,41.1,47.5
-2026-12-29,Command Code,deepseek-v4.1-flash,regular,70,54.9,76.9
-2026-12-29,Fireworks,deepseek-v4.1-flash,flex,101,73.2,127.5
-2026-12-29,Flint Free,flint-v1.1-free,regular,3,58.5,59.6
-2026-12-29,Hy4 Free,hy4-flash-free,regular,5,62.7,66.3
-2026-12-29,Iceman Free,iceman-free,regular,2,48.7,49.0
-2026-12-29,MiMo Free,mimo-v2.6-flash-free,regular,1,38.0,38.0
-2026-12-29,Muse Ember Free,muse-ember-1.1-free,regular,2,121.3,159.3
-2026-12-29,Nemotron Free,nemotron-3.5-lightning-free,regular,4,51.8,58.8
-2026-12-29,Nemotron Super Free,nemotron-3.5-super-vl-free,regular,1,58.5,58.5
-2026-12-29,OMP,deepseek-v4.1-flash,fast,1,14.4,14.4
-2026-12-29,OMP,deepseek-v4.1-flash,regular,176,115.1,231.8
-2026-12-29,OpenCode Go,deepseek-v4.1-flash,regular,66,76.7,118.0
-2026-12-29,OpenDesign,deepseek-v4.1-flash,regular,60,80.3,106.8
-2026-12-29,Prime Free,intellect-4-free,regular,63,94.7,144.9
-2026-12-29,Vercel,deepseek-v4.1-flash,regular,23,110.8,157.1
-2026-12-30,Big Pickle Free,big-pickle,regular,4,48.5,51.7
-2026-12-30,Command Code,deepseek-v4.1-flash,regular,35,53.0,77.8
-2026-12-30,Fireworks,deepseek-v4.1-flash,flex,52,52.9,97.5
-2026-12-30,Flint Free,flint-v1.1-free,regular,4,46.2,58.9
-2026-12-30,Iceman Free,iceman-free,regular,18,45.0,47.7
-2026-12-30,Muse Ember Free,muse-ember-1.1-free,regular,4,112.9,168.1
-2026-12-30,Nemotron Super Free,nemotron-3.5-super-vl-free,regular,3,63.6,66.6
-2026-12-30,OMP,deepseek-v4.1-flash,regular,163,86.9,213.1
-2026-12-30,OpenCode Go,deepseek-v4.1-flash,regular,17,64.6,91.1
-2026-12-30,Prime Free,intellect-4-free,regular,63,84.1,135.2
-2026-12-30,Vercel,deepseek-v4.1-flash,regular,18,95.3,115.6
+date,provider,model,route,runs,median_tps,p90_tps,write_runs,median_write_tps,p90_write_tps,median_ttft_s
+2026-12-17,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,9,70.1,90.4,0,,,
+2026-12-17,Savant + SubQ,subq-savant-1.4,regular,4,101.1,108.9,0,,,
+2026-12-18,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,305,68.3,111.7,0,,,
+2026-12-18,Devin,deepseek-v4.1-flash,regular,2,49.3,63.0,0,,,
+2026-12-18,Devin,subq-savant-1.4,regular,1,43.0,43.0,0,,,
+2026-12-18,OpenCode Free,deepseek-v4.1-flash,regular,32,68.4,132.0,0,,,
+2026-12-18,Savant + SubQ,deepseek-v4.1-flash,regular,1,159.2,159.2,0,,,
+2026-12-18,Savant + SubQ,subq-savant-1.4,regular,70,60.7,78.4,0,,,
+2026-12-19,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,37,76.8,112.9,0,,,
+2026-12-19,OpenCode Free,deepseek-v4.1-flash,regular,4,117.6,201.1,0,,,
+2026-12-20,Command Code,deepseek-v4.1-flash,regular,12,56.4,77.2,0,,,
+2026-12-20,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,144,74.4,108.0,0,,,
+2026-12-20,Fireworks,deepseek-v4.1-flash,ultra fast,136,268.1,616.0,0,,,
+2026-12-20,Hamster,particle-1,regular,1,774.6,774.6,0,,,
+2026-12-20,OMP,deepseek-v4.1-flash,regular,38,132.7,179.6,0,,,
+2026-12-20,OpenCode Free,deepseek-v4.1-flash,regular,8,78.4,121.4,0,,,
+2026-12-20,OpenDesign,deepseek-v4.1-flash,regular,11,72.3,138.7,0,,,
+2026-12-20,Prime Free,intellect-4-free,regular,6,124.3,126.7,0,,,
+2026-12-20,Prime Paid,intellect-4,regular,15,118.3,163.8,0,,,
+2026-12-20,Savant + SubQ,subq-savant-1.4,regular,26,55.5,80.0,0,,,
+2026-12-20,Vercel,deepseek-v4.1-flash,regular,31,130.1,194.0,0,,,
+2026-12-21,Claude API (Haiku),claude-haiku-5-5,regular,36,156.4,205.2,0,,,
+2026-12-21,Command Code,deepseek-v4.1-flash,regular,152,44.1,75.7,0,,,
+2026-12-21,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,1,54.5,54.5,0,,,
+2026-12-21,Devin,deepseek-v4.1-flash,regular,1,49.5,49.5,0,,,
+2026-12-21,Devin,intellect-4-free,regular,1,52.9,52.9,0,,,
+2026-12-21,Fireworks,deepseek-v4.1-flash,ultra fast,25,90.6,305.8,0,,,
+2026-12-21,OMP,deepseek-v4.1-flash,regular,218,97.3,185.2,0,,,
+2026-12-21,OpenCode Free,deepseek-v4.1-flash,regular,18,60.1,110.6,0,,,
+2026-12-21,OpenCode Go,deepseek-v4.1-flash,regular,96,69.1,120.5,0,,,
+2026-12-21,OpenDesign,deepseek-v4.1-flash,regular,191,65.1,102.1,0,,,
+2026-12-21,Prime Free,intellect-4-free,regular,90,122.8,160.5,0,,,
+2026-12-21,Prime Paid,intellect-4,regular,34,89.6,142.2,0,,,
+2026-12-21,Savant + SubQ,subq-savant-1.4,regular,61,64.6,89.5,0,,,
+2026-12-21,Vercel,deepseek-v4.1-flash,regular,156,96.8,199.5,0,,,
+2026-12-22,Claude API (Haiku),claude-haiku-5-5,regular,131,64.3,168.3,0,,,
+2026-12-22,Command Code,deepseek-v4.1-flash,fast,1,37.2,37.2,0,,,
+2026-12-22,Command Code,deepseek-v4.1-flash,regular,363,38.1,54.2,0,,,
+2026-12-22,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,23,59.3,110.5,0,,,
+2026-12-22,Devin,claude-haiku-5-5,regular,1,167.0,167.0,0,,,
+2026-12-22,Devin,claude-sonnet-5-6,regular,1,122.8,122.8,0,,,
+2026-12-22,Devin,deepseek-v4.1-flash,regular,2,71.3,123.3,0,,,
+2026-12-22,Devin,intellect-4-free,regular,1,168.8,168.8,0,,,
+2026-12-22,Fireworks,deepseek-v4.1-flash,regular,38,80.3,115.8,0,,,
+2026-12-22,Fireworks,deepseek-v4.1-flash,ultra fast,245,96.0,251.7,0,,,
+2026-12-22,FlyRouter Free,deepseek-v4.1-flash,regular,16,67.2,96.6,0,,,
+2026-12-22,OMP,deepseek-v4.1-flash,regular,5,136.4,151.0,0,,,
+2026-12-22,OpenCode Free,deepseek-v4.1-flash,regular,28,66.6,91.0,0,,,
+2026-12-22,OpenCode Go,deepseek-v4.1-flash,fast,50,112.0,336.5,0,,,
+2026-12-22,OpenCode Go,deepseek-v4.1-flash,regular,168,81.8,132.6,0,,,
+2026-12-22,OpenDesign,deepseek-v4.1-flash,regular,78,69.0,85.4,0,,,
+2026-12-22,Prime Free,intellect-4-free,regular,140,88.0,133.8,0,,,
+2026-12-22,Savant + SubQ,subq-savant-1.4,regular,229,61.3,86.0,0,,,
+2026-12-22,Vercel,deepseek-v4.1-flash,regular,416,68.4,132.7,0,,,
+2026-12-23,Devin,deepseek-v4.1-flash,regular,7,110.5,125.2,0,,,
+2026-12-23,Fireworks,deepseek-v4.1-flash,regular,621,69.8,108.2,0,,,
+2026-12-23,FlyRouter Free,deepseek-v4.1-flash,regular,2,108.0,123.4,0,,,
+2026-12-23,OpenCode Free,deepseek-v4.1-flash,regular,22,76.3,118.3,0,,,
+2026-12-23,OpenCode Go,deepseek-v4.1-flash,regular,352,78.7,124.0,0,,,
+2026-12-23,Prime Free,intellect-4-free,regular,188,89.2,142.0,0,,,
+2026-12-23,Savant + SubQ,gpt-5.6-luna,regular,1,79.2,79.2,0,,,
+2026-12-23,Savant + SubQ,subq-plain,regular,5,104.4,205.5,0,,,
+2026-12-23,Savant + SubQ,subq-savant-1.4,regular,263,59.0,90.2,0,,,
+2026-12-24,DeepSeek paid (Zen),deepseek-v4.1-flash,regular,1,90.0,90.0,1,169.3,169.3,1.2
+2026-12-24,Devin,deepseek-v4.1-flash,flex,4,112.4,130.1,3,137.8,138.0,1.28
+2026-12-24,Devin,deepseek-v4.1-flash,regular,1,92.0,92.0,1,265.7,265.7,3.27
+2026-12-24,Fireworks,deepseek-v4.1-flash,flex,305,52.9,95.3,144,135.9,298.5,1.66
+2026-12-24,Fireworks,deepseek-v4.1-flash,regular,37,62.6,91.3,17,116.1,175.9,1.43
+2026-12-24,FlyRouter Free,deepseek-v4.1-flash,regular,5,77.0,121.5,5,204.0,217.8,0.91
+2026-12-24,OpenCode Free,deepseek-v4.1-flash,regular,85,72.3,111.4,14,164.9,280.7,1.81
+2026-12-24,Prime Free,intellect-4-free,regular,91,79.2,127.7,32,198.8,220.6,0.42
+2026-12-24,Savant + SubQ,subq-plain,regular,14,235.4,309.4,0,,,
+2026-12-24,Savant + SubQ,subq-savant-1.4,regular,2,96.6,109.9,2,218.9,220.9,0.43
+2026-12-24,Vercel,deepseek-v4.1-flash,regular,155,71.6,149.0,81,189.3,283.0,0.37
+2026-12-25,Fireworks,deepseek-v4.1-flash,flex,178,41.9,96.7,40,137.7,295.9,1.82
+2026-12-25,Fireworks,deepseek-v4.1-flash,regular,48,72.9,108.5,13,163.3,203.1,0.89
+2026-12-25,Fireworks,deepseek-v4.1-flash,ultra fast,188,119.3,417.0,70,1251.5,1662.9,0.69
+2026-12-25,OpenCode Free,deepseek-v4.1-flash,regular,57,66.0,109.2,0,,,
+2026-12-25,Prime Free,intellect-4-free,regular,212,78.0,125.6,41,193.2,214.2,0.45
+2026-12-25,Savant + SubQ,subq-plain,regular,39,260.3,280.5,0,,,
+2026-12-25,Vercel,deepseek-v4.1-flash,regular,812,51.8,131.5,261,143.1,238.9,0.39
+2026-12-26,Fireworks,deepseek-v4.1-flash,flex,154,56.2,98.1,89,135.6,321.8,1.65
+2026-12-26,Fireworks,deepseek-v4.1-flash,regular,134,51.8,94.5,43,138.6,199.7,0.95
+2026-12-26,Fireworks,deepseek-v4.1-flash,ultra fast,99,83.2,275.0,26,1306.7,2234.7,0.78
+2026-12-26,Hy4 Free,hy4-flash-free,regular,1,45.8,45.8,1,167.5,167.5,4.89
+2026-12-26,OpenCode Free,deepseek-v4.1-flash,regular,39,54.1,112.0,0,,,
+2026-12-26,Prime Free,claude-sonnet-4.6,regular,1,66.5,66.5,0,,,
+2026-12-26,Prime Free,intellect-4-free,regular,140,76.8,133.1,40,189.2,231.0,0.39
+2026-12-26,Savant + SubQ,subq-plain,regular,23,256.2,282.5,0,,,
+2026-12-26,Vercel,deepseek-v4.1-flash,regular,275,53.6,132.1,94,164.8,231.0,0.4
+2026-12-27,Command Code,deepseek-v4.1-flash,regular,14,69.5,84.5,14,123.3,136.1,1.27
+2026-12-27,Fireworks,deepseek-v4.1-flash,flex,110,61.1,102.2,106,138.3,287.6,1.54
+2026-12-27,Hy4 Free,hy4-flash-free,regular,3,31.1,82.2,1,168.7,168.7,3.79
+2026-12-27,OpenDesign,deepseek-v4.1-flash,regular,8,83.1,94.8,8,232.7,261.9,1.91
+2026-12-27,Prime Free,intellect-4-free,fast,1,31.4,31.4,1,180.8,180.8,0.43
+2026-12-27,Prime Free,intellect-4-free,regular,54,62.9,135.8,52,182.9,215.6,0.41
+2026-12-27,Vercel,deepseek-v4.1-flash,regular,43,78.1,123.1,41,223.3,500.0,0.4
+2026-12-28,Command Code,deepseek-v4.1-flash,regular,121,49.2,72.7,117,107.8,154.4,1.82
+2026-12-28,Fireworks,deepseek-v4.1-flash,flex,27,67.6,85.8,25,143.4,312.9,1.46
+2026-12-28,Hy4 Free,hy4-flash-free,regular,8,39.5,46.7,8,161.7,186.5,3.34
+2026-12-28,OMP,deepseek-v4.1-flash,regular,28,98.6,201.9,28,618.5,1666.7,0.7
+2026-12-28,OpenCode Go,deepseek-v4.1-flash,regular,18,68.9,103.0,18,214.3,243.6,1.86
+2026-12-28,OpenDesign,deepseek-v4.1-flash,regular,84,65.1,101.2,82,218.5,269.9,2.12
+2026-12-28,Prime Free,intellect-4-free,regular,72,82.4,137.4,66,196.1,231.1,0.41
+2026-12-28,Vercel,deepseek-v4.1-flash,regular,18,109.2,135.8,18,184.6,246.6,0.41
+2026-12-29,Big Pickle Free,big-pickle,regular,3,41.1,47.5,2,164.4,214.2,4.66
+2026-12-29,Command Code,deepseek-v4.1-flash,regular,70,54.9,76.9,66,116.8,182.6,1.64
+2026-12-29,Fireworks,deepseek-v4.1-flash,flex,101,73.2,127.5,96,165.9,297.1,1.49
+2026-12-29,Flint Free,flint-v1.1-free,regular,3,58.5,59.6,1,68.2,68.2,2.12
+2026-12-29,Hy4 Free,hy4-flash-free,regular,5,62.7,66.3,3,256.5,302.3,2.95
+2026-12-29,Iceman Free,iceman-free,regular,2,48.7,49.0,1,130.5,130.5,5.15
+2026-12-29,MiMo Free,mimo-v2.6-flash-free,regular,1,38.0,38.0,1,49.1,49.1,13.36
+2026-12-29,Muse Ember Free,muse-ember-1.1-free,regular,2,121.3,159.3,2,4089.0,5820.9,2.26
+2026-12-29,Nemotron Free,nemotron-3.5-lightning-free,regular,4,51.8,58.8,3,56.6,91.5,0.9
+2026-12-29,Nemotron Super Free,nemotron-3.5-super-vl-free,regular,1,58.5,58.5,1,91.3,91.3,1.89
+2026-12-29,OMP,deepseek-v4.1-flash,fast,1,14.4,14.4,1,407.9,407.9,1.58
+2026-12-29,OMP,deepseek-v4.1-flash,regular,176,115.1,231.8,173,470.3,884.1,0.65
+2026-12-29,OpenCode Go,deepseek-v4.1-flash,regular,66,76.7,118.0,62,251.3,400.0,1.53
+2026-12-29,OpenDesign,deepseek-v4.1-flash,regular,60,80.3,106.8,56,225.6,276.8,2.14
+2026-12-29,Prime Free,intellect-4-free,regular,63,94.7,144.9,50,198.3,228.2,0.39
+2026-12-29,Vercel,deepseek-v4.1-flash,regular,23,110.8,157.1,21,220.2,406.2,0.34
+2026-12-30,Big Pickle Free,big-pickle,regular,4,48.5,51.7,3,61.0,61.6,5.38
+2026-12-30,Command Code,deepseek-v4.1-flash,regular,35,53.0,77.8,33,126.5,179.7,1.73
+2026-12-30,Fireworks,deepseek-v4.1-flash,flex,52,52.9,97.5,48,173.1,347.5,1.51
+2026-12-30,Flint Free,flint-v1.1-free,regular,4,46.2,58.9,1,60.5,60.5,1.65
+2026-12-30,Iceman Free,iceman-free,regular,18,45.0,47.7,17,58.7,64.3,4.57
+2026-12-30,Muse Ember Free,muse-ember-1.1-free,regular,4,112.9,168.1,4,522.2,805.8,1.75
+2026-12-30,Nemotron Super Free,nemotron-3.5-super-vl-free,regular,3,63.6,66.6,2,83.2,93.0,1.4
+2026-12-30,OMP,deepseek-v4.1-flash,regular,163,86.9,213.1,156,443.3,779.7,0.7
+2026-12-30,OpenCode Go,deepseek-v4.1-flash,regular,17,64.6,91.1,16,233.8,3000.0,1.96
+2026-12-30,Prime Free,intellect-4-free,regular,63,84.1,135.2,58,196.0,221.8,0.37
+2026-12-30,Vercel,deepseek-v4.1-flash,regular,18,95.3,115.6,17,189.4,237.6,0.33

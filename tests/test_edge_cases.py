@@ -87,6 +87,25 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertIn("cached_subset exceeds input", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
 
+    def test_nonadditive_daily_refuses_row_with_blank_date(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-12-01,1,10,1,2\n,50,1000,100,50\n")
+            (root / "dispatchbench_requests_daily.csv").write_text(
+                "date,requests,input,cached_subset,output\n2026-12-01,1,10,1,2\n")
+            (root / "delegate_router_daily.csv").write_text(
+                "date,invocations,wrapper_input_tokens,wrapper_output_tokens\n2026-12-01,1,10,2\n")
+            (root / "server_task_runs_daily.csv").write_text(
+                "date,agent,runs,input,cached_input,output\n2026-12-01,claude,1,10,1,2\n")
+            (root / "out.json").write_text("old")
+            p = run("token-usage/nonadditive_daily.py", d, str(root / "out.json"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("not a YYYY-MM-DD date", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual((root / "out.json").read_text(), "old")
+
     def test_nonadditive_daily_accepts_agy_fresh_input_above_cached(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
@@ -709,6 +728,25 @@ class MalformedEncodingAndHugeInput(unittest.TestCase):
                 with self.assertRaises(SystemExit) as cm:
                     check_wren_jobs.main()
                 self.assertIn("check_wren_jobs", str(cm.exception))
+
+    def test_commits_by_project_refuses_symlinked_output_parent(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = root / "outside"
+            (outside / "sub").mkdir(parents=True)
+            (root / "site").mkdir()
+            (root / "site" / "link").symlink_to(outside, target_is_directory=True)
+            (root / "prev.csv").write_text(
+                "project,github_repo,visibility,commits_since_2025-10_total,first_commit_all_history,"
+                "last_commit,commits_all_history_total\n")
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nproj,mine,2026-01-02,claude\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"),
+                    str(root / "site" / "link" / "sub" / "out.csv"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("symlinked directory", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual(list((outside / "sub").iterdir()), [])
 
     def test_commits_by_project_reports_oversized_csv_field(self):
         with tempfile.TemporaryDirectory() as d:

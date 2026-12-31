@@ -6,6 +6,7 @@ const KIND_LABEL = { plan: "Plan", free: "Free", "pay as you go": "Pay as you go
 const KIND_COLOUR = { plan: "var(--chart-1)", free: "var(--chart-3)", "pay as you go": "var(--chart-2)", "trial credit": "var(--chart-4)" };
 const METRIC = {
   good_jobs_per_running_hour: { axis: "good jobs per running hour", speed: "good jobs per running hour" },
+  write_tps: { axis: "writing tokens per second", speed: "writing tokens per second" },
   tokens_per_s: { axis: "whole-reply tokens per second", speed: "whole-reply tokens per second" }
 };
 
@@ -112,7 +113,7 @@ const drawChart = (d) => {
   const L = 46, R = 16, T = 30, B = 54;
   const plotW = width - L - R;
   const plotH = height - T - B;
-  const valueOf = (row) => metric === "tokens_per_s" ? row.tokens_per_s : row.good_jobs_per_running_hour;
+  const valueOf = (row) => row[metric] ?? null;
 
   const rows = d.rows.filter((row) => row.cents_per_good_job !== null);
   const shown = rows.filter((row) => valueOf(row) !== null);
@@ -223,7 +224,8 @@ const drawChart = (d) => {
     `Cost per good job: ${goodCostText(row)}`,
     `Cost per landed build: ${landedCostText(row)}`,
     `Good jobs per running hour: ${fmt(row.good_jobs_per_running_hour)}`,
-    `Whole-reply tok/s: ${row.tokens_per_s === null ? "not measured" : fmt(row.tokens_per_s, 0)}`
+    `Writing tok/s: ${speedText(row.write_tps, row.speed_route) || "not measured"}`,
+    `Whole-reply tok/s: ${speedText(row.tokens_per_s, row.speed_route) || "not measured"}`
   ].join("\n");
 
   for (const item of placed) {
@@ -316,35 +318,45 @@ const drawAnswer = (d) => {
   if (!lowest.length) return;
   const kept = d.rows.filter((row) => row.verdict === "Keep");
   const strong = (text) => Object.assign(document.createElement("strong"), { textContent: text });
+  const make = (tag, ...parts) => {
+    const node = document.createElement(tag);
+    node.append(...parts);
+    return node;
+  };
   const plansOn = (basis) => d.rows.filter((row) => row.cost_basis === basis);
   const range = (key) => {
     const [low, high] = [Math.min, Math.max].map((pick) => costText(pick(...lowest.map((row) => row[key]))));
     return low === high ? low : `${low} to ${high}`;
   };
   const even = lowest.filter((row) => row.cost_basis === "even");
-  document.getElementById("answer").replaceChildren(
-    `For anyone choosing a model provider for coding agents: over the ${d.window}, `, strong(listed(lowest)),
-    ` had the cheapest landed builds of the paid providers we keep and could price${lowest.length > 1 ? ". They are about equal: the gaps are too small to rank them" : ""}. A landed build, one we merged, cost `,
-    strong(range("cents_per_landed_build")), ". A good job, one that left usable work, cost ", strong(range("cents_per_good_job")),
-    `.${even.length ? ` For ${listed(even)}, that holds only if the plan lasts the month.` : ""}`);
+  const answer = make("p", "Among paid providers we keep and could price, ", strong(listed(lowest)), " had the cheapest landed builds. ",
+    lowest.length > 1 ? "They are about equal: the gaps are too small to rank them. " : "",
+    "A landed build, one we merged, cost ", strong(range("cents_per_landed_build")), ".",
+    even.length ? ` For ${listed(even)}, that assumes the plan lasts the month.` : "");
+  const terms = make("p", "A good job left usable work, and cost ", strong(range("cents_per_good_job")),
+    `. A provider is a service that ran our jobs. Data: ${d.window}.`);
+  answer.className = "art-lede";
+  document.getElementById("answer").replaceChildren(answer, terms);
 
-  const picks = [];
+  const picks = [], more = [];
   const metered = plansOn("used"), partly = plansOn("floor");
-  if (metered.length) picks.push(["Flat plans: ", `${listed(metered)} ${metered.length > 1 ? "are each charged for the allowance they used" : "is charged for the allowance it used"}, not for ${dayCount(d)} days of a month.`]);
-  for (const row of partly) picks.push([`${row.provider}: `, `our readings do not cover the whole window, so its cost is ${landedCostText(row)} a landed build${row.cents_per_landed_build_max ? `, and could be up to ${costText(row.cents_per_landed_build_max)}` : ""}.`]);
+  const plans = [];
+  if (metered.length) plans.push(`We charge ${listed(metered)} for the allowance used, not for ${dayCount(d)} days of a month.`);
+  if (partly.length) plans.push(`${listed(partly)} ${partly.length > 1 ? "show" : "shows"} only "at least" costs.`);
+  if (plans.length) picks.push(["Plans: ", `A plan is a flat price. ${plans.join(" ")}`]);
+  for (const row of partly) more.push([`${row.provider}: `, `our readings miss part of the window. Its cost is ${landedCostText(row)} a landed build.`]);
   const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best);
-  picks.push(["Speed: ", `${lowest.map((row) => `${row.provider} did ${fmt(row.good_jobs_per_running_hour)}`).join(", ")} good jobs per hour of run time.${lowest.includes(fastest)
-    ? "" : ` Of the providers we keep, ${fastest.provider} did the most, ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${goodCostText(fastest)} each`}.`}`]);
+  picks.push(["Speed: ", `${lowest.map((row) => `${row.provider} did ${fmt(row.good_jobs_per_running_hour)} good jobs per running hour.`).join(" ")}${lowest.includes(fastest)
+    ? "" : ` ${fastest.provider} did the most we keep: ${fmt(fastest.good_jobs_per_running_hour)}.${fastest.cents_per_good_job === null ? "" : ` Each good job cost ${goodCostText(fastest)}.`}`}`]);
   const free = kept.filter((row) => row.kind === "free");
-  if (free.length) picks.push(["Free: ", `${free.map((row) => `${row.provider} (${fmt(row.land_pct, 0)}%)`).join(" and ")} cleared our bar: at least 20% of builds landed.`]);
-  document.getElementById("picks").replaceChildren(...picks.map(([label, text]) => {
-    const item = document.createElement("li");
-    item.append(strong(label), text);
-    return item;
-  }));
+  if (free.length) picks.push(["Free: ", `${free.length > 2 ? "several free providers" : listed(free)} cleared our bar. At least 20% of builds landed.`]);
+  for (const row of free) more.push([`${row.provider}: `, `free, and ${fmt(row.land_pct, 0)}% of its builds landed.`]);
+  const items = (list) => list.map(([label, text]) => make("li", strong(label), text));
+  document.getElementById("picks").replaceChildren(...items(picks));
+  document.getElementById("picks-more").replaceChildren(...items(more));
 
   const example = lowest[0];
-  document.getElementById("example").textContent = `So ${example.provider} shows ${fmt(example.success_pct, 0)}% success (${fmt(example.good_jobs, 0)} of ${fmt(example.jobs, 0)} jobs) but ${fmt(example.land_pct, 0)}% landed (${fmt(example.build_lands, 0)} of ${fmt(example.build_briefs, 0)} builds).`;
+  document.getElementById("example").textContent = `${example.provider} shows ${fmt(example.success_pct, 0)}% success. That is ${fmt(example.good_jobs, 0)} of ${fmt(example.jobs, 0)} jobs. Yet ${fmt(example.land_pct, 0)}% of its builds landed. That is ${fmt(example.build_lands, 0)} of ${fmt(example.build_briefs, 0)}.`;
 };
 
 const drawTable = (d) => {
@@ -358,7 +370,8 @@ const drawTable = (d) => {
     { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
     { label: "Builds landed", value: (row) => `${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)}`, num: true },
     { label: "Landed %", value: (row) => row.land_pct === null ? "" : `${fmt(row.land_pct, 0)}%`, num: true },
-    { label: "Whole-reply tok/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true }
+    { label: "Writing tok/s", value: (row) => speedText(row.write_tps, row.speed_route), num: true },
+    { label: "Whole-reply tok/s", value: (row) => speedText(row.tokens_per_s, row.speed_route), num: true }
   ];
   const group = (label) => {
     const tr = document.createElement("tr");
@@ -427,23 +440,25 @@ const drawSettings = (d) => {
 };
 
 const SPEED_COLOURS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
-const speedNum = (value) => Number(value).toLocaleString("en-US", { maximumFractionDigits: 1 });
+const speedNum = (value) => Number(value).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const speedText = (value, route) => value === null || value === undefined ? "" : `${speedNum(value)} (${route})`;
 
 const drawSpeed = (d) => {
   speedHost.replaceChildren();
+  // writing speed is the bar; a route without enough timed replies sorts last and shows only its whole-reply number
   const rows = (d.speeds || []).slice().sort(
-    (a, b) => b.median_tps - a.median_tps || a.provider.localeCompare(b.provider) || a.tier.localeCompare(b.tier));
+    (a, b) => (b.write_tps ?? 0) - (a.write_tps ?? 0) || b.median_tps - a.median_tps || a.provider.localeCompare(b.provider) || a.tier.localeCompare(b.tier));
   if (!rows.length) {
-    speedHost.textContent = "Route speeds are not in this data; the orchestrator regenerates data.json.";
+    speedHost.textContent = "Route speeds are not available right now.";
     return;
   }
   const colourOf = new Map();
   for (const row of rows) {
     if (!colourOf.has(row.provider)) colourOf.set(row.provider, SPEED_COLOURS[colourOf.size % SPEED_COLOURS.length]);
   }
-  const top = Math.max(...rows.map((row) => row.p90_tps)) * 1.06 || 1;
+  const top = Math.max(...rows.map((row) => row.write_p90 ?? 0)) * 1.06 || 1;
   const pct = (value) => `${Math.min(100, (value / top) * 100)}%`;
-  const fastest = rows[0];
+  const fastest = rows[0].write_tps ? rows[0] : null;
   for (const row of rows) {
     // Ultra Fast has its own hue; the provider slot is still taken so other rows keep their colour.
     const colour = row.tier === "ultra fast" ? "var(--tier-ultra)" : colourOf.get(row.provider);
@@ -465,23 +480,30 @@ const drawSpeed = (d) => {
     wrap.append(label);
     const track = document.createElement("div");
     track.className = "speed-track";
-    const bar = document.createElement("div");
-    bar.className = "speed-bar";
-    bar.style.width = pct(row.median_tps);
-    bar.style.background = colour;
-    track.append(bar);
-    if (row.p90_tps > row.median_tps) {
-      const ext = document.createElement("div");
-      ext.className = "speed-ext";
-      ext.style.left = pct(row.median_tps);
-      ext.style.width = pct(row.p90_tps - row.median_tps);
-      ext.style.background = colour;
-      track.append(ext);
+    if (row.write_tps) {
+      const bar = document.createElement("div");
+      bar.className = "speed-bar";
+      bar.style.width = pct(row.write_tps);
+      bar.style.background = colour;
+      track.append(bar);
+      if (row.write_p90 > row.write_tps) {
+        const ext = document.createElement("div");
+        ext.className = "speed-ext";
+        ext.style.left = pct(row.write_tps);
+        ext.style.width = pct(row.write_p90 - row.write_tps);
+        ext.style.background = colour;
+        track.append(ext);
+      }
     }
     wrap.append(track);
     const nums = document.createElement("div");
     nums.className = "speed-nums";
-    nums.textContent = `${speedNum(row.median_tps)} – ${speedNum(row.p90_tps)}`;
+    const writing = document.createElement("div");
+    writing.textContent = row.write_tps ? `writing ${speedNum(row.write_tps)} – ${speedNum(row.write_p90)}` : "writing not measured";
+    const whole = document.createElement("div");
+    whole.className = "speed-whole";
+    whole.textContent = `whole reply ${speedNum(row.median_tps)}`;
+    nums.append(writing, whole);
     wrap.append(nums);
     speedHost.append(wrap);
   }
@@ -495,7 +517,7 @@ const drawSpeed = (d) => {
     speedLegend.append(item);
   }
   speedHost.setAttribute("role", "group");
-  speedHost.setAttribute("aria-label", `${rows.length} routes, sorted by median whole-reply tokens per second, fastest first.`);
+  speedHost.setAttribute("aria-label", `${rows.length} routes, sorted by median writing tokens per second, fastest first.`);
 };
 
 const drawNotes = (d) => {
@@ -550,6 +572,14 @@ document.addEventListener("focusin", (event) => {
 }, { signal });
 document.addEventListener("focusout", (event) => { if (targetOf(event)) hideTip(); }, { signal });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") hideTip(); }, { signal });
+
+// A contents link to a closed section should open it.
+const openTarget = () => {
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target?.tagName === "DETAILS") target.open = true;
+};
+window.addEventListener("hashchange", openTarget, { signal });
+openTarget();
 
 for (const button of buttons) {
   button.addEventListener("click", () => setMetric(button.dataset.metric), { signal });
