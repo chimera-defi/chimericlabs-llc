@@ -18,6 +18,44 @@ BOTS = ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot")
 SM = "http://www.sitemaps.org/schemas/sitemap/0.9"
 RSSALT = re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*alternate[^"']*["'])(?=[^>]*type\s*=\s*["']application/rss\+xml["'])[^>]*>""", re.I)
 LDJSON = re.compile(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>""", re.I)
+DATASET_LD = re.compile(r"""<script\b[^>]*\bid\s*=\s*["']?dataset-ld["']?[^>]*>""", re.I)
+DATASET_FILES = {
+    "research/lane-bench": ("data.json", "lane_bench.tsv"),
+    "research/image-model-bench": (
+        "code/concurrency_results.json", "code/film-frames-ledger.json", "code/models.csv", "code/models.json",
+        "code/recheck.json", "code/ref_results.json", "code/results.json", "code/results2.json",
+        "code/results3.json", "code/results4.json", "code/results5.json", "code/results6.json", "code/scores.json",
+    ),
+    "research/video-model-bench": (
+        "code/native_resolution.json", "code/prompts.json", "code/video_results.json", "code/video_scores.json",
+    ),
+    "research/inference-prices": ("../data/prices.csv",),
+    "research/routers": (
+        "../data/prices.csv", "../data/swarm_daily.csv", "../data/swarm_failures.csv", "../meshproof/data.json",
+    ),
+    "research/agent-swarm-map": (
+        "data/commits.js", "data/data.js", "data/flow.js", "data/places.js", "data/replay.js", "data/work.js",
+    ),
+}
+MIME = {".json": "application/json", ".csv": "text/csv", ".tsv": "text/tab-separated-values",
+        ".js": "application/javascript", ".geojson": "application/geo+json", ".ndjson": "application/x-ndjson"}
+def dataset_payload(p, root, url, base, head, name, when):
+    meta = page_meta(head)
+    desc = meta.meta.get("description") or meta.headline or p.stem
+    dist = []
+    for rel in DATASET_FILES.get(p.parent.relative_to(root).as_posix(), ()):
+        target = (p.parent / rel).resolve()
+        if target.is_file() and inside_root(root, target):
+            dist.append({"@type": "DataDownload", "contentUrl": urljoin(url, rel),
+                         "encodingFormat": MIME.get(target.suffix.lower(), "application/octet-stream")})
+    payload = {"@context": "https://schema.org", "@type": "Dataset", "name": meta.headline or p.stem,
+               "description": desc, "url": url,
+               "creator": {"@type": "Organization", "name": name, "url": base}}
+    if when:
+        payload["dateModified"] = when
+    if dist:
+        payload["distribution"] = dist
+    return payload
 def head_of(src):
     parts = HEAD_END.split(src, maxsplit=1)
     return parts[0], (parts[1] if len(parts) > 1 else "")
@@ -97,6 +135,12 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
         close = HEAD_END.search(src)
         if not close:
             continue
+        rel = source_rel(repo, url, base)
+        first = last = None
+        if rel:
+            first, last = dates(rel)
+        meta = page_meta(head)
+        modified = meta.meta.get("article:modified_time") or last
         add = ""
         if not canon:
             add += f'<link rel="canonical" href="{escape(url)}">\n'
@@ -113,6 +157,9 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
             if kind == "WebPage":
                 payload["name"] = page_meta(head2).headline or p.stem
             add += ('<script type="application/ld+json" id="seo-ld">' + json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c") + "</script>\n")
+        if p.parent.relative_to(root).as_posix() in DATASET_FILES and not DATASET_LD.search(head2):
+            payload = dataset_payload(p, root, url, base, head2, name, modified)
+            add += ('<script type="application/ld+json" id="dataset-ld">' + json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c") + "</script>\n")
         if not RSSALT.search(head2):
             add += f'<link rel="alternate" type="application/rss+xml" href="{escape(base + "feed.xml")}">\n'
         if add:
@@ -122,10 +169,6 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
         title = meta.headline or p.stem
         desc = meta.meta.get("description") or title
         when = meta.meta.get("article:published_time")
-        rel = source_rel(repo, url, base)
-        first = last = None
-        if rel:
-            first, last = dates(rel)
         if url.removeprefix(base).startswith(prefix):  # articles; video and demo pages stay in the sitemap only
             feed.append({"url": url, "title": title, "desc": desc, "when": when or first})
         if url not in have and meta.meta.get("description"):  # no description: not a page to submit
