@@ -233,7 +233,11 @@ def provider_totals(provider_rows):
 
 
 def model_meta(data, delegate=None, delegate_weeks=None):
-    weekly_models = data.get("models") or {}
+    if not isinstance(data, dict):
+        data = {}
+    weekly_models = data.get("models")
+    if not isinstance(weekly_models, dict):
+        weekly_models = {}
     totals = provider_totals(data.get("provider_rows") or [])
     delegate = delegate or {}
     delegate_weeks = delegate_weeks or {}
@@ -241,7 +245,9 @@ def model_meta(data, delegate=None, delegate_weeks=None):
     for provider in PROVIDER_NAMES:
         if totals.get(provider, 0) <= 0:
             continue
-        series = weekly_models.get(provider) or {}
+        series = weekly_models.get(provider)
+        if not isinstance(series, dict):
+            series = {}
         groups = series.get("groups") or []
         weekly = {}
         if isinstance(groups, list) and isinstance(series.get("weekly"), list):
