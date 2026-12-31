@@ -48,7 +48,7 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-16,Savant + SubQ,pay as you go,not recorded,review,15,4,0,0,72.4,0,0,0,0,,not recorded
 2026-12-16,Savant + SubQ,pay as you go,subq-savant-1.4,build,20,13,17,11,392.3,16,4359395,99870848,190443,,not recorded
 2026-12-16,Savant + SubQ,pay as you go,subq-savant-1.4,review,56,27,0,0,505.9,45,4512837,48131968,181512,,not recorded
-2026-12-17,DeepSeek paid (Zen),pay as you go,deepseek-v4.1-flash,build,327,279,301,189,3442.3,281,57283938,1681270972,3273864,12.268,metered
+2026-12-17,DeepSeek paid (Zen),pay as you go,deepseek-v4.1-flash,build,327,279,301,190,3442.3,281,57283938,1681270972,3273864,12.268,metered
 2026-12-17,DeepSeek paid (Zen),pay as you go,deepseek-v4.1-flash,plan,4,3,0,0,31.3,2,147672,1616000,9803,0.0303,metered
 2026-12-17,DeepSeek paid (Zen),pay as you go,deepseek-v4.1-flash,review,212,180,0,0,1101.2,190,19145315,325303670,757256,3.93408,metered
 2026-12-17,DeepSeek paid (Zen),pay as you go,deepseek-v4.1-flash,scan,15,1,0,0,124.4,10,1794717,44402944,136772,0.41057,metered
@@ -561,7 +561,7 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-29,Vercel,plan,deepseek-v4.1-flash,review,68,64,0,0,757.1,66,4505419,115769216,379363,0.43119,plan (share used)
 2026-12-29,Vercel,plan,deepseek-v4.1-flash,scan,7,6,0,0,5.5,7,202111,1775872,16226,0.00713,plan (share used)
 2026-12-30,Big Pickle Free,free,big-pickle,build,8,6,8,4,123.2,7,791857,15211776,61290,0.0,free
-2026-12-30,Command Code,plan,deepseek-v4.1-flash,build,84,82,83,38,839.6,83,4712384,84561920,477244,0.23892,plan (share used)
+2026-12-30,Command Code,plan,deepseek-v4.1-flash,build,84,82,83,41,839.6,83,4712384,84561920,477244,0.23892,plan (share used)
 2026-12-30,Command Code,plan,deepseek-v4.1-flash,plan,1,0,0,0,21.6,1,171931,7867392,18638,0.02145,plan (share used)
 2026-12-30,Command Code,plan,deepseek-v4.1-flash,review,105,99,0,0,1044.1,103,6661281,126851840,539928,0.35685,plan (share used)
 2026-12-30,Command Code,plan,deepseek-v4.1-flash,scan,19,19,0,0,57.9,19,775632,11007232,61123,0.03153,plan (share used)
@@ -572,7 +572,7 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-30,Devin,plan,swe-2-1-max,build,31,19,26,11,874.8,26,7418612,189329664,947934,0.38113,plan (even spread)
 2026-12-30,Devin,plan,swe-2-1-max,review,6,3,0,0,49.2,4,507893,5060064,77924,0.01088,plan (even spread)
 2026-12-30,Devin,plan,swe-2-1-max,scan,9,7,0,0,222.9,8,1567699,63028032,298413,0.12509,plan (even spread)
-2026-12-30,Fireworks,plan,deepseek-v4.1-flash,build,135,127,134,65,1634.6,132,28663659,251115122,943987,1.67086,plan (even spread)
+2026-12-30,Fireworks,plan,deepseek-v4.1-flash,build,135,127,134,68,1634.6,132,28663659,251115122,943987,1.67086,plan (even spread)
 2026-12-30,Fireworks,plan,deepseek-v4.1-flash,plan,2,0,0,0,6.1,2,364987,342040,7594,0.00425,plan (even spread)
 2026-12-30,Fireworks,plan,deepseek-v4.1-flash,review,161,151,0,0,1303.6,157,24983297,131767016,800542,0.93774,plan (even spread)
 2026-12-30,Fireworks,plan,deepseek-v4.1-flash,scan,13,13,0,0,27.3,13,1655322,7344790,41717,0.05382,plan (even spread)
@@ -590,7 +590,7 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-30,Nemotron Free,free,nemotron-3.5-lightning-free,build,1,0,1,0,1.4,1,0,0,0,0.0,free
 2026-12-30,Nemotron Super Free,free,nemotron-3.5-super-vl-free,build,7,5,7,4,87.6,7,733404,11321296,35602,0.0,free
 2026-12-30,Nemotron Super Free,free,nemotron-3.5-super-vl-free,review,2,2,0,0,32.8,2,281604,3373408,14204,0.0,free
-2026-12-30,OMP,plan,deepseek-v4.1-flash,build,359,348,354,134,2825.5,358,17500175,491642390,2387345,0.95571,plan (share used)
+2026-12-30,OMP,plan,deepseek-v4.1-flash,build,359,348,354,145,2825.5,358,17500175,491642390,2387345,0.95571,plan (share used)
 2026-12-30,OMP,plan,deepseek-v4.1-flash,plan,6,4,0,0,50.3,6,376684,17482853,61419,0.03348,plan (share used)
 2026-12-30,OMP,plan,deepseek-v4.1-flash,review,446,412,0,0,3180.2,431,19261093,411995006,2014995,0.80949,plan (share used)
 2026-12-30,OMP,plan,deepseek-v4.1-flash,scan,35,35,0,0,76.2,35,1098366,16406818,108128,0.03291,plan (share used)
@@ -604,7 +604,7 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-30,Prime Free,free,intellect-4-free,review,283,226,0,0,2625.6,272,12777638,471750656,1566534,0.0,free
 2026-12-30,Prime Free,free,intellect-4-free,scan,4,3,0,0,59.3,4,507824,39180032,59173,0.0,free
 2026-12-30,Savant + SubQ,pay as you go,not recorded,review,4,4,0,0,8.9,0,0,0,0,,not recorded
-2026-12-30,Vercel,plan,deepseek-v4.1-flash,build,31,29,31,15,214.9,31,1852908,39405184,185852,0.2764,plan (even spread)
+2026-12-30,Vercel,plan,deepseek-v4.1-flash,build,31,29,31,16,214.9,31,1852908,39405184,185852,0.2764,plan (even spread)
 2026-12-30,Vercel,plan,deepseek-v4.1-flash,plan,1,0,0,0,2.7,1,40833,251520,5010,0.00198,plan (even spread)
 2026-12-30,Vercel,plan,deepseek-v4.1-flash,review,52,48,0,0,434.8,52,3112533,52953088,285095,0.37582,plan (even spread)
 2026-12-30,Vercel,plan,deepseek-v4.1-flash,scan,5,5,0,0,4.4,5,143588,1712000,12105,0.01246,plan (even spread)
