@@ -85,6 +85,19 @@ class GrokDaily(unittest.TestCase):
             ["2026-11-19", "1", "5", "1", "2"],
         ])
 
+    def test_negative_or_malformed_ledger_count_is_rejected_without_rewriting(self):
+        bad = "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n2026-11-17,-3,-100,-40,-10\n"
+        with open(self.csv, "w", encoding="utf-8") as fh:
+            fh.write(bad)
+        with open(self.log, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(event("2026-11-17T01:00:00Z", 10, 2, 3)) + "\n")
+        p = subprocess.run([sys.executable, "-I", SCRIPT, self.log, self.csv],
+                           capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("non-negative integer", p.stderr)
+        with open(self.csv, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), bad)
+
 
 if __name__ == "__main__":
     unittest.main()

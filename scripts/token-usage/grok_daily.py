@@ -78,6 +78,13 @@ def scan(path):
     return days
 
 
+def ledger_count(value, path, date):
+    text = value or '0'
+    if not text.isascii() or not text.isdigit():
+        raise ValueError(f"{path}: {date}: count must be a non-negative integer, got {value!r}")
+    return int(text)
+
+
 def read_ledger(path):
     """date -> [requests, input, cached, output] from an existing CSV, accepting either column spelling."""
     path = Path(path)
@@ -99,7 +106,7 @@ def read_ledger(path):
         for r in reader:
             if not r.get('date'):
                 continue
-            rows[r['date']] = [int(r.get(c) or 0) if c else 0 for c in
+            rows[r['date']] = [ledger_count(r.get(c), path, r['date']) for c in
                                (cols['requests'], cols['input'], cols['cached'], cols['output'])]
     return rows
 
