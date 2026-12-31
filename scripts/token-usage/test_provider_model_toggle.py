@@ -110,6 +110,14 @@ class ProviderModelToggleTest(unittest.TestCase):
         )
         self.assertNotIn("devin", meta)
 
+    def test_oversized_integer_tokens_are_ignored(self):
+        self.assertIsNone(MODULE._finite(10**400))
+        data = fixture_data()
+        data["provider_rows"][0][1] = 10**400
+        data["models"]["claude"]["weekly"][0]["raw"] = [10**400, 0]
+        meta = MODULE.model_meta(data, {"devin": {"SWE 1.6": 10**400}}, {"devin": {"2026-12-14": {"SWE 1.6": 10**400}}})
+        self.assertEqual(meta, {})
+
     def test_delegate_total_fallback_leaves_unknown_share_unallocated(self):
         data = fixture_data()
         data["models"] = {}
