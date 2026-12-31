@@ -131,6 +131,7 @@ test('Only exact allowlisted aggregate events on the site-origin POST can write'
     ['x:visit',{route:'/breach/v1/count?name=alice'},404], ['x:visit',{route:'/totals'},404],
     ['x:visit',{headers:{'content-type':'application/json'}},415],
     ['x:visit',{headers:{cookie:'player=alice'}},403],['x:visit',{headers:{authorization:'foo'}},403],
+    ['x:visit',{headers:{cookie:''}},403],
     ['x:visit:alice',{},400], ['filmkit:bad',{},400],['name:visit',{},400],
     ['x:visit\n',{},400],['x:visit'.repeat(10),{},413]
   ]) {

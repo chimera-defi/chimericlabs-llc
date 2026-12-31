@@ -48,7 +48,7 @@ export function collector(store) {
     const h = req.headers
     if (req.url !== '/breach/v1/count') return end(404)
     if (req.method !== 'POST') return end(405)
-    if (h.origin !== origin || h.cookie || h.authorization) return end(403)
+    if (h.origin !== origin || h.cookie !== undefined || h.authorization !== undefined) return end(403)
     res.setHeader('Access-Control-Allow-Origin', origin)
     if (h['content-type']?.split(';')[0].trim().toLowerCase() !== 'text/plain' ||
         h['content-encoding']) return end(415)
