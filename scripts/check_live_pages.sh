@@ -19,10 +19,18 @@ check_one() {  # prints a failure as "code size<TAB>path" or "STALE<TAB>path" (p
   tmp=$(mktemp) || { printf '000 0\t%s\n' "$page"; return; }
   read -r code size < <(fetch "$page" "$tmp")
   if [ "$code" != 200 ] || [ "${size:-0}" -eq 0 ]; then printf '%s %s\t%s\n' "$code" "$size" "$page"
-  elif [ "$(sha256sum <"$tmp" | cut -d' ' -f1)" != "$(if [ -n "$hashes" ]; then p="$page" awk 'substr($0,67)==ENVIRON["p"] {print substr($0,1,64); exit}' "$hashes"; else sha256sum <"$site/$page" | cut -d' ' -f1; fi)" ]; then printf 'STALE\t%s\n' "$page"; fi
+  elif [ "$(sha256sum <"$tmp" | cut -d' ' -f1)" != "$(expected_hash "$page")" ]; then printf 'STALE\t%s\n' "$page"; fi
   rm -f "$tmp"
 }
-export -f fetch check_one
+expected_hash() { # the built hash for a page: the SITE_HASHES entry if present, else the built file
+  local page=$1 h
+  if [ -n "$hashes" ]; then
+    h=$(p="$page" awk 'substr($0,67)==ENVIRON["p"] {print substr($0,1,64); exit}' "$hashes")
+    if [ -n "$h" ]; then printf '%s\n' "$h"; return; fi
+  fi
+  sha256sum <"$site/$page" | cut -d' ' -f1
+}
+export -f fetch check_one expected_hash
 
 check() {  # prints failures in page order, $jobs requests at a time; a fan-out error fails every page
   local pages=("$@") idx out rc page
@@ -36,10 +44,12 @@ check() {  # prints failures in page order, $jobs requests at a time; a fan-out 
   return 0
 }
 
+if [ ! -d "$site" ]; then echo "check_live_pages: site dir $site does not exist" >&2; exit 1; fi
+if [ -n "$hashes" ] && [ ! -f "$hashes" ]; then echo "check_live_pages: hash file $hashes does not exist" >&2; exit 1; fi
 if [ -n "$hashes" ]; then
-  mapfile -t pages < <(awk '{print substr($0,67)}' "$hashes" | sort)
+  # The hash file is the source of expected hashes, but the built site defines the pages to check.
+  mapfile -t pages < <( { awk '{print substr($0,67)}' "$hashes"; (cd "$site" && find . -name '*.html' -printf '%P\n'); } | sort -u)
 else
-  if [ ! -d "$site" ]; then echo "check_live_pages: site dir $site does not exist" >&2; exit 1; fi
   mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
 fi
 if [ ${#pages[@]} -eq 0 ]; then echo "check_live_pages: no .html pages in $site" >&2; exit 1; fi
