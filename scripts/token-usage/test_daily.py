@@ -90,6 +90,20 @@ class Sweep(unittest.TestCase):
             self.assertEqual(p.returncode, 1)
             self.assertIn("WARNING skipped unreadable repo", p.stderr)
 
+    def test_bad_cli_inputs_are_reported_cleanly(self):
+        with tempfile.TemporaryDirectory() as t:
+            env = dict(os.environ, HOME=t)
+            # OUT_CSV that is a directory: the write fails, with a clean message, not a traceback
+            p = subprocess.run([sys.executable, "-I", commit_sweep.__file__, t, "--roots", t],
+                               capture_output=True, text=True, env=env)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertIn("commit_sweep:", p.stderr)
+            # a --roots entry that is not a directory: reported instead of silently ignored
+            p = subprocess.run([sys.executable, "-I", commit_sweep.__file__, os.path.join(t, "out.csv"),
+                                 "--roots", os.path.join(t, "missing")], capture_output=True, text=True, env=env)
+            self.assertIn("is not a directory", p.stderr)
+
     def test_cache_version_stays_when_cli_changes(self):
         import importlib.util, pathlib
         with tempfile.TemporaryDirectory() as t:

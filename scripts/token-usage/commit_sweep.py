@@ -120,7 +120,11 @@ def git_ok(d, *args):
 
 def find_checkouts(roots):
     found = set()
+    errors = []
     for r in roots:
+        if not os.path.isdir(r):
+            errors.append(f"root {r} is not a directory")
+            continue
         for dp, dn, fn in os.walk(r):
             if ".git" in dn or ".git" in fn:
                 if not os.path.islink(os.path.join(dp, ".git")):
@@ -128,7 +132,7 @@ def find_checkouts(roots):
                 dn[:] = [x for x in dn if x not in (".git", "node_modules", ".venv")]
             if dp[len(r):].count("/") >= 3:
                 dn[:] = []
-    stores, errors = {}, []
+    stores = {}
     for d in sorted(found):
         p = git(d, "rev-parse", "--path-format=absolute", "--git-common-dir")
         if p.returncode != 0:
@@ -275,7 +279,10 @@ def main():
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(header)
     w.writerows(rows)
-    write_text(args.out, buf.getvalue())
+    try:
+        write_text(args.out, buf.getvalue())
+    except (OSError, ValueError) as error:
+        sys.exit(f"commit_sweep: {args.out}: {error}")
     print(f"wrote {len(rows)} commits to {args.out}; skipped {len(skipped)} unreadable repos")
     if skipped and args.strict:
         sys.exit(1)
