@@ -44,13 +44,19 @@ check() {  # prints failures in page order, $jobs requests at a time; a fan-out 
   return 0
 }
 
-if [ ! -d "$site" ]; then echo "check_live_pages: site dir $site does not exist" >&2; exit 1; fi
 if [ -n "$hashes" ] && [ ! -f "$hashes" ]; then echo "check_live_pages: hash file $hashes does not exist" >&2; exit 1; fi
-if [ -n "$hashes" ]; then
-  # The hash file is the source of expected hashes, but the built site defines the pages to check.
-  mapfile -t pages < <( { awk '{print substr($0,67)}' "$hashes"; (cd "$site" && find . -name '*.html' -printf '%P\n'); } | sort -u)
+if [ -d "$site" ]; then
+  if [ -n "$hashes" ]; then
+    # The hash file is the source of expected hashes, but the built site defines the pages to check.
+    mapfile -t pages < <( { awk '{print substr($0,67)}' "$hashes"; (cd "$site" && find . -name '*.html' -printf '%P\n'); } | sort -u)
+  else
+    mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
+  fi
+elif [ -n "$hashes" ]; then
+  # Hash-file-only caller without the built site: check exactly the pinned pages, as before.
+  mapfile -t pages < <(awk '{print substr($0,67)}' "$hashes" | sort)
 else
-  mapfile -t pages < <(cd "$site" && find . -name '*.html' -printf '%P\n' | sort)
+  echo "check_live_pages: site dir $site does not exist" >&2; exit 1
 fi
 if [ ${#pages[@]} -eq 0 ]; then echo "check_live_pages: no .html pages in $site" >&2; exit 1; fi
 # A page name goes raw into the request URL, so only name-shaped paths may be fetched.
