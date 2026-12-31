@@ -129,8 +129,13 @@ python3 -I "$REPO/scripts/token-usage/front_page.py"   # after data.json and dai
 python3 -I "$REPO/scripts/token-usage/validate_daily.py" "$REPO/research/token-usage/daily.csv" "$REPO/research/token-usage/data.json"
 echo "== $(date +%T) 7 research/data/: export token series and check shared data"
 python3 -I "$REPO/scripts/data/export.py" "$PAGE/handoff"
+python3 -I "$REPO/scripts/data/film_tokens.py" "$REPO/research/data/film_tokens.json" >/dev/null || echo "WARNING film_tokens.py failed; the building page keeps its last film figure"
 python3 -I "$REPO/scripts/token-usage/restate_drops.py"   # a commit-count drop only needs a "restated" row; without this the check below fails first (12-08)
 python3 -I "$REPO/scripts/data/check_data.py" --fresh
+echo "== $(date +%T) 7b swarm runs and public prices: the tables every research page reads"
+python3 -I "$REPO/scripts/data/swarm_runs.py" || echo "WARNING swarm_runs.py failed; keeping the published swarm tables"
+python3 -I "$REPO/scripts/data/prices.py" read || echo "WARNING a price page could not be read; its last price stays"
+python3 -I "$REPO/scripts/data/prices.py" apply && python3 "$REPO/scripts/build_meshproof.py" || echo "WARNING the routers page keeps yesterday's numbers"
 echo "== $(date +%T) 8 tool-error families for the weekly self-improve pass (written outside the repo, never published)"
 python3 -I "$REPO/scripts/token-usage/error_families.py" "$SRC/error_families_daily.csv" || echo "WARNING error_families.py failed; the page is unaffected"
 echo "DONE in $((SECONDS/60))m$((SECONDS%60))s: data through $(cat "$ACQ/data_through.txt"). Review 'git diff --stat' and open a PR; do not push to main."

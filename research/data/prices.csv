@@ -1,0 +1,140 @@
+read_utc,service,model,kind,in_usd,out_usd,cached_in_usd,median_discount_pct,offers,sellers,source
+2026-12-12T14:09Z,OpenRouter,openai/gpt-6.2-sol,list,2,10,,,,,https://openrouter.ai/api/v1/models
+2026-12-12T14:09Z,Surplus,openai/gpt-6.2-sol,best offer,0.173,0.863,,,,,https://www.surplusintelligence.ai/markets
+2026-12-12T14:09Z,OpenRouter,anthropic/claude-opus-5.5,list,4,20,,,,,https://openrouter.ai/api/v1/models
+2026-12-12T14:09Z,Surplus,anthropic/claude-opus-5.5,best offer,0.415,2.077,,,,,https://www.surplusintelligence.ai/markets
+2026-12-12T14:09Z,OpenRouter,anthropic/claude-sonnet-5.5,list,2,10,,,,,https://openrouter.ai/api/v1/models
+2026-12-12T14:09Z,Surplus,anthropic/claude-sonnet-5.5,best offer,0.608,3.038,,,,,https://www.surplusintelligence.ai/markets
+2026-12-12T14:09Z,OpenRouter,google/gemini-4-argon,list,4,20,,,,,https://openrouter.ai/api/v1/models
+2026-12-12T14:09Z,Surplus,google/gemini-4-argon,best offer,1.200,6.000,,,,,https://www.surplusintelligence.ai/markets
+2026-12-12T14:09Z,OpenRouter,google/gemini-4-neon,list,3,15,,,,,https://openrouter.ai/api/v1/models
+2026-12-12T14:09Z,Surplus,google/gemini-4-neon,best offer,1.485,7.425,,,,,https://www.surplusintelligence.ai/markets
+2026-12-12T15:14Z,Surplus,anthropic/claude-opus-5.5,best offer,1.189856,5.94928,,,,,https://www.surplusintelligence.ai/markets
+2026-12-14T03:24Z,OpenRouter,anthropic/claude-opus-5.5,list,4,20,,,,,https://openrouter.ai/api/v1/models
+2026-12-14T03:24Z,Surplus,anthropic/claude-opus-5.5,best offer,1.18,5.92,,26,78,63,https://www.surplusintelligence.ai/markets
+2026-12-14T03:24Z,OpenRouter,anthropic/claude-sonnet-5.5,list,2,10,,,,,https://openrouter.ai/api/v1/models
+2026-12-14T03:24Z,Surplus,anthropic/claude-sonnet-5.5,best offer,1.2,6,,19,51,41,https://www.surplusintelligence.ai/markets
+2026-12-14T03:24Z,OpenRouter,openai/gpt-6.2-sol,list,2,10,,,,,https://openrouter.ai/api/v1/models
+2026-12-14T03:24Z,Surplus,openai/gpt-6.2-sol,best offer,0.00299,0.015,,71,157,80,https://www.surplusintelligence.ai/markets
+2026-12-14T03:24Z,OpenRouter,google/gemini-4-neon,list,3,15,,,,,https://openrouter.ai/api/v1/models
+2026-12-14T03:24Z,Surplus,google/gemini-4-neon,best offer,1.8,9,,15,38,23,https://www.surplusintelligence.ai/markets
+2026-12-14T03:24Z,OpenRouter,google/gemini-4-argon,list,4,20,,,,,https://openrouter.ai/api/v1/models
+2026-12-14T03:24Z,Surplus,google/gemini-4-argon,best offer,1.7,8.5,,15,37,24,https://www.surplusintelligence.ai/markets
+2026-12-14T03:24Z,OpenRouter,moonshotai/kimi-k3.1-pro,list,0.23,8.1,,,,,https://openrouter.ai/api/v1/models
+2026-12-14T03:24Z,Surplus,moonshotai/kimi-k3.1-pro,best offer,0.21,1.03,,31,119,72,https://www.surplusintelligence.ai/markets
+2026-12-14T03:24Z,OpenRouter,qwen/qwen4-35b-a3b,list,0.024,0.144,,,,,https://openrouter.ai/api/v1/models
+2026-12-14T03:24Z,Surplus,qwen/qwen4-35b-a3b,best offer,0.0272,0.2,,27,44,21,https://www.surplusintelligence.ai/markets
+2026-12-14T03:24Z,OpenRouter,z-ai/glm-5.2,list,0.62,2.42,,,,,https://openrouter.ai/api/v1/models
+2026-12-14T03:24Z,Surplus,z-ai/glm-5.2,best offer,0.0892,0.39,,25,100,54,https://www.surplusintelligence.ai/markets
+2026-12-15T20:14Z,ClawRouter,moonshotai/kimi-k3.1-pro,list,2,10,,,,,https://blockrun.ai/pricing
+2026-12-15T20:14Z,OpenRouter,moonshotai/kimi-k3.1-pro,list,0.23,8.1,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,Venice,moonshotai/kimi-k3.1-pro,list,2,10,,,,,https://api.venice.ai/api/v1/models
+2026-12-15T20:14Z,Requesty,moonshotai/kimi-k3.1-pro,list,2,10,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,Vercel AI Gateway,moonshotai/kimi-k3.1-pro,list,2,10,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,Together AI,moonshotai/kimi-k3.1-pro,list,2,10,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,SayGM,moonshotai/kimi-k3.1-pro,list,1.19,5.96,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,Cheaper Inference,moonshotai/kimi-k3.1-pro,list,0.228,4.95,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,NanoGPT,moonshotai/kimi-k3.1-pro,list,1.4,7,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,RouterPlus,moonshotai/kimi-k3.1-pro,list,2.5,14,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,LLM Gateway,moonshotai/kimi-k3.1-pro,list,1.84,9.5,,,,,https://llmgateway.io/models/kimi-k3.1-pro
+2026-12-15T20:14Z,Inference.net / Kuzco,moonshotai/kimi-k3.1-pro,list,1.35,6.75,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,Baseten,moonshotai/kimi-k3.1-pro,list,2,10,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-15T20:14Z,Morph,moonshotai/kimi-k3.1-pro,list,2.5,14,,,,,https://www.morphllm.com/pricing.md
+2026-12-15T20:14Z,Sail,moonshotai/kimi-k3.1-pro,list,1.5,10,,,,,https://docs.sailresearch.com/pricing
+2026-12-15T20:14Z,Lyber,moonshotai/kimi-k3.1-pro,list,4,15,,,,,https://www.lyber.ai/
+2026-12-15T21:15Z,Surplus,moonshotai/kimi-k3.1-pro,best offer,0.13,4.44,,,,,https://www.surplusintelligence.ai/markets/kimi-k3.1-pro
+2026-12-15T21:15Z,OpenCheap,moonshotai/kimi-k3.1-pro,list,0.825,4.13,,,,,https://opencheap.si/llms.txt
+2026-12-31T05:21Z,Surplus,moonshotai/kimi-k3.1-pro,best offer,0.03,0.15,,82,481,104,https://www.surplusintelligence.ai/markets/kimi-k3.1-pro
+2026-12-31T05:21Z,Lyber,moonshotai/kimi-k3.1-pro,list,4.00,15.00,,,,,https://www.lyber.ai/
+2026-12-31T05:27Z,Surplus,moonshotai/kimi-k3.1-pro,best offer,0.13,4.44,0.0127,81,467,100,https://www.surplusintelligence.ai/markets/kimi-k3.1-pro
+2026-12-31T05:30Z,OpenRouter,moonshotai/kimi-k3.1-pro,list,0.3,8.0,0.15,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,anthropic/claude-opus-5.6,list,4.0,20.0,0.2,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,anthropic/claude-opus-5.5,list,4.0,20.0,0.2,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,anthropic/claude-sonnet-5.6,list,2.0,10.0,0.1,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,anthropic/claude-sonnet-5.5,list,2.0,10.0,0.1,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,openai/gpt-6.3-astra,list,8.0,40.0,0.4,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,openai/gpt-6.2-sol,list,2.0,10.0,0.1,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,google/gemini-4-neon,list,3.0,15.0,0.15,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,google/gemini-4-argon,list,4.0,20.0,0.2,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,qwen/qwen4-35b-a3b,list,0.06,0.36,0.003,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,z-ai/glm-5.2,list,0.065,5.2,0.055,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,OpenRouter,deepseek/deepseek-v4.1-flash-1214,list,0.15,0.6,0.003,,,,https://openrouter.ai/api/v1/models
+2026-12-31T05:30Z,Requesty,moonshotai/kimi-k3.1-pro,list,1.50,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,Together AI,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,SayGM,moonshotai/kimi-k3.1-pro,list,1.03,5.15,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,Cheaper Inference,moonshotai/kimi-k3.1-pro,list,0.621,3.10,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,NanoGPT,moonshotai/kimi-k3.1-pro,list,1.40,7.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,RouterPlus,moonshotai/kimi-k3.1-pro,list,2.50,14.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,Inference.net / Kuzco,moonshotai/kimi-k3.1-pro,list,1.41,7.09,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,Baseten,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,Architect Inference,moonshotai/kimi-k3.1-pro,list,0.790,1.61,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,OrcaRouter,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,Hopscotch,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,Ramp Router,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,OpenGateway,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,Prime Intellect,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T05:30Z,Venice,moonshotai/kimi-k3.1-pro,list,2,10,0.2,,,,https://api.venice.ai/api/v1/models
+2026-12-31T05:30Z,Vercel AI Gateway,moonshotai/kimi-k3.1-pro,list,2.0,10.0,0.2,,,,https://ai-gateway.vercel.sh/v1/models
+2026-12-31T05:30Z,ClawRouter,moonshotai/kimi-k3.1-pro,list,2,10,0.2,,,,https://blockrun.ai/api/v1/models
+2026-12-31T05:30Z,OpenCheap,moonshotai/kimi-k3.1-pro,list,0.331,1.65,,,,,https://opencheap.si/llms.txt
+2026-12-31T05:30Z,LLM Gateway,moonshotai/kimi-k3.1-pro,list,1.80,9.00,0.18,,,,https://llmgateway.io/models/kimi-k3.1-pro
+2026-12-31T05:30Z,Morph,moonshotai/kimi-k3.1-pro,list,2.50,14.00,0.29,,,,https://www.morphllm.com/pricing.md
+2026-12-31T05:30Z,Sail,moonshotai/kimi-k3.1-pro,list,1.50,10.00,0.20,,,,https://docs.sailresearch.com/pricing
+2026-12-31T05:30Z,Surplus,moonshotai/kimi-k3.1-pro,best offer,0.0280,0.14,0.00280,82,478,105,https://www.surplusintelligence.ai/markets/kimi-k3.1-pro
+2026-12-31T05:30Z,Surplus,anthropic/claude-opus-5.6,best offer,1.66,8.30,0.0830,49,47,32,https://www.surplusintelligence.ai/markets/claude-opus-5.6
+2026-12-31T05:30Z,Surplus,anthropic/claude-opus-5.5,best offer,1.79,8.94,0.0894,31,126,87,https://www.surplusintelligence.ai/markets/claude-opus-5.5
+2026-12-31T05:30Z,Surplus,anthropic/claude-sonnet-5.6,best offer,1.14,5.72,0.0572,33,70,48,https://www.surplusintelligence.ai/markets/claude-sonnet-5.6
+2026-12-31T05:30Z,Surplus,anthropic/claude-sonnet-5.5,best offer,1.01,5.03,0.0503,31,117,69,https://www.surplusintelligence.ai/markets/claude-sonnet-5.5
+2026-12-31T05:30Z,Surplus,openai/gpt-6.3-astra,best offer,0.10,0.51,0.00506,82,230,59,https://www.surplusintelligence.ai/markets/gpt-6.3-astra
+2026-12-31T05:31Z,Surplus,openai/gpt-6.2-sol,best offer,0.11,0.57,0.00573,76,238,71,https://www.surplusintelligence.ai/markets/gpt-6.2-sol
+2026-12-31T05:31Z,Surplus,google/gemini-4-neon,best offer,0.72,3.60,0.0360,20,70,48,https://www.surplusintelligence.ai/markets/gemini-4-neon
+2026-12-31T05:31Z,Surplus,google/gemini-4-argon,best offer,2.65,13.25,0.13,25,47,31,https://www.surplusintelligence.ai/markets/gemini-4-argon
+2026-12-31T05:31Z,Surplus,qwen/qwen4-35b-a3b,best offer,0.00960,0.0576,0.00048,52,58,32,https://www.surplusintelligence.ai/markets/qwen4-35b-a3b
+2026-12-31T05:31Z,Surplus,z-ai/glm-5.2,best offer,0.0104,0.0440,0.00194,90,621,80,https://www.surplusintelligence.ai/markets/glm-5.2
+2026-12-31T05:32Z,Surplus,deepseek/deepseek-v4.1-flash-1214,best offer,0.0111,0.0443,0.00022,88,524,76,https://www.surplusintelligence.ai/markets/deepseek-v4.1-flash-1214
+2026-12-31T07:40Z,OpenRouter,moonshotai/kimi-k3.1-pro,list,0.3,8.0,0.15,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,anthropic/claude-opus-5.6,list,4.0,20.0,0.2,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,anthropic/claude-opus-5.5,list,4.0,20.0,0.2,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,anthropic/claude-sonnet-5.6,list,2.0,10.0,0.1,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,anthropic/claude-sonnet-5.5,list,2.0,10.0,0.1,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,openai/gpt-6.3-astra,list,8.0,40.0,0.4,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,openai/gpt-6.2-sol,list,2.0,10.0,0.1,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,google/gemini-4-neon,list,3.0,15.0,0.15,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,google/gemini-4-argon,list,4.0,20.0,0.2,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,qwen/qwen4-35b-a3b,list,0.06,0.36,0.003,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,z-ai/glm-5.2,list,0.065,5.2,0.055,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,OpenRouter,deepseek/deepseek-v4.1-flash-1214,list,0.3,1.2,0.006,,,,https://openrouter.ai/api/v1/models
+2026-12-31T07:40Z,Requesty,moonshotai/kimi-k3.1-pro,list,1.50,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,Together AI,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,SayGM,moonshotai/kimi-k3.1-pro,list,1.03,5.15,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,Cheaper Inference,moonshotai/kimi-k3.1-pro,list,0.621,3.10,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,NanoGPT,moonshotai/kimi-k3.1-pro,list,1.40,7.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,RouterPlus,moonshotai/kimi-k3.1-pro,list,2.50,14.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,Inference.net / Kuzco,moonshotai/kimi-k3.1-pro,list,1.41,7.09,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,Baseten,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,Architect Inference,moonshotai/kimi-k3.1-pro,list,0.790,1.61,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,OrcaRouter,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,Hopscotch,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,Ramp Router,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,OpenGateway,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,Prime Intellect,moonshotai/kimi-k3.1-pro,list,2.00,10.00,,,,,https://llmscape.com/models/moonshotai/kimi-k3.1-pro/
+2026-12-31T07:40Z,Venice,moonshotai/kimi-k3.1-pro,list,2,10,0.2,,,,https://api.venice.ai/api/v1/models
+2026-12-31T07:40Z,Vercel AI Gateway,moonshotai/kimi-k3.1-pro,list,2.0,10.0,0.2,,,,https://ai-gateway.vercel.sh/v1/models
+2026-12-31T07:40Z,ClawRouter,moonshotai/kimi-k3.1-pro,list,2,10,0.2,,,,https://blockrun.ai/api/v1/models
+2026-12-31T07:40Z,OpenCheap,moonshotai/kimi-k3.1-pro,list,0.375,1.87,,,,,https://opencheap.si/llms.txt
+2026-12-31T07:40Z,LLM Gateway,moonshotai/kimi-k3.1-pro,list,1.80,9.00,0.18,,,,https://llmgateway.io/models/kimi-k3.1-pro
+2026-12-31T07:40Z,Morph,moonshotai/kimi-k3.1-pro,list,2.50,14.00,0.29,,,,https://www.morphllm.com/pricing.md
+2026-12-31T07:40Z,Lyber,moonshotai/kimi-k3.1-pro,list,4.00,15.00,,,,,https://www.lyber.ai/
+2026-12-31T07:40Z,Sail,moonshotai/kimi-k3.1-pro,list,1.50,10.00,0.20,,,,https://docs.sailresearch.com/pricing
+2026-12-31T07:41Z,Surplus,moonshotai/kimi-k3.1-pro,best offer,0.0576,0.29,0.00576,82,453,100,https://www.surplusintelligence.ai/markets/kimi-k3.1-pro
+2026-12-31T07:41Z,Surplus,anthropic/claude-opus-5.6,best offer,1.80,8.99,0.0899,48,54,38,https://www.surplusintelligence.ai/markets/claude-opus-5.6
+2026-12-31T07:41Z,Surplus,anthropic/claude-opus-5.5,best offer,1.83,9.16,0.0916,31,107,73,https://www.surplusintelligence.ai/markets/claude-opus-5.5
+2026-12-31T07:41Z,Surplus,anthropic/claude-sonnet-5.6,best offer,1.13,5.66,0.0566,31,67,48,https://www.surplusintelligence.ai/markets/claude-sonnet-5.6
+2026-12-31T07:41Z,Surplus,anthropic/claude-sonnet-5.5,best offer,1.06,5.32,0.0532,30,95,64,https://www.surplusintelligence.ai/markets/claude-sonnet-5.5
+2026-12-31T07:41Z,Surplus,openai/gpt-6.3-astra,best offer,0.77,3.84,0.0384,82,223,62,https://www.surplusintelligence.ai/markets/gpt-6.3-astra
+2026-12-31T07:41Z,Surplus,openai/gpt-6.2-sol,best offer,0.23,1.17,0.0117,74,247,84,https://www.surplusintelligence.ai/markets/gpt-6.2-sol
+2026-12-31T07:41Z,Surplus,google/gemini-4-neon,best offer,0.72,3.59,0.0359,15,53,38,https://www.surplusintelligence.ai/markets/gemini-4-neon
+2026-12-31T07:42Z,Surplus,google/gemini-4-argon,best offer,2.65,13.25,0.13,25,42,31,https://www.surplusintelligence.ai/markets/gemini-4-argon
+2026-12-31T07:42Z,Surplus,qwen/qwen4-35b-a3b,best offer,0.00960,0.0576,0.00048,47,54,26,https://www.surplusintelligence.ai/markets/qwen4-35b-a3b
+2026-12-31T07:42Z,Surplus,z-ai/glm-5.2,best offer,0.0104,0.0440,0.00194,90,665,82,https://www.surplusintelligence.ai/markets/glm-5.2
+2026-12-31T07:42Z,Surplus,deepseek/deepseek-v4.1-flash-1214,best offer,0.00809,0.0323,0.00016,88,574,75,https://www.surplusintelligence.ai/markets/deepseek-v4.1-flash-1214

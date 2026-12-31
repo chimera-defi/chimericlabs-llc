@@ -82,4 +82,4 @@ date,section,text
 2026-12-28,gaps,"Restated: commits on 2026-12-23 fell. Old count 1261, new count 1227."
 2026-12-28,gaps,"Restated: commits on 2026-12-24 fell. Old count 966, new count 943."
 2026-12-28,gaps,"Restated: commits on 2026-12-25 fell. Old count 1296, new count 1243."
-2026-12-31,gaps,"Restated: 29 Dec Codex fell 5.9B. Old count misdated two rollouts paused across midnight. They resumed on 30 Dec."
+2026-12-31,gaps,"Restated: Codex tokens by day since 31 Aug. Sub-agent sessions now count, adding 2.8 billion tokens. Sessions longer than one day now count on the days they ran."

@@ -67,13 +67,13 @@ month,project,commits_landed,commits_all_refs,days
 2026-07,crss,24,32,31
 2026-07,eth2-quickstart,27,238,31
 2026-08,Agent skills,19,43,31
-2026-08,Claudefolio,875,1122,31
+2026-08,Claudefolio,866,1112,31
 2026-08,Experiments monorepo,0,1,31
 2026-08,Intelex,0,16,31
 2026-08,Other private work,1,4,31
 2026-08,Other public,0,16,31
 2026-08,SpecForge,0,10,31
-2026-08,Trading tools,286,339,31
+2026-08,Trading tools,295,349,31
 2026-08,Wallet Radar,8,8,31
 2026-08,crss,52,112,31
 2026-08,eth2-quickstart,34,104,31
@@ -115,17 +115,17 @@ month,project,commits_landed,commits_all_refs,days
 2026-11,Wallet Radar,33,58,30
 2026-11,crss,86,172,30
 2026-11,eth2-quickstart,14,24,30
-2026-12,Agent skills,473,1563,31
-2026-12,Claudefolio,1520,2712,31
-2026-12,DispatchBench,540,1493,31
+2026-12,Agent skills,476,1568,31
+2026-12,Claudefolio,1521,2713,31
+2026-12,DispatchBench,547,1546,31
 2026-12,Experiments monorepo,22,70,31
 2026-12,Intelex,13,26,31
-2026-12,Other private work,13984,30427,31
+2026-12,Other private work,14039,30887,31
 2026-12,Other public,2,4,31
 2026-12,SharedStake,4,188,31
 2026-12,SpecForge,1,2,31
-2026-12,This site,1145,2349,31
-2026-12,Trading tools,608,987,31
-2026-12,Wallet Radar,655,3551,31
-2026-12,crss,628,1235,31
+2026-12,This site,1173,2453,31
+2026-12,Trading tools,823,2091,31
+2026-12,Wallet Radar,662,3644,31
+2026-12,crss,630,1252,31
 2026-12,eth2-quickstart,124,433,31

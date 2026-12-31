@@ -169,7 +169,7 @@
 <main class="wrap">
 
   <h1>Ethereum Keys: How They Work, How They Break, What to Do</h1>
-  <p class="meta">Written 13 Dec 2026, updated 24 Dec 2026</p>
+  <p class="meta">Written 14 Dec 2026, updated 31 Dec 2026</p>
 
   <section id="tldr">
     <p class="lede">For anyone who runs an Ethereum validator or holds ETH.</p>
@@ -181,7 +181,8 @@
         <tr><th scope="row"><code class="big">0x00</code></th><td data-label="Do this">Move to 0x01</td><td data-label="When"><span class="badge b-no">Now</span></td><td data-label="Cost and catch">Free. No exit, no downtime. Under the draft fork rules, funds still on 0x00 are <strong>locked</strong>.</td></tr>
         <tr><th scope="row"><code class="big">0x01</code></th><td data-label="Do this">Switch to 0x02</td><td data-label="When"><span class="badge b-part">January</span></td><td data-label="Cost and catch">Costs gas. No exit and no pause in rewards. Cannot be undone.</td></tr>
         <tr><th scope="row"><code class="big">0x02</code></th><td data-label="Do this">Keep it</td><td data-label="When"><span class="badge b-yes">Done</span></td><td data-label="Cost and catch">Check who controls the withdrawal address.</td></tr>
-        <tr><th scope="row">0x01 or 0x02</th><td data-label="Do this">Register a post-quantum key</td><td data-label="When"><span class="badge b-open">When it opens</span></td><td data-label="Cost and catch">The contract is targeted for mid-January. Validators that never register are removed at the switch.</td></tr>
+        <tr><th scope="row">0x01 or 0x02</th><td data-label="Do this">Register a post-quantum key</td><td data-label="When"><span class="badge b-open">When it opens</span></td><td data-label="Cost and catch">No date is set for the contract. Validators that never register are removed at the switch.</td></tr>
+        <tr><th scope="row">Your own node</th><td data-label="Do this">Update the consensus client</td><td data-label="When"><span class="badge b-no">By January 7</span></td><td data-label="Cost and catch">A <a href="https://pq.ethereum.org/updates/" target="_blank" rel="noopener">temporary rule change</a> starts at 06:27:35 UTC. It stops forged votes from slashing honest validators.</td></tr>
         <tr><th scope="row">Many validators</th><td data-label="Do this">Merge them into fewer 0x02 ones</td><td data-label="When"><span class="badge b-part">From January</span></td><td data-label="Cost and catch">Costs gas. Each merged-in validator stops earning for about 27 hours.</td></tr>
       </tbody>
     </table>
@@ -417,13 +418,15 @@
       <caption>The upgrade path</caption>
       <thead><tr><th scope="col">When</th><th scope="col">Step</th><th scope="col">What changes for you</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Mid-January 2027<small>target, not decided</small></th><td data-label="Step">Registration contract</td><td data-label="What changes for you">You can submit a post-quantum key</td></tr>
-        <tr><th scope="row">January 26, 2027</th><td data-label="Step">Glamsterdam fork</td><td data-label="What changes for you">Nothing here. It clears the way for Hegotá.</td></tr>
-        <tr><th scope="row">Q1 2027<small>EF target</small></th><td data-label="Step">Hegotá fork</td><td data-label="What changes for you">Registrations are processed. New 0x00 deposits stop. Accounts can opt in to new signatures.</td></tr>
-        <tr><th scope="row">Q1 to Q2 2027<small>EF target, no date set</small></th><td data-label="Step">Izar fork</td><td data-label="What changes for you">BLS signing keys switch off. Unregistered validators are removed. 0x00 funds lock.</td></tr>
+        <tr><th scope="row">January 7, 2027</th><td data-label="Step">Attester slashing pause</td><td data-label="What changes for you">Node operators need an updated consensus client by then.</td></tr>
+        <tr><th scope="row">January 26, 2027</th><td data-label="Step">Glamsterdam fork</td><td data-label="What changes for you">Nothing here. It clears the way for the next forks.</td></tr>
+        <tr><th scope="row">No date set</th><td data-label="Step">Registration contract</td><td data-label="What changes for you">You can submit a post-quantum key</td></tr>
+        <tr><th scope="row">No date set<small>about January 27 outlined</small></th><td data-label="Step">Heze fork</td><td data-label="What changes for you">Registrations are processed. New 0x00 deposits stop.</td></tr>
+        <tr><th scope="row">No date set<small>late January or early February outlined</small></th><td data-label="Step">Izar fork</td><td data-label="What changes for you">BLS signing keys switch off. Unregistered validators are removed. 0x00 funds lock.</td></tr>
+        <tr><th scope="row">End of Q1 or early Q2 2027<small>aim, no date set</small></th><td data-label="Step">Bogotá fork</td><td data-label="What changes for you">Accounts can opt in to new signatures.</td></tr>
       </tbody>
     </table>
-    <p class="note">Dates from the <a href="https://pq.ethereum.org/plan/" target="_blank" rel="noopener">EF plan</a>, read December 24. On the <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">December 22 developer call</a>, several teams called Q1 unrealistic for Izar. Late April or early May looked likelier.</p>
+    <p class="note">Dates from the <a href="https://pq.ethereum.org/plan/" target="_blank" rel="noopener">EF plan</a>, read December 31. On the <a href="https://eipsinsight.com/calls/acde/252" target="_blank" rel="noopener">December 29 developer call</a>, key registration moved out of the fork for accounts and into an earlier one beside Heze. Lido's representative said mid-February was the earliest realistic date for its operators to be ready for Izar.</p>
 
     <h3 id="network">Why larger validators help</h3>
     <p>New validator signatures are about 20 times larger in the EIP-8558 draft (1,894 bytes against 96), or about 23 times larger <a href="https://x.com/jchaskin22/status/2131811453548085565" target="_blank" rel="noopener">by one researcher's figure</a>, and hard to combine. So the current draft, <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a>, would let only 8,192 validators vote per epoch (6.4 minutes). Of those, 6,144 would count toward finality, chosen by size. These numbers are still under discussion.</p>
@@ -455,16 +458,16 @@
       <caption>All are drafts and may change</caption>
       <thead><tr><th scope="col">Proposal</th><th scope="col">What it does</th><th scope="col">Status</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8365" target="_blank" rel="noopener">EIP-8365</a></th><td data-label="What it does">Stops new 0x00 deposits. Existing ones can still convert.</td><td data-label="Status">Scheduled for Hegotá</td></tr>
-        <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8483" target="_blank" rel="noopener">EIP-8483</a></th><td data-label="What it does">Lets 0x01 and 0x02 validators register a post-quantum key. 0x00 cannot.</td><td data-label="Status">Scheduled for Hegotá</td></tr>
-        <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8141" target="_blank" rel="noopener">EIP-8141</a></th><td data-label="What it does">Frame transactions: an account can choose its own signature check, such as a hash-based one.</td><td data-label="Status">Scheduled for Hegotá</td></tr>
+        <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8365" target="_blank" rel="noopener">EIP-8365</a></th><td data-label="What it does">Stops new 0x00 deposits. Existing ones can still convert.</td><td data-label="Status">Planned for Heze</td></tr>
+        <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8483" target="_blank" rel="noopener">EIP-8483</a></th><td data-label="What it does">Lets 0x01 and 0x02 validators register a post-quantum key. 0x00 cannot.</td><td data-label="Status">Moved to a fork beside Heze on December 29</td></tr>
+        <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8141" target="_blank" rel="noopener">EIP-8141</a></th><td data-label="What it does">Frame transactions: an account can choose its own signature check, such as a hash-based one.</td><td data-label="Status">Scheduled for Bogotá</td></tr>
         <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a></th><td data-label="What it does">Replaces BLS signing keys. 0x00 funds lock. Unregistered validators exit at once, then wait a long time to withdraw.</td><td data-label="Status">Base for Izar</td></tr>
         <tr><th scope="row"><a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a></th><td data-label="What it does">PQ Orbit: builds on EIP-8530, caps voters and proposes an 8,192 ETH maximum.</td><td data-label="Status">Chosen as Izar headliner on December 22</td></tr>
       </tbody>
     </table>
       <ul class="plain">
-        <li><strong>0x00 has more than one deadline.</strong> The EF plan lists 0x00 as disabled at Hegotá and calls the fate of leftover stake open. Two companion drafts, EIP-8433 and EIP-8367, would force remaining 0x00 validators out and shrink their balance over years.</li>
-        <li><strong>Register early.</strong> The December 22 call agreed to stop processing registrations about four days before Izar.</li>
+        <li><strong>0x00 has more than one deadline.</strong> The plan stops new 0x00 validators at Heze. The draft for Izar removes the move to 0x01 and leaves funds still on 0x00 locked. Two companion drafts, EIP-8433 and EIP-8367, would force remaining 0x00 validators out and shrink their balance over years.</li>
+        <li><strong>Register early.</strong> The December 22 call agreed to stop processing registrations about four days before Izar. The December 28 consensus breakout reopened that, so the cut-off is not set.</li>
         <li><strong>One key, one machine.</strong> The new keys must never sign from two machines. Plan your backups around that.</li>
         <li><strong>0x01 was added on December 8.</strong> <a href="https://github.com/ethereum/consensus-specs/pull/5975" target="_blank" rel="noopener">Specification change #5975</a> opened registration to it. EIP-8483 followed on December 14.</li>
         <li><strong>Accounts come later.</strong> Ordinary accounts stay as they are until a later "post-quantum by default" step.</li>
@@ -586,7 +589,7 @@
       <figure class="still" id="s07"><img src="../validator-keys/frames/s07.jpg" alt="Justin Drake’s Dec 3 X post describes a claimed classical attack. Vitalik estimated ~78 bits for BN254. Drake’s ~85 bits is a conditional example for secp256k1. No public break of BLS12-381 was known in December 2026." width="854" height="412" loading="lazy"><figcaption>What Drake said on December 3.</figcaption></figure>
       <figure class="still" id="s08"><img src="../validator-keys/frames/s08.jpg" alt="Today about 715k validators sign with BLS. With leanXMSS, about 22k attestations of about 2.2 KB each make roughly 49 MB per slot." width="854" height="412" loading="lazy"><figcaption>Larger signatures are the aggregation problem.</figcaption></figure>
       <figure class="still" id="s09"><img src="../validator-keys/frames/s09.jpg" alt="Ethereum's plan: leanXMSS hash-based signatures, draft EIP-8530 for the move in the Izar fork, and PQ Orbit (EIP-8558), which caps voters and drops STARK proofs." width="854" height="412" loading="lazy"><figcaption>PQ Orbit caps the voters and drops the proofs.</figcaption></figure>
-      <figure class="still" id="s10"><img src="../validator-keys/frames/s10.jpg" alt="Who can register a post-quantum key: 0x00 cannot, 0x01 and 0x02 can under draft EIP-8483. The EF targets Hegotá for Q1 2027; Izar has no set date." width="854" height="412" loading="lazy"><figcaption>Who can register at Hegotá.</figcaption></figure>
+      <figure class="still" id="s10"><img src="../validator-keys/frames/s10.jpg" alt="Who can register a post-quantum key: 0x00 cannot, 0x01 and 0x02 can under draft EIP-8483. The still gives the EF's earlier target, Hegotá in Q1 2027, and no date for Izar." width="854" height="412" loading="lazy"><figcaption>Who can register a post-quantum key. On December 29, registration moved out of Hegotá into a fork beside Heze.</figcaption></figure>
       <figure class="still" id="s11"><img src="../validator-keys/frames/s11.jpg" alt="Three steps: check your prefix, move 0x00 to 0x01 now, plan 0x01 to 0x02 for January." width="854" height="412" loading="lazy"><figcaption>What to do, read-only first.</figcaption></figure>
       <p id="s12">The narration script is available as <a href="../../validator-keys-film-script.md">plain text</a>. The film's sources are listed below.</p>
     </details>
@@ -602,13 +605,13 @@
         <li><a href="https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/withdrawal-credentials/" target="_blank" rel="noopener">ethereum.org, withdrawal credentials</a>, updated January 22, 2026.</li>
         <li><a href="https://ethereum.org/en/roadmap/pectra/maxeb/" target="_blank" rel="noopener">ethereum.org, Pectra MaxEB</a>, updated July 16, 2026. Converting in place, gas and the queue.</li>
         <li>Consensus specifications: <a href="https://ethereum.github.io/consensus-specs/specs/capella/beacon-chain/" target="_blank" rel="noopener">Capella</a> for 0x00 to 0x01, <a href="https://ethereum.github.io/consensus-specs/specs/electra/beacon-chain/" target="_blank" rel="noopener">Electra</a> for 0x01 to 0x02, <a href="https://github.com/ethereum/consensus-specs/pull/5975" target="_blank" rel="noopener">#5975</a> for 0x01 registration.</li>
-        <li><a href="https://pq.ethereum.org/for-you/" target="_blank" rel="noopener">pq.ethereum.org, what to do</a> and <a href="https://pq.ethereum.org/plan/" target="_blank" rel="noopener">the plan</a>, read December 24, 2026.</li>
+        <li><a href="https://pq.ethereum.org/for-you/" target="_blank" rel="noopener">pq.ethereum.org, what to do</a> and <a href="https://pq.ethereum.org/plan/" target="_blank" rel="noopener">the plan</a>, read December 31, 2026.</li>
       </ul>
       <h3>Proposals and forks</h3>
       <ul class="plain">
         <li><a href="https://eips.ethereum.org/EIPS/eip-7251" target="_blank" rel="noopener">EIP-7251</a> (final), <a href="https://eips.ethereum.org/EIPS/eip-8141" target="_blank" rel="noopener">EIP-8141</a>, <a href="https://eips.ethereum.org/EIPS/eip-8365" target="_blank" rel="noopener">EIP-8365</a>, <a href="https://eips.ethereum.org/EIPS/eip-8483" target="_blank" rel="noopener">EIP-8483</a>, <a href="https://eips.ethereum.org/EIPS/eip-8530" target="_blank" rel="noopener">EIP-8530</a> and <a href="https://eips.ethereum.org/EIPS/eip-8558" target="_blank" rel="noopener">EIP-8558</a> (drafts).</li>
         <li><a href="https://eips.ethereum.org/EIPS/eip-8081" target="_blank" rel="noopener">EIP-8081</a>, the Hegotá list.</li>
-        <li>Core developer call notes: <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-193-december-10-2026/30538" target="_blank" rel="noopener">#193, December 10</a> and <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">#194, December 22</a>.</li>
+        <li>Core developer call notes: <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-193-december-10-2026/30538" target="_blank" rel="noopener">#193, December 10</a> and <a href="https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736" target="_blank" rel="noopener">#194, December 22</a>. Execution call <a href="https://eipsinsight.com/calls/acde/252" target="_blank" rel="noopener">#252, December 29</a>.</li>
         <li><a href="https://blog.ethereum.org/2026/12/08/pqai-2" target="_blank" rel="noopener">EF, "PQAI #2: Cryptographic War Mode"</a>, December 8, 2026.</li>
       </ul>
       <h3>The December claims</h3>
