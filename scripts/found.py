@@ -161,9 +161,10 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
 def feed_xml(base, items, root, name):
     desc = name
     try:
-        meta = page_meta(head_of((root / "index.html").read_text(encoding="utf-8", errors="replace"))[0])
+        index = check_input(root / "index.html")
+        meta = page_meta(head_of(index.read_text(encoding="utf-8", errors="replace"))[0])
         desc = meta.meta.get("description") or desc
-    except OSError:
+    except (OSError, ValueError):
         pass
     body = "".join("<item><title>%s</title><link>%s</link><description>%s</description><guid>%s</guid>%s</item>\n" % (
         escape(i["title"]), escape(i["url"]), escape(i["desc"]), escape(i["url"]),

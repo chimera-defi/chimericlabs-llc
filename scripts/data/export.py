@@ -61,10 +61,7 @@ def _run():
         w.writerow([d, b['main'], b['subagent'], b['advisor'], round(b['advisor'] / tot, 4) if tot else 0])
     write_text(D / 'burn_daily.csv', buf.getvalue())
 
-    meta_p = D / 'meta.json'
-    if meta_p.is_symlink():
-        raise ValueError(f'refusing symlinked meta file: {meta_p}')
-    refuse_symlinked_parent(meta_p)
+    meta_p = check_input(D / 'meta.json')
     if meta_p.exists():
         with open(meta_p) as f:
             meta = json.load(f)
