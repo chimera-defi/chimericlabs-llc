@@ -140,7 +140,7 @@
 <div id="lane-chart"></div>
 <div id="chart-legend" class="chart-legend" aria-label="Provider type"></div>
 <div id="chart-names" class="chart-names"></div>
-<figcaption class="figcap">Bigger bubbles did more good jobs. The shaded strip is free. No provider with a known cost beats the dashed line on both. A dashed outline means the plan's real cost is higher. So it belongs further right. Providers with no recorded cost are left off.</figcaption>
+<figcaption class="figcap">Bigger bubbles did more good jobs. The shaded strip is free. No provider with a known cost beats the dashed line on both cost and speed. A dashed outline means the plan's real cost is higher. So it belongs further right. Providers with no recorded cost are left off.</figcaption>
 </figure>
 <details id="behind-picks">
 <summary>Which providers are behind the Plans and Free points?</summary>
@@ -167,7 +167,7 @@
 <figure class="lane-chart">
 <div id="speed-chart" class="speed-chart"></div>
 <div id="speed-legend" class="chart-legend" aria-label="Route tier"></div>
-<figcaption class="figcap">Rows run from the highest writing speed down. Fastest marks the highest median writing speed. Routes of one provider share a colour. Ultra Fast routes are purple. Runs with no recorded route are left out.</figcaption>
+<figcaption class="figcap">Rows run from the highest writing speed down. Fastest marks the highest median writing speed. Routes of one provider share a colour. The row label names the tier. Ultra Fast routes are purple. Runs with no recorded route are left out.</figcaption>
 </figure>
 <details>
 <summary>How is writing speed measured?</summary>
@@ -213,7 +213,7 @@
 <summary>How did delegate lanes do before 22 December?</summary>
 
 <p>A delegate lane is one route we hand tasks to. A brief is one written task. The briefs came from our own repos.</p>
-<p>Done% is ok divided by ok, timeouts and fails. Reruns count as starts.</p>
+<p>Done% is ok runs divided by the total of ok, timeout and failed runs. Reruns count as starts.</p>
 
 <section id="work">
 <h2>Which lanes finished work briefs?</h2>

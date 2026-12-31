@@ -341,7 +341,7 @@ const drawAnswer = (d) => {
   const picks = [], more = [];
   const metered = plansOn("used"), partly = plansOn("floor");
   const plans = [];
-  if (metered.length) plans.push(`${listed(metered)} ${metered.length > 1 ? "pay" : "pays"} for allowance used, not ${dayCount(d)} days of a month.`);
+  if (metered.length) plans.push(`We charge ${listed(metered)} for the allowance used, not for ${dayCount(d)} days of a month.`);
   if (partly.length) plans.push(`${listed(partly)} ${partly.length > 1 ? "show" : "shows"} only "at least" costs.`);
   if (plans.length) picks.push(["Plans: ", `A plan is a flat price. ${plans.join(" ")}`]);
   for (const row of partly) more.push([`${row.provider}: `, `our readings miss part of the window. Its cost is ${landedCostText(row)} a landed build.`]);

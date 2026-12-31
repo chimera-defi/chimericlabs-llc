@@ -403,7 +403,7 @@ def public_data(data=sw.DATA):
     if on["used"]:
         half = [name for _, name, _, lanes in GROUPS if WEEK_SHARE.get(lanes[0]) == 0.5 and name in on["used"]]
         week = "A weekly limit counts as 7/30 of the monthly price." + (
-            f" For {listed(half)}, a week's limit is half the month's." if half else "")
+            f" The exception is {listed(half)}: there a week's limit is half the month's." if half else "")
         plan_notes.append(f"Charged for the allowance used: {on['used']}. The cost is the monthly price times the share used. The share comes from the provider's usage readings. If some allowance is never used, the real cost is higher.")
         plan_notes.append(f"{week} Sometimes we only recorded that a plan ran out. Then we split it by tokens.")
     if on["floor"]:
@@ -431,7 +431,7 @@ def public_data(data=sw.DATA):
         "Both speeds use the provider's busiest route over the same days. We take each day's median, then the middle day. Days with more measured runs weigh more.",
         f"A speed is blank when fewer than {sw.SPEED_MIN_N} runs were measured.",
         f"Providers with fewer than {MIN_JOBS} jobs in the window are left out.",
-        "About equal marks costs per landed build close to the lowest. Few builds landed, so chance could explain the gap (95% level).",
+        '"About equal" means a cost per landed build so close to the lowest that chance could explain the gap (95% level).',
         "Claude plan jobs are not shown. Claude API jobs on models larger than Haiku are not shown.",
     ]
     return {"window": span, "as_of": last, "start": f"{first}T00:00Z", "end": f"{last}T23:59Z", "notes": notes,
