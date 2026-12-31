@@ -61,7 +61,7 @@ def _run():
         notes['changes'].append(f"Advisor tokens, input plus output, last 7 days: {a/1e6:.1f}M. Now in every total.")
     cut = (dt.date.fromisoformat(d1) - dt.timedelta(days=10)).isoformat()
     for r in log:
-        if r['date'] >= cut: notes[r['section']].append(r['text'])   # KeyError on a missing or unknown section: fix the csv
+        if r['date'] > cut: notes[r['section']].append(r['text'])   # KeyError on a missing or unknown section: fix the csv
     buf = io.StringIO()
     json.dump({'data_through': d1, 'sections': notes, 'weekly': {k: wk[k] for k in ('date', 'week_reset', 'percent_used')}}, buf, indent=1)
     write_text(args[4], buf.getvalue())
