@@ -589,6 +589,18 @@ class LocalFileBoundaries(unittest.TestCase):
                 write_text(root / "site" / "link" / "sub" / "pwn.txt", "PWNED")
             self.assertEqual(list((outside / "sub").iterdir()), [])
 
+    def test_safe_write_refuses_a_symlink_loop_parent_directory(self):
+        from safe_write import check_input, write_text
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "site").mkdir()
+            loop = root / "site" / "loop"
+            loop.symlink_to(loop)
+            with self.assertRaisesRegex(ValueError, "symlinked directory"):
+                write_text(loop / "sub" / "pwn.txt", "PWNED")
+            with self.assertRaisesRegex(ValueError, "symlinked directory"):
+                check_input(loop / "sub" / "data.csv")
+
     def test_is_inside_refuses_hardlinked_file_outside_root(self):
         from safe_write import is_inside
         with tempfile.TemporaryDirectory() as d:
