@@ -374,6 +374,15 @@ class MeshProof(unittest.TestCase):
         finally:
             bm.data = old_data
 
+    def test_equal_offer_is_not_counted_as_cheaper(self):
+        self.assertEqual(bm.below([1, 2], [1, 2]), 0.0)
+        data = copy.deepcopy(bm.data)
+        data["prices"][0]["offerUSD"] = list(data["prices"][0]["listUSD"])
+        with patch.object(bm, "data", data):
+            out = "".join(bm.block_price_lede())
+        self.assertIn(f"cheaper on {len(data['prices']) + len(data['crossovers']) - 1} of", out)
+        self.assertNotIn("by 0% to", out)
+
     def test_generated_blocks_escape_dataset_values(self):
         data = copy.deepcopy(bm.data)
         payload = '<img src=x onerror=alert(1)>'
