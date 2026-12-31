@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inference prices compared — ChimericLabs</title>
-<meta name="description" content="Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
+<meta name="description" content="Compare Surplus and OpenRouter prices for twelve models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/inference-prices/">
 <link rel="icon" href="../../assets/cards/research-inference-prices.jpg">
 <link rel="stylesheet" href="../../design-system/styles.css">
@@ -25,7 +25,7 @@ section { border-top: thin solid var(--color-divider) }
 figure { display: grid; gap: var(--space-3); padding: var(--space-8); border-radius: var(--radius-md); background: var(--color-surface) }
 figure p { display: flex; justify-content: space-between }
 figure i { height: var(--space-3); background: var(--color-neutral-500); border-radius: var(--radius-sm) }
-figure i:last-child { width: 29.75%; background: linear-gradient(90deg, var(--color-accent) 34.9%, color-mix(in srgb, var(--color-accent) 45%, transparent) 34.9%) }
+figure i:last-child { background: var(--color-accent) }
 .quotes caption { text-align: left }
 .quotes .bar { display: block; height: var(--space-2); background: var(--color-accent); border-radius: var(--radius-sm) }
 #quotes p a { white-space: nowrap }
@@ -40,21 +40,21 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
   :root { --ds-pad: var(--space-4); --space-2: var(--space-1) }
 }
 </style>
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/inference-prices/", "description": "Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.", "inLanguage": "en", "headline": "Inference prices compared", "image": "https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/inference-prices/", "description": "Compare Surplus and OpenRouter prices for twelve models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.", "inLanguage": "en", "headline": "Inference prices compared", "image": "https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
 <meta property="og:title" content="Inference prices compared">
-<meta property="og:description" content="Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
+<meta property="og:description" content="Compare Surplus and OpenRouter prices for twelve models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/inference-prices/">
-<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=dd088655">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
 <meta property="og:image:alt" content="Inference prices compared">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Inference prices compared">
-<meta name="twitter:description" content="Compare Surplus and OpenRouter prices for five models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
-<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=fe84b5dc">
+<meta name="twitter:description" content="Compare Surplus and OpenRouter prices for twelve models, Google AI Pro costs per million tokens and DispatchBench results on 12 Python problems.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-inference-prices.jpg?v=dd088655">
 <meta name="twitter:image:alt" content="Inference prices compared">
 <link rel="stylesheet" href="../../assets/share.css">
 <link rel="stylesheet" href="../../assets/disclose.css">
@@ -76,18 +76,20 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 </header>
 <main class="ds-wrap">
 <header class="ds-split">
+<!-- generated:price-lede -->
 <div>
-<span class="ds-kicker">Research · 12 Dec 2026</span>
+<span class="ds-kicker">Research · 12 Dec 2026 · updated 31 Dec 2026</span>
 <h1 class="ds-h1">Inference prices</h1>
-<p class="ds-lede">At 15:14 UTC on 12 December, the median Surplus offer for Claude Opus 5.5 was 25% below OpenRouter’s list price. The best offer was 70% below then, and 90% below at 14:09.</p>
-<p class="ds-lede">At 14:09 UTC, the best offer was cheaper on all five models we checked. We have no head-to-head test of answer quality on these routes.</p>
+<p class="ds-lede">The best Surplus offer for Claude Opus 5.6 was 59% below OpenRouter’s list price on 31 Dec 2026. The median offer was 49% below.</p>
+<p class="ds-lede">The best offer was cheaper on 12 of the 12 models we checked, by 34% to 99%. We have no head-to-head test of answer quality on these routes.</p>
 </div>
-<figure aria-label="Cost of one million input tokens plus one million output tokens for Claude Opus 5.5">
-<h2 class="card-title">Claude Opus 5.5</h2>
-<p class="ds-muted">1M input + 1M output · USD · 12 Dec 2026</p>
+<figure aria-label="Cost of one million input tokens plus one million output tokens for Claude Opus 5.6">
+<h2 class="card-title">Claude Opus 5.6</h2>
+<p class="ds-muted">1M input + 1M output · USD · 31 Dec 2026</p>
 <p>OpenRouter list <strong>$24.00</strong></p><i aria-hidden="true"></i>
-<p>Surplus best offer <strong>$2.49 to $7.14</strong></p><i aria-hidden="true"></i>
+<p>Surplus best offer <strong>$9.96</strong></p><i aria-hidden="true" style="width:41.5%"></i>
 </figure>
+<!-- /generated:price-lede -->
 </header>
 <nav class="ds-row contents" aria-label="On this page">
 <a href="#quotes">Router quotes</a>
@@ -95,25 +97,45 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 <a href="#tests">What passed?</a>
 </nav>
 <section class="ds-split" id="quotes">
+<!-- generated:quotes -->
 <div>
 <h2 class="ds-title">Router quotes</h2>
 <p class="ds-lede">Each pair shows input / output in USD per million tokens. We matched model names at the base rate for uncached text, before fees.</p>
-<p class="ds-lede"><a href="https://openrouter.ai/api/v1/models">OpenRouter list prices</a> and <a href="https://www.surplusintelligence.ai/markets">Surplus best offers</a> as of 12 Dec 2026, 14:09 UTC. We rounded after calculating totals.</p>
+<p class="ds-lede"><a href="https://openrouter.ai/api/v1/models">OpenRouter list prices</a> and <a href="https://www.surplusintelligence.ai/markets">Surplus best offers</a> as of 31 Dec 2026, 05:30 UTC. We rounded after calculating totals.</p>
 </div>
 <div class="ds-stack">
 <table class="table quotes">
-<caption class="ds-muted">Best Surplus offer at 14:09 UTC, percent below OpenRouter list. Input plus output.</caption>
+<caption class="ds-muted">Best Surplus offer, percent below OpenRouter list. Input plus output.</caption>
 <thead><tr><th><strong>Model</strong></th><th><strong>Below</strong></th><th><strong>OpenRouter</strong></th><th><strong>Surplus</strong></th></tr></thead>
 <tbody>
-<tr><td>GPT-6.2 Sol<span class="bar" style="width:91%" aria-hidden="true"></span></td><td>91%</td><td>2 / 10</td><td>0.173 / 0.863</td></tr>
-<tr><td>Claude Opus 5.5<span class="bar" style="width:90%" aria-hidden="true"></span></td><td>90%</td><td>4 / 20</td><td>0.415 / 2.077</td></tr>
-<tr><td>Claude Sonnet 5.5<span class="bar" style="width:70%" aria-hidden="true"></span></td><td>70%</td><td>2 / 10</td><td>0.608 / 3.038</td></tr>
-<tr><td>Gemini 4 Argon<span class="bar" style="width:70%" aria-hidden="true"></span></td><td>70%</td><td>4 / 20</td><td>1.200 / 6.000</td></tr>
-<tr><td>Gemini 4 Neon<span class="bar" style="width:51%" aria-hidden="true"></span></td><td>51%</td><td>3 / 15</td><td>1.485 / 7.425</td></tr>
+<tr><td>GLM-5.2<span class="bar" style="width:99%" aria-hidden="true"></span></td><td>99%</td><td>0.065 / 5.20</td><td>0.0104 / 0.044</td></tr>
+<tr><td>GPT-6.3 Astra<span class="bar" style="width:99%" aria-hidden="true"></span></td><td>99%</td><td>8 / 40</td><td>0.10 / 0.51</td></tr>
+<tr><td>Kimi K3.1 Pro<span class="bar" style="width:98%" aria-hidden="true"></span></td><td>98%</td><td>0.30 / 8</td><td>0.028 / 0.14</td></tr>
+<tr><td>GPT-6.2 Sol<span class="bar" style="width:94%" aria-hidden="true"></span></td><td>94%</td><td>2 / 10</td><td>0.11 / 0.57</td></tr>
+<tr><td>DeepSeek V4.1 Flash 14 Dec<span class="bar" style="width:93%" aria-hidden="true"></span></td><td>93%</td><td>0.15 / 0.60</td><td>0.0111 / 0.0443</td></tr>
+<tr><td>Qwen4 35B A3B<span class="bar" style="width:84%" aria-hidden="true"></span></td><td>84%</td><td>0.06 / 0.36</td><td>0.0096 / 0.0576</td></tr>
+<tr><td>Gemini 4 Neon<span class="bar" style="width:76%" aria-hidden="true"></span></td><td>76%</td><td>3 / 15</td><td>0.72 / 3.60</td></tr>
+<tr><td>Claude Opus 5.6<span class="bar" style="width:59%" aria-hidden="true"></span></td><td>59%</td><td>4 / 20</td><td>1.66 / 8.30</td></tr>
+<tr><td>Claude Opus 5.5<span class="bar" style="width:55%" aria-hidden="true"></span></td><td>55%</td><td>4 / 20</td><td>1.79 / 8.94</td></tr>
+<tr><td>Claude Sonnet 5.5<span class="bar" style="width:50%" aria-hidden="true"></span></td><td>50%</td><td>2 / 10</td><td>1.01 / 5.03</td></tr>
+<tr><td>Claude Sonnet 5.6<span class="bar" style="width:43%" aria-hidden="true"></span></td><td>43%</td><td>2 / 10</td><td>1.14 / 5.72</td></tr>
+<tr><td>Gemini 4 Argon<span class="bar" style="width:34%" aria-hidden="true"></span></td><td>34%</td><td>4 / 20</td><td>2.65 / 13.25</td></tr>
 </tbody>
 </table>
-<p class="ds-muted">The cheapest offer can change or sell out. At 15:14 UTC, the best Opus 5.5 offer was <a href="../routers/#matched">1.19 / 5.95</a>.</p>
+<table class="table quotes">
+<caption class="ds-muted">How far below list the best offer was at the last read of each day. The cheapest offer can change or sell out.</caption>
+<thead><tr><th><strong>Model</strong></th><th><strong>12 Dec</strong></th><th><strong>14 Dec</strong></th><th><strong>31 Dec</strong></th></tr></thead>
+<tbody>
+<tr><td>GPT-6.2 Sol</td><td>91%</td><td>99.9%</td><td>94%</td></tr>
+<tr><td>Claude Opus 5.5</td><td>70%</td><td>70%</td><td>55%</td></tr>
+<tr><td>Gemini 4 Argon</td><td>70%</td><td>58%</td><td>34%</td></tr>
+<tr><td>Claude Sonnet 5.5</td><td>70%</td><td>40%</td><td>50%</td></tr>
+<tr><td>Gemini 4 Neon</td><td>51%</td><td>40%</td><td>76%</td></tr>
+</tbody>
+</table>
+<p class="ds-muted">On 12 Dec the best Opus 5.5 offer went from 0.415 / 2.077 at 14:09 UTC to 1.19 / 5.95 at 15:14 UTC. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
 </div>
+<!-- /generated:quotes -->
 </section>
 <section class="ds-split" id="subscription">
 <div>
