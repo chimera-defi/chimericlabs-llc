@@ -76,15 +76,33 @@
 <header class="art-head">
 <p class="fl-label">Explainer · <time datetime="2026-11-15">15 Nov 2026</time> · 6 min read</p>
 <h1>What it costs to find a SHA-256 prefix</h1>
-<p class="art-lede">64 times as many guesses on average for each extra Base64 character. That drops to 32 times for a letter if you ignore case.</p>
+<p class="art-lede">For anyone who wants to know how many guesses, and how long, a SHA-256 prefix takes to find.</p>
+<p>Each extra Base64 character costs 64 times as many guesses on average. Ignoring case cuts that to 32 times for a letter.</p>
+<ul>
+<li>One more exact Base64 character multiplies expected guesses by 64.</li>
+<li>Ignoring case costs 32 times for a letter, but 64 times for a digit, + or /.</li>
+<li>A calculator gives expected guesses, expected time and the chance of a hit.</li>
+</ul>
+<figure class="pic">
+<svg viewBox="0 0 320 190" role="img" aria-labelledby="f2t f2d">
+<title id="f2t">Work added by one more prefix character</title>
+<desc id="f2d">One more character multiplies the expected guesses by 64 for an exact character, by 32 for a letter when case is ignored, and by 64 for a digit, plus or slash even when case is ignored.</desc>
+<rect class="plate" x="4" y="6" width="312" height="30" rx="2"/><text class="plate-t" x="160" y="26" text-anchor="middle">One more character in the prefix</text>
+<path class="ln" d="M160 36 V50"/><path class="arr" d="M160 56 L155 48 H165 Z"/>
+<rect class="box" x="4" y="60" width="312" height="36" rx="2"/><text class="tb" x="14" y="76" >× 64</text><text class="t" x="14" y="90">exact case: any character</text>
+<rect class="hit" x="4" y="104" width="312" height="36" rx="2"/><text class="hit-t" x="14" y="120">× 32</text><text class="hit-t" x="14" y="134" style="font-weight:500">ignore case: a letter (A and a both count)</text>
+<rect class="box dash" x="4" y="148" width="312" height="36" rx="2"/><text class="tb" x="14" y="164">× 64</text><text class="t" x="14" y="178">ignore case: a digit, + or /</text>
+</svg>
+<figcaption>Ignore-case is a Base64 option only. Hex prefixes are lowercase and cost 16 times per character.</figcaption>
+</figure>
 <nav aria-label="On this page">
 <div class="art-toc">
 <p class="toc-h">On this page</p>
 <ol>
-<li><a href="#loop">How the miner searches</a></li>
-<li><a href="#cost">Guesses per character</a></li>
-<li><a href="#try">Calculator</a></li>
-<li><a href="#memory">Memory use</a></li>
+<li><a href="#loop">How does the miner search for a prefix?</a></li>
+<li><a href="#cost">How many extra guesses does each character add?</a></li>
+<li><a href="#try">How long would a chosen prefix take?</a></li>
+<li><a href="#memory">Does memory grow with the number of guesses?</a></li>
 </ol>
 </div>
 <p class="small"><a href="#more">Sources and credits</a></p>
@@ -94,8 +112,9 @@
 <div class="art-col">
 
 <section id="loop">
-<h2>1. Guess, hash, compare, repeat</h2>
-<p>The miner runs SHA-256 on a phrase and counter, such as <code>gensys:0</code>. It checks the Base64 digest for your prefix and verifies each match with a reference library. The counter is called the nonce.</p>
+<h2>1. How does the miner search for a prefix?</h2>
+<p>The <a href="https://github.com/chimera-defi/simple-sha256-miner">miner</a> hashes a <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L113-L115">phrase and a counter</a>, such as <code>gensys:0</code>. SHA-256 is a hash function. A hash function turns a message into a digest, a fixed-length fingerprint. The counter is called the nonce.</p>
+<p>Base64 writes bytes as letters, digits, + and /. The miner checks whether the <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L127-L133">Base64 digest</a> starts with your prefix, the chosen start of the digest. A <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/main.rs#L213-L215">reference library</a> checks each match.</p>
 <figure class="pic">
 <svg viewBox="0 0 320 150" role="img" aria-labelledby="f1t f1d">
 <title id="f1t">Four guesses, one match</title>
@@ -124,31 +143,19 @@
 </section>
 
 <section id="cost">
-<h2>2. Guesses per character</h2>
-<p>A Base64 character holds 6 bits. Each guess has a 1 in 64 chance of matching an exact character.</p>
-<figure class="pic">
-<svg viewBox="0 0 320 190" role="img" aria-labelledby="f2t f2d">
-<title id="f2t">Work added by one more prefix character</title>
-<desc id="f2d">One more character multiplies the expected guesses by 64 for an exact character, by 32 for a letter when case is ignored, and by 64 for a digit, plus or slash even when case is ignored.</desc>
-<rect class="plate" x="4" y="6" width="312" height="30" rx="2"/><text class="plate-t" x="160" y="26" text-anchor="middle">One more character in the prefix</text>
-<path class="ln" d="M160 36 V50"/><path class="arr" d="M160 56 L155 48 H165 Z"/>
-<rect class="box" x="4" y="60" width="312" height="36" rx="2"/><text class="tb" x="14" y="76" >× 64</text><text class="t" x="14" y="90">exact case: any character</text>
-<rect class="hit" x="4" y="104" width="312" height="36" rx="2"/><text class="hit-t" x="14" y="120">× 32</text><text class="hit-t" x="14" y="134" style="font-weight:500">ignore case: a letter (A and a both count)</text>
-<rect class="box dash" x="4" y="148" width="312" height="36" rx="2"/><text class="tb" x="14" y="164">× 64</text><text class="t" x="14" y="178">ignore case: a digit, + or /</text>
-</svg>
-<figcaption>Ignore-case is a Base64 option only. Hex prefixes are lowercase and cost 16 times per character.</figcaption>
-</figure>
-<p>Time is expected guesses divided by hashes per second. Extra threads raise that speed without changing the number of guesses needed.</p>
+<h2>2. How many extra guesses does each character add?</h2>
+<p>A Base64 character holds 6 bits. Each guess has a <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/README.md#L63">1 in 64 chance</a> of matching an exact character. Hex is base 16, written with digits and letters.</p>
+<p>Time is expected guesses divided by hashes per second. A thread is one worker. Extra threads raise that speed without changing the number of guesses needed. The <a href="../sha256/">step-by-step explainer</a> covers the measured tests.</p>
 <details><summary>Formula, thread counts and prefix limits</summary>
 <p>For <var>L</var> letters and <var>D</var> other characters, expect 32<sup><var>L</var></sup> × 64<sup><var>D</var></sup> guesses ignoring case, or 64<sup><var>L</var>+<var>D</var></sup> in exact case.</p>
-<p>On one shared machine, speed rose by less than the thread count. With 6 threads the miner averaged 97 million hashes a second, and with 11 it averaged 109 million. Each setting ran 3 times.</p>
-<p>The miner takes 1 to 10 Base64 characters or 1 to 16 hex characters.</p>
+<p>On one shared machine, speed rose by less than the thread count. With 6 threads the miner averaged 97 million hashes a second. With 11 threads the miner averaged 109 million. Each setting ran 3 times. See the <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/README.md#L117-L121">earlier runs</a>.</p>
+<p>The miner takes <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L91-L102">1 to 10 Base64 characters</a> or <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/README.md#L177-L180">1 to 16 hex characters</a>.</p>
 </details>
 </section>
 
 <section id="try">
-<h2>3. Calculator</h2>
-<p>About 10 seconds on average for six letters ignoring case at the default speed. Ten exact characters take centuries.</p>
+<h2>3. How long would a chosen prefix take?</h2>
+<p>Six letters ignoring case take about 10 seconds on average at the default speed. Ten exact characters take centuries.</p>
 <div class="calc">
 <p class="needs-js small lead">Pick a length, a mode and a speed. The answers update as you type.</p>
 <p class="nojs small lead">The controls need JavaScript. The answers below are the default: 6 letters, ignore-case, 104.6 million hashes per second.</p>
@@ -166,20 +173,21 @@
 <p class="hint small" id="mnote">Ignore-case: all 6 characters are letters.</p>
 </div>
 <details><summary>Default speed and assumptions</summary>
-<p>The 104.6 default is the median of a 3-run pilot with the default backend and 6 pinned threads on a shared i7-8700. The unpinned median of 87.6 gives about 12 seconds for six letters ignoring case. The tests did not isolate pinning.</p>
-<p>The fast path needs a message that fits one SHA-256 block. Speed depends on the CPU.</p>
-<p>The model assumes a steady speed and independent random hashes, so trying counters in sequence does not improve the odds. For <var>N</var> expected guesses, the chance of a hit by then is 1 − (1 − 1/<var>N</var>)<sup><var>N</var></sup>, about 63.2% for large <var>N</var>. Runs can finish much sooner or later than the average.</p>
+<p>The 104.6 default is the median of a <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/README.md#L127-L145">3-run pilot</a>. The pilot used the default backend and 6 pinned threads on a shared i7-8700. The <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/README.md#L99-L105">unpinned median</a> of 87.6 gives about 12 seconds for six letters ignoring case. The tests did not isolate pinning.</p>
+<p>The <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/README.md#L71-L77">fast path</a> needs a message that fits one SHA-256 block. Speed depends on the CPU.</p>
+<p>The model assumes a steady speed and independent random hashes. Trying counters in sequence does not improve the odds.</p>
+<p>For <var>N</var> expected guesses, the chance of a hit by then is 1 − (1 − 1/<var>N</var>)<sup><var>N</var></sup>. That is about 63.2% for large <var>N</var>. Runs can finish much sooner or later than the average.</p>
 </details>
 <details><summary>Nonce limit</summary>
-<p>Nonces run from 0 to just under 2<sup>64</sup>. Starting above zero with <code>--start-nonce</code> leaves fewer guesses.</p>
-<p>A 10-character exact Base64 prefix needs about 2<sup>60</sup> guesses, 16 times fewer than the full nonce space. The chance of running out is about 1 in 9 million.</p>
+<p>Nonces run from 0 to <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L248-L250">just under 2<sup>64</sup></a>. Starting above zero with <code>--start-nonce</code> leaves fewer guesses.</p>
+<p>A 10-character exact Base64 prefix needs about 2<sup>60</sup> guesses. That is 16 times fewer than the full nonce space. The chance of running out is about 1 in 9 million.</p>
 <p>A 16-character hex prefix needs 2<sup>64</sup> guesses on average. The chance of running out is about 37%.</p>
 </details>
 </section>
 
 <section id="memory">
-<h2>4. Memory use</h2>
-<p>The miner discards misses and keeps only finished ranges, so memory does not grow with the number of guesses.</p>
+<h2>4. Does memory grow with the number of guesses?</h2>
+<p>The miner discards misses. It keeps only finished ranges in a <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/README.md#L3-L5">journal</a>, the record of completed work. Memory does not grow with the number of guesses.</p>
 <figure class="pic">
 <svg viewBox="0 0 320 210" role="img" aria-labelledby="f3t f3d">
 <title id="f3t">Threads, chunks and the record of finished ranges</title>
@@ -201,8 +209,9 @@
 <figcaption>Only the bottom box is kept, and a chunk that was cut short or holds a hit is not recorded.</figcaption>
 </figure>
 <details><summary>Batches, checkpoints and resume</summary>
-<p>Each thread claims the lowest unfinished chunk and hashes 128 nonces at a time. The journal updates every half second. Finished ranges merge when they touch, so a run without gaps keeps one range.</p>
-<p>Rerun with the same flags to resume from the checkpoint and journal. The miner repeats any unfinished chunk.</p>
+<p>Each thread claims the <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/main.rs#L153-L160">lowest unfinished chunk</a>. A chunk is a <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/main.rs#L34-L35">block of nonces</a>. The thread hashes <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/lib.rs#L247">128 nonces</a> at a time. The journal updates every half second.</p>
+<p>Finished ranges <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/state.rs#L23-L41">merge when they touch</a>. A run without gaps keeps one range. The journal writes a <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/src/main.rs#L182-L190">checkpoint every 30 seconds</a>.</p>
+<p>Rerun with the same flags to <a href="https://github.com/chimera-defi/simple-sha256-miner/blob/4118081dec42179ccb260ad219df666392c5300a/v2/README.md#L40-L41">resume</a> from the checkpoint and journal. The miner repeats any unfinished chunk.</p>
 </details>
 </section>
 
