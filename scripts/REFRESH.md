@@ -19,7 +19,7 @@ Run it on the agent server. It reads the logs, rebuilds the tables and pages, ru
 | `routers/`, `inference-prices/`, `meshproof/` | `data/swarm_*.csv`, `data/prices.csv` | step 7b, `swarm_runs.py`, `prices.py`, `build_meshproof.py` |
 | `agent-swarm-speed/`, provider table only | `data/swarm_daily.csv` | step 7b, then `build_agent_speed_page.py` (the benchmark runs and the settings table are fixed text) |
 | `explore/` | the same `data/swarm_*.csv` and `data/prices.csv`, read when the page opens | step 7b |
-| `agent-swarm-map/` | `agent-swarm-map/data/*.js` | `weekly.sh` in the agent-swarm-map repo |
+| `agent-swarm-map/` | `agent-swarm-map/data/*.js`; tokens by provider come from `token-usage/daily.csv` | `weekly.sh` in the agent-swarm-map repo; `data/map_usage.py` in every token refresh |
 
 Every data file is described in `research/data/README.md`.
 
