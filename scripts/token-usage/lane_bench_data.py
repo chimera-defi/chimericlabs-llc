@@ -490,7 +490,7 @@ def main(argv=None):
         return 1
     try:
         if args.private:
-            write_text(Path(args.private), json.dumps(priv, separators=(",", ":")) + "\n")
+            write_text(Path(args.private), json.dumps(priv, separators=(",", ":")) + "\n", mode=0o600)
         write_text(Path(args.out), json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
     except (OSError, ValueError) as error:
         print(f"lane_bench_data: {error}; published file kept", file=sys.stderr)

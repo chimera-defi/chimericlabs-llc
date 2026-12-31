@@ -35,7 +35,7 @@ def refuse_symlinked_parent(path):
             raise ValueError(f"refusing to write through symlinked directory: {parent}")
 
 
-def write_bytes(path, data):
+def write_bytes(path, data, mode=None):
     path = Path(path)
     refuse_symlinked_parent(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -44,7 +44,7 @@ def write_bytes(path, data):
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
-        os.chmod(tmp, _mode(path))
+        os.chmod(tmp, _mode(path) if mode is None else mode)
         os.replace(tmp, path)
     except BaseException:
         try:
@@ -55,8 +55,8 @@ def write_bytes(path, data):
     return path
 
 
-def write_text(path, text, encoding="utf-8"):
-    return write_bytes(path, text.encode(encoding))
+def write_text(path, text, encoding="utf-8", mode=None):
+    return write_bytes(path, text.encode(encoding), mode)
 
 
 def load_json(path):

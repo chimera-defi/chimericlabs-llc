@@ -308,6 +308,7 @@ class LaneBench(unittest.TestCase):
         priv = self.dir / "private.json"
         self.assertEqual(self.run_main("--private", str(priv)), 0)
         self.assertIn("providers", json.loads(priv.read_text()))
+        self.assertEqual(priv.stat().st_mode & 0o777, 0o600)  # plan prices and quota: owner only
         in_repo = lbd.REPO / "research" / "lane-bench" / "should-not-exist.json"
         self.assertEqual(self.run_main("--private", str(in_repo), out=self.dir / "x.json"), 1)
         self.assertFalse(in_repo.exists())
