@@ -40,3 +40,4 @@
 
 - [Sitemap](https://chimericlabs.xyz/sitemap.xml)
 - [Feed](https://chimericlabs.xyz/feed.xml)
+- [Full text](https://chimericlabs.xyz/llms-full.txt)
