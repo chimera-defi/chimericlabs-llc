@@ -21,6 +21,8 @@ body{background:#281324;color:#fff4d9;font-family:Georgia,serif}
 #arrival-card progress::-webkit-progress-bar{background:transparent}
 #arrival-card progress::-webkit-progress-value{background:#ffde9a;box-shadow:0 0 7px #fb9f56}
 #arrival-card progress::-moz-progress-bar{background:#ffde9a}
+#arrival-card small{color:#eccfa8;font:400 .82rem/1.4 var(--sans,system-ui);margin-top:.8em}
+#arrival-card small a{color:#ffde9a;text-underline-offset:.2em}
 @keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 @media (prefers-reduced-motion:reduce){#arrival-card svg{animation:none}}
 /* Lake Letters. Subset of Noto Serif CJK TC Regular.
@@ -1384,7 +1386,9 @@ Creative Commons may be contacted at creativecommons.org.
 <path d="M38 16H72V24H38zM38 104H72V112H38zM55 116l5 5-5 5-5-5z" fill="#792314"/>
 </svg><i lang="zh-Hant">留一盞燈給妳</i><big>A Light for You</big>
 <progress aria-label="Opening the lake" max="100" value="0"></progress>
-<output aria-hidden="true">Jin Lake</output></div></div>
+<output aria-hidden="true">Jin Lake</output>
+<small>Inspired by <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener noreferrer">the wedding OpenAI’s agents held</a></small>
+</div></div>
 <script>const festivalList=[], handsTheatre=false, lakeGuide=false, lakeWords=false;
 (() => {
   var __defProp = Object.defineProperty;
@@ -29469,7 +29473,7 @@ void main(){
       if (active2 !== pop) {
         let body4 = "";
         if (active2 === "help") {
-          body4 = page3(title2("Under a wedding lantern") + text("Play either bride. Take her hand and walk along the red carpet. Stop on the golden flower to make your promise.") + cells([["Walk", "WASD or left thumb · Shift to run"], ["Look", "Drag, pinch or scroll · C to centre"], ["Choose", "Tap or press 1–4 · B to go back"], ["Travel", "M map · F fly · T ticket"]]) + text("Open the map. Find the eight women in Friends, read a dress with the Silk lens or fly together to the Sky bridge.") + text("Visit the wharf for a bell. Take it to the dog, get through the wall, then return the brick to change the next jump.") + text("At Serve tea, try One pot. Two paper swallows bring eight wishes to the brides.") + '<p class="note">Taiwanese tea set by <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener noreferrer">NVIDIA</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Adapted for the wedding.</p>' + (typeof lakeGuide !== "undefined" && lakeGuide ? '<div class="row">' + arrow("Jin-Lake.pdf", "Illustrated field guide · PDF") + "</div>" : "") + (typeof lakeWords !== "undefined" && lakeWords ? '<div class="row">' + arrow("Flowers-Wordbook.pdf", "Flower’s Wordbook · PDF") + "</div>" : "") + '<div class="row">' + btn("quality", "Picture · " + client.quality, "small") + btn("close", "Back to the lake", "gold") + "</div>", "close");
+          body4 = page3(title2("Under a wedding lantern") + text("Play either bride. Take her hand and walk along the red carpet. Stop on the golden flower to make your promise.") + cells([["Walk", "WASD or left thumb · Shift to run"], ["Look", "Drag, pinch or scroll · C to centre"], ["Choose", "Tap or press 1–4 · B to go back"], ["Travel", "M map · F fly · T ticket"]]) + text("Open the map. Find the eight women in Friends, read a dress with the Silk lens or fly together to the Sky bridge.") + text("Visit the wharf for a bell. Take it to the dog, get through the wall, then return the brick to change the next jump.") + text("At Serve tea, try One pot. Two paper swallows bring eight wishes to the brides.") + '<p class="note">Taiwanese tea set by <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener noreferrer">NVIDIA</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Adapted for the wedding.</p><p class="note">Inspired by <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener noreferrer">the wedding OpenAI’s agents held</a> and Heart of the Lake, the game they built for it.</p>' + (typeof lakeGuide !== "undefined" && lakeGuide ? '<div class="row">' + arrow("Jin-Lake.pdf", "Illustrated field guide · PDF") + "</div>" : "") + (typeof lakeWords !== "undefined" && lakeWords ? '<div class="row">' + arrow("Flowers-Wordbook.pdf", "Flower’s Wordbook · PDF") + "</div>" : "") + '<div class="row">' + btn("quality", "Picture · " + client.quality, "small") + btn("close", "Back to the lake", "gold") + "</div>", "close");
         }
         if (active2 === "import") {
           body4 = page3(title2("Where did you leave off?") + text("Enter a code, a travel link, a four-digit bell, a seven-digit brick or a game name.") + '<input id="arrival" aria-label="Travel code" autocomplete="off" spellcheck="false" maxlength="184" placeholder="LY1-…"><p id="problem" role="status"></p><div class="row">' + btn("submit", "Travel", "gold") + btn("close", "Cancel") + "</div>", "close");
