@@ -27,6 +27,13 @@ def table(name, data=DATA):
         return list(csv.DictReader(f))
 
 
+def token_total(rows, column, first=''):
+    """(tokens, first day with any) of one column of research/token-usage/daily.csv from the day given.
+    The token page's totals leave out the recovered Claude days before claude_measured.from in data.json."""
+    days = [(r['date'], int(r[column])) for r in rows if r['date'] >= first and int(r[column])]
+    return sum(n for _, n in days), min((d for d, _ in days), default=first)
+
+
 def window(daily):
     """(first day, last day): the last DAYS days the daily table holds."""
     last = max(r['date'] for r in daily)
