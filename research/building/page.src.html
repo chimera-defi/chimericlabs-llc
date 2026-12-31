@@ -105,6 +105,8 @@ section[id] { scroll-margin-top: calc(var(--space-8) * 4); }
 .article-chart .article-chart-title { font-size: var(--article-heading); margin: 0; }
 .article-stack p, .article-stack figcaption, .article-list, .article-takeaway, .article-timeline { max-width: 68ch; }
 .article-legend a { white-space: nowrap; }
+/* the text span must stay inline or the closing bracket floats off the link */
+.article-legend span span { display: inline; }
 .article-answer { font-size: var(--space-6); margin: 0; }
 .article-hero p { margin: 0; }
 .table caption { text-align: left; color: var(--ds-muted); }
