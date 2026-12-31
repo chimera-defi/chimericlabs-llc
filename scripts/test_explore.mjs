@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCsv, loadTable, lastDay, addDays, dayWindow, cutRows, measureValue, sampleSize, foldSplits, aggregate, weightedMedian, parseState, stateQuery, defaultState, csvCell } from '../assets/explore/data.js';
-import { formatValue, esc } from '../assets/explore/chart.js';
+import { formatValue, esc, drawLines } from '../assets/explore/chart.js';
 
 // Five runs: Alpha has a blank cost on a build row that did land, so cost ratios must skip it.
 const RUNS = `date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_minutes,jobs_with_tokens,tokens_fresh_in,tokens_cache_read,tokens_out,cost_usd,cost_basis
@@ -140,4 +140,14 @@ test('CSV cells quote commas and quotes; HTML is escaped', () => {
   assert.equal(csvCell('a,b'), '"a,b"');
   assert.equal(csvCell('say "x"'), '"say ""x"""');
   assert.equal(esc('<b>&</b>'), '&lt;b&gt;&amp;&lt;/b&gt;');
+});
+
+test('a line named Other keeps the colour its legend swatch shows', () => {
+  const el = { clientWidth: 600 };
+  drawLines(el, ['2026-12-01', '2026-12-02'], [
+    { name: 'Other', points: [{ x: '2026-12-01', value: 1 }, { x: '2026-12-02', value: 2 }] },
+    { name: 'Alpha', points: [{ x: '2026-12-01', value: 2 }, { x: '2026-12-02', value: 1 }] },
+  ], 'int');
+  assert.match(el.innerHTML, /<i style="background:var\(--series-5\)"><\/i>Other/);
+  assert.match(el.innerHTML, /<polyline[^>]*style="stroke:var\(--series-5\)"/);
 });
