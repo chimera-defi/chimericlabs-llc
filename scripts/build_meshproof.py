@@ -504,8 +504,10 @@ def block_subscription_value():
     worked = (f"× {runs[0]['points']}% gives about CA${runs[0]['cad']:.3f} per run." if same else
               f"× {names(f'{r['points']}%' for r in runs)} gives about {names(f'CA${r['cad']:.3f}' for r in runs)} per run.")
     rows = ''.join(f'<tr><td>{esc(r["name"])}</td><td>{r["calls"]}</td><td>{r["cad"] / r["calls"]:.4f}</td><td>{m:.2f}</td></tr>\n' for r, m in zip(runs, per_m))
-    spent = ' '.join(f"{esc(r['name'])} used {r['input_tokens']:,} input and {r['output_tokens']:,} output tokens on {day(r['date']) if i == 0 else short_day(r['date'])}."
-                     for i, r in enumerate(runs))
+    spent = ' '.join(
+        f"{esc(r['name'])}'s run was on {day(r['date']) if i == 0 else short_day(r['date'])}. "
+        f"The {esc(r['name'])} run used {r['input_tokens']:,} input tokens and {r['output_tokens']:,} output tokens."
+        for i, r in enumerate(runs))
     efforts = {r['effort'] for r in runs}
     effort = (f"{'Both' if n == 2 else 'All'} ran at {esc(runs[0]['effort'])} effort." if len(efforts) == 1 else
               ' '.join(f"{esc(r['name'])} ran at {esc(r['effort'])} effort." for r in runs))
@@ -516,13 +518,13 @@ def block_subscription_value():
         p = first[service, r['model']]
         return (r['input_tokens'] * float(p['in_usd']) + r['output_tokens'] * float(p['out_usd'])) / 1e6
     at = first['Surplus', runs[0]['model']]['read_utc']
-    quoted = ' '.join(
-        (f"At the {short_day(at[:10])}, {at[11:16]} UTC quotes, treating all input as uncached, the {esc(r['name'])} run would cost US${cost(r, 'Surplus'):.2f} on Surplus or US${cost(r, 'OpenRouter'):.2f} on OpenRouter."
-         if i == 0 else f"{esc(r['name'])} would cost US${cost(r, 'Surplus'):.2f} or US${cost(r, 'OpenRouter'):.2f}, respectively.")
-        for i, r in enumerate(runs))
+    quoted = f"The quotes are from {short_day(at[:10])} at {at[11:16]} UTC. We treated all input as uncached. " + ' '.join(
+        f"The {esc(r['name'])} run would cost US${cost(r, 'Surplus'):.2f} on Surplus or US${cost(r, 'OpenRouter'):.2f} on OpenRouter."
+        for r in runs)
     yield f"""<div>
-<h2 class="ds-title">Subscription value</h2>
-<p class="ds-lede">{plan} worked out to about CA${sum(per_m) / n:.2f} per million tokens on {count_word(n)} DispatchBench runs. {used} of weekly quota on a CA${monthly} monthly plan.</p>
+<h2 class="ds-title">What does a subscription work out to?</h2>
+<p class="ds-lede">{plan} is a subscription, a monthly plan instead of paying per call. The plan worked out to about CA${sum(per_m) / n:.2f} per million tokens on {count_word(n)} DispatchBench runs. DispatchBench is our benchmark of Python coding problems.</p>
+<p class="ds-lede">Weekly quota is the allowance of use that resets each week. A percentage point is one hundredth of the weekly quota. {used} of weekly quota on a CA${monthly} monthly plan.</p>
 </div>
 <div>
 <table class="table" aria-label="Estimated subscription cost in Canadian dollars">
@@ -532,8 +534,9 @@ def block_subscription_value():
 </table>
 <details>
 <summary>How we valued the quota</summary>
-<p>CA${monthly} × 12 months ÷ 52 weeks {worked} We divided by the calls or the reported input plus output tokens, counting each field once.</p>
-<p>{spent} {effort}</p>
+<p>CA${monthly} × 12 months ÷ 52 weeks {worked}</p>
+<p>We divided by the calls or the reported input plus output tokens. Each field was counted once.</p>
+<p>{spent} Effort is the model's setting for how long it works on a reply. {effort}</p>
 <p>{quoted}</p>
 <p>The account was shared and quota readings vary by about a point. Unused quota raises the effective cost.</p>
 <a href="{esc(runs[0]['source'])}">DispatchBench quota notes</a>
@@ -551,7 +554,7 @@ def block_tests():
     passed = (f"All {count_word(n)} models passed the same {problems} Python problems on the first attempt." if all_passed(tries) else
               names(f"{esc(a['model'])} passed {esc(a['passed'])} of {a['tried']}" for a in tries) + ' Python problems on the first attempt.')
     rows = ''.join(f'<tr><td>{esc(a["model"])}</td><td>{esc(a["passed"])}/{a["tried"]}</td><td>{a["per_try"][1:]}</td><td>{a["seconds"]:.1f} s</td></tr>\n' for a in tries)
-    ran = names(f"{esc(a['short_name'])} {'ran ' if i == 0 else ''}on {short_day(a['date']) if i < n - 1 else day(a['date'])}" for i, a in enumerate(tries))
+    ran = ' '.join(f"{esc(a['short_name'])} ran on {short_day(a['date']) if i < n - 1 else day(a['date'])}." for i, a in enumerate(tries))
     by_effort = defaultdict(list)
     for a in tries:
         if a['effort']:
@@ -559,7 +562,7 @@ def block_tests():
     efforts = ''.join(f" {names(who_)} used {esc(e)} effort." for e, who_ in by_effort.items())
     yield f"""<div>
 <h2 class="ds-title">What passed?</h2>
-<p class="ds-lede">Price is only half the choice, so we also checked answers. These runs tested models independently of the two routers.</p>
+<p class="ds-lede">Price is only half the choice, so we also checked answers. These runs tested models independently of the two routers. An API cost equivalent is the API price for the tokens used.</p>
 <p class="ds-lede">{passed} {who} A lower price alone tells us little about correctness or speed.</p>
 </div>
 <div class="ds-stack">
@@ -568,7 +571,7 @@ def block_tests():
 <tbody>
 {rows}</tbody>
 </table>
-<p class="ds-muted"><a href="{esc(tries[0]['source'])}">DispatchBench</a> mean API cost equivalents for problems 1–{problems}, repeat one. {ran}.{efforts}</p>
+<p class="ds-muted"><a href="{esc(tries[0]['source'])}">DispatchBench</a> mean API cost equivalents for problems 1–{problems}, repeat one. {ran}{efforts}</p>
 </div>"""
 
 
@@ -637,12 +640,20 @@ def block_price_lede():
     yield f"""<div>
 <span class="ds-kicker">Research · 12 Dec 2026 · updated {day(data['catalogUTC'][:10])}</span>
 <h1 class="ds-h1">Inference prices</h1>
-<p class="ds-lede">The best Surplus offer for {model_name(LEAD)} was {off:.0f}% below OpenRouter’s list price on {day(data['catalogUTC'][:10])}. The median offer was {lead['medianDiscountPct']:.0f}% below.</p>
-<p class="ds-lede">The best offer was cheaper on {len(cheaper)} of the {len(rows)} models we checked, by {below(cheaper[-1]['offerUSD'], cheaper[-1]['listUSD']):.0f}% to {below(cheaper[0]['offerUSD'], cheaper[0]['listUSD']):.0f}%. We have no head-to-head test of answer quality on these routes.</p>
+<p class="ds-lede">For anyone choosing where to buy AI model calls.</p>
+<p class="ds-lede">The best Surplus offer for {model_name(LEAD)} was {off:.0f}% below OpenRouter’s list price on {day(data['catalogUTC'][:10])}.</p>
+<ul class="lede-points">
+<li>The best offer was cheaper on {len(cheaper)} of the {len(rows)} models we checked. The gap was {below(cheaper[-1]['offerUSD'], cheaper[-1]['listUSD']):.0f}% to {below(cheaper[0]['offerUSD'], cheaper[0]['listUSD']):.0f}%.</li>
+<li>For {model_name(LEAD)} the median offer was {lead['medianDiscountPct']:.0f}% below list.</li>
+<li>We have no head-to-head test of answer quality on these routes.</li>
+</ul>
+<p class="ds-muted">Surplus is a market where sellers compete. OpenRouter is a router that publishes model list prices. A router puts one API in front of many model sellers.</p>
+<p class="ds-muted">The list price is OpenRouter's published rate. The best offer is the cheapest live quote on Surplus. The median offer is the middle quote among Surplus sellers.</p>
 </div>
 <figure aria-label="Cost of one million input tokens plus one million output tokens for {model_name(LEAD)}">
 <h2 class="card-title">{model_name(LEAD)}</h2>
 <p class="ds-muted">1M input + 1M output · USD · {day(data['catalogUTC'][:10])}</p>
+<p class="ds-muted">A token is a small piece of text.</p>
 <p>OpenRouter list <strong>${listed:.2f}</strong></p><i aria-hidden="true"></i>
 <p>Surplus best offer <strong>${offer:.2f}</strong></p><i aria-hidden="true" style="width:{100 * offer / listed:.1f}%"></i>
 </figure>"""
@@ -673,15 +684,16 @@ def block_quotes():
     share = lambda x: f'{x:.0f}%' if x < 99.5 else f'{x:.1f}%'
     moves = ''.join(f'<tr><td>{esc(model_name(m))}</td>' + ''.join(f'<td>{share(past[m][d])}</td>' if d in past[m] else '<td></td>' for d in days) + '</tr>\n'
                     for m in sorted(first, key=lambda m: -past[m][days[0]]))
-    read = f"{day(data['catalogUTC'][:10])}, {read_times()}"
+    read_day = day(data['catalogUTC'][:10])
+    read_clock = read_times()
     early = sorted((r for r in table('prices.csv') if r['service'] == 'Surplus' and r['model'] == 'anthropic/claude-opus-5.5'),
                    key=lambda r: r['read_utc'])[:2]
     short = lambda x: x if len(x) <= 5 else f'{float(x):.3g}'
-    was, then = (f"{short(r['in_usd'])} / {short(r['out_usd'])} at {r['read_utc'][11:16]} UTC" for r in early)
     yield f"""<div>
-<h2 class="ds-title">Router quotes</h2>
-<p class="ds-lede">Each pair shows input / output in USD per million tokens. We matched model names at the base rate for uncached text, before fees.</p>
-<p class="ds-lede"><a href="{esc(data['catalog'])}">OpenRouter list prices</a> and <a href="{esc(data['market'])}">Surplus best offers</a> as of {read}. We rounded after calculating totals.</p>
+<h2 class="ds-title">What do the routers charge?</h2>
+<p class="ds-lede">Each pair shows the input rate and output rate in USD per million tokens. Input tokens are the prompt. Output tokens are the reply. We matched model names at the base rate for uncached text, before fees.</p>
+<p class="ds-lede">Uncached text is input not stored from earlier calls. Fees are charges added on top of the quoted rate. We rounded after calculating totals.</p>
+<p class="ds-lede"><a href="{esc(data['catalog'])}">OpenRouter list prices</a> and <a href="{esc(data['market'])}">Surplus best offers</a> were read on {read_day}. The read time was {read_clock}.</p>
 </div>
 <div class="ds-stack">
 <table class="table quotes">
@@ -696,7 +708,7 @@ def block_quotes():
 <tbody>
 {moves}</tbody>
 </table>
-<p class="ds-muted">On {short_day(early[0]['read_utc'][:10])} the best Opus 5.5 offer went from {was} to {then}. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
+<p class="ds-muted">On {short_day(early[0]['read_utc'][:10])} at {early[0]['read_utc'][11:16]} UTC the best Opus 5.5 offer was {short(early[0]['in_usd'])} / {short(early[0]['out_usd'])}. By {early[1]['read_utc'][11:16]} UTC it was {short(early[1]['in_usd'])} / {short(early[1]['out_usd'])}. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
 </div>"""
 
 
