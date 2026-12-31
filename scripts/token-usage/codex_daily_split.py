@@ -1,4 +1,5 @@
-"""Per-day Codex own tokens split (fresh input, cached input, output, reasoning) from token_count deltas; fork-safe; dedup by session id (keep most events). Output: analysis/codex_daily_split.csv"""
+"""Per-day Codex own tokens split (fresh input, cached input, output, reasoning) from token_count deltas; fork-safe; dedup by session id (keep most events). Output: analysis/codex_daily_split.csv
+Also rewrites codex_daily_corrected.csv so a session that runs for days counts on the days it ran, not all on its last day."""
 import collections
 import csv
 import glob
@@ -73,6 +74,25 @@ def parse(path):
     return (sid, fork, ev)
 
 
+def by_day(files, sess, days):
+    """codex_daily_corrected.csv rows. A session's own tokens are everything after its first event (that one may hold the parent's count)."""
+    own, raw, last = collections.Counter(), collections.Counter(), {}
+    for r in files:
+        if r['sid'] not in sess and int(r['last_total'] or 0) >= int(last.get(r['sid'], {}).get('last_total') or 0):
+            last[r['sid']] = r
+    for r in last.values():   # ended before the split starts: one day each, as before
+        day, total = r['last_ts'][:10], int(r['last_total'] or 0)
+        own[day] += total - int(r['first_total'] or 0)
+        raw[day] += total
+    for _, ev in sess.values():
+        raw[ev[0][0]] += ev[0][6]
+        for a, b in zip(ev, ev[1:]):
+            used = max(0, b[6] - a[6])
+            own[b[0]] += used
+            raw[b[0]] += used
+    return [[d, own[d], raw[d]] for d in sorted(set(own) | set(raw) | set(days))]
+
+
 def main():
     h = os.path.expanduser('~/.codex')
     since = sys.argv[1] if len(sys.argv) > 1 else '2026-10-18'
@@ -129,6 +149,8 @@ def main():
     for (day, m), x in sorted(totals.items()):
         w.writerow([day, m, len(x[5]), x[0], x[1], x[2], x[3], x[4]])
     write_text('analysis/codex_daily_split.csv', buf.getvalue())
+    fixed = by_day(rows, sess, [r['date'] for r in read_rows('codex_daily_corrected.csv')])
+    write_text('codex_daily_corrected.csv', '\n'.join(','.join(map(str, r)) for r in [['date', 'own_tokens_corrected', 'raw_final_cumulative'], *fixed]) + '\n')
     print(len(sess), 'sessions')
 
 

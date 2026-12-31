@@ -1,0 +1,34 @@
+# Refresh the server-data pages
+
+```bash
+scripts/refresh_pages.sh          # everything
+scripts/refresh_pages.sh tokens   # token usage, building, lane bench, routers, prices (about 15 minutes)
+scripts/refresh_pages.sh map      # agent map, work and replay
+python3 scripts/page_dates.py     # data date on each live page
+```
+
+Run it on the agent server. It reads the logs, rebuilds the tables and pages, runs the checks, opens a PR, merges it, waits for the deploy and prints the date each live page shows. No model is needed. The token part also runs every night at 00:30 UTC (`token-usage-refresh.timer`) and the map every Monday.
+
+## What feeds what
+
+| Page | Data | Written by |
+|---|---|---|
+| `token-usage/`, `token-usage/data.html` | `token-usage/data.json`, `daily.csv` | `token-usage/refresh.sh` steps 1 to 6 |
+| `building/` | `data/commits_*.csv`, `projects.json`, `film_tokens.json`, `token-usage/data.json` | step 4b, step 7, `build_building_page.py` |
+| `lane-bench/` | `lane-bench/data.json` (last 48 hours) | step 4c, `lane_bench_data.py` |
+| `routers/`, `inference-prices/`, `meshproof/` | `data/swarm_*.csv`, `data/prices.csv` | step 7b, `swarm_runs.py`, `prices.py`, `build_meshproof.py` |
+| `agent-swarm-map/` | `agent-swarm-map/data/*.js` | `weekly.sh` in the agent-swarm-map repo |
+
+Every data file is described in `research/data/README.md`.
+
+## When it stops
+
+It publishes nothing and prints a line starting `FAIL`, `refusing` or `LEAK`. Fix that cause and run the command again.
+
+| Message | Do this |
+|---|---|
+| `fell X -> Y with no "restated" changelog entry` | Find out why an old day changed. If the new number is right, add a row dated today to `research/data/changelog.csv` that starts `Restated:` |
+| `FAIL FIX…` | A check in the private generator failed: fix `build_v5.py` or its check in `~/claude-usage-audit/dashboard-v5-20261031` and commit there |
+| `generator has uncommitted edits` | Commit them in that same folder |
+| `WARNING … failed` | The run goes on and that page keeps its last numbers; fix the named script |
+| nothing printed, exit 1 at once | The nightly run holds the lock; wait for it to end |
