@@ -94,7 +94,10 @@ def load_commits(path, start, end):
     seen = set()
     with check_input(path).open(encoding="utf-8", newline="") as fh:
         r = csv.reader(fh)
-        ix = {name: i for i, name in enumerate(next(r))}
+        header = next(r, None)
+        if header is None:
+            raise ValueError(f"{path}: empty commits CSV, no header row") from None
+        ix = {name: i for i, name in enumerate(header)}
         i_date, i_scope = ix["date_utc"], ix["scope"]
         i_merge, i_onmain, i_files = ix["is_merge"], ix["on_main"], ix["files"]
         i_proj, i_author, i_subj, i_tools = ix["project"], ix["author"], ix["subject"], ix["tools_scoped"]

@@ -136,6 +136,13 @@ class Sweep(unittest.TestCase):
                 day = build_daily.load_commits(path, "2026-10-02", "2026-10-02")["2026-10-02"]
             self.assertEqual((day["commits_landed"], day["commits_all_refs"]), (1, 2))
 
+    def test_empty_commits_csv_reports_instead_of_traceback(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            open(path, "w").close()
+            with self.assertRaises(ValueError):
+                build_daily.load_commits(path, "2026-10-02", "2026-10-02")
+
 
 def commit_row(sha, d, added, removed, files=1, tools="", on_main=1, merge=False, scope="operator", project="p"):
     r = dict.fromkeys(["sha", "project", "date_utc", "author", "scope", "tools_scoped", "is_merge", "files", "binary_files", "on_main", "subject", "coauthors"], "")
@@ -351,6 +358,17 @@ class Daily(unittest.TestCase):
         change(rows[0], rows)
         with open(self.o, "w", newline="") as fh:
             csv.writer(fh).writerows(rows)
+
+    def test_validate_rejects_loc_daily_after_the_table_range(self):
+        d = json.load(open(self.j))
+        d["loc"]["daily"] = [
+            {"date": "2026-09-29", "actor": "all", "added": 1, "removed": 1},
+            {"date": "2026-10-04", "actor": "all", "added": 1, "removed": 1},
+        ]
+        json.dump(d, open(self.j, "w"))
+        errors, warnings = validate_daily.validate(self.o, self.j, legacy=True)
+        self.assertTrue(any("loc.daily" in e and "2026-10-04" in e for e in errors), errors)
+        self.assertTrue(any("pre-window" in w and "1 days" in w for w in warnings), warnings)
 
     def test_validate_rejects_invalid_day_status_before_the_last_row(self):
         def change(header, rows):
