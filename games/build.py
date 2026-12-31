@@ -2,9 +2,12 @@
 """Write games/index.html. Game builds live in games/play/<slug>/, card pictures in games/shots/<slug>.jpg."""
 import html
 import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "scripts"))
+from safe_write import write_text  # noqa: E402
 TITLE = "Games — ChimericLabs"
 DESC = "Play the games our Astra agents built: 3D worlds, the twelve-game Chimaera Arcade, the Lantern Fair and BREACH. Free, in your browser."
 
@@ -181,6 +184,14 @@ def feature():
 
 
 def main():
+    out = HERE / "index.html"
+    if out.is_symlink() or out.resolve().parent != HERE.resolve():
+        raise SystemExit(f"games/build: refusing symlinked output {out}")
+    try:
+        if out.stat().st_nlink > 1:
+            raise SystemExit(f"games/build: refusing hardlinked output {out}")
+    except OSError:
+        pass
     site = (HERE.parent / "research.html").read_text()
     head = site[:site.index('<script type="application/ld+json"')]
     head = re.sub(r"<title>.*?</title>", f"<title>{TITLE}</title>", head)
@@ -214,7 +225,7 @@ def main():
 </section>
 </main>
 """
-    (HERE / "index.html").write_text(head + "</head>\n\n" + body + main_html + foot)
+    write_text(HERE / "index.html", head + "</head>\n\n" + body + main_html + foot)
     print(count, "games,", studies, "studies")
 
 
