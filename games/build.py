@@ -146,7 +146,23 @@ def feature():
     <a href="play/exit-strategy/fifth-chair/" {LINK}>Practice swing &rarr;</a>
   </div>
 </article>
-<article class="mt-5 flex flex-col gap-3 fl-card">
+<article id="waterfront" class="mt-5 flex flex-col gap-3 fl-card">
+  <img src="shots/waterfront.jpg" alt="Waterfront: Rivet in a yellow hard hat holding a rocket launcher on the quay" width="1280" height="800" loading="lazy" class="block w-full h-auto border border-line">
+  <h2 class="font-serif text-3xl sm:text-4xl text-slate-50">Waterfront</h2>
+  <p class="text-base text-slate-400 leading-relaxed">A new shooter in Unreal Engine. Seven fighters meet on a wet city quay in first or third person. Grab weapons and armour, earn outfits with career kills and face the Collector.</p>
+  <p class="text-base text-slate-400 leading-relaxed">In development.</p>
+</article>
+<article id="bread-or-alive" class="mt-5 flex flex-col gap-3 fl-card">
+  <a href="play/bread-or-alive/"><img src="shots/bread-or-alive.jpg" alt="Bread or Alive title screen: Rivet on a paddle board in the Hôtel Miette pool" width="1280" height="800" loading="lazy" class="block w-full h-auto border border-line"></a>
+  <h2 class="font-serif text-3xl sm:text-4xl text-slate-50">Bread or Alive</h2>
+  <p class="text-base text-slate-400 leading-relaxed">Steal the last croissant at the Hôtel Miette. Paint six geese, beat the Baron and dash into the escaping pastry before the sixty-second breakfast bell.</p>
+  <p class="text-base text-slate-400 leading-relaxed">Keys: WASD rides, mouse or arrows turn, click fires, Space dashes. Phone: drag the left half to move, hold the right half to fire.</p>
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
+    <a href="play/bread-or-alive/" {LINK}>Play Bread or Alive &rarr;</a>
+    <a href="play/bread-or-alive/#scores" {LINK}>High scores &rarr;</a>
+  </div>
+</article>
+<article id="district" class="mt-5 flex flex-col gap-3 fl-card">
   <video controls playsinline preload="none" width="1280" height="720" poster="../assets/bread-district/foundry.jpg" aria-label="Bread or Alive District gameplay" data-watch-href="https://chimericlabs.xyz/assets/bread-district/district-full.mp4" data-watch-label="Watch the complete CPU round (1:37): Rivet wins 15 to 9 with 25,145 points" data-watch-at="75" data-watch-at-label="Jump to the Gatling streak at 1:15" data-watch-get="https://github.com/chimera-defi/chimericlabs-llc/releases/download/bread-district/Bread-or-Alive-District-linux-x64.tar.gz" data-watch-get-label="Download for Linux x64 · 408 MB" data-watch-get-note="Extract and run ./BreadOrAlive.sh on a Vulkan-capable PC. WASD moves, left click fires, Q swaps guns and V changes view." class="block w-full h-auto border border-line">
     <source src="../assets/bread-district/foundry.mp4" type="video/mp4">
   </video>
@@ -155,8 +171,6 @@ def feature():
   <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
     <a href="https://github.com/chimera-defi/chimericlabs-llc/releases/download/bread-district/Bread-or-Alive-District-linux-x64.tar.gz" {LINK}>Download for Linux &rarr;</a>
     <a href="https://github.com/chimera-defi/chimericlabs-llc/releases/tag/bread-foundry" {LINK}>Earlier Foundry release &rarr;</a>
-    <a href="play/bread-or-alive/" {LINK}>Earlier web version &rarr;</a>
-    <a href="play/bread-or-alive/#scores" {LINK}>Web high scores &rarr;</a>
   </div>
 </article>"""
 
