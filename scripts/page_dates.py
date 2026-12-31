@@ -7,7 +7,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-SITE = sys.argv[1] if len(sys.argv) > 1 else 'https://chimeraclabs.xyz'
+SITE = sys.argv[1] if len(sys.argv) > 1 else 'https://chimericlabs.xyz'
 LAST_ROW = 'last csv row'
 PAGES = [
     ('token-usage/ and data.html', 'token-usage/data.json', r'"data_through": *"([^"]+)"'),
