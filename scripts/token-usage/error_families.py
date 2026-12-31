@@ -63,7 +63,7 @@ def main():
     root = os.path.expanduser(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects'))
     if not os.path.isdir(root):
         sys.exit(f'error_families: CLAUDE_PROJECTS {root} is not a directory')
-    paths = [p for p in transcripts(root) if is_inside(root, p)]
+    paths = [p for p in transcripts(root) if is_inside(root, p) and os.path.isfile(p)]
     total = collections.Counter()
     for c in map_files('error_families', paths, parse):
         if c:
