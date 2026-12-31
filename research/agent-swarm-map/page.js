@@ -12,7 +12,7 @@ function initPage() {
   const pct = function (a, b) { return b ? (100 * a / b).toFixed(1) + "%" : "0%"; };
   const date = window.DAY.day, words = window.DAY.text;
   const month = function (m) { return new Date(m + "-15T12:00:00Z").toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }); };
-  const range = function (label) { const d = String(label).split(" to "); return d.length === 2 ? date(d[0]) + " to " + date(d[1]) : String(label); };
+  const range = function (label) { const d = String(label).split(" to "); return d.length === 2 ? date(d[0]) + " to " + date(d[1]) : words(label); };
   function fill(values) {
     Object.keys(values).forEach((k) => {
       document.querySelectorAll('[data-f="' + k + '"]').forEach((el) => { el.textContent = values[k]; });
@@ -303,7 +303,7 @@ function initPage() {
   // the period buttons name their days
   document.querySelectorAll(".seg [data-period]").forEach((b) => {
     const p = (FLOW.periods || []).filter((x) => { return x.key === b.dataset.period; })[0];
-    if (p && b.dataset.period !== "all") b.textContent = range(p.label);
+    if (p && b.dataset.period !== "all") b.textContent = range(p.label).replace(/^s/, "S");
     else b.textContent = "All, from " + date(F.first);
   });
 
