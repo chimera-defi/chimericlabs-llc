@@ -22,7 +22,10 @@ MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct No
 
 
 def read_usage(now):
-    out = subprocess.run(["claude", "-p", "/usage"], capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL, cwd="/tmp").stdout
+    try:
+        out = subprocess.run(["claude", "-p", "/usage"], capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL, cwd="/tmp").stdout
+    except (OSError, subprocess.SubprocessError) as error:
+        sys.exit(f"snapshot_weekly: could not run `claude -p /usage`: {error}")
     found = {m.group(1): m for m in ROW.finditer(out)}
     if "all models" not in found:
         sys.exit("no 'Current week (all models)' line in `claude -p /usage` output; is the CLI signed in?\n" + out[:500])
