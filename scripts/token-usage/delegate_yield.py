@@ -342,8 +342,12 @@ def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
     if not os.path.isfile(db_path): return
     con = sqlite3.connect(sqlite_uri(db_path), uri=True)
     try:
-        for model, t0, ti, to, tr, cr, cw, cost in con.execute(
-                "select model, time_created, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write, cost from session"):
+        try:
+            rows = con.execute(
+                "select model, time_created, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write, cost from session").fetchall()
+        except sqlite3.DatabaseError:
+            return
+        for model, t0, ti, to, tr, cr, cw, cost in rows:
             try: m = json.loads(model or "{}")
             except Exception: continue
             mid = f'{m.get("providerID", "")}/{m.get("id", "")}'
