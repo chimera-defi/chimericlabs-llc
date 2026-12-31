@@ -129,6 +129,7 @@ python3 -I "$REPO/scripts/token-usage/front_page.py"   # after data.json and dai
 python3 -I "$REPO/scripts/token-usage/validate_daily.py" "$REPO/research/token-usage/daily.csv" "$REPO/research/token-usage/data.json"
 echo "== $(date +%T) 7 research/data/: export token series and check shared data"
 python3 -I "$REPO/scripts/data/export.py" "$PAGE/handoff"
+python3 -I "$REPO/scripts/data/film_tokens.py" "$REPO/research/data/film_tokens.json" >/dev/null || echo "WARNING film_tokens.py failed; the building page keeps its last film figure"
 python3 -I "$REPO/scripts/token-usage/restate_drops.py"   # a commit-count drop only needs a "restated" row; without this the check below fails first (12-08)
 python3 -I "$REPO/scripts/data/check_data.py" --fresh
 echo "== $(date +%T) 7b swarm runs and public prices: the tables every research page reads"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Unattended landing of a data-only refresh: refresh in a scratch worktree, open a PR, merge it with a merge commit when the LOCAL checks pass (main has no required GitHub checks).
-# usage: land.sh            (run by token-usage-refresh.service; NOT enabled until the operator says so: merging deploys the live site)
+# usage: land.sh            (run nightly by token-usage-refresh.timer and by scripts/refresh_pages.sh; merging deploys the live site)
 # Refuses to land anything outside research/ and docs/. Never force-pushes; keeps the branch. Exit 1 = read the journal.
 set -euo pipefail
 [ "$#" -eq 0 ] || { echo "usage: land.sh takes no arguments (run by token-usage-refresh.service)" >&2; exit 2; }
