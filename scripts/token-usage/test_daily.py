@@ -310,12 +310,29 @@ class Daily(unittest.TestCase):
     def test_monthly_is_exact_sum(self):
         m = {r["month"]: r for r in csv.DictReader(open(self.m))}
         self.assertEqual(sorted(m), ["2026-09", "2026-10"])
-        self.assertEqual((m["2026-10"]["commits_landed"], m["2026-10"]["days"], m["2026-09"]["days"]), ("4", "3", "1"))
+        self.assertEqual((m["2026-10"]["commits_landed"], m["2026-10"]["days"], m["2026-09"]["days"]), ("4", "2", "1"))  # Oct 3 is partial: summed, not counted
         self.assertEqual(validate_daily.validate(self.o, self.j, legacy=True, monthly_csv=self.m)[0], [])
         rows = list(csv.reader(open(self.m)))
         rows[1][1] = "999"
         csv.writer(open(self.m, "w", newline="")).writerows(rows)
         self.assertTrue(any("monthly 2026-09" in e for e in validate_daily.validate(self.o, self.j, legacy=True, monthly_csv=self.m)[0]))
+
+    def test_monthly_days_count_complete_days_in_december(self):
+        def dec(complete, partial=False):
+            rows = [dict.fromkeys(build_daily.MONTHLY_COLUMNS, 0) for _ in range(complete)]
+            for i, r in enumerate(rows, 1):
+                r.update(date=f"2026-12-{i:02d}", day_status="complete", commits_landed=1)
+            if partial:
+                rows.append(dict.fromkeys(build_daily.MONTHLY_COLUMNS, 0))
+                rows[-1].update(date=f"2026-12-{complete + 1:02d}", day_status="partial", commits_landed=1)
+            return rows
+        # Dec 31 still filling: 30 complete days, partial day summed but not counted (never 31)
+        got = build_daily.monthly(dec(30, partial=True))["2026-12"]
+        self.assertEqual((got["days"], got["commits_landed"]), (30, 31))
+        # Dec 30 still filling: 29 complete days
+        self.assertEqual(build_daily.monthly(dec(29, partial=True))["2026-12"]["days"], 29)
+        # December complete: all 31 days counted
+        self.assertEqual(build_daily.monthly(dec(31))["2026-12"]["days"], 31)
 
     def test_validate_catches_disagreement(self):
         d = json.load(open(self.j)); d["commits"] = d["commits"][:-1]; d["rows"][0][2] = 999
