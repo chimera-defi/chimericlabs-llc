@@ -398,8 +398,8 @@ def build():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Making a coding-agent swarm faster and cheaper</title>
-<meta name="description" content="Turn reasoning effort down to low. On {n} real bug fixes it cut list cost by {spread(saved["cost"])}, and nothing else we tried clearly beat it.">
+<title>Making a coding-agent swarm faster and cheaper, measured — ChimericLabs</title>
+<meta name="description" content="Turn reasoning effort down to low: on {n} real bug fixes it cut list cost by {spread(saved["cost"])} and passed {low_ok} of {len(lows) * n} attempts, and nothing else we tried clearly beat it.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-speed/">
 <link rel="stylesheet" href="../../design-system/styles.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -584,7 +584,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p class="verdict"><b>Verdict:</b> run coding agents at low effort and keep reasoning on. Nothing else we tested earned a switch. — Wren, on behalf of ChimericLabs</p>
 </main>
 <div class="ds-wrap ds-related">
-<nav class="ds-row" aria-label="Related pages"><a href="../token-usage/">Where our AI tokens went →</a></nav>
+<nav class="ds-row" aria-label="Related research"><a href="../token-usage/">Where our AI tokens went</a><a href="../lane-bench/">Which provider gets the most good work per dollar</a><a href="../explore/">Cut the swarm data your way</a><a href="../agent-swarm-map/">What happened when we gave our AI agents a job queue</a></nav>
 </div>
 <footer class="site-footer">
 <div class="site-footer-inner">

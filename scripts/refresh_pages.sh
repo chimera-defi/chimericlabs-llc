@@ -7,6 +7,15 @@ case "$PART" in all|tokens|map) ;; *) echo "usage: refresh_pages.sh [tokens|map]
 SRC="$HOME/workspace/chimericlabs-data-refresh-src"   # the clean main checkout the nightly timer uses
 GH=chimera-defi/chimericlabs-llc
 
+refuse_symlink_path() {
+  local path="$1"
+  while [ "$path" != "$HOME" ] && [ "$path" != / ]; do
+    [ -L "$path" ] && { echo "refresh_pages.sh: refusing symlinked path: $path" >&2; exit 1; }
+    path=$(dirname "$path")
+  done
+}
+refuse_symlink_path "$SRC"
+
 if [ "$PART" = all ]; then   # a failed half does not stop the other
   rc=0; bash "$0" tokens || rc=$?; bash "$0" map || rc=$?; exit "$rc"
 fi
@@ -30,6 +39,8 @@ if [ "$PART" != map ]; then
   fi
 fi
 if [ "$PART" != tokens ]; then
-  bash -l "$HOME/workspace/agent-swarm-map/weekly.sh"   # a login shell, as swarm-map-weekly.service runs it
+  WEEKLY="$HOME/workspace/agent-swarm-map/weekly.sh"
+  refuse_symlink_path "$WEEKLY"
+  bash -l "$WEEKLY"   # a login shell, as swarm-map-weekly.service runs it
 fi
 python3 "$SRC/scripts/page_dates.py"

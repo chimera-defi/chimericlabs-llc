@@ -136,7 +136,10 @@ def main():
     w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n")
     w.writeheader()
     w.writerows(rows)
-    write_text(args.out, buf.getvalue())
+    try:
+        write_text(args.out, buf.getvalue())
+    except (OSError, ValueError) as error:
+        sys.exit(f"{args.out}: {error}")
     print(f"wrote {len(rows)} projects, {sum(r['commits_since_2025-10_total'] for r in rows)} commits since {SINCE}")
 
 
