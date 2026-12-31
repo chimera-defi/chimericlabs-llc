@@ -29,6 +29,10 @@ def refuse_symlinked_parent(path):
     # Resolve the path as written: abspath collapses ".." before realpath would see a symlink before it.
     if os.path.realpath(raw_parent) != parent:
         raise ValueError(f"refusing to write through symlinked directory: {parent}")
+    # realpath returns a symlink loop unchanged; lstat each prefix to catch loops too.
+    for prefix in (Path(parent), *Path(parent).parents):
+        if prefix.is_symlink():
+            raise ValueError(f"refusing to write through symlinked directory: {parent}")
 
 
 def write_bytes(path, data):
