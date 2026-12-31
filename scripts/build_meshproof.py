@@ -284,9 +284,8 @@ BUSY = 100  # jobs in the week for a provider to be in the open table
 
 def block_swarm():
     first, last, by, causes = swarm_week()
-    speeds = defaultdict(list)
-    for s in json.loads(check_input(repo / 'research/lane-bench/data.json').read_text())['speeds']:
-        speeds[s['provider']].append(s)
+    # each provider's busiest route, the same rows the lane bench draws
+    speeds = {s['provider']: s for s in json.loads(check_input(repo / 'research/lane-bench/data.json').read_text())['speeds'] if s.get('main')}
     landed = lambda t: t['landed_builds'] / t['builds'] if t['builds'] else 0
     def cost(t):
         if t['costed'] < 5:  # one or two landed builds do not make a price
@@ -295,12 +294,13 @@ def block_swarm():
     def rows(items):
         for name, t in items:
             paid = max((k for k in t if k.startswith('paid ')), key=t.get)[5:]
-            fast = max(speeds.get(name, []), key=lambda s: s['n'], default=None)
+            s = speeds.get(name, {})
+            write, whole = (f"{s[k]:.0f}" if s.get(k) else '' for k in ('write_tps', 'median_tps'))
             share = f'<span class="bar" style="width:{60 * landed(t):.1f}%"></span> {100 * landed(t):.0f}%' if t['builds'] else ''
             yield (f'<tr><th scope="row">{esc(name)} <span class="note">{esc(paid)}</span></th><td>{share}</td><td>{t["jobs"]:,}</td>'
-                   f'<td>{100 * t["good_jobs"] / t["jobs"]:.0f}%</td><td>{cost(t)}</td><td>{f"{fast["median_tps"]:.0f}" if fast else ""}</td></tr>\n')
+                   f'<td>{100 * t["good_jobs"] / t["jobs"]:.0f}%</td><td>{cost(t)}</td><td>{write}</td><td>{whole}</td></tr>\n')
     def lanes(caption, items):
-        heads = ''.join(f'<th scope="col">{h}</th>' for h in ('Provider', 'Builds landed', 'Jobs', 'Jobs that worked', 'Cost per landed build', 'Whole-reply tok/s'))
+        heads = ''.join(f'<th scope="col">{h}</th>' for h in ('Provider', 'Builds landed', 'Jobs', 'Jobs that worked', 'Cost per landed build', 'Writing tok/s', 'Whole-reply tok/s'))
         return f"""<div class="scroll"><table class="bars four"><caption class="sr">{caption}</caption><thead><tr>{heads}</tr></thead>
 <tbody>
 {''.join(rows(items))}</tbody></table></div>"""
@@ -323,7 +323,7 @@ def block_swarm():
 <table class="bars four"><caption class="sr">Failed jobs by cause</caption><thead><tr><th scope="col">Cause</th><th scope="col">Jobs</th><th scope="col">Share of failures</th></tr></thead>
 <tbody>
 {why}</tbody></table>
-<p>A build has landed when its code was merged. Speed is the median over the last week on each provider's busiest model. A blank cell has too little data to measure. <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
+<p>A build has landed when its code was merged. Both speeds are medians over the last week on each provider's busiest route. Writing speed is output and reasoning tokens over the time the model spent writing them, in replies with no tool call. Whole-reply speed also counts the wait for the first token and tool runs. A blank cell has too little data to measure. <a href="../lane-bench/">Lane bench</a> has every model and job type.</p>
 </section>"""
 
 

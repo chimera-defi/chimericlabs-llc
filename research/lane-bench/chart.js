@@ -6,6 +6,7 @@ const KIND_LABEL = { plan: "Plan", free: "Free", "pay as you go": "Pay as you go
 const KIND_COLOUR = { plan: "var(--chart-1)", free: "var(--chart-3)", "pay as you go": "var(--chart-2)", "trial credit": "var(--chart-4)" };
 const METRIC = {
   good_jobs_per_running_hour: { axis: "good jobs per running hour", speed: "good jobs per running hour" },
+  write_tps: { axis: "writing tokens per second", speed: "writing tokens per second" },
   tokens_per_s: { axis: "whole-reply tokens per second", speed: "whole-reply tokens per second" }
 };
 
@@ -112,7 +113,7 @@ const drawChart = (d) => {
   const L = 46, R = 16, T = 30, B = 54;
   const plotW = width - L - R;
   const plotH = height - T - B;
-  const valueOf = (row) => metric === "tokens_per_s" ? row.tokens_per_s : row.good_jobs_per_running_hour;
+  const valueOf = (row) => row[metric] ?? null;
 
   const rows = d.rows.filter((row) => row.cents_per_good_job !== null);
   const shown = rows.filter((row) => valueOf(row) !== null);
@@ -223,7 +224,8 @@ const drawChart = (d) => {
     `Cost per good job: ${goodCostText(row)}`,
     `Cost per landed build: ${landedCostText(row)}`,
     `Good jobs per running hour: ${fmt(row.good_jobs_per_running_hour)}`,
-    `Whole-reply tok/s: ${row.tokens_per_s === null ? "not measured" : fmt(row.tokens_per_s, 0)}`
+    `Writing tok/s: ${speedText(row.write_tps, row.speed_route) || "not measured"}`,
+    `Whole-reply tok/s: ${speedText(row.tokens_per_s, row.speed_route) || "not measured"}`
   ].join("\n");
 
   for (const item of placed) {
@@ -358,7 +360,8 @@ const drawTable = (d) => {
     { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
     { label: "Builds landed", value: (row) => `${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)}`, num: true },
     { label: "Landed %", value: (row) => row.land_pct === null ? "" : `${fmt(row.land_pct, 0)}%`, num: true },
-    { label: "Whole-reply tok/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true }
+    { label: "Writing tok/s", value: (row) => speedText(row.write_tps, row.speed_route), num: true },
+    { label: "Whole-reply tok/s", value: (row) => speedText(row.tokens_per_s, row.speed_route), num: true }
   ];
   const group = (label) => {
     const tr = document.createElement("tr");
@@ -427,12 +430,14 @@ const drawSettings = (d) => {
 };
 
 const SPEED_COLOURS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
-const speedNum = (value) => Number(value).toLocaleString("en-US", { maximumFractionDigits: 1 });
+const speedNum = (value) => Number(value).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const speedText = (value, route) => value === null || value === undefined ? "" : `${speedNum(value)} (${route})`;
 
 const drawSpeed = (d) => {
   speedHost.replaceChildren();
+  // writing speed is the bar; a route without enough timed replies sorts last and shows only its whole-reply number
   const rows = (d.speeds || []).slice().sort(
-    (a, b) => b.median_tps - a.median_tps || a.provider.localeCompare(b.provider) || a.tier.localeCompare(b.tier));
+    (a, b) => (b.write_tps ?? 0) - (a.write_tps ?? 0) || b.median_tps - a.median_tps || a.provider.localeCompare(b.provider) || a.tier.localeCompare(b.tier));
   if (!rows.length) {
     speedHost.textContent = "Route speeds are not in this data; the orchestrator regenerates data.json.";
     return;
@@ -441,9 +446,9 @@ const drawSpeed = (d) => {
   for (const row of rows) {
     if (!colourOf.has(row.provider)) colourOf.set(row.provider, SPEED_COLOURS[colourOf.size % SPEED_COLOURS.length]);
   }
-  const top = Math.max(...rows.map((row) => row.p90_tps)) * 1.06 || 1;
+  const top = Math.max(...rows.map((row) => row.write_p90 ?? 0)) * 1.06 || 1;
   const pct = (value) => `${Math.min(100, (value / top) * 100)}%`;
-  const fastest = rows[0];
+  const fastest = rows[0].write_tps ? rows[0] : null;
   for (const row of rows) {
     // Ultra Fast has its own hue; the provider slot is still taken so other rows keep their colour.
     const colour = row.tier === "ultra fast" ? "var(--tier-ultra)" : colourOf.get(row.provider);
@@ -465,23 +470,30 @@ const drawSpeed = (d) => {
     wrap.append(label);
     const track = document.createElement("div");
     track.className = "speed-track";
-    const bar = document.createElement("div");
-    bar.className = "speed-bar";
-    bar.style.width = pct(row.median_tps);
-    bar.style.background = colour;
-    track.append(bar);
-    if (row.p90_tps > row.median_tps) {
-      const ext = document.createElement("div");
-      ext.className = "speed-ext";
-      ext.style.left = pct(row.median_tps);
-      ext.style.width = pct(row.p90_tps - row.median_tps);
-      ext.style.background = colour;
-      track.append(ext);
+    if (row.write_tps) {
+      const bar = document.createElement("div");
+      bar.className = "speed-bar";
+      bar.style.width = pct(row.write_tps);
+      bar.style.background = colour;
+      track.append(bar);
+      if (row.write_p90 > row.write_tps) {
+        const ext = document.createElement("div");
+        ext.className = "speed-ext";
+        ext.style.left = pct(row.write_tps);
+        ext.style.width = pct(row.write_p90 - row.write_tps);
+        ext.style.background = colour;
+        track.append(ext);
+      }
     }
     wrap.append(track);
     const nums = document.createElement("div");
     nums.className = "speed-nums";
-    nums.textContent = `${speedNum(row.median_tps)} – ${speedNum(row.p90_tps)}`;
+    const writing = document.createElement("div");
+    writing.textContent = row.write_tps ? `writing ${speedNum(row.write_tps)} – ${speedNum(row.write_p90)}` : "writing not measured";
+    const whole = document.createElement("div");
+    whole.className = "speed-whole";
+    whole.textContent = `whole reply ${speedNum(row.median_tps)}`;
+    nums.append(writing, whole);
     wrap.append(nums);
     speedHost.append(wrap);
   }
@@ -495,7 +507,7 @@ const drawSpeed = (d) => {
     speedLegend.append(item);
   }
   speedHost.setAttribute("role", "group");
-  speedHost.setAttribute("aria-label", `${rows.length} routes, sorted by median whole-reply tokens per second, fastest first.`);
+  speedHost.setAttribute("aria-label", `${rows.length} routes, sorted by median writing tokens per second, fastest first.`);
 };
 
 const drawNotes = (d) => {
