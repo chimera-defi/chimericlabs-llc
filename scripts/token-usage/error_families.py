@@ -18,7 +18,7 @@ EXIT_RE = re.compile(r'Exit code \d+')
 def normalise(content):
     """First non-blank error line (two for a bare Exit code), with URLs, paths, ids and numbers masked."""
     if isinstance(content, list):
-        text = '\n'.join(b.get('text', '') for b in content if isinstance(b, dict) and b.get('type') == 'text')
+        text = '\n'.join(b['text'] for b in content if isinstance(b, dict) and b.get('type') == 'text' and isinstance(b.get('text'), str))
     else:
         text = content if isinstance(content, str) else ''
     # Strip wrapper tags first so multiline tags do not mask the first line.

@@ -110,6 +110,12 @@ class TestErrorFamilies(unittest.TestCase):
         self.assertEqual(normalise('Exit code 1'), 'Exit code <n>')
         self.assertEqual(normalise('defaced at deadbeef42'), 'defaced at <id>')
 
+    def test_text_block_with_non_string_text_is_skipped(self):
+        sys.path.insert(0, HERE)
+        from error_families import normalise
+        self.assertEqual(normalise([{'type': 'text', 'text': None}, {'type': 'text', 'text': 'boom'}]), 'boom')
+        self.assertEqual(normalise([{'type': 'text', 'text': None}]), '')
+
     def test_odd_json_lines_are_skipped(self):
         sys.path.insert(0, HERE)
         from error_families import parse
