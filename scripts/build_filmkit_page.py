@@ -120,11 +120,12 @@ def grouped_body(films, groups):
 
 def build(text, data):
     films = data["films"]
-    if "groups" in data:
-        toc, body = grouped_body(films, data["groups"])
-    else:
+    groups = data.get("groups", [])
+    if groups == []:
         toc = "".join(f'<li><a href="#{attr(f["id"])}">{txt(f["title"])}</a></li>' for f in films) + '<li><a href="#credits">Credits</a></li>'
         body = "\n" + "".join(card(f) for f in films)
+    else:
+        toc, body = grouped_body(films, groups)
     creds = data.get("credits")
     if creds:
         if not isinstance(creds, list) or any(
