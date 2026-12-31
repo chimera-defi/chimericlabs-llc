@@ -21,7 +21,8 @@ class Providers(unittest.TestCase):
         table = page.providers([row("2026-12-23", "swe-2-1", 500, 0), row("2026-12-24", "swe-2-1", 100, 50),
                                 row("2026-12-30", "swe-2-1-max", 100, 100), row("2026-12-30", "x", 9, 9)])
         self.assertIn("24 Dec to 30 Dec", table)
-        self.assertIn("P, SWE</th><td><b>75%</b></td><td>200</td>", table)
+        self.assertIn("P, SWE</th><td><b>50%</b></td><td>100</td>", table)
+        self.assertIn("P, SWE Max</th><td><b>100%</b></td><td>100</td>", table)
         self.assertIn("1 with under 100 jobs", table)
 
 
