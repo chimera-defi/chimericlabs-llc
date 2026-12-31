@@ -119,6 +119,27 @@ class TestErrorFamilies(unittest.TestCase):
                 fh.write('{"message":"tool_use"}\n["is_error"]\n{"timestamp":5,"message":{"content":[{"type":"tool_result","is_error":true,"content":"boom"}]}}\n')
             self.assertEqual(dict(parse(p)), {('5', 'unknown', 'boom'): 1})
 
+    def test_compressed_trailing_bytes_do_not_abort_scan(self):
+        sys.path.insert(0, HERE)
+        from error_families import parse
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = os.path.join(tmp, 'projects', 'demo')
+            os.makedirs(proj)
+            p = os.path.join(proj, 'session.jsonl.zst')
+            rec = {
+                'type': 'user', 'timestamp': '2026-12-01T10:00:00Z',
+                'message': {'role': 'user', 'content': [
+                    {'type': 'tool_result', 'tool_use_id': 'u1', 'is_error': True,
+                     'content': '<tool_use_error>boom at /tmp/x.py exit 1</tool_use_error>'},
+                ]},
+            }
+            payload = subprocess.run(['zstd', '-q'], input=(json.dumps(rec) + '\n').encode(),
+                                     capture_output=True).stdout
+            with open(p, 'wb') as fh:
+                fh.write(payload)
+                fh.write(b'TRAILING GARBAGE')  # valid stream + trailing bytes must not abort the scan
+            self.assertEqual(dict(parse(p)), {('2026-12-01', 'unknown', 'boom at <path> exit <n>'): 1})
+
 
 if __name__ == '__main__':
     unittest.main()
