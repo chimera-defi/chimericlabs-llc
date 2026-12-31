@@ -501,7 +501,8 @@ def model_name(model):
 
 
 def below(offer, listed):
-    return round(100 * (1 - sum(offer) / sum(listed)), 6) + 1e-9  # so 50.5 prints as 51; Python alone rounds a half to even
+    value = round(100 * (1 - sum(offer) / sum(listed)), 6)
+    return value + 1e-9 if value else 0.0  # so 50.5 prints as 51; Python alone rounds a half to even
 
 
 LEAD = 'anthropic/claude-opus-5.6'  # the model the inference-prices page opens with
