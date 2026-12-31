@@ -71,6 +71,17 @@ class BrokenLinkCheck(unittest.TestCase):
             self.assertEqual(p.returncode, 1)
             self.assertIn("index.html -> missing.html", p.stdout)
 
+    def test_directory_link_without_index_fails_as_broken(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text(
+                "<html><head><title>Home</title></head><body><a href='sub'>x</a></body></html>")
+            (root / "sub").mkdir()
+            p = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_orphans.py"), str(root)],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("index.html -> sub", p.stdout)
+
 
 class OrphanLinkRel(unittest.TestCase):
     def test_link_rel_values_match_case_insensitively_and_by_token(self):
