@@ -136,7 +136,13 @@ def check_or_apply(apply):
             payload = json.dumps(expected, ensure_ascii=False).replace("<", r"\u003c")
             block = f'<script type="application/ld+json" id="seo-ld">{payload}</script>'
             close = HEAD_END.search(source).group()
-            updated = LD.sub(lambda _, block=block: block, head, count=1) if LD.search(head) else head + block + "\n"
+            first = LD.search(head)
+            if first:
+                stripped = LD.sub("", head)
+                pos = first.start()
+                updated = stripped[:pos] + block + stripped[pos:]
+            else:
+                updated = head + block + "\n"
             write(path, updated + close + tail)
         else:
             matches = LD.findall(head)

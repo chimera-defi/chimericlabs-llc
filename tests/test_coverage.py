@@ -291,6 +291,34 @@ class WrenJobs(unittest.TestCase):
             jobs = cwj.host_jobs()
         self.assertEqual(jobs, {"bus-router", "cron_script", "crypto-cron", "qmd-refresh"})
 
+    def test_host_jobs_crypto_word_in_arguments_does_not_hide_script(self):
+        def fake_run(cmd, **kw):
+            if cmd[:2] == ["systemctl", "--user"]:
+                return SimpleNamespace(stdout="")
+            return SimpleNamespace(stdout="0 * * * * /u/Crypto_watch.py\n"
+                                   "0 * * * * /u/evil.sh crypto\n")
+        with patch.object(cwj.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(cwj.host_jobs(), {"crypto-cron", "evil"})
+
+    def test_host_jobs_crypto_word_without_any_script_counts_crypto_cron(self):
+        def fake_run(cmd, **kw):
+            if cmd[:2] == ["systemctl", "--user"]:
+                return SimpleNamespace(stdout="")
+            return SimpleNamespace(stdout="0 * * * * echo crypto\n"
+                                   "0 1 * * * Crypto research notes\n")
+        with patch.object(cwj.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(cwj.host_jobs(), {"crypto-cron"})
+
+    def test_host_jobs_counts_only_the_jobs_own_script_not_arguments_or_comments(self):
+        def fake_run(cmd, **kw):
+            if cmd[:2] == ["systemctl", "--user"]:
+                return SimpleNamespace(stdout="")
+            return SimpleNamespace(stdout="0 * * * * /u/backup.sh --config /etc/foo.py\n"
+                                   "0 0 * * * run_paper_track_cron.py /u/helper.sh\n"
+                                   "0 1 * * * /u/a.sh # helper.py runs too\n")
+        with patch.object(cwj.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(cwj.host_jobs(), {"backup", "paper-track", "a"})
+
     def test_page_jobs_checks_counts_and_missing_crypto_defaults_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = pathlib.Path(tmp) / "jobs.html"

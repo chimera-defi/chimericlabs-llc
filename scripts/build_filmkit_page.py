@@ -88,7 +88,7 @@ def grouped_body(films, groups):
         for key in ("notice", "blurb", "style"):
             if key in g and not isinstance(g[key], str):
                 sys.exit(f"films.json: group {gid} field {key} must be a string")
-        labels = g.get("labels") or {}
+        labels = g.get("labels", {})
         if not isinstance(labels, dict) or any(not isinstance(k, str) or not isinstance(v, str)
                                                for k, v in labels.items()):
             sys.exit(f"films.json: group {gid} labels must map film ids to strings")
@@ -120,11 +120,12 @@ def grouped_body(films, groups):
 
 def build(text, data):
     films = data["films"]
-    if data.get("groups"):
-        toc, body = grouped_body(films, data["groups"])
-    else:
+    groups = data.get("groups", [])
+    if groups == []:
         toc = "".join(f'<li><a href="#{attr(f["id"])}">{txt(f["title"])}</a></li>' for f in films) + '<li><a href="#credits">Credits</a></li>'
         body = "\n" + "".join(card(f) for f in films)
+    else:
+        toc, body = grouped_body(films, groups)
     creds = data.get("credits")
     if creds:
         if not isinstance(creds, list) or any(
