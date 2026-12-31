@@ -101,7 +101,7 @@ class TokenFrontPage(unittest.TestCase):
         assert "are recovered records" in html and "not in the totals below" in html
         assert "logs are missing" in html
         monday = date.fromisoformat(weekly["weeks"][-1]["week"])
-        for days, text in ((5, "the last week is partial (to "), (6, "the last week ends ")):   # live data ends on any weekday, so set it
+        for days, text in ((5, "The last week is partial (to "), (6, "The last week ends ")):   # live data ends on any weekday, so set it
             shown = front_page.regions(DATA, DEEPSEEK, OTHERS, {**weekly, "last_date": (monday + timedelta(days=days)).isoformat()})["how-much"]
             assert text in shown and ("(partial)" in shown) == (days == 5)
         assert "<details class=\"week-table\"><summary>Weekly values</summary>" in html
