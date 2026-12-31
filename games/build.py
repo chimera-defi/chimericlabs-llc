@@ -225,7 +225,18 @@ def main():
 </section>
 </main>
 """
-    write_text(HERE / "index.html", head + "</head>\n\n" + body + main_html + foot)
+    old = out.read_text() if out.exists() else ""
+    page = head + "</head>\n\n" + body + main_html + foot
+    share_meta = re.search(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", old, re.S)
+    if share_meta:
+        page = page.replace("</head>", share_meta.group(0) + "</head>", 1)
+    video_bar = re.search(r"<!-- share:bar video -->.*?<!-- /share:bar -->\n?", old, re.S)
+    if video_bar:
+        page = page.replace("</video>\n", "</video>\n" + video_bar.group(0) + "\n", 1)
+    page_bar = re.search(r"<!-- share:bar -->.*?<!-- /share:bar -->\n?", old, re.S)
+    if page_bar:
+        page = page.replace("</main>", page_bar.group(0) + "</main>", 1)
+    write_text(out, page)
     print(count, "games,", studies, "studies")
 
 
