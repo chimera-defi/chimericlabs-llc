@@ -48,9 +48,10 @@ if (cv && cx && cv.parentElement) {
     draw(t); raf = requestAnimationFrame(step);
   };
 
-  size();
-  let visible = false;
-  if (ps) {
+  let armed = false;
+  const arm = () => {
+    if (armed || !ps) return;
+    armed = true;
     // The control exists only with the canvas: without JS there is no motion to pause.
     const control = document.createElement('button');
     control.type = 'button';
@@ -60,7 +61,6 @@ if (cv && cx && cv.parentElement) {
     cv.parentElement.append(control);
 
     draw(0);
-    addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { size(); draw(performance.now()); }, 150); });
     const sync = () => {
       cancelAnimationFrame(raf);
       control.hidden = reduce.matches;
@@ -80,7 +80,10 @@ if (cv && cx && cv.parentElement) {
     }).observe(cv.parentElement);
     document.addEventListener('visibilitychange', sync);
     reduce.addEventListener('change', sync);
-  }
+  };
+  let visible = false;
+  size(); arm();
+  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { size(); arm(); draw(performance.now()); }, 150); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     col = { mint: token('--band-mint'), acc: token('--accent'), line: token('--band-line') };
     if (visible) draw(performance.now());
