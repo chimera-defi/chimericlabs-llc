@@ -55,8 +55,8 @@ class TokenFrontPage(unittest.TestCase):
         days = {"claude_days": claude, "codex_days": {end: 1_000_000_000}}
         text = front_page.regions(d, {"2026-12-15": 2_000_000_000, end: 9_000_000_000, after.isoformat(): 500_000_000}, **days)["how-much"]
         assert f"<small>15 Dec to {after.day} Dec 2026</small></th><td><b>11.5B</b>" in text
-        assert "In the last seven full days, DeepSeek used the most: 9.0B." in text  # only the day inside the window
-        assert "In the last seven full days, Claude used the most" in front_page.regions(d, {end: 1}, **days)["how-much"]
+        assert "Of Claude, Codex and DeepSeek, DeepSeek used the most in the last seven full days: 9.0B." in text  # only the day inside the window
+        assert "Of Claude, Codex and DeepSeek, Claude used the most" in front_page.regions(d, {end: 1}, **days)["how-much"]
 
     def test_model_week_is_the_last_one_with_seven_days(self):
         d = copy.deepcopy(DATA)

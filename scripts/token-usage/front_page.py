@@ -256,7 +256,7 @@ def regions(d, deepseek, others=0, weekly=None, claude_days=None, codex_days=Non
             f"<li>We used <b>{big(combined)} tokens</b> across all providers, to {day(through)} {year}. "
             'A token is a small piece of text. <a href="#hero">By provider and project</a>.</li>',
             f"<li><b>{reread:.1f}%</b> of Claude tokens were cache re-reads: old context, sent again.</li>",
-            f"<li>In one audited week, <b>{late['percent']:.1f}%</b> of weighted tokens came after hour two.</li>",
+            f"<li>In one audited week, <b>{late['percent']:.1f}%</b> of weighted tokens (weighted by price) came after a session's second hour.</li>",
             "</ul>", ""])
         + bars("Share of Claude tokens. The three overlap, so they do not add up to 100%.", [
             ("Cache re-reads", f"Raw tokens, to {day(through)} {year}", f"{reread:.1f}%", reread),
@@ -274,26 +274,27 @@ def regions(d, deepseek, others=0, weekly=None, claude_days=None, codex_days=Non
                   big(ds_total), 100 * ds_total / combined, "deepseek"),
                 *([("Others", "Devin, SubQ and free models", big(others), 100 * others / combined, "other")] if others else []),
                 ("All providers", "", big(combined), 100, "all")]),
-            f"<p>In the last seven full days, {recent[0][0]} used the most: {big(recent[0][1])}. "
+            f"<p>Of Claude, Codex and DeepSeek, {recent[0][0]} used the most in the last seven full days: {big(recent[0][1])}. "
             f"{recent[1][0]} used {big(recent[1][1])}. {recent[2][0]} used {big(recent[2][1])}.</p>",
             '<p>The daily counts are in <a href="daily.csv">daily.csv</a>. '
             'The <a href="data.html#hero">data page</a> splits the others out by provider.</p>',
-            bars(f"Claude raw tokens by project: {big(in_logs)} that the daily ledger can split",
+            bars(f"Claude raw tokens by project: {big(in_logs)} where the logs name a project",
                  [(name, "", big(n), 100 * n / in_logs) for name, n in projects]),
-            '<p>Only Claude logs record a project. Commits, which are saved code changes, cover every agent.</p>',
+            '<p>Only Claude logs record a project. Commits, which are saved code changes, cover every agent. '
+            'So the chart below counts those.</p>',
             project_donut.block()),
         "what-kind": finding(f"What kind of tokens? {reread:.1f}% are cache re-reads",
             bars("Claude raw tokens by kind, on days with full records",
                  [(name, note, f"{kinds[k]:.1f}%", kinds[k]) for k, name, note in KINDS]),
             "<p>Each call sends the whole conversation again. So longer sessions make every later call bigger.</p>"),
-        "when": finding(f"When in a session? {late['percent']:.1f}% comes after hour two",
+        "when": finding(f"When in a session? {late['percent']:.1f}% comes after the second hour",
             bars(f"{weighted}, by time since the session began", [
                 ("First two hours", "", f"{100 - late['percent']:.1f}%", 100 - late["percent"]),
-                ("After hour two", "", f"{late['percent']:.1f}%", late["percent"])]),
+                ("After the second hour", "", f"{late['percent']:.1f}%", late["percent"])]),
             f"<p>Only {late['sessions_over_2h']} of {late['sessions']} sessions ran past two hours.</p>",
             bars(f"{weighted}, by who used them", [
                 ("Main session", "the top-level chat", f"{100 - sub:.1f}%", 100 - sub), ("Subagents", "", f"{sub:.1f}%", sub)])),
-        "which-model": finding(f"Which model used the most? {models[0][0]}, at {models[0][1]:.0f}%",
+        "which-model": finding(f"Which Claude model used the most? {models[0][0]}, at {models[0][1]:.0f}%",
             bars(f"Claude raw tokens by model, week of {day(week['week_start'])} {week['week_start'][:4]}",
                  [(name, "", f"{s:.1f}%", s) for name, s in models]),
             '<p>The <a href="data.html#model-weeks">data page</a> shows every week, for Claude and Codex.</p>'),
@@ -306,7 +307,7 @@ def regions(d, deepseek, others=0, weekly=None, claude_days=None, codex_days=Non
             "<li>A raw total adds fresh input, cache writes, cache re-reads and output.</li>",
             "<li>A weighted total counts fresh input as 1 and output as 5.</li>",
             "<li>Cache writes count 1.25, or 2 when kept longer.</li>",
-            "<li>Cache re-reads count 0.1. For Opus 5.5 and Sonnet 5.5, they count 0.05. Fable's count 0.025.</li>",
+            "<li>Cache re-reads count 0.1. For Opus 5.5 and Sonnet 5.5, they count 0.05. For Fable, they count 0.025.</li>",
             "<li>The data page's daily weighted figures are simpler: output and cache writes count as 1.</li>",
             "</ul></details>",
             "<details><summary>Why the full tables show three Claude totals</summary><ul class=\"plain\">",

@@ -110,7 +110,7 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <!-- gen:lead-chart --><ul>
 <li>We used <b>168.6B tokens</b> across all providers, to 31 Dec 2026. A token is a small piece of text. <a href="#hero">By provider and project</a>.</li>
 <li><b>94.5%</b> of Claude tokens were cache re-reads: old context, sent again.</li>
-<li>In one audited week, <b>60.2%</b> of weighted tokens came after hour two.</li>
+<li>In one audited week, <b>60.2%</b> of weighted tokens (weighted by price) came after a session's second hour.</li>
 </ul>
 <table class="bars"><caption>Share of Claude tokens. The three overlap, so they do not add up to 100%.</caption><tbody>
 <tr><th scope="row">Cache re-reads<small>Raw tokens, to 31 Dec 2026</small></th><td><b>94.5%</b><span class="bar" style="--share:94.5%" aria-hidden="true"></span></td></tr>
@@ -212,9 +212,9 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <tr><th scope="row">DeepSeek<small>15 Dec to 31 Dec 2026</small></th><td><b>41.1B</b><span class="bar deepseek" style="--share:24.3%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Others<small>Devin, SubQ and free models</small></th><td><b>9.7B</b><span class="bar other" style="--share:5.7%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">All providers</th><td><b>168.6B</b><span class="bar all" style="--share:100.0%" aria-hidden="true"></span></td></tr></tbody></table>
-<p>In the last seven full days, DeepSeek used the most: 17.0B. Claude used 13.0B. Codex used 9.1B.</p>
+<p>Of Claude, Codex and DeepSeek, DeepSeek used the most in the last seven full days: 17.0B. Claude used 13.0B. Codex used 9.1B.</p>
 <p>The daily counts are in <a href="daily.csv">daily.csv</a>. The <a href="data.html#hero">data page</a> splits the others out by provider.</p>
-<table class="bars"><caption>Claude raw tokens by project: 71.2B that the daily ledger can split</caption><tbody>
+<table class="bars"><caption>Claude raw tokens by project: 71.2B where the logs name a project</caption><tbody>
 <tr><th scope="row">Session tooling</th><td><b>11.6B</b><span class="bar" style="--share:16.2%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">MCP tooling</th><td><b>2.8B</b><span class="bar" style="--share:4.0%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">35 projects, grouped (topic withheld)</th><td><b>2.6B</b><span class="bar" style="--share:3.6%" aria-hidden="true"></span></td></tr>
@@ -224,7 +224,7 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <tr><th scope="row">Benchmarks</th><td><b>0.6B</b><span class="bar" style="--share:0.8%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Usage audit</th><td><b>0.3B</b><span class="bar" style="--share:0.4%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Other projects (798)</th><td><b>48.8B</b><span class="bar" style="--share:68.6%" aria-hidden="true"></span></td></tr></tbody></table>
-<p>Only Claude logs record a project. Commits, which are saved code changes, cover every agent.</p>
+<p>Only Claude logs record a project. Commits, which are saved code changes, cover every agent. So the chart below counts those.</p>
 <style>:root{--data-1:var(--data-codex);--data-2:var(--data-pipeline);--data-3:var(--data-grok);--data-4:var(--data-claude);--data-5:var(--data-sol);--data-6:var(--data-sonnet);--data-7:color-mix(in srgb, var(--data-grok) 45%, var(--data-claude));--data-8:color-mix(in srgb, var(--data-sonnet) 50%, var(--data-pipeline));--data-9:#6cbf84;--data-10:#2a8f9c;--data-11:var(--data-frontier);--data-12:#d9b95c;--article-type:calc(var(--space-1) * 5);--article-small:calc(var(--space-1) * 4.65);--article-heading:calc(var(--space-1) * 7.5);}.donut-wrap{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}.article-donut svg{width:190px;flex:0 0 auto;margin:0 auto}.donut-legend{flex:1 1 260px;list-style:none;padding:0;margin:0;display:grid;gap:var(--space-3);font-size:var(--article-type)}.donut-legend li{display:grid;grid-template-columns:var(--space-4) 1fr auto;gap:var(--space-3);align-items:center}.donut-legend .swatch{width:var(--space-4);height:var(--space-4);border-radius:var(--radius-sm)}.donut-n{font-variant-numeric:tabular-nums}.donut-total{font-size:var(--article-heading)!important;font-weight:var(--font-heading-weight)}.article-donut .chart-small{font-size:var(--article-small,14px)}.article-donut .donut-legend .swatch{display:block}.article-donut .donut-legend li,.article-donut .donut-legend p{margin:0;line-height:1.25}.article-donut .donut-n{color:var(--muted)}.article-donut h3{margin:0 0 8px}.article-donut{margin:var(--space-8) 0 0}.article-donut svg text{fill:var(--color-text)}.slice-1 { stroke: var(--data-1); } .slice-bg-1 { background: var(--data-1); }
 .slice-2 { stroke: var(--data-2); } .slice-bg-2 { background: var(--data-2); }
 .slice-3 { stroke: var(--data-3); } .slice-bg-3 { background: var(--data-3); }
@@ -279,15 +279,15 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <tr><th scope="row">Output<small>What the model wrote</small></th><td><b>0.8%</b><span class="bar" style="--share:0.8%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Fresh input<small>New text sent for the first time</small></th><td><b>0.9%</b><span class="bar" style="--share:0.9%" aria-hidden="true"></span></td></tr></tbody></table>
 <p>Each call sends the whole conversation again. So longer sessions make every later call bigger.</p><!-- /gen:what-kind --></section>
-<section class="part" id="sessions"><!-- gen:when --><h2>When in a session? 60.2% comes after hour two</h2>
+<section class="part" id="sessions"><!-- gen:when --><h2>When in a session? 60.2% comes after the second hour</h2>
 <table class="bars"><caption>Weighted tokens, 24 Oct to 31 Oct 2026, by time since the session began</caption><tbody>
 <tr><th scope="row">First two hours</th><td><b>39.8%</b><span class="bar" style="--share:39.8%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">After hour two</th><td><b>60.2%</b><span class="bar" style="--share:60.2%" aria-hidden="true"></span></td></tr></tbody></table>
+<tr><th scope="row">After the second hour</th><td><b>60.2%</b><span class="bar" style="--share:60.2%" aria-hidden="true"></span></td></tr></tbody></table>
 <p>Only 60 of 315 sessions ran past two hours.</p>
 <table class="bars"><caption>Weighted tokens, 24 Oct to 31 Oct 2026, by who used them</caption><tbody>
 <tr><th scope="row">Main session<small>the top-level chat</small></th><td><b>66.6%</b><span class="bar" style="--share:66.6%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Subagents</th><td><b>33.4%</b><span class="bar" style="--share:33.4%" aria-hidden="true"></span></td></tr></tbody></table><!-- /gen:when --></section>
-<section class="part" id="model-weeks"><!-- gen:which-model --><h2>Which model used the most? Sonnet, at 69%</h2>
+<section class="part" id="model-weeks"><!-- gen:which-model --><h2>Which Claude model used the most? Sonnet, at 69%</h2>
 <table class="bars"><caption>Claude raw tokens by model, week of 21 Dec 2026</caption><tbody>
 <tr><th scope="row">Sonnet</th><td><b>68.7%</b><span class="bar" style="--share:68.7%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Opus</th><td><b>26.8%</b><span class="bar" style="--share:26.8%" aria-hidden="true"></span></td></tr>
@@ -305,7 +305,7 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <li>A raw total adds fresh input, cache writes, cache re-reads and output.</li>
 <li>A weighted total counts fresh input as 1 and output as 5.</li>
 <li>Cache writes count 1.25, or 2 when kept longer.</li>
-<li>Cache re-reads count 0.1. For Opus 5.5 and Sonnet 5.5, they count 0.05. Fable's count 0.025.</li>
+<li>Cache re-reads count 0.1. For Opus 5.5 and Sonnet 5.5, they count 0.05. For Fable, they count 0.025.</li>
 <li>The data page's daily weighted figures are simpler: output and cache writes count as 1.</li>
 </ul></details>
 <details><summary>Why the full tables show three Claude totals</summary><ul class="plain">
