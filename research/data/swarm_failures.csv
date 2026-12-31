@@ -1,0 +1,1127 @@
+date,provider,job_type,cause,jobs
+2026-12-15,DeepSeek paid (Zen),build,no change made,12
+2026-12-15,DeepSeek paid (Zen),build,other,4
+2026-12-15,DeepSeek paid (Zen),build,timed out,15
+2026-12-15,DeepSeek paid (Zen),plan,no report,1
+2026-12-15,DeepSeek paid (Zen),review,no verdict,5
+2026-12-15,DeepSeek paid (Zen),review,timed out,8
+2026-12-15,DeepSeek paid (Zen),scan,no report,2
+2026-12-15,DeepSeek paid (Zen),scan,other,4
+2026-12-15,Devin,build,allowance ran out,5
+2026-12-15,Devin,review,allowance ran out,7
+2026-12-15,Grok,build,allowance ran out,12
+2026-12-15,Grok,review,allowance ran out,1
+2026-12-15,Hy4 Free,build,timed out,4
+2026-12-15,Hy4 Free,review,timed out,23
+2026-12-15,MiMo Free,build,timed out,7
+2026-12-15,MiMo Free,review,timed out,7
+2026-12-15,OpenCode Free,build,timed out,24
+2026-12-15,OpenCode Free,review,timed out,4
+2026-12-15,Savant + SubQ,build,no change made,1
+2026-12-15,Savant + SubQ,build,timed out,8
+2026-12-16,DeepSeek paid (Zen),build,no change made,4
+2026-12-16,DeepSeek paid (Zen),build,other,11
+2026-12-16,DeepSeek paid (Zen),build,provider error,4
+2026-12-16,DeepSeek paid (Zen),build,stopped by a restart,64
+2026-12-16,DeepSeek paid (Zen),build,timed out,6
+2026-12-16,DeepSeek paid (Zen),build,tool error,1
+2026-12-16,DeepSeek paid (Zen),review,no verdict,8
+2026-12-16,DeepSeek paid (Zen),review,other,10
+2026-12-16,DeepSeek paid (Zen),review,provider error,1
+2026-12-16,DeepSeek paid (Zen),review,stopped by a restart,25
+2026-12-16,DeepSeek paid (Zen),review,timed out,2
+2026-12-16,DeepSeek paid (Zen),review,tool error,1
+2026-12-16,DeepSeek paid (Zen),scan,no report,11
+2026-12-16,DeepSeek paid (Zen),scan,provider error,1
+2026-12-16,DeepSeek paid (Zen),scan,stopped by a restart,4
+2026-12-16,DeepSeek paid (Zen),scan,timed out,1
+2026-12-16,Devin,build,allowance ran out,4
+2026-12-16,Devin,build,no change made,1
+2026-12-16,Devin,build,other,2
+2026-12-16,Devin,build,rate limited,14
+2026-12-16,Devin,build,stopped by a restart,30
+2026-12-16,Devin,build,timed out,2
+2026-12-16,Devin,review,allowance ran out,11
+2026-12-16,Devin,review,rate limited,5
+2026-12-16,Devin,review,stopped by a restart,14
+2026-12-16,Devin,scan,stopped by a restart,2
+2026-12-16,Grok,build,allowance ran out,19
+2026-12-16,Hy4 Free,build,timed out,4
+2026-12-16,Hy4 Free,review,timed out,4
+2026-12-16,OpenCode Free,build,timed out,7
+2026-12-16,OpenCode Free,review,timed out,5
+2026-12-16,OpenCode Free,scan,timed out,1
+2026-12-16,Savant + SubQ,build,provider error,1
+2026-12-16,Savant + SubQ,build,stopped by a restart,6
+2026-12-16,Savant + SubQ,build,timed out,1
+2026-12-16,Savant + SubQ,review,allowance ran out,3
+2026-12-16,Savant + SubQ,review,no verdict,3
+2026-12-16,Savant + SubQ,review,stopped by a restart,32
+2026-12-16,Savant + SubQ,review,timed out,3
+2026-12-17,DeepSeek paid (Zen),build,no change made,14
+2026-12-17,DeepSeek paid (Zen),build,other,5
+2026-12-17,DeepSeek paid (Zen),build,provider error,1
+2026-12-17,DeepSeek paid (Zen),build,stopped by a restart,28
+2026-12-17,DeepSeek paid (Zen),plan,stopped by a restart,1
+2026-12-17,DeepSeek paid (Zen),review,no verdict,4
+2026-12-17,DeepSeek paid (Zen),review,other,1
+2026-12-17,DeepSeek paid (Zen),review,stopped by a restart,28
+2026-12-17,DeepSeek paid (Zen),scan,no report,8
+2026-12-17,DeepSeek paid (Zen),scan,other,1
+2026-12-17,DeepSeek paid (Zen),scan,stopped by a restart,5
+2026-12-17,Devin,build,other,4
+2026-12-17,Devin,build,provider error,2
+2026-12-17,Devin,build,rate limited,29
+2026-12-17,Devin,build,stopped by a restart,13
+2026-12-17,Devin,build,timed out,3
+2026-12-17,Devin,build,tool error,2
+2026-12-17,Devin,review,stopped by a restart,6
+2026-12-17,Devin,review,timed out,2
+2026-12-17,Devin,scan,no report,1
+2026-12-17,Grok,build,allowance ran out,6
+2026-12-17,OpenCode Free,build,no change made,21
+2026-12-17,OpenCode Free,build,stopped by a restart,12
+2026-12-17,OpenCode Free,build,timed out,48
+2026-12-17,OpenCode Free,build,tool error,6
+2026-12-17,OpenCode Free,plan,timed out,1
+2026-12-17,OpenCode Free,review,other,1
+2026-12-17,OpenCode Free,review,stopped by a restart,6
+2026-12-17,OpenCode Free,review,timed out,7
+2026-12-17,OpenCode Free,review,tool error,2
+2026-12-17,OpenCode Free,scan,timed out,1
+2026-12-17,Savant + SubQ,build,no change made,3
+2026-12-17,Savant + SubQ,build,other,4
+2026-12-17,Savant + SubQ,build,stopped by a restart,10
+2026-12-17,Savant + SubQ,build,timed out,1
+2026-12-17,Savant + SubQ,build,tool error,2
+2026-12-17,Savant + SubQ,review,stopped by a restart,25
+2026-12-17,Savant + SubQ,review,timed out,19
+2026-12-17,Savant + SubQ,review,tool error,1
+2026-12-18,DeepSeek paid (Zen),build,no change made,5
+2026-12-18,DeepSeek paid (Zen),build,other,3
+2026-12-18,DeepSeek paid (Zen),build,provider error,3
+2026-12-18,DeepSeek paid (Zen),build,stopped by a restart,2
+2026-12-18,DeepSeek paid (Zen),review,no verdict,24
+2026-12-18,DeepSeek paid (Zen),review,other,12
+2026-12-18,DeepSeek paid (Zen),review,provider error,1
+2026-12-18,DeepSeek paid (Zen),review,stopped by a restart,6
+2026-12-18,Devin,build,no change made,1
+2026-12-18,Devin,build,stopped by a restart,1
+2026-12-18,Devin,build,timed out,28
+2026-12-18,Devin,plan,timed out,4
+2026-12-18,Devin,review,other,1
+2026-12-18,Devin,review,stopped by a restart,2
+2026-12-18,Devin,review,timed out,4
+2026-12-18,Devin,scan,timed out,4
+2026-12-18,Hamster,build,no change made,1
+2026-12-18,Hamster,build,other,5
+2026-12-18,Hamster,build,timed out,4
+2026-12-18,Hamster,review,no verdict,10
+2026-12-18,Hamster,review,other,6
+2026-12-18,Hamster,review,provider error,4
+2026-12-18,Hamster,review,rate limited,1
+2026-12-18,Hamster,scan,provider error,2
+2026-12-18,OpenCode Free,build,other,1
+2026-12-18,OpenCode Free,build,stopped by a restart,2
+2026-12-18,OpenCode Free,build,timed out,26
+2026-12-18,OpenCode Free,plan,timed out,2
+2026-12-18,OpenCode Free,review,no verdict,6
+2026-12-18,OpenCode Free,review,stopped by a restart,4
+2026-12-18,OpenCode Free,review,timed out,26
+2026-12-18,OpenCode Free,scan,timed out,2
+2026-12-18,Savant + SubQ,build,no change made,1
+2026-12-18,Savant + SubQ,build,other,4
+2026-12-18,Savant + SubQ,build,stopped by a restart,3
+2026-12-18,Savant + SubQ,build,timed out,16
+2026-12-18,Savant + SubQ,review,no verdict,4
+2026-12-18,Savant + SubQ,review,stopped by a restart,1
+2026-12-18,Savant + SubQ,review,timed out,10
+2026-12-19,DeepSeek paid (Zen),build,no change made,2
+2026-12-19,DeepSeek paid (Zen),review,no verdict,6
+2026-12-19,DeepSeek paid (Zen),review,other,2
+2026-12-19,DeepSeek paid (Zen),review,stopped by a restart,1
+2026-12-19,Devin,build,no change made,1
+2026-12-19,Hamster,build,provider error,2
+2026-12-19,Hamster,scan,provider error,2
+2026-12-19,OpenCode Free,review,no verdict,3
+2026-12-19,OpenCode Free,review,other,1
+2026-12-20,Command Code,build,stopped by a restart,3
+2026-12-20,Command Code,review,stopped by a restart,1
+2026-12-20,Command Code,scan,stopped by a restart,1
+2026-12-20,DeepSeek paid (Zen),build,no change made,13
+2026-12-20,DeepSeek paid (Zen),build,stopped by a restart,4
+2026-12-20,DeepSeek paid (Zen),review,no verdict,19
+2026-12-20,DeepSeek paid (Zen),review,other,3
+2026-12-20,DeepSeek paid (Zen),review,stopped by a restart,3
+2026-12-20,DeepSeek paid (Zen),scan,stopped by a restart,4
+2026-12-20,Devin,build,stopped by a restart,4
+2026-12-20,Devin,scan,timed out,2
+2026-12-20,Fireworks,build,no change made,5
+2026-12-20,Fireworks,build,other,7
+2026-12-20,Fireworks,build,stopped by a restart,10
+2026-12-20,Fireworks,review,failed a check,3
+2026-12-20,Fireworks,review,no verdict,6
+2026-12-20,Fireworks,review,other,8
+2026-12-20,Fireworks,review,stopped by a restart,2
+2026-12-20,Fireworks,scan,stopped by a restart,2
+2026-12-20,Hamster,build,other,1
+2026-12-20,Hamster,build,provider error,1
+2026-12-20,Hamster,build,stopped by a restart,1
+2026-12-20,Hamster,review,provider error,6
+2026-12-20,OMP,build,no change made,1
+2026-12-20,OMP,build,other,2
+2026-12-20,OMP,build,stopped by a restart,1
+2026-12-20,OMP,review,failed a check,1
+2026-12-20,OMP,review,no verdict,2
+2026-12-20,OMP,review,other,2
+2026-12-20,OpenCode Free,review,no verdict,3
+2026-12-20,OpenCode Free,review,stopped by a restart,1
+2026-12-20,OpenCode Free,scan,stopped by a restart,1
+2026-12-20,OpenDesign,build,no change made,1
+2026-12-20,OpenDesign,build,stopped by a restart,1
+2026-12-20,OpenDesign,scan,stopped by a restart,1
+2026-12-20,Prime Free,build,other,2
+2026-12-20,Prime Free,review,stopped by a restart,2
+2026-12-20,Prime Paid,build,stopped by a restart,1
+2026-12-20,Prime Paid,review,failed a check,1
+2026-12-20,Prime Paid,review,stopped by a restart,3
+2026-12-20,Savant + SubQ,build,other,1
+2026-12-20,Savant + SubQ,build,tool error,2
+2026-12-20,Savant + SubQ,review,no verdict,4
+2026-12-20,Savant + SubQ,review,stopped by a restart,1
+2026-12-20,Vercel,build,stopped by a restart,2
+2026-12-21,Claude API (Haiku),build,no change made,4
+2026-12-21,Claude API (Haiku),build,stopped by a restart,1
+2026-12-21,Claude API (Haiku),review,no verdict,1
+2026-12-21,Claude API (Haiku),review,other,2
+2026-12-21,Command Code,build,no change made,11
+2026-12-21,Command Code,build,other,6
+2026-12-21,Command Code,build,provider error,1
+2026-12-21,Command Code,build,stopped by a restart,14
+2026-12-21,Command Code,build,timed out,1
+2026-12-21,Command Code,review,no verdict,11
+2026-12-21,Command Code,review,other,1
+2026-12-21,Command Code,review,provider error,1
+2026-12-21,Command Code,review,stopped by a restart,1
+2026-12-21,Command Code,scan,other,1
+2026-12-21,DeepSeek paid (Zen),build,other,1
+2026-12-21,DeepSeek paid (Zen),review,other,1
+2026-12-21,Devin,build,no change made,1
+2026-12-21,Devin,build,other,2
+2026-12-21,Devin,build,rate limited,2
+2026-12-21,Devin,build,stopped by a restart,6
+2026-12-21,Devin,build,timed out,2
+2026-12-21,Devin,review,other,2
+2026-12-21,Devin,review,rate limited,3
+2026-12-21,Devin,review,stopped by a restart,1
+2026-12-21,Devin,scan,other,1
+2026-12-21,Devin,scan,timed out,2
+2026-12-21,Fireworks,build,no change made,18
+2026-12-21,Fireworks,build,other,3
+2026-12-21,Fireworks,build,provider error,1
+2026-12-21,Fireworks,review,no verdict,2
+2026-12-21,Fireworks,review,other,2
+2026-12-21,Fireworks,review,stopped by a restart,7
+2026-12-21,Hamster,build,no change made,21
+2026-12-21,Hamster,build,other,5
+2026-12-21,Hamster,build,provider error,1
+2026-12-21,Hamster,review,no verdict,5
+2026-12-21,Hamster,review,other,6
+2026-12-21,Hamster,review,provider error,1
+2026-12-21,OMP,build,no change made,36
+2026-12-21,OMP,build,other,6
+2026-12-21,OMP,build,stopped by a restart,5
+2026-12-21,OMP,review,no verdict,6
+2026-12-21,OMP,review,other,2
+2026-12-21,OMP,scan,other,4
+2026-12-21,OpenCode Free,build,allowance ran out,1
+2026-12-21,OpenCode Free,build,no change made,6
+2026-12-21,OpenCode Free,build,other,4
+2026-12-21,OpenCode Free,build,stopped by a restart,1
+2026-12-21,OpenCode Free,build,timed out,23
+2026-12-21,OpenCode Free,review,allowance ran out,1
+2026-12-21,OpenCode Free,review,no verdict,3
+2026-12-21,OpenCode Free,review,timed out,8
+2026-12-21,OpenCode Free,scan,other,1
+2026-12-21,OpenCode Free,scan,timed out,2
+2026-12-21,OpenCode Go,build,no change made,11
+2026-12-21,OpenCode Go,build,other,3
+2026-12-21,OpenCode Go,build,stopped by a restart,5
+2026-12-21,OpenCode Go,review,allowance ran out,1
+2026-12-21,OpenCode Go,review,no verdict,2
+2026-12-21,OpenCode Go,review,other,1
+2026-12-21,OpenCode Go,review,stopped by a restart,1
+2026-12-21,OpenCode Go,scan,other,2
+2026-12-21,OpenDesign,build,allowance ran out,1
+2026-12-21,OpenDesign,build,no change made,29
+2026-12-21,OpenDesign,build,other,5
+2026-12-21,OpenDesign,build,provider error,3
+2026-12-21,OpenDesign,build,stopped by a restart,11
+2026-12-21,OpenDesign,review,no verdict,5
+2026-12-21,OpenDesign,review,other,5
+2026-12-21,OpenDesign,scan,other,3
+2026-12-21,OpenDesign,scan,stopped by a restart,1
+2026-12-21,Prime Free,build,no change made,3
+2026-12-21,Prime Free,build,provider error,6
+2026-12-21,Prime Free,build,rate limited,1
+2026-12-21,Prime Free,build,stopped by a restart,5
+2026-12-21,Prime Free,review,no verdict,3
+2026-12-21,Prime Free,review,other,1
+2026-12-21,Prime Free,review,provider error,3
+2026-12-21,Prime Free,review,stopped by a restart,3
+2026-12-21,Prime Free,scan,tool error,1
+2026-12-21,Prime Paid,build,timed out,1
+2026-12-21,Prime Paid,review,other,1
+2026-12-21,Prime Paid,review,stopped by a restart,3
+2026-12-21,Savant + SubQ,build,allowance ran out,3
+2026-12-21,Savant + SubQ,build,stopped by a restart,2
+2026-12-21,Savant + SubQ,review,allowance ran out,7
+2026-12-21,Savant + SubQ,review,no verdict,6
+2026-12-21,Savant + SubQ,review,other,5
+2026-12-21,Savant + SubQ,review,stopped by a restart,12
+2026-12-21,Savant + SubQ,review,timed out,10
+2026-12-21,Vercel,build,no change made,15
+2026-12-21,Vercel,build,other,3
+2026-12-21,Vercel,build,stopped by a restart,3
+2026-12-21,Vercel,review,no verdict,3
+2026-12-21,Vercel,review,other,7
+2026-12-21,Vercel,review,provider error,1
+2026-12-21,Vercel,scan,no report,1
+2026-12-21,Vercel,scan,other,1
+2026-12-22,Claude API (Haiku),build,allowance ran out,14
+2026-12-22,Claude API (Haiku),build,no change made,9
+2026-12-22,Claude API (Haiku),build,other,13
+2026-12-22,Claude API (Haiku),build,provider error,3
+2026-12-22,Claude API (Haiku),build,tool error,1
+2026-12-22,Claude API (Haiku),plan,allowance ran out,1
+2026-12-22,Claude API (Haiku),review,allowance ran out,14
+2026-12-22,Claude API (Haiku),review,no verdict,9
+2026-12-22,Claude API (Haiku),review,other,12
+2026-12-22,Claude API (Haiku),review,provider error,1
+2026-12-22,Claude API (Haiku),scan,other,1
+2026-12-22,Command Code,build,no change made,23
+2026-12-22,Command Code,build,other,20
+2026-12-22,Command Code,build,provider error,60
+2026-12-22,Command Code,build,rate limited,3
+2026-12-22,Command Code,build,stopped by a restart,4
+2026-12-22,Command Code,build,timed out,1
+2026-12-22,Command Code,plan,provider error,1
+2026-12-22,Command Code,review,no verdict,16
+2026-12-22,Command Code,review,other,10
+2026-12-22,Command Code,review,provider error,11
+2026-12-22,Command Code,scan,other,1
+2026-12-22,Command Code,scan,provider error,8
+2026-12-22,DeepSeek paid (Zen),build,allowance ran out,4
+2026-12-22,DeepSeek paid (Zen),build,no change made,2
+2026-12-22,DeepSeek paid (Zen),build,other,1
+2026-12-22,DeepSeek paid (Zen),build,timed out,1
+2026-12-22,DeepSeek paid (Zen),review,allowance ran out,3
+2026-12-22,DeepSeek paid (Zen),review,no verdict,2
+2026-12-22,DeepSeek paid (Zen),review,other,2
+2026-12-22,Devin,build,allowance ran out,5
+2026-12-22,Devin,build,no change made,6
+2026-12-22,Devin,build,other,1
+2026-12-22,Devin,build,rate limited,13
+2026-12-22,Devin,build,stopped by a restart,6
+2026-12-22,Devin,build,timed out,3
+2026-12-22,Devin,plan,stopped by a restart,1
+2026-12-22,Devin,review,allowance ran out,1
+2026-12-22,Devin,review,no verdict,1
+2026-12-22,Devin,review,other,6
+2026-12-22,Devin,review,rate limited,3
+2026-12-22,Devin,review,stopped by a restart,1
+2026-12-22,Devin,scan,other,1
+2026-12-22,Devin,scan,rate limited,5
+2026-12-22,Fireworks,build,allowance ran out,4
+2026-12-22,Fireworks,build,no change made,29
+2026-12-22,Fireworks,build,other,16
+2026-12-22,Fireworks,build,provider error,8
+2026-12-22,Fireworks,build,timed out,1
+2026-12-22,Fireworks,build,tool error,1
+2026-12-22,Fireworks,review,allowance ran out,2
+2026-12-22,Fireworks,review,no verdict,42
+2026-12-22,Fireworks,review,other,30
+2026-12-22,Fireworks,review,provider error,1
+2026-12-22,Fireworks,review,tool error,1
+2026-12-22,Fireworks,scan,other,1
+2026-12-22,Fireworks,scan,provider error,1
+2026-12-22,Fireworks,scan,stopped by a restart,1
+2026-12-22,FlyRouter Free,build,provider error,15
+2026-12-22,Hamster,review,no verdict,5
+2026-12-22,Hamster,review,other,6
+2026-12-22,Hamster,review,stopped by a restart,2
+2026-12-22,Hy4 Free,build,allowance ran out,2
+2026-12-22,OMP,build,provider error,5
+2026-12-22,OMP,build,rate limited,2
+2026-12-22,OMP,plan,no report,1
+2026-12-22,OpenCode Free,build,allowance ran out,8
+2026-12-22,OpenCode Free,build,no change made,3
+2026-12-22,OpenCode Free,build,other,1
+2026-12-22,OpenCode Free,build,provider error,1
+2026-12-22,OpenCode Free,build,stopped by a restart,1
+2026-12-22,OpenCode Free,build,tool error,1
+2026-12-22,OpenCode Free,review,allowance ran out,8
+2026-12-22,OpenCode Free,review,no verdict,6
+2026-12-22,OpenCode Go,build,allowance ran out,16
+2026-12-22,OpenCode Go,build,no change made,30
+2026-12-22,OpenCode Go,build,other,17
+2026-12-22,OpenCode Go,build,provider error,5
+2026-12-22,OpenCode Go,build,stopped by a restart,4
+2026-12-22,OpenCode Go,build,tool error,1
+2026-12-22,OpenCode Go,review,allowance ran out,2
+2026-12-22,OpenCode Go,review,no verdict,16
+2026-12-22,OpenCode Go,review,other,9
+2026-12-22,OpenCode Go,review,rate limited,1
+2026-12-22,OpenCode Go,review,stopped by a restart,1
+2026-12-22,OpenCode Go,scan,no report,1
+2026-12-22,OpenCode Go,scan,other,1
+2026-12-22,OpenCode Go,scan,stopped by a restart,1
+2026-12-22,OpenDesign,build,allowance ran out,23
+2026-12-22,OpenDesign,build,no change made,7
+2026-12-22,OpenDesign,build,other,5
+2026-12-22,OpenDesign,build,provider error,4
+2026-12-22,OpenDesign,build,stopped by a restart,1
+2026-12-22,OpenDesign,review,allowance ran out,7
+2026-12-22,OpenDesign,review,no verdict,6
+2026-12-22,OpenDesign,review,other,8
+2026-12-22,OpenDesign,review,provider error,1
+2026-12-22,OpenDesign,review,stopped by a restart,1
+2026-12-22,OpenDesign,scan,other,2
+2026-12-22,Prime Free,build,allowance ran out,1
+2026-12-22,Prime Free,build,no change made,7
+2026-12-22,Prime Free,build,other,13
+2026-12-22,Prime Free,build,provider error,34
+2026-12-22,Prime Free,build,rate limited,1
+2026-12-22,Prime Free,build,stopped by a restart,3
+2026-12-22,Prime Free,build,tool error,1
+2026-12-22,Prime Free,plan,other,1
+2026-12-22,Prime Free,plan,provider error,1
+2026-12-22,Prime Free,plan,rate limited,1
+2026-12-22,Prime Free,plan,stopped by a restart,1
+2026-12-22,Prime Free,review,no verdict,5
+2026-12-22,Prime Free,review,other,15
+2026-12-22,Prime Free,review,provider error,9
+2026-12-22,Prime Free,review,stopped by a restart,1
+2026-12-22,Prime Free,review,timed out,2
+2026-12-22,Prime Free,scan,provider error,1
+2026-12-22,Prime Paid,build,allowance ran out,1
+2026-12-22,Savant + SubQ,build,allowance ran out,5
+2026-12-22,Savant + SubQ,build,no change made,7
+2026-12-22,Savant + SubQ,build,other,6
+2026-12-22,Savant + SubQ,build,provider error,2
+2026-12-22,Savant + SubQ,build,stopped by a restart,2
+2026-12-22,Savant + SubQ,plan,no report,2
+2026-12-22,Savant + SubQ,plan,provider error,1
+2026-12-22,Savant + SubQ,review,allowance ran out,8
+2026-12-22,Savant + SubQ,review,no verdict,17
+2026-12-22,Savant + SubQ,review,other,10
+2026-12-22,Savant + SubQ,review,provider error,1
+2026-12-22,Savant + SubQ,review,stopped by a restart,1
+2026-12-22,Savant + SubQ,review,timed out,1
+2026-12-22,Savant + SubQ,scan,provider error,1
+2026-12-22,Vercel,build,allowance ran out,2
+2026-12-22,Vercel,build,no change made,30
+2026-12-22,Vercel,build,other,31
+2026-12-22,Vercel,build,provider error,5
+2026-12-22,Vercel,build,rate limited,1
+2026-12-22,Vercel,build,stopped by a restart,3
+2026-12-22,Vercel,build,timed out,1
+2026-12-22,Vercel,build,tool error,3
+2026-12-22,Vercel,review,no verdict,26
+2026-12-22,Vercel,review,other,29
+2026-12-22,Vercel,review,rate limited,1
+2026-12-22,Vercel,scan,other,2
+2026-12-23,DeepSeek paid (Zen),build,allowance ran out,3
+2026-12-23,Devin,build,no change made,1
+2026-12-23,Devin,build,other,3
+2026-12-23,Devin,build,rate limited,3
+2026-12-23,Devin,build,stopped by a restart,6
+2026-12-23,Devin,build,timed out,4
+2026-12-23,Devin,plan,timed out,2
+2026-12-23,Devin,review,other,3
+2026-12-23,Devin,review,rate limited,1
+2026-12-23,Devin,review,stopped by a restart,4
+2026-12-23,Devin,review,timed out,3
+2026-12-23,Devin,scan,no report,1
+2026-12-23,Devin,scan,timed out,2
+2026-12-23,Fireworks,build,no change made,15
+2026-12-23,Fireworks,build,other,12
+2026-12-23,Fireworks,build,stopped by a restart,12
+2026-12-23,Fireworks,build,timed out,1
+2026-12-23,Fireworks,plan,stopped by a restart,1
+2026-12-23,Fireworks,review,no verdict,26
+2026-12-23,Fireworks,review,other,29
+2026-12-23,Fireworks,review,provider error,1
+2026-12-23,Fireworks,review,stopped by a restart,12
+2026-12-23,Fireworks,scan,no report,11
+2026-12-23,Fireworks,scan,other,20
+2026-12-23,FlyRouter Free,build,provider error,5
+2026-12-23,FlyRouter Free,review,allowance ran out,1
+2026-12-23,FlyRouter Free,review,provider error,13
+2026-12-23,OpenCode Free,build,allowance ran out,23
+2026-12-23,OpenCode Free,build,other,4
+2026-12-23,OpenCode Free,review,allowance ran out,23
+2026-12-23,OpenCode Free,review,no verdict,1
+2026-12-23,OpenCode Free,review,other,4
+2026-12-23,OpenCode Free,review,provider error,4
+2026-12-23,OpenCode Free,scan,allowance ran out,3
+2026-12-23,OpenCode Free,scan,no report,1
+2026-12-23,OpenCode Go,build,no change made,12
+2026-12-23,OpenCode Go,build,other,7
+2026-12-23,OpenCode Go,build,stopped by a restart,9
+2026-12-23,OpenCode Go,plan,failed a check,1
+2026-12-23,OpenCode Go,review,no verdict,22
+2026-12-23,OpenCode Go,review,other,18
+2026-12-23,OpenCode Go,review,provider error,1
+2026-12-23,OpenCode Go,review,rate limited,1
+2026-12-23,OpenCode Go,review,stopped by a restart,4
+2026-12-23,OpenCode Go,review,tool error,1
+2026-12-23,OpenCode Go,scan,no report,2
+2026-12-23,OpenCode Go,scan,other,4
+2026-12-23,Prime Free,build,no change made,14
+2026-12-23,Prime Free,build,other,15
+2026-12-23,Prime Free,build,provider error,20
+2026-12-23,Prime Free,build,stopped by a restart,3
+2026-12-23,Prime Free,build,tool error,1
+2026-12-23,Prime Free,plan,no report,1
+2026-12-23,Prime Free,review,allowance ran out,2
+2026-12-23,Prime Free,review,no verdict,5
+2026-12-23,Prime Free,review,other,6
+2026-12-23,Prime Free,review,provider error,10
+2026-12-23,Prime Free,review,stopped by a restart,10
+2026-12-23,Prime Free,scan,no report,1
+2026-12-23,Prime Free,scan,other,2
+2026-12-23,Savant + SubQ,build,allowance ran out,1
+2026-12-23,Savant + SubQ,build,no change made,8
+2026-12-23,Savant + SubQ,build,other,16
+2026-12-23,Savant + SubQ,build,provider error,6
+2026-12-23,Savant + SubQ,build,stopped by a restart,2
+2026-12-23,Savant + SubQ,review,allowance ran out,5
+2026-12-23,Savant + SubQ,review,no verdict,15
+2026-12-23,Savant + SubQ,review,other,11
+2026-12-23,Savant + SubQ,review,provider error,11
+2026-12-23,Savant + SubQ,review,stopped by a restart,7
+2026-12-23,Savant + SubQ,review,timed out,1
+2026-12-23,Savant + SubQ,scan,allowance ran out,1
+2026-12-23,Savant + SubQ,scan,no report,1
+2026-12-23,Savant + SubQ,scan,other,2
+2026-12-24,DeepSeek paid (Zen),build,allowance ran out,1
+2026-12-24,DeepSeek paid (Zen),review,allowance ran out,1
+2026-12-24,DeepSeek paid (Zen),scan,allowance ran out,2
+2026-12-24,Devin,build,cancelled,1
+2026-12-24,Devin,build,failed a check,2
+2026-12-24,Devin,build,no change made,2
+2026-12-24,Devin,build,other,2
+2026-12-24,Devin,build,rate limited,1
+2026-12-24,Devin,build,stopped by a restart,7
+2026-12-24,Devin,build,timed out,5
+2026-12-24,Devin,plan,no report,1
+2026-12-24,Devin,review,cancelled,1
+2026-12-24,Devin,review,no verdict,2
+2026-12-24,Devin,review,stopped by a restart,6
+2026-12-24,Devin,review,timed out,3
+2026-12-24,Devin,scan,other,1
+2026-12-24,Devin,scan,stopped by a restart,1
+2026-12-24,Fireworks,build,cancelled,3
+2026-12-24,Fireworks,build,failed a check,17
+2026-12-24,Fireworks,build,no change made,14
+2026-12-24,Fireworks,build,other,8
+2026-12-24,Fireworks,build,stopped by a restart,11
+2026-12-24,Fireworks,build,tool error,1
+2026-12-24,Fireworks,plan,cancelled,1
+2026-12-24,Fireworks,plan,no report,1
+2026-12-24,Fireworks,plan,other,1
+2026-12-24,Fireworks,review,cancelled,2
+2026-12-24,Fireworks,review,no verdict,5
+2026-12-24,Fireworks,review,other,2
+2026-12-24,Fireworks,review,stopped by a restart,9
+2026-12-24,Fireworks,review,timed out,1
+2026-12-24,Fireworks,scan,no output,3
+2026-12-24,Fireworks,scan,no report,5
+2026-12-24,Fireworks,scan,other,2
+2026-12-24,Fireworks,scan,stopped by a restart,1
+2026-12-24,FlyRouter Free,build,no change made,1
+2026-12-24,FlyRouter Free,build,provider error,4
+2026-12-24,FlyRouter Free,review,provider error,3
+2026-12-24,Hamster,build,no change made,2
+2026-12-24,Hamster,review,stopped by a restart,1
+2026-12-24,Hamster,scan,no report,1
+2026-12-24,OpenCode Free,build,allowance ran out,24
+2026-12-24,OpenCode Free,build,no change made,3
+2026-12-24,OpenCode Free,build,other,1
+2026-12-24,OpenCode Free,build,tool error,1
+2026-12-24,OpenCode Free,plan,allowance ran out,3
+2026-12-24,OpenCode Free,plan,no report,1
+2026-12-24,OpenCode Free,plan,provider error,1
+2026-12-24,OpenCode Free,review,allowance ran out,18
+2026-12-24,OpenCode Free,review,no verdict,3
+2026-12-24,OpenCode Free,review,stopped by a restart,4
+2026-12-24,OpenCode Free,scan,allowance ran out,5
+2026-12-24,Prime Free,build,allowance ran out,3
+2026-12-24,Prime Free,build,cancelled,3
+2026-12-24,Prime Free,build,failed a check,1
+2026-12-24,Prime Free,build,no change made,3
+2026-12-24,Prime Free,build,no verdict,1
+2026-12-24,Prime Free,build,other,5
+2026-12-24,Prime Free,build,provider error,1
+2026-12-24,Prime Free,build,stopped by a restart,5
+2026-12-24,Prime Free,build,tool error,1
+2026-12-24,Prime Free,plan,stopped by a restart,1
+2026-12-24,Prime Free,review,allowance ran out,9
+2026-12-24,Prime Free,review,cancelled,3
+2026-12-24,Prime Free,review,no verdict,4
+2026-12-24,Prime Free,review,other,2
+2026-12-24,Prime Free,review,stopped by a restart,6
+2026-12-24,Prime Free,review,timed out,1
+2026-12-24,Prime Free,scan,no output,1
+2026-12-24,Prime Free,scan,stopped by a restart,1
+2026-12-24,Prime Free,scan,timed out,1
+2026-12-24,Savant + SubQ,build,provider error,11
+2026-12-24,Savant + SubQ,plan,provider error,3
+2026-12-24,Savant + SubQ,review,provider error,10
+2026-12-24,Vercel,build,failed a check,1
+2026-12-24,Vercel,build,no change made,11
+2026-12-24,Vercel,build,no output,2
+2026-12-24,Vercel,build,other,1
+2026-12-24,Vercel,build,provider error,1
+2026-12-24,Vercel,build,stopped by a restart,1
+2026-12-24,Vercel,build,tool error,1
+2026-12-24,Vercel,review,cancelled,1
+2026-12-24,Vercel,review,no verdict,4
+2026-12-24,Vercel,review,stopped by a restart,2
+2026-12-24,Vercel,scan,no output,1
+2026-12-24,Vercel,scan,other,1
+2026-12-25,DeepSeek paid (Zen),build,allowance ran out,4
+2026-12-25,DeepSeek paid (Zen),scan,allowance ran out,1
+2026-12-25,Devin,build,cancelled,2
+2026-12-25,Devin,build,no change made,9
+2026-12-25,Devin,build,no output,1
+2026-12-25,Devin,build,other,1
+2026-12-25,Devin,build,rate limited,2
+2026-12-25,Devin,build,stopped by a restart,3
+2026-12-25,Devin,build,timed out,1
+2026-12-25,Devin,build,tool error,1
+2026-12-25,Devin,review,no verdict,1
+2026-12-25,Fireworks,build,cancelled,4
+2026-12-25,Fireworks,build,no change made,27
+2026-12-25,Fireworks,build,no output,3
+2026-12-25,Fireworks,build,other,2
+2026-12-25,Fireworks,build,provider error,2
+2026-12-25,Fireworks,build,stopped by a restart,9
+2026-12-25,Fireworks,plan,no report,1
+2026-12-25,Fireworks,review,cancelled,1
+2026-12-25,Fireworks,review,no verdict,3
+2026-12-25,Fireworks,review,other,1
+2026-12-25,Fireworks,scan,other,1
+2026-12-25,Fireworks,scan,stopped by a restart,3
+2026-12-25,OpenCode Free,build,allowance ran out,7
+2026-12-25,OpenCode Free,build,cancelled,1
+2026-12-25,OpenCode Free,build,no change made,3
+2026-12-25,OpenCode Free,build,other,1
+2026-12-25,OpenCode Free,review,allowance ran out,30
+2026-12-25,OpenCode Free,review,no change made,1
+2026-12-25,OpenCode Free,scan,allowance ran out,1
+2026-12-25,OpenCode Free,scan,failed a check,1
+2026-12-25,Prime Free,build,allowance ran out,2
+2026-12-25,Prime Free,build,no change made,8
+2026-12-25,Prime Free,build,no output,1
+2026-12-25,Prime Free,build,provider error,2
+2026-12-25,Prime Free,build,stopped by a restart,18
+2026-12-25,Prime Free,build,timed out,1
+2026-12-25,Prime Free,plan,no report,2
+2026-12-25,Prime Free,review,no verdict,1
+2026-12-25,Prime Free,review,other,1
+2026-12-25,Prime Free,review,stopped by a restart,1
+2026-12-25,Prime Free,scan,no report,1
+2026-12-25,Prime Free,scan,stopped by a restart,1
+2026-12-25,Prime Free,scan,timed out,1
+2026-12-25,Vercel,build,cancelled,1
+2026-12-25,Vercel,build,failed a check,2
+2026-12-25,Vercel,build,no change made,27
+2026-12-25,Vercel,build,no output,16
+2026-12-25,Vercel,build,other,7
+2026-12-25,Vercel,build,provider error,2
+2026-12-25,Vercel,build,stopped by a restart,9
+2026-12-25,Vercel,build,tool error,1
+2026-12-25,Vercel,plan,no report,2
+2026-12-25,Vercel,review,cancelled,5
+2026-12-25,Vercel,review,no change made,1
+2026-12-25,Vercel,review,no verdict,3
+2026-12-25,Vercel,review,other,1
+2026-12-25,Vercel,review,timed out,1
+2026-12-25,Vercel,scan,no change made,1
+2026-12-25,Vercel,scan,no output,3
+2026-12-25,Vercel,scan,stopped by a restart,1
+2026-12-26,Codex,build,failed a check,1
+2026-12-26,Codex,build,no change made,8
+2026-12-26,Codex,build,other,1
+2026-12-26,Codex,build,provider error,1
+2026-12-26,Codex,plan,no report,1
+2026-12-26,Codex,review,cancelled,1
+2026-12-26,Codex,review,no output,1
+2026-12-26,Codex,review,no verdict,1
+2026-12-26,Codex,review,other,1
+2026-12-26,Codex,review,provider error,1
+2026-12-26,DeepSeek paid (Zen),review,allowance ran out,2
+2026-12-26,Devin,build,failed a check,1
+2026-12-26,Devin,build,no change made,20
+2026-12-26,Devin,build,no output,1
+2026-12-26,Devin,build,other,3
+2026-12-26,Devin,build,provider error,1
+2026-12-26,Devin,build,stopped by a restart,10
+2026-12-26,Devin,plan,no output,1
+2026-12-26,Devin,review,no change made,2
+2026-12-26,Devin,review,no output,1
+2026-12-26,Devin,review,no verdict,4
+2026-12-26,Devin,review,other,3
+2026-12-26,Devin,review,stopped by a restart,1
+2026-12-26,Devin,scan,no output,1
+2026-12-26,Devin,scan,no report,1
+2026-12-26,Devin,scan,stopped by a restart,3
+2026-12-26,Fireworks,build,cancelled,4
+2026-12-26,Fireworks,build,no change made,11
+2026-12-26,Fireworks,build,no output,2
+2026-12-26,Fireworks,build,other,4
+2026-12-26,Fireworks,build,provider error,2
+2026-12-26,Fireworks,build,stopped by a restart,15
+2026-12-26,Fireworks,build,timed out,6
+2026-12-26,Fireworks,review,cancelled,3
+2026-12-26,Fireworks,review,no change made,1
+2026-12-26,Fireworks,review,no verdict,6
+2026-12-26,Fireworks,review,stopped by a restart,8
+2026-12-26,Fireworks,review,timed out,2
+2026-12-26,Fireworks,scan,no report,1
+2026-12-26,Fireworks,scan,other,1
+2026-12-26,Fireworks,scan,stopped by a restart,1
+2026-12-26,Hamster,build,other,2
+2026-12-26,Hamster,build,provider error,4
+2026-12-26,Hamster,review,cancelled,2
+2026-12-26,Hamster,review,stopped by a restart,1
+2026-12-26,Hy4 Free,review,allowance ran out,6
+2026-12-26,Hy4 Free,scan,allowance ran out,1
+2026-12-26,MiMo Free,build,allowance ran out,2
+2026-12-26,OpenCode Free,build,allowance ran out,4
+2026-12-26,OpenCode Free,build,cancelled,1
+2026-12-26,OpenCode Free,build,no output,1
+2026-12-26,OpenCode Free,build,other,1
+2026-12-26,OpenCode Free,build,stopped by a restart,5
+2026-12-26,OpenCode Free,review,allowance ran out,19
+2026-12-26,OpenCode Free,review,no output,1
+2026-12-26,OpenCode Free,review,stopped by a restart,2
+2026-12-26,OpenCode Free,scan,allowance ran out,1
+2026-12-26,Prime Free,build,allowance ran out,7
+2026-12-26,Prime Free,build,cancelled,1
+2026-12-26,Prime Free,build,failed a check,2
+2026-12-26,Prime Free,build,no change made,3
+2026-12-26,Prime Free,build,stopped by a restart,6
+2026-12-26,Prime Free,build,timed out,7
+2026-12-26,Prime Free,review,allowance ran out,3
+2026-12-26,Prime Free,review,cancelled,2
+2026-12-26,Prime Free,review,no output,2
+2026-12-26,Prime Free,review,no verdict,9
+2026-12-26,Prime Free,review,stopped by a restart,11
+2026-12-26,Prime Free,review,timed out,2
+2026-12-26,Vercel,build,cancelled,6
+2026-12-26,Vercel,build,no change made,8
+2026-12-26,Vercel,build,no output,4
+2026-12-26,Vercel,build,other,3
+2026-12-26,Vercel,build,provider error,2
+2026-12-26,Vercel,build,stopped by a restart,11
+2026-12-26,Vercel,build,timed out,3
+2026-12-26,Vercel,review,cancelled,2
+2026-12-26,Vercel,review,no output,1
+2026-12-26,Vercel,review,no verdict,8
+2026-12-26,Vercel,review,rate limited,1
+2026-12-26,Vercel,review,stopped by a restart,7
+2026-12-26,Vercel,review,timed out,1
+2026-12-26,Vercel,review,tool error,1
+2026-12-27,Codex,build,no change made,3
+2026-12-27,Codex,build,other,3
+2026-12-27,Codex,build,stopped by a restart,3
+2026-12-27,Codex,review,cancelled,1
+2026-12-27,Codex,review,no verdict,2
+2026-12-27,Codex,review,other,1
+2026-12-27,Command Code,review,cancelled,1
+2026-12-27,Devin,build,cancelled,1
+2026-12-27,Devin,build,no change made,1
+2026-12-27,Devin,build,other,1
+2026-12-27,Devin,build,stopped by a restart,3
+2026-12-27,Devin,review,no change made,2
+2026-12-27,Devin,review,other,1
+2026-12-27,Devin,review,stopped by a restart,2
+2026-12-27,Devin,review,timed out,1
+2026-12-27,Devin,scan,cancelled,2
+2026-12-27,Devin,scan,failed a check,1
+2026-12-27,Devin,scan,stopped by a restart,3
+2026-12-27,Fireworks,build,cancelled,4
+2026-12-27,Fireworks,build,failed a check,1
+2026-12-27,Fireworks,build,no output,1
+2026-12-27,Fireworks,build,other,5
+2026-12-27,Fireworks,build,provider error,4
+2026-12-27,Fireworks,build,stopped by a restart,7
+2026-12-27,Fireworks,build,timed out,1
+2026-12-27,Fireworks,plan,no report,2
+2026-12-27,Fireworks,review,cancelled,3
+2026-12-27,Fireworks,review,no change made,1
+2026-12-27,Fireworks,review,no verdict,2
+2026-12-27,Fireworks,review,other,3
+2026-12-27,Fireworks,review,stopped by a restart,2
+2026-12-27,Fireworks,review,timed out,2
+2026-12-27,Fireworks,scan,no change made,2
+2026-12-27,Fireworks,scan,no output,2
+2026-12-27,Fireworks,scan,provider error,1
+2026-12-27,Fireworks,scan,stopped by a restart,2
+2026-12-27,Hamster,build,other,1
+2026-12-27,Hamster,build,provider error,1
+2026-12-27,Hamster,build,stopped by a restart,1
+2026-12-27,Hamster,review,provider error,6
+2026-12-27,Hamster,review,stopped by a restart,1
+2026-12-27,Hy4 Free,build,allowance ran out,3
+2026-12-27,Hy4 Free,build,provider error,2
+2026-12-27,Hy4 Free,review,allowance ran out,3
+2026-12-27,Hy4 Free,review,provider error,4
+2026-12-27,Hy4 Free,scan,allowance ran out,1
+2026-12-27,MiMo Free,build,allowance ran out,1
+2026-12-27,MiMo Free,build,provider error,1
+2026-12-27,MiMo Free,review,provider error,2
+2026-12-27,MiMo Free,review,timed out,1
+2026-12-27,OpenCode Free,build,allowance ran out,5
+2026-12-27,OpenCode Free,build,no change made,1
+2026-12-27,OpenCode Free,build,provider error,3
+2026-12-27,OpenCode Free,build,timed out,1
+2026-12-27,OpenCode Free,review,allowance ran out,3
+2026-12-27,OpenCode Free,review,no verdict,2
+2026-12-27,OpenCode Free,review,provider error,2
+2026-12-27,OpenCode Free,review,timed out,1
+2026-12-27,OpenDesign,build,other,1
+2026-12-27,OpenDesign,build,provider error,1
+2026-12-27,Prime Free,build,allowance ran out,4
+2026-12-27,Prime Free,build,cancelled,2
+2026-12-27,Prime Free,build,no change made,3
+2026-12-27,Prime Free,build,other,4
+2026-12-27,Prime Free,build,stopped by a restart,8
+2026-12-27,Prime Free,build,timed out,3
+2026-12-27,Prime Free,plan,no report,1
+2026-12-27,Prime Free,review,allowance ran out,28
+2026-12-27,Prime Free,review,cancelled,1
+2026-12-27,Prime Free,review,no change made,2
+2026-12-27,Prime Free,review,no verdict,1
+2026-12-27,Prime Free,review,other,4
+2026-12-27,Prime Free,review,provider error,2
+2026-12-27,Prime Free,review,stopped by a restart,6
+2026-12-27,Prime Free,review,timed out,3
+2026-12-27,Prime Free,scan,timed out,1
+2026-12-27,Savant + SubQ,review,stopped by a restart,1
+2026-12-27,Vercel,build,no change made,1
+2026-12-27,Vercel,build,no output,1
+2026-12-27,Vercel,build,other,5
+2026-12-27,Vercel,build,provider error,4
+2026-12-27,Vercel,build,stopped by a restart,11
+2026-12-27,Vercel,review,no output,1
+2026-12-27,Vercel,review,no verdict,1
+2026-12-27,Vercel,review,stopped by a restart,10
+2026-12-27,Vercel,review,timed out,1
+2026-12-28,Big Pickle Free,build,allowance ran out,1
+2026-12-28,Big Pickle Free,review,allowance ran out,1
+2026-12-28,Codex,build,no change made,1
+2026-12-28,Codex,build,other,1
+2026-12-28,Codex,review,allowance ran out,1
+2026-12-28,Codex,review,cancelled,1
+2026-12-28,Codex,review,no verdict,1
+2026-12-28,Command Code,build,allowance ran out,1
+2026-12-28,Command Code,build,cancelled,2
+2026-12-28,Command Code,build,failed a check,4
+2026-12-28,Command Code,build,no output,1
+2026-12-28,Command Code,build,other,2
+2026-12-28,Command Code,build,provider error,10
+2026-12-28,Command Code,build,stopped by a restart,6
+2026-12-28,Command Code,review,cancelled,4
+2026-12-28,Command Code,review,no verdict,1
+2026-12-28,Command Code,review,provider error,1
+2026-12-28,Command Code,review,stopped by a restart,6
+2026-12-28,Command Code,review,timed out,3
+2026-12-28,Command Code,scan,stopped by a restart,1
+2026-12-28,Devin,build,failed a check,3
+2026-12-28,Devin,build,no change made,4
+2026-12-28,Devin,build,no output,1
+2026-12-28,Devin,build,other,1
+2026-12-28,Devin,build,provider error,1
+2026-12-28,Devin,build,stopped by a restart,11
+2026-12-28,Devin,build,timed out,2
+2026-12-28,Devin,review,stopped by a restart,1
+2026-12-28,Devin,scan,no output,4
+2026-12-28,Devin,scan,other,2
+2026-12-28,Devin,scan,timed out,1
+2026-12-28,Fireworks,build,failed a check,1
+2026-12-28,Fireworks,build,no change made,1
+2026-12-28,Fireworks,build,other,4
+2026-12-28,Fireworks,build,provider error,1
+2026-12-28,Fireworks,build,stopped by a restart,3
+2026-12-28,Fireworks,build,timed out,1
+2026-12-28,Fireworks,review,cancelled,8
+2026-12-28,Fireworks,review,no verdict,1
+2026-12-28,Fireworks,review,other,2
+2026-12-28,Fireworks,review,stopped by a restart,7
+2026-12-28,Fireworks,review,tool error,1
+2026-12-28,Fireworks,scan,provider error,1
+2026-12-28,Flint Free,build,allowance ran out,2
+2026-12-28,Grok,build,timed out,2
+2026-12-28,Grok,scan,timed out,1
+2026-12-28,Hamster,build,other,2
+2026-12-28,Hamster,build,timed out,1
+2026-12-28,Hy4 Free,build,allowance ran out,2
+2026-12-28,Hy4 Free,build,cancelled,1
+2026-12-28,Hy4 Free,build,other,1
+2026-12-28,Hy4 Free,review,allowance ran out,2
+2026-12-28,Iceman Free,build,allowance ran out,1
+2026-12-28,Iceman Free,scan,allowance ran out,1
+2026-12-28,MiMo Free,build,timed out,1
+2026-12-28,MiMo Free,review,allowance ran out,2
+2026-12-28,MiMo Free,review,timed out,1
+2026-12-28,Muse Ember Free,build,allowance ran out,2
+2026-12-28,Nemotron Free,build,allowance ran out,2
+2026-12-28,Nemotron Super Free,build,allowance ran out,2
+2026-12-28,OMP,build,provider error,1
+2026-12-28,OMP,review,cancelled,1
+2026-12-28,OMP,review,stopped by a restart,3
+2026-12-28,OpenCode Free,build,allowance ran out,1
+2026-12-28,OpenCode Free,build,provider error,3
+2026-12-28,OpenCode Free,build,rate limited,2
+2026-12-28,OpenCode Free,review,allowance ran out,3
+2026-12-28,OpenCode Free,review,provider error,1
+2026-12-28,OpenCode Go,build,failed a check,1
+2026-12-28,OpenCode Go,build,no change made,1
+2026-12-28,OpenCode Go,build,other,3
+2026-12-28,OpenCode Go,build,provider error,1
+2026-12-28,OpenCode Go,build,stopped by a restart,1
+2026-12-28,OpenCode Go,build,timed out,1
+2026-12-28,OpenCode Go,review,cancelled,4
+2026-12-28,OpenCode Go,review,other,2
+2026-12-28,OpenCode Go,review,stopped by a restart,3
+2026-12-28,OpenCode Go,review,timed out,1
+2026-12-28,OpenDesign,build,no change made,1
+2026-12-28,OpenDesign,build,no output,1
+2026-12-28,OpenDesign,build,provider error,3
+2026-12-28,OpenDesign,build,stopped by a restart,4
+2026-12-28,OpenDesign,build,tool error,1
+2026-12-28,OpenDesign,review,cancelled,5
+2026-12-28,OpenDesign,review,other,3
+2026-12-28,OpenDesign,review,provider error,1
+2026-12-28,OpenDesign,review,rate limited,1
+2026-12-28,OpenDesign,review,stopped by a restart,2
+2026-12-28,OpenDesign,scan,no output,1
+2026-12-28,OpenDesign,scan,stopped by a restart,1
+2026-12-28,Prime Free,build,allowance ran out,13
+2026-12-28,Prime Free,build,failed a check,2
+2026-12-28,Prime Free,build,no change made,1
+2026-12-28,Prime Free,build,no output,3
+2026-12-28,Prime Free,build,other,8
+2026-12-28,Prime Free,build,provider error,4
+2026-12-28,Prime Free,build,rate limited,1
+2026-12-28,Prime Free,build,stopped by a restart,4
+2026-12-28,Prime Free,review,allowance ran out,30
+2026-12-28,Prime Free,review,cancelled,2
+2026-12-28,Prime Free,review,no change made,1
+2026-12-28,Prime Free,review,stopped by a restart,4
+2026-12-28,Prime Free,scan,allowance ran out,2
+2026-12-28,Vercel,build,failed a check,2
+2026-12-28,Vercel,build,provider error,1
+2026-12-28,Vercel,build,stopped by a restart,2
+2026-12-28,Vercel,review,cancelled,3
+2026-12-28,Vercel,review,stopped by a restart,2
+2026-12-28,Vercel,review,timed out,1
+2026-12-29,Big Pickle Free,build,allowance ran out,1
+2026-12-29,Big Pickle Free,build,provider error,1
+2026-12-29,Big Pickle Free,build,stopped by a restart,1
+2026-12-29,Codex,review,allowance ran out,3
+2026-12-29,Codex,review,cancelled,3
+2026-12-29,Codex,review,no verdict,7
+2026-12-29,Codex,review,stopped by a restart,4
+2026-12-29,Command Code,build,cancelled,3
+2026-12-29,Command Code,build,failed a check,1
+2026-12-29,Command Code,build,no change made,7
+2026-12-29,Command Code,build,other,2
+2026-12-29,Command Code,build,provider error,1
+2026-12-29,Command Code,build,stopped by a restart,7
+2026-12-29,Command Code,build,timed out,1
+2026-12-29,Command Code,review,cancelled,1
+2026-12-29,Command Code,review,no verdict,1
+2026-12-29,Command Code,review,other,1
+2026-12-29,Command Code,review,provider error,1
+2026-12-29,Command Code,review,stopped by a restart,6
+2026-12-29,Command Code,review,timed out,1
+2026-12-29,Command Code,scan,other,1
+2026-12-29,Devin,build,cancelled,6
+2026-12-29,Devin,build,failed a check,3
+2026-12-29,Devin,build,no change made,5
+2026-12-29,Devin,build,no output,2
+2026-12-29,Devin,build,rate limited,1
+2026-12-29,Devin,build,stopped by a restart,32
+2026-12-29,Devin,review,cancelled,1
+2026-12-29,Devin,review,stopped by a restart,2
+2026-12-29,Devin,scan,cancelled,1
+2026-12-29,Devin,scan,no output,3
+2026-12-29,Devin,scan,stopped by a restart,7
+2026-12-29,Devin,scan,timed out,1
+2026-12-29,Fireworks,build,cancelled,1
+2026-12-29,Fireworks,build,no change made,3
+2026-12-29,Fireworks,build,other,3
+2026-12-29,Fireworks,build,provider error,3
+2026-12-29,Fireworks,build,stopped by a restart,7
+2026-12-29,Fireworks,review,cancelled,1
+2026-12-29,Fireworks,review,no verdict,9
+2026-12-29,Fireworks,review,stopped by a restart,8
+2026-12-29,Fireworks,scan,no output,1
+2026-12-29,Flint Free,build,allowance ran out,1
+2026-12-29,Flint Free,build,provider error,1
+2026-12-29,Flint Free,build,rate limited,1
+2026-12-29,Flint Free,build,stopped by a restart,1
+2026-12-29,Grok,build,allowance ran out,2
+2026-12-29,Grok,build,timed out,10
+2026-12-29,Grok,review,stopped by a restart,1
+2026-12-29,Grok,scan,timed out,1
+2026-12-29,Hamster,build,other,2
+2026-12-29,Hamster,build,provider error,2
+2026-12-29,Hamster,build,stopped by a restart,8
+2026-12-29,Hamster,build,timed out,44
+2026-12-29,Hamster,review,provider error,6
+2026-12-29,Hamster,review,stopped by a restart,2
+2026-12-29,Hy4 Free,build,allowance ran out,2
+2026-12-29,Hy4 Free,build,stopped by a restart,2
+2026-12-29,Hy4 Free,review,allowance ran out,1
+2026-12-29,Iceman Free,build,allowance ran out,1
+2026-12-29,Iceman Free,build,cancelled,1
+2026-12-29,Iceman Free,build,no change made,1
+2026-12-29,Iceman Free,build,stopped by a restart,2
+2026-12-29,MiMo Free,build,timed out,2
+2026-12-29,MiMo Free,review,allowance ran out,1
+2026-12-29,Muse Ember Free,build,allowance ran out,1
+2026-12-29,Muse Ember Free,build,provider error,2
+2026-12-29,Muse Ember Free,build,timed out,2
+2026-12-29,Nemotron Free,build,stopped by a restart,4
+2026-12-29,Nemotron Free,review,allowance ran out,1
+2026-12-29,Nemotron Free,review,timed out,1
+2026-12-29,Nemotron Super Free,build,allowance ran out,1
+2026-12-29,Nemotron Super Free,build,stopped by a restart,1
+2026-12-29,OMP,build,cancelled,7
+2026-12-29,OMP,build,failed a check,1
+2026-12-29,OMP,build,no change made,8
+2026-12-29,OMP,build,provider error,3
+2026-12-29,OMP,build,stopped by a restart,10
+2026-12-29,OMP,review,cancelled,1
+2026-12-29,OMP,review,no verdict,7
+2026-12-29,OMP,review,stopped by a restart,9
+2026-12-29,OMP,scan,no output,1
+2026-12-29,OMP,scan,stopped by a restart,1
+2026-12-29,OpenCode Free,review,allowance ran out,1
+2026-12-29,OpenCode Go,build,cancelled,2
+2026-12-29,OpenCode Go,build,no change made,1
+2026-12-29,OpenCode Go,build,other,1
+2026-12-29,OpenCode Go,build,provider error,4
+2026-12-29,OpenCode Go,build,stopped by a restart,5
+2026-12-29,OpenCode Go,review,cancelled,2
+2026-12-29,OpenCode Go,review,no verdict,2
+2026-12-29,OpenCode Go,review,other,1
+2026-12-29,OpenCode Go,review,stopped by a restart,5
+2026-12-29,OpenDesign,build,allowance ran out,2
+2026-12-29,OpenDesign,build,cancelled,2
+2026-12-29,OpenDesign,build,no change made,4
+2026-12-29,OpenDesign,build,other,1
+2026-12-29,OpenDesign,build,provider error,1
+2026-12-29,OpenDesign,build,stopped by a restart,7
+2026-12-29,OpenDesign,review,allowance ran out,4
+2026-12-29,OpenDesign,review,no verdict,3
+2026-12-29,OpenDesign,review,stopped by a restart,4
+2026-12-29,Prime Free,build,allowance ran out,23
+2026-12-29,Prime Free,build,cancelled,3
+2026-12-29,Prime Free,build,no change made,5
+2026-12-29,Prime Free,build,no output,3
+2026-12-29,Prime Free,build,other,1
+2026-12-29,Prime Free,build,provider error,1
+2026-12-29,Prime Free,build,stopped by a restart,17
+2026-12-29,Prime Free,build,timed out,1
+2026-12-29,Prime Free,review,allowance ran out,26
+2026-12-29,Prime Free,review,cancelled,5
+2026-12-29,Prime Free,review,no verdict,1
+2026-12-29,Prime Free,review,stopped by a restart,12
+2026-12-29,Prime Free,scan,stopped by a restart,1
+2026-12-29,Vercel,build,cancelled,2
+2026-12-29,Vercel,build,no change made,2
+2026-12-29,Vercel,build,no output,1
+2026-12-29,Vercel,build,other,1
+2026-12-29,Vercel,build,stopped by a restart,2
+2026-12-29,Vercel,review,no verdict,2
+2026-12-29,Vercel,review,stopped by a restart,2
+2026-12-29,Vercel,scan,stopped by a restart,1
+2026-12-30,Big Pickle Free,build,allowance ran out,1
+2026-12-30,Big Pickle Free,build,cancelled,1
+2026-12-30,Command Code,build,cancelled,1
+2026-12-30,Command Code,build,stopped by a restart,1
+2026-12-30,Command Code,plan,no report,1
+2026-12-30,Command Code,review,cancelled,1
+2026-12-30,Command Code,review,no verdict,4
+2026-12-30,Command Code,review,stopped by a restart,1
+2026-12-30,Devin,build,cancelled,4
+2026-12-30,Devin,build,other,1
+2026-12-30,Devin,build,stopped by a restart,6
+2026-12-30,Devin,build,timed out,1
+2026-12-30,Devin,review,cancelled,3
+2026-12-30,Devin,review,no verdict,1
+2026-12-30,Devin,review,stopped by a restart,3
+2026-12-30,Devin,scan,stopped by a restart,2
+2026-12-30,Fireworks,build,cancelled,3
+2026-12-30,Fireworks,build,no change made,1
+2026-12-30,Fireworks,build,stopped by a restart,4
+2026-12-30,Fireworks,plan,no report,2
+2026-12-30,Fireworks,review,cancelled,4
+2026-12-30,Fireworks,review,no verdict,5
+2026-12-30,Fireworks,review,timed out,1
+2026-12-30,Flint Free,build,allowance ran out,3
+2026-12-30,Grok,build,allowance ran out,3
+2026-12-30,Grok,review,allowance ran out,1
+2026-12-30,Hamster,review,cancelled,1
+2026-12-30,Hamster,review,provider error,3
+2026-12-30,Hamster,review,stopped by a restart,1
+2026-12-30,Hy4 Free,build,allowance ran out,1
+2026-12-30,Iceman Free,build,allowance ran out,1
+2026-12-30,Iceman Free,build,cancelled,2
+2026-12-30,Iceman Free,build,other,1
+2026-12-30,Iceman Free,build,timed out,2
+2026-12-30,Iceman Free,review,timed out,2
+2026-12-30,MiMo Free,review,allowance ran out,1
+2026-12-30,Muse Ember Free,build,allowance ran out,1
+2026-12-30,Muse Ember Free,build,stopped by a restart,1
+2026-12-30,Muse Ember Free,review,cancelled,1
+2026-12-30,Nemotron Free,build,allowance ran out,1
+2026-12-30,Nemotron Super Free,build,allowance ran out,1
+2026-12-30,Nemotron Super Free,build,cancelled,1
+2026-12-30,OMP,build,cancelled,5
+2026-12-30,OMP,build,stopped by a restart,6
+2026-12-30,OMP,plan,no report,1
+2026-12-30,OMP,plan,stopped by a restart,1
+2026-12-30,OMP,review,cancelled,10
+2026-12-30,OMP,review,no verdict,21
+2026-12-30,OMP,review,stopped by a restart,1
+2026-12-30,OMP,review,timed out,2
+2026-12-30,OpenCode Free,build,allowance ran out,2
+2026-12-30,OpenCode Free,review,allowance ran out,2
+2026-12-30,OpenCode Go,build,cancelled,2
+2026-12-30,OpenCode Go,build,no change made,1
+2026-12-30,OpenCode Go,build,provider error,1
+2026-12-30,OpenCode Go,review,cancelled,2
+2026-12-30,OpenCode Go,review,no verdict,5
+2026-12-30,Prime Free,build,allowance ran out,19
+2026-12-30,Prime Free,build,no change made,5
+2026-12-30,Prime Free,build,stopped by a restart,2
+2026-12-30,Prime Free,build,timed out,1
+2026-12-30,Prime Free,review,allowance ran out,41
+2026-12-30,Prime Free,review,cancelled,11
+2026-12-30,Prime Free,review,no verdict,3
+2026-12-30,Prime Free,review,stopped by a restart,1
+2026-12-30,Prime Free,review,timed out,1
+2026-12-30,Prime Free,scan,allowance ran out,1
+2026-12-30,Vercel,build,cancelled,1
+2026-12-30,Vercel,build,stopped by a restart,1
+2026-12-30,Vercel,plan,no report,1
+2026-12-30,Vercel,review,cancelled,1
+2026-12-30,Vercel,review,no verdict,3
