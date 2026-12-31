@@ -1,7 +1,8 @@
 // Draw the cut: sorted bars (HTML, so they reflow at 390) for ranked rows, an SVG line chart when rows are days.
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const color = i => `var(--series-${i + 1})`; // 1 to 4, and 5 for Other
-const legend = names => (names.length > 1 ? `<ul class="xb-legend">${names.map((n, k) => `<li><i style="background:${color(n === 'Other' ? 4 : k)}"></i>${esc(n || '(none)')}</li>`).join('')}</ul>` : '');
+const colorIndex = (name, i) => (name === 'Other' ? 4 : i);
+const legend = names => (names.length > 1 ? `<ul class="xb-legend">${names.map((n, k) => `<li><i style="background:${color(colorIndex(n, k))}"></i>${esc(n || '(none)')}</li>`).join('')}</ul>` : '');
 
 export function formatValue(v, fmt) {
   if (v == null) return '—';
@@ -21,7 +22,7 @@ export function formatValue(v, fmt) {
 export function drawBars(el, items, { fmt, of, names }) {
   const max = fmt === 'pct' ? 1 : Math.max(0, ...items.map(i => i.value ?? 0));
   const seg = (v, k, title) => (max && v > 0 ? `<span class="xb-seg" style="width:${(v / max) * 100}%;background:${color(k)}" title="${esc(title)}: ${formatValue(v, fmt)}"></span>` : '');
-  const bars = i => (names.length ? i.parts.map((v, k) => seg(v, names[k] === 'Other' ? 4 : k, `${i.label} · ${names[k] || '(none)'}`)).join('') : seg(i.value, 0, of ? `${i.label}, ${formatValue(i.n, 'int')} ${of.toLowerCase()}` : i.label));
+  const bars = i => (names.length ? i.parts.map((v, k) => seg(v, colorIndex(names[k], k), `${i.label} · ${names[k] || '(none)'}`)).join('') : seg(i.value, 0, of ? `${i.label}, ${formatValue(i.n, 'int')} ${of.toLowerCase()}` : i.label));
   el.innerHTML = legend(names) + `<ol class="xb" aria-label="Chart">${items.map(i => `<li class="xb-row"><span class="xb-label">${esc(i.label)}</span><span class="xb-track">${bars(i)}</span><span class="xb-val">${formatValue(i.value, fmt)}</span></li>`).join('')}</ol>`;
 }
 
@@ -52,9 +53,10 @@ export function drawLines(el, xs, series, fmt) {
     return `<text x="${x(i)}" y="${h - 8}" text-anchor="middle" class="ln-tick">${esc(d.slice(5))}</text>`;
   }).join('');
   const lines = series.map((s, k) => {
+    const c = color(colorIndex(s.name, k));
     const pts = s.points.filter(p => p.value != null).map(p => ({ ...p, px: x(idx.get(p.x)), py: y(p.value) }));
-    const path = pts.length > 1 ? `<polyline points="${pts.map(p => `${p.px},${p.py}`).join(' ')}" fill="none" style="stroke:${color(k)}" stroke-width="2"/>` : '';
-    const dots = pts.map(p => `<circle cx="${p.px}" cy="${p.py}" r="4" style="fill:${color(k)}"><title>${esc(p.x)} · ${esc(s.name)}: ${esc(formatValue(p.value, fmt))}</title></circle>`).join('');
+    const path = pts.length > 1 ? `<polyline points="${pts.map(p => `${p.px},${p.py}`).join(' ')}" fill="none" style="stroke:${c}" stroke-width="2"/>` : '';
+    const dots = pts.map(p => `<circle cx="${p.px}" cy="${p.py}" r="4" style="fill:${c}"><title>${esc(p.x)} · ${esc(s.name)}: ${esc(formatValue(p.value, fmt))}</title></circle>`).join('');
     return path + dots;
   }).join('');
   el.innerHTML = `${legend(series.map(s => s.name))}<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Line chart by day">${grid}${dates}${lines}</svg>`;
