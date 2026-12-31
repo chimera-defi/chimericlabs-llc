@@ -7,7 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
-from safe_write import write_text  # noqa: E402
+from safe_write import check_input, write_text  # noqa: E402
 TITLE = "Games — ChimericLabs"
 DESC = "Play the games our Astra agents built: 3D worlds, the twelve-game Chimaera Arcade, the Lantern Fair and BREACH. Free, in your browser."
 
@@ -192,7 +192,10 @@ def main():
             raise SystemExit(f"games/build: refusing hardlinked output {out}")
     except OSError:
         pass
-    site = (HERE.parent / "research.html").read_text()
+    try:
+        site = check_input(HERE.parent / "research.html").read_text()
+    except ValueError as error:
+        raise SystemExit(f"games/build: {error}")
     head = site[:site.index('<script type="application/ld+json"')]
     head = re.sub(r"<title>.*?</title>", f"<title>{TITLE}</title>", head)
     head = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*', lambda m: m[1] + DESC, head)
@@ -225,7 +228,18 @@ def main():
 </section>
 </main>
 """
-    write_text(HERE / "index.html", head + "</head>\n\n" + body + main_html + foot)
+    old = out.read_text() if out.exists() else ""
+    page = head + "</head>\n\n" + body + main_html + foot
+    share_meta = re.search(r"<!-- share:meta -->.*?<!-- /share:meta -->\n?", old, re.S)
+    if share_meta:
+        page = page.replace("</head>", share_meta.group(0) + "</head>", 1)
+    video_bar = re.search(r"<!-- share:bar video -->.*?<!-- /share:bar -->\n?", old, re.S)
+    if video_bar:
+        page = page.replace("</video>\n", "</video>\n" + video_bar.group(0) + "\n", 1)
+    page_bar = re.search(r"<!-- share:bar -->.*?<!-- /share:bar -->\n?", old, re.S)
+    if page_bar:
+        page = page.replace("</main>", page_bar.group(0) + "</main>", 1)
+    write_text(out, page)
     print(count, "games,", studies, "studies")
 
 
