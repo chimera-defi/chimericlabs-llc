@@ -501,7 +501,7 @@ def model_name(model):
 
 
 def below(offer, listed):
-    return 100 * (1 - sum(offer) / sum(listed))
+    return round(100 * (1 - sum(offer) / sum(listed)), 6) + 1e-9  # so 50.5 prints as 51; Python alone rounds a half to even
 
 
 LEAD = 'anthropic/claude-opus-5.6'  # the model the inference-prices page opens with
@@ -570,7 +570,7 @@ def block_quotes():
 {rows}</tbody>
 </table>
 <table class="table quotes">
-<caption class="ds-muted">How far below list the best offer was on each day we read it. The cheapest offer can change or sell out.</caption>
+<caption class="ds-muted">How far below list the best offer was at the last read of each day. The cheapest offer can change or sell out.</caption>
 <thead><tr>{head('Model', *(short_day(d) for d in days))}</tr></thead>
 <tbody>
 {moves}</tbody>
