@@ -186,7 +186,7 @@ class LaneBench(unittest.TestCase):
         self.meter("monthly", (0, 0.10), (47, 0.12))
         rows, notes = self.rows_and_notes()
         self.assertEqual(rows["Fireworks"]["cost_basis"], "even")
-        self.assertIn("Even spread: Fireworks.", notes)
+        self.assertIn("Even spread on some or all days: Fireworks.", notes)
 
     def test_plan_empty_before_the_window_never_costs_less_than_the_even_spread(self):
         self.meter("monthly", (-20, 1.0), (5, 1.0), (40, 1.0))

@@ -406,9 +406,11 @@ def public_data(data=sw.DATA):
             f", except for {listed(half)}, where a week's limit is half the month's." if half else ".")
         plan_notes.append(f"Charged for the allowance used: {on['used']}. The cost is the monthly price times the share of the allowance used, from the provider's usage readings. If part of the allowance is never used, the real cost is higher. {week} Where we only recorded that a plan ran out, we split it by tokens.")
     if on["floor"]:
-        plan_notes.append(f"At least: {on['floor']}. It used its allowance faster than an even spread, but our readings do not cover every day. The cost shown is the least it can be, and it is never marked among the lowest.")
+        one = sum(r["cost_basis"] == "floor" for r in public) == 1
+        used = "It used its" if one else "Each used its"
+        plan_notes.append(f"At least: {on['floor']}. {used} allowance faster than an even spread, but our readings do not cover every day. The cost shown is the least it can be, and it is never marked among the lowest.")
     if on["even"]:
-        plan_notes.append(f"Even spread: {on['even']}. Each day with jobs costs 1/30 of the monthly price, which assumes the plan lasts the month. We have not shown that it does.")
+        plan_notes.append(f"Even spread on some or all days: {on['even']}. Such a day with jobs costs 1/30 of the monthly price, as no reading shows faster use. Other days are charged for the share of the allowance used. The 1/30 assumes the plan lasts the month. We have not shown that it does.")
     notes = [
         f"The window is {span} (UTC). Jobs are counted from their start time. A build counts once per provider, on the day of its first try, so retries do not lower the landed share.",
         "A good build leaves a commit or a named report. A good review or scan leaves a written verdict. A good plan job finishes without failing.",
