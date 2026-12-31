@@ -28,7 +28,10 @@ main { font-size: var(--article-type); line-height: 1.6; }
 .toc { margin-top: var(--space-6); padding-block: var(--space-3); border-block: 1px solid var(--color-divider); }
 .toc ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-8); margin: 0; padding: 0; list-style: none; }
 .toc a { display: inline-flex; align-items: center; min-height: 44px; }
-.hero-top > p:last-child { max-width: 62ch; margin: var(--space-6) 0 var(--space-4); }
+.hero-top > .who { margin: var(--space-4) 0 0; color: var(--ds-muted); }
+.hero-top > ul, .hero-top > p { max-width: 62ch; }
+.hero-top > ul li { margin-top: var(--space-3); }
+.hero-top .toc { margin-bottom: var(--space-4); }
 .part { padding-block: var(--space-8); scroll-margin-top: calc(var(--space-8) * 2); }
 .part h2 { margin: 0 0 var(--space-3); font-size: var(--article-heading); line-height: 1.25; }
 .part p { max-width: 62ch; margin: var(--space-4) 0 0; }
@@ -83,24 +86,25 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <section class="hero-top" aria-labelledby="page-title">
 <span class="ds-kicker"><!-- gen:kicker --><!-- /gen:kicker --></span>
 <h1 class="ds-h1" id="page-title">Where our AI tokens went</h1>
+<p class="who">For anyone running AI agents who wants to use fewer tokens.</p>
 <p class="lead">Long sessions and repeated context are the biggest places to cut.</p>
+<!-- gen:lead-chart --><!-- /gen:lead-chart -->
 <nav class="toc" aria-label="Contents"><ul>
-<li><a href="#hero">How much</a></li>
-<li><a href="#composition">What kind</a></li>
-<li><a href="#sessions">When in a session</a></li>
-<li><a href="#model-weeks">Which model</a></li>
-<li><a href="#changes">What to change</a></li>
-<li><a href="#method">Method</a></li>
+<li><a href="#hero">How much?</a></li>
+<li><a href="#composition">What kind?</a></li>
+<li><a href="#sessions">When in a session?</a></li>
+<li><a href="#model-weeks">Which model?</a></li>
+<li><a href="#changes">What to change?</a></li>
+<li><a href="#method">How we counted</a></li>
 <li><a href="#sources">Sources</a></li>
 </ul></nav>
-<!-- gen:lead-chart --><!-- /gen:lead-chart -->
 </section>
 <section class="part" id="hero"><!-- gen:how-much --><!-- /gen:how-much --></section>
 <section class="part" id="composition"><!-- gen:what-kind --><!-- /gen:what-kind --></section>
 <section class="part" id="sessions"><!-- gen:when --><!-- /gen:when --></section>
 <section class="part" id="model-weeks"><!-- gen:which-model --><!-- /gen:which-model --></section>
 <section class="part" id="changes"><!-- gen:change --><!-- /gen:change --></section>
-<section class="part" id="method"><h2>Method</h2><!-- gen:method --><!-- /gen:method --></section>
+<section class="part" id="method"><h2>How did we count?</h2><!-- gen:method --><!-- /gen:method --></section>
 <section class="part" id="sources">
 <h2>Sources and credits</h2>
 <ul class="plain site-links">
