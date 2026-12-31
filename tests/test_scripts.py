@@ -315,10 +315,6 @@ class RefreshSymlinkGuards(unittest.TestCase):
             self.assertIn("refusing symlinked handoff dir", p.stderr)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class DatasetJsonLd(unittest.TestCase):
     def test_dataset_ld_added_with_only_existing_data_files(self):
         import found
@@ -348,3 +344,7 @@ class DatasetJsonLd(unittest.TestCase):
             self.assertEqual([d["contentUrl"] for d in ld["distribution"]],
                              ["https://example.test/research/lane-bench/data.json"])
             self.assertEqual(ld["distribution"][0]["encodingFormat"], "application/json")
+
+
+if __name__ == "__main__":
+    unittest.main()
