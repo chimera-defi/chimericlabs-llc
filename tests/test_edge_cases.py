@@ -740,11 +740,12 @@ class CodexDays(unittest.TestCase):
         sys.path.insert(0, str(SCRIPTS / "token-usage"))
         import codex_daily_split
         event = lambda day, total: (day, "m", 0, 0, 0, 0, total)
-        files = [{"sid": "old", "last_ts": "2026-10-01T00:00Z", "first_total": "10", "last_total": "110"},
-                 {"sid": "long", "last_ts": "2026-12-31T04:00Z", "first_total": "5", "last_total": "905"}]
+        files = [{"file": "old.jsonl.zst", "sid": "s", "last_ts": "2026-10-01T00:00Z", "first_total": "10", "last_total": "110"},
+                 {"file": "old-child.jsonl.zst", "sid": "s", "last_ts": "2026-10-01T00:00Z", "first_total": "0", "last_total": "50"},
+                 {"file": "long.jsonl", "sid": "s", "last_ts": "2026-12-31T04:00Z", "first_total": "5", "last_total": "905"}]
         sess = {"long": ("", [event("2026-12-29", 5), event("2026-12-29", 305), event("2026-12-30", 805), event("2026-12-31", 905)])}
         self.assertEqual(codex_daily_split.by_day(files, sess, ["2026-12-28"]),
-                         [["2026-10-01", 100, 110], ["2026-12-28", 0, 0], ["2026-12-29", 300, 305], ["2026-12-30", 500, 500], ["2026-12-31", 100, 100]])
+                         [["2026-10-01", 150, 160], ["2026-12-28", 0, 0], ["2026-12-29", 300, 305], ["2026-12-30", 500, 500], ["2026-12-31", 100, 100]])
 
 
 class DecompressionFailure(unittest.TestCase):

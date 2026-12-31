@@ -28,7 +28,7 @@ It publishes nothing and prints a line starting `FAIL`, `refusing` or `LEAK`. Fi
 | Message | Do this |
 |---|---|
 | `fell X -> Y with no "restated" changelog entry` | Find out why an old day changed. If the new number is right, add a row dated today to `research/data/changelog.csv` that starts `Restated:` |
-| `FAIL FIX…` | A check in the private generator failed: fix `build_v5.py` or its check in `~/claude-usage-audit/dashboard-v5-20261031` and commit there |
+| `FAIL FIX…` | A check in the private generator failed: fix `build_v5.py` or its check in the generator folder that `token-usage/refresh.sh` names, and commit there |
 | `generator has uncommitted edits` | Commit them in that same folder |
 | `WARNING … failed` | The run goes on and that page keeps its last numbers; fix the named script |
 | nothing printed, exit 1 at once | The nightly run holds the lock; wait for it to end |

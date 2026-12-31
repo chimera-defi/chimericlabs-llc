@@ -1,4 +1,4 @@
-"""Per-day Codex own tokens split (fresh input, cached input, output, reasoning) from token_count deltas; fork-safe; dedup by session id (keep most events). Output: analysis/codex_daily_split.csv
+"""Per-day Codex own tokens split (fresh input, cached input, output, reasoning) from token_count deltas; fork-safe; one row set per rollout file, plain or compressed. Output: analysis/codex_daily_split.csv
 Also rewrites codex_daily_corrected.csv so a session that runs for days counts on the days it ran, not all on its last day."""
 import collections
 import csv
@@ -6,6 +6,7 @@ import glob
 import io
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,9 +15,13 @@ from transcript_lines import map_files, text_lines  # noqa: E402
 from safe_write import is_inside, read_rows, write_text  # noqa: E402
 
 
+def thread(name):
+    """A rollout's own id, from its file name: a sub-agent's file also carries its parent's session id."""
+    return re.sub(r'\.jsonl(\.zst)?$', '', os.path.basename(name))
+
+
 def parse(path):
-    """Extract (sid, fork, ev) from one Codex .zst or .jsonl transcript."""
-    sid = ''
+    """Extract (thread, fork, ev) from one Codex .zst or .jsonl transcript."""
     fork = ''
     model = ''
     ev = []
@@ -29,7 +34,6 @@ def parse(path):
             continue
         p = o.get('payload') or {}
         if o.get('type') == 'session_meta':
-            sid = p.get('id', '')
             fork = p.get('forked_from_id') or p.get('forked_from') or ''
         if o.get('type') == 'turn_context':
             model = p.get('model', model)
@@ -44,15 +48,16 @@ def parse(path):
                 u.get('reasoning_output_tokens', 0),
                 u.get('total_tokens', 0),
             ))
-    return (sid, fork, ev)
+    return (thread(path), fork, ev)
 
 
 def by_day(files, sess, days):
     """codex_daily_corrected.csv rows. A session's own tokens are everything after its first event (that one may hold the parent's count)."""
     own, raw, last = collections.Counter(), collections.Counter(), {}
     for r in files:
-        if r['sid'] not in sess and int(r['last_total'] or 0) >= int(last.get(r['sid'], {}).get('last_total') or 0):
-            last[r['sid']] = r
+        tid = thread(r['file'])
+        if tid not in sess and int(r['last_total'] or 0) >= int(last.get(tid, {}).get('last_total') or 0):
+            last[tid] = r
     for r in last.values():   # ended before the split starts: one day each, as before
         day, total = r['last_ts'][:10], int(r['last_total'] or 0)
         own[day] += total - int(r['first_total'] or 0)
