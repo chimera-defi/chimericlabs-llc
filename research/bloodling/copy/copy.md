@@ -1,4 +1,4 @@
-<!-- allow-numbers: 1,456 0 1 2 3 4 6 18 29 35 36 47 51 46 55 60 63 66 75 78 91 96 98 100 110 122 172 190 182 253 300 456 5.0 2.5 3.5 3999 5.3 4.1 -->
+<!-- allow-numbers: 31 2026 1,456 0 1 2 3 4 6 18 29 35 36 47 51 46 55 60 63 66 75 78 91 96 98 100 110 122 172 190 182 253 300 456 5.0 2.5 3.5 3999 5.3 4.1 -->
 
 <!-- block: title -->
 How we taught an open model a new language
@@ -22,7 +22,7 @@ With the manual and time to think
 After training, no manual
 
 <!-- block: chart_note -->
-We call the trained model Bloodling. {{close}} test tasks are close to training material. On the other {{apart}} it goes {{apart_before}} to {{apart_after}}.
+We call the trained model Bloodling. {{close}} test tasks are close to training material. On the other {{apart}} it goes {{apart_before}} to {{apart_after}}. Scores as of 31 December 2026.
 
 <!-- block: toc_title -->
 Contents
