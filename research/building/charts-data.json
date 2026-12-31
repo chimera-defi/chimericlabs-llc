@@ -9,30 +9,30 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-12-30",
+ "data_through": "2026-12-31",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 9521,
-   "pct": 15.3
+   "n": 9491,
+   "pct": 15.0
   },
   {
    "colour": "var(--data-2)",
    "label": "Wallet Radar",
-   "n": 3964,
-   "pct": 6.4
+   "n": 4028,
+   "pct": 6.3
   },
   {
    "colour": "var(--data-3)",
    "label": "This site",
-   "n": 2768,
-   "pct": 4.4
+   "n": 3072,
+   "pct": 4.8
   },
   {
    "colour": "var(--data-4)",
    "label": "Agent skills",
-   "n": 2286,
+   "n": 2317,
    "pct": 3.7
   },
   {
@@ -44,20 +44,20 @@
   {
    "colour": "var(--data-6)",
    "label": "crss",
-   "n": 2062,
+   "n": 2106,
    "pct": 3.3
   },
   {
    "colour": "var(--data-7)",
    "label": "DispatchBench",
-   "n": 1950,
+   "n": 1975,
    "pct": 3.1
   },
   {
    "colour": "var(--data-8)",
    "label": "eth2-quickstart",
-   "n": 1736,
-   "pct": 2.8
+   "n": 1695,
+   "pct": 2.7
   },
   {
    "colour": "var(--data-9)",
@@ -68,14 +68,14 @@
   {
    "colour": "var(--data-effort-medium)",
    "label": "Other public",
-   "n": 1966,
-   "pct": 3.2
+   "n": 1776,
+   "pct": 2.8
   },
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 32848,
-   "pct": 52.6
+   "n": 33684,
+   "pct": 53.1
   }
  ],
  "months": [
@@ -125,13 +125,13 @@
    "days": 31,
    "days_in_month": 31,
    "month": "2026-05",
-   "n": 720
+   "n": 721
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-06",
-   "n": 1739
+   "n": 1642
   },
   {
    "days": 31,
@@ -149,26 +149,26 @@
    "days": 30,
    "days_in_month": 30,
    "month": "2026-09",
-   "n": 2945
+   "n": 2909
   },
   {
    "days": 31,
    "days_in_month": 31,
    "month": "2026-10",
-   "n": 3134
+   "n": 3152
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4570
+   "n": 4646
   },
   {
-   "days": 30,
+   "days": 31,
    "days_in_month": 31,
    "month": "2026-12",
-   "n": 43959
+   "n": 45040
   }
  ],
- "total": 62391
+ "total": 63434
 }
