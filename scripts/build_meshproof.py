@@ -642,7 +642,7 @@ def block_price_lede():
 <h1 class="ds-h1">Inference prices</h1>
 <p class="ds-lede">For anyone choosing where to buy AI model calls.</p>
 <p class="ds-lede">The best Surplus offer for {model_name(LEAD)} was {off:.0f}% below OpenRouter’s list price on {day(data['catalogUTC'][:10])}.</p>
-<ul>
+<ul class="lede-points">
 <li>The best offer was cheaper on {len(cheaper)} of the {len(rows)} models we checked. The gap was {below(cheaper[-1]['offerUSD'], cheaper[-1]['listUSD']):.0f}% to {below(cheaper[0]['offerUSD'], cheaper[0]['listUSD']):.0f}%.</li>
 <li>For {model_name(LEAD)} the median offer was {lead['medianDiscountPct']:.0f}% below list.</li>
 <li>We have no head-to-head test of answer quality on these routes.</li>
