@@ -20,9 +20,16 @@ def _run():
 
     claude_first, claude_tot = {}, defaultdict(int)
     for r in rd(check_input(H / 'claude_daily_dim.csv')):
-        own = int(r['input']) + int(r['output'])
+        try:
+            own = int(r['input']) + int(r['output'])
+        except (TypeError, ValueError, KeyError):
+            continue
+        mcol = r.get('model')
+        dcol = r.get('date')
+        if mcol is None or dcol is None:
+            continue
         if own > 0:
-            claude_first[r['model']] = min(claude_first.get(r['model'], '9'), r['date']); claude_tot[r['model']] += own
+            claude_first[mcol] = min(claude_first.get(mcol, '9'), r['date']); claude_tot[mcol] += own
     codex = {}
     for r in rd(check_input(H / 'codex_session_files.csv')):
         if r.get('model') is None:
