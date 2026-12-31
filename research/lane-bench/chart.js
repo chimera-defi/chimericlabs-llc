@@ -6,7 +6,7 @@ const KIND_LABEL = { plan: "Plan", free: "Free", "pay as you go": "Pay as you go
 const KIND_COLOUR = { plan: "var(--chart-1)", free: "var(--chart-3)", "pay as you go": "var(--chart-2)", "trial credit": "var(--chart-4)" };
 const METRIC = {
   good_jobs_per_running_hour: { axis: "good jobs per running hour", speed: "good jobs per running hour" },
-  tokens_per_s: { axis: "tokens per second", speed: "tokens per second" }
+  tokens_per_s: { axis: "whole-reply tokens per second", speed: "whole-reply tokens per second" }
 };
 
 const host = document.getElementById("lane-chart");
@@ -223,7 +223,7 @@ const drawChart = (d) => {
     `Cost per good job: ${goodCostText(row)}`,
     `Cost per landed build: ${landedCostText(row)}`,
     `Good jobs per running hour: ${fmt(row.good_jobs_per_running_hour)}`,
-    `Tokens/s: ${row.tokens_per_s === null ? "not measured" : fmt(row.tokens_per_s, 0)}`
+    `Whole-reply tok/s: ${row.tokens_per_s === null ? "not measured" : fmt(row.tokens_per_s, 0)}`
   ].join("\n");
 
   for (const item of placed) {
@@ -358,7 +358,7 @@ const drawTable = (d) => {
     { label: "Success", value: (row) => `${fmt(row.success_pct, 0)}%`, num: true },
     { label: "Builds landed", value: (row) => `${fmt(row.build_lands, 0)} of ${fmt(row.build_briefs, 0)}`, num: true },
     { label: "Landed %", value: (row) => row.land_pct === null ? "" : `${fmt(row.land_pct, 0)}%`, num: true },
-    { label: "Tokens/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true }
+    { label: "Whole-reply tok/s", value: (row) => row.tokens_per_s === null ? "" : fmt(row.tokens_per_s, 0), num: true }
   ];
   const group = (label) => {
     const tr = document.createElement("tr");
@@ -495,7 +495,7 @@ const drawSpeed = (d) => {
     speedLegend.append(item);
   }
   speedHost.setAttribute("role", "group");
-  speedHost.setAttribute("aria-label", `${rows.length} routes, sorted by median tokens per second, fastest first.`);
+  speedHost.setAttribute("aria-label", `${rows.length} routes, sorted by median whole-reply tokens per second, fastest first.`);
 };
 
 const drawNotes = (d) => {

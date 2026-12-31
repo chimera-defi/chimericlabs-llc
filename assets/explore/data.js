@@ -2,7 +2,7 @@
 export const TABLES = {
   runs: { name: 'Runs', file: '../data/swarm_daily.csv', dims: ['provider', 'billing', 'model', 'job_type', 'day'], measures: ['jobs', 'good_share', 'landed', 'landed_share', 'cost', 'cost_per_landed', 'tokens_out', 'tokens_in', 'run_hours'], defaults: { m: 'landed_share', r: 'provider' }, filters: ['provider', 'model', 'job_type'] },
   failures: { name: 'Failures', file: '../data/swarm_failures.csv', dims: ['cause', 'provider', 'job_type', 'day'], measures: ['jobs'], defaults: { m: 'jobs', r: 'cause' }, filters: ['provider', 'job_type'] },
-  speed: { name: 'Speed', file: '../data/swarm_speed.csv', dims: ['provider', 'model', 'route', 'day'], measures: ['tps', 'runs'], defaults: { m: 'tps', r: 'provider' }, filters: ['provider', 'model'] },
+  speed: { name: 'Whole-reply speed', file: '../data/swarm_speed.csv', dims: ['provider', 'model', 'route', 'day'], measures: ['tps', 'runs'], defaults: { m: 'tps', r: 'provider' }, filters: ['provider', 'model'] },
   prices: { name: 'Prices', file: '../data/prices.csv', dims: ['provider', 'model', 'kind', 'day'], measures: ['in', 'out', 'sum'], defaults: { m: 'sum', r: 'model', s: 'kind' }, filters: ['provider', 'model'] },
 };
 export const DIM_LABEL = { provider: 'Provider', billing: 'How paid', model: 'Model', job_type: 'Job type', day: 'Day', cause: 'Cause', route: 'Route', kind: 'Price type' };
@@ -11,7 +11,7 @@ export const MEASURE = {
   landed: { label: 'Builds landed', add: true, fmt: 'int' }, landed_share: { label: 'Share of builds landed', fmt: 'pct', of: 'Builds' },
   cost: { label: 'Cost (USD)', add: true, fmt: 'usd' }, cost_per_landed: { label: 'Cost per landed build (USD)', fmt: 'usd', of: 'Builds landed' },
   tokens_out: { label: 'Tokens out', add: true, fmt: 'compact' }, tokens_in: { label: 'Tokens in, not cached', add: true, fmt: 'compact' },
-  run_hours: { label: 'Run hours', add: true, fmt: 'hours' }, tps: { label: 'Median tokens a second', fmt: 'tps', of: 'Runs' }, runs: { label: 'Runs', add: true, fmt: 'int' },
+  run_hours: { label: 'Run hours', add: true, fmt: 'hours' }, tps: { label: 'Median whole-reply tokens a second', fmt: 'tps', of: 'Runs' }, runs: { label: 'Runs', add: true, fmt: 'int' },
   in: { label: 'Mean input price (USD per 1M tokens)', fmt: 'price', of: 'Prices read' }, out: { label: 'Mean output price (USD per 1M tokens)', fmt: 'price', of: 'Prices read' },
   sum: { label: 'Mean input plus output price (USD per 1M tokens)', fmt: 'price', of: 'Prices read' },
 };

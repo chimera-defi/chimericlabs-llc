@@ -457,7 +457,7 @@ def build(con, until, meters=None, readings=None):
         "Pay-as-you-go and trial cost is the recorded cost, reported or estimated, and counts only jobs that have one. When under half of a provider's jobs have one, the cost shows as not recorded.",
         f"Keep or drop is judged on builds only. Reviews, scans and plan jobs do not count. Providers with fewer than {MIN_JOBS} builds are not judged.",
         "Savant and SubQ are counted as one provider. SubQ is paid, but its cost per call is not recorded, so no cost is shown.",
-        f"Tokens/s is the median over measured runs, and blank under {MIN_SPEED_RUNS} runs.",
+        f"Whole-reply tok/s is output tokens divided by the time of the whole reply, the wait for the first token and tool runs included: the median over measured runs, blank under {MIN_SPEED_RUNS} runs.",
         f"Providers with fewer than {MIN_JOBS} jobs in the window are left out.",
         "Providers marked about equal have a cost per landed build so close to the lowest that chance could explain the gap, given how few builds landed (95% level).",
     ] + (["Claude plan jobs and Claude API jobs on models larger than Haiku are not shown."] if hidden else [])
