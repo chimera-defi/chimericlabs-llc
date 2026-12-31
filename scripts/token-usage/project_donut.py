@@ -44,5 +44,5 @@ if __name__ == "__main__":
     try:
         OUT_HTML = sys.argv[1] if len(sys.argv) > 1 else sys.exit('usage: project_donut.py OUT_HTML')
         write_text(OUT_HTML, block())
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         sys.exit(f"project_donut: {type(error).__name__}: {error}")
