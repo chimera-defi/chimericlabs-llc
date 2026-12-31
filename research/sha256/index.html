@@ -169,7 +169,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 <ul class="which">
 <li><strong>A guess</strong> is a phrase plus a counter. The miner hashes guesses and checks the start of each result.</li>
 <li><strong>Rust with a SIMD library</strong> hashes eight guesses per instruction. SIMD means single instruction, multiple data.</li>
-<li><strong>Our patch</strong> returns the first 32 bits of each hash as a cheap filter. Paired runs measured about 1.5 times more.</li>
+<li><strong>Our patch</strong> returns the first 32 bits of each hash as a cheap filter. Paired runs measured about 1.5 times the speed.</li>
 </ul>
 </header>
 
@@ -238,7 +238,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 
 <section id="s1" aria-labelledby="h1">
 <h2 id="h1">How does the miner find a phrase?</h2>
-<p>The miner asks how a hash can start with the characters we want. A <strong>guess</strong> is a phrase plus a counter, such as <code>gensys:60237861</code>. The miner makes a guess, hashes it, and checks the start of the result. It repeats until one result matches. This finds a real hash that happens to start that way. It never edits a hash, and it is not Bitcoin mining.<sup><a href="#fn1" id="r1">[1]</a></sup></p>
+<p>A <strong>guess</strong> is a phrase plus a counter, such as <code>gensys:60237861</code>. The miner makes a guess, hashes it, and checks the start of the result. It repeats until one result matches. This finds a real hash that happens to start that way. It never edits a hash, and it is not Bitcoin mining.<sup><a href="#fn1" id="r1">[1]</a></sup></p>
 
 <ol class="flow" aria-label="One pass of the loop, with real values">
 <li><b>Guess</b>A phrase plus a counter: <code>gensys:60237861</code>.</li>
@@ -287,7 +287,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 
 <section id="s2" aria-labelledby="h2">
 <h2 id="h2">Why can the miner only guess?</h2>
-<p>Why can no shortcut replace the guesses? SHA-256 turns any input into a 256-bit digest. A <strong>bit</strong> is a 0 or a 1, so 256 bits is 32 bytes.<sup><a href="#fn5" id="r5">[5]</a></sup> Change one character of the input, and about half the bits flip. They flip in no pattern you can work backwards. Nobody knows a way from “a digest that starts like this” to an input. So the miner can only try inputs.</p>
+<p>SHA-256 turns any input into a 256-bit digest. A <strong>bit</strong> is a 0 or a 1, so 256 bits is 32 bytes.<sup><a href="#fn5" id="r5">[5]</a></sup> Change one character of the input, and about half the bits flip. They flip in no pattern you can work backwards. Nobody knows a way from “a digest that starts like this” to an input. So the miner can only try inputs.</p>
 <p>In this made-up eight-bit example, the filled squares show which bits flipped.</p>
 <div class="bitrows" role="img" aria-label="Toy example: row A is 0 1 1 0 1 0 0 1, row B is 1 1 0 0 1 1 0 0, four of eight bits differ">
 <div class="bitrow"><b>A</b><span>0</span><span>1</span><span>1</span><span>0</span><span>1</span><span>0</span><span>0</span><span>1</span></div>
@@ -326,7 +326,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 
 <section id="s3" aria-labelledby="h3">
 <h2 id="h3">How does one instruction handle eight guesses?</h2>
-<p>How can one instruction work on eight guesses at once? A processor keeps values in <strong>registers</strong>, small fast slots. A SIMD instruction works on several values at once. AVX2 is one such instruction set. An AVX2 register is 256 bits wide. SHA-256 uses 32-bit words, and 256 ÷ 32 = 8. Each 32-bit slice is a <strong>lane</strong>.<sup><a href="#fn6" id="r6">[6]</a></sup> The lanes stay separate here. AVX2 can shuffle values between lanes, but this layout does not need that.</p>
+<p>A processor keeps values in <strong>registers</strong>, small fast slots. A SIMD instruction works on several values at once. AVX2 is one such instruction set. An AVX2 register is 256 bits wide. SHA-256 uses 32-bit words, and 256 ÷ 32 = 8. Each 32-bit slice is a <strong>lane</strong>.<sup><a href="#fn6" id="r6">[6]</a></sup> The lanes stay separate here. AVX2 can shuffle values between lanes, but this layout does not need that.</p>
 
 <div class="ops" role="img" aria-label="One value at a time takes eight instructions; eight lanes take one instruction">
 <div class="oprow"><b>One at a time</b><span class="cells"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></span><em>8 instructions</em></div>
@@ -389,7 +389,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 
 <section id="s4" aria-labelledby="h4">
 <h2 id="h4">What does the 32-bit filter do?</h2>
-<p>Which guesses can the 32-bit filter reject? The patch returns the first 32 bits of each digest. The stock call returns all 32 bytes, and the miner reads the first 4. Both run the same 64 rounds across eight guesses at a time.<sup><a href="#fn9" id="r9">[9]</a></sup> The filter rejects most guesses. The miner re-hashes each survivor and checks the whole prefix before reporting a hit.</p>
+<p>The patch returns the first 32 bits of each digest. The stock call returns all 32 bytes, and the miner reads the first 4. Both run the same 64 rounds across eight guesses at a time.<sup><a href="#fn9" id="r9">[9]</a></sup> The filter rejects most guesses. The miner re-hashes each survivor and checks the whole prefix before reporting a hit.</p>
 <details><summary>Filter code</summary>
 <pre class="code-hl code" aria-label="Rust excerpt from the miner"><span class="tok-com">// head_filter(), lines 147, 149 and 150: keep at most the top 32 bits</span>
 <span class="tok-kw">let</span> m = bits.<span class="tok-fn">min</span>(<span class="tok-num">32</span>);
@@ -403,7 +403,7 @@ mark { background: var(--accent); color: var(--on-accent); padding: 0 .06em; }
 </details>
 
 <h3 id="ruler">How wide is the filter?</h3>
-<p>How many bits does the filter compare? It compares the top <code>min(prefix bits, 32)</code> bits of the first word.<sup><a href="#fn10" id="r10">[10]</a></sup> A Base64 character is 6 bits, so a prefix of N characters is 6N bits. Short prefixes fit inside the filter. Long ones need the full check for the rest.</p>
+<p>It compares the top <code>min(prefix bits, 32)</code> bits of the first word.<sup><a href="#fn10" id="r10">[10]</a></sup> A Base64 character is 6 bits, so a prefix of N characters is 6N bits. Short prefixes fit inside the filter. Long ones need the full check for the rest.</p>
 <div class="scroll"><table class="rulertab">
 <caption>Exact-case Base64 prefixes. Each bar spans 60 bits, the longest prefix. The line marks 32 bits.</caption>
 <thead><tr><th scope="col">Characters</th><th scope="col">Prefix bits</th><th scope="col">Filter compares</th><th scope="col">Left for the full check</th><th scope="col">Guesses on average</th><th scope="col">Bits, drawn</th></tr></thead>
