@@ -300,7 +300,7 @@ def block_swarm():
             yield (f'<tr><th scope="row">{esc(name)} <span class="note">{esc(paid)}</span></th><td>{share}</td><td>{t["jobs"]:,}</td>'
                    f'<td>{100 * t["good_jobs"] / t["jobs"]:.0f}%</td><td>{cost(t)}</td><td>{f"{fast["median_tps"]:.0f}" if fast else ""}</td></tr>\n')
     def lanes(caption, items):
-        heads = ''.join(f'<th scope="col">{h}</th>' for h in ('Provider', 'Builds landed', 'Jobs', 'Jobs that worked', 'Cost per landed build', 'Tokens a second'))
+        heads = ''.join(f'<th scope="col">{h}</th>' for h in ('Provider', 'Builds landed', 'Jobs', 'Jobs that worked', 'Cost per landed build', 'Whole-reply tok/s'))
         return f"""<div class="scroll"><table class="bars four"><caption class="sr">{caption}</caption><thead><tr>{heads}</tr></thead>
 <tbody>
 {''.join(rows(items))}</tbody></table></div>"""
