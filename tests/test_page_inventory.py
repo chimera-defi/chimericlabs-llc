@@ -88,6 +88,15 @@ class PageInventory(unittest.TestCase):
         self.git("commit", "-q", "-m", message)
         return self.git("rev-parse", "HEAD").strip()
 
+    def test_a_new_page_has_nothing_to_lose(self):
+        base = self.commit(BASE)
+        page = Path(self.repo) / "research" / "y" / "index.html"
+        page.parent.mkdir()
+        page.write_text("<html><body><h2>New</h2></body></html>")
+        out = run(self.repo, base, self.commit(BASE + "<!-- edit -->"))
+        self.assertEqual(out.stdout.strip(), "0 finding(s) across 1 changed page(s)")
+        self.assertEqual(out.returncode, 0)
+
     def test_a_revision_that_does_not_resolve_fails_the_gate(self):
         base = self.commit(BASE)
         for pair in ((base, "nope"), ("", base)):
