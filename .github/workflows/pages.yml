@@ -47,7 +47,6 @@ jobs:
           # An IndexNow key is public (served at keyLocation), so derive a stable one: nothing to store.
           INDEXNOW_KEY=$(printf %s "$GITHUB_REPOSITORY" | sha256sum | cut -c1-32)
           printf %s "$INDEXNOW_KEY" > "_site/$INDEXNOW_KEY.txt"
-          echo "INDEXNOW_KEY=$INDEXNOW_KEY" >> "$GITHUB_ENV"
 
       - name: Download DispatchBench report
         run: |
@@ -133,4 +132,4 @@ jobs:
         # Not on the daily cron: IndexNow is for changed pages.
         if: github.event_name != 'schedule'
         # Tell the engines the site changed; a failure here must not fail the deploy.
-        run: python3 scripts/found.py ping https://chimericlabs.xyz --key "$INDEXNOW_KEY" || echo "ping failed; continuing"
+        run: python3 scripts/found.py ping https://chimericlabs.xyz --key "$(printf %s "$GITHUB_REPOSITORY" | sha256sum | cut -c1-32)" || echo "ping failed; continuing"
