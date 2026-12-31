@@ -7,7 +7,7 @@ scripts/refresh_pages.sh map      # agent map, work and replay
 python3 scripts/page_dates.py     # data date on each live page
 ```
 
-Run it on the agent server. It reads the logs, rebuilds the tables and pages, runs the checks, opens a PR, merges it, waits for the deploy and prints the date each live page shows. No model is needed. The token part also runs every night at 00:30 UTC (`token-usage-refresh.timer`) and the map every Monday.
+Run it on the agent server. It reads the logs, rebuilds the tables and pages, runs the checks, opens a PR, merges it, waits for the deploy and prints the date each live page shows. No model is needed. It runs every night at 00:30 UTC (`token-usage-refresh.timer`); a failed token half does not stop the map half, and the other way round.
 
 ## What feeds what
 
