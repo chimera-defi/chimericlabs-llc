@@ -62,7 +62,7 @@ python3 scripts/build_agent_speed_page.py          # its provider table follows 
 python3 scripts/token-usage/front_page.py --check # the short page's numbers match its data
 python3 scripts/share.py check .                  # Deploy Pages runs this; a page without share tags blocks the deploy after the merge
 # share.py apply (run by refresh.sh for the generator page) reorders tags on other pages: keep only the refresh's own paths
-git checkout -q -- . ':!research/data' ':!research/token-usage' ':!research/building' ':!research/agent-swarm-speed/index.html' ':!research/lane-bench/data.json' ':!research/routers' ':!research/meshproof' ':!research/inference-prices' ':!docs'
+git checkout -q -- . ':!research/data' ':!research/token-usage' ':!research/building' ':!research/agent-swarm-speed/index.html' ':!research/lane-bench/data.json' ':!research/routers' ':!research/meshproof' ':!research/inference-prices' ':!research/agent-swarm-map/data/replay.js' ':!docs'
 git add -A
 if [ -n "$(git status --porcelain)" ]; then
   OUT=$(git diff --cached --name-only -- . ':!research' ':!docs')

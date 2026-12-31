@@ -127,6 +127,7 @@ echo "== $(date +%T) 6c/6 daily table into the repo, then validate it against da
 cp --remove-destination "$PAGE/handoff/daily.csv" "$PAGE/handoff/monthly.csv" "$REPO/research/token-usage/"
 python3 -I "$REPO/scripts/token-usage/front_page.py"   # after data.json and daily.csv are final: every number on index.html comes from them
 python3 -I "$REPO/scripts/token-usage/validate_daily.py" "$REPO/research/token-usage/daily.csv" "$REPO/research/token-usage/data.json"
+python3 -I "$REPO/scripts/data/map_usage.py" "$REPO" || echo "WARNING map_usage.py failed; the agent map keeps its last provider tokens"
 echo "== $(date +%T) 7 research/data/: export token series and check shared data"
 python3 -I "$REPO/scripts/data/export.py" "$PAGE/handoff"
 python3 -I "$REPO/scripts/data/film_tokens.py" "$REPO/research/data/film_tokens.json" >/dev/null || echo "WARNING film_tokens.py failed; the building page keeps its last film figure"
