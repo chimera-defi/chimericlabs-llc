@@ -36,7 +36,7 @@ class CodexSplitMalformedLines(unittest.TestCase):
             path = pathlib.Path(tmp) / "session.jsonl"
             path.write_text("".join(lines))
             sid, fork, ev = mod.parse(str(path))
-        self.assertEqual((sid, fork), ("s1", ""))
+        self.assertEqual((sid, fork), ("session", ""))
         self.assertEqual(len(ev), 1)
         self.assertEqual(ev[0][0], "2026-10-19")
         self.assertEqual(ev[0][2:7], (10, 2, 3, 1, 16))
