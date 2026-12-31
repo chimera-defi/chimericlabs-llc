@@ -81,13 +81,14 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 <span class="ds-kicker">Research · 12 Dec 2026 · updated 31 Dec 2026</span>
 <h1 class="ds-h1">Inference prices</h1>
 <p class="ds-lede">For anyone choosing where to buy AI model calls.</p>
-<p class="ds-lede">The best Surplus offer for Claude Opus 5.6 was 55% below OpenRouter’s list price. That reading is from 31 Dec 2026. Surplus is a market where sellers compete. OpenRouter is a router that publishes model list prices. A router puts one API in front of many model sellers.</p>
-<p class="ds-lede">The list price is OpenRouter's published rate. The best offer is the cheapest live quote on Surplus. The median offer is the middle quote among Surplus sellers.</p>
+<p class="ds-lede">The best Surplus offer for Claude Opus 5.6 was 55% below OpenRouter’s list price on 31 Dec 2026.</p>
 <ul>
 <li>The best offer was cheaper on 12 of the 12 models we checked. The gap was 34% to 99%.</li>
 <li>For Claude Opus 5.6 the median offer was 48% below list.</li>
 <li>We have no head-to-head test of answer quality on these routes.</li>
 </ul>
+<p class="ds-muted">Surplus is a market where sellers compete. OpenRouter is a router that publishes model list prices. A router puts one API in front of many model sellers.</p>
+<p class="ds-muted">The list price is OpenRouter's published rate. The best offer is the cheapest live quote on Surplus. The median offer is the middle quote among Surplus sellers.</p>
 </div>
 <figure aria-label="Cost of one million input tokens plus one million output tokens for Claude Opus 5.6">
 <h2 class="card-title">Claude Opus 5.6</h2>
@@ -109,7 +110,7 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 <div>
 <h2 class="ds-title">What do the routers charge?</h2>
 <p class="ds-lede">Each pair shows the input rate and output rate in USD per million tokens. Input tokens are the prompt. Output tokens are the reply. We matched model names at the base rate for uncached text, before fees.</p>
-<p class="ds-lede">Uncached text is input not stored from earlier calls. Fees are charges added on top of the quoted rate. List price is OpenRouter's published rate. The best offer is the cheapest quote on Surplus. We rounded after calculating totals.</p>
+<p class="ds-lede">Uncached text is input not stored from earlier calls. Fees are charges added on top of the quoted rate. We rounded after calculating totals.</p>
 <p class="ds-lede"><a href="https://openrouter.ai/api/v1/models">OpenRouter list prices</a> and <a href="https://www.surplusintelligence.ai/markets">Surplus best offers</a> were read on 31 Dec 2026. The read time was 07:40–07:42 UTC.</p>
 </div>
 <div class="ds-stack">
@@ -142,7 +143,7 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 <tr><td>Gemini 4 Neon</td><td>51%</td><td>40%</td><td>76%</td></tr>
 </tbody>
 </table>
-<p class="ds-muted">The first read was on 12 Dec at 14:09 UTC. The best Opus 5.5 offer was 0.415 / 2.077. The next read was at 15:14 UTC. The best Opus 5.5 offer was 1.19 / 5.95. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
+<p class="ds-muted">On 12 Dec at 14:09 UTC the best Opus 5.5 offer was 0.415 / 2.077. By 15:14 UTC it was 1.19 / 5.95. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
 </div>
 <!-- /generated:quotes -->
 </section>
@@ -177,7 +178,7 @@ main nav a, details a { display: inline-flex; align-items: center; min-height: c
 <!-- generated:tests -->
 <div>
 <h2 class="ds-title">What passed?</h2>
-<p class="ds-lede">Price is only half the choice, so we also checked answers. These runs tested models independently of the two routers. DispatchBench is our test of Python coding problems. An API cost equivalent is the API price for the tokens used.</p>
+<p class="ds-lede">Price is only half the choice, so we also checked answers. These runs tested models independently of the two routers. An API cost equivalent is the API price for the tokens used.</p>
 <p class="ds-lede">All three models passed the same 12 Python problems on the first attempt. SubQ cost the least per attempt and took the longest. A lower price alone tells us little about correctness or speed.</p>
 </div>
 <div class="ds-stack">

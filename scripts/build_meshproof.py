@@ -562,7 +562,7 @@ def block_tests():
     efforts = ''.join(f" {names(who_)} used {esc(e)} effort." for e, who_ in by_effort.items())
     yield f"""<div>
 <h2 class="ds-title">What passed?</h2>
-<p class="ds-lede">Price is only half the choice, so we also checked answers. These runs tested models independently of the two routers. DispatchBench is our test of Python coding problems. An API cost equivalent is the API price for the tokens used.</p>
+<p class="ds-lede">Price is only half the choice, so we also checked answers. These runs tested models independently of the two routers. An API cost equivalent is the API price for the tokens used.</p>
 <p class="ds-lede">{passed} {who} A lower price alone tells us little about correctness or speed.</p>
 </div>
 <div class="ds-stack">
@@ -641,13 +641,14 @@ def block_price_lede():
 <span class="ds-kicker">Research · 12 Dec 2026 · updated {day(data['catalogUTC'][:10])}</span>
 <h1 class="ds-h1">Inference prices</h1>
 <p class="ds-lede">For anyone choosing where to buy AI model calls.</p>
-<p class="ds-lede">The best Surplus offer for {model_name(LEAD)} was {off:.0f}% below OpenRouter’s list price. That reading is from {day(data['catalogUTC'][:10])}. Surplus is a market where sellers compete. OpenRouter is a router that publishes model list prices. A router puts one API in front of many model sellers.</p>
-<p class="ds-lede">The list price is OpenRouter's published rate. The best offer is the cheapest live quote on Surplus. The median offer is the middle quote among Surplus sellers.</p>
+<p class="ds-lede">The best Surplus offer for {model_name(LEAD)} was {off:.0f}% below OpenRouter’s list price on {day(data['catalogUTC'][:10])}.</p>
 <ul>
 <li>The best offer was cheaper on {len(cheaper)} of the {len(rows)} models we checked. The gap was {below(cheaper[-1]['offerUSD'], cheaper[-1]['listUSD']):.0f}% to {below(cheaper[0]['offerUSD'], cheaper[0]['listUSD']):.0f}%.</li>
 <li>For {model_name(LEAD)} the median offer was {lead['medianDiscountPct']:.0f}% below list.</li>
 <li>We have no head-to-head test of answer quality on these routes.</li>
 </ul>
+<p class="ds-muted">Surplus is a market where sellers compete. OpenRouter is a router that publishes model list prices. A router puts one API in front of many model sellers.</p>
+<p class="ds-muted">The list price is OpenRouter's published rate. The best offer is the cheapest live quote on Surplus. The median offer is the middle quote among Surplus sellers.</p>
 </div>
 <figure aria-label="Cost of one million input tokens plus one million output tokens for {model_name(LEAD)}">
 <h2 class="card-title">{model_name(LEAD)}</h2>
@@ -691,7 +692,7 @@ def block_quotes():
     yield f"""<div>
 <h2 class="ds-title">What do the routers charge?</h2>
 <p class="ds-lede">Each pair shows the input rate and output rate in USD per million tokens. Input tokens are the prompt. Output tokens are the reply. We matched model names at the base rate for uncached text, before fees.</p>
-<p class="ds-lede">Uncached text is input not stored from earlier calls. Fees are charges added on top of the quoted rate. List price is OpenRouter's published rate. The best offer is the cheapest quote on Surplus. We rounded after calculating totals.</p>
+<p class="ds-lede">Uncached text is input not stored from earlier calls. Fees are charges added on top of the quoted rate. We rounded after calculating totals.</p>
 <p class="ds-lede"><a href="{esc(data['catalog'])}">OpenRouter list prices</a> and <a href="{esc(data['market'])}">Surplus best offers</a> were read on {read_day}. The read time was {read_clock}.</p>
 </div>
 <div class="ds-stack">
@@ -707,7 +708,7 @@ def block_quotes():
 <tbody>
 {moves}</tbody>
 </table>
-<p class="ds-muted">The first read was on {short_day(early[0]['read_utc'][:10])} at {early[0]['read_utc'][11:16]} UTC. The best Opus 5.5 offer was {short(early[0]['in_usd'])} / {short(early[0]['out_usd'])}. The next read was at {early[1]['read_utc'][11:16]} UTC. The best Opus 5.5 offer was {short(early[1]['in_usd'])} / {short(early[1]['out_usd'])}. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
+<p class="ds-muted">On {short_day(early[0]['read_utc'][:10])} at {early[0]['read_utc'][11:16]} UTC the best Opus 5.5 offer was {short(early[0]['in_usd'])} / {short(early[0]['out_usd'])}. By {early[1]['read_utc'][11:16]} UTC it was {short(early[1]['in_usd'])} / {short(early[1]['out_usd'])}. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
 </div>"""
 
 
