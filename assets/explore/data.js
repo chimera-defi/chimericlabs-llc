@@ -47,7 +47,7 @@ const NORMAL = {
   runs: r => ({ day: r.date, provider: r.provider, billing: r.billing, model: r.model, job_type: r.job_type, jobs: num(r.jobs), good: num(r.good_jobs), builds: num(r.builds), landed: num(r.landed_builds), minutes: num(r.run_minutes), tokens_out: num(r.tokens_out), tokens_in: num(r.tokens_fresh_in), cost: num(r.cost_usd), basis: r.cost_basis }),
   failures: r => ({ day: r.date, provider: r.provider, job_type: r.job_type, cause: r.cause, jobs: num(r.jobs) }),
   speed: r => ({ day: r.date, provider: r.provider, model: r.model, route: r.route, runs: num(r.runs), tps: num(r.median_tps) }),
-  prices: r => ({ day: r.read_utc.slice(0, 10), read: r.read_utc, provider: r.service, model: r.model, kind: r.kind, in: num(r.in_usd), out: num(r.out_usd), sum: num(r.in_usd) + num(r.out_usd) }),
+  prices: r => { const i = num(r.in_usd), o = num(r.out_usd); return { day: r.read_utc.slice(0, 10), read: r.read_utc, provider: r.service, model: r.model, kind: r.kind, in: i, out: o, sum: i != null && o != null ? i + o : null }; },
 };
 
 // Prices keep one read per service, model, type and day: the latest one that day.
@@ -129,7 +129,7 @@ export function sampleSize(m, rows) {
     case 'landed_share': return sumOf(rows, 'builds');
     case 'cost_per_landed': return sumOf(rows.filter(r => r.cost != null), 'landed');
     case 'tps': return sumOf(rows, 'runs');
-    case 'in': case 'out': case 'sum': return rows.length;
+    case 'in': case 'out': case 'sum': return rows.filter(r => r[m] != null).length;
     default: return null;
   }
 }
