@@ -302,7 +302,7 @@ function mountReplay(root, more) {
       const cumulate = function (key) { let s = 0; return day.map((x) => { s += x[key]; return s; }); };
       const cum = cumulate('commits'), cumM = cumulate('merges'), cumF = cumulate('files');
       const total = cum[N - 1];
-      if (!total && !day.some((x) => { return x.other; })) return;
+      if (!total && !day.some((x) => { return x.other || x.merges; })) return;
       const team = repo.team >= 0 && T.research[repo.team] ? one : repo.team;
       const r = { idx: ri, label: repo.label, masked: repo.masked, team: team, day: day,
         total: total, merges: cumM[N - 1], files: cumF[N - 1], cum: cum, cumM: cumM, cumF: cumF, dots: [] };
@@ -494,8 +494,8 @@ function mountReplay(root, more) {
   function captions() {
     const day = function (d) { return window.DAY.day(d, true); };
     if (mode === 'commits') {
-      $('source').textContent = (hasBranches ? 'By commit date, split between default branch landings and commits unique to other branches. ' : 'Partial snapshot across branches, no breakdown. ') +
-        'Local Git history through ' + day(C.as_of.slice(0, 10)) + '.';
+      $('source').textContent = (hasBranches ? 'Landed counts are non-merge commits on main, copies collapsed. Merges count across all refs; non-merge commits outside main are separate. ' : 'Partial snapshot across branches, no breakdown. ') +
+        'Commit sweep through ' + day(C.as_of.slice(0, 10)) + '.';
       $('note').textContent = 'Up to ' + commitDot + ' commits per dot. Colour shows which team worked most in each repository. Counts measure neither agents nor quality. Each file counts once per day it changed (UTC). Masked repositories show totals only.';
       return;
     }
@@ -509,7 +509,7 @@ function mountReplay(root, more) {
     if (mode === 'commits') {
       const whole = at >= N, x = whole ? cTotals : cDayTotals[at], lands = hasBranches ? 'landed' : 'commits';
       list = [[fmt(x.commits), whole ? lands : lands + ' that day']];
-      if (hasBranches) list.push([fmt(x.other), 'other branches']);
+      if (hasBranches) list.push([fmt(x.other), 'outside main']);
       list.push([fmt(x.merges), 'merges'], [fmt(x.files), 'file changes']);
       if (!whole) list.push([fmt(cRepos.reduce((s, r) => { return s + r.cum[at]; }, 0)), 'commits so far']);
     } else if (at >= N) {
