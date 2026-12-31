@@ -55,8 +55,8 @@ class TokenFrontPage(unittest.TestCase):
         days = {"claude_days": claude, "codex_days": {end: 1_000_000_000}}
         text = front_page.regions(d, {"2026-12-15": 2_000_000_000, end: 9_000_000_000, after.isoformat(): 500_000_000}, **days)["how-much"]
         assert f"<small>15 Dec to {after.day} Dec 2026</small></th><td><b>11.5B</b>" in text
-        assert "Of Claude, Codex and DeepSeek, DeepSeek used the most in the last seven full days: 9.0B." in text  # only the day inside the window
-        assert "Of Claude, Codex and DeepSeek, Claude used the most" in front_page.regions(d, {end: 1}, **days)["how-much"]
+        assert "In the last seven full days, DeepSeek used the most: 9.0B." in text  # only the day inside the window
+        assert "In the last seven full days, Claude used the most" in front_page.regions(d, {end: 1}, **days)["how-much"]
 
     def test_model_week_is_the_last_one_with_seven_days(self):
         d = copy.deepcopy(DATA)
@@ -101,7 +101,7 @@ class TokenFrontPage(unittest.TestCase):
         assert "are recovered records" in html and "not in the totals below" in html
         assert "logs are missing" in html
         monday = date.fromisoformat(weekly["weeks"][-1]["week"])
-        for days, text in ((5, "the last week is partial (to "), (6, "the last week ends ")):   # live data ends on any weekday, so set it
+        for days, text in ((5, "The last week is partial (to "), (6, "The last week ends ")):   # live data ends on any weekday, so set it
             shown = front_page.regions(DATA, DEEPSEEK, OTHERS, {**weekly, "last_date": (monday + timedelta(days=days)).isoformat()})["how-much"]
             assert text in shown and ("(partial)" in shown) == (days == 5)
         assert "<details class=\"week-table\"><summary>Weekly values</summary>" in html
