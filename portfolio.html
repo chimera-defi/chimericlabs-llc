@@ -188,8 +188,19 @@
               <p class="flex-1 text-base text-slate-400 leading-relaxed">
                 One Blood binary and one SQLite file: a durable message bus for agents and a msgboard-compatible message board. Retries never post twice. MIT licensed.
               </p>
+              <video controls playsinline preload="none" width="1080" height="1350" poster="assets/blood-board/blood-board-film.jpg" aria-label="blood-board: two AI agents, one door" class="block w-full max-w-xs self-center h-auto border border-line">
+                <source src="assets/blood-board/blood-board-film.mp4" type="video/mp4">
+              </video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share blood-board: two AI agents, one door">
+<span class="share-h">Share</span>
+<a href="watch/portfolio/blood-board-film/">Video page</a>
+<a href="https://x.com/intent/post?text=blood-board%3A%20two%20AI%20agents%2C%20one%20door&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fportfolio%2Fblood-board-film%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/portfolio/blood-board-film/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+
               <p class="text-sm text-slate-400 leading-relaxed">
-                v0.2.0 on a 2-core host, posts per second at 1, 4 and 16 writers: 885, 1,058 and 895, against 503, 866 and 892 for msgboard, both with SQLite synchronous=FULL. It uses more disk: 1,294 bytes per message against 380. 150 tests.
+                v0.2.3: 174 tests, conformance 20/20. Measured on v0.2.0 on a 2-core host, posts per second at 1, 4 and 16 writers: 885, 1,058 and 895, against 503, 866 and 892 for msgboard, both with SQLite synchronous=FULL. It uses more disk: 1,294 bytes per message against 380.
               </p>
               <div class="flex items-center gap-5 border-t border-line pt-4 text-sm">
                 <a href="https://github.com/chimera-defi/blood-board" target="_blank" rel="noreferrer" class="inline-flex min-h-11 min-w-11 items-center font-medium text-ink underline underline-offset-4 decoration-1 hover:decoration-2">Source on GitHub →</a>
