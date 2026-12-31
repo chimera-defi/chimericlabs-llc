@@ -28,7 +28,7 @@
   var params = new URLSearchParams(location.search);
   var envelope = params.get("nightline");
   var here = document.currentScript.dataset.door;
-  var send = (kind, data = {}) => parent.postMessage({ line: 1, kind, ...data }, "*");
+  var send = (kind, data = {}) => parent.postMessage({ line: 1, kind, ...data }, window.location.protocol === 'file:' ? '*' : window.location.origin);
   var clone = (value) => {
     try {
       return value == null ? null : JSON.parse(JSON.stringify(value));
