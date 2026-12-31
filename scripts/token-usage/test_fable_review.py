@@ -49,6 +49,44 @@ class FableReview(unittest.TestCase):
             self.assertEqual(len(proc.stdout.rstrip("\n")), 3500)
             self.assertIn("weekly reviewer (Fable)", (home / ".config/crss/fable-ledger.md").read_text())
 
+    def test_symlinked_input_is_refused_and_not_sent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            home = root / "home"
+            repo = home / "workspace/chimericlabs-data-refresh-src"
+            gen = home / "claude-usage-audit/dashboard-v5-20261031"
+            (repo / "scripts/token-usage").mkdir(parents=True)
+            gen.mkdir(parents=True)
+            (repo / "scripts/token-usage/refresh.sh").write_text("#!/usr/bin/env bash\necho refresh\n")
+            secret = home / "private.txt"
+            secret.write_text("TOPSECRET_TOKEN_12345\n")
+            (gen / "check_v5.py").symlink_to(secret)
+            (home / ".config/crss").mkdir(parents=True)
+            bus = root / "bus"
+            (bus / "bin").mkdir(parents=True)
+            posted = root / "posted.jsonl"
+            (bus / "bin/coordination_bus_cli.py").write_text(
+                "import json, sys\nopen(%r, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n" % str(posted))
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            captured = root / "claude-stdin.txt"
+            claude = bin_dir / "claude"
+            claude.write_text("#!/usr/bin/env bash\ncat > %s\necho findings-ok\n" % captured)
+            claude.chmod(0o755)
+            script = root / "fable_review.sh"
+            text = SCRIPT.read_text()
+            marker = "BUS=/home/agents/agent-host-chat-control"
+            self.assertIn(marker, text)
+            script.write_text(text.replace(marker, "BUS=%s" % bus))
+            script.chmod(0o755)
+            env = dict(os.environ, HOME=str(home), PATH="%s:%s" % (bin_dir, os.environ["PATH"]))
+            proc = subprocess.run([str(script), "reviewer"], env=env, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertIn("refusing symlinked or non-regular input", proc.stdout)
+            self.assertFalse(captured.exists())
+            self.assertNotIn("TOPSECRET_TOKEN_12345", posted.read_text())
+            self.assertFalse((home / ".config/crss/fable-ledger.md").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
