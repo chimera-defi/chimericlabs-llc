@@ -3,9 +3,9 @@ export const TABLES = {
   runs: { name: 'Runs', file: '../data/swarm_daily.csv', dims: ['provider', 'billing', 'model', 'job_type', 'day'], measures: ['jobs', 'good_share', 'landed', 'landed_share', 'cost', 'cost_per_landed', 'tokens_out', 'tokens_in', 'run_hours'], defaults: { m: 'landed_share', r: 'provider' }, filters: ['provider', 'model', 'job_type'] },
   failures: { name: 'Failures', file: '../data/swarm_failures.csv', dims: ['cause', 'provider', 'job_type', 'day'], measures: ['jobs'], defaults: { m: 'jobs', r: 'cause' }, filters: ['provider', 'job_type'] },
   speed: { name: 'Speed', file: '../data/swarm_speed.csv', dims: ['provider', 'model', 'route', 'day'], measures: ['tps', 'runs'], defaults: { m: 'tps', r: 'provider' }, filters: ['provider', 'model'] },
-  prices: { name: 'Prices', file: '../data/prices.csv', dims: ['provider', 'model', 'day'], measures: ['in', 'out', 'sum'], defaults: { m: 'sum', r: 'model' }, filters: ['provider', 'model'] },
+  prices: { name: 'Prices', file: '../data/prices.csv', dims: ['provider', 'model', 'kind', 'day'], measures: ['in', 'out', 'sum'], defaults: { m: 'sum', r: 'model', s: 'kind' }, filters: ['provider', 'model'] },
 };
-export const DIM_LABEL = { provider: 'Provider', billing: 'How paid', model: 'Model', job_type: 'Job type', day: 'Day', cause: 'Cause', route: 'Route' };
+export const DIM_LABEL = { provider: 'Provider', billing: 'How paid', model: 'Model', job_type: 'Job type', day: 'Day', cause: 'Cause', route: 'Route', kind: 'Price type' };
 export const MEASURE = {
   jobs: { label: 'Jobs', add: true, fmt: 'int' }, good_share: { label: 'Share that worked', fmt: 'pct', of: 'Jobs' },
   landed: { label: 'Builds landed', add: true, fmt: 'int' }, landed_share: { label: 'Share of builds landed', fmt: 'pct', of: 'Builds' },
@@ -47,14 +47,14 @@ const NORMAL = {
   runs: r => ({ day: r.date, provider: r.provider, billing: r.billing, model: r.model, job_type: r.job_type, jobs: num(r.jobs), good: num(r.good_jobs), builds: num(r.builds), landed: num(r.landed_builds), minutes: num(r.run_minutes), tokens_out: num(r.tokens_out), tokens_in: num(r.tokens_fresh_in), cost: num(r.cost_usd), basis: r.cost_basis }),
   failures: r => ({ day: r.date, provider: r.provider, job_type: r.job_type, cause: r.cause, jobs: num(r.jobs) }),
   speed: r => ({ day: r.date, provider: r.provider, model: r.model, route: r.route, runs: num(r.runs), tps: num(r.median_tps) }),
-  prices: r => ({ day: r.read_utc.slice(0, 10), read: r.read_utc, provider: r.service, model: r.model, in: num(r.in_usd), out: num(r.out_usd), sum: num(r.in_usd) + num(r.out_usd) }),
+  prices: r => ({ day: r.read_utc.slice(0, 10), read: r.read_utc, provider: r.service, model: r.model, kind: r.kind, in: num(r.in_usd), out: num(r.out_usd), sum: num(r.in_usd) + num(r.out_usd) }),
 };
 
-// Prices keep one read per service, model and day: the latest one that day.
+// Prices keep one read per service, model, type and day: the latest one that day.
 export function latestPerDay(rows) {
   const last = new Map();
   for (const r of rows) {
-    const k = [r.day, r.provider, r.model].join('|');
+    const k = [r.day, r.provider, r.model, r.kind].join('|');
     if (!last.has(k) || r.read > last.get(k).read) last.set(k, r);
   }
   return [...last.values()];
@@ -159,7 +159,7 @@ export function aggregate(rows, state) {
 
 export function defaultState(t) {
   const d = TABLES[t].defaults;
-  return { t, m: d.m, r: d.r, s: '', d: '7', from: '', to: '', p: '', mo: '', j: '', sort: 'value', dir: 'desc', all: '' };
+  return { t, m: d.m, r: d.r, s: d.s || '', d: '7', from: '', to: '', p: '', mo: '', j: '', sort: 'value', dir: 'desc', all: '' };
 }
 
 // Only the choices that differ from the defaults go in the URL, so a cut is short to link.
@@ -174,6 +174,7 @@ export function parseState(search) {
     d: pick('d', ['last', '7', 'all', 'custom']), from: q.get('from') || '', to: q.get('to') || '',
     p: q.get('p') || '', mo: q.get('mo') || '', j: q.get('j') || '', sort: pick('sort', ['value', 'label']), dir: pick('dir', ['asc', 'desc']), all: q.get('all') === '1' ? '1' : '',
   };
+  if (state.s === r) state.s = '';
   return state;
 }
 
@@ -181,7 +182,7 @@ export function stateQuery(state) {
   const base = defaultState(state.t);
   const q = new URLSearchParams();
   if (state.t !== 'runs') q.set('t', state.t);
-  for (const k of Object.keys(base)) if (k !== 't' && state[k] !== base[k] && state[k] !== '') q.set(k, state[k]);
+  for (const k of Object.keys(base)) if (k !== 't' && state[k] !== base[k] && (state[k] !== '' || base[k])) q.set(k, state[k]);
   const s = q.toString();
   return s ? '?' + s : '';
 }

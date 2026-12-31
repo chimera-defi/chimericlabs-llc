@@ -113,6 +113,17 @@ test('prices keep the latest read per service, model and day', () => {
   assert.equal(measureValue('sum', prices), (4.5 + 3) / 2);
 });
 
+test('list prices and best offers stay apart unless asked', () => {
+  const prices = loadTable('prices', `read_utc,service,model,kind,in_usd,out_usd,cached_in_usd,median_discount_pct,offers,sellers,source
+2026-12-05T08:00Z,Svc,m,list,1,9,,,,,u
+2026-12-05T08:00Z,Market,m,best offer,1,1,,,,,u
+`);
+  assert.deepEqual(aggregate(prices, defaultState('prices')).groups.map(g => [g.split, g.value]), [['list', 10], ['best offer', 2]]);
+  assert.equal(parseState('?t=prices&s=').s, '');
+  assert.equal(stateQuery(parseState('?t=prices&s=')), '?t=prices&s=');
+  assert.equal(parseState('?t=prices&r=kind').s, '');
+});
+
 test('URL state: defaults stay out of the query, cuts round-trip, bad values fall back', () => {
   assert.equal(stateQuery(defaultState('runs')), '');
   assert.equal(stateQuery(parseState('?t=runs&m=landed_share&r=provider&d=7')), '');

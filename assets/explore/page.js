@@ -67,6 +67,7 @@ function drawTable(rows) {
   const { m, r, s, all } = state, { fmt, add, of } = MEASURE[m];
   const agg = aggregate(rows, state), list = sortGroups(agg.groups);
   const shown = all ? list : list.slice(0, TOP), total = agg.total;
+  const totals = fmt !== 'price'; // one mean over list prices and best offers says nothing
   const share = v => (add && total && v != null ? ((v / total) * 100).toFixed(1) + '%' : '—');
   const head = key => {
     const on = state.sort === key;
@@ -76,7 +77,7 @@ function drawTable(rows) {
   el('cut-table').innerHTML = `<table class="xt"><caption>${esc(TABLES[state.t].name)}, ${esc(MEASURE[m].label)} by ${esc(dimLabel(state.t, r))}${s ? ' and ' + esc(dimLabel(state.t, s)) : ''}</caption>
 <thead><tr><th scope="col" aria-sort="${ariaSort('label')}">${head('label')}</th>${s ? `<th scope="col">${esc(dimLabel(state.t, s))}</th>` : ''}<th scope="col" class="num" aria-sort="${ariaSort('value')}">${head('value')}</th>${of ? `<th scope="col" class="num">${of}</th>` : ''}${add ? '<th scope="col" class="num">Share of total</th>' : ''}</tr></thead>
 <tbody>${shown.map(g => `<tr><th scope="row">${esc(g.row || '(none)')}</th>${s ? `<td>${esc(g.split || '(none)')}</td>` : ''}<td class="num">${formatValue(g.value, fmt)}</td>${of ? `<td class="num">${formatValue(g.n, 'int')}</td>` : ''}${add ? `<td class="num">${share(g.value)}</td>` : ''}</tr>`).join('')}</tbody>
-<tfoot><tr><th scope="row">All rows in this cut</th>${s ? '<td></td>' : ''}<td class="num">${formatValue(total, fmt)}</td>${of ? `<td class="num">${formatValue(agg.n, 'int')}</td>` : ''}${add ? '<td class="num">100%</td>' : ''}</tr></tfoot></table>`;
+${totals ? `<tfoot><tr><th scope="row">All rows in this cut</th>${s ? '<td></td>' : ''}<td class="num">${formatValue(total, fmt)}</td>${of ? `<td class="num">${formatValue(agg.n, 'int')}</td>` : ''}${add ? '<td class="num">100%</td>' : ''}</tr></tfoot>` : ''}</table>`;
   const more = el('show-all');
   more.hidden = list.length <= TOP;
   more.textContent = all ? `Show the first ${TOP}` : `Show all ${list.length} rows`;
@@ -86,12 +87,13 @@ function drawTable(rows) {
   const csvRows = [
     [dimLabel(state.t, r), ...(s ? [dimLabel(state.t, s)] : []), MEASURE[m].label, ...(of ? [of] : []), ...(add ? ['Share of total'] : [])],
     ...list.map(g => [g.row, ...(s ? [g.split] : []), g.value, ...(of ? [g.n] : []), ...(add ? [share(g.value)] : [])]),
-    ['All rows in this cut', ...(s ? [''] : []), total, ...(of ? [agg.n] : []), ...(add ? ['100%'] : [])],
+    ...(!totals ? [] : [['All rows in this cut', ...(s ? [''] : []), total, ...(of ? [agg.n] : []), ...(add ? ['100%'] : [])]]),
   ];
   csvText = csvRows.map(row => row.map(csvCell).join(',')).join('\n') + '\n';
 }
 
 function render() {
+  for (const [key, col] of [['p', 'provider'], ['mo', 'model'], ['j', 'job_type']]) if (!data[state.t].some(r => r[col] === state[key])) state[key] = '';
   const t = state.t, last = meta[t].last, rows = cutRows(data[t], state, last);
   syncControls();
   el('range').textContent = `${TABLES[t].name}: ${fmtDate(meta[t].first)} to ${fmtDate(last)}.`;
@@ -143,7 +145,7 @@ function cutLinks() {
     ['Why jobs failed', { t: 'failures', m: 'jobs', r: 'cause', d: 'all' }],
     ['Jobs a day by provider', { t: 'runs', m: 'jobs', r: 'day', s: 'provider', d: 'all' }],
     ['Tokens a second by model', { t: 'speed', m: 'tps', r: 'model', d: 'all' }],
-    ['Kimi K3.1 Pro price by service', { t: 'prices', m: 'sum', r: 'provider', mo: 'moonshotai/kimi-k3.1-pro', d: 'all' }],
+    ['Kimi K3.1 Pro price by service', { t: 'prices', m: 'sum', r: 'provider', s: '', mo: 'moonshotai/kimi-k3.1-pro', d: 'all' }],
   ];
   el('cut-links').innerHTML = cuts.map(([label, c]) => `<li><a href="${stateQuery({ ...defaultState(c.t), ...c })}">${esc(label)}</a></li>`).join('');
 }

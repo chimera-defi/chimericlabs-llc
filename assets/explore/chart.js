@@ -37,13 +37,20 @@ export function drawLines(el, xs, series, fmt) {
   const w = Math.max(300, el.clientWidth || 600), h = 260, m = { l: 56, r: 24, t: 12, b: 30 };
   const all = series.flatMap(s => s.points.map(p => p.value).filter(v => v != null));
   const step = niceStep(Math.max(0, ...all) || 1, fmt), top = step * Math.ceil((Math.max(0, ...all) || 1) / step - 1e-9);
-  const x = i => m.l + (xs.length > 1 ? (i / (xs.length - 1)) * (w - m.l - m.r) : (w - m.l - m.r) / 2);
+  const at = xs.map(d => Date.parse(d)), span = at.at(-1) - at[0]; // days sit by date, so a gap in the reads shows
+  const x = i => m.l + (span ? (at[i] - at[0]) / span : 0.5) * (w - m.l - m.r);
   const y = v => h - m.b - ((v ?? 0) / top) * (h - m.t - m.b);
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
   const idx = new Map(xs.map((d, i) => [d, i]));
-  const every = Math.ceil(xs.length / 6);
+  const room = 48; // px between date labels
+  let lastLabel = -Infinity;
   const grid = ticks.map(t => `<line x1="${m.l}" x2="${w - m.r}" y1="${y(t)}" y2="${y(t)}" class="ln-grid"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end" class="ln-tick">${esc(formatValue(t, fmt))}</text>`).join('');
-  const dates = xs.map((d, i) => ((i % every === 0 && xs.length - 1 - i >= every / 2) || i === xs.length - 1 ? `<text x="${x(i)}" y="${h - 8}" text-anchor="middle" class="ln-tick">${esc(d.slice(5))}</text>` : '')).join('');
+  const dates = xs.map((d, i) => {
+    const end = xs.length - 1;
+    if (i !== end && (x(i) - lastLabel < Math.max(room, (w - m.l - m.r) / 6 - 1) || x(end) - x(i) < room)) return '';
+    lastLabel = x(i);
+    return `<text x="${x(i)}" y="${h - 8}" text-anchor="middle" class="ln-tick">${esc(d.slice(5))}</text>`;
+  }).join('');
   const lines = series.map((s, k) => {
     const pts = s.points.filter(p => p.value != null).map(p => ({ ...p, px: x(idx.get(p.x)), py: y(p.value) }));
     const path = pts.length > 1 ? `<polyline points="${pts.map(p => `${p.px},${p.py}`).join(' ')}" fill="none" style="stroke:${color(k)}" stroke-width="2"/>` : '';
