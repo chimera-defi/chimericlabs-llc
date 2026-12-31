@@ -399,32 +399,40 @@ def public_data(data=sw.DATA):
     head = f"{start.day} {start:%B} " if (start.month, start.year) != (end.month, end.year) else f"{start.day} "
     span = f"{sw.DAYS} days from {head.strip()} to {end.day} {end:%B %Y}"
     on = {b: listed([r["provider"] for r in public if r["cost_basis"] == b]) for b in ("used", "even", "floor")}
-    plan_notes = ["A plan is a flat price, not a per-job charge, so its cost depends on how long the allowance lasts. It is worked out for each day and the days are added up."]
+    plan_notes = ["A plan is a flat price, not a per-job charge. So its cost depends on how long the allowance lasts. We work it out each day, then add the days."]
     if on["used"]:
         half = [name for _, name, _, lanes in GROUPS if WEEK_SHARE.get(lanes[0]) == 0.5 and name in on["used"]]
-        week = "A weekly limit counts as 7/30 of the monthly price" + (
-            f", except for {listed(half)}, where a week's limit is half the month's." if half else ".")
-        plan_notes.append(f"Charged for the allowance used: {on['used']}. The cost is the monthly price times the share of the allowance used, from the provider's usage readings. If part of the allowance is never used, the real cost is higher. {week} Where we only recorded that a plan ran out, we split it by tokens.")
+        week = "A weekly limit counts as 7/30 of the monthly price." + (
+            f" The exception is {listed(half)}: there a week's limit is half the month's." if half else "")
+        plan_notes.append(f"Charged for the allowance used: {on['used']}. The cost is the monthly price times the share used. The share comes from the provider's usage readings. If some allowance is never used, the real cost is higher.")
+        plan_notes.append(f"{week} Sometimes we only recorded that a plan ran out. Then we split it by tokens.")
     if on["floor"]:
         one = sum(r["cost_basis"] == "floor" for r in public) == 1
         used = "It used its" if one else "Each used its"
-        plan_notes.append(f"At least: {on['floor']}. {used} allowance faster than an even spread, but our readings do not cover every day. The cost shown is the least it can be, and it is never marked among the lowest.")
+        plan_notes.append(f"At least: {on['floor']}. {used} allowance faster than an even spread. Our readings do not cover every day. The cost shown is the least it can be. It is never marked among the lowest.")
     if on["even"]:
-        plan_notes.append(f"Even spread on some or all days: {on['even']}. Such a day with jobs costs 1/30 of the monthly price, as no reading shows faster use. Other days are charged for the share of the allowance used. The 1/30 assumes the plan lasts the month. We have not shown that it does.")
+        plan_notes.append(f"Even spread on some or all days: {on['even']}. No reading shows faster use on those days. Each such day with jobs costs 1/30 of the monthly price. Other days are charged for the share of allowance used.")
+        plan_notes.append("The 1/30 assumes the plan lasts the month. We have not shown that it does.")
     notes = [
-        f"The window is {span} (UTC). Jobs are counted from their start time. A build counts once per provider, on the day of its first try, so retries do not lower the landed share.",
-        "A good build leaves a commit or a named report. A good review or scan leaves a written verdict. A good plan job finishes without failing.",
+        f"The window is {span} (UTC). Jobs are counted from their start time.",
+        "A build counts once per provider, on the day of its first try. So retries do not lower the landed share.",
+        "A good job left usable work. A good build leaves a commit or a named report. A good review or scan leaves a written verdict. A good planning job finishes without failing.",
         "A landed build was merged into the project's main branch.",
-        "Good jobs per running hour is good jobs divided by the hours that provider's jobs ran.",
+        "Good jobs per running hour divides good jobs by the hours that provider's jobs ran.",
         *(plan_notes if any(on.values()) else []),
-        "Cost per good job is a provider's cost in the window divided by its good jobs. Cost per landed build divides the same cost by landed builds, so it includes reviews and failed jobs.",
-        "Pay-as-you-go and trial cost is the recorded cost, reported or estimated, and counts only jobs that have one. When under half of a provider's jobs have one, the cost shows as not recorded.",
-        f"Keep or drop is judged on builds only. Reviews, scans and plan jobs do not count. Providers with fewer than {MIN_JOBS} builds are not judged.",
-        "Savant and SubQ are counted as one provider. SubQ is paid, but its cost per call is not recorded, so no cost is shown.",
-        f"Writing tok/s is how fast the model writes: output and reasoning tokens divided by the time spent writing them, in replies with no tool call, so the wait for the first token and tool runs are left out. Whole-reply tok/s is output tokens divided by the time of the whole reply, that wait and tool runs included. Both are for the provider's busiest route over the same days: the median of each day, then the middle day weighted by the runs that speed was measured on, blank when fewer than {sw.SPEED_MIN_N} runs were measured.",
+        "Cost per good job is a provider's cost in the window divided by its good jobs.",
+        "Cost per landed build divides the same cost by landed builds. So it includes reviews and failed jobs.",
+        "Pay-as-you-go and trial cost is the recorded cost, reported or estimated. Only jobs with a recorded cost count. If under half of jobs have one, cost shows as not recorded.",
+        f"Keep or drop is judged on builds only. Reviews, scans and planning jobs do not count. Providers with fewer than {MIN_JOBS} builds are not judged.",
+        "Savant and SubQ are counted as one provider. SubQ is paid, but we do not record its cost per call. So no cost is shown.",
+        "Writing tok/s is how fast the model writes. It divides output and reasoning tokens by the time spent writing them.",
+        "Only replies with no tool call count. So the first-token wait and tool runs are left out.",
+        "Whole-reply tok/s divides output tokens by the whole reply time. That includes the wait and tool runs.",
+        "Both speeds use the provider's busiest route over the same days. We take each day's median, then the middle day. Days with more measured runs weigh more.",
+        f"A speed is blank when fewer than {sw.SPEED_MIN_N} runs were measured.",
         f"Providers with fewer than {MIN_JOBS} jobs in the window are left out.",
-        "Providers marked about equal have a cost per landed build so close to the lowest that chance could explain the gap, given how few builds landed (95% level).",
-        "Claude plan jobs and Claude API jobs on models larger than Haiku are not shown.",
+        '"About equal" means a cost per landed build so close to the lowest that chance could explain the gap (95% level).',
+        "Claude plan jobs are not shown. Claude API jobs on models larger than Haiku are not shown.",
     ]
     return {"window": span, "as_of": last, "start": f"{first}T00:00Z", "end": f"{last}T23:59Z", "notes": notes,
             "rows": [{k: r[k] for k in PUBLIC_ROW_KEYS} for r in public], "speeds": speeds}

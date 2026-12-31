@@ -318,35 +318,45 @@ const drawAnswer = (d) => {
   if (!lowest.length) return;
   const kept = d.rows.filter((row) => row.verdict === "Keep");
   const strong = (text) => Object.assign(document.createElement("strong"), { textContent: text });
+  const make = (tag, ...parts) => {
+    const node = document.createElement(tag);
+    node.append(...parts);
+    return node;
+  };
   const plansOn = (basis) => d.rows.filter((row) => row.cost_basis === basis);
   const range = (key) => {
     const [low, high] = [Math.min, Math.max].map((pick) => costText(pick(...lowest.map((row) => row[key]))));
     return low === high ? low : `${low} to ${high}`;
   };
   const even = lowest.filter((row) => row.cost_basis === "even");
-  document.getElementById("answer").replaceChildren(
-    `For anyone choosing a model provider for coding agents: over the ${d.window}, `, strong(listed(lowest)),
-    ` had the cheapest landed builds of the paid providers we keep and could price${lowest.length > 1 ? ". They are about equal: the gaps are too small to rank them" : ""}. A landed build, one we merged, cost `,
-    strong(range("cents_per_landed_build")), ". A good job, one that left usable work, cost ", strong(range("cents_per_good_job")),
-    `.${even.length ? ` For ${listed(even)}, that holds only if the plan lasts the month.` : ""}`);
+  const answer = make("p", "Among paid providers we keep and could price, ", strong(listed(lowest)), " had the cheapest landed builds. ",
+    lowest.length > 1 ? "They are about equal: the gaps are too small to rank them. " : "",
+    "A landed build, one we merged, cost ", strong(range("cents_per_landed_build")), ".",
+    even.length ? ` For ${listed(even)}, that assumes the plan lasts the month.` : "");
+  const terms = make("p", "A good job left usable work, and cost ", strong(range("cents_per_good_job")),
+    `. A provider is a service that ran our jobs. Data: ${d.window}.`);
+  answer.className = "art-lede";
+  document.getElementById("answer").replaceChildren(answer, terms);
 
-  const picks = [];
+  const picks = [], more = [];
   const metered = plansOn("used"), partly = plansOn("floor");
-  if (metered.length) picks.push(["Flat plans: ", `${listed(metered)} ${metered.length > 1 ? "are each charged for the allowance they used" : "is charged for the allowance it used"}, not for ${dayCount(d)} days of a month.`]);
-  for (const row of partly) picks.push([`${row.provider}: `, `our readings do not cover the whole window, so its cost is ${landedCostText(row)} a landed build.`]);
+  const plans = [];
+  if (metered.length) plans.push(`We charge ${listed(metered)} for the allowance used, not for ${dayCount(d)} days of a month.`);
+  if (partly.length) plans.push(`${listed(partly)} ${partly.length > 1 ? "show" : "shows"} only "at least" costs.`);
+  if (plans.length) picks.push(["Plans: ", `A plan is a flat price. ${plans.join(" ")}`]);
+  for (const row of partly) more.push([`${row.provider}: `, `our readings miss part of the window. Its cost is ${landedCostText(row)} a landed build.`]);
   const fastest = kept.reduce((best, row) => row.good_jobs_per_running_hour > best.good_jobs_per_running_hour ? row : best);
-  picks.push(["Speed: ", `${lowest.map((row) => `${row.provider} did ${fmt(row.good_jobs_per_running_hour)}`).join(", ")} good jobs per hour of run time.${lowest.includes(fastest)
-    ? "" : ` Of the providers we keep, ${fastest.provider} did the most, ${fmt(fastest.good_jobs_per_running_hour)}${fastest.cents_per_good_job === null ? "" : `, at ${goodCostText(fastest)} each`}.`}`]);
+  picks.push(["Speed: ", `${lowest.map((row) => `${row.provider} did ${fmt(row.good_jobs_per_running_hour)} good jobs per running hour.`).join(" ")}${lowest.includes(fastest)
+    ? "" : ` ${fastest.provider} did the most we keep: ${fmt(fastest.good_jobs_per_running_hour)}.${fastest.cents_per_good_job === null ? "" : ` Each good job cost ${goodCostText(fastest)}.`}`}`]);
   const free = kept.filter((row) => row.kind === "free");
-  if (free.length) picks.push(["Free: ", `${free.map((row) => `${row.provider} (${fmt(row.land_pct, 0)}%)`).join(" and ")} cleared our bar: at least 20% of builds landed.`]);
-  document.getElementById("picks").replaceChildren(...picks.map(([label, text]) => {
-    const item = document.createElement("li");
-    item.append(strong(label), text);
-    return item;
-  }));
+  if (free.length) picks.push(["Free: ", `${free.length > 2 ? "several free providers" : listed(free)} cleared our bar. At least 20% of builds landed.`]);
+  for (const row of free) more.push([`${row.provider}: `, `free, and ${fmt(row.land_pct, 0)}% of its builds landed.`]);
+  const items = (list) => list.map(([label, text]) => make("li", strong(label), text));
+  document.getElementById("picks").replaceChildren(...items(picks));
+  document.getElementById("picks-more").replaceChildren(...items(more));
 
   const example = lowest[0];
-  document.getElementById("example").textContent = `So ${example.provider} shows ${fmt(example.success_pct, 0)}% success (${fmt(example.good_jobs, 0)} of ${fmt(example.jobs, 0)} jobs) but ${fmt(example.land_pct, 0)}% landed (${fmt(example.build_lands, 0)} of ${fmt(example.build_briefs, 0)} builds).`;
+  document.getElementById("example").textContent = `${example.provider} shows ${fmt(example.success_pct, 0)}% success. That is ${fmt(example.good_jobs, 0)} of ${fmt(example.jobs, 0)} jobs. Yet ${fmt(example.land_pct, 0)}% of its builds landed. That is ${fmt(example.build_lands, 0)} of ${fmt(example.build_briefs, 0)}.`;
 };
 
 const drawTable = (d) => {
@@ -439,7 +449,7 @@ const drawSpeed = (d) => {
   const rows = (d.speeds || []).slice().sort(
     (a, b) => (b.write_tps ?? 0) - (a.write_tps ?? 0) || b.median_tps - a.median_tps || a.provider.localeCompare(b.provider) || a.tier.localeCompare(b.tier));
   if (!rows.length) {
-    speedHost.textContent = "Route speeds are not in this data; the orchestrator regenerates data.json.";
+    speedHost.textContent = "Route speeds are not available right now.";
     return;
   }
   const colourOf = new Map();
@@ -562,6 +572,14 @@ document.addEventListener("focusin", (event) => {
 }, { signal });
 document.addEventListener("focusout", (event) => { if (targetOf(event)) hideTip(); }, { signal });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") hideTip(); }, { signal });
+
+// A contents link to a closed section should open it.
+const openTarget = () => {
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target?.tagName === "DETAILS") target.open = true;
+};
+window.addEventListener("hashchange", openTarget, { signal });
+openTarget();
 
 for (const button of buttons) {
   button.addEventListener("click", () => setMetric(button.dataset.metric), { signal });

@@ -210,7 +210,7 @@ class LaneBench(unittest.TestCase):
         (self.dir / "METERS.md").write_text(f"commandcode weekly=100 reset_weekly={stamp(START + dt.timedelta(days=5))} at={at}\n")
         rows, notes = self.rows_and_notes()
         self.assertEqual((rows["Command Code"]["cost_basis"], rows["Command Code"]["cents_per_good_job"]), ("used", 50.0))
-        self.assertIn("except for Command Code, where a week's limit is half the month's.", notes)
+        self.assertIn("The exception is Command Code: there a week's limit is half the month's.", notes)
 
     def test_meter_note_counts_only_when_it_overlaps_the_window(self):
         for read, basis in ((START - dt.timedelta(days=1), "even"), (UNTIL, "floor")):
