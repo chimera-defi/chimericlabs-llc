@@ -26,6 +26,8 @@ function syncControls() {
   fillSelect(el('c-split'), [['', 'None'], ...t.dims.filter(d => d !== state.r).map(d => [d, dimLabel(state.t, d)])], state.s);
   fillSelect(el('c-days'), Object.entries(DAY_RANGES), state.d);
   el('w-range').hidden = state.d !== 'custom';
+  el('c-from').value = state.from;
+  el('c-to').value = state.to;
   el('l-provider').textContent = dimLabel(state.t, 'provider');
   fillSelect(el('c-provider'), [['', 'All'], ...uniq(rows, 'provider').map(v => [v, v])], state.p);
   fillSelect(el('c-model'), [['', 'All'], ...uniq(rows, 'model').map(v => [v, v])], state.mo);

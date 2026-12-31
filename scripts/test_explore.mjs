@@ -154,6 +154,27 @@ test('CSV cells quote commas and quotes; HTML is escaped', () => {
   assert.equal(esc('<b>&</b>'), '&lt;b&gt;&amp;&lt;/b&gt;');
 });
 
+test('explore page shows the custom from and to dates in its inputs', async () => {
+  const csv = {
+    '../data/swarm_daily.csv': RUNS,
+    '../data/swarm_failures.csv': 'date,provider,job_type,cause,jobs\n2026-12-03,Beta,build,timeout,1\n',
+    '../data/swarm_speed.csv': 'date,provider,model,route,runs,median_tps\n2026-12-03,Alpha,m1,api,5,60\n',
+    '../data/prices.csv': 'read_utc,service,model,kind,in_usd,out_usd\n2026-12-03T08:00Z,Svc,m1,list,1,2\n',
+  };
+  const made = {};
+  const make = id => ({ id, innerHTML: '', textContent: '', hidden: false, value: '', dataset: {}, setAttribute(k, v) { this[k] = v; }, addEventListener() {}, closest() { return null; } });
+  globalThis.document = { getElementById: id => (made[id] ??= make(id)), createElement: () => make('') };
+  globalThis.location = { search: '?d=custom&from=2026-12-02&to=2026-12-03', pathname: '/research/explore/' };
+  globalThis.history = { replaceState() {}, pushState() {} };
+  globalThis.window = { addEventListener() {} };
+  globalThis.fetch = async url => ({ text: async () => csv[url] });
+  await import('../assets/explore/page.js?custom-dates');
+  for (let i = 0; i < 100 && !made.loading.hidden; i++) await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(made.loading.hidden, true);
+  assert.equal(made['c-from'].value, '2026-12-02');
+  assert.equal(made['c-to'].value, '2026-12-03');
+});
+
 test('a line named Other keeps the colour its legend swatch shows', () => {
   const el = { clientWidth: 600 };
   drawLines(el, ['2026-12-01', '2026-12-02'], [
