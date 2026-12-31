@@ -33,7 +33,11 @@ def fetch():
             if not (isinstance(r.get("name"), str) and isinstance(r.get("html_url"), str)
                     and isinstance(r.get("archived"), bool) and isinstance(r.get("fork"), bool)
                     and isinstance(r.get("size"), int) and not isinstance(r.get("size"), bool)
-                    and isinstance(r.get("id"), int) and not isinstance(r.get("id"), bool)):
+                    and isinstance(r.get("id"), int) and not isinstance(r.get("id"), bool)
+                    and (r.get("description") is None or isinstance(r.get("description"), str))
+                    and (r.get("language") is None or isinstance(r.get("language"), str))
+                    and isinstance(r.get("stargazers_count"), int) and not isinstance(r.get("stargazers_count"), bool)
+                    and isinstance(r.get("updated_at"), str)):
                 raise ValueError(f"GitHub returned an unexpected payload on page {page}")
         rows += chunk
         if len(chunk) < 100: break
