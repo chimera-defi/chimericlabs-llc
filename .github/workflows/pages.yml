@@ -66,11 +66,11 @@ jobs:
           uvx --with pillow python scripts/share.py apply _site
           uvx --with pillow python scripts/share.py check _site
 
-       - name: Search-engine markup (canonical, JSON-LD, RSS link, sitemap URLs, feed.xml)
-         run: python3 scripts/found.py apply _site --base https://chimericlabs.xyz --repo .
+      - name: Search-engine markup (canonical, JSON-LD, RSS link, sitemap URLs, feed.xml)
+        run: python3 scripts/found.py apply _site --base https://chimericlabs.xyz --repo .
 
-       - name: Full text of every research page for llms.txt readers
-         run: python3 scripts/build_llms_full.py _site --base https://chimericlabs.xyz/
+      - name: Full text of every research page for llms.txt readers
+        run: python3 scripts/build_llms_full.py _site --base https://chimericlabs.xyz/
 
       - name: Every page is linked from the home page
         run: python3 scripts/check_orphans.py _site
