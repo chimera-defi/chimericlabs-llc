@@ -2,6 +2,7 @@
 import base64
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -155,6 +156,34 @@ class EmptyAndMalformedInput(unittest.TestCase):
             doc = json.loads((hand / "last7.json").read_text())
             self.assertEqual(doc["claude"]["fresh_input"], 59)
             self.assertEqual(doc["codex"]["cached_input"], 12)
+
+    def test_restate_drops_refuses_non_date_daily_max(self):
+        # daily.csv is handoff input and its max date becomes the changelog stamp unchecked: a
+        # formula-looking date must stop the run before changelog.csv is touched, a real ISO day must not.
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            for sub in ("scripts/token-usage", "scripts/data", "research/token-usage", "research/data"):
+                (root / sub).mkdir(parents=True)
+            shutil.copy2(SCRIPTS / "token-usage/restate_drops.py", root / "scripts/token-usage/restate_drops.py")
+            shutil.copy2(SCRIPTS / "safe_write.py", root / "scripts/safe_write.py")
+            (root / "scripts/data/check_data.py").write_text(
+                "#!/usr/bin/env python3\n"
+                "print('FAIL commits_daily.csv: 2026-12-20 fell 100 -> 90 with no \"restated\" changelog entry')\n")
+            script = str(root / "scripts/token-usage/restate_drops.py")
+            log = root / "research/data/changelog.csv"
+            before = "date,section,text\n2026-12-30,gaps,prior note\n"
+            log.write_text(before)
+            daily = root / "research/token-usage/daily.csv"
+            daily.write_text("date,commits_landed\n2026-12-30,5\n=SUM(A1:A2),5\n")
+            p = subprocess.run([sys.executable, script], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("restate_drops:", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual(log.read_text(), before)
+            daily.write_text("date,commits_landed\n2026-12-30,5\n2026-12-31,5\n")
+            p = subprocess.run([sys.executable, script], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("2026-12-31,gaps,", log.read_text())
 
     def test_explainer_copy_without_argument_prints_usage(self):
         p = run("build_explainer_copy.py")
