@@ -12,7 +12,7 @@ PAGES = [
     ('token-usage/ and data.html', 'token-usage/data.json', r'"data_through": *"([^"]+)"'),
     ('building/', 'building/charts-data.json', r'"data_through": *"([^"]+)"'),
     ('lane-bench/', 'lane-bench/data.json', r'"as_of": *"([^"]+)"'),
-    ('routers/ (our own jobs)', 'data/swarm_daily.csv', LAST_ROW),
+    ('routers/, agent-swarm-speed/ (jobs)', 'data/swarm_daily.csv', LAST_ROW),
     ('routers/, inference-prices/ (prices)', 'data/prices.csv', LAST_ROW),
     ('agent-swarm-map/', 'agent-swarm-map/data/flow.js', r'"as_of": *"([^"]+)"'),
 ]
