@@ -1,6 +1,6 @@
 {
  "source_repo": "https://github.com/chimera-defi/blood-finetune",
- "source_commit": "d20070c375ecc952e491290b7839500f6889dd8a",
+ "source_commit": "98ff5520f92e4f5656339f939b54282546a80133",
  "base_name": "Inkling 2 Small",
  "teacher_name": "DeepSeek V4.1 Flash",
  "rl_started": "28 December",
@@ -9,6 +9,13 @@
   "of": 300,
   "before": 47,
   "control": 110,
+  "source": "SCORES.md"
+ },
+ "rlt": {
+  "once": 139,
+  "think": 184,
+  "base_think": 85,
+  "of": 300,
   "source": "SCORES.md"
  },
  "posts": [
