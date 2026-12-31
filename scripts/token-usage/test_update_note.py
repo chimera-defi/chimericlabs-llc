@@ -35,7 +35,7 @@ class T(unittest.TestCase):
         weekly = "date,week_reset,percent_used,sampled_at\n2026-11-26,2026-11-30T00:00:00+00:00,50,2026-11-26 15:00:00\n"
         p = run(["2026-11-25", "2026-11-26"], ["2026-11-25", "2026-11-26"], weekly, dict(os.environ, TZ="America/New_York"))
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertIn("Weekly limit: 50% used, read 2026-11-26 15:00:00 UTC.", p.note["sections"]["changes"])
+        self.assertIn("Weekly limit: 50% used. Read 2026-11-26 15:00:00 UTC.", p.note["sections"]["changes"])
 
     def test_recovered_split_around_first_measured_day(self):
         recovered = lambda d, v: dict(row(d), tokens_claude=str(v), claude_token_status="recovered")
