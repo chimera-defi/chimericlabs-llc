@@ -200,7 +200,7 @@ def named_fable_models(names, counts_by_path):
         return out
     for n in names:
         tail = n.replace("claude-", "", 1)
-        if not tail:
+        if tail in ("", "fable"):  # a bare name would match every project whose path has "fable" in it
             continue
         for entry in entries:
             if tail not in entry:

@@ -186,7 +186,11 @@
  "retired": {
   "names": {},
   "keys": {
-   "todo": "internal research to-dos; kept off the public data file (scan test, review 14 Dec 2026)"
+   "todo": "internal research to-dos; kept off the public data file (scan test, review 14 Dec 2026)",
+   "monthlyCAD": "kept in research/data/subscription_runs.csv",
+   "quota": "kept in research/data/subscription_runs.csv",
+   "attempts": "kept in research/data/dispatchbench_attempts.csv",
+   "bench": "kept in research/data/dispatchbench_attempts.csv (source)"
   }
  },
  "fields": {

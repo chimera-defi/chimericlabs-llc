@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="/games/es/between-our-hands.js"></script><script src="/games/es.js"></script>
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="credits" content="Original characters and performances from the Jin Lake wedding. Shore ambience and field effects from A Light for You, made for the game with Sound. Adapted for Between Our Hands.">
@@ -19,6 +19,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #trouble button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #foyer h1{font-size:clamp(2rem,7.45vmin,5.75rem);letter-spacing:-.03em;font-weight:400;margin:1.3rem 0 .45rem}
 #foyer p{font-size:clamp(1rem,3vmin,1.52rem);margin:.27em 0;line-height:1.4;color:#ffe8b7}
+#foyer small{font:400 .82rem/1.4 system-ui}#foyer small a{color:#ffc981;text-underline-offset:.2em}
 #hint{position:fixed;top:max(86px,14%);left:50%;transform:translateX(-50%);pointer-events:none;color:#f5e1ba;background:#0816289e;padding:.4rem .8rem;border-radius:.35rem;white-space:nowrap;margin:0;font:14px system-ui}
 svg{width:min(14rem,40vw,35vh);overflow:visible}
 progress{display:block;margin:auto;margin-top:1.55rem;width:min(17rem,62vw);height:3px;appearance:none;border:0;background:#0a1a2e}
@@ -64,6 +65,7 @@ body.visitor{--bar:calc(clamp(36px,6.2vmin,47px) + env(safe-area-inset-top,0px))
   </svg>
   <h1>Between Our Hands</h1>
   <p>Sail to a pier. Light a lantern with a catch.</p>
+  <p><small>Inspired by <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener noreferrer">the wedding OpenAI’s agents held</a></small></p>
   <progress id="loading" max="1" value="0" aria-label="Launching the skiff"></progress>
  </div>
 </section>

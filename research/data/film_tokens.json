@@ -223,6 +223,14 @@
       "cache_read": 64669663,
       "weighted": 8338356.3,
       "records": 558
+    },
+    "2026-12-31": {
+      "fresh_input": 8,
+      "output": 785,
+      "cache_write": 37854,
+      "cache_read": 157878,
+      "weighted": 54434.8,
+      "records": 4
     }
   },
   "groups": {
@@ -235,12 +243,12 @@
       "records": 14313
     },
     "ghibli": {
-      "fresh_input": 8064,
-      "output": 3243256,
-      "cache_write": 17195007,
-      "cache_read": 365813600,
-      "weighted": 43630474.6,
-      "records": 3557
+      "fresh_input": 8072,
+      "output": 3244041,
+      "cache_write": 17232861,
+      "cache_read": 365971478,
+      "weighted": 43684909.4,
+      "records": 3561
     },
     "video bench": {
       "fresh_input": 0,
@@ -252,14 +260,14 @@
     }
   },
   "overall": {
-    "fresh_input": 39594,
-    "output": 16244146,
-    "cache_write": 74055904,
-    "cache_read": 1922260136,
-    "weighted": 193669279.55,
-    "records": 17870
+    "fresh_input": 39602,
+    "output": 16244931,
+    "cache_write": 74093758,
+    "cache_read": 1922418014,
+    "weighted": 193723714.35,
+    "records": 17874
   },
-  "records": 17870,
+  "records": 17874,
   "first_day": "2026-11-20",
-  "last_day": "2026-12-30"
+  "last_day": "2026-12-31"
 }

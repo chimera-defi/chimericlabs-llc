@@ -9,73 +9,73 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-12-31",
+ "data_through": "2027-01-01",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 9482,
-   "pct": 14.5
+   "n": 12498,
+   "pct": 18.4
   },
   {
    "colour": "var(--data-2)",
    "label": "Wallet Radar",
-   "n": 4121,
-   "pct": 6.3
+   "n": 4188,
+   "pct": 6.2
   },
   {
    "colour": "var(--data-3)",
-   "label": "Trading tools",
-   "n": 3312,
-   "pct": 5.1
+   "label": "This site",
+   "n": 3398,
+   "pct": 5.0
   },
   {
    "colour": "var(--data-4)",
-   "label": "This site",
-   "n": 3176,
+   "label": "Trading tools",
+   "n": 3368,
    "pct": 4.9
   },
   {
    "colour": "var(--data-5)",
    "label": "Agent skills",
-   "n": 2322,
-   "pct": 3.6
+   "n": 2396,
+   "pct": 3.5
   },
   {
    "colour": "var(--data-6)",
    "label": "crss",
-   "n": 2123,
+   "n": 2179,
    "pct": 3.2
   },
   {
    "colour": "var(--data-7)",
    "label": "DispatchBench",
-   "n": 2028,
+   "n": 2094,
    "pct": 3.1
   },
   {
    "colour": "var(--data-8)",
    "label": "eth2-quickstart",
    "n": 1695,
-   "pct": 2.6
+   "pct": 2.5
   },
   {
    "colour": "var(--data-9)",
    "label": "Experiments monorepo",
    "n": 1092,
-   "pct": 1.7
+   "pct": 1.6
   },
   {
    "colour": "var(--data-effort-medium)",
    "label": "Other public",
    "n": 1776,
-   "pct": 2.7
+   "pct": 2.6
   },
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 34144,
-   "pct": 52.3
+   "n": 33275,
+   "pct": 49.0
   }
  ],
  "months": [
@@ -167,8 +167,15 @@
    "days": 31,
    "days_in_month": 31,
    "month": "2026-12",
-   "n": 46877
+   "n": 49171
+  },
+  {
+   "days": 1,
+   "days_in_month": 31,
+   "month": "2027-01",
+   "n": 394
   }
  ],
- "total": 65271
+ "since": "October 2025",
+ "total": 67959
 }

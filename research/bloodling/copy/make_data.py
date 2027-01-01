@@ -14,6 +14,7 @@ here = pathlib.Path(__file__).parent
 old = here / "data.json"
 kept = json.loads(check_input(old).read_text()) if old.exists() else {}
 rl = kept.get("rl")
+rlt = kept.get("rlt")
 posts = kept.get("posts") or [{"label": x, "url": None} for x in ("Launch post", "Follow-up post", "X article")]
 repo = pathlib.Path(sys.argv[1])
 read = lambda f: (repo / f).read_text()
@@ -95,6 +96,7 @@ data = {
     "teacher_name": "DeepSeek V4.1 Flash",
     "rl_started": "28 December",
     "rl": rl,
+    "rlt": rlt,
     "posts": posts,
     "n": n,
     "passes": passes,

@@ -4,6 +4,7 @@ import csv, datetime, html, io, json, os, re, sqlite3, subprocess, sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import swarm_window as sw
 from safe_write import check_input, sqlite_uri, write_text
 HOME = os.path.expanduser("~")
 SWARM = os.environ.get("SWARM_DIR", "/home/agents/.sessions/launcher-ledger/swarm")
@@ -341,8 +342,12 @@ def opencode_tokens(acc, db_path, bucket=week_of, by_model=False):
     if not os.path.isfile(db_path): return
     con = sqlite3.connect(sqlite_uri(db_path), uri=True)
     try:
-        for model, t0, ti, to, tr, cr, cw, cost in con.execute(
-                "select model, time_created, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write, cost from session"):
+        try:
+            rows = con.execute(
+                "select model, time_created, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write, cost from session").fetchall()
+        except sqlite3.DatabaseError:
+            return
+        for model, t0, ti, to, tr, cr, cw, cost in rows:
             try: m = json.loads(model or "{}")
             except Exception: continue
             mid = f'{m.get("providerID", "")}/{m.get("id", "")}'
@@ -703,6 +708,58 @@ def table(headings, body, ident=""):
 def unattributed_table(rows):
     body = [[r["week"], fmt(r["swarm_commits"]), fmt(r["unattributed_swarm_commits"]), fmt(r["unattributed_share"], "pct")] for r in rows]
     return table(["Week", "Delegated commits", "Unattributed commits", "Unattributed share"], body, "delegate-yield-unattributed")
+SWARM_PROVIDER_LANE = {"Devin": "Devin", "Grok": "Grok", "Codex": "Codex", "Savant + SubQ": "SubQ", "Claude API (Haiku)": "Claude Haiku"}
+def swarm_lane(r):
+    """(lane, model) of a row of research/data/swarm_daily.csv; lane is None when this table has no lane for it."""
+    model_id = r["model"]
+    if (r["provider"], model_id) == ("Fireworks", "auto"): model_id = "deepseek-v4.1-flash"   # Fireworks Auto is DeepSeek, as for commits
+    model = "" if model_id == "not recorded" else model_of_id(model_id)
+    lane = SWARM_PROVIDER_LANE.get(r["provider"]) or opencode_lane(model_id)
+    if lane == "DeepSeek" and r["billing"] == "free": lane, model = "DeepSeek free", model + " Free"
+    return lane, model
+def set_costs(out, daily=None):
+    """Set cost_usd of each table row from the swarm export, by the cost rule of scripts/swarm_window.py: priced rows only,
+    blank when under half of the jobs are priced. Returns the export's (first day, last day), or None without one."""
+    daily = sw.table("swarm_daily.csv") if daily is None else daily
+    cells = [(*swarm_lane(r), week_of(r["date"]), r) for r in daily]
+    for row in out:
+        if row["lane"] == "Unattributed": continue
+        model = row["model"] or ""
+        picked = [r for lane, m, week, r in cells if lane and (row["lane"] == "All lanes" or (lane, m) == (row["lane"], model))
+                  and row["week"] in ("total", week)]
+        priced = [r for r in picked if r["cost_usd"]]
+        known = priced and 2 * sum(int(r["jobs"]) for r in priced) >= sum(int(r["jobs"]) for r in picked)
+        row["cost_usd"] = round(sum(float(r["cost_usd"]) for r in priced), 4) if known else None
+    return (min(r["date"] for r in daily), max(r["date"] for r in daily)) if daily else None
+def cost_heading(span):
+    day = lambda iso: f"{int(iso[8:])} {datetime.date.fromisoformat(iso):%b}"
+    return f"Run cost, {day(span[0])} to {day(span[1])}" if span else "Cost"
+def recost(csv_path, page):
+    """Rewrite the cost column of the published delegate_yield.csv and of the two yield tables on the data page."""
+    daily = sw.table("swarm_daily.csv")
+    if not daily or not os.path.isfile(csv_path): return page
+    out = rows(csv_path)
+    span = set_costs(out, daily)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=COLS, lineterminator="\n"); w.writeheader()
+    for r in out: w.writerow({k: ("" if r[k] is None else r[k]) for k in COLS})
+    write_text(csv_path, buf.getvalue())
+    by_key = {(r["lane"], r["model"] or "n/a", r["week"]): r["cost_usd"] for r in out}
+    def table_of(ident, key):
+        def one(m):
+            head = re.sub(r"<th>(?:Cost|Run cost[^<]*|Swarm cost[^<]*)(?=<th>)", lambda _: "<th>" + cost_heading(span), m.group(1))
+            body = m.group(2).split("<tr>")
+            for i, tr in enumerate(body[1:], 1):
+                c = tr.split("<td>")[1:]
+                k = key([html.unescape(x) for x in c])
+                if k not in by_key: continue
+                parts = tr.split("<td>")
+                parts[7] = fmt(by_key[k], "usd")
+                body[i] = "<td>".join(parts)
+            return head + "<tr>".join(body) + m.group(3)
+        return lambda text: re.sub(rf'(<table id="{ident}">.*?<tbody>)(.*?)(</table>)', one, text, count=1, flags=re.S)
+    page = table_of("delegate-yield", lambda c: (c[1], c[2], "total"))(page)
+    return table_of("delegate-yield-weekly", lambda c: (c[0], c[1], c[2]))(page)
 def merge_into(dst, a):
     for k in FIELDS:
         if k == "cost": add(dst, "cost", a["cost"] if a["cost_known"] else None)
@@ -745,6 +802,7 @@ def main():
         "lane": "Unattributed", "model": "", "week": r["week"], "swarm_commits": r["swarm_commits"],
         "unattributed_swarm_commits": r["unattributed_swarm_commits"], "unattributed_share": r["unattributed_share"]}
         for r in unattributed_weekly]
+    span = set_costs(ranked + weekly + [total_row])
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=COLS, lineterminator="\n"); w.writeheader()
     for r in ranked + weekly + unattributed_rows + [total_row]: w.writerow({k: ("" if r[k] is None else r[k]) for k in COLS})
@@ -753,7 +811,7 @@ def main():
     json.dump({"lanes": ranked, "weekly": weekly, "total": total_row, "rv": rv, "unattributed": unattributed,
                "unattributed_weekly": unattributed_weekly}, jbuf, indent=1); jbuf.write("\n")
     write_text(out_json, jbuf.getvalue())
-    heads = ["Rank", "Lane", "Model", "Calls", "Runs", "Tokens", "Cost", "Commits produced", "Landed", "Lines added", "Test/format only", "Quality landed", "PRs merged", "No-commit runs", "Share runs with commit", "Share branches landed", "Tokens per quality-landed commit", "Tokens per merged PR", "Flag"]
+    heads = ["Rank", "Lane", "Model", "Calls", "Runs", "Tokens", cost_heading(span), "Commits produced", "Landed", "Lines added", "Test/format only", "Quality landed", "PRs merged", "No-commit runs", "Share runs with commit", "Share branches landed", "Tokens per quality-landed commit", "Tokens per merged PR", "Flag"]
     def cells(r, week=False):
         base = [r["lane"], r["model"] or "n/a", r["week"]] if week else [r["rank"] if r["rank"] is not None else "n/a", r["lane"], r["model"] or "n/a"]
         return base + [fmt(r["calls"]), fmt(r["runs"]), fmt(r["tokens"], "tokens"), fmt(r["cost_usd"], "usd"), fmt(r["commits_produced"]),

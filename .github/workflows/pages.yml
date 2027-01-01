@@ -69,6 +69,9 @@ jobs:
       - name: Search-engine markup (canonical, JSON-LD, RSS link, sitemap URLs, feed.xml)
         run: python3 scripts/found.py apply _site --base https://chimericlabs.xyz --repo .
 
+      - name: Full text of every research page for llms.txt readers
+        run: python3 scripts/build_llms_full.py _site --base https://chimericlabs.xyz/
+
       - name: Every page is linked from the home page
         run: python3 scripts/check_orphans.py _site
 
@@ -80,6 +83,19 @@ jobs:
         with:
           name: page-hashes
           path: page-hashes.txt
+
+      - name: Restore re-encoded media cache
+        uses: actions/cache@v4
+        with:
+          path: .pages-media-cache
+          key: pages-media-${{ hashFiles('scripts/shrink_media.py') }}-${{ github.run_id }}
+          restore-keys: |
+            pages-media-${{ hashFiles('scripts/shrink_media.py') }}-
+
+      - name: Shrink large media copies in the site artifact
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          python3 scripts/shrink_media.py _site --cache-dir .pages-media-cache
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

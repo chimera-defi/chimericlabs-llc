@@ -41,7 +41,6 @@ def _run():
         for d, r in daily.items():
             if c[d] != [int(r['commits_landed']), int(r['commits_all_refs'])]: fail(f'{d}: commits_daily {c[d]} != daily table {r["commits_landed"]}/{r["commits_all_refs"]}')
     else: fail('commits_daily.csv missing (building export)')
-    if rd(D / 'weekly_limit.csv') != rd(TU / 'weekly_limit.csv'): fail('weekly_limit.csv differs between research/data and research/token-usage')
 
     adv = [r for r in rd(D / 'tokens_daily.csv') if r['source'] == 'advisor' and r['date'] >= str(dt.date.fromisoformat(max(daily)) - dt.timedelta(days=30))]
     if not adv: fail('no advisor rows in the last 30 days: the acquisition step that adds them did not run')

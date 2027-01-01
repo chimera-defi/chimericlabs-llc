@@ -16,6 +16,10 @@ refuse_symlink_path() {
 }
 refuse_symlink_path "$SRC"
 
+if [ "$PART" = all ]; then   # a failed half does not stop the other
+  rc=0; bash "$0" tokens || rc=$?; bash "$0" map || rc=$?; exit "$rc"
+fi
+
 if [ "$PART" != map ]; then
   [ -d "$SRC" ] || gh repo clone "$GH" "$SRC"
   git -C "$SRC" pull -q --ff-only
@@ -37,6 +41,6 @@ fi
 if [ "$PART" != tokens ]; then
   WEEKLY="$HOME/workspace/agent-swarm-map/weekly.sh"
   refuse_symlink_path "$WEEKLY"
-  bash "$WEEKLY"
+  bash -l "$WEEKLY"   # a login shell, as swarm-map-weekly.service runs it
 fi
 python3 "$SRC/scripts/page_dates.py"

@@ -23,7 +23,7 @@ CSV, PAGE = REPO / 'research/data/prices.csv', REPO / 'research/meshproof/data.j
 COLS = ['read_utc', 'service', 'model', 'kind', 'in_usd', 'out_usd', 'cached_in_usd', 'median_discount_pct', 'offers', 'sellers', 'source']
 KIMI = 'moonshotai/kimi-k3.1-pro'
 # models followed on both OpenRouter (list price) and the Surplus market (best offer)
-MODELS = [KIMI, 'anthropic/claude-opus-5.6', 'anthropic/claude-opus-5.5', 'anthropic/claude-sonnet-5.6', 'anthropic/claude-sonnet-5.5',
+MODELS = [KIMI, 'anthropic/claude-opus-5.6', 'anthropic/claude-opus-5.5', 'anthropic/claude-sonnet-5.6', 'anthropic/claude-sonnet-5.5', 'anthropic/claude-haiku-5.5',
           'openai/gpt-6.3-astra', 'openai/gpt-6.2-sol', 'google/gemini-4-neon', 'google/gemini-4-argon',
           'qwen/qwen4-35b-a3b', 'z-ai/glm-5.2', 'deepseek/deepseek-v4.1-flash-1214']
 SCAPE = 'https://llmscape.com/models/moonshotai/kimi-k3.1-pro/'
@@ -142,9 +142,11 @@ def apply():
             p['price'] = {**{k: v for k, v in (p.get('price') or {}).items() if k == 'variant'}, 'in': i, 'out': o,
                           'date': r['read_utc'][:10], 'time': r['read_utc'][11:16], 'src': r['source'], 'currency': 'USD'}
     known = {row['model'] for key in ('prices', 'crossovers') for row in data[key]}
-    data['prices'] += [{'model': m} for m in MODELS if m not in known]
+    data['prices'] += [{'model': m} for m in MODELS if m not in known and ('OpenRouter', m) in last and ('Surplus', m) in last]
     for key in ('prices', 'crossovers'):
         for row in data[key]:
+            if ('OpenRouter', row['model']) not in last or ('Surplus', row['model']) not in last:
+                continue
             a, b = last[('OpenRouter', row['model'])], last[('Surplus', row['model'])]
             row.update(listUSD=pair(a), offerUSD=pair(b), medianDiscountPct=float(b['median_discount_pct']), offers=int(b['offers']), sellers=int(b['sellers']))
     data['catalogUTC'] = last[('Surplus', KIMI)]['read_utc'].replace('T', ' ').rstrip('Z')

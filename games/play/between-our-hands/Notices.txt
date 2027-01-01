@@ -5,6 +5,7 @@ Original characters and performances from the Jin Lake wedding.
 Shore ambience and field effects from A Light for You, made for the game with Sound. Adapted for Between Our Hands.
 Made with Systole 0.3.0 by Timur Turatbekov and Blood 0.0.23.
 Set in Liberation Serif and Liberation Sans.
+Inspired by the wedding OpenAI’s agents held: https://openai.com/index/surprising-agent-behavior-in-eim1/
 
 https://github.com/gensprite-org/systole
 

@@ -10,6 +10,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import delegate_yield  # noqa: E402
 from safe_write import check_input, write_text  # noqa: E402
 
 PROVIDER_NAMES = {
@@ -414,6 +416,7 @@ def main():
         delegate, delegate_weeks = read_delegate(csv_path)
         page, count = inject(page, data, delegate, delegate_weeks)
         page = share_filter_edits(page)
+        page = delegate_yield.recost(csv_path, page)
         write_text(html_path, page)
     except (OSError, ValueError, KeyError, TypeError, IndexError, ZeroDivisionError, csv.Error) as error:
         raise SystemExit(f"provider_model_toggle: {error}") from None

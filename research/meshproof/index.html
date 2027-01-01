@@ -73,7 +73,13 @@
 <header class="art-head">
 <p class="fl-label">Research · <time datetime="2026-12-14">14 Dec 2026</time> · on behalf of ChimericLabs</p>
 <h1>MeshProof: pay-per-job AI inference</h1>
-<p class="art-lede">MeshProof is a peer-to-peer market for AI answers, built for Base. A buyer pays per job in USDC, and each voucher names the request and the model it pays for. It runs end to end on a local chain and on forks of Base, Base Sepolia, OP Mainnet and Arbitrum One.</p>
+<p class="art-lede">For anyone paying per AI job on-chain instead of per token.</p>
+<p class="answer">MeshProof is a peer-to-peer market for AI answers, built for Base: a buyer pays per job in USDC, and each voucher names the request and the model it pays for.</p>
+<ul>
+<li>A buyer deposits USDC once. Each job adds a signed voucher, and the provider redeems them in batches.</li>
+<li>The router picks the cheapest active provider by default, or the lowest latency, or one by name.</li>
+<li>It runs end to end on a local chain and on forks of Base, Base Sepolia, OP Mainnet and Arbitrum One.</li>
+</ul>
 <div class="stats" role="list">
 <div class="stat" role="listitem"><b>20–42%</b><span>batch gas, as a share of single claims</span></div>
 <div class="stat" role="listitem"><b>4 of 4</b><span>chains passed both checks</span></div>
@@ -236,6 +242,8 @@
 </div>
 
 </article>
+<p class="fl-label">Related research</p>
+<nav class="art-crumb" aria-label="Related research"><a href="../inference-prices/">Inference prices compared</a><a href="../routers/">Inference routers and providers compared</a><a href="../wren/">Wren: our own Claude Duet</a></nav>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
 <a href="https://x.com/intent/post?text=MeshProof%3A%20pay-per-job%20AI%20inference&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fmeshproof%2F" target="_blank" rel="noopener noreferrer">Share on X</a>

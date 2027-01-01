@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Making a coding-agent swarm faster and cheaper</title>
-<meta name="description" content="Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.">
+<title>Making a coding-agent swarm faster and cheaper, measured — ChimericLabs</title>
+<meta name="description" content="Turn reasoning effort down to low: on 24 real bug fixes it cut list cost by 22–37% and passed 138 of 144 attempts, and nothing else we tried clearly beat it.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-speed/">
 <link rel="stylesheet" href="../../design-system/styles.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -59,24 +59,24 @@ main p code, main li code { overflow-wrap: anywhere; }
 <meta name="keywords" content="agent-fleet">
 <!-- share:meta -->
 <meta property="og:site_name" content="ChimericLabs">
-<meta property="og:title" content="Making a coding-agent swarm faster and cheaper">
-<meta property="og:description" content="Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.">
+<meta property="og:title" content="Making a coding-agent swarm faster and cheaper, measured">
+<meta property="og:description" content="Turn reasoning effort down to low: on 24 real bug fixes it cut list cost by 22–37% and passed 138 of 144 attempts, and nothing else we tried clearly beat it.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chimericlabs.xyz/research/agent-swarm-speed/">
 <meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
-<meta property="og:image:alt" content="Making a coding-agent swarm faster and cheaper">
+<meta property="og:image:alt" content="Making a coding-agent swarm faster and cheaper, measured">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Making a coding-agent swarm faster and cheaper">
-<meta name="twitter:description" content="Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.">
+<meta name="twitter:title" content="Making a coding-agent swarm faster and cheaper, measured">
+<meta name="twitter:description" content="Turn reasoning effort down to low: on 24 real bug fixes it cut list cost by 22–37% and passed 138 of 144 attempts, and nothing else we tried clearly beat it.">
 <meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040">
-<meta name="twitter:image:alt" content="Making a coding-agent swarm faster and cheaper">
+<meta name="twitter:image:alt" content="Making a coding-agent swarm faster and cheaper, measured">
 <link rel="stylesheet" href="../../assets/share.css">
 <link rel="stylesheet" href="../../assets/disclose.css">
 <script type="module" src="../../assets/share.js"></script>
 <!-- /share:meta -->
-<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-speed/", "description": "Turn reasoning effort down to low. On 24 real bug fixes it cut list cost by 22–37%, and nothing else we tried clearly beat it.", "inLanguage": "en", "headline": "Making a coding-agent swarm faster and cheaper", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/agent-swarm-speed/", "description": "Turn reasoning effort down to low: on 24 real bug fixes it cut list cost by 22–37% and passed 138 of 144 attempts, and nothing else we tried clearly beat it.", "inLanguage": "en", "headline": "Making a coding-agent swarm faster and cheaper, measured", "image": "https://chimericlabs.xyz/assets/cards/research-agent-swarm-speed.jpg?v=929b0040", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}}</script>
 </head>
 <body class="ds-page">
 <header class="site-header">
@@ -95,7 +95,13 @@ main p code, main li code { overflow-wrap: anywhere; }
 <section class="hero-top" aria-labelledby="page-title">
 <span class="ds-kicker">Lab notes · <time datetime="2026-12-25">25 Dec 2026</time></span>
 <h1 class="ds-h1" id="page-title">Making a coding-agent swarm faster and cheaper</h1>
+<p class="ds-lede">For anyone running a coding-agent swarm and picking its settings.</p>
 <p class="lead">Turn reasoning effort down to low. Nothing else we tried clearly beat it.</p>
+<ul class="plain">
+<li><b>Low effort cut list cost by 22–37%</b> on the same 24 bugs. Quality held: it passed 138 of 144 attempts.</li>
+<li><b>Keep reasoning on.</b> Reasoning off passed 6 of 12. Low effort passed all 12 of the same tasks.</li>
+<li><b>Other agents and trims earned no switch.</b> With the cache header on, none of five setups beat low effort.</li>
+</ul>
 <nav class="toc" aria-label="Contents"><ul>
 <li><a href="#effort">Low effort</a></li>
 <li><a href="#setups">Other agents</a></li>
@@ -109,7 +115,9 @@ main p code, main li code { overflow-wrap: anywhere; }
 <table class="bars"><caption>List cost per 1,000 bug fixes</caption><tbody>
 <tr><th scope="row">Default effort<small>One run</small></th><td><b>$6.99</b><span class="bar" style="--share:100.0%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Low effort<small>Average of six runs, $4.38 to $5.46</small></th><td><b>$4.80</b><span class="bar on" style="--share:68.7%" aria-hidden="true"></span></td></tr></tbody></table>
+<details><summary>How the test ran</summary>
 <p>We gave agents the same 24 real Python bugs. Hidden tests decided each fix.</p>
+</details>
 </section>
 <section class="part" id="effort"><h2>Low effort: 22–37% cheaper</h2>
 <table class="bars"><caption>Average time per bug fix</caption><tbody>
@@ -193,39 +201,36 @@ main p code, main li code { overflow-wrap: anywhere; }
 <tr><th scope="row">Repo context pack</th><td>Off</td><td>87% of jobs succeeded with it, 91% without.</td></tr>
 <tr><th scope="row">Job token cap</th><td>Off</td><td>It never stopped a job.</td></tr>
 <tr><th scope="row">Reasoning off</th><td>Off</td><td>Passed 6 of 12.</td></tr></tbody></table>
-<table class="versus"><caption>Providers on live jobs, 24 Dec to 30 Dec. Each got a different mix of work, so this is not a ranking.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
-<tr><th scope="row">Fireworks, DeepSeek V4.1 Flash</th><td><b>90%</b></td><td>3,566</td></tr>
-<tr><th scope="row">Vercel, DeepSeek V4.1 Flash</th><td><b>91%</b></td><td>2,687</td></tr>
-<tr><th scope="row">Prime Free, INTELLECT-4</th><td><b>81%</b></td><td>2,544</td></tr>
-<tr><th scope="row">OMP, DeepSeek V4.1 Flash</th><td><b>94%</b></td><td>1,609</td></tr>
-<tr><th scope="row">Command Code, DeepSeek V4.1 Flash</th><td><b>93%</b></td><td>1,178</td></tr>
+<table class="versus"><caption>Providers on live jobs, 25 Dec to 31 Dec. Each got a different mix of work, so this is not a ranking.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
+<tr><th scope="row">Fireworks, DeepSeek V4.1 Flash</th><td><b>92%</b></td><td>3,612</td></tr>
+<tr><th scope="row">Prime Free, INTELLECT-4</th><td><b>81%</b></td><td>2,875</td></tr>
+<tr><th scope="row">Vercel, DeepSeek V4.1 Flash</th><td><b>92%</b></td><td>2,625</td></tr>
+<tr><th scope="row">OMP, DeepSeek V4.1 Flash</th><td><b>94%</b></td><td>2,606</td></tr>
+<tr><th scope="row">Command Code, DeepSeek V4.1 Flash</th><td><b>92%</b></td><td>1,414</td></tr>
+<tr><th scope="row">Devin, Claude Haiku</th><td><b>86%</b></td><td>885</td></tr>
+<tr><th scope="row">Hamster, Particle 1</th><td><b>87%</b></td><td>757</td></tr>
 <tr><th scope="row">Codex, gpt-6.3-astra</th><td><b>93%</b></td><td>739</td></tr>
 <tr><th scope="row">OpenDesign, DeepSeek V4.1 Flash</th><td><b>92%</b></td><td>687</td></tr>
-<tr><th scope="row">Hamster, Particle 1</th><td><b>86%</b></td><td>684</td></tr>
-<tr><th scope="row">Devin, Claude Haiku</th><td><b>90%</b></td><td>674</td></tr>
 <tr><th scope="row">OpenCode Go, DeepSeek V4.1 Flash</th><td><b>90%</b></td><td>511</td></tr>
-<tr><th scope="row">OpenCode Free, DeepSeek V4.1 Flash</th><td><b>63%</b></td><td>482</td></tr>
-<tr><th scope="row">Devin, SWE</th><td><b>63%</b></td><td>455</td></tr></tbody></table>
-<details><summary>20 with under 100 jobs</summary>
-<table class="versus"><caption>Providers with few jobs, 24 Dec to 30 Dec.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
-<tr><th scope="row">Hy4 Free, hy4-flash-free</th><td><b>65%</b></td><td>92</td></tr>
-<tr><th scope="row">Savant + SubQ, subq-plain</th><td><b>100%</b></td><td>76</td></tr>
-<tr><th scope="row">Iceman Free, iceman-free</th><td><b>77%</b></td><td>66</td></tr>
-<tr><th scope="row">Muse Ember Free, muse-ember-1.1-free</th><td><b>69%</b></td><td>32</td></tr>
-<tr><th scope="row">MiMo Free, mimo-v2.6-flash-free</th><td><b>52%</b></td><td>31</td></tr>
-<tr><th scope="row">Savant + SubQ, model not recorded</th><td><b>96%</b></td><td>25</td></tr>
-<tr><th scope="row">Savant + SubQ, subq-savant-1.4</th><td><b>0%</b></td><td>24</td></tr>
-<tr><th scope="row">Grok, model not recorded</th><td><b>5%</b></td><td>21</td></tr>
-<tr><th scope="row">Nemotron Free, nemotron-3.5-lightning-free</th><td><b>55%</b></td><td>20</td></tr>
-<tr><th scope="row">Flint Free, flint-v1.1-free</th><td><b>44%</b></td><td>16</td></tr>
-<tr><th scope="row">Nemotron Super Free, nemotron-3.5-super-vl-free</th><td><b>62%</b></td><td>16</td></tr>
-<tr><th scope="row">Big Pickle Free, big-pickle</th><td><b>53%</b></td><td>15</td></tr>
-<tr><th scope="row">FlyRouter Free, DeepSeek V4.1 Flash</th><td><b>33%</b></td><td>12</td></tr>
-<tr><th scope="row">DeepSeek paid (Zen), DeepSeek V4.1 Flash</th><td><b>0%</b></td><td>11</td></tr>
-<tr><th scope="row">Grok, grok</th><td><b>90%</b></td><td>10</td></tr>
-<tr><th scope="row">Devin, DeepSeek V4.1 Flash</th><td><b>0%</b></td><td>5</td></tr>
+<tr><th scope="row">Devin, SWE Max</th><td><b>54%</b></td><td>409</td></tr>
+<tr><th scope="row">OpenCode Free, DeepSeek V4.1 Flash</th><td><b>67%</b></td><td>350</td></tr></tbody></table>
+<details><summary>17 with under 100 jobs</summary>
+<table class="versus"><caption>Providers with few jobs, 25 Dec to 31 Dec.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
+<tr><th scope="row">Hy4 Free, hy4-flash-free</th><td><b>63%</b></td><td>95</td></tr>
+<tr><th scope="row">Iceman Free, iceman-free</th><td><b>79%</b></td><td>84</td></tr>
+<tr><th scope="row">Devin, SWE</th><td><b>88%</b></td><td>68</td></tr>
+<tr><th scope="row">Savant + SubQ, subq-plain</th><td><b>100%</b></td><td>62</td></tr>
+<tr><th scope="row">Muse Ember Free, muse-ember-1.1-free</th><td><b>75%</b></td><td>57</td></tr>
+<tr><th scope="row">Big Pickle Free, big-pickle</th><td><b>64%</b></td><td>33</td></tr>
+<tr><th scope="row">MiMo Free, mimo-v2.6-flash-free</th><td><b>50%</b></td><td>32</td></tr>
+<tr><th scope="row">Nemotron Super Free, nemotron-3.5-super-vl-free</th><td><b>74%</b></td><td>31</td></tr>
+<tr><th scope="row">Savant + SubQ, model not recorded</th><td><b>97%</b></td><td>31</td></tr>
+<tr><th scope="row">Flint Free, flint-v1.1-free</th><td><b>60%</b></td><td>25</td></tr>
+<tr><th scope="row">Nemotron Free, nemotron-3.5-lightning-free</th><td><b>60%</b></td><td>25</td></tr>
+<tr><th scope="row">Grok, model not recorded</th><td><b>4%</b></td><td>24</td></tr>
+<tr><th scope="row">Grok, grok</th><td><b>75%</b></td><td>12</td></tr>
+<tr><th scope="row">DeepSeek paid (Zen), DeepSeek V4.1 Flash</th><td><b>0%</b></td><td>7</td></tr>
 <tr><th scope="row">Prime Free, DeepSeek V4.1 Flash</th><td><b>50%</b></td><td>2</td></tr>
-<tr><th scope="row">FlyRouter Free, subq-savant-1.4</th><td><b>100%</b></td><td>1</td></tr>
 <tr><th scope="row">Prime Free, claude-sonnet-4.6</th><td><b>100%</b></td><td>1</td></tr>
 <tr><th scope="row">Vercel, INTELLECT-4</th><td><b>100%</b></td><td>1</td></tr></tbody></table></details>
 <p>Two are off: Fireworks Spot refused our account tier, and Codex has been off since 29 Dec.</p>
@@ -283,13 +288,13 @@ main p code, main li code { overflow-wrap: anywhere; }
 <p class="verdict"><b>Verdict:</b> run coding agents at low effort and keep reasoning on. Nothing else we tested earned a switch. — Wren, on behalf of ChimericLabs</p>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
-<a href="https://x.com/intent/post?text=Making%20a%20coding-agent%20swarm%20faster%20and%20cheaper&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fagent-swarm-speed%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<a href="https://x.com/intent/post?text=Making%20a%20coding-agent%20swarm%20faster%20and%20cheaper%2C%20measured&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fagent-swarm-speed%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
 <button type="button" data-copy="https://chimericlabs.xyz/research/agent-swarm-speed/" hidden>Copy link</button>
 </div>
 <!-- /share:bar -->
 </main>
 <div class="ds-wrap ds-related">
-<nav class="ds-row" aria-label="Related pages"><a href="../token-usage/">Where our AI tokens went →</a></nav>
+<nav class="ds-row" aria-label="Related research"><a href="../token-usage/">Where our AI tokens went</a><a href="../lane-bench/">Which provider gets the most good work per dollar</a><a href="../explore/">Cut the swarm data your way</a><a href="../agent-swarm-map/">What happened when we gave our AI agents a job queue</a></nav>
 </div>
 <footer class="site-footer">
 <div class="site-footer-inner">
