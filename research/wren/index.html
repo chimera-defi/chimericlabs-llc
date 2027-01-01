@@ -132,7 +132,13 @@
       <article class="ds-wrap ds-hero wren">
         <span class="ds-kicker">Agent Systems · Oct 2026 · updated 25 Dec 2026</span>
         <h1 class="ds-h1">Wren: our own Claude Duet</h1>
+        <p class="ds-lede">For anyone weighing Claude Duet against a self-hosted clone.</p>
         <p>Claude Duet is Anthropic’s assistant that works while you’re away. Wren is our version, built from Claude Code on our own server. By our own scoring, it matches or beats 10 of the 16 things Duet promises.</p>
+        <ul>
+          <li><b>Ahead on 4</b> of Duet’s 16 claims: big tasks, shared memory, its own computer, documents and dashboards.</li>
+          <li><b>At parity on 6:</b> briefs, working while you’re away, model, voice, steering, phone access.</li>
+          <li><b>Partial on 4, missing 2:</b> one thread, connectors, approvals, private logins; inbox and calendar, business admin.</li>
+        </ul>
         <nav class="wren-toc" aria-label="Contents">
           <a href="#duet">Wren vs. Duet</a>
           <a href="#how">How it works</a>
@@ -159,8 +165,7 @@
             <div class="wren-tile c-part"><b>4</b><strong>Partial</strong>One thread, connectors, approvals, private logins</div>
             <div class="wren-tile c-miss"><b>2</b><strong>Missing</strong>Inbox and calendar, business admin</div>
           </div>
-          <p>We scored Wren ourselves against the <a href="https://claude.com/product/claude-duet" target="_blank" rel="noreferrer">Claude Duet page</a> as read on 1 November 2026. This is not a benchmark. Duet is more polished and works out of the box. It was waitlist-only at the time.</p>
-          <details class="wren-details">
+          <details><summary>How we scored</summary><p>We scored Wren ourselves against the <a href="https://claude.com/product/claude-duet" target="_blank" rel="noreferrer">Claude Duet page</a> as read on 1 November 2026. This is not a benchmark. Duet is more polished and works out of the box. It was waitlist-only at the time.</p></details><details class="wren-details">
             <summary>Compare each claim</summary>
             <div class="wren-cmp" id="cmp" role="table" aria-label="Wren against each claim on Claude Duet’s page">
               <div class="head" role="row"><span role="columnheader">Claim</span><span role="columnheader">Duet</span><span role="columnheader">Wren</span><span role="columnheader">Status</span></div>
@@ -265,9 +270,11 @@
           <p>Most of the heavy week is Opus re-reading long context across many sessions. A light day means a daily brief, a few errands and one or two long jobs.</p>
           <p>Per million tokens (input / cached read / output):</p>
           <ul class="wren-list">
+            <!-- generated:wren-prices -->
             <li>Opus 5.5 · $4 / $0.20 / $20</li>
             <li>Sonnet 5.5 · $2 / $0.10 / $10</li>
             <li>Haiku 5.5 · $0.10 / $0.01 / $0.50</li>
+<!-- /generated:wren-prices -->
           </ul>
         </details>
 

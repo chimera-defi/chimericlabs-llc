@@ -411,6 +411,8 @@ class MeshProof(unittest.TestCase):
                     "research/meshproof/checklist.json", "research/meshproof/index.html",
                     "research/routers/index.html", "research.html", "index.html", "llms.txt",
                     "research/data/prices.csv", "research/inference-prices/index.html", "research/data/subscription_runs.csv", "research/data/dispatchbench_attempts.csv", "research/data/swarm_daily.csv", "research/data/swarm_failures.csv", "research/data/swarm_speed.csv",
+                    "research/wren/index.html", "research/lane-bench/index.html", "research/lane-bench/lane_bench.tsv",
+                    "research/claudefolio/index.html", "research/token-usage/daily.csv",
                     "scripts/swarm_window.py"):
             dst = root / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
