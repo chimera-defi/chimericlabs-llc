@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 globalThis.self = globalThis;
+globalThis.top = {};
 globalThis.location = {search: '?lang=es', pathname: '/games/play/night-ferry/games/The-Pileup.html', hash: ''};
 globalThis.sessionStorage = {getItem: () => null, setItem() {}};
 globalThis.MutationObserver = class { observe() {} };
