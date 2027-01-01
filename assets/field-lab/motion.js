@@ -64,7 +64,9 @@ if (cv && cx && cv.parentElement) {
     const sync = () => {
       cancelAnimationFrame(raf);
       control.hidden = reduce.matches;
-      if (!visible || document.hidden || reduce.matches || paused || !ps) return;
+      if (!visible || document.hidden || !ps) return;
+      if (dirty) { dirty = false; draw(performance.now()); }
+      if (reduce.matches || paused) return;
       last = performance.now();
       raf = requestAnimationFrame(step);
     };
@@ -81,11 +83,12 @@ if (cv && cx && cv.parentElement) {
     document.addEventListener('visibilitychange', sync);
     reduce.addEventListener('change', sync);
   };
-  let visible = false;
+  let visible = false, dirty = false;
   size(); arm();
   addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { size(); arm(); draw(performance.now()); }, 150); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     col = { mint: token('--band-mint'), acc: token('--accent'), line: token('--band-line') };
-    if (visible) draw(performance.now());
+    if (visible && !document.hidden) draw(performance.now());
+    else dirty = true;
   });
 }

@@ -95,6 +95,25 @@ class TestErrorFamilies(unittest.TestCase):
             ])
 
 
+    def test_non_regular_transcript_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = os.path.join(tmp, 'projects', 'demo')
+            home = os.path.join(tmp, 'home')
+            out = os.path.join(tmp, 'out.csv')
+            os.makedirs(proj)
+            os.makedirs(home)
+            os.mkfifo(os.path.join(proj, 'pipe.jsonl'))
+            write_jsonl(os.path.join(proj, 'a.jsonl'), [{
+                'type': 'user',
+                'timestamp': '2026-12-01T10:00:00Z',
+                'message': {'role': 'user', 'content': [
+                    {'type': 'tool_result', 'tool_use_id': 'u1', 'is_error': True, 'content': 'boom'},
+                ]},
+            }])
+            env = dict(os.environ, CLAUDE_PROJECTS=os.path.join(tmp, 'projects'), HOME=home, TOKEN_USAGE_SRC=tmp)
+            res = subprocess.run([sys.executable, SCRIPT, out], env=env, capture_output=True, text=True, check=True, timeout=10)
+            self.assertEqual(res.stdout.strip(), f'1 rows, 1 errors, 1 files -> {out}')
+
     def test_urls_are_one_family(self):
         sys.path.insert(0, HERE)
         from error_families import normalise

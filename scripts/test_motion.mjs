@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const source = readFileSync(new URL('../assets/field-lab/motion.js', import.meta.url), 'utf8');
 
 function load({reduced = false, hidden = false, width = 400, height = 200, canvas = true, dpr = 2, hasContext = true} = {}) {
-  const handlers = {window: new Map(), document: new Map(), reduce: [], observer: null};
+  const handlers = {window: new Map(), document: new Map(), reduce: [], scheme: [], observer: null};
   const timers = new Map(), frames = new Map();
   let nextId = 1, now = 1000, rect = {width, height}, drawn = 0, transforms = 0, control;
   const parent = {append(el) { control = el; }};
@@ -45,7 +45,7 @@ function load({reduced = false, hidden = false, width = 400, height = 200, canva
   };
   const ctx = {
     document, devicePixelRatio: dpr,
-    matchMedia: (q) => (q.includes('prefers-reduced-motion') ? reduce : {matches: false, addEventListener() {}}),
+    matchMedia: (q) => (q.includes('prefers-reduced-motion') ? reduce : {matches: false, addEventListener(type, fn) { if (type === 'change') handlers.scheme.push(fn); }}),
     getComputedStyle: () => ({
       getPropertyValue: (name) => (['--band-mint', '--accent', '--band-line'].includes(name) ? `var(${name})` : ''),
     }),
@@ -72,6 +72,7 @@ function load({reduced = false, hidden = false, width = 400, height = 200, canva
     setRect(w, h) { rect = {width: w, height: h}; },
     setHidden(v) { document.hidden = v; },
     setReduced(v) { reduce.matches = v; for (const fn of handlers.reduce) fn({matches: v}); },
+    colorScheme() { for (const fn of handlers.scheme) fn({matches: true}); },
     observer(isIntersecting) { handlers.observer.cb([{isIntersecting}]); },
     resize() { handlers.window.get('resize')(); },
     runTimers() { const pending = [...timers.values()]; timers.clear(); for (const t of pending) t.fn(); },
@@ -121,6 +122,13 @@ assert.equal(m.canvasWidth(), 1000, 'resize updates the backing store');
 assert.equal(m.canvasHeight(), 600);
 assert.equal(m.transforms, 2);
 assert.equal(m.drawn, 3, 'resize redraws the static frame');
+
+const theme = load({reduced: true});
+assert.equal(theme.drawn, 1);
+theme.colorScheme();
+assert.equal(theme.drawn, 1, 'off-screen color-scheme change waits until the canvas is visible');
+theme.observer(true);
+assert.equal(theme.drawn, 2, 'showing a reduced-motion canvas applies the pending theme change');
 
 const empty = load({canvas: false});
 assert.equal(empty.pendingFrames(), 0);

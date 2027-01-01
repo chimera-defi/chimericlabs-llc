@@ -58,8 +58,12 @@ def parse(path):
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else sys.exit('usage: error_families.py OUT_CSV')
+    if os.path.isdir(out):
+        sys.exit(f'error_families: {out} is a directory')
     root = os.path.expanduser(os.environ.get('CLAUDE_PROJECTS', '~/.claude/projects'))
-    paths = [p for p in transcripts(root) if is_inside(root, p)]
+    if not os.path.isdir(root):
+        sys.exit(f'error_families: CLAUDE_PROJECTS {root} is not a directory')
+    paths = [p for p in transcripts(root) if is_inside(root, p) and os.path.isfile(p)]
     total = collections.Counter()
     for c in map_files('error_families', paths, parse):
         if c:
