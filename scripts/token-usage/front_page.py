@@ -133,7 +133,7 @@ def weekly_totals(path, claude_from="0000"):
         v = weeks.get(monday) or dict.fromkeys([k for k, _, _ in WEEK_COLUMNS] + ["others"], 0)
         present = monday in weeks
         out.append({"week": monday.isoformat(), **v, "gap": monday in gaps or not present,
-                    "unmeasured": {k: present and unmeasured[monday][k] == days[monday] for k in ("claude", "codex")}})
+                    "unmeasured": {k: not present or unmeasured[monday][k] == days[monday] for k in ("claude", "codex")}})
         monday += datetime.timedelta(days=7)
     early = sum(int(float(r.get("tokens_claude") or 0)) for r in rows if r["date"] < claude_from)
     return {"weeks": out, "last_date": last_date.isoformat(), "claude_early": early,

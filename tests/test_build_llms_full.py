@@ -46,6 +46,21 @@ class BuildLlmsFull(unittest.TestCase):
             self.assertNotIn("Moved: Demo", out)
             self.assertNotIn("play", out)
 
+    def test_refuses_symlinked_output_outside_site(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            (root / "research" / "demo").mkdir(parents=True)
+            (root / "research" / "demo" / "index.html").write_text(
+                "<html><head><title>Demo</title><meta name=\"description\" content=\"d\"></head><body>hi</body></html>",
+                encoding="utf-8")
+            outside = Path(tmp) / "outside.txt"
+            outside.write_text("untouched\n", encoding="utf-8")
+            (root / "llms-full.txt").symlink_to(outside)
+            p = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_llms_full.py"), str(root),
+                                "--base", "https://example.test/"], capture_output=True, text=True)
+            self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertEqual(outside.read_text(encoding="utf-8"), "untouched\n")
+
 
 if __name__ == "__main__":
     unittest.main()

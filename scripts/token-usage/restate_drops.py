@@ -41,8 +41,18 @@ for m in drops:
     if not m: continue
     w.writerow([last, 'gaps', f'Restated: commits on {m[1]} fell. Old count {m[2]}, new count {m[3]}.'])
 sep = '' if not existing or existing.endswith('\n') else '\n'
+rows = buf.getvalue()
+first = existing.splitlines()[0] if existing.splitlines() else ''
 try:
-    write_text(changelog, existing + sep + buf.getvalue())
-except (OSError, ValueError) as error:
+    fields = next(csv.reader([first]), None) or []
+except csv.Error:
+    sys.exit('restate_drops: changelog header unreadable')
+if [f.strip() for f in fields] != ['date', 'section', 'text']:
+    head = io.StringIO()
+    csv.writer(head, lineterminator='\n').writerow(['date', 'section', 'text'])
+    rows = head.getvalue() + rows
+try:
+    write_text(changelog, existing + sep + rows)
+except (OSError, ValueError, csv.Error) as error:
     sys.exit(f'restate_drops: {error}')
 print(f'restate_drops: added {len(drops)} restated row(s) dated {last}')

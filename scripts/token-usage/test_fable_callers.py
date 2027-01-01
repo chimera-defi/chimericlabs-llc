@@ -67,6 +67,15 @@ class FableFixtures(unittest.TestCase):
             counts = fable.named_fable_models(["claude-demo-fable", "claude-fable"], {str(path): {"sonnet-5-5": 3}})
         self.assertEqual(counts, {"sonnet-5-5": 3})
 
+    def test_bare_fable_name_does_not_claim_unrelated_projects(self):
+        project = self.tr / "-home-agents-workspace-ghibli-fable-work"
+        project.mkdir()
+        path = project / "session.jsonl"
+        path.touch()
+        with patch.object(fable, "TR", str(self.tr)):
+            counts = fable.named_fable_models(["fable"], {str(path): {"opus-5-5": 4}})
+        self.assertEqual(counts, {})
+
     def test_merge_reuse_keeps_newer_existing_traffic(self):
         out, data = self.base / "out.json", self.base / "data.json"
         old = {"built": "2026-12-19", "invocations_by_model": {}}

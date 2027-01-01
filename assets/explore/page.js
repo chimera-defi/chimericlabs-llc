@@ -79,7 +79,7 @@ function drawTable(rows) {
   el('cut-table').innerHTML = `<table class="xt"><caption>${esc(TABLES[state.t].name)}, ${esc(MEASURE[m].label)} by ${esc(dimLabel(state.t, r))}${s ? ' and ' + esc(dimLabel(state.t, s)) : ''}</caption>
 <thead><tr><th scope="col" aria-sort="${ariaSort('label')}">${head('label')}</th>${s ? `<th scope="col">${esc(dimLabel(state.t, s))}</th>` : ''}<th scope="col" class="num" aria-sort="${ariaSort('value')}">${head('value')}</th>${of ? `<th scope="col" class="num">${of}</th>` : ''}${add ? '<th scope="col" class="num">Share of total</th>' : ''}</tr></thead>
 <tbody>${shown.map(g => `<tr><th scope="row">${esc(g.row || '(none)')}</th>${s ? `<td>${esc(g.split || '(none)')}</td>` : ''}<td class="num">${formatValue(g.value, fmt)}</td>${of ? `<td class="num">${formatValue(g.n, 'int')}</td>` : ''}${add ? `<td class="num">${share(g.value)}</td>` : ''}</tr>`).join('')}</tbody>
-${totals ? `<tfoot><tr><th scope="row">All rows in this cut</th>${s ? '<td></td>' : ''}<td class="num">${formatValue(total, fmt)}</td>${of ? `<td class="num">${formatValue(agg.n, 'int')}</td>` : ''}${add ? '<td class="num">100%</td>' : ''}</tr></tfoot>` : ''}</table>`;
+${totals ? `<tfoot><tr><th scope="row">All rows in this cut</th>${s ? '<td></td>' : ''}<td class="num">${formatValue(total, fmt)}</td>${of ? `<td class="num">${formatValue(agg.n, 'int')}</td>` : ''}${add ? `<td class="num">${total ? '100%' : '—'}</td>` : ''}</tr></tfoot>` : ''}</table>`;
   const more = el('show-all');
   more.hidden = list.length <= TOP;
   more.textContent = all ? `Show the first ${TOP}` : `Show all ${list.length} rows`;
@@ -89,7 +89,7 @@ ${totals ? `<tfoot><tr><th scope="row">All rows in this cut</th>${s ? '<td></td>
   const csvRows = [
     [dimLabel(state.t, r), ...(s ? [dimLabel(state.t, s)] : []), MEASURE[m].label, ...(of ? [of] : []), ...(add ? ['Share of total'] : [])],
     ...list.map(g => [g.row, ...(s ? [g.split] : []), g.value, ...(of ? [g.n] : []), ...(add ? [share(g.value)] : [])]),
-    ...(!totals ? [] : [['All rows in this cut', ...(s ? [''] : []), total, ...(of ? [agg.n] : []), ...(add ? ['100%'] : [])]]),
+    ...(!totals ? [] : [['All rows in this cut', ...(s ? [''] : []), total, ...(of ? [agg.n] : []), ...(add ? [total ? '100%' : '—'] : [])]]),
   ];
   csvText = csvRows.map(row => row.map(csvCell).join(',')).join('\n') + '\n';
 }

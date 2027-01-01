@@ -104,7 +104,11 @@ def has_later_frame(source):
 def lines(path):
     with open(path, 'rb') as source:
         if path.endswith('.zst'):
-            with subprocess.Popen(['zstd', '-dc'], stdin=source, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+            try:
+                proc = subprocess.Popen(['zstd', '-dc'], stdin=source, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            except FileNotFoundError:
+                raise RuntimeError('zstd failed on a transcript (zstd not found)') from None
+            with proc:
                 yielded = False
                 for raw in proc.stdout:
                     yielded = True

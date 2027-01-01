@@ -81,6 +81,13 @@ test('splits past the colours are recounted as Other, with nothing lost', () => 
   assert.equal(aggregate(cut.rows, st({ m: 'jobs', r: 'day', s: 'provider' })).groups.find(g => g.split === 'Other').value, 15);
 });
 
+test('a split named Other keeps one Other series when smaller splits fold', () => {
+  const rows = [50, 40, 30, 20, 10, 5].map((jobs, i) => ({ ...runs[0], provider: i === 1 ? 'Other' : 'P' + i, jobs }));
+  const cut = foldSplits(rows, st({ m: 'jobs', r: 'day', s: 'provider' }));
+  assert.deepEqual(cut.names, ['P0', 'P2', 'P3', 'P4', 'Other']);
+  assert.equal(aggregate(cut.rows, st({ m: 'jobs', r: 'day', s: 'provider' })).groups.find(g => g.split === 'Other').value, 45);
+});
+
 test('day windows: last day, 7 days, all, and from/to', () => {
   assert.equal(addDays('2026-12-01', -1), '2026-11-30');
   assert.deepEqual(dayWindow(st({ d: 'last' }), last), { from: '2026-12-03', to: '2026-12-03' });
