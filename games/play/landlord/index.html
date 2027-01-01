@@ -190,7 +190,7 @@ paint();
 function pattern(){
  let u='<svg xmlns="http://www.w3.org/2000/svg" width="260mm" height="130mm" viewBox="0 0 260 130"><rect width="260" height="130" fill="white"/>';
  function d(i,path){return 'M'+path.map(([x,z])=>(10+L*i+x).toFixed(3)+' '+(82-z).toFixed(3)).join('L')+'Z'}
- let roof=[],letters='';
+ let roof=[],letters='',holesN=parts.reduce((n,p)=>n+p.holes.length,0),tr=s=>self.ES_TR?self.ES_TR(s):s;
  for(let i=0;i<N;i++){
   let p=parts[i],body=d(i,p.body),holes=p.holes.map(h=>d(i,h)).join('');
   roof.push(...p.roof.map(([x,z])=>[x+i*L,z]));
@@ -205,8 +205,8 @@ function pattern(){
   }
  }
  u+='<path class="edge" stroke="#100d0f" stroke-width=".15" fill="none" d="'+d(0,[[0,0],...roof,[N*L,0]])+'"/>';
- u+='<g fill="#15131b" font-family="monospace" font-size="2.8">'+letters+'<text x="10" y="11" font-weight="bold" font-size="5.5">THE LANDLORD    /    ONE SHEET CITY</text><text x="250" y="11" text-anchor="end">CUT TEST     01    /    240 mm</text><text x="10" y="94">Cut the outer line and the 21 white apertures. Leave the yellow windows intact.</text><text x="10" y="100">Fold at the dashed and dotted joins, M for mountain and V for valley. Make each corner 90 degrees.</text><text x="10" y="106">Stand it on its base. Try a distant, level light from 45 degrees to each side. Use a white wall behind it.</text><text x="119" y="117">100 mm scale bar   /   print at actual size</text></g><path d="M10 116h100M10 114v4M110 114v4" stroke="black" stroke-width=".2"/></svg>';
- return u.replace('21 white',parts.reduce((n,p)=>n+p.holes.length,0)+' white')
+ u+='<g fill="#15131b" font-family="monospace" font-size="2.8">'+letters+'<text x="10" y="11" font-weight="bold" font-size="5.5">'+tr('THE LANDLORD    /    ONE SHEET CITY')+'</text><text x="250" y="11" text-anchor="end">'+tr('CUT TEST     01    /    240 mm')+'</text><text x="10" y="94">'+tr('Cut the outer line and the '+holesN+' white apertures. Leave the yellow windows intact.')+'</text><text x="10" y="100">'+tr('Fold at the dashed and dotted joins, M for mountain and V for valley. Make each corner 90 degrees.')+'</text><text x="10" y="106">'+tr('Stand it on its base. Try a distant, level light from 45 degrees to each side. Use a white wall behind it.')+'</text><text x="119" y="117">'+tr('100 mm scale bar   /   print at actual size')+'</text></g><path d="M10 116h100M10 114v4M110 114v4" stroke="black" stroke-width=".2"/></svg>';
+ return u
 }
 let url=URL.createObjectURL(new Blob([pattern()],{type:'image/svg+xml'}));$('flat').src=url;
 $('save').onclick=()=>{let a=document.createElement('a');a.href=url;a.download='landlord-one-sheet.svg';a.click()};
