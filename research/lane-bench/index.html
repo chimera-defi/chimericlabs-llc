@@ -222,6 +222,7 @@
 <caption>Work briefs, sorted by done%. Starts is the sample size, n. Lanes under 20 starts are marked n &lt; 20.</caption>
 <thead><tr><th scope="col">Lane</th><th scope="col">Starts</th><th scope="col">Done%</th><th scope="col">Commit%</th><th scope="col">Landed</th><th scope="col">Median minutes</th><th scope="col">p90 minutes</th></tr></thead>
 <tbody>
+<!-- generated:lane-work -->
 <tr><th scope="row">Haiku <span class="small">n &lt; 20</span></th><td>10</td><td>100%</td><td>100%</td><td>10</td><td>5.8</td><td>10.0</td></tr>
 <tr><th scope="row">Savant Go</th><td>104</td><td>86%</td><td>85%</td><td>42</td><td>9.4</td><td>29.7</td></tr>
 <tr><th scope="row">DeepSeek</th><td>1,215</td><td>85%</td><td>92%</td><td>743</td><td>9.6</td><td>23.3</td></tr>
@@ -231,6 +232,7 @@
 <tr><th scope="row">HY4 free <span class="small">n &lt; 20</span></th><td>14</td><td>0%</td><td>n/a</td><td>0</td><td>n/a</td><td>n/a</td></tr>
 <tr><th scope="row">MiMo free <span class="small">n &lt; 20</span></th><td>12</td><td>0%</td><td>n/a</td><td>0</td><td>n/a</td><td>n/a</td></tr>
 <tr><th scope="row">Grok</th><td>58</td><td>n/a</td><td>n/a</td><td>0</td><td>n/a</td><td>n/a</td></tr>
+<!-- /generated:lane-work -->
 </tbody>
 </table>
 </div>
@@ -243,6 +245,7 @@
 <caption>Review briefs, sorted by done%. Starts is the sample size, n. Lanes under 20 starts are marked n &lt; 20.</caption>
 <thead><tr><th scope="col">Lane</th><th scope="col">Starts</th><th scope="col">Done%</th><th scope="col">Commit%</th><th scope="col">Landed</th><th scope="col">Median minutes</th><th scope="col">p90 minutes</th></tr></thead>
 <tbody>
+<!-- generated:lane-review -->
 <tr><th scope="row">Duet thread <span class="small">n &lt; 20</span></th><td>4</td><td>100%</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
 <tr><th scope="row">DeepSeek</th><td>830</td><td>94%</td><td>n/a</td><td>n/a</td><td>6.4</td><td>20.3</td></tr>
 <tr><th scope="row">Savant Go</th><td>203</td><td>90%</td><td>n/a</td><td>n/a</td><td>7.8</td><td>22.2</td></tr>
@@ -253,6 +256,7 @@
 <tr><th scope="row">HY4 free</th><td>46</td><td>18%</td><td>n/a</td><td>n/a</td><td>3.8</td><td>9.7</td></tr>
 <tr><th scope="row">MiMo free <span class="small">n &lt; 20</span></th><td>10</td><td>12%</td><td>n/a</td><td>n/a</td><td>8.2</td><td>8.2</td></tr>
 <tr><th scope="row">Grok <span class="small">n &lt; 20</span></th><td>1</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+<!-- /generated:lane-review -->
 </tbody>
 </table>
 </div>
@@ -261,10 +265,12 @@
 <section id="findings">
 <h2>What stood out?</h2>
 <ul>
+<!-- generated:lane-findings -->
 <li>DeepSeek landed the most work briefs, 743. Of its runs that finished, failed or timed out, 85% finished.</li>
 <li>The free lanes timed out on 31.6% of work starts. That was 117 of 370.</li>
-<li>Grok bounced on quota on all 59 starts.</li>
-<li>Devin bounced on quota on 57 of 439 starts.</li>
+<li>Grok bounced on quota on all 59 starts (58 work, 1 review).</li>
+<li>Devin bounced on quota on 57 of 439 starts (288 work, 151 review).</li>
+<!-- /generated:lane-findings -->
 </ul>
 </section>
 

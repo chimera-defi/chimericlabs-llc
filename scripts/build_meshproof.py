@@ -6,6 +6,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from datetime import date, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 from html import escape as esc
 from html.parser import HTMLParser
 from pathlib import Path
@@ -712,9 +713,114 @@ def block_quotes():
 </div>"""
 
 
+def wren_prices():
+    """The Claude API price lines on the Wren page, from the latest list row for each model."""
+    latest = {}
+    for r in table('prices.csv'):
+        if (r.get('kind') or '').strip() != 'list':
+            continue
+        model = r['model']
+        if model not in latest or r['read_utc'] >= latest[model]['read_utc']:
+            latest[model] = r
+    def usd(value):
+        n = float(value)
+        return f'{n:.2f}' if n < 1 else f'{n:g}'
+    lines = []
+    for label, model in (('Opus 5.5', 'anthropic/claude-opus-5.5'), ('Sonnet 5.5', 'anthropic/claude-sonnet-5.5'),
+                         ('Haiku 5.5', 'anthropic/claude-haiku-5.5')):
+        r = latest[model]
+        lines.append(f'            <li>{esc(label)} · ${usd(r["in_usd"])} / ${usd(r["cached_in_usd"])} / ${usd(r["out_usd"])}</li>')
+    return lines
+
+
+LANE_LABELS = {'haiku': 'Haiku', 'savantgo': 'Savant Go', 'deepseek': 'DeepSeek', 'savant': 'Savant',
+               'free': 'DeepSeek free', 'devin': 'Devin', 'hy4free': 'HY4 free', 'mimofree': 'MiMo free',
+               'grok': 'Grok', 'duet-thread': 'Duet thread', 'subq': 'SubQ'}
+
+
+def lane_bench_rows(kind):
+    with check_input(repo / 'research/lane-bench/lane_bench.tsv').open(newline='', encoding='utf-8') as f:
+        rows = list(csv.DictReader(f, delimiter='\t'))
+    key = {'work': 'work', 'review': 'rv'}[kind]
+    rows = [r for r in rows if (r.get('kind') or '').strip() == key]
+    def order(r):
+        done = (r.get('done_pct') or '').strip()
+        return (done == '-', -float(done) if done != '-' else 0.0)
+    rows.sort(key=order)
+    def pct(value):
+        value = (value or '').strip()
+        return 'n/a' if value == '-' else f'{value}%'
+    def integer(value):
+        value = (value or '').strip()
+        return 'n/a' if value == '-' else f'{int(value):,}'
+    def minutes(value):
+        value = (value or '').strip()
+        if value == '-':
+            return 'n/a'
+        return f'{(Decimal(value) / Decimal(60)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP):.1f}'
+    lines = []
+    for r in rows:
+        lane = (r.get('lane') or '').strip()
+        label = esc(LANE_LABELS[lane])
+        starts = int((r.get('starts') or '0').strip())
+        if starts < 20:
+            label += ' <span class="small">n &lt; 20</span>'
+        lines.append(f'<tr><th scope="row">{label}</th><td>{starts:,}</td><td>{pct(r.get("done_pct"))}</td>'
+                     f'<td>{pct(r.get("commit_pct"))}</td><td>{integer(r.get("landed"))}</td>'
+                     f'<td>{minutes(r.get("median_s"))}</td><td>{minutes(r.get("p90_s"))}</td></tr>')
+    return lines
+
+
+def lane_findings():
+    with check_input(repo / 'research/lane-bench/lane_bench.tsv').open(newline='', encoding='utf-8') as f:
+        rows = list(csv.DictReader(f, delimiter='\t'))
+    def num(row, key):
+        value = (row.get(key) or '').strip()
+        return 0 if value == '-' else int(value)
+    work = {(r.get('lane') or '').strip(): r for r in rows if (r.get('kind') or '').strip() == 'work'}
+    review = {(r.get('lane') or '').strip(): r for r in rows if (r.get('kind') or '').strip() == 'rv'}
+    top_lane = max(work, key=lambda lane: num(work[lane], 'landed'))
+    top = work[top_lane]
+    lines = [f'<li>{esc(LANE_LABELS[top_lane])} landed the most work briefs, {num(top, "landed"):,}. '
+             f'Of its runs that finished, failed or timed out, {(top.get("done_pct") or "").strip()}% finished.</li>']
+    free = [work[lane] for lane in ('free', 'hy4free', 'mimofree') if lane in work]
+    timeouts = sum(num(r, 'timeouts') for r in free)
+    starts = sum(num(r, 'starts') for r in free)
+    lines.append(f'<li>The free lanes timed out on {100 * timeouts / starts:.1f}% of work starts. '
+                 f'That was {timeouts:,} of {starts:,}.</li>')
+    def quota(lane):
+        w, r = work[lane], review[lane]
+        return (num(w, 'quota') + num(r, 'quota'), num(w, 'starts') + num(r, 'starts'),
+                num(w, 'starts'), num(r, 'starts'))
+    q, total, ws, rs = quota('grok')
+    starts_text = f'all {q} starts' if q == total else f'{q} of {total:,} starts'
+    lines.append(f'<li>Grok bounced on quota on {starts_text} ({ws:,} work, {rs:,} review).</li>')
+    q, total, ws, rs = quota('devin')
+    lines.append(f'<li>Devin bounced on quota on {q} of {total:,} starts ({ws:,} work, {rs:,} review).</li>')
+    return lines
+
+
+def claudefolio_fleet():
+    with check_input(repo / 'research/token-usage/daily.csv').open(newline='', encoding='utf-8') as f:
+        rows = list(csv.DictReader(f))
+    def total(column):
+        return sum(int(float(r.get(column) or 0)) for r in rows if '2026-12-17' <= (r.get('date') or '').strip() <= '2026-12-23')
+    deepseek, claude = total('tokens_deepseek') / 1e9, total('tokens_claude') / 1e9
+    return [f'<p>This fleet table is as of 2 November 2026. Since then, Codex gpt-6.1-terra was last used on 12 December 2026. '
+            f'Claude Opus 5.6 first appears on 21 December 2026. The <a href="../token-usage/data.html#model-weeks">token-usage data</a> '
+            f'records that. In the seven days to 23 December, DeepSeek used {deepseek:.1f}B tokens. Claude used {claude:.1f}B.</p>']
+
+
 prices_page = ROOT.parent / 'inference-prices/index.html'
+wren_page = ROOT.parent / 'wren/index.html'
+lane_bench_page = ROOT.parent / 'lane-bench/index.html'
+claudefolio_page = ROOT.parent / 'claudefolio/index.html'
 PAGE_BLOCKS = {
     prices_page: {'price-lede': block_price_lede, 'quotes': block_quotes, 'subscription': block_subscription_value, 'tests': block_tests},
+    wren_page: {'wren-prices': wren_prices},
+    lane_bench_page: {'lane-work': lambda: lane_bench_rows('work'), 'lane-review': lambda: lane_bench_rows('review'),
+                      'lane-findings': lane_findings},
+    claudefolio_page: {'claudefolio-fleet': claudefolio_fleet},
     page: {'gas': block_gas},
     routers_page: {'answer': block_answer, 'chart': block_chart, 'swarm': block_swarm, 'table': block_table, 'providers': block_providers,
                    'features': block_copy, 'kinds': block_kinds,
