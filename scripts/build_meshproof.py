@@ -785,7 +785,7 @@ def lane_findings():
         rows = list(csv.DictReader(f, delimiter='\t'))
     def num(row, key):
         value = (row.get(key) or '').strip()
-        return 0 if value == '-' else int(value)
+        return 0 if value in ('', '-') else int(value)
     work = {(r.get('lane') or '').strip(): r for r in rows if (r.get('kind') or '').strip() == 'work'}
     review = {(r.get('lane') or '').strip(): r for r in rows if (r.get('kind') or '').strip() == 'rv'}
     top_lane = max(work, key=lambda lane: num(work[lane], 'landed'))
