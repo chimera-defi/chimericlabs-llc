@@ -407,3 +407,51 @@ date,provider,setting,value,jobs
 2026-12-30,Savant + SubQ,speed,standard,4
 2026-12-30,Vercel,effort,low,89
 2026-12-30,Vercel,speed,standard,89
+2026-12-31,Big Pickle Free,effort,provider default,18
+2026-12-31,Big Pickle Free,speed,standard,18
+2026-12-31,Command Code,effort,fast,9
+2026-12-31,Command Code,effort,low,227
+2026-12-31,Command Code,speed,fast,9
+2026-12-31,Command Code,speed,standard,227
+2026-12-31,Devin,effort,max,88
+2026-12-31,Devin,effort,medium,211
+2026-12-31,Devin,effort,provider default,2
+2026-12-31,Devin,speed,standard,301
+2026-12-31,Fireworks,effort,fast,10
+2026-12-31,Fireworks,effort,low,462
+2026-12-31,Fireworks,speed,flex,472
+2026-12-31,Flint Free,effort,provider default,9
+2026-12-31,Flint Free,speed,standard,9
+2026-12-31,Grok,effort,provider default,5
+2026-12-31,Grok,speed,standard,5
+2026-12-31,Hamster,effort,provider default,114
+2026-12-31,Hamster,speed,fast,15
+2026-12-31,Hamster,speed,standard,99
+2026-12-31,Hy4 Free,effort,provider default,3
+2026-12-31,Hy4 Free,speed,standard,3
+2026-12-31,Iceman Free,effort,provider default,18
+2026-12-31,Iceman Free,speed,standard,18
+2026-12-31,MiMo Free,effort,provider default,1
+2026-12-31,MiMo Free,speed,standard,1
+2026-12-31,Muse Ember Free,effort,provider default,25
+2026-12-31,Muse Ember Free,speed,standard,25
+2026-12-31,Nemotron Free,effort,provider default,5
+2026-12-31,Nemotron Free,speed,standard,5
+2026-12-31,Nemotron Super Free,effort,provider default,15
+2026-12-31,Nemotron Super Free,speed,standard,15
+2026-12-31,OMP,effort,fast,25
+2026-12-31,OMP,effort,low,972
+2026-12-31,OMP,speed,fast,25
+2026-12-31,OMP,speed,standard,972
+2026-12-31,OpenCode Free,effort,low,2
+2026-12-31,OpenCode Free,speed,standard,2
+2026-12-31,Prime Free,effort,low,448
+2026-12-31,Prime Free,effort,provider default,19
+2026-12-31,Prime Free,speed,standard,467
+2026-12-31,Savant + SubQ,effort,provider default,6
+2026-12-31,Savant + SubQ,speed,fast,3
+2026-12-31,Savant + SubQ,speed,standard,3
+2026-12-31,Vercel,effort,fast,2
+2026-12-31,Vercel,effort,low,134
+2026-12-31,Vercel,speed,fast,2
+2026-12-31,Vercel,speed,standard,134

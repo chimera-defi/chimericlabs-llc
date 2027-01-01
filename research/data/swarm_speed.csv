@@ -131,3 +131,11 @@ date,provider,model,route,runs,median_tps,p90_tps,write_runs,median_write_tps,p9
 2026-12-30,OpenCode Go,deepseek-v4.1-flash,regular,17,64.6,91.1,16,233.8,3000.0,1.96
 2026-12-30,Prime Free,intellect-4-free,regular,63,84.1,135.2,58,196.0,221.8,0.37
 2026-12-30,Vercel,deepseek-v4.1-flash,regular,18,95.3,115.6,17,189.4,237.6,0.33
+2026-12-31,Command Code,deepseek-v4.1-flash,regular,31,53.8,93.0,28,127.5,252.0,1.56
+2026-12-31,Fireworks,deepseek-v4.1-flash,flex,90,55.7,107.8,85,164.6,369.9,1.45
+2026-12-31,Hy4 Free,hy4-flash-free,regular,1,56.6,56.6,0,,,
+2026-12-31,Iceman Free,iceman-free,regular,4,48.1,50.4,4,60.8,78.6,4.11
+2026-12-31,Nemotron Super Free,nemotron-3.5-super-vl-free,regular,1,75.8,75.8,1,144.3,144.3,17.1
+2026-12-31,OMP,deepseek-v4.1-flash,regular,142,123.1,288.6,131,565.2,891.9,0.52
+2026-12-31,Prime Free,intellect-4-free,regular,46,87.2,147.0,39,200.2,231.1,0.39
+2026-12-31,Vercel,deepseek-v4.1-flash,regular,23,65.0,146.0,22,98.2,458.6,0.39
