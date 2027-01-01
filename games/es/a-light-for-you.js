@@ -3170,9 +3170,23 @@ self.ES_DICT={
 "Photograph": "Foto",
 "“I filmed our whole river.": "“Filmé todo nuestro río.",
 "We’re never in the same frame.”": "Nunca salimos juntas.”",
-"“I filmed our whole river. We’re never in the same frame.”": "“Filmé todo nuestro río. Nunca salimos juntas en la toma.”"
+"“I filmed our whole river. We’re never in the same frame.”": "“Filmé todo nuestro río. Nunca salimos juntas en la toma.”",
+"under": "con licencia",
+"Auto": "Automática"
 },
 "patterns": [
+[
+"^Picture · Light$",
+"Imagen · Ligera"
+],
+[
+"^Picture · Detailed$",
+"Imagen · Detallada"
+],
+[
+"^Picture · Auto$",
+"Imagen · Automática"
+],
 [
 "^Married, year (\\d+)$",
 "Casadas, año $1"
@@ -3263,3 +3277,4 @@ self.ES_DICT={
 ]
 ]
 };
+document.head.append(Object.assign(document.createElement("style"),{textContent:"html[lang=es] a[href*=\"@chimeradefi/undertow\"]{display:none!important}"}));

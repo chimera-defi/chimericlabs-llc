@@ -20,7 +20,6 @@ self.ES_DICT={
 "LAST PIER / G2": "ÚLTIMO MUELLE / G2",
 "Race a ghost": "Corre contra un fantasma",
 "Hold the first ring. Drag to the next.": "Mantén presionado el primer aro. Arrastra hasta el siguiente.",
-"Rivet": "Remache",
 "Express": "Exprés",
 "Play the film": "Juega la película",
 "Reading the lights…": "Leyendo las luces…",

@@ -26,7 +26,7 @@ self.ES_DICT={
 "Choose 1 for home or 2 for shore.": "Elige 1 para casa o 2 para la orilla.",
 "05 Thirty years later": "05 Treinta años después",
 "Look for the stitch when they return.": "Busca la puntada cuando vuelvan.",
-"1 goes to Fetch. 2 goes to Undertow.": "1 va a Fetch. 2 va a Undertow.",
+"1 goes to Fetch. 2 goes to Undertow.": "1 va a Fetch. 2 va a Low Water.",
 "Motion reduced": "Movimiento reducido",
 "Reduce motion": "Reducir movimiento",
 "Sound off": "Sonido desactivado",
@@ -132,7 +132,23 @@ self.ES_DICT={
 "Wind the film to catch the crest.": "Gira la película para atrapar la cresta.",
 "Try nudging the rope into the light.": "Empuja un poco la cuerda hacia la luz.",
 "“We filmed the whole river and forgot a": "“Filmamos todo el río y olvidamos",
-"picture of us. Would you take one?”": "una foto de las dos. ¿Nos tomas una?”"
+"picture of us. Would you take one?”": "una foto de las dos. ¿Nos tomas una?”",
+"under": "con licencia",
+"Auto": "Automática"
 },
-"patterns": []
+"patterns": [
+[
+"^Picture · Light$",
+"Imagen · Ligera"
+],
+[
+"^Picture · Detailed$",
+"Imagen · Detallada"
+],
+[
+"^Picture · Auto$",
+"Imagen · Automática"
+]
+]
 };
+{const w=self.open;self.open=function(u,...a){if(document.documentElement.lang==='es'&&String(u).includes('@chimeradefi/undertow'))u='../arcade/Low-Water.html?lang=es';return w.call(self,u,...a)}}

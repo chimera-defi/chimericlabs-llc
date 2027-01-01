@@ -156,7 +156,8 @@ self.ES_DICT={
 "Save the dented roof. Whoever opens it gets this exact ramp and chooses their own boost.": "Guarda el techo abollado. Quien lo abra tendrá esta misma rampa y elegirá su impulso.",
 "Finish a landing to save a wave. You can retry this roof.": "Completa un aterrizaje para guardar una ola. Puedes volver a probar este techo.",
 "Mute sound": "Silenciar sonido",
-"1998. Catch the whale. Set the boost to land inside the mint ring.": "1998. Alcanza la ballena. Ajusta el impulso para caer dentro del anillo menta."
+"1998. Catch the whale. Set the boost to land inside the mint ring.": "1998. Alcanza la ballena. Ajusta el impulso para caer dentro del anillo menta.",
+"02 Undertow": "02 Corriente"
 },
 "patterns": [
 [

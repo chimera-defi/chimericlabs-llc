@@ -16,7 +16,7 @@ self.ES_DICT={
 "Fluff everywhere!": "¡Plumas por todas partes!",
 "in feathers": "en plumas",
 "The director demands a sequel.": "El director exige una secuela.",
-"Ease off before the ducks land.": "Baja la velocidad antes de que aterricen los patos.",
+"Ease off before the ducks land.": "Frena antes de que caigan los patos.",
 "Rehearsal": "Ensayo",
 "Sample path": "Ruta de ejemplo",
 "Replay this path": "Repetir esta ruta",
@@ -36,6 +36,14 @@ self.ES_DICT={
 "Wrong reel length": "Largo de carrete incorrecto"
 },
 "patterns": [
+[
+"^(\\d+) graceful\\s+·\\s+(\\d+) in feathers$",
+"$1 elegantes · $2 con plumas"
+],
+[
+"^(\\d+) graceful$",
+"$1 elegantes"
+],
 [
 "^(.+?) / 5 graceful$",
 "$1 / 5 elegantes"

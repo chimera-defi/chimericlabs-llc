@@ -181,7 +181,7 @@ self.ES_DICT={
 "To the crane": "A la grúa",
 "Three more throws": "Tres lanzamientos más",
 "Returns to the local dock": "Vuelve al muelle local",
-"Opens Undertow on Spawn": "Abre Undertow en Spawn",
+"Opens Undertow on Spawn": "Abre Low Water",
 "You changed the way home.": "Cambiaste el camino a casa.",
 "Try rolling from Union & Bay again.": "Prueba rodar desde Union & Bay otra vez.",
 "Now": "Ahora",
@@ -328,3 +328,4 @@ self.ES_DICT={
 ]
 ]
 };
+{const w=self.open;self.open=function(u,...a){if(document.documentElement.lang==='es'&&String(u).includes('@chimeradefi/undertow'))u='Low-Water.html?lang=es';return w.call(self,u,...a)}}
