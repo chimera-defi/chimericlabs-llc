@@ -45,6 +45,7 @@ check() {  # prints failures in page order, $jobs requests at a time; a fan-out 
 }
 
 if [ -n "$hashes" ] && [ ! -f "$hashes" ]; then echo "check_live_pages: hash file $hashes does not exist" >&2; exit 1; fi
+if [ -L "$site" ]; then echo "check_live_pages: site dir $site is a symlink" >&2; exit 1; fi
 if [ -d "$site" ]; then
   if [ -n "$hashes" ]; then
     # The hash file is the source of expected hashes, but the built site defines the pages to check.
@@ -62,6 +63,7 @@ if [ ${#pages[@]} -eq 0 ]; then echo "check_live_pages: no .html pages in $site"
 # A page name goes raw into the request URL, so only name-shaped paths may be fetched.
 unsafe=$(printf '%s\n' "${pages[@]}" | grep -Ev '^[A-Za-z0-9][A-Za-z0-9 ._/-]*$'; printf '%s\n' "${pages[@]}" | grep -E '(^|/)\.\.(/|$)')
 if [ -n "$unsafe" ]; then echo "check_live_pages: unsafe page name" >&2; exit 2; fi
+if [ -d "$site" ]; then for page in "${pages[@]}"; do [ -L "$site/$page" ] && { echo "check_live_pages: symlinked page $page" >&2; exit 2; }; done; fi
 mapfile -t bad < <(check "${pages[@]}")
 # Two batch retries 20 s apart, in case the CDN is still catching up.
 for _ in 1 2; do
