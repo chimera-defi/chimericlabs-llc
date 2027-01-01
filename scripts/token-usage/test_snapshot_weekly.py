@@ -56,6 +56,21 @@ class WeeklyUsage(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "^snapshot_weekly: "):
                 weekly.load(path)
 
+    def test_sync_keeps_columns_the_state_row_leaves_empty(self):
+        import csv as _csv, tempfile
+        today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+        cols = "date,week_reset,percent_used,fable_percent,split_claude_code,split_chats,split_cowork,split_other,sampled_at"
+        with tempfile.TemporaryDirectory() as d:
+            csvp, stp = Path(d) / "weekly.csv", Path(d) / "state.csv"
+            csvp.write_text(cols + "\r\n" + ",".join([today, "2027-01-02T16:00:00+01:00", "50", "5", "", "7", "", "", "2027-01-01T00:00:00+00:00"]) + "\r\n")
+            stp.write_text(cols + "\r\n" + ",".join([today, "2027-01-02T16:00:00+01:00", "99", "12", "", "", "", "", "2027-01-01T10:00:00+00:00"]) + "\r\n")
+            with patch.object(sys, "argv", ["snapshot_weekly.py", "--csv", str(csvp), "--sync-from", str(stp)]):
+                weekly.main()
+            with csvp.open(newline="") as fh:
+                rows = list(_csv.DictReader(fh))
+        self.assertEqual((rows[-1]["percent_used"], rows[-1]["split_chats"], rows[-1]["sampled_at"]),
+                         ("99", "7", "2027-01-01T10:00:00+00:00"))
+
 
 if __name__ == "__main__":
     unittest.main()

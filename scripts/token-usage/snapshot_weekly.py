@@ -4,7 +4,7 @@
 Reads `claude -p /usage` (the CLI's own local slash command: no model call, no token handled here).
 usage: snapshot_weekly.py [--csv PATH] [--sync-from PATH]
   --csv PATH        file to append to (default research/data/weekly_limit.csv in this repo)
-  --sync-from PATH  also copy rows out of PATH (the timer's state file); they replace same-date rows in --csv
+  --sync-from PATH  also copy rows out of PATH (the timer's state file); their reading replaces same-date rows in --csv, columns they leave empty keep the --csv value
 Product split (Claude Code / Chats / Cowork / Other) is only on the web Settings > Usage page; the CLI does
 not print it, so those columns stay empty until something supplies them.
 """
@@ -84,7 +84,7 @@ def main():
         for r in load(a.sync_from):
             cur = rows.get(r["date"])   # the later reading wins; a row with a timestamp beats one without
             if not cur or (r.get("sampled_at") or "") >= (cur.get("sampled_at") or ""):
-                rows[r["date"]] = {**cur, **{k: v for k, v in r.items() if v}} if cur and not r.get("sampled_at") else r
+                rows[r["date"]] = {**(cur or {}), **{k: v for k, v in r.items() if v}}
     today = now.date().isoformat()
     if today not in rows:
         rows[today] = {"date": today, **read_usage(now)}
