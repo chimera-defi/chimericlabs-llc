@@ -130,7 +130,11 @@ self.ES_DICT={
 "chair.": "silla.",
 "chair": "silla",
 "‹ Film": "‹ Película",
-"Film": "Película"
+"Film": "Película",
+"Open the JPG in Exit Strategy → More → Race a ghost → Load JPG.": "Abre el JPG en Exit Strategy → Más → Corre contra un fantasma → Cargar JPG.",
+"Wait for the film to load, then pick the frame again.": "Espera a que cargue la película y elige el cuadro otra vez.",
+"Steer into the crew. Smash cars for fuel.": "Choca contra la banda. Rompe autos para tener combustible.",
+"Unmute": "Activar sonido"
 },
 "patterns": []
 };
