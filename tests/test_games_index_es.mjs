@@ -16,6 +16,7 @@ test('games index Spanish translates level labels and Copied', () => {
   );
   let onLoad;
   globalThis.self = globalThis;
+  globalThis.top = {};
   globalThis.location = { search: '?lang=es' };
   globalThis.sessionStorage = { getItem: () => null, setItem() {} };
   globalThis.innerWidth = 390;
@@ -28,6 +29,7 @@ test('games index Spanish translates level labels and Copied', () => {
     head: { append() {} },
     documentElement: { nodeType: 1, nodeName: 'HTML', lang: 'en', childNodes: nodes, getAttribute: () => null },
     body: { appendChild() {} },
+    head: { append() {} },
     createElement: () => ({
       style: {}, setAttribute() {}, remove() {},
       getContext: () => ({ clearRect() {}, beginPath() {}, arc() {}, fill() {} }),
