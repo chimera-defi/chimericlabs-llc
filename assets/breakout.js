@@ -152,7 +152,7 @@ const renderTokens = () => keepFocus(() => {
 const renderInvest = () => {
   const t = TOKENS.find((item) => item.id === state.tokenId);
   // Quote only what the raise can still take, so the readout matches the simulated fill.
-  const requested = Math.max(0, Number(investAmount.value) || 0);
+  const requested = Math.max(0, cash(investAmount.value));
   const amount = Math.min(requested, t.goal - state.raised[t.id]);
   const supply = t.goal / t.price;
   const tokens = amount / t.price;
@@ -199,7 +199,7 @@ setPressed(scenarioButtons, scenarioButtons[state.scenario]);
 
 for (const node of document.querySelectorAll("[data-add-inv]")) {
   node.addEventListener("click", () => {
-    investAmount.value = (Number(investAmount.value) || 0) + Number(node.dataset.addInv);
+    investAmount.value = cash(investAmount.value) + cash(node.dataset.addInv);
     investDone.hidden = true;
     renderInvest();
   });
@@ -208,7 +208,7 @@ investAmount.addEventListener("input", () => { investDone.hidden = true; renderI
 investCta.addEventListener("click", () => {
   const t = TOKENS.find((item) => item.id === state.tokenId);
   // Fill at most what is left of the raise, and count it toward the raise.
-  const amount = Math.min(Math.max(0, Number(investAmount.value) || 0), t.goal - state.raised[t.id]);
+  const amount = Math.min(Math.max(0, cash(investAmount.value)), t.goal - state.raised[t.id]);
   if (amount <= 0) return;
   state.raised[t.id] += amount;
   state.holdings[t.id] = (state.holdings[t.id] || 0) + amount / t.price;
@@ -258,6 +258,7 @@ const pauseButton = $("#feed-toggle");
 let timer = 0;
 let onScreen = false;
 let paused = motionQuery.matches;
+let manualPause = false;
 const syncTicker = () => {
   clearInterval(timer);
   const running = !paused && onScreen && !document.hidden;
@@ -265,9 +266,17 @@ const syncTicker = () => {
   pauseButton.setAttribute("aria-pressed", String(paused));
   pauseButton.textContent = paused ? "Resume live feed" : "Pause live feed";
 };
-pauseButton.addEventListener("click", () => { paused = !paused; syncTicker(); });
+pauseButton.addEventListener("click", () => {
+  manualPause = !paused;
+  paused = !paused;
+  syncTicker();
+});
 document.addEventListener("visibilitychange", syncTicker);
-motionQuery.addEventListener("change", (e) => { paused = e.matches; syncTicker(); });
+motionQuery.addEventListener("change", (e) => {
+  if (e.matches) paused = true;
+  else if (!manualPause) paused = false;
+  syncTicker();
+});
 const observer = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; syncTicker(); });
 observer.observe($("#invest"));
 syncTicker();
@@ -289,8 +298,9 @@ const goalInput = $("#goal");
 const shareInput = $("#share");
 const consequence = $("#consequence");
 const renderConsequence = () => {
-  const goal = Number(goalInput.value) || 0;
-  consequence.textContent = `You receive ${usd(goal * 0.95)} after the 5% launch fee (placeholder). Holders get ${shareInput.value || 0}% of net album profits, paid each royalty period for 5 years (placeholder).`;
+  const goal = Math.max(0, cash(goalInput.value));
+  const share = Math.min(50, Math.max(0, cash(shareInput.value)));
+  consequence.textContent = `You receive ${usd(goal * 0.95)} after the 5% launch fee (placeholder). Holders get ${share}% of net album profits, paid each royalty period for 5 years (placeholder).`;
 };
 goalInput.addEventListener("input", renderConsequence);
 shareInput.addEventListener("input", renderConsequence);
@@ -436,6 +446,7 @@ const renderTrade = () => {
   const price = state.side === "yes" ? m.yes : 100 - m.yes;
   const amount = Math.max(0, cash(mktAmount.value));
   const shares = price ? amount / (price / 100) : 0;
+  const quote = Number.isFinite(shares) ? shares : 0;
   $("#mkt-title").textContent = m.artist;
   $("#mkt-question").textContent = m.question;
   $("#mkt-yes").textContent = `Yes · ${m.yes}¢`;
@@ -443,9 +454,9 @@ const renderTrade = () => {
   setPressed(sideButtons, sideButtons[state.side === "yes" ? 0 : 1]);
   const rows = [
     ["Avg price", `${price}¢`],
-    ["Shares", shares.toFixed(1)],
+    ["Shares", quote.toFixed(1)],
     ["To artist (1%)", money(amount * 0.01)],
-    [`Payout if ${state.side}`, money(shares)],
+    [`Payout if ${state.side}`, money(quote)],
   ];
   mktReadout.replaceChildren();
   for (const [label, value] of rows) mktReadout.append(el("dt", "", label), el("dd", label.startsWith("Payout") ? "ds-final" : "", value));
@@ -472,9 +483,11 @@ $("#mkt-cta").addEventListener("click", () => {
   const m = MARKETS.find((item) => item.id === state.marketId);
   const price = state.side === "yes" ? m.yes : 100 - m.yes;
   const amount = Math.max(0, cash(mktAmount.value));
-  if (!amount || !price) return;
+  const shares = price ? amount / (price / 100) : 0;
   const pos = state.positions[m.id] || { yes: 0, no: 0 };
-  pos[state.side] += amount / (price / 100);
+  const next = pos[state.side] + shares;
+  if (!amount || !price || !Number.isFinite(shares) || !Number.isFinite(next)) return;
+  pos[state.side] = next;
   state.positions[m.id] = pos;
   mktDone.hidden = false;
   renderTrade();

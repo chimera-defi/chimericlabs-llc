@@ -88,7 +88,7 @@ def grouped_body(films, groups):
         for key in ("notice", "blurb", "style"):
             if key in g and not isinstance(g[key], str):
                 sys.exit(f"films.json: group {gid} field {key} must be a string")
-        labels = g.get("labels") or {}
+        labels = g.get("labels", {})
         if not isinstance(labels, dict) or any(not isinstance(k, str) or not isinstance(v, str)
                                                for k, v in labels.items()):
             sys.exit(f"films.json: group {gid} labels must map film ids to strings")
@@ -120,11 +120,12 @@ def grouped_body(films, groups):
 
 def build(text, data):
     films = data["films"]
-    if data.get("groups"):
-        toc, body = grouped_body(films, data["groups"])
-    else:
+    groups = data.get("groups", [])
+    if groups == []:
         toc = "".join(f'<li><a href="#{attr(f["id"])}">{txt(f["title"])}</a></li>' for f in films) + '<li><a href="#credits">Credits</a></li>'
         body = "\n" + "".join(card(f) for f in films)
+    else:
+        toc, body = grouped_body(films, groups)
     creds = data.get("credits")
     if creds:
         if not isinstance(creds, list) or any(
@@ -169,7 +170,13 @@ def main():
             if not isinstance(f[key], str) or not f[key].strip():
                 sys.exit(f"films.json: film {fid} field {key} must be a non-empty string")
         for key in ("seconds", "w", "h"):
-            if isinstance(f[key], bool) or not isinstance(f[key], (int, float)) or not math.isfinite(f[key]) or f[key] <= 0:
+            value = f[key]
+            try:
+                good = (not isinstance(value, bool) and isinstance(value, (int, float))
+                        and math.isfinite(value) and value > 0)
+            except OverflowError:  # json keeps integer precision; math.isfinite needs a float
+                good = False
+            if not good:
                 sys.exit(f"films.json: film {fid} field {key} must be a positive number")
         for key in ("kicker", "note", "toc"):
             if key in f and not isinstance(f[key], str):
@@ -178,8 +185,12 @@ def main():
                                 and all(isinstance(part, str) for part in f["link"])):
             sys.exit(f"films.json: film {fid} field link must be [href, label]")
         for key in ("mp4", "poster"):
-            target = (DIR / f[key]).resolve()
-            if not target.is_relative_to(Path(ROOT).resolve()):
+            try:
+                target = (DIR / f[key]).resolve()
+                inside = target.is_relative_to(Path(ROOT).resolve())
+            except (OSError, ValueError, RuntimeError):
+                sys.exit(f'{fid}: {key} {f[key]} is not a valid path')
+            if not inside:
                 sys.exit(f'{fid}: {key} {f[key]} is outside the repo')
             if not target.is_file():
                 sys.exit(f'{fid}: {key} {f[key]} is missing')

@@ -29,6 +29,16 @@ def fetch():
             ["gh", "api", f"users/{OWNER}/repos?type=owner&sort=updated&per_page=100&page={page}"]))
         if not isinstance(chunk, list) or not all(isinstance(r, dict) and all(k in r for k in FIELDS + ("fork", "size")) for r in chunk):
             raise ValueError(f"GitHub returned an unexpected payload on page {page}")
+        for r in chunk:
+            if not (isinstance(r.get("name"), str) and isinstance(r.get("html_url"), str)
+                    and isinstance(r.get("archived"), bool) and isinstance(r.get("fork"), bool)
+                    and isinstance(r.get("size"), int) and not isinstance(r.get("size"), bool)
+                    and isinstance(r.get("id"), int) and not isinstance(r.get("id"), bool)
+                    and (r.get("description") is None or isinstance(r.get("description"), str))
+                    and (r.get("language") is None or isinstance(r.get("language"), str))
+                    and isinstance(r.get("stargazers_count"), int) and not isinstance(r.get("stargazers_count"), bool)
+                    and isinstance(r.get("updated_at"), str)):
+                raise ValueError(f"GitHub returned an unexpected payload on page {page}")
         rows += chunk
         if len(chunk) < 100: break
         page += 1
@@ -61,11 +71,17 @@ def load(text):
         sys.exit(f"portfolio.html: repo-snapshot is not valid JSON: {error}")
     if not isinstance(snap, dict) or not isinstance(snap.get("repos"), list):
         sys.exit("portfolio.html: repo-snapshot has no repos list")
+    as_of = snap.get("as_of")
+    if not isinstance(as_of, str) or not as_of:
+        sys.exit("portfolio.html: repo-snapshot has no as_of date")
     for i, repo in enumerate(snap["repos"]):
+        bad_size = isinstance(repo, dict) and "size" in repo and (not isinstance(repo.get("size"), int) or isinstance(repo.get("size"), bool))
+        bad_fork = isinstance(repo, dict) and "fork" in repo and not isinstance(repo.get("fork"), bool)
         if (not isinstance(repo, dict) or not isinstance(repo.get("name"), str)
                 or not isinstance(repo.get("html_url"), str) or not isinstance(repo.get("archived"), bool)
-                or not isinstance(repo.get("id"), int) or isinstance(repo.get("id"), bool)):
-            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url, archived and an integer id")
+                or not isinstance(repo.get("id"), int) or isinstance(repo.get("id"), bool)
+                or bad_size or bad_fork):
+            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url, archived, an integer id and valid size/fork")
     return snap
 
 def matched(pattern, text, name, label):

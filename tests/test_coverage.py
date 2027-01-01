@@ -251,6 +251,22 @@ class PortfolioInventory(unittest.TestCase):
         (root / "index.html").write_text(
             f'<div class="band-ro">{count}</div>\n<div class="fl-label band-cap">Original public repos on GitHub</div>')
 
+    def test_check_rejects_non_integer_snapshot_size(self):
+        repo = {k: self._row(1)[k] for k in pi.FIELDS}
+        repo["size"] = "0"
+        snap = {"as_of": "2026-12-01", "repos": [repo]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "portfolio.html").write_text(
+                '<html><body><!--inventory-list-->' + pi.noscript([repo])
+                + '<!--/inventory-list--><script type="application/json" id="repo-snapshot">'
+                + json.dumps(snap) + '</script></body></html>')
+            (root / "index.html").write_text(
+                '<div class="band-ro">1</div>\n<div class="fl-label band-cap">Original public repos on GitHub</div>')
+            with in_dir(root), self.assertRaises(SystemExit) as cm:
+                pi.main("--check")
+            self.assertIn("size/fork", str(cm.exception))
+
     def test_main_write_check_unknown_mode_and_markers(self):
         repos = [{k: self._row(1)[k] for k in pi.FIELDS}]
         with tempfile.TemporaryDirectory() as tmp:
@@ -282,6 +298,34 @@ class WrenJobs(unittest.TestCase):
         with patch.object(cwj.subprocess, "run", side_effect=fake_run):
             jobs = cwj.host_jobs()
         self.assertEqual(jobs, {"bus-router", "cron_script", "crypto-cron", "qmd-refresh"})
+
+    def test_host_jobs_crypto_word_in_arguments_does_not_hide_script(self):
+        def fake_run(cmd, **kw):
+            if cmd[:2] == ["systemctl", "--user"]:
+                return SimpleNamespace(stdout="")
+            return SimpleNamespace(stdout="0 * * * * /u/Crypto_watch.py\n"
+                                   "0 * * * * /u/evil.sh crypto\n")
+        with patch.object(cwj.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(cwj.host_jobs(), {"crypto-cron", "evil"})
+
+    def test_host_jobs_crypto_word_without_any_script_counts_crypto_cron(self):
+        def fake_run(cmd, **kw):
+            if cmd[:2] == ["systemctl", "--user"]:
+                return SimpleNamespace(stdout="")
+            return SimpleNamespace(stdout="0 * * * * echo crypto\n"
+                                   "0 1 * * * Crypto research notes\n")
+        with patch.object(cwj.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(cwj.host_jobs(), {"crypto-cron"})
+
+    def test_host_jobs_counts_only_the_jobs_own_script_not_arguments_or_comments(self):
+        def fake_run(cmd, **kw):
+            if cmd[:2] == ["systemctl", "--user"]:
+                return SimpleNamespace(stdout="")
+            return SimpleNamespace(stdout="0 * * * * /u/backup.sh --config /etc/foo.py\n"
+                                   "0 0 * * * run_paper_track_cron.py /u/helper.sh\n"
+                                   "0 1 * * * /u/a.sh # helper.py runs too\n")
+        with patch.object(cwj.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(cwj.host_jobs(), {"backup", "paper-track", "a"})
 
     def test_page_jobs_checks_counts_and_missing_crypto_defaults_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -338,13 +382,21 @@ class MeshProof(unittest.TestCase):
         finally:
             bm.data = old_data
 
+    def test_equal_offer_is_not_counted_as_cheaper(self):
+        self.assertEqual(bm.below([1, 2], [1, 2]), 0.0)
+        data = copy.deepcopy(bm.data)
+        data["prices"][0]["offerUSD"] = list(data["prices"][0]["listUSD"])
+        with patch.object(bm, "data", data):
+            out = "".join(bm.block_price_lede())
+        self.assertIn(f"cheaper on {len(data['prices']) + len(data['crossovers']) - 1} of", out)
+        self.assertNotIn("by 0% to", out)
+
     def test_generated_blocks_escape_dataset_values(self):
         data = copy.deepcopy(bm.data)
         payload = '<img src=x onerror=alert(1)>'
         data["mesh"]["batchSize"] = payload
         data["prices"][0]["offers"] = payload
         data["prices"][0]["sellers"] = payload
-        data["attempts"][0]["passed"] = payload
         s = data["settlements"]
         ss = s["superSeeder"]
         for key in ("topThreePct", "sellers", "buyers", "thresholdPct", "loyalPct", "topThreeBuyersPct"):
@@ -352,8 +404,11 @@ class MeshProof(unittest.TestCase):
         for key in ("buyers", "days", "dashboardBuyers", "statedPct", "yieldPct"):
             ss[key] = payload
         ss["priceMultiple"] = [payload, payload]
-        with patch.object(bm, "data", data):
-            out = "".join(bm.block_gas()) + "".join(bm.block_matched()) + "".join(bm.block_paid()) + "".join(bm.block_speed())
+        real = bm.table
+        tries = real("dispatchbench_attempts.csv")
+        tries[0]["passed"] = payload
+        with patch.object(bm, "data", data), patch.object(bm, "table", lambda n: copy.deepcopy(tries) if n == "dispatchbench_attempts.csv" else real(n)):
+            out = "".join(bm.block_gas()) + "".join(bm.block_matched()) + "".join(bm.block_paid()) + "".join(bm.block_speed()) + "".join(bm.block_tests())
         self.assertNotIn("<img", out)
         self.assertIn("&lt;img", out)
 
@@ -362,7 +417,11 @@ class MeshProof(unittest.TestCase):
         for rel in ("scripts/build_meshproof.py", "scripts/share.py", "scripts/safe_write.py",
                     "scripts/check_orphans.py", "research/meshproof/data.json",
                     "research/meshproof/checklist.json", "research/meshproof/index.html",
-                    "research/routers/index.html", "research.html", "index.html", "llms.txt"):
+                    "research/routers/index.html", "research.html", "index.html", "llms.txt",
+                    "research/data/prices.csv", "research/inference-prices/index.html", "research/data/subscription_runs.csv", "research/data/dispatchbench_attempts.csv", "research/data/swarm_daily.csv", "research/data/swarm_failures.csv", "research/data/swarm_speed.csv",
+                    "research/wren/index.html", "research/lane-bench/index.html", "research/lane-bench/lane_bench.tsv",
+                    "research/claudefolio/index.html", "research/token-usage/daily.csv",
+                    "scripts/swarm_window.py"):
             dst = root / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, dst)
@@ -385,20 +444,20 @@ class MeshProof(unittest.TestCase):
             self.assertEqual(recheck.returncode, 0, recheck.stderr)
             for rel in ("research/routers/index.html", "research.html", "llms.txt", "index.html"):
                 text = (root / rel).read_text()
-                self.assertIn("prices for Qwen Test and nine models on the Surplus market", text)
+                self.assertIn("prices for Qwen Test and 13 models on the Surplus market", text)
             self.assertNotIn("Kimi K3.1 Pro and eight models", (root / "index.html").read_text())
 
     def test_prose_counts_and_unit_price_follow_dataset(self):
         data = copy.deepcopy(bm.data)
         data["classes"].append({"name": "Extra", "text": "Another kind of seller with text."})
-        data["monthlyCAD"] = 52
-        data["quota"] = [
-            {"model": "neon-medium", "date": "2026-11-25", "calls": 1, "tokens": 1_000_000, "weeklyPct": [10, 0]},
-            {"model": "argon-medium", "date": "2026-11-26", "calls": 1, "tokens": 1_000_000, "weeklyPct": [20, 0]},
-            {"model": "extra-medium", "date": "2026-11-27", "calls": 1, "tokens": 1_000_000, "weeklyPct": [30, 0]},
-        ]
-        data["attempts"].append(copy.deepcopy(data["attempts"][0]))
-        with patch.object(bm, "data", data):
+        real = bm.table
+        files = {
+            "subscription_runs.csv": [{"plan": "P", "monthly_cad": "52", "model": "g/gemini-4-neon", "effort": "medium", "date": "2026-11-25",
+                                       "calls": "1", "input_tokens": "500000", "output_tokens": "500000",
+                                       "weekly_pct_before": str(pct), "weekly_pct_after": "0", "source": "s"} for pct in (10, 20, 30)],
+            "dispatchbench_attempts.csv": real("dispatchbench_attempts.csv") + real("dispatchbench_attempts.csv")[:1],
+        }
+        with patch.object(bm, "data", data), patch.object(bm, "table", lambda n: copy.deepcopy(files.get(n)) or real(n)):
             kinds = "".join(bm.block_kinds())
             sub = "".join(bm.block_subscription())
             speed = "".join(bm.block_speed())
@@ -465,6 +524,21 @@ class MeshProof(unittest.TestCase):
                 gone = bm.check_checklist()
             self.assertFalse(any("fewer than 1 images" in g for g in gone), gone)
             self.assertFalse(any("without a src" in g for g in gone), gone)
+
+    def test_check_checklist_reads_img_src_attributes_not_other_attribute_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, mesh, data = self._mini_repo(
+                tmp, '<p><b>1%</b><img alt="see src=/x.jpg"><FIGURE src="/x.jpg"></FIGURE></p>')
+            (repo / "x.jpg").write_text("x")
+            checklist = json.loads((mesh / "checklist.json").read_text())
+            checklist["pages"]["research/meshproof/index.html"]["figures"] = 1
+            (mesh / "checklist.json").write_text(json.dumps(checklist))
+            with patch.object(bm, "ROOT", mesh), patch.object(bm, "repo", repo), \
+                    patch.object(bm, "page", mesh / "index.html"), patch.object(bm, "data", data):
+                gone = bm.check_checklist()
+            self.assertTrue(any("without a src" in g for g in gone), gone)
+            self.assertFalse(any("missing image" in g for g in gone), gone)
+            self.assertFalse(any("fewer than 1 figures" in g for g in gone), gone)
 
     def test_check_checklist_reports_missing_fee_pct_through_a_symlinked_repo_path(self):
         with tempfile.TemporaryDirectory() as tmp:

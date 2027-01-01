@@ -94,7 +94,10 @@ def load_commits(path, start, end):
     seen = set()
     with check_input(path).open(encoding="utf-8", newline="") as fh:
         r = csv.reader(fh)
-        ix = {name: i for i, name in enumerate(next(r))}
+        header = next(r, None)
+        if not header:
+            raise ValueError(f"{path}: empty commits CSV, no header row") from None
+        ix = {name: i for i, name in enumerate(header)}
         i_date, i_scope = ix["date_utc"], ix["scope"]
         i_merge, i_onmain, i_files = ix["is_merge"], ix["on_main"], ix["files"]
         i_proj, i_author, i_subj, i_tools = ix["project"], ix["author"], ix["subject"], ix["tools_scoped"]
@@ -254,13 +257,16 @@ MONTHLY_COLUMNS = ["month"] + [c for c in COLUMNS if c not in ("date", "day_stat
 
 
 def monthly(rows):
-    """Sum daily rows into months. A month's `days` shows how many rows it has (partial months)."""
+    """Sum daily rows into months. A month's `days` counts complete days only: the partial last
+    day still sums into the totals, but counting it would make a month ending on its last calendar
+    day (Dec 31 partial) look complete, so a "(partial, 30 days)" December disagrees with `days`."""
     out = {}
     for r in rows:
         m = out.setdefault(r["date"][:7], dict.fromkeys(MONTHLY_COLUMNS[1:], 0))
         for c in MONTHLY_COLUMNS[1:-1]:
             m[c] += int(r[c])
-        m["days"] += 1
+        if r.get("day_status") != "partial":
+            m["days"] += 1
     return out
 
 
@@ -282,7 +288,9 @@ def main():
                 raise ValueError(f"DAILY_THROUGH must be a UTC date, got {through!r}") from None
             if parsed_through > datetime.datetime.now(datetime.timezone.utc).date():
                 raise ValueError(f"DAILY_THROUGH {through} is after today UTC")
-        last = max(data["partial_today"], through)
+            if parsed_through < datetime.date.fromisoformat(HISTORY_START):
+                raise ValueError(f"DAILY_THROUGH {through} is before the commit series {HISTORY_START}")
+        last = through if through else data["partial_today"]
         table = load_commits(commits_csv, start, last)
         load_tokens(data, table)
         buf = io.StringIO()
@@ -291,7 +299,8 @@ def main():
         for d, o in table.items():
             w.writerow([d, "partial" if d == last else "complete"] + [o[c] for c in COLUMNS[2:]])
         write_text(out_csv, buf.getvalue())
-        months = monthly(dict(o, date=d) for d, o in table.items())
+        months = monthly(dict(o, date=d, day_status=("partial" if d == last else "complete"))
+                         for d, o in table.items())
         mbuf = io.StringIO()
         w = csv.writer(mbuf, lineterminator="\n")
         w.writerow(MONTHLY_COLUMNS)
@@ -299,7 +308,7 @@ def main():
             w.writerow([k] + [m[c] for c in MONTHLY_COLUMNS[1:]])
         write_text(monthly_csv, mbuf.getvalue())
         print(f"wrote {len(table)} days {start}..{last} to {out_csv} and {len(months)} months to {monthly_csv}")
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, csv.Error) as error:
         sys.exit(f"build_daily: {error}")
 
 

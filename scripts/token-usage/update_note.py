@@ -6,6 +6,7 @@ Commit and token totals are summed from daily.csv rows (landed = non-merge, on m
 come from the old data.json 'daily' rows, so both sides use one definition. Pace comes from the weekly sample's sampled_at.
 Dated events a person decided (cuts applied, test results, restated days) live in research/data/changelog.csv (date,section,text) and are
 shown for 10 days; no figure is typed into this script."""
+import csv
 import datetime as dt
 import io
 import json
@@ -48,7 +49,7 @@ def _run():
       f"That total includes {b(total)} Claude tokens from days when all Claude records were recovered.{split}",
     ]
     read = utc(wk['sampled_at']).strftime('%Y-%m-%d %H:%M:%S UTC') if wk.get('sampled_at') else wk['date']   # the reading time, so the number is not mistaken for end of day
-    notes['changes'].append(f"Weekly limit: {wk['percent_used']}% used, read {read}.")
+    notes['changes'].append(f"Weekly limit: {wk['percent_used']}% used. Read {read}.")
     if wk.get('sampled_at'):
         now, reset = utc(wk['sampled_at']), utc(wk['week_reset'])
         gone = 1 - (reset - now) / dt.timedelta(days=7)
@@ -60,7 +61,7 @@ def _run():
         notes['changes'].append(f"Advisor tokens, input plus output, last 7 days: {a/1e6:.1f}M. Now in every total.")
     cut = (dt.date.fromisoformat(d1) - dt.timedelta(days=10)).isoformat()
     for r in log:
-        if r['date'] >= cut: notes[r['section']].append(r['text'])   # KeyError on a missing or unknown section: fix the csv
+        if r['date'] > cut: notes[r['section']].append(r['text'])   # KeyError on a missing or unknown section: fix the csv
     buf = io.StringIO()
     json.dump({'data_through': d1, 'sections': notes, 'weekly': {k: wk[k] for k in ('date', 'week_reset', 'percent_used')}}, buf, indent=1)
     write_text(args[4], buf.getvalue())
@@ -72,7 +73,7 @@ def main():
         sys.exit(__doc__)
     try:
         _run()
-    except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError) as error:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError, csv.Error) as error:
         sys.exit(f"update_note: {error}")
 
 

@@ -47,8 +47,12 @@ def read_work(path):
             median = num(r.get("median_s"))
             if median is not None and (not math.isfinite(median) or median < 0):
                 raise ValueError(f"{path}: lane {lane!r} field median_s must not be negative, got {r.get('median_s')!r}")
-            out[lane] = {"starts": count("starts"), "ok": count("success"), "timeouts": count("timeouts"),
-                         "fails": count("fails"), "median_s": median}
+            ok, timeouts, fails = count("success"), count("timeouts"), count("fails")
+            starts_raw = (r.get("starts") or "").strip()
+            if starts_raw not in ("", "-") and ok + timeouts + fails > count("starts"):
+                raise ValueError(f"{path}: lane {lane!r} outcomes ok+timeouts+fails exceed starts")
+            out[lane] = {"starts": count("starts"), "ok": ok, "timeouts": timeouts,
+                         "fails": fails, "median_s": median}
     return out
 
 def swarm_group(work, lanes):
@@ -96,10 +100,10 @@ def main():
     out_json = sys.argv[5] if len(sys.argv) == 6 else None
     try:
         as_of, work = as_of_for(tsv_path), read_work(tsv_path)
-    except ValueError as error:
+        with check_input(dy_path).open(newline="", encoding="utf-8") as fh: dy = list(csv.DictReader(fh))
+        with check_input(daily_path).open(newline="", encoding="utf-8") as fh: daily = list(csv.DictReader(fh))
+    except (OSError, ValueError, csv.Error) as error:
         sys.exit(f"lane_bench: {error}")
-    with check_input(dy_path).open(newline="", encoding="utf-8") as fh: dy = list(csv.DictReader(fh))
-    with check_input(daily_path).open(newline="", encoding="utf-8") as fh: daily = list(csv.DictReader(fh))
     rows = []
     def add(provider, first, runs, ok, tokens, landed, tpl, med, prs=None):
         rows.append(dict(provider=provider, first_use=first, runs=runs, ok_rate_pct=ok, tokens=tokens,
@@ -154,4 +158,7 @@ def main():
     print(f"wrote {out_html} ({len(rows)} providers)")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, OverflowError, csv.Error) as error:
+        sys.exit(f"lane_bench: {error}")

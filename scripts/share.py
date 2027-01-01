@@ -154,7 +154,7 @@ def atomic_save(dst, save):
 def pages(root):
     for p in sorted(root.rglob("*.html")):
         rel = p.relative_to(root)
-        if SKIP & set(rel.parts[:-1]) or rel.name in SKIP_FILES or rel.name.endswith(".card.html"):
+        if SKIP & set(rel.parts[:-1]) or rel.name in SKIP_FILES or rel.name.endswith(".card.html") or rel.parts[:2] == ("games", "play"):
             continue
         if not inside_root(root, p) or not is_page(p):
             continue
@@ -269,6 +269,9 @@ def videos(src):
         out.append({"mp4": mp4, "poster": poster, "title": title, "caption": cap,
                     "w": attr(tag, "width") or "1280", "h": attr(tag, "height") or "720",
                     "watch_href": attr(tag, "data-watch-href"), "watch_label": attr(tag, "data-watch-label"),
+                    "watch_at": attr(tag, "data-watch-at"), "watch_at_label": attr(tag, "data-watch-at-label"),
+                    "get": attr(tag, "data-watch-get"), "get_label": attr(tag, "data-watch-get-label"),
+                    "get_note": attr(tag, "data-watch-get-note"),
                     "lang": attr(tag, "lang"), "anchor": anchor, "end": m.end(),
                     "tracks": re.findall(r"<track\b[^>]*>", inner)})
         prev_end = m.end()
@@ -383,7 +386,8 @@ def safe_tracks(tracks, pre, at):
             if a.get(key):
                 bits.append(f'{key}="{esc(a[key])}"')
         if a.get("src"):
-            rel = at(a["src"])
+            probe = a["src"].replace("\\", "/")  # a browser reads a backslash as a slash in an http(s) URL
+            rel = at(probe)
             if rel == ".." or rel.startswith("../"):
                 sys.exit(f"track src {a['src']} leaves the site")
             bits.append(f'src="{esc(pre + rel)}"')
@@ -450,17 +454,21 @@ def watch_page(root, p, info, v):
     at = lambda f: posixpath.normpath(f.lstrip("/") if f.startswith("/") else f"{base}/{f}")  # a video reused from another page keeps a clean URL
 
     def site_rel(f, what):
-        if "://" in f or f.startswith("//"):
+        probe = f.replace("\\", "/")  # a browser reads a backslash as a slash in an http(s) URL
+        rest = probe[len(SITE) + 1:] if probe.startswith(SITE + "/") else None
+        if rest:
+            probe = "/" + rest  # site-root absolute, not relative to this page
+        elif "://" in probe or probe.startswith("//"):
             sys.exit(f"{p.relative_to(root)}: video {what} {f} is not on this site")
-        rel = at(f)
+        rel = at(probe)
         if rel == ".." or rel.startswith("../"):
             sys.exit(f"{p.relative_to(root)}: video {what} {f} leaves the site")
         return rel
 
-    site_rel(v["mp4"], "mp4"), site_rel(v["poster"], "poster")
-    mp4 = esc(f"{SITE}/{at(v['mp4'])}")
+    mp4_rel, poster_rel = site_rel(v["mp4"], "mp4"), site_rel(v["poster"], "poster")
+    mp4 = esc(f"{SITE}/{mp4_rel}")
     pre = "../" * len(d.relative_to(root).parts)
-    rel_mp4, rel_poster = esc(f"{pre}{at(v['mp4'])}"), esc(f"{pre}{at(v['poster'])}")
+    rel_mp4, rel_poster = esc(f"{pre}{mp4_rel}"), esc(f"{pre}{poster_rel}")
     vtags = (f'<meta property="og:video" content="{mp4}">\n<meta property="og:video:secure_url" content="{mp4}">\n'
              f'<meta property="og:video:type" content="video/mp4">\n<meta property="og:video:width" content="{w}">\n'
              f'<meta property="og:video:height" content="{h}">\n')
@@ -489,6 +497,15 @@ def watch_page(root, p, info, v):
     if label and re.fullmatch(re.escape(SITE) + r"/demos/[a-z0-9-]+/(?:\?src=filmkit)?", href or ""):
         more = (f'<p class="figcap">{esc(vi["desc"])}</p>\n'
                 f'<p><a href="{esc(href)}">{esc(label)}</a>.</p>\n')
+    elif label and re.fullmatch(re.escape(SITE) + r"/assets/[a-z0-9/-]+\.mp4", href or ""):  # a longer cut of the same film
+        more = f'<p><a href="{esc(href)}">{esc(label)}</a></p>\n'
+        if v.get("watch_at") and v.get("watch_at_label"):
+            more += f'<p><a href="{esc(href)}#t={int(v["watch_at"])}">{esc(v["watch_at_label"])}</a></p>\n'
+    get, get_label = v.get("get"), v.get("get_label")
+    if get_label and re.fullmatch(r"https://github\.com/chimera-defi/chimericlabs-llc/releases/download/[a-z0-9-]+/[A-Za-z0-9._-]+", get or ""):
+        more += f'<p><a href="{esc(get)}">{esc(get_label)}</a></p>\n'
+        if v.get("get_note"):
+            more += f'<p>{esc(v["get_note"])}</p>\n'
     back = f'{pre}{base + "/" if base != "." else ""}{"" if p.name == "index.html" else p.name}'
     back_href = esc(back + ("#" + v["anchor"] if v["anchor"] else ""))
     doc = (f'<!doctype html>\n<html lang="{vlang or "en"}">\n<head>\n<meta charset="utf-8">\n'

@@ -17,5 +17,14 @@ class SchemaDates(unittest.TestCase):
         self.assertNotIn("datePublished", ld)
         self.assertNotIn("dateModified", ld)
 
+    def test_meta_names_and_rel_are_case_insensitive(self):
+        head = ('<title>T</title><meta name="Description" content="d">'
+                '<meta property="og:Image" content="i">'
+                '<link rel="Canonical" href="https://x/">')
+        meta = Metadata(head)
+        self.assertEqual(meta.schema("Article")["description"], "d")
+        self.assertEqual(meta.schema("Article")["image"], "i")
+        self.assertEqual(meta.schema("Article")["url"], "https://x/")
+
 if __name__ == "__main__":
     unittest.main()

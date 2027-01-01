@@ -1,0 +1,363 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script src="/games/es/sun-mov.js"></script><script src="/games/es.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>SUN.MOV — The cat who ended the day</title>
+<style>
+:root{color-scheme:light;--paper:#fbf1d5;--ink:#241e22;--red:#ae371c;--line:#c0ac88}
+*{box-sizing:border-box}body{margin:0;font:15px/1.46 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+main{max-width:1080px;margin:auto;padding:clamp(14px,3.5vw,40px)}h1,h2,p{margin:0}header{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:15px}
+h1{font:950 clamp(36px,6.2vw,69px)/.93 Arial,sans-serif;letter-spacing:-.087em}
+h1 span{color:var(--red)}
+.mono,output,.caption{font:12px/1.35 ui-monospace,Menlo,monospace;letter-spacing:.045em;text-transform:uppercase}
+header .mono{text-align:right;font-size:11px}
+h2{font:italic 29px/1.15 Georgia,serif;letter-spacing:-.035em}
+.layout{display:grid;grid-template-columns:1.8fr 1fr;gap:clamp(18px,3vw,32px);align-items:start;padding:24px 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+canvas{display:block;width:100%;height:auto}
+#screen{aspect-ratio:16/9;background:#1c1720;image-rendering:auto}
+.plate{border:1.5px solid var(--ink);margin:0;padding:7px}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.caption{font-size:11px;letter-spacing:.022em;margin:8px 2px 2px}
+#scope{margin:12px 0 4px}
+#section{border-top:1px solid var(--line);padding-top:14px}
+#optics{margin-top:14px;background:#f1dfb9;border-radius:6px}
+.theray{font-size:14px;max-width:47ch;margin-top:8px}.theray strong{font-weight:640}
+input[type=range]{margin:0;width:100%;accent-color:var(--red);height:35px;cursor:pointer}
+.controls{margin:16px 0 4px;display:flex;align-items:center;gap:16px}
+.controls .slider{flex:1}
+button{border:1px solid var(--ink);color:var(--ink);font-size:14px;min-height:44px;padding:10px 14px;font-weight:600;background:none;border-radius:3px;cursor:pointer}
+button:hover{background:#efdfbf}button.primary{color:var(--paper);background:var(--ink);min-width:93px}button.primary:hover{background:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.key{font-size:13px;color:#533f39}
+input[type=checkbox]{accent-color:var(--ink);height:18px;width:18px;margin:0}
+.check{display:flex;align-items:center;gap:8px;min-height:44px}
+details{border-top:1px solid var(--ink);padding-top:13px}
+summary{font-weight:580;cursor:pointer}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:25px;padding:16px 0 12px}
+.details p{margin-top:10px}.details h2{margin-bottom:8px}
+#raw{border:1px solid var(--line);background:#f5e1af}
+.schematic{border-top:1px solid var(--line);margin-top:8px;padding:12px 0 0}
+.schematic .key{font-size:13px}
+#restore{font-size:12px;min-height:36px;padding:4px 10px}
+#filmstrip{margin-top:5px}
+figure figcaption span:last-child{color:var(--red)}
+@media(max-width:785px){.layout,.details{grid-template-columns:1fr}.layout{gap:8px;padding:15px 0 18px}.details{gap:12px}.plate{padding:5px}
+#optics{max-width:420px;margin:10px auto 5px}#scope{max-width:620px}.theray{max-width:100%}.mono,output{font-size:11px}header .mono{font-size:10px}h2{font-size:25px}button.primary{min-width:80px;font-size:13px}.caption{font-size:10px}.controls{gap:11px;margin:12px 0 0}}
+@media(max-width:380px){header .mono{max-width:125px}.caption{font-size:9px}h1{font-size:31px}.key{font-size:12px}.row{gap:5px}}
+</style></head><body>
+<main>
+<header><h1>SUN<span>.</span>MOV</h1><p class="mono">The cat who ended the day<br>One sheet &nbsp; / &nbsp; eight frames</p></header>
+<section class="layout"><div>
+<figure class="plate">
+<canvas width="1280" height="720" id="screen" role="img" aria-label="A pixel-art cat on a roof raises its paw, swats the sun below the skyline and turns the city lights into eyes."></canvas>
+<figcaption class="row caption"><span id="look">Averaged light · tinted</span><span id="now">01 / 08</span></figcaption>
+</figure>
+<div class="controls">
+<button id="play" class="primary">Play day</button>
+<div class="slider"><label for="sun" class="row mono"><span>Light angle</span><output id="angle">−7.97°</output></label>
+<input id="sun" type="range" min="-7.9696" max="7.9696" step="any" value="-7.9696"></div>
+</div>
+<canvas id="filmstrip" width="1104" height="84" aria-label="Eight decoded poses and the current light position"></canvas>
+<div class="row key"><label class="check"><input type="checkbox" id="stripes">Show individual slits</label><button id="restore">Reset</button></div>
+</div>
+<aside>
+<h2>Only the light moves.</h2>
+<p class="theray">Fold a printed transparency into two layers. A row of slits casts thin stripes of sunlight onto a second layer that holds all eight poses.</p>
+<canvas id="optics" width="720" height="434" role="img" aria-label="A cross section of one opening in the top layer and the eight thin strips beneath it. The selected strip depends on angle and layer spacing."></canvas>
+<div id="scope"><label class="row mono" for="gap"><span>Layer spacing</span><output id="distance">8.0 mm</output></label>
+<input type="range" min="0" max="15" step=".1" id="gap" value="8"></div>
+<p class="theray key" id="note">Set the gap to zero to stop the film. The default gap is 8 mm.</p>
+</aside></section>
+<details id="three">
+<summary>Fold the 3D model</summary>
+<div class="details">
+<div><canvas id="foldview" width="1024" height="672" aria-label="Orthographic drawing of a single sheet of clear film being folded into two layers"></canvas></div>
+<div><h2>Four folds. One sheet.</h2><p class="key">The two patterned panels line up at 90°. The short sides hold the grille 8 mm above the picture. The orange rays show how the light moves inside the sleeve.</p>
+<p><button id="fold" type="button">Fold</button></p>
+<label class="row mono" for="bend"><span>Fold angle</span><output id="bendOut">51°</output></label><input type="range" min="0" max="90" step=".25" id="bend" value="51">
+<label class="row mono" for="lookAngle"><span>Camera orbit</span><output id="lookOut">−21°</output></label><input type="range" min="-170" max="170" step="1" id="lookAngle" value="-21">
+</div></div>
+</details>
+<details id="patterns"><summary>Inspect the printed pattern and tolerances</summary>
+<div class="details"><div>
+<h2>One fixed image</h2>
+<canvas id="raw" width="1024" height="576" aria-label="All eight poses, interleaved into a single striped pattern."></canvas>
+<p class="key">The lower layer holds 512 vertical strips in 64 groups of eight. Each strip is 0.32 mm wide. The 64 openings above them are 0.18 mm wide, spaced 2.56 mm apart.</p>
+</div><div>
+<h2>Can it run outdoors?</h2>
+<p>The model traces light from a 0.53° disk through both layers to a screen touching the lower panel. The large preview averages each group of strips and boosts its brightness. The warmth is a display tint.</p>
+<div class="schematic"><label class="row mono" for="error"><span>Sideways misalignment</span><output id="shift">0.00 mm</output></label><input type="range" min="-.5" max=".5" step=".01" value="0" id="error"></div>
+<div class="row key"><span>Light through upper layer</span><output>7.03%</output></div>
+<div class="row key"><span>Strongest pose in each group</span><output id="weight">100%</output></div>
+<p class="key">Real ink, reflections, sky brightness and folds still need a physical test. Try a bold pose first. If the two closest poses overlap, change the alignment or widen the strips.</p>
+</div></div>
+</details>
+</main><script>
+'use strict';
+const $=s=>document.getElementById(s),TAU=Math.PI*2,RAD=Math.PI/180;
+const nx=64,ny=144,ns=8,pitch=2.56,d=.32,aperture=.18,span=nx*ns,nom=8;
+const screen=$('screen'),ctx=screen.getContext('2d'),o=$('optics').getContext('2d'),strip=$('filmstrip').getContext('2d');
+const film=new Uint8Array(span*ny);
+function engrave(f){
+ const plate=document.createElement('canvas');plate.width=64*8;plate.height=36*8;
+ const g=plate.getContext('2d',{willReadFrequently:true});g.scale(8,8);
+ function tone(white){g.fillStyle=g.strokeStyle=white?'white':'black'}
+ function box(x,y,w,h,on=0){tone(on);g.fillRect(x,y,w,h)}
+ function disk(x,y,r,on=0,ry=r){tone(on);g.beginPath();g.ellipse(x,y,r,ry,0,0,TAU);g.fill()}
+ function path(pts,lw=0,on=0){tone(on);g.beginPath();for(let i=0;i<pts.length;i++){let [x,y]=pts[i];if(!i)g.moveTo(x,y);else g.lineTo(x,y)}
+ if(lw){g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.stroke()}else{g.closePath();g.fill()}}
+ // The upper grille never changes. All eight poses are encoded once here.
+ box(0,0,64,36,1);
+ const night=f===7;
+ if(night)box(0,0,64,36);
+ const sx=[41,41,41,44,49,53,55,56][f],sy=[9,9,9,10,14,20,26,35][f];
+ if(!night){
+  const r=f===3?4.8:4.55;disk(sx,sy,r);disk(sx,sy,r-1.17,1);
+  for(let i=0;i<12;i++){
+   let a=TAU*i/12+f*.11,c=Math.cos(a),s=Math.sin(a);
+   path([[sx+c*5.9,sy+s*5.9],[sx+c*(7.12+i%2*.49),sy+s*(7.12+i%2*.49)]],1.01)
+  }
+ }
+ const blocks=[[0,26,5],[5,23,6],[11,25,6],[17,24,12],[29,28,4],[33,25,5],[38,22,6],[44,27,4],[48,24,4],[52,26,6],[58,20,6]];
+ for(let i=0;i<blocks.length;i++){
+  const [x,y,w]=blocks[i];box(x,y,w,36-y);
+  if(i%3===1){box(x+1,y-1.5,w-2,2.5);box(x+2,y-4,1,3)}
+  if(!night)for(let j=x+1;j<x+w-1;j+=2)for(let k=y+1.5;k<35;k+=2.5)if((j+Math.floor(k)+i*2)%4!==1)box(j,k,1,1.35,1)
+  if(night&&w>=5){disk(x+w/2-1.25,y+2,.75,1,1.06);disk(x+w/2+1.25,y+2,.75,1,1.06)}
+ }
+ const bx=[0,0,1,2,2,1,1,0][f],by=[0,-.5,-1,-1,0,.5,1,0][f],hx=21+bx,hy=12.4+by;
+ // Long tail, squat body, two ears and a different paw pose at each exposure.
+ if(!night){
+  g.beginPath();g.moveTo(21,22);g.bezierCurveTo(13,25,6,21,7,15+Math.sin(f*.85)*3);g.bezierCurveTo(7,10+f*.5,3,10+f*.7,3,14+f*.7);
+  tone(0);g.lineWidth=2.6;g.lineCap='round';g.stroke();
+  disk(18+bx,20,7.1,0,5.75);disk(21+bx,18+by,5.3,0,6.3);
+  path([[hx-6,hy-.5],[hx-5.5,hy-8],[hx-1,hy-4.5],[hx+1.75,hy-4.5],[hx+6,hy-8],[hx+6,hy+1.5]]);
+  disk(hx,hy,6.25,0,5.05);
+  path([[22,21],[25,23],[29,23]],2.6);
+  let px=[27,29,32,38,38,33,29,26][f],py=[19,12,7,10,15,20,23,23][f];
+  path([[hx+1,17+by],[(hx+px)*.5+1,16+by+(py-13)*.21],[px,py]],3.6);disk(px,py,2.13);
+  if(f===3){for(let k=0;k<3;k++)path([[38+k,6.5-k*.4],[37+k,4.8-k*.5]],.84)}
+  for(let i=0;i<2;i++){
+   let ex=hx-2.28+i*4.82,ey=hy-.08;
+   disk(ex,ey,1.72,1,f===2?.45:1.8);
+   if(f!==2)disk(ex+.71,ey+(f>=5?.44:-.15),.56,0,1.25)
+  }
+  for(let k=-1;k<=1;k++)path([[hx-5,hy+1.1],[hx-9,hy+1.1+k*1.55]],.66);
+ }else{
+  for(let ex of [hx-2.28,hx+2.54]){disk(ex,hy,1.89,1,2.07);disk(ex+.12,hy,.54,0,1.52)}
+  for(let p of [[3,5],[10,9],[28,4],[35,11],[44,4],[51,16],[60,8],[17,4],[40,15],[55,4]]){let [x,y]=p;box(x,y,1,1,1)}
+  disk(47,9,3.1,1);disk(48.5,7.5,3)
+ }
+ const pixels=g.getImageData(0,0,plate.width,plate.height).data;
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+  let sum=0;for(let yi=0;yi<2;yi++)for(let xi=0;xi<8;xi++)sum+=pixels[((y*2+yi)*plate.width+x*8+xi)*4];
+  film[y*span+x*ns+f]=sum>=16*125?1:0
+ }
+}
+for(let f=0;f<ns;f++)engrave(f);
+
+function weights(theta,gap,err){
+ const lanes=new Float64Array(ns+4);let norm=0;
+ // Integrate a uniform solar disk over its horizontal slices.
+ for(let i=-30;i<=30;i++){
+  const s=i/30.5,q=Math.sqrt(1-s*s),dx=gap*Math.tan((theta+.265*s)*RAD)+err;
+  norm+=q;
+  for(let j=-2;j<=9;j++){
+   const pos=(j-3.5)*d,overlap=Math.max(0,Math.min(pos+d/2,dx+aperture/2)-Math.max(pos-d/2,dx-aperture/2));
+   lanes[j+2]+=q*overlap/aperture
+  }
+ }
+ return lanes.map(a=>a/norm)
+}
+function rayImage(theta,gap,err){
+ let w=weights(theta,gap,err),light=new Float32Array(nx*ny);
+ for(let row=0;row<ny;row++)for(let x=0;x<nx;x++){
+  let total=0;for(let l=0;l<w.length;l++)if(w[l]>0){let ix=x*ns+l-2;if(ix>=0&&ix<span)total+=w[l]*film[row*span+ix]}
+  light[row*nx+x]=total;
+ }
+ return {light,w}
+}
+function tone(v,x,y){
+ let glow=.92+.08*Math.sin(y*Math.PI)-.075*((x-.5)**2+(y-.5)**2);
+ return 'rgb('+Math.round(29+(236+11*y)*v*glow)+','+Math.round(24+(173-86*y)*v*glow)+','+Math.round(30+(53-51*y)*v*glow)+')'
+}
+function imageOn(cx,result,width,height,literal=false,theta=0,gap=8,err=0){
+ let {light,w}=result;
+ cx.save();
+ cx.fillStyle='#1b1820';cx.fillRect(0,0,width,height);
+ let sw=width/nx,sh=height/ny;
+ if(!literal){
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+   let v=light[y*nx+x];
+   if(v<.001)continue;
+   cx.fillStyle=tone(v,x/nx,y/ny);cx.fillRect(Math.floor(x*sw),Math.floor(y*sh),Math.ceil((x+1)*sw)-Math.floor(x*sw),Math.ceil((y+1)*sh)-Math.floor(y*sh));
+  }
+ }else{
+  for(let px=0;px<width;px++){
+   let mm=(px+.5)/width*nx*pitch, slot=Math.floor(mm/d);
+   let trans=0,tot=0;
+   for(let i=-20;i<=20;i++){
+    let t=i/20.5,off=gap*Math.tan((theta+t*.265)*RAD)+err,pos=mm-off,weight=Math.sqrt(1-t*t);
+    tot+=weight;
+    if(pos>=0&&pos<nx*pitch&&Math.abs(pos%pitch-pitch/2)<aperture/2)trans+=weight;
+   }
+   if(trans===0)continue;
+   for(let y=0;y<ny;y++)if(film[y*span+slot]){
+    cx.fillStyle=tone(trans/tot,px/width,y/ny);cx.fillRect(px,Math.floor(y*sh),1,Math.ceil(sh))
+   }
+  }
+ }
+ cx.restore()
+}
+const roleX=i=>(i+2.5)*55+30;
+function diagram(ang,gap,err,lanes){
+ o.clearRect(0,0,720,434);o.save();o.scale(2,2);
+ let w=360,mid=180,unit=29,x0=mid+err*unit/d,top=48,base=top+25+gap*5.9,offset=gap*Math.tan(ang*RAD)*unit/d;
+ const ink='#251d24',warm='#b73d20';
+ function line(x,y,X,Y,width=1,color=ink){o.strokeStyle=color;o.lineWidth=width;o.beginPath();o.moveTo(x,y);o.lineTo(X,Y);o.stroke()}
+ function text(s,x,y,c=ink,align='left',sz=12){o.font=sz+'px ui-monospace,Menlo,monospace';o.fillStyle=c;o.textAlign=align;o.fillText(s,x,y)}
+ let b=x0+offset,slot=unit*aperture/d;
+ o.fillStyle='rgba(249,108,29,.20)';o.beginPath();o.moveTo(x0-slot/2,top);o.lineTo(x0+slot/2,top);o.lineTo(b+slot/2+3,base);o.lineTo(b-slot/2-3,base);o.fill();
+ let sunX=x0-offset*28/(base-top);
+ o.fillStyle='#e45321';o.beginPath();o.arc(sunX,17,10.5,0,TAU);o.fill();
+ line(sunX,17,x0,top,1.7,warm);line(x0,top,b,base,1.7,warm);
+ line(37,top,x0-slot/2,top,6);line(x0+slot/2,top,323,top,6);
+ text('SLIT',20,29);text('× 64',340,29,ink,'right');
+ o.setLineDash([2,3]);line(x0,top,x0,base,1,'#946949');o.setLineDash([]);
+ for(let j=-1;j<9;j++){
+  let x=mid+(j-4)*unit, v=lanes[j+2];o.fillStyle=j<0||j>7?'#d6c196':v>.03?'rgba(198,55,20,'+(.27+.73*v)+')':'#967b5a';
+  o.fillRect(x+1,base,unit-2,15);
+  if(j>=0&&j<8)text(String(j+1),x+unit*.5,base+31,v>.4?warm:ink,'center',13)
+ }
+ line(15,base,15,top,1);line(11,base,19,base);line(11,top,19,top);
+ text('LIGHT SHIFT',16,206,ink,'left',11);
+ text((gap*Math.tan(ang*RAD)+err).toFixed(2)+' mm',344,206,warm,'right',13);
+ o.restore()
+}
+function angleAt(n){return Math.atan((n-3.5)*d/nom)/RAD}
+let phase=0,playing=false,prev=0,frameId=0,mode=false;
+let snaps=Array.from({length:8},(_,i)=>rayImage(angleAt(i),8,0));
+let filmThumb=document.createElement('canvas');filmThumb.width=1104;filmThumb.height=84;
+const mini=filmThumb.getContext('2d');
+for(let i=0;i<8;i++){mini.save();mini.translate(5+i*138,4);imageOn(mini,snaps[i],128,72);mini.restore()}
+function show(){
+ const ang=Number($('sun').value),gap=Number($('gap').value),err=Number($('error').value);
+ let light=rayImage(ang,gap,err),weightsByPose=new Float64Array(8);
+ light.w.forEach((a,i)=>weightsByPose[(i-2+8)%8]+=a);
+ let top=Math.max(...weightsByPose),index=weightsByPose.indexOf(top);
+ const literal=$('stripes').checked;imageOn(ctx,light,1280,720,literal,ang,gap,err);
+ strip.clearRect(0,0,1104,84);strip.drawImage(filmThumb,0,0);
+ for(let i=0;i<8;i++){let v=weightsByPose[i];
+  if(v<1){strip.fillStyle='rgba(251,241,213,'+(.69*(1-v))+')';strip.fillRect(i*138+5,4,128,72)}
+  if(v>.03){strip.strokeStyle='rgba(185,59,28,'+Math.max(.28,v)+')';strip.lineWidth=5;strip.strokeRect(i*138+3,3,132,77)}
+ }
+ diagram(ang,gap,err,light.w);if($('three').open)drawFold();
+ $('angle').textContent=(ang>=0?'+':'−')+Math.abs(ang).toFixed(2)+'°';$('distance').textContent=gap.toFixed(1)+' mm';$('shift').textContent=err.toFixed(2)+' mm';
+ $('now').textContent=top<.945?'Mix · '+Math.round(top*100)+'%':'0'+(index+1)+' / 08';
+ $('weight').textContent=(100*top).toFixed(1)+'%';
+ $('look').textContent=literal?'Individual slits · tinted':'Averaged light · tinted';
+ $('note').textContent=gap===0?'The layers touch. Moving the light barely changes which strips it reaches.':gap===8?'Set the gap to zero to stop the film. The default gap is 8 mm.':gap<8?'Less space means the same sweep reaches fewer poses.':'More space makes the light cross into the next group.';
+}
+function stop(){playing=false;prev=0;$('play').textContent='Play day';cancelAnimationFrame(frameId)}
+function tick(ts){
+ if(!playing)return;
+ if(prev)phase+=(ts-prev)/575;
+ prev=ts;
+ const z=Math.floor(phase),part=Math.min(1,Math.max(0,(phase-z-.49)/.51));
+ let pose=Math.min(7,z+part*part*(3-2*part));$('sun').value=angleAt(pose);
+ show();if(phase>=8.2){stop();phase=0;return}frameId=requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{if(playing){stop();return}
+ if(phase>7.06)phase=0;
+ prev=0;playing=true;$('play').textContent='Pause';frameId=requestAnimationFrame(tick)
+};
+$('sun').min=angleAt(0);$('sun').max=angleAt(7);$('sun').value=angleAt(0);
+$('sun').oninput=()=>{stop();phase=3.5+nom*Math.tan(Number($('sun').value)*RAD)/d;if(phase>=6.99)phase=0;show()};
+for(let key of ['gap','error','stripes'])$(key).oninput=()=>{show()};
+$('restore').onclick=()=>{stop();phase=0;$('gap').value=8;$('sun').value=angleAt(0);$('error').value=0;$('stripes').checked=false;show()};
+const raw=$('raw').getContext('2d');
+raw.fillStyle='#211d22';raw.fillRect(0,0,1024,576);raw.fillStyle='#ffc05c';
+for(let y=0;y<ny;y++)for(let x=0;x<span;x++)if(film[y*span+x])raw.fillRect(x*2,y*4,2,4);
+
+/* Each strip is a rigid quadrilateral attached to its neighbor by one hinge.
+   The 8 mm assembly is the physical template. Extra gaps are optical experiments. */
+const boxView=$('foldview'), F=boxView.getContext('2d');
+let foldAngle=51,orbit=-21,foldClock=null,foldRAF;
+const upper=document.createElement('canvas'),lower=document.createElement('canvas');
+for(let [tex,mask] of [[upper,true],[lower,false]]){
+ tex.width=2048;tex.height=1152;
+ let ink=tex.getContext('2d');ink.fillStyle='#111019';
+ if(mask){
+  let q=0;
+  for(let k=0;k<64;k++){
+   const edge=(k+.5)*32;
+   ink.fillRect(q,0,edge-q-1.125,1152);q=edge+1.125;
+  }
+  ink.fillRect(q,0,2048-q,1152)
+ }else{
+  for(let k=0;k<512;k++)for(let j=0;j<144;j++)if(!film[k+span*j])ink.fillRect(k*4,j*8,4,8)
+ }
+}
+function panels(a){
+ let u=a*RAD,b=[52.08,0],af=[52.08+8*Math.cos(u),8*Math.sin(u)],ab=[af[0]+104.16*Math.cos(2*u),af[1]+104.16*Math.sin(2*u)],c=[-52.08,0],tb=[-52.08-8*Math.cos(u),8*Math.sin(u)],te=[tb[0]-8*Math.cos(2*u),tb[1]+8*Math.sin(2*u)];
+ return [{a:b,b:c,ink:lower,label:'B'},{a:af,b:b},{a:tb,b:c},{a:ab,b:af,ink:upper,label:'A'},{a:te,b:tb}]
+}
+function drawFold(){
+ let w=boxView.width,h=boxView.height,a=orbit*RAD,el=(38-8*foldAngle/90)*RAD;
+ let g=F.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff1ca');g.addColorStop(1,'#e9c785');F.fillStyle=g;F.fillRect(0,0,w,h);
+ let lamp=Number($('sun').value),parts=panels(foldAngle),L=87.92;
+ function cam(x,y,z){let xp=Math.cos(a)*x+Math.sin(a)*y,yp=-Math.sin(a)*x+Math.cos(a)*y;
+  return [xp,-Math.sin(el)*yp-Math.cos(el)*z,-Math.cos(el)*yp+Math.sin(el)*z]
+ }
+ let projected=[];
+ for(let p of parts){
+  let q=[cam(-L,...p.a),cam(L,...p.a),cam(L,...p.b),cam(-L,...p.b)];
+  p.corners=q;projected.push(...q)
+ }
+ const minx=Math.min(...projected.map(p=>p[0])),maxx=Math.max(...projected.map(p=>p[0])),miny=Math.min(...projected.map(p=>p[1])),maxy=Math.max(...projected.map(p=>p[1]));
+ const scale=Math.min(.88*w/(maxx-minx),.82*h/(maxy-miny));
+ function xy(p){return [w*.5+scale*(p[0]-(maxx+minx)*.5),h*.52+scale*(p[1]-(maxy+miny)*.5)]}
+ function surface(p,shade){
+  const q=p.corners.map(xy),[a,b,c,d]=q,dx=b[0]-a[0],dy=b[1]-a[1],rx=d[0]-a[0],ry=d[1]-a[1];
+  F.beginPath();for(let [x,y] of q)F.lineTo(x,y);F.closePath();F.fillStyle=shade?'#3920053b':p.ink?'#fffef5b8':'#f9ae4ba8';F.fill();if(shade)return;
+  F.lineWidth=1.5;F.strokeStyle='#432a20';F.stroke();
+  if(p.ink){
+   F.save();F.transform(dx/(2*L),dy/(2*L),rx/104.16,ry/104.16,...a);
+   F.globalAlpha=.89;F.drawImage(p.ink,6,6,163.84,92.16);
+   F.fillStyle='#301808';F.font='bold 3.5px monospace';F.fillText(p.label,5,4.2);
+   F.fillStyle='#fa5620';F.fillRect(84,2,7,1);F.fillRect(84,101.4,7,1);
+   F.restore()
+  }
+ }
+ F.save();F.filter='blur(11px)';F.translate(14,19);surface(parts[0],true);F.restore();
+ for(let p of parts)surface(p,false);
+ if(foldAngle>89.95){
+  const slope=Math.tan(lamp*RAD);
+  for(let i=1;i<64;i+=6){
+   let X=-81.92+(i+.5)*pitch;
+   let pos=(Y,Z)=>xy(cam(X+(8-Z)*slope,Y,Z));
+   let p=pos(-46,8),e=pos(-46,0),s=pos(-46,56);
+   F.strokeStyle='#ff7e2f';F.lineWidth=2.9;F.beginPath();F.moveTo(...p);F.lineTo(...e);F.stroke();
+   F.strokeStyle='#faffd688';F.lineWidth=3;F.beginPath();F.moveTo(...s);F.lineTo(...p);F.stroke()
+  }
+ }
+ $('bendOut').textContent=Math.round(foldAngle)+'°';$('lookOut').textContent=orbit+'°';$('bend').value=foldAngle;$('lookAngle').value=orbit;
+ $('fold').textContent=foldClock?'Pause':foldAngle>89.95?'Unfold':'Fold';
+}
+function stopFold(){foldClock=null;cancelAnimationFrame(foldRAF)}
+function tickFold(ts){
+ let f=Math.max(0,Math.min(1,(ts-foldClock.start)/1650));
+ foldAngle=foldClock.a+(foldClock.b-foldClock.a)*f*f*(3-2*f);
+ if(f===1)foldClock=null;else foldRAF=requestAnimationFrame(tickFold);
+ drawFold()
+}
+$('fold').onclick=()=>{
+ if(foldClock){stopFold();drawFold();return}
+ let target=foldAngle>89.95?0:90;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){foldAngle=target;drawFold();return}
+ foldClock={start:performance.now(),a:foldAngle,b:target};foldRAF=requestAnimationFrame(tickFold)
+};
+$('bend').oninput=e=>{stopFold();foldAngle=Number(e.target.value);drawFold()};
+$('lookAngle').oninput=e=>{orbit=Number(e.target.value);drawFold()};
+drawFold();
+
+show();
+</script></body></html>

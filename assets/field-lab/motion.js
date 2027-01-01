@@ -12,8 +12,10 @@ if (cv && cx && cv.parentElement) {
   const size = () => {
     const ratio = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
     const dpr = Math.min(ratio, 2), r = cv.getBoundingClientRect();
-    W = Number.isFinite(r.width) && r.width > 0 ? r.width : 0;
-    H = Number.isFinite(r.height) && r.height > 0 ? r.height : 0;
+    const w = Number.isFinite(r.width) && r.width > 0 ? r.width : 0;
+    const h = Number.isFinite(r.height) && r.height > 0 ? r.height : 0;
+    if (w <= 0 || h <= 0) return;
+    W = w; H = h;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     col = { mint: token('--band-mint'), acc: token('--accent'), line: token('--band-line') };
@@ -24,6 +26,7 @@ if (cv && cx && cv.parentElement) {
   };
 
   const draw = (t) => {
+    if (!ps) return;
     cx.clearRect(0, 0, W, H);
     cx.globalAlpha = .28; cx.fillStyle = col.line;
     for (let x = 0; x < W; x += 80) cx.fillRect(x, 0, 1, H);
@@ -45,34 +48,44 @@ if (cv && cx && cv.parentElement) {
     draw(t); raf = requestAnimationFrame(step);
   };
 
-  // The control exists only with the canvas: without JS there is no motion to pause.
-  const control = document.createElement('button');
-  control.type = 'button';
-  control.className = 'band-motion';
-  control.hidden = reduce.matches;
-  control.setAttribute('aria-label', 'Pause motion');
-  cv.parentElement.append(control);
-
-  size(); draw(0);
-  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { size(); draw(performance.now()); }, 150); });
-  let visible = false;
-  const sync = () => {
-    cancelAnimationFrame(raf);
+  let armed = false;
+  const arm = () => {
+    if (armed || !ps) return;
+    armed = true;
+    // The control exists only with the canvas: without JS there is no motion to pause.
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.className = 'band-motion';
     control.hidden = reduce.matches;
-    if (!visible || document.hidden || reduce.matches || paused) return;
-    last = performance.now();
-    raf = requestAnimationFrame(step);
+    control.setAttribute('aria-label', 'Pause motion');
+    cv.parentElement.append(control);
+
+    draw(0);
+    const sync = () => {
+      cancelAnimationFrame(raf);
+      control.hidden = reduce.matches;
+      if (!visible || document.hidden || reduce.matches || paused || !ps) return;
+      last = performance.now();
+      raf = requestAnimationFrame(step);
+    };
+    control.addEventListener('click', () => {
+      paused = !paused;
+      control.classList.toggle('paused', paused);
+      control.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion');
+      sync();
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(cv.parentElement);
+    document.addEventListener('visibilitychange', sync);
+    reduce.addEventListener('change', sync);
   };
-  control.addEventListener('click', () => {
-    paused = !paused;
-    control.classList.toggle('paused', paused);
-    control.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion');
-    sync();
+  let visible = false;
+  size(); arm();
+  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { size(); arm(); draw(performance.now()); }, 150); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    col = { mint: token('--band-mint'), acc: token('--accent'), line: token('--band-line') };
+    if (visible) draw(performance.now());
   });
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }).observe(cv.parentElement);
-  document.addEventListener('visibilitychange', sync);
-  reduce.addEventListener('change', sync);
 }

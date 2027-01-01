@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/games/es/exit-strategy.js"></script><script src="/games/es.js"></script><script src="/games/load.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exit Strategy • The fifth chair</title>
+<meta name="description" content="One button, five office chairs and a $24,000 gong. Time the drift and send Bee across the street in Exit Strategy.">
+<meta name="theme-color" content="#062130"><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Barlow;src:url(../media/f302a53f1c.woff2) format('woff2');font-weight:900;font-style:italic;font-display:swap}
+:root{color-scheme:dark;--black:#061b29;--night:#0d2f3d;--bone:#fff2cf;--gold:#ffbf40;--mint:#78f3ca;--ink:#071c2a;--hair:#305563;--faint:#bbd1d1;--hot:#ff6241;--head:italic 900 1em/1 Barlow,Impact,sans-serif}
+*{box-sizing:border-box}html{background:var(--black)}body{margin:0;color:var(--bone);font:500 16px/1.48 system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 30% 0%,#124459 0%,transparent 61%)}
+button,a {font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{border:none;background:none;line-height:1.04;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+a{text-decoration-thickness:1px;text-underline-offset:.25em}
+p,h1,h2,figure{margin:0}
+.wrap{width:min(1280px,100%);margin:0 auto;padding:0 clamp(16px,4vw,60px)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:82px;border-bottom:1px solid var(--hair)}
+.logo,.small,.display,.hit,#hold,h2{font:var(--head);text-transform:uppercase;letter-spacing:-.012em}
+.logo{font-size:clamp(23px,2.4vw,31px);display:flex;align-items:center;gap:10px}
+.logo svg{width:26px;height:26px}
+header a{color:var(--mint);font-size:14px;font-weight:790;padding:9px 0}
+main{padding:clamp(16px,3vw,40px) 0}
+section.stage{display:grid;grid-template-columns: minmax(0,1.8fr) minmax(294px,1fr);grid-template-areas:'scene text' 'scene panel';grid-template-rows:1fr auto;column-gap:clamp(28px,4vw,60px)}
+.scene{grid-area:scene;position:relative;min-height:clamp(450px,44vw,584px);isolation:isolate;border-radius:20px;overflow:hidden;background:var(--night);box-shadow:0 12px 33px #03101a4a;outline:1px solid #587b80}
+.scene:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#00101e99,transparent 17%,transparent 78%,#00101ea6)}
+canvas{position:absolute;width:100%;height:100%;inset:0;border:0;pointer-events:none}
+canvas{z-index:0}#street{opacity:0}#street.active{opacity:1}#marks{z-index:1}
+.intro{grid-area:text;align-self:center}
+.kicker,.sub,footer,.readout,.key{font-size:12px;font-weight:820;letter-spacing:.115em;text-transform:uppercase}
+.kicker{color:var(--mint);display:flex;align-items:center;gap:10px}
+.kicker:before{content:'';width:30px;height:4px;transform:skewX(-21deg);background:var(--mint)}
+.display{font-size:clamp(64px,6.9vw,100px);line-height:.88;letter-spacing:-.037em;margin:.21em 0 .24em -.025em}
+.display span{color:var(--gold)}
+h2{font-size:clamp(32px,3.8vw,54px);line-height:.99;letter-spacing:-.025em}
+.intro p{font-size:clamp(16px,1.45vw,19px);color:var(--faint);max-width:38ch;text-wrap:pretty}
+b{color:var(--bone)}
+.panel{grid-area:panel;align-self:end;margin-top:27px}
+.sub{color:var(--faint);letter-spacing:.07em}
+.readout{color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.meter{height:24px;position:relative;margin:10px 0 16px;isolation:isolate}
+.rail{position:absolute;inset:4px 0;border-radius:6px;overflow:hidden;background:#36535e}
+.rail:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#08263899 calc(5% - 1px) 5%)}
+#past{height:100%;width:0;background:var(--mint)}#sweet{position:absolute;background:var(--gold);top:0;bottom:0;border-radius:3px;box-shadow:0 0 18px #ffae2444}
+#tick{position:absolute;width:4px;height:100%;border-radius:3px;left:0;transform:translateX(-2px);background:white;box-shadow:0 0 0 2px var(--ink)}
+#hold{display:flex;width:100%;align-items:center;justify-content:center;gap:14px;min-height:68px;padding:12px;background:var(--mint);color:var(--black);font-size:clamp(26px,2vw,32px);border-radius:11px;box-shadow:0 5px 0 #258d79;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hold:active,#hold.on{transform:translateY(3px);box-shadow:0 2px 0 #258d79}
+#hold.now{background:var(--gold);box-shadow:0 2px 0 #c87d23}
+#hold svg{height:26px;width:26px}
+#pass{color:var(--gold);text-decoration-color:var(--gold)}.tools{margin-top:12px}.tools button{min-height:44px;font-weight:740;font-size:14px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#8eafb7}
+.key{color:var(--faint);letter-spacing:.04em}
+#cue{color:var(--bone);font-size:15px;line-height:1.36;min-height:2.72em;margin-top:5px}
+.seal{position:absolute;z-index:3;top:15px;left:16px;background:#021622dd;padding:7px 12px;border-radius:80px;color:#fffbeb;display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.065em;font-weight:850}
+.seal i{width:7px;height:7px;border-radius:10px;background:var(--hot)}
+.views{position:absolute;right:15px;top:11px;z-index:3;display:flex;align-items:center;background:#041e2ae6;box-shadow:0 0 0 1px #bde8e65c;border-radius:40px;padding:2px}
+.views button{border-radius:40px;font-size:13px;font-weight:730;padding:12px 14px}
+.views button[aria-pressed=true]{color:var(--black);background:var(--bone)}
+.footnote{position:absolute;z-index:3;left:16px;right:16px;bottom:17px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:10px;text-shadow:0 1px 5px #002;font-weight:760}
+.small{font-size:21px;letter-spacing:.008em}.footnote .sub{color:#fff7e2}
+.hit{position:absolute;top:10%;left:50%;transform:translate(-50%,35%) rotate(-5deg);pointer-events:none;z-index:3;white-space:nowrap;line-height:1.1;font-size:clamp(36px,4.7vw,68px);color:var(--gold);text-shadow:3px 4px var(--black),0 0 12px var(--black);-webkit-text-stroke:5px var(--black);paint-order:stroke}
+.keep{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,40px);margin-top:clamp(25px,4vw,56px);border-top:1px solid var(--hair);padding-top:28px}
+.keep .small{font-size:clamp(23px,2.4vw,30px);margin:0 0 12px;color:var(--bone)}
+.keep .small span{color:var(--hot);margin-right:8px}
+.keep p,.cast p{font-size:15px;color:var(--faint);text-wrap:pretty;line-height:1.55}.cast p+p{margin-top:10px}
+.keep a{color:var(--mint);font-weight:bold}.cast{display:grid;grid-template-columns:.94fr 2fr;gap:36px;padding:32px 0;margin-top:36px;border-top:1px solid var(--hair)}
+footer{color:#abc6ce;border-top:1px solid var(--hair);padding:24px 0 40px;line-height:1.6;letter-spacing:.065em}
+@media (max-width:860px){
+ header{height:62px}section.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:'text' 'scene' 'panel';gap:18px}.intro{display:grid;grid-template-columns:auto 1fr;gap:7px 24px;align-items:center}.kicker{grid-column:span 2}.display{font-size:clamp(51px,8vw,76px);margin:0 0 .08em}.intro p{font-size:16px}.scene{min-height:0;height:clamp(350px,64vw,460px)}.panel{margin-top:0}.tools{margin-top:6px}#cue{min-height:1.5em;margin-top:0}.cast{grid-template-columns:1fr;gap:12px}.keep{grid-template-columns:1fr;gap:24px}.keep .small{margin-bottom:5px}
+}
+@media (max-width:580px){
+ .wrap{padding-inline:16px}.intro{display:block}.display{font-size:clamp(36px,11.4vw,67px);margin:.12em 0 .2em;line-height:.98}.display br{display:none}.intro p{font-size:15px;line-height:1.4;max-width:46ch}.kicker{font-size:12px}.scene{height:clamp(282px,min(40svh,97vw),456px);border-radius:14px}
+ header{height:54px}.logo{gap:7px}.logo svg{width:22px;height:22px}.key{display:none}header a{font-size:13px}.views{top:9px;right:8px}.views button{padding:12px 11px}.seal{left:10px;top:13px;padding:8px;font-size:12px;letter-spacing:0}.footnote{left:12px;right:12px;bottom:10px}.small{font-size:17px}.hit{top:14%;font-size:34px}.sub{letter-spacing:.04em}
+ .meter{margin:6px 0 10px;height:22px}#hold{min-height:55px}.panel{margin-top:0}#cue{font-size:14px;min-height:2.72em}footer{align-items:flex-start;flex-direction:column;gap:12px}.keep{margin-top:16px;padding-top:22px}.cast{margin-top:24px;padding-top:24px}section.stage{gap:14px}
+}
+@media(max-height:500px) and (min-width:581px){
+ header,footer,.intro p,.kicker,.key{display:none}section.stage{grid-template-columns:minmax(0,1.6fr) minmax(214px,1fr);grid-template-areas:'scene text' 'scene panel';gap:8px 18px}.intro{display:block}.scene{height:calc(100svh - 28px);min-height:270px}.display{font-size:clamp(26px,4.4vw,44px);margin:0}.display br{display:none}.wrap{padding-inline:14px}main{padding-top:14px}.meter{margin:5px 0 8px}#hold{min-height:50px;font-size:23px}.panel{align-self:center}.sub{letter-spacing:.01em}.tools button{min-height:34px}#cue{font-size:14px;min-height:3em}.hit{top:14%;font-size:35px}
+}
+@media(max-width:365px){
+ .seal{left:7px;top:11px;padding:8px 7px}.seal i{display:none}.views{right:7px;top:8px}.views button{padding:10px 8px}
+}
+@media(min-width:581px) and (max-height:500px){
+ .intro{align-self:end}.panel{align-self:center}.intro p{display:block;font-size:14px;line-height:1.35;margin-top:8px}.intro p b{color:var(--gold)}.intro .wide{display:none}
+}
+@media(max-width:580px) and (max-height:700px){
+ .wrap{padding-inline:12px}header{height:42px}main{padding-top:12px}.kicker{display:none}.display{font-size:clamp(34px,10.6vw,51px);line-height:1;margin:0 0 6px}.intro p{font-size:14px;line-height:1.33}.intro .wide{display:none}.scene{height:clamp(205px,min(42svh,78vw),309px)}section.stage{gap:10px}.panel{margin:0}#hold{min-height:48px}#cue{font-size:13px}.meter{margin:3px 0 8px}.tools{margin-top:5px}.tools button{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){#hold:active,#hold.on{transform:none}}
+#poster{display:block;width:100%;margin:auto;max-width:284px;transform:rotate(-3deg);border-radius:4px;box-shadow:2px 6px 0 #0005,6px 18px 34px #011321;overflow:hidden}
+#poster img{display:block;width:100%;height:auto}.cast{align-items:center;gap:clamp(28px,6vw,80px);padding:50px 0}.invite{max-width:565px}
+#share{font-size:clamp(45px,5.6vw,78px);line-height:1;margin:14px 0}
+#share span{color:var(--gold)}.invite>p{font-size:clamp(16px,1.52vw,20px);color:var(--bone);max-width:480px}
+.options{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:20px 0}
+.options a{font-weight:770;font-size:16px;min-height:44px;display:inline-flex;align-items:center;color:var(--mint)}
+#all{border-radius:9px;background:var(--mint);color:var(--ink);padding:12px 22px;text-decoration:none;gap:16px;box-shadow:0 4px #359d88}
+#all span{font-size:14px}.invite .send{font-size:15px;color:var(--faint)}#download{color:var(--gold);font-weight:bold;display:block;margin-bottom:8px;width:max-content;padding:6px 0}
+@media(min-width:661px) and (max-width:860px){.cast{grid-template-columns:1fr 1.65fr}}
+@media(max-width:660px){.cast{grid-template-columns:1fr;padding-block:34px}#poster{max-width:210px}.options{gap:12px 17px;padding-bottom:10px}.options a{font-size:15px}#all{padding-inline:13px;gap:9px}#share{margin:8px 0}}
+[hidden]{display:none!important}
+.drive{display:flex;gap:12px}
+#carry{display:flex;background:var(--gold);color:var(--ink);box-shadow:0 4px #a6651d;font:var(--head);font-size:clamp(20px,1.9vw,27px);align-items:center;justify-content:center;text-decoration:none;text-transform:uppercase;flex:1.55;border-radius:11px;line-height:1;padding-inline:4px;text-align:center}
+.drive.live #hold{flex:1;min-width:0;font-size:clamp(18px,1.65vw,24px);padding-inline:3px}
+.drive.live svg{display:none}
+.relay{display:flex;gap:24px;align-items:center;justify-content:space-between;margin-top:clamp(28px,4vw,48px);border-top:1px solid var(--hair);padding-top:30px}
+.relay h2{font-size:clamp(32px,3.2vw,48px);margin:0 0 6px}
+.relay p{font-size:15px;color:var(--faint)}#progress{color:var(--mint);white-space:nowrap;margin-left:.35em}
+.castlist{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.3vw,20px)}
+.castlist button{display:flex;position:relative;align-items:center;border:2px solid #426474;color:var(--bone);border-radius:16px;background:linear-gradient(155deg,#1c4859,#092132);padding:4px clamp(14px,1.4vw,25px) 0 0;text-align:left}
+.castlist img{display:block;width:clamp(65px,7vw,107px);height:auto;filter:drop-shadow(3px 1px 3px #020e1c66)}
+.castlist span{font:var(--head);font-size:clamp(24px,2.1vw,36px);text-transform:uppercase;padding-bottom:4px}
+.castlist small{display:block;text-transform:uppercase;letter-spacing:.04em;font:720 12px/1.6 system-ui,Arial,sans-serif;white-space:nowrap}
+.castlist i{display:grid;place-items:center;position:absolute;top:-8px;right:-5px;color:var(--ink);background:var(--mint);border-radius:50%;box-shadow:0 1px 0 2px var(--ink);font:950 17px/1 system-ui;width:25px;height:25px}
+.castlist button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(135deg,#81512c,#271d28);color:var(--gold)}
+.castlist button:hover{border-color:var(--mint)}
+.keep{margin-top:32px}
+@media(max-width:940px){.relay{display:block}.castlist{margin-top:18px}.castlist button{justify-content:center}.castlist img{width:clamp(57px,12vw,93px)}}
+@media(max-width:520px){.castlist img{width:79%;max-width:90px}.castlist button{flex-direction:column;padding:0;gap:0;text-align:center}.castlist span{padding:5px 0 10px}.relay p{font-size:14px}.castlist{gap:9px}.relay{padding-top:23px}.drive{gap:8px}#carry{font-size:clamp(17px,5.3vw,22px)}.drive.live #hold{font-size:clamp(16px,4.7vw,21px)}}
+@media(min-width:581px) and (max-height:500px){#carry{font-size:16px}.drive.live #hold{font-size:16px}.drive{gap:7px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ff6241" d="M12 2h17L17 14h10L4 31l7-14H3z"/></svg>Exit Strategy</div><a href="https://chimericlabs.xyz/games/play/exit-strategy/#ride/demo-day" target="_blank" rel="noopener">Race Demo Day ↗</a></header>
+<main>
+<section class="stage">
+<div class="intro">
+<div class="kicker">Demo Day &nbsp; / &nbsp; Gong 08</div>
+<h1 class="display">The fifth<br> <span>chair.</span></h1>
+<p><span class="wide">Pip steers right. </span>Hold Drift to slide. <b>Let go in the gold band</b> to swing <span id="who">Bee</span> into the gong.</p>
+</div>
+<figure class="scene" aria-label="Pip and five hires on office chairs, rounding the final bend in Demo Day">
+<canvas id="diagram"></canvas><canvas id="street" aria-hidden="true"></canvas><canvas id="marks" aria-hidden="true"></canvas>
+<div class="seal"><i></i><span id="speed">⅓ SPEED</span></div>
+<div class="views"><button id="swing" aria-pressed="true">Street</button><button id="detail" aria-pressed="false">Close-up</button><button id="map" aria-pressed="false">Path</button></div>
+<div id="call" class="hit"></div>
+<figcaption class="footnote"><span id="where" class="small">Chinatown</span><span class="sub" id="status">5 hires</span></figcaption>
+</figure>
+<div class="panel">
+<div class="row"><span class="sub" id="meterText">Drift time</span><span id="when" class="readout">0.00 s</span></div>
+<div class="meter"><div class="rail"><div id="past"></div></div><div id="sweet"></div><div id="tick"></div></div>
+<div class="drive"><button id="hold" aria-describedby="cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v14m-6-6 6 6 6-6M3 19v2h18v-2"/></svg><span>Hold to drift</span></button>
+<a id="carry" aria-describedby="cue" hidden>Finish your run ↗</a></div>
+<div class="row tools"><button id="watch">Show me</button><button id="pass" hidden>Save my JPG ↓</button><button id="sound" aria-pressed="true">Sound on</button><button id="rewind">Reset</button></div>
+<p role="status" id="cue">Pip handles the steering. You pick the moment to let go.</p>
+</div>
+</section>
+<section class="relay" aria-label="Three-chair challenge">
+<div><h2>One gong, three chairs.</h2><p>Pick a rider to move the gold band. <b id="progress" role="status">0 of 3</b></p></div>
+<div class="castlist" role="group" aria-label="Choose who hits the gong">
+<button id="pick3" aria-pressed="false"><img width="112" height="112" alt="" src="../media/42164e6c5f.webp"><span>Jo<small>Chair 3</small></span><i hidden>✓</i></button>
+<button id="pick4" aria-pressed="false"><img width="112" height="112" alt="" src="../media/4765880771.webp"><span>Chip<small>Chair 4</small></span><i hidden>✓</i></button>
+<button id="pick5" aria-pressed="true"><img width="112" height="112" alt="" src="../media/3e9d726c52.webp"><span>Bee<small>Chair 5</small></span><i hidden>✓</i></button>
+</div></section>
+<section class="keep" aria-label="How the chair train works">
+<div><h2 class="small"><span>01</span> Hire all five.</h2><p>Each cofounder snaps onto the train, 2.38 metres behind the last chair. Five hires put nearly twelve metres of wobbling wheels behind Pip.</p></div>
+<div><h2 class="small"><span>02</span> Aim with the tail.</h2><p>Hold Drift through a turn, then let go. The last chair gets over twice the sideways kick of the first. Switch to <b>Path</b> to see why it can reach across the road.</p></div>
+<div><h2 class="small"><span>03</span> Missed the boat?</h2><p>Miss the ferry and your startup becomes a submersible. <a href="https://chimericlabs.xyz/games/play/exit-strategy/#ride/rescue" target="_blank" rel="noopener">Save all five</a> by taking over the last five seconds of the failed run.</p></div>
+</section>
+<section class="cast" aria-labelledby="share">
+<a id="poster" href="All-Eight.jpg" download="All-Eight.jpg" aria-label="Download the playable photo">
+<img src="All-Eight.jpg" width="1440" height="1800" alt="Bee strikes the final gold gong from an office chair."></a>
+<div class="invite">
+<div class="kicker">Demo Day &nbsp; / &nbsp; 28.35 seconds</div>
+<h2 id="share">Eight for <span>eight.</span></h2>
+<p>Five hires. Eight gongs. One $400,210 exit. Watch the whole race or take the wheel just before the last swing.</p>
+<div class="options">
+<a id="all" href="https://chimericlabs.xyz/games/play/exit-strategy/#ride/all-eight">Watch the run <span>▶</span></a>
+<a id="finish" href="https://chimericlabs.xyz/games/play/exit-strategy/#ride/last-gong">Drive the last turn ↗</a>
+</div>
+<p class="send"><a id="download" href="All-Eight.jpg" download="All-Eight.jpg">Save the playable JPG ↓</a> Send the original file to a friend. Drop it into Exit Strategy to play, or scan the code to practice this shot.</p>
+</div>
+</section>
+</main><footer><span>Exit Strategy &nbsp; / &nbsp; Chimeric Labs</span><a href="https://chimericlabs.xyz/games/play/take-the-chair/#frame=401" target="_blank" rel="noopener">Watch the run &amp; take over ↗</a></footer>
+</div><script>gameFiles.start({"js":"game.js?v=2fe13e67","size":1103413,"base":"../media/","need":{"465cd92f65.hdr":375374,"2642f17381.bin":171702,"f8e9b600ba.webp":429898,"4917f07a1a.webp":51696,"471595c841.webp":301130,"6095359466.jpg":387733,"ee7e105b47.jpg":180276}})</script><!--
+three
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+@fontsource/barlow-condensed
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+mediabunny
+Mozilla Public License Version 2.0
+==================================
+
+1. Definitions
+- -- -- -- -- -- -- -
+
+1.1. "Contributor"
+    means each individual or legal entity that creates, contributes to
+    the creation of, or owns Covered Software.
+
+1.2. "Contributor Version"
+    means the combination of the Contributions of others (if any) used
+    by a Contributor and that particular Contributor's Contribution.
+
+1.3. "Contribution"
+    means Covered Software of a particular Contributor.
+
+1.4. "Covered Software"
+    means Source Code Form to which the initial Contributor has attached
+    the notice in Exhibit A, the Executable Form of such Source Code
+    Form, and Modifications of such Source Code Form, in each case
+    including portions thereof.
+
+1.5. "Incompatible With Secondary Licenses"
+    means
+
+    (a) that the initial Contributor has attached the notice described
+        in Exhibit B to the Covered Software; or
+
+    (b) that the Covered Software was made available under the terms of
+        version 1.1 or earlier of the License, but not also under the
+        terms of a Secondary License.
+
+1.6. "Executable Form"
+    means any form of the work other than Source Code Form.
+
+1.7. "Larger Work"
+    means a work that combines Covered Software with other material, in
+    a separate file or files, that is not Covered Software.
+
+1.8. "License"
+    means this document.
+
+1.9. "Licensable"
+    means having the right to grant, to the maximum extent possible,
+    whether at the time of the initial grant or subsequently, any and
+    all of the rights conveyed by this License.
+
+1.10. "Modifications"
+    means any of the following:
+
+    (a) any file in Source Code Form that results from an addition to,
+        deletion from, or modification of the contents of Covered
+        Software; or
+
+    (b) any new file in Source Code Form that contains any Covered
+        Software.
+
+1.11. "Patent Claims" of a Contributor
+    means any patent claim(s), including without limitation, method,
+    process, and apparatus claims, in any patent Licensable by such
+    Contributor that would be infringed, but for the grant of the
+    License, by the making, using, selling, offering for sale, having
+    made, import, or transfer of either its Contributions or its
+    Contributor Version.
+
+1.12. "Secondary License"
+    means either the GNU General Public License, Version 2.0, the GNU
+    Lesser General Public License, Version 2.1, the GNU Affero General
+    Public License, Version 3.0, or any later versions of those
+    licenses.
+
+1.13. "Source Code Form"
+    means the form of the work preferred for making modifications.
+
+1.14. "You" (or "Your")
+    means an individual or a legal entity exercising rights under this
+    License. For legal entities, "You" includes any entity that
+    controls, is controlled by, or is under common control with You. For
+    purposes of this definition, "control" means (a) the power, direct
+    or indirect, to cause the direction or management of such entity,
+    whether by contract or otherwise, or (b) ownership of more than
+    fifty percent (50%) of the outstanding shares or beneficial
+    ownership of such entity.
+
+2. License Grants and Conditions
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -
+
+2.1. Grants
+
+Each Contributor hereby grants You a world-wide, royalty-free,
+non-exclusive license:
+
+(a) under intellectual property rights (other than patent or trademark)
+    Licensable by such Contributor to use, reproduce, make available,
+    modify, display, perform, distribute, and otherwise exploit its
+    Contributions, either on an unmodified basis, with Modifications, or
+    as part of a Larger Work; and
+
+(b) under Patent Claims of such Contributor to make, use, sell, offer
+    for sale, have made, import, and otherwise transfer either its
+    Contributions or its Contributor Version.
+
+2.2. Effective Date
+
+The licenses granted in Section 2.1 with respect to any Contribution
+become effective for each Contribution on the date the Contributor first
+distributes such Contribution.
+
+2.3. Limitations on Grant Scope
+
+The licenses granted in this Section 2 are the only rights granted under
+this License. No additional rights or licenses will be implied from the
+distribution or licensing of Covered Software under this License.
+Notwithstanding Section 2.1(b) above, no patent license is granted by a
+Contributor:
+
+(a) for any code that a Contributor has removed from Covered Software;
+    or
+
+(b) for infringements caused by: (i) Your and any other third party's
+    modifications of Covered Software, or (ii) the combination of its
+    Contributions with other software (except as part of its Contributor
+    Version); or
+
+(c) under Patent Claims infringed by Covered Software in the absence of
+    its Contributions.
+
+This License does not grant any rights in the trademarks, service marks,
+or logos of any Contributor (except as may be necessary to comply with
+the notice requirements in Section 3.4).
+
+2.4. Subsequent Licenses
+
+No Contributor makes additional grants as a result of Your choice to
+distribute the Covered Software under a subsequent version of this
+License (see Section 10.2) or under the terms of a Secondary License (if
+permitted under the terms of Section 3.3).
+
+2.5. Representation
+
+Each Contributor represents that the Contributor believes its
+Contributions are its original creation(s) or it has sufficient rights
+to grant the rights to its Contributions conveyed by this License.
+
+2.6. Fair Use
+
+This License is not intended to limit any rights You have under
+applicable copyright doctrines of fair use, fair dealing, or other
+equivalents.
+
+2.7. Conditions
+
+Sections 3.1, 3.2, 3.3, and 3.4 are conditions of the licenses granted
+in Section 2.1.
+
+3. Responsibilities
+- -- -- -- -- -- -- -- -- --
+
+3.1. Distribution of Source Form
+
+All distribution of Covered Software in Source Code Form, including any
+Modifications that You create or to which You contribute, must be under
+the terms of this License. You must inform recipients that the Source
+Code Form of the Covered Software is governed by the terms of this
+License, and how they can obtain a copy of this License. You may not
+attempt to alter or restrict the recipients' rights in the Source Code
+Form.
+
+3.2. Distribution of Executable Form
+
+If You distribute Covered Software in Executable Form then:
+
+(a) such Covered Software must also be made available in Source Code
+    Form, as described in Section 3.1, and You must inform recipients of
+    the Executable Form how they can obtain a copy of such Source Code
+    Form by reasonable means in a timely manner, at a charge no more
+    than the cost of distribution to the recipient; and
+
+(b) You may distribute such Executable Form under the terms of this
+    License, or sublicense it under different terms, provided that the
+    license for the Executable Form does not attempt to limit or alter
+    the recipients' rights in the Source Code Form under this License.
+
+3.3. Distribution of a Larger Work
+
+You may create and distribute a Larger Work under terms of Your choice,
+provided that You also comply with the requirements of this License for
+the Covered Software. If the Larger Work is a combination of Covered
+Software with a work governed by one or more Secondary Licenses, and the
+Covered Software is not Incompatible With Secondary Licenses, this
+License permits You to additionally distribute such Covered Software
+under the terms of such Secondary License(s), so that the recipient of
+the Larger Work may, at their option, further distribute the Covered
+Software under the terms of either this License or such Secondary
+License(s).
+
+3.4. Notices
+
+You may not remove or alter the substance of any license notices
+(including copyright notices, patent notices, disclaimers of warranty,
+or limitations of liability) contained within the Source Code Form of
+the Covered Software, except that You may alter any license notices to
+the extent required to remedy known factual inaccuracies.
+
+3.5. Application of Additional Terms
+
+You may choose to offer, and to charge a fee for, warranty, support,
+indemnity or liability obligations to one or more recipients of Covered
+Software. However, You may do so only on Your own behalf, and not on
+behalf of any Contributor. You must make it absolutely clear that any
+such warranty, support, indemnity, or liability obligation is offered by
+You alone, and You hereby agree to indemnify every Contributor for any
+liability incurred by such Contributor as a result of warranty, support,
+indemnity or liability terms You offer. You may include additional
+disclaimers of warranty and limitations of liability specific to any
+jurisdiction.
+
+4. Inability to Comply Due to Statute or Regulation
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+If it is impossible for You to comply with any of the terms of this
+License with respect to some or all of the Covered Software due to
+statute, judicial order, or regulation then You must: (a) comply with
+the terms of this License to the maximum extent possible; and (b)
+describe the limitations and the code they affect. Such description must
+be placed in a text file included with all distributions of the Covered
+Software under this License. Except to the extent prohibited by statute
+or regulation, such description must be sufficiently detailed for a
+recipient of ordinary skill to be able to understand it.
+
+5. Termination
+- -- -- -- -- -- -- -
+
+5.1. The rights granted under this License will terminate automatically
+if You fail to comply with any of its terms. However, if You become
+compliant, then the rights granted under this License from a particular
+Contributor are reinstated (a) provisionally, unless and until such
+Contributor explicitly and finally terminates Your grants, and (b) on an
+ongoing basis, if such Contributor fails to notify You of the
+non-compliance by some reasonable means prior to 60 days after You have
+come back into compliance. Moreover, Your grants from a particular
+Contributor are reinstated on an ongoing basis if such Contributor
+notifies You of the non-compliance by some reasonable means, this is the
+first time You have received notice of non-compliance with this License
+from such Contributor, and You become compliant prior to 30 days after
+Your receipt of the notice.
+
+5.2. If You initiate litigation against any entity by asserting a patent
+infringement claim (excluding declaratory judgment actions,
+counter-claims, and cross-claims) alleging that a Contributor Version
+directly or indirectly infringes any patent, then the rights granted to
+You by any and all Contributors for the Covered Software under Section
+2.1 of this License shall terminate.
+
+5.3. In the event of termination under Sections 5.1 or 5.2 above, all
+end user license agreements (excluding distributors and resellers) which
+have been validly granted by You or Your distributors under this License
+prior to termination shall survive termination.
+
+************************************************************************
+*                                                                      *
+*  6. Disclaimer of Warranty                                           *
+*  - -- -- -- -- -- -- -- -- -- -- -- --                                           *
+*                                                                      *
+*  Covered Software is provided under this License on an "as is"       *
+*  basis, without warranty of any kind, either expressed, implied, or  *
+*  statutory, including, without limitation, warranties that the       *
+*  Covered Software is free of defects, merchantable, fit for a        *
+*  particular purpose or non-infringing. The entire risk as to the     *
+*  quality and performance of the Covered Software is with You.        *
+*  Should any Covered Software prove defective in any respect, You     *
+*  (not any Contributor) assume the cost of any necessary servicing,   *
+*  repair, or correction. This disclaimer of warranty constitutes an   *
+*  essential part of this License. No use of any Covered Software is   *
+*  authorized under this License except under this disclaimer.         *
+*                                                                      *
+************************************************************************
+
+************************************************************************
+*                                                                      *
+*  7. Limitation of Liability                                          *
+*  - -- -- -- -- -- -- -- -- -- -- -- -- -                                          *
+*                                                                      *
+*  Under no circumstances and under no legal theory, whether tort      *
+*  (including negligence), contract, or otherwise, shall any           *
+*  Contributor, or anyone who distributes Covered Software as          *
+*  permitted above, be liable to You for any direct, indirect,         *
+*  special, incidental, or consequential damages of any character      *
+*  including, without limitation, damages for lost profits, loss of    *
+*  goodwill, work stoppage, computer failure or malfunction, or any    *
+*  and all other commercial damages or losses, even if such party      *
+*  shall have been informed of the possibility of such damages. This   *
+*  limitation of liability shall not apply to liability for death or   *
+*  personal injury resulting from such party's negligence to the       *
+*  extent applicable law prohibits such limitation. Some               *
+*  jurisdictions do not allow the exclusion or limitation of           *
+*  incidental or consequential damages, so this exclusion and          *
+*  limitation may not apply to You.                                    *
+*                                                                      *
+************************************************************************
+
+8. Litigation
+- -- -- -- -- -- --
+
+Any litigation relating to this License may be brought only in the
+courts of a jurisdiction where the defendant maintains its principal
+place of business and such litigation shall be governed by laws of that
+jurisdiction, without reference to its conflict-of-law provisions.
+Nothing in this Section shall prevent a party's ability to bring
+cross-claims or counter-claims.
+
+9. Miscellaneous
+- -- -- -- -- -- -- -- -
+
+This License represents the complete agreement concerning the subject
+matter hereof. If any provision of this License is held to be
+unenforceable, such provision shall be reformed only to the extent
+necessary to make it enforceable. Any law or regulation which provides
+that the language of a contract shall be construed against the drafter
+shall not be used to construe this License against a Contributor.
+
+10. Versions of the License
+- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+10.1. New Versions
+
+Mozilla Foundation is the license steward. Except as provided in Section
+10.3, no one other than the license steward has the right to modify or
+publish new versions of this License. Each version will be given a
+distinguishing version number.
+
+10.2. Effect of New Versions
+
+You may distribute the Covered Software under the terms of the version
+of the License under which You originally received the Covered Software,
+or under the terms of any subsequent version published by the license
+steward.
+
+10.3. Modified Versions
+
+If you create software not governed by this License, and you want to
+create a new license for such software, you may create and use a
+modified version of this License if you rename the license and remove
+any references to the name of the license steward (except to note that
+such modified license differs from this License).
+
+10.4. Distributing Source Code Form that is Incompatible With Secondary
+Licenses
+
+If You choose to distribute Source Code Form that is Incompatible With
+Secondary Licenses under the terms of this version of the License, the
+notice described in Exhibit B of this License must be attached.
+
+Exhibit A - Source Code Form License Notice
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+If it is not possible or desirable to put the notice in a particular
+file, then You may include the notice in a location (such as a LICENSE
+file in a relevant directory) where a recipient would be likely to look
+for such a notice.
+
+You may add additional accurate notices of copyright ownership.
+
+Exhibit B - "Incompatible With Secondary Licenses" Notice
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+  This Source Code Form is "Incompatible With Secondary Licenses", as
+  defined by the Mozilla Public License, v. 2.0.
+
+Mediabunny 1.66.8 © Vanilagy. Corresponding source (MPL-2.0) at https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz-->
+</body></html>

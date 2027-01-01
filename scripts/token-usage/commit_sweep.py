@@ -120,7 +120,11 @@ def git_ok(d, *args):
 
 def find_checkouts(roots):
     found = set()
+    errors = []
     for r in roots:
+        if not os.path.isdir(r):
+            errors.append(f"root {r} is not a directory")
+            continue
         for dp, dn, fn in os.walk(r):
             if ".git" in dn or ".git" in fn:
                 if not os.path.islink(os.path.join(dp, ".git")):
@@ -131,9 +135,11 @@ def find_checkouts(roots):
     stores = {}
     for d in sorted(found):
         p = git(d, "rev-parse", "--path-format=absolute", "--git-common-dir")
-        if p.returncode == 0:
-            stores.setdefault(p.stdout.strip(), d)
-    return stores
+        if p.returncode != 0:
+            errors.append(f"git rev-parse failed in {d}: {p.stderr.strip()[:200]}")
+            continue
+        stores.setdefault(p.stdout.strip(), d)
+    return stores, errors
 
 
 def sweep_store(common, d, cache):
@@ -147,30 +153,37 @@ def sweep_store(common, d, cache):
     for ref in ("refs/heads/main", "refs/heads/master", "refs/remotes/origin/main", "refs/remotes/origin/master"):
         if git(d, "rev-parse", "--verify", "-q", ref).returncode == 0:
             main |= set(git_ok(d, "rev-list", "--no-merges", ref).split())
-    rs, us = "\x1e", "\x1f"
-    fmt = rs + us.join(["%H", "%P", "%an", "%ae", "%aI", "%s", "%B"]) + us + "END"
+    # NUL separators and -z numstat: git metadata and paths cannot inject rows or fake diff lines.
+    nul = "%x00"
+    fmt = nul + nul.join(["%H", "%P", "%an", "%ae", "%aI", "%s", "%B"]) + nul + "END"
     shas = git_ok(d, "rev-list", "--branches", "--remotes", "--tags", *sorted(set(tips))).split()
     for k in set(cache) - set(shas):
         del cache[k]  # history was rewritten or a ref was deleted
     new = [h for h in shas if h not in cache]
     out = ""
     if new:
-        p = subprocess.run(["git", "-C", d, "log", "--no-walk", "--stdin", "--no-renames", "--numstat", "--format=" + fmt], input="\n".join(new) + "\n",
+        p = subprocess.run(["git", "-C", d, "log", "--no-walk", "--stdin", "--no-renames", "--numstat", "-z", "--format=" + fmt], input="\n".join(new) + "\n",
                            capture_output=True, text=True, errors="replace", timeout=1500, check=False)
         if p.returncode != 0:
             raise RuntimeError(f"git log failed in {d}: {p.stderr.strip()[:200]}")
         out = p.stdout
-    for rec in out.split(rs)[1:]:
-        head, _, stat = rec.partition(us + "END")
-        f = head.split(us)
-        if len(f) < 7 or "\0" in f[0]:
-            continue
-        sha, parents, author, email, adate, subject, body = f[0], f[1].split(), f[2], f[3], f[4], f[5], us.join(f[6:])
+    tokens = out.split("\0")
+    i = 1 if tokens and tokens[0] == "" else 0
+    while i < len(tokens) and tokens[i]:
+        if i + 8 > len(tokens) or tokens[i + 7] != "END":
+            raise RuntimeError(f"git log returned a malformed record in {d}")
+        sha, parents, author, email, adate, subject, body = tokens[i], tokens[i + 1].split(), tokens[i + 2], tokens[i + 3], tokens[i + 4], tokens[i + 5], tokens[i + 6]
+        i += 8
+        stat = []
+        while i < len(tokens) and tokens[i]:
+            stat.append(tokens[i])
+            i += 1
+        i += 1  # empty token after the previous record's NUL terminator
         add = dict.fromkeys(CATS, 0)
         rem = dict.fromkeys(CATS, 0)
         files = binary = 0
-        for l in stat.strip().splitlines():
-            x = l.split("\t")
+        for entry in stat:
+            x = entry.lstrip("\n").split("\t", 2)
             if len(x) != 3:
                 continue
             files += 1
@@ -206,9 +219,12 @@ def main():
     ap.add_argument("--full", action="store_true", help="ignore the row cache and read every commit")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any repo could not be read (default: warn, skip it, exit 0)")
     args = ap.parse_args()
-    stores = find_checkouts(args.roots)
+    stores, errors = find_checkouts(args.roots)
     print(f"object stores: {len(stores)}", file=sys.stderr)
     seen, rows, skipped = {}, [], []
+    for error in errors:
+        skipped.append(error)
+        print(f"WARNING skipped unreadable repo: {error}", file=sys.stderr)
     store_file = os.path.expanduser("~/.cache/token-usage/commit_rows.json")
     ver = rules_version()
     try:
@@ -223,6 +239,12 @@ def main():
         cached = cached["rows"] if cached.get("ver") == ver and not args.full else {}
     except Exception:
         cached = {}
+    if not isinstance(cached, dict):
+        cached = {}
+    cached = {k: ({s: r for s, r in v.items()
+                  if isinstance(r, list) and len(r) >= 11 and isinstance(r[9], int) and isinstance(r[2], str)
+                  and all(isinstance(x, (int, str)) for x in r)} if isinstance(v, dict) else {})
+              for k, v in cached.items()}
     for common, d in stores.items():
         try:
             swept = list(sweep_store(common, d, cached.setdefault(common, {})))
@@ -263,7 +285,10 @@ def main():
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(header)
     w.writerows(rows)
-    write_text(args.out, buf.getvalue())
+    try:
+        write_text(args.out, buf.getvalue())
+    except (OSError, ValueError) as error:
+        sys.exit(f"commit_sweep: {args.out}: {error}")
     print(f"wrote {len(rows)} commits to {args.out}; skipped {len(skipped)} unreadable repos")
     if skipped and args.strict:
         sys.exit(1)

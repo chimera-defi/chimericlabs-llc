@@ -2,6 +2,7 @@ import csv
 import datetime
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -199,6 +200,39 @@ class DelegateYieldPass(unittest.TestCase):
             self.assertIn("tokens per quality-landed commit</title>", page)
             self.assertNotIn("okens per landed commit", page)
 
+    def test_chart_value_labels_do_not_clip_at_phone_width(self):
+        with tempfile.TemporaryDirectory() as t:
+            home, swarm, handoff, repo = (os.path.join(t, n) for n in ("home", "swarm", "handoff", "repo"))
+            os.makedirs(os.path.join(home, ".local", "share", "opencode"))
+            os.makedirs(swarm); os.mkdir(handoff); os.mkdir(repo)
+            open(os.path.join(swarm, "STATUS.tsv"), "w").close()
+            with open(os.path.join(handoff, "claude_daily_dim.csv"), "w") as fh:
+                fh.write("date,model,input,output,cache_creation,cache_read,records\n")
+            with open(os.path.join(handoff, "codex_daily_corrected.csv"), "w") as fh:
+                fh.write("date,own_tokens_corrected\n")
+            commits = os.path.join(t, "commits.csv")
+            write_commits(commits, [commit_row("abc123456789", "2026-12-15", coauthors="DeepSeek V4.1 Flash")])
+            db = os.path.join(home, ".local", "share", "opencode", "opencode.db")
+            con = sqlite3.connect(db)
+            con.execute("create table session(model text, time_created integer, tokens_input integer, tokens_output integer, tokens_reasoning integer, tokens_cache_read integer, tokens_cache_write integer, cost real)")
+            ts = int(datetime.datetime(2026, 12, 15, 12, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+            con.execute("insert into session values(?,?,?,?,?,?,?,?)",
+                        (json.dumps({"providerID": "opencode-go", "id": "deepseek-v4.1-flash"}), ts, 1000, 0, 0, 0, 0, 0))
+            con.commit(); con.close()
+            out_html, out_json, out_csv = (os.path.join(t, n) for n in ("o.html", "o.json", "o.csv"))
+            argv = ["delegate_yield.py", out_html, out_json, out_csv, commits, handoff, repo]
+            with mock.patch.object(delegate_yield, "HOME", home), \
+                    mock.patch.object(delegate_yield, "SWARM", swarm), \
+                    mock.patch.dict(os.environ, {"SWARM_ROUTING": os.path.join(t, "no-routing.json")}), \
+                    mock.patch.object(delegate_yield.sys, "argv", argv):
+                delegate_yield.main()
+            page = open(out_html, encoding="utf-8").read()
+            svg = page[page.index('<svg id="delegate-yield-chart"'):page.index("</svg>") + 6]
+            xs = [float(x) for x in re.findall(r'<rect[^>]*width="([\d.]+)%"', svg)]
+            self.assertTrue(xs, "chart has bars")
+            for x in xs:
+                self.assertLessEqual(x, 65.0, f"bar width {x}% leaves no room for the value label on phones")
+
     def test_worktree_log_refuses_a_symlinked_worktree(self):
         with tempfile.TemporaryDirectory() as t:
             outside = os.path.join(t, "outside"); os.mkdir(outside)
@@ -206,6 +240,45 @@ class DelegateYieldPass(unittest.TestCase):
             with mock.patch.object(delegate_yield.subprocess, "run") as run:
                 self.assertEqual(delegate_yield._worktree_log((link, 5)), [])
                 run.assert_not_called()
+
+    def test_swarm_branch_shas_refuses_a_gitfile_pointing_into_another_repo(self):
+        with tempfile.TemporaryDirectory() as t:
+            def repo_with_lane(name):
+                r = os.path.join(t, name)
+                os.makedirs(r)
+                open(os.path.join(r, "tag.txt"), "w").write(name + "\n")
+                subprocess.run(["git", "-C", r, "init", "-q", "-b", "main"], check=True)
+                open(os.path.join(r, "a.txt"), "w").write("a\n")
+                subprocess.run(["git", "-C", r, "add", "."], check=True)
+                subprocess.run(["git", "-C", r, "-c", "user.email=e@e", "-c", "user.name=e",
+                                "commit", "-q", "-m", "base"], check=True)
+                subprocess.run(["git", "-C", r, "checkout", "-q", "-b", "lane/evil-swarm"], check=True)
+                open(os.path.join(r, "b.txt"), "w").write("b\n")
+                subprocess.run(["git", "-C", r, "add", "."], check=True)
+                subprocess.run(["git", "-C", r, "-c", "user.email=e@e", "-c", "user.name=e",
+                                "commit", "-q", "-m", "branch work"], check=True)
+                return r, subprocess.run(["git", "-C", r, "rev-parse", "HEAD"], capture_output=True,
+                                         text=True, check=True).stdout.strip()[:12]
+            outside, evil_sha = repo_with_lane("outside")
+            own, own_sha = repo_with_lane("own")
+            swarm = os.path.join(t, "swarm")
+            work = os.path.join(swarm, "work", "job")
+            os.makedirs(work)
+            subprocess.run(["git", "-C", own, "worktree", "add", "-q", "--detach", work,
+                            "lane/evil-swarm"], check=True)
+            with open(os.path.join(work, ".git"), encoding="utf-8") as fh:
+                gitfile = fh.read().strip()
+            target = os.path.join(outside, ".git", "worktrees", "job")
+            os.makedirs(target)
+            with open(os.path.join(work, ".git"), "w") as fh:
+                fh.write("gitdir: %s\n" % target)
+            got = delegate_yield.swarm_branch_shas(swarm)
+            self.assertNotIn(evil_sha, got)
+            with open(os.path.join(work, ".git"), "w") as fh:
+                fh.write(gitfile + "\n")
+            got = delegate_yield.swarm_branch_shas(swarm)
+            self.assertNotIn(evil_sha, got)
+            self.assertIn(own_sha, got)
 
     def test_known_lane_pr_with_head_on_main_skips_commit_fetch(self):
         with tempfile.TemporaryDirectory() as t:

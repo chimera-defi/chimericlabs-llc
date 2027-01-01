@@ -1,6 +1,8 @@
 """Edge-case tests for the site scripts. Run: python3 -m unittest tests/test_edge_cases.py"""
 import base64
+import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -58,6 +60,148 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertEqual(p.returncode, 1)
             self.assertIn("no rows for Benchmark, Router, Task runs", p.stderr)
             self.assertEqual((root / "out.json").read_text(), "old")
+
+    def test_nonadditive_daily_refuses_negative_and_oversized_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-12-01,-1,10,1,2\n")
+            (root / "dispatchbench_requests_daily.csv").write_text(
+                "date,requests,input,cached_subset,output\n2026-12-01,1,10,99,2\n")
+            (root / "delegate_router_daily.csv").write_text(
+                "date,invocations,wrapper_input_tokens,wrapper_output_tokens\n2026-12-01,1,10,2\n")
+            (root / "server_task_runs_daily.csv").write_text(
+                "date,agent,runs,input,cached_input,output\n2026-12-01,claude,1,10,1,2\n")
+            (root / "out.json").write_text("old")
+            p = run("token-usage/nonadditive_daily.py", d, str(root / "out.json"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("negative requests", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual((root / "out.json").read_text(), "old")
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-12-01,1,10,1,2\n")
+            p = run("token-usage/nonadditive_daily.py", d, str(root / "out.json"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("cached_subset exceeds input", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_nonadditive_daily_refuses_row_with_blank_date(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-12-01,1,10,1,2\n,50,1000,100,50\n")
+            (root / "dispatchbench_requests_daily.csv").write_text(
+                "date,requests,input,cached_subset,output\n2026-12-01,1,10,1,2\n")
+            (root / "delegate_router_daily.csv").write_text(
+                "date,invocations,wrapper_input_tokens,wrapper_output_tokens\n2026-12-01,1,10,2\n")
+            (root / "server_task_runs_daily.csv").write_text(
+                "date,agent,runs,input,cached_input,output\n2026-12-01,claude,1,10,1,2\n")
+            (root / "out.json").write_text("old")
+            p = run("token-usage/nonadditive_daily.py", d, str(root / "out.json"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("not a YYYY-MM-DD date", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual((root / "out.json").read_text(), "old")
+
+    def test_nonadditive_daily_accepts_agy_fresh_input_above_cached(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "grok_requests_daily.csv").write_text(
+                "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                "2026-11-25,1,10,1,2\n")
+            (root / "dispatchbench_requests_daily.csv").write_text(
+                "date,cli,model,cost_kind,requests,input,cached_subset,output\n"
+                "2026-11-25,agy,gemini-4-neon,subscription,96,773792,984301,727796\n")
+            (root / "delegate_router_daily.csv").write_text(
+                "date,invocations,wrapper_input_tokens,wrapper_output_tokens\n2026-11-25,1,10,2\n")
+            (root / "server_task_runs_daily.csv").write_text(
+                "date,agent,runs,input,cached_input,output\n2026-11-25,claude,1,10,1,2\n")
+            out = root / "out.json"
+            p = run("token-usage/nonadditive_daily.py", d, str(out))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("\"Benchmark\"", out.read_text())
+            self.assertIn("[\"2026-11-25\",96,773792,0,727796]", out.read_text())
+            self.assertIn('"agy_cache_reads_outside_input":{"2026-11-25":984301}', out.read_text())
+
+    def test_sync_handoff_keeps_dim_rows_when_fresh_export_is_header_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            acq, hdir = root / "acq", root / "handoff"
+            acq.mkdir(); hdir.mkdir()
+            hdr = "date,model,input,output,cache_creation,cache_read\n"
+            (acq / "claude_daily_dim.csv").write_text(hdr)
+            (hdir / "claude_daily_dim.csv").write_text(hdr + "2026-01-01,m,1,2,3,4\n")
+            (acq / "zz_report.txt").write_text("new\n"); (hdir / "zz_report.txt").write_text("old\n")
+            p = run("token-usage/sync_handoff.py", str(acq), str(hdir))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual((hdir / "claude_daily_dim.csv").read_text(), hdr + "2026-01-01,m,1,2,3,4\n")
+            self.assertEqual((hdir / "zz_report.txt").read_text(), "new\n")
+
+    def test_last7_oversized_csv_field_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            hand = root / "handoff"
+            hand.mkdir()
+            (hand / "data_through.txt").write_text("2026-12-28\n")
+            (hand / "claude_daily_dim.csv").write_text(
+                "date,model,input,output,cache_creation,cache_read\n2026-12-21,claude-sonnet-5-5,1,2,3,"
+                + "x" * 200000 + "\n")
+            (hand / "codex_daily_split.csv").write_text("date,fresh_input,cached_input,output\n")
+            (hand / "codex_daily_corrected.csv").write_text("date,own_tokens_corrected\n")
+            p = run("token-usage/last7.py", str(hand))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("last7:", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_last7_negative_counts_exit_cleanly(self):
+        with tempfile.TemporaryDirectory() as d:
+            hand = pathlib.Path(d) / "handoff"
+            hand.mkdir()
+            (hand / "data_through.txt").write_text("2026-12-28\n")
+            rows = ["date,model,input,output,cache_creation,cache_read"]
+            for day in range(21, 28):
+                rows.append(f"2026-12-{day},claude-sonnet-5-5,{'-1' if day == 22 else '10'},2,3,4")
+            (hand / "claude_daily_dim.csv").write_text("\n".join(rows) + "\n")
+            (hand / "codex_daily_split.csv").write_text(
+                "date,fresh_input,cached_input,output\n2026-12-25,5,3,0\n")
+            corrected = ["date,own_tokens_corrected"] + [
+                f"2026-12-{day},{'20' if day == 25 else '0'}" for day in range(21, 28)]
+            (hand / "codex_daily_corrected.csv").write_text("\n".join(corrected) + "\n")
+            p = run("token-usage/last7.py", str(hand))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("negative input", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_restate_drops_refuses_non_date_daily_max(self):
+        # daily.csv is handoff input and its max date becomes the changelog stamp unchecked: a
+        # formula-looking date must stop the run before changelog.csv is touched, a real ISO day must not.
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            for sub in ("scripts/token-usage", "scripts/data", "research/token-usage", "research/data"):
+                (root / sub).mkdir(parents=True)
+            shutil.copy2(SCRIPTS / "token-usage/restate_drops.py", root / "scripts/token-usage/restate_drops.py")
+            shutil.copy2(SCRIPTS / "safe_write.py", root / "scripts/safe_write.py")
+            (root / "scripts/data/check_data.py").write_text(
+                "#!/usr/bin/env python3\n"
+                "print('FAIL commits_daily.csv: 2026-12-20 fell 100 -> 90 with no \"restated\" changelog entry')\n")
+            script = str(root / "scripts/token-usage/restate_drops.py")
+            log = root / "research/data/changelog.csv"
+            before = "date,section,text\n2026-12-30,gaps,prior note\n"
+            log.write_text(before)
+            daily = root / "research/token-usage/daily.csv"
+            daily.write_text("date,commits_landed\n2026-12-30,5\n=SUM(A1:A2),5\n")
+            p = subprocess.run([sys.executable, script], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("restate_drops:", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual(log.read_text(), before)
+            daily.write_text("date,commits_landed\n2026-12-30,5\n2026-12-31,5\n")
+            p = subprocess.run([sys.executable, script], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("2026-12-31,gaps,", log.read_text())
 
     def test_explainer_copy_without_argument_prints_usage(self):
         p = run("build_explainer_copy.py")
@@ -126,7 +270,23 @@ class MoreEdgeCases(unittest.TestCase):
                 "project,scope,date_utc,tools_scoped\nproj,mine,2026-01-02,claude\n")
             p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
             self.assertEqual(p.returncode, 0, p.stderr)
-            self.assertIn("proj", (root / "out.csv").read_text())
+            self.assertIn("\nproj,", (root / "out.csv").read_text())
+
+    def test_commits_by_project_keeps_previous_project_absent_from_sweep(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            cols = ["project", "github_repo", "visibility", "commits_since_2025-10_claude",
+                    "commits_since_2025-10_codex", "commits_since_2025-10_other",
+                    "commits_since_2025-10_human", "commits_since_2025-10_total",
+                    "first_commit_all_history", "last_commit", "commits_all_history_total"]
+            (root / "prev.csv").write_text(
+                ",".join(cols) + "\npublicrepo,org/pub,public,0,0,0,0,0,,,0\n")
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nother,mine,2026-01-02,claude\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            out = (root / "out.csv").read_text()
+            self.assertIn("publicrepo,org/pub,public,0,0,0,0,0,,,0", out)
 
     def test_commits_by_project_empty_previous_csv_exits_cleanly(self):
         with tempfile.TemporaryDirectory() as d:
@@ -137,6 +297,20 @@ class MoreEdgeCases(unittest.TestCase):
             self.assertEqual(p.returncode, 1)
             self.assertIn("missing header row", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
+
+    def test_commits_by_project_refuses_date_utc_that_is_not_ymd(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "prev.csv").write_text(
+                "project,github_repo,visibility,commits_since_2025-10_total,first_commit_all_history,"
+                "last_commit,commits_all_history_total\n")
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nproj,mine,2026-13-45,claude\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"), str(root / "out.csv"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("not YYYY-MM-DD", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertFalse((root / "out.csv").exists())
 
     def test_check_wren_jobs_missing_page_exits_cleanly(self):
         import check_wren_jobs
@@ -227,6 +401,92 @@ class BuildAndParseEdgeCases(unittest.TestCase):
                     bf.main()
                 self.assertIn("missing", str(cm.exception))
                 self.assertIn("title", str(cm.exception))
+
+    def test_filmkit_invalid_media_path_exits_cleanly(self):
+        import json
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            film = {"id": "x", "title": "X", "seconds": 1, "aspect": "1:1", "w": 1, "h": 1,
+                    "poster": "p.jpg", "mp4": "bad\x00.mp4", "line": "L", "credits": "C"}
+            (root / "films.json").write_text(json.dumps({"description": "d", "films": [film]}))
+            (root / "index.html").write_text("<html></html>")
+            with mock.patch.object(bf, "ROOT", root), mock.patch.object(bf, "DIR", root), \
+                    mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                with self.assertRaises(SystemExit) as cm:
+                    bf.main()
+                self.assertIn("not a valid path", str(cm.exception))
+
+    def test_filmkit_huge_integer_exits_cleanly(self):
+        import json
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            film = {"id": "x", "title": "X", "seconds": 1, "aspect": "1:1", "w": 10 ** 400, "h": 1,
+                    "poster": "p.jpg", "mp4": "m.mp4", "line": "L", "credits": "C"}
+            (root / "films.json").write_text(json.dumps({"description": "d", "films": [film]}))
+            (root / "index.html").write_text("<html></html>")
+            with mock.patch.object(bf, "ROOT", root), mock.patch.object(bf, "DIR", root), \
+                    mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                with self.assertRaises(SystemExit) as cm:
+                    bf.main()
+                self.assertIn("field w must be a positive number", str(cm.exception))
+
+    def test_filmkit_falsy_wrong_type_groups_and_labels_exit_cleanly(self):
+        import json
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            film = {"id": "x", "title": "X", "seconds": 1, "aspect": "1:1", "w": 1, "h": 1,
+                    "poster": "p.jpg", "mp4": "m.mp4", "line": "L", "credits": "C"}
+            (root / "p.jpg").write_text("x")
+            (root / "m.mp4").write_text("x")
+            page = ('<head><meta name="description" content="old"></head><body>'
+                    '<!-- gen:toc -->x<!-- /gen:toc --><!-- gen:count -->x<!-- /gen:count -->'
+                    '<!-- gen:films -->x<!-- /gen:films --></body>')
+            (root / "index.html").write_text(page)
+            cases = [
+                ({"groups": {}}, "groups must be a list"),
+                ({"groups": None}, "groups must be a list"),
+                ({"groups": ""}, "groups must be a list"),
+                ({"groups": 0}, "groups must be a list"),
+                ({"groups": False}, "groups must be a list"),
+                ({"groups": [{"id": "g", "title": "G", "films": ["x"], "labels": []}]},
+                 "labels must map film ids to strings"),
+            ]
+            for extra, message in cases:
+                (root / "films.json").write_text(json.dumps({"description": "d", "films": [film], **extra}))
+                with mock.patch.object(bf, "ROOT", root), mock.patch.object(bf, "DIR", root), \
+                        mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                    with self.assertRaises(SystemExit) as cm:
+                        bf.main()
+                    self.assertIn(message, str(cm.exception))
+
+    def test_filmkit_empty_groups_builds_the_default_page(self):
+        import json
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            film = {"id": "x", "title": "X", "seconds": 1, "aspect": "1:1", "w": 1, "h": 1,
+                    "poster": "p.jpg", "mp4": "m.mp4", "line": "L", "credits": "C"}
+            (root / "p.jpg").write_text("x")
+            (root / "m.mp4").write_text("x")
+            page = ('<head><meta name="description" content="old"></head><body>'
+                    '<!-- gen:toc -->x<!-- /gen:toc --><!-- gen:count -->x<!-- /gen:count -->'
+                    '<!-- gen:films -->x<!-- /gen:films --></body>')
+            (root / "index.html").write_text(page)
+            (root / "films.json").write_text(json.dumps({"description": "d", "films": [film], "groups": []}))
+            with mock.patch.object(bf, "ROOT", root), mock.patch.object(bf, "DIR", root), \
+                    mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                bf.main()
+            out = (root / "index.html").read_text()
+            self.assertIn('href="#x"', out)
+            self.assertIn('id="x"', out)
+            self.assertIn("One", out)
 
 
 class RetryEdgeCases(unittest.TestCase):
@@ -469,6 +729,25 @@ class MalformedEncodingAndHugeInput(unittest.TestCase):
                     check_wren_jobs.main()
                 self.assertIn("check_wren_jobs", str(cm.exception))
 
+    def test_commits_by_project_refuses_symlinked_output_parent(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            outside = root / "outside"
+            (outside / "sub").mkdir(parents=True)
+            (root / "site").mkdir()
+            (root / "site" / "link").symlink_to(outside, target_is_directory=True)
+            (root / "prev.csv").write_text(
+                "project,github_repo,visibility,commits_since_2025-10_total,first_commit_all_history,"
+                "last_commit,commits_all_history_total\n")
+            (root / "scoped.csv").write_text(
+                "project,scope,date_utc,tools_scoped\nproj,mine,2026-01-02,claude\n")
+            p = run("commits_by_project.py", str(root / "scoped.csv"), str(root / "prev.csv"),
+                    str(root / "site" / "link" / "sub" / "out.csv"))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("symlinked directory", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertEqual(list((outside / "sub").iterdir()), [])
+
     def test_commits_by_project_reports_oversized_csv_field(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d)
@@ -504,17 +783,71 @@ class MalformedEncodingAndHugeInput(unittest.TestCase):
                 os.chdir(old)
             self.assertIn("field larger than field limit", str(cm.exception))
 
+    def test_other_csv_scripts_report_oversized_fields_cleanly(self):
+        big = "x" * 200_000
+        cases = {}
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            log = root / "log.jsonl"
+            log.write_text("")
+            ledger = root / "ledger.csv"
+            ledger.write_text("date,requests,prompt_tokens,cached_prompt_subset,completion_tokens\n"
+                              f"2026-01-01,{big},1,1,1\n")
+            cases["grok_daily"] = ("token-usage/grok_daily.py", log, ledger)
+            hand = root / "hand"
+            hand.mkdir()
+            (hand / "claude_daily_dim.csv").write_text(
+                "date,model,input,output,cache_creation,cache_read\n"
+                f"2026-01-01,m,{big},1,1,1\n")
+            cases["events"] = ("data/events.py", hand)
+            acq, hdir = root / "acq", root / "hdir"
+            acq.mkdir()
+            hdir.mkdir()
+            (acq / "claude_daily_dim.csv").write_text(
+                "date,model,input,output,cache_creation,cache_read\n2026-01-01,m,1,2,3,4\n")
+            (hdir / "claude_daily_dim.csv").write_text(
+                "date,model,input,output,cache_creation,cache_read\n"
+                f"2026-01-01,m,{big},2,3,4\n")
+            cases["sync_handoff"] = ("token-usage/sync_handoff.py", acq, hdir)
+            data = root / "data.json"
+            data.write_text('{"partial_today":"2026-12-01"}')
+            commits = root / "commits.csv"
+            commits.write_text(
+                "date_utc,scope,license,copied_from,is_merge,on_main,files,project,author,subject,"
+                "tools_scoped,coauthors,removed_src,removed_test,removed_doc,removed_cfg,removed_other,"
+                "removed_noise,added_src,added_test,added_doc,added_cfg,added_other,added_noise\n"
+                f"2026-01-01,mine,,,,False,1,{big},a,s,c,,0,0,0,0,0,0,0,0,0,0,0,0\n")
+            cases["build_daily"] = ("token-usage/build_daily.py", commits, data, root / "daily.csv")
+            for name, (script, *args) in cases.items():
+                with self.subTest(script=name):
+                    p = run(script, *args)
+                    self.assertEqual(p.returncode, 1)
+                    self.assertIn("field larger than field limit", p.stderr)
+                    self.assertNotIn("Traceback", p.stderr)
+
+
+class CodexDays(unittest.TestCase):
+    def test_a_session_that_runs_for_days_counts_on_the_days_it_ran(self):
+        sys.path.insert(0, str(SCRIPTS / "token-usage"))
+        import codex_daily_split
+        event = lambda day, total: (day, "m", 0, 0, 0, 0, total)
+        files = [{"file": "old.jsonl.zst", "sid": "s", "last_ts": "2026-10-01T00:00Z", "first_total": "10", "last_total": "110"},
+                 {"file": "old-child.jsonl.zst", "sid": "s", "last_ts": "2026-10-01T00:00Z", "first_total": "0", "last_total": "50"},
+                 {"file": "long.jsonl", "sid": "s", "last_ts": "2026-12-31T04:00Z", "first_total": "5", "last_total": "905"}]
+        sess = {"long": ("", [event("2026-12-29", 5), event("2026-12-29", 305), event("2026-12-30", 805), event("2026-12-31", 905)])}
+        self.assertEqual(codex_daily_split.by_day(files, sess, ["2026-12-28"]),
+                         [["2026-10-01", 150, 160], ["2026-12-28", 0, 0], ["2026-12-29", 300, 305], ["2026-12-30", 500, 500], ["2026-12-31", 100, 100]])
+
 
 class DecompressionFailure(unittest.TestCase):
     def test_codex_split_raises_when_zstd_fails_instead_of_returning_empty(self):
-        import types
-        from unittest import mock
         sys.path.insert(0, str(SCRIPTS / "token-usage"))
         import codex_daily_split
-        failed = types.SimpleNamespace(returncode=1, stdout=b"", stderr=b"corrupt archive")
-        with mock.patch.object(codex_daily_split.subprocess, "run", return_value=failed):
+        with tempfile.TemporaryDirectory() as tmp:
+            broken = pathlib.Path(tmp) / "session.jsonl.zst"
+            broken.write_bytes(b"corrupt archive")
             with self.assertRaises(RuntimeError) as cm:
-                codex_daily_split.parse("/tmp/session.jsonl.zst")
+                codex_daily_split.parse(str(broken))
             self.assertIn("zstd failed", str(cm.exception))
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3 -I
 """Write the token series into research/data/ from the generator's handoff files. No network, no model calls.
 usage: export.py HANDOFF_DIR            (run from scripts/token-usage/refresh.sh, last step)
-Writes tokens_daily.csv, weekly_limit.csv, burn_daily.csv and the tokens/weekly_limit/advisor sections of meta.json.
+Writes tokens_daily.csv, burn_daily.csv and the tokens/weekly_limit/advisor sections of meta.json.
 Commit series (commits_daily.csv, commits_monthly.csv, projects.json, before_ai.json) belong to the building page's export; meta.json section "commits".
 tokens_daily.csv: date,source,model,input,cache_write,cache_read,output,total; source = main | subagent | advisor (Claude) | codex | unattributed.
  advisor = Fable advisor calls (usage.iterations in transcripts), added to claude_daily_dim.csv by the acquisition refresh; every page total includes them.
@@ -45,10 +45,7 @@ def _run():
     buf = io.StringIO()
     w = csv.writer(buf); w.writerow(['date', 'source', 'model', 'input', 'cache_write', 'cache_read', 'output', 'total']); w.writerows(out)
     write_text(D / 'tokens_daily.csv', buf.getvalue())
-    wk = rd(check_input(TU / 'weekly_limit.csv')); cols = list(wk[0])
-    buf = io.StringIO()
-    w = csv.DictWriter(buf, cols); w.writeheader(); w.writerows(wk)
-    write_text(D / 'weekly_limit.csv', buf.getvalue())
+    wk = rd(check_input(D / 'weekly_limit.csv'))  # snapshot_weekly.py's file, the one copy
     # burn_daily.csv: who spends, per day: main vs subagent vs advisor, list-price weight (cache read at 0.05 of input; advisor input at full price)
     burn = defaultdict(lambda: defaultdict(int))
     for d, s, m, i, cw, cr, o, t in out:
@@ -61,10 +58,7 @@ def _run():
         w.writerow([d, b['main'], b['subagent'], b['advisor'], round(b['advisor'] / tot, 4) if tot else 0])
     write_text(D / 'burn_daily.csv', buf.getvalue())
 
-    meta_p = D / 'meta.json'
-    if meta_p.is_symlink():
-        raise ValueError(f'refusing symlinked meta file: {meta_p}')
-    refuse_symlinked_parent(meta_p)
+    meta_p = check_input(D / 'meta.json')
     if meta_p.exists():
         with open(meta_p) as f:
             meta = json.load(f)
@@ -86,7 +80,7 @@ def main():
         sys.exit(__doc__)
     try:
         _run()
-    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, csv.Error) as error:
         sys.exit(f"export: {error}")
 
 

@@ -9,73 +9,73 @@
   "pulled": "2026-11-03",
   "to": "2024"
  },
- "data_through": "2026-12-27",
+ "data_through": "2027-01-01",
  "donut": [
   {
    "colour": "var(--data-1)",
    "label": "Claudefolio",
-   "n": 12120,
-   "pct": 21.7
+   "n": 12498,
+   "pct": 18.4
   },
   {
    "colour": "var(--data-2)",
    "label": "Wallet Radar",
-   "n": 3726,
-   "pct": 6.7
+   "n": 4188,
+   "pct": 6.2
   },
   {
    "colour": "var(--data-3)",
    "label": "This site",
-   "n": 2487,
-   "pct": 4.4
+   "n": 3398,
+   "pct": 5.0
   },
   {
    "colour": "var(--data-4)",
    "label": "Trading tools",
-   "n": 2198,
-   "pct": 3.9
+   "n": 3368,
+   "pct": 4.9
   },
   {
    "colour": "var(--data-5)",
    "label": "Agent skills",
-   "n": 2018,
-   "pct": 3.6
+   "n": 2396,
+   "pct": 3.5
   },
   {
    "colour": "var(--data-6)",
    "label": "crss",
-   "n": 1864,
-   "pct": 3.3
+   "n": 2179,
+   "pct": 3.2
   },
   {
    "colour": "var(--data-7)",
    "label": "DispatchBench",
-   "n": 1778,
-   "pct": 3.2
+   "n": 2094,
+   "pct": 3.1
   },
   {
    "colour": "var(--data-8)",
    "label": "eth2-quickstart",
-   "n": 1755,
-   "pct": 3.1
+   "n": 1695,
+   "pct": 2.5
   },
   {
    "colour": "var(--data-9)",
    "label": "Experiments monorepo",
    "n": 1092,
-   "pct": 2.0
+   "pct": 1.6
   },
   {
    "colour": "var(--data-effort-medium)",
    "label": "Other public",
-   "n": 1971,
-   "pct": 3.5
+   "n": 1776,
+   "pct": 2.6
   },
   {
    "colour": "var(--data-effort-low)",
    "label": "Other private work",
-   "n": 24918,
-   "pct": 44.6
+   "n": 33275,
+   "pct": 49.0
   }
  ],
  "months": [
@@ -125,13 +125,13 @@
    "days": 31,
    "days_in_month": 31,
    "month": "2026-05",
-   "n": 720
+   "n": 721
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-06",
-   "n": 1740
+   "n": 1642
   },
   {
    "days": 31,
@@ -149,26 +149,33 @@
    "days": 30,
    "days_in_month": 30,
    "month": "2026-09",
-   "n": 2945
+   "n": 2909
   },
   {
    "days": 31,
    "days_in_month": 31,
    "month": "2026-10",
-   "n": 3134
+   "n": 3152
   },
   {
    "days": 30,
    "days_in_month": 30,
    "month": "2026-11",
-   "n": 4575
+   "n": 4646
   },
   {
-   "days": 27,
+   "days": 31,
    "days_in_month": 31,
    "month": "2026-12",
-   "n": 37489
+   "n": 49171
+  },
+  {
+   "days": 1,
+   "days_in_month": 31,
+   "month": "2027-01",
+   "n": 394
   }
  ],
- "total": 55927
+ "since": "October 2025",
+ "total": 67959
 }

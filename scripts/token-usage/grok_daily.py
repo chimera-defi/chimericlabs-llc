@@ -15,6 +15,7 @@ import csv
 import datetime
 import io
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -30,6 +31,7 @@ ALIASES = {
     'output': ('completion_tokens', 'output'),
 }
 MSG = 'shell.turn.inference_done'
+DATE_RE = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 
 def day(ts):
@@ -78,6 +80,13 @@ def scan(path):
     return days
 
 
+def ledger_count(value, path, date):
+    text = value or '0'
+    if not text.isascii() or not text.isdigit():
+        raise ValueError(f"{path}: {date}: count must be a non-negative integer, got {value!r}")
+    return int(text)
+
+
 def read_ledger(path):
     """date -> [requests, input, cached, output] from an existing CSV, accepting either column spelling."""
     path = Path(path)
@@ -86,17 +95,27 @@ def read_ledger(path):
     rows = {}
     with check_input(path).open(newline='') as fh:
         reader = csv.DictReader(fh)
-        fields = reader.fieldnames or []
+        fields = reader.fieldnames
+        if fields is None:
+            return {}
+        if 'date' not in fields:
+            sys.exit(f"grok_daily: {path}: ledger header lacks date")
         pick = lambda name: next((f for f in ALIASES[name] if f in fields), None)
         cols = {name: pick(name) for name in ALIASES}
-        if fields:
-            missing = [name for name in ALIASES if cols[name] is None]
-            if missing:
-                sys.exit(f"grok_daily: {path}: ledger header lacks {', '.join(missing)}")
+        missing = [name for name in ALIASES if cols[name] is None]
+        if missing:
+            sys.exit(f"grok_daily: {path}: ledger header lacks {', '.join(missing)}")
         for r in reader:
-            if not r.get('date'):
+            date = r.get('date')
+            if not date:
                 continue
-            rows[r['date']] = [int(r.get(c) or 0) if c else 0 for c in
+            try:
+                valid = DATE_RE.fullmatch(date) and datetime.date.fromisoformat(date)
+            except (TypeError, ValueError):
+                valid = False
+            if not valid:
+                raise ValueError(f"{path}: ledger date must be YYYY-MM-DD, got {date!r}")
+            rows[date] = [ledger_count(r.get(c), path, date) for c in
                                (cols['requests'], cols['input'], cols['cached'], cols['output'])]
     return rows
 
@@ -128,7 +147,7 @@ def main():
     try:
         rows = merge(read_ledger(out), scan(log))
         write_ledger(out, rows)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, csv.Error) as error:
         sys.exit(f"grok_daily: {error}")
     print(f"grok_daily: {len(rows)} days through {max(rows)} -> {out}" if rows else f"grok_daily: 0 days -> {out}")
 

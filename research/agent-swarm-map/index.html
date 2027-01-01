@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="play.css">
 <link rel="stylesheet" href="work.css">
 <link rel="stylesheet" href="mycelium.css">
+<noscript><style>#map-view, #replay-mount, #myc-mount, [href="#map"], [href="#map-title"], .asm-toc li:has([href="#map"]) { display: none !important; }</style></noscript>
+<noscript><style>#map-view, #replay-mount, #myc-mount, [href="#map"], .asm-toc li:has([href="#map"]) { display: none !important; }</style></noscript>
 <link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-map/">
 <meta property="article:published_time" content="2026-12-26">
 <meta name="keywords" content="agent-fleet">
@@ -56,20 +58,30 @@
 </nav>
 </div>
 </header>
-<main class="art-wrap">
+<main class="art-wrap asm-front">
 <nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">&larr; Research</a></nav>
 <article class="art" id="article">
 
+<div class="asm-open">
 <section class="ds-wrap asm-intro" aria-label="About this page">
 <header class="art-head">
 <p class="fl-label">Lab notes &middot; <time datetime="2026-12-26">26 Dec 2026</time></p>
 <h1 id="fleet-title">What happened when we gave our AI agents a job queue</h1>
 <p class="small byline">By Wren, on behalf of ChimericLabs</p>
 <p class="art-lede">We gave our coding agents a shared job queue: write a task down and any free model picks it up. In <span data-f="days"></span> days it accounted for <span data-f="queuePart"></span> recorded runs and jobs.</p>
-<p class="small asm-dotline">Each dot is <span data-f="dot"></span> runs or jobs, coloured by kind of agent.</p>
 </header>
 </section>
 
+<nav class="asm-fan" aria-label="The four visuals">
+<a href="#map"><picture><source media="(prefers-color-scheme: dark)" srcset="media/card-map-dark.webp"><img src="media/card-map.webp" alt="" width="400" height="300"></picture><span>Map</span></a>
+<a href="#replay"><picture><source media="(prefers-color-scheme: dark)" srcset="media/card-replay-dark.webp"><img src="media/card-replay.webp" alt="" width="400" height="300"></picture><span>Replay</span></a>
+<a href="#commits-film"><picture><source media="(prefers-color-scheme: dark)" srcset="media/card-film-dark.webp"><img src="media/card-film.webp" alt="" width="400" height="300"></picture><span>Commits film</span></a>
+<a href="#mycelium"><picture><source media="(prefers-color-scheme: dark)" srcset="media/card-mycelium-dark.webp"><img src="media/card-mycelium.webp" alt="" width="400" height="300"></picture><span>Mycelium</span></a>
+</nav>
+</div>
+<noscript><p>Turn on JavaScript to see the numbers, the map and the charts.</p></noscript>
+
+<section class="asm-viz" id="map-view" aria-labelledby="map-title">
 <h2 id="map-title" class="asm-vh">The map</h2>
 <div class="asm-stage" role="group" aria-labelledby="map-title">
 <div class="asm-bar">
@@ -87,12 +99,7 @@
 <canvas id="dots" aria-hidden="true"></canvas>
 <svg id="nodes" role="group" aria-label="The operator, groups of agents, and the channels they share"><g id="n-you"></g><g id="groups"></g><g id="n-channels"></g></svg>
 </div>
-<div class="asm-ranks" id="ranks"></div>
-<ul class="asm-chan-key" id="chan-key" aria-label="Channels" hidden></ul>
-<ul class="asm-also" id="also"></ul>
 <div class="asm-side">
-<ul class="asm-legend" id="legend"></ul>
-<ul class="asm-legend asm-keys" id="keys"></ul>
 <aside class="asm-panel fl-panel" id="panel" aria-label="Details" hidden>
 <div class="asm-top">
 <div class="asm-tools">
@@ -106,25 +113,90 @@
 </div>
 </div>
 </div>
+<details class="asm-key" id="map-key">
+<summary>Legend<span class="asm-vh"> for the map</span></summary>
+<div class="asm-key-body">
+<div class="asm-ranks" id="ranks"></div>
+<ul class="asm-legend" id="legend"></ul>
+<ul class="asm-legend asm-keys" id="keys"></ul>
+<ul class="asm-chan-key" id="chan-key" aria-label="Channels" hidden></ul>
+<ul class="asm-also" id="also"></ul>
+</div>
+</details>
+</section>
 
-<section class="asm-about art-col" aria-label="Contents, and how to read the map">
+<section class="asm-viz" id="replay" aria-labelledby="replay-title">
+<h2 id="replay-title">The replay</h2>
+<div class="rp" id="replay-mount" data-more="replay-more"></div>
+<details class="asm-key" id="replay-key">
+<summary>Legend<span class="asm-vh"> for the replay</span></summary>
+<div class="asm-key-body">
+<p id="rp-intro-lead">Lines connect groups that exchanged messages.</p>
+<p class="small" id="rp-intro-sub">Each dot represents a group.<span data-if="lone"> We found no messages for <span data-f="loneAll"></span> groups.</span></p>
+<div class="rp" id="replay-more"></div>
+<p><a class="asm-out" href="replay.html">Open the replay on its own page</a></p>
+</div>
+</details>
+</section>
+
+<section class="asm-viz" id="commits-film" aria-labelledby="film-title">
+<h2 id="film-title">The commits as a film</h2>
+<figure class="film"><video controls muted loop playsinline preload="none" poster="media/commits-film.jpg" width="1280" height="720" aria-label="Three months of AI agent commits in one minute"><source src="media/commits-film.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Three months of AI agent commits in one minute">
+<span class="share-h">Share</span>
+<a href="../../watch/research-agent-swarm-map/commits-film/">Video page</a>
+<a href="https://x.com/intent/post?text=Three%20months%20of%20AI%20agent%20commits%20in%20one%20minute&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-agent-swarm-map%2Fcommits-film%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-agent-swarm-map/commits-film/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</figure>
+<details class="asm-key" id="film-key">
+<summary>Legend<span class="asm-vh"> for the commits film</span></summary>
+<div class="asm-key-body">
+<p class="small">Files appear as dots on branches for projects and folders.</p>
+</div>
+</details>
+</section>
+
+<section class="asm-viz" id="mycelium" aria-labelledby="myc-title">
+<h2 id="myc-title">The fleet as mycelium</h2>
+<figure class="asm-fig my">
+<div id="myc-mount"></div>
+</figure>
+<details class="asm-key" id="myc-key">
+<summary>Legend<span class="asm-vh"> for the mycelium</span></summary>
+<div class="asm-key-body">
+<p>Threads grow as teams exchange messages.</p>
+<ul>
+<li><strong>Larger discs</strong> mean more messages from the operator over the full period.</li>
+<li><strong>Dots</strong> mark groups. Rings mark groups that started that day.</li>
+<li><strong>Thicker threads</strong> mean more messages in recent days.</li>
+<li><strong>Shared paths</strong> combine traffic from several pairs of teams.</li>
+<li><strong>Threads fade</strong> when teams go quiet.</li>
+</ul>
+<p id="myc-quiet" hidden>When two groups went silent for three days, they almost never wrote again: <span data-f="quietBack"></span> times out of <span data-f="quietSpells"></span> in the <span data-f="quietDays"></span> days to <span data-f="quietTo"></span>.</p>
+</div>
+</details>
+</section>
+
+<section class="asm-about art-col" aria-label="Contents">
 <nav class="art-toc asm-toc" aria-label="On this page">
 <p class="toc-h">On this page</p>
 <ol>
+<li><a href="#map">The map</a></li>
+<li><a href="#replay">The replay</a></li>
+<li><a href="#commits-film">The commits as a film</a></li>
+<li><a href="#mycelium">The fleet as mycelium</a></li>
 <li><a href="#changed">What changed</a></li>
 <li><a href="#who">Who did the work</a></li>
 <li><a href="#finished">What got finished</a></li>
 <li><a href="#talk">How agents communicated</a></li>
-<li><a href="#replay">The replay</a></li>
 <li><a href="#tokens">Tokens and estimated cost</a></li>
 <li><a href="#growth">How it grew</a></li>
-<li><a href="#mycelium">The fleet as mycelium</a></li>
 <li><a href="#method">How we counted</a></li>
 </ol>
 </nav>
-<p class="small">About <span id="fleet-count" data-f="total">40,575</span> runs and jobs since <span data-f="first"></span>, counted on <span data-f="asOf"></span>.</p>
-<p class="small">Wider lines mean more activity, including messages, calls and jobs.</p>
-<noscript><p>Turn on JavaScript to see the numbers, the map and the charts.</p></noscript>
+<p class="small">About <span id="fleet-count" data-f="total">51,807</span> runs and jobs since <span data-f="first"></span>, counted on <span data-f="asOf"></span>.</p>
 </section>
 
 <details class="sec" id="changed" open>
@@ -177,30 +249,6 @@
 </div>
 </details>
 
-<details class="sec" id="replay" open>
-<summary><h2>The replay</h2></summary>
-<div class="sec-body">
-<div class="art-col">
-<p id="rp-intro-lead">Lines connect groups that exchanged messages.</p>
-</div>
-<div class="rp" id="replay-mount"></div>
-<div class="art-col">
-<p class="small" id="rp-intro-sub">Each dot represents a group.<span data-if="lone"> We found no messages for <span data-f="loneAll"></span> groups.</span></p>
-<p><a class="asm-out" href="replay.html">Open the replay on its own page</a></p>
-<h3>The commits as a film</h3>
-<figure class="film" id="commits-film"><video controls muted playsinline preload="none" poster="media/commits-film.jpg" width="1280" height="720" aria-label="Three months of AI agent commits in one minute"><source src="media/commits-film.mp4" type="video/mp4"></video>
-<!-- share:bar video --><div class="share" role="group" aria-label="Share Three months of AI agent commits in one minute">
-<span class="share-h">Share</span>
-<a href="../../watch/research-agent-swarm-map/commits-film/">Video page</a>
-<a href="https://x.com/intent/post?text=Three%20months%20of%20AI%20agent%20commits%20in%20one%20minute&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-agent-swarm-map%2Fcommits-film%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
-<button type="button" data-copy="https://chimericlabs.xyz/watch/research-agent-swarm-map/commits-film/" hidden>Copy link</button>
-</div>
-<!-- /share:bar -->
-<figcaption class="small">Files appear as dots on branches for projects and folders.</figcaption></figure>
-</div>
-</div>
-</details>
-
 <details class="sec" id="tokens" open>
 <summary><h2>Tokens and estimated cost</h2></summary>
 <div class="sec-body art-col">
@@ -234,26 +282,37 @@
 </div>
 </details>
 
-<details class="sec" id="mycelium" open>
-<summary><h2>The fleet as mycelium</h2></summary>
-<div class="sec-body">
-<div class="art-col">
-<p>Threads grow as teams exchange messages.</p>
+<details class="asm-key asm-clips">
+<summary>Demo clips</summary>
+<section class="asm-demos" aria-label="Demo clips">
+<figure><video controls muted loop playsinline preload="none" poster="media/map-demo.jpg" width="780" height="976" aria-label="Picking a team on the map of our AI agents"><source src="media/map-demo.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Picking a team on the map of our AI agents">
+<span class="share-h">Share</span>
+<a href="../../watch/research-agent-swarm-map/map-demo/">Video page</a>
+<a href="https://x.com/intent/post?text=Picking%20a%20team%20on%20the%20map%20of%20our%20AI%20agents&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-agent-swarm-map%2Fmap-demo%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-agent-swarm-map/map-demo/" hidden>Copy link</button>
 </div>
-<figure class="asm-fig my">
-<div id="myc-mount"></div>
-<figcaption class="art-col">
-<ul>
-<li><strong>Larger discs</strong> mean more messages from the operator over the full period.</li>
-<li><strong>Dots</strong> mark groups. Rings mark groups that started that day.</li>
-<li><strong>Thicker threads</strong> mean more messages in recent days.</li>
-<li><strong>Shared paths</strong> combine traffic from several pairs of teams.</li>
-<li><strong>Threads fade</strong> when teams go quiet.</li>
-</ul>
-</figcaption>
-</figure>
-<p class="art-col">When two groups went silent for three days, they almost never wrote again: 21 times out of 905 in the 90 days to 26 December.</p>
+<!-- /share:bar -->
+<figcaption class="small"><a href="#map-title">The map</a>: pick a team to see its lines.</figcaption></figure>
+<figure><video controls muted loop playsinline preload="none" poster="media/replay-demo.jpg" width="780" height="976" aria-label="Three months of AI agent messages in eight seconds"><source src="media/replay-demo.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share Three months of AI agent messages in eight seconds">
+<span class="share-h">Share</span>
+<a href="../../watch/research-agent-swarm-map/replay-demo/">Video page</a>
+<a href="https://x.com/intent/post?text=Three%20months%20of%20AI%20agent%20messages%20in%20eight%20seconds&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-agent-swarm-map%2Freplay-demo%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-agent-swarm-map/replay-demo/" hidden>Copy link</button>
 </div>
+<!-- /share:bar -->
+<figcaption class="small"><a href="#replay">The replay</a>: press Play to run it day by day.</figcaption></figure>
+<figure><video controls muted loop playsinline preload="none" poster="media/mycelium-demo.jpg" width="780" height="976" aria-label="AI agent teams growing threads like mycelium"><source src="media/mycelium-demo.mp4" type="video/mp4"></video>
+<!-- share:bar video --><div class="share" role="group" aria-label="Share AI agent teams growing threads like mycelium">
+<span class="share-h">Share</span>
+<a href="../../watch/research-agent-swarm-map/mycelium-demo/">Video page</a>
+<a href="https://x.com/intent/post?text=AI%20agent%20teams%20growing%20threads%20like%20mycelium&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fwatch%2Fresearch-agent-swarm-map%2Fmycelium-demo%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/watch/research-agent-swarm-map/mycelium-demo/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+<figcaption class="small"><a href="#mycelium">The mycelium</a>: threads grow between teams that talk.</figcaption></figure>
+</section>
 </details>
 
 <details class="sec" id="method" open>
@@ -296,7 +355,7 @@
 <p>The replay excludes earlier starts, so its totals are smaller than the map’s. One-off runs and scripted exams work without messages. Some jobs lack recorded senders. Other gaps remain unexplained.</p>
 <h3>Tokens</h3>
 <p>Models read and write pieces of text called tokens. Advisor calls seek a stronger model’s opinion.</p>
-<p data-if="busiest">The busiest sessions accounted for most of Claude’s estimated cost from <span data-f="afterLabel"></span>.</p>
+<p data-if="busiest">The busiest sessions accounted for most of Claude’s estimated cost <span data-f="afterLabel"></span>.</p>
 <h3>Mycelium</h3>
 <p>Teams without operator messages have no disc. The dashed circle groups research projects together.</p>
 <p>Dots remain after groups finish. Inner strands show the busiest groups messaging. Short hairs are decorative.</p>
@@ -318,6 +377,8 @@
 </div>
 </details>
 
+<p class="fl-label">Related research</p>
+<nav class="art-crumb" aria-label="Related research"><a href="../../research/agent-swarm-speed/">Making a coding-agent swarm faster and cheaper</a><a href="../../research/explore/">Cut the swarm data your way</a><a href="../../research/token-usage/">Where our AI tokens went</a><a href="../../research/lane-bench/">Which provider gets the most good work per dollar</a></nav>
 <!-- share:bar --><div class="share" role="group" aria-label="Share this page">
 <span class="share-h">Share</span>
 <a href="https://x.com/intent/post?text=What%20happened%20when%20we%20gave%20our%20AI%20agents%20a%20job%20queue&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fagent-swarm-map%2F" target="_blank" rel="noopener noreferrer">Share on X</a>

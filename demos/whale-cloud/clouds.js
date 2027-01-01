@@ -59,7 +59,8 @@ in vec2 vUv; layout(location = 0) out vec4 oFull; layout(location = 1) out vec4 
 const float SE = 14.;
 float deckTop(vec2 xz){
   float hv = texture(hfTex, (xz + vec2(hfP.w, 0.)) * hfP.x).r;
-  hv = covK >= 0. ? mix(hv, sqrt(hv), covK) + .12*covK : (hv + .4*covK) / (1. + .4*covK);   // cover: fill the valleys, or sink them below the slab into gaps
+  float c = (covK > -1e38 && covK < 1e38) ? covK : 0.;
+  hv = c >= 0. ? mix(hv, sqrt(hv), c) + .12*c : (hv + .4*c) / (1. + .4*c);   // cover: fill the valleys, or sink them below the slab into gaps
   float t = hfP.y + hfP.z * hv + min(hv, 0.) * 2.5;
   for(int i = 0; i < 2; i++){ vec4 o = holes[i]; if(o.z > 0.){ float d = length(xz - o.xy) / o.z; t += o.w * (.45*exp(-(d-1.)*(d-1.)*5.) - exp(-d*d*2.2)); } }
   return t;
@@ -327,6 +328,7 @@ export function createClouds(renderer) {
       const p = u.hfP.value, fx = ((((x + p.w) * p.x) % 1) + 1) % 1 * HF - .5, fz = (((z * p.x) % 1) + 1) % 1 * HF - .5, ix = Math.floor(fx), iz = Math.floor(fz), ax = fx - ix, az = fz - iz;
       const g = (i, j) => deckData[((iz + j + HF) % HF) * HF + (ix + i + HF) % HF] / 255;
       let hv = (g(0, 0) * (1 - ax) + g(1, 0) * ax) * (1 - az) + (g(0, 1) * (1 - ax) + g(1, 1) * ax) * az, k = u.covK.value;
+      if (!(Math.fround(k) > Math.fround(-1e38) && Math.fround(k) < Math.fround(1e38))) k = 0;
       hv = k >= 0 ? hv + (Math.sqrt(hv) - hv) * k + .12 * k : (hv + .4 * k) / (1 + .4 * k);
       return p.y + p.z * hv + Math.min(hv, 0) * 2.5;
     },
@@ -352,12 +354,12 @@ export function createClouds(renderer) {
       const keep = [];
       for (const b of Array.isArray(list) ? list : []) {
         if (!b || typeof b !== 'object') continue;
-        keep.push({ p: vec(b.p), v: vec(b.v), r: fin(b.r), a: fin(b.a) });
+        keep.push({ p: vec(b.p), v: vec(b.v), r: Math.max(0, fin(b.r)), a: Math.max(0, fin(b.a)) });
         if (keep.length >= MAXB) break;
       }
       u.nBlob.value = keep.length;
       keep.forEach((b, i) => { u.blobA.value[i].set(...b.p, b.r); u.blobB.value[i].set(...b.v, b.a); });
-      for (let i = 0; i < 2; i++) { const q = bounds?.[i]; u.bound.value[i].set(fin(q?.[0]), fin(q?.[1]), fin(q?.[2]), fin(q?.[3])); }
+      for (let i = 0; i < 2; i++) { const q = bounds?.[i]; u.bound.value[i].set(fin(q?.[0]), fin(q?.[1]), fin(q?.[2]), Math.max(0, fin(q?.[3]))); }
     },
   };
 }

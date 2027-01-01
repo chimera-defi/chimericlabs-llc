@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cut the swarm data your way — ChimericLabs</title>
+<meta name="description" content="A pivot tool over the swarm's run, failure, speed and price tables: pick a measure, split it by provider, model, job type or day, and link the cut.">
+<link rel="canonical" href="https://chimericlabs.xyz/research/explore/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23080e1d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='600' fill='%2300c4ff'>CL</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/field-lab/tokens.css">
+<link rel="stylesheet" href="../../assets/field-lab/field-lab.css">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/article.css">
+<style>
+/* This page only: the control bar, ranked bars, the line chart and the sortable table. */
+:root { --series-1: #257de0; --series-2: #b8500f; --series-3: #00866b; --series-4: #8a3fc0; --series-5: var(--chart-4); }
+@media (prefers-color-scheme: dark) { :root { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #9887ef; } }
+.byline { margin-top: var(--space-2); }
+.xc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-3); margin: var(--space-4) 0 0; }
+.xc label { display: grid; gap: var(--space-1); min-width: 0; font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.xc select, .xc input { width: 100%; min-width: 0; min-height: 44px; padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--ink); font: var(--t-small); text-transform: none; letter-spacing: 0; }
+.xc select:focus-visible, .xc input:focus-visible, .xt button:focus-visible, .xbtn:focus-visible, .xcuts a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.xc [hidden] { display: none; }
+.xc-range { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); grid-column: span 2; }
+.xchart { margin: var(--space-5) 0 0; }
+.xb { list-style: none; margin: 0; padding: 0; }
+.xb-row { display: grid; grid-template-columns: minmax(6.5rem, 11rem) 1fr auto; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
+.xb-label { overflow-wrap: anywhere; }
+.xb-track { display: flex; gap: 2px; height: 18px; background: var(--surface-2); min-width: 0; }
+.xb-seg { display: block; height: 100%; min-width: 0; }
+.xb-val { font-variant-numeric: tabular-nums; white-space: nowrap; font: 500 12px/1 var(--f-mono); }
+.xb-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: 0 0 var(--space-3); padding: 0; font-size: .8125rem; }
+.xb-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.xb-legend i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.xchart svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.xchart svg text { font: 11px var(--f-mono); fill: var(--ink-2); }
+.ln-grid { stroke: var(--line); stroke-width: 1; }
+.xnote, .xcount { font-size: .8125rem; color: var(--ink-2); margin: var(--space-2) 0 0; }
+.xtools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
+.xbtn { min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--ink); background: transparent; color: var(--ink); font: var(--t-small); cursor: pointer; }
+.xwrap { overflow-x: auto; border-top: 1px solid var(--ink); }
+.xt { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.xt caption { text-align: left; font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); padding: var(--space-2) 0; }
+.xt th, .xt td { padding: var(--space-2) var(--space-2) var(--space-2) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.xt thead th { border-bottom: 1px solid var(--ink); vertical-align: middle; }
+.xt thead .num, .xt thead .num button { text-align: right; }
+.xt thead button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 700; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+.xt td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xt tfoot th, .xt tfoot td { font-weight: 700; border-top: 1px solid var(--ink); }
+.xcuts { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.xcuts a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.xsrc { width: 100%; border-collapse: collapse; font-size: .875rem; margin-top: var(--space-3); }
+.xsrc th, .xsrc td { padding: var(--space-2) var(--space-2) var(--space-2) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.xsrc th { white-space: nowrap; font: var(--t-label); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+@media (max-width: 640px) {
+  .xb-row { grid-template-columns: 1fr auto; }
+  .xb-label { grid-column: 1 / span 2; }
+  .xc-range { grid-column: auto; }
+}
+</style>
+<script type="module" src="../../assets/explore/page.js"></script>
+<!-- share:meta -->
+<meta property="og:site_name" content="ChimericLabs">
+<meta property="og:title" content="Cut the swarm data your way — ChimericLabs">
+<meta property="og:description" content="A pivot tool over the swarm&#x27;s run, failure, speed and price tables: pick a measure, split it by provider, model, job type or day, and link the cut.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chimericlabs.xyz/research/explore/">
+<meta property="og:image" content="https://chimericlabs.xyz/assets/cards/research-explore.jpg?v=c1b0497b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Cut the swarm data your way — ChimericLabs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cut the swarm data your way — ChimericLabs">
+<meta name="twitter:description" content="A pivot tool over the swarm&#x27;s run, failure, speed and price tables: pick a measure, split it by provider, model, job type or day, and link the cut.">
+<meta name="twitter:image" content="https://chimericlabs.xyz/assets/cards/research-explore.jpg?v=c1b0497b">
+<meta name="twitter:image:alt" content="Cut the swarm data your way — ChimericLabs">
+<link rel="stylesheet" href="../../assets/share.css">
+<script type="module" src="../../assets/share.js"></script>
+<!-- /share:meta -->
+<script type="application/ld+json" id="seo-ld">{"@context": "https://schema.org", "@type": "Article", "url": "https://chimericlabs.xyz/research/explore/", "description": "A pivot tool over the swarm's run, failure, speed and price tables: pick a measure, split it by provider, model, job type or day, and link the cut.", "inLanguage": "en", "headline": "Cut the swarm data your way", "publisher": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "author": {"@type": "Organization", "name": "ChimericLabs", "url": "https://chimericlabs.xyz/"}, "image": "https://chimericlabs.xyz/assets/cards/research-explore.jpg?v=c1b0497b"}</script>
+</head>
+<body>
+<a class="skip" href="#article">Skip to content</a>
+<header class="site-header">
+<div class="site-header-inner">
+<a href="../../index.html" class="site-brand inline-flex">ChimericLabs</a>
+<nav class="site-nav" aria-label="Primary">
+<a href="../../portfolio.html" class="site-nav-link">Portfolio</a>
+<a href="../../research.html" class="site-nav-link" aria-current="page">Research</a>
+<a href="../../index.html#services" class="site-nav-link">Services</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer" class="site-nav-link gh">GitHub</a>
+<a href="mailto:hello@chimericlabs.xyz" class="site-nav-link site-contact fl-btn">Contact</a>
+</nav>
+</div>
+</header>
+
+<main class="art-wrap">
+<nav class="art-crumb" aria-label="Breadcrumb"><a href="../../research.html">← Research</a></nav>
+
+<article class="art" id="article">
+<header class="art-head">
+<p class="fl-label">Data · swarm</p>
+<h1>Cut the swarm data your way</h1>
+<p class="art-lede">For anyone who wants their own cut of our swarm's numbers.</p>
+<p class="art-answer">Pick a measure and split it by provider, model, job type or day. The chart, the table and the link all show the same cut.</p>
+<p class="small byline" id="range">Reading the data…</p>
+</header>
+
+<div class="art-col">
+
+<section id="cut">
+<h2>Build a cut</h2>
+<p id="loading">Loading the tables…</p>
+<form class="xc" id="controls" onsubmit="return false">
+<label>Table<select id="c-table"></select></label>
+<label>Measure<select id="c-measure"></select></label>
+<label>Rows by<select id="c-rows"></select></label>
+<label>Split by<select id="c-split"></select></label>
+<label>Days<select id="c-days"></select></label>
+<div class="xc-range" id="w-range" hidden>
+<label>From<input type="date" id="c-from"></label>
+<label>To<input type="date" id="c-to"></label>
+</div>
+<label id="w-provider"><span id="l-provider">Provider</span><select id="c-provider"></select></label>
+<label id="w-model">Model<select id="c-model"></select></label>
+<label id="w-job">Job type<select id="c-job"></select></label>
+</form>
+<figure class="xchart">
+<div id="chart"></div>
+<figcaption class="xnote" id="cost-note"></figcaption>
+</figure>
+</section>
+
+<section id="table">
+<h2>The numbers</h2>
+<div class="xtools">
+<p class="xcount" id="cut-count"></p>
+<div>
+<button type="button" class="xbtn" id="show-all" hidden></button>
+<button type="button" class="xbtn" id="csv">Download CSV</button>
+</div>
+</div>
+<div class="xwrap" id="cut-table"></div>
+</section>
+
+<section id="ready">
+<h2>Ready-made cuts</h2>
+<ul class="xcuts" id="cut-links"></ul>
+</section>
+
+<section id="sources">
+<h2>Sources</h2>
+<p>This page reads the four files below when it loads. Days are UTC.</p>
+<ul>
+<li>Shares and cost per landed build are worked out from sums, never by averaging daily figures.</li>
+<li>Cost per landed build counts everything spent in the cut, reviews and failed jobs included.</li>
+<li>A paid plan&rsquo;s cost is its price split over the jobs that used it.</li>
+<li>Writing tokens a second is how fast the model writes: output and reasoning tokens divided by the time spent writing them, in replies with no tool call, so the wait for the first token and tool runs are left out.</li>
+<li>Whole-reply tokens a second is output tokens divided by the time of the whole reply, that wait and tool runs included.</li>
+<li>Both speeds are shown as the median of the daily medians, weighted by the runs each speed was measured on.</li>
+<li>Prices keep the last read of each day for each service and model. Surplus prices are the best offer at that time; the rest are list prices.</li>
+</ul>
+<div class="scroll">
+<table class="xsrc">
+<thead><tr><th scope="col">Table</th><th scope="col">File</th><th scope="col">Dates</th></tr></thead>
+<tbody>
+<tr><th scope="row">Runs</th><td><a href="../data/swarm_daily.csv">swarm_daily.csv</a></td><td id="src-runs"></td></tr>
+<tr><th scope="row">Failures</th><td><a href="../data/swarm_failures.csv">swarm_failures.csv</a></td><td id="src-failures"></td></tr>
+<tr><th scope="row">Speed</th><td><a href="../data/swarm_speed.csv">swarm_speed.csv</a></td><td id="src-speed"></td></tr>
+<tr><th scope="row">Prices</th><td><a href="../data/prices.csv">prices.csv</a></td><td id="src-prices"></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+</div>
+</article>
+<p class="fl-label">Related research</p>
+<nav class="art-crumb" aria-label="Related research"><a href="../agent-swarm-speed/">Making a coding-agent swarm faster and cheaper</a><a href="../lane-bench/">Which provider gets the most good work per dollar</a><a href="../token-usage/">Where our AI tokens went</a><a href="../routers/">Inference routers and providers compared</a></nav>
+<!-- share:bar --><div class="share" role="group" aria-label="Share this page">
+<span class="share-h">Share</span>
+<a href="https://x.com/intent/post?text=Cut%20the%20swarm%20data%20your%20way%20%E2%80%94%20ChimericLabs&amp;url=https%3A%2F%2Fchimericlabs.xyz%2Fresearch%2Fexplore%2F" target="_blank" rel="noopener noreferrer">Share on X</a>
+<button type="button" data-copy="https://chimericlabs.xyz/research/explore/" hidden>Copy link</button>
+</div>
+<!-- /share:bar -->
+</main>
+
+<footer class="site-footer">
+<div class="site-footer-inner">
+<span class="fl-mono">ChimericLabs LLC · Wyoming</span>
+<nav aria-label="Footer">
+<a href="../../index.html">Home</a>
+<a href="https://github.com/chimera-defi" target="_blank" rel="noreferrer">GitHub</a>
+<a href="https://github.com/chimera-defi/chimericlabs-llc" target="_blank" rel="noreferrer">Source</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

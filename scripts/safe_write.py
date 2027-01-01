@@ -29,9 +29,13 @@ def refuse_symlinked_parent(path):
     # Resolve the path as written: abspath collapses ".." before realpath would see a symlink before it.
     if os.path.realpath(raw_parent) != parent:
         raise ValueError(f"refusing to write through symlinked directory: {parent}")
+    # realpath returns a symlink loop unchanged; lstat each prefix to catch loops too.
+    for prefix in (Path(parent), *Path(parent).parents):
+        if prefix.is_symlink():
+            raise ValueError(f"refusing to write through symlinked directory: {parent}")
 
 
-def write_bytes(path, data):
+def write_bytes(path, data, mode=None):
     path = Path(path)
     refuse_symlinked_parent(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -40,7 +44,7 @@ def write_bytes(path, data):
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
-        os.chmod(tmp, _mode(path))
+        os.chmod(tmp, _mode(path) if mode is None else mode)
         os.replace(tmp, path)
     except BaseException:
         try:
@@ -51,8 +55,8 @@ def write_bytes(path, data):
     return path
 
 
-def write_text(path, text, encoding="utf-8"):
-    return write_bytes(path, text.encode(encoding))
+def write_text(path, text, encoding="utf-8", mode=None):
+    return write_bytes(path, text.encode(encoding), mode)
 
 
 def load_json(path):
@@ -67,11 +71,19 @@ def read_rows(path):
 
 
 def is_inside(root, path):
-    """True when path resolves inside root, following symlinks."""
+    """True when path resolves inside root, following symlinks, and is not hardlinked elsewhere."""
     try:
-        return Path(path).resolve().is_relative_to(Path(root).resolve())
+        target = Path(path).resolve()
+        if not target.is_relative_to(Path(root).resolve()):
+            return False
     except (OSError, ValueError, RuntimeError):
         return False
+    try:
+        if not target.is_dir() and target.stat().st_nlink > 1:
+            return False
+    except OSError:
+        pass
+    return True
 
 
 def check_input(path):

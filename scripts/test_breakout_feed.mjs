@@ -44,19 +44,19 @@ const document = {
   },
   addEventListener(type, fn) { (listeners.get(type) ?? listeners.set(type, []).get(type)).push(fn); },
 };
-let observer, tick;
+let observer, tick, running = false, motionChange;
 const ctx = {
   document, console, Math: Object.create(Math), Date,
-  matchMedia: () => ({matches: false, addEventListener() {}}),
+  matchMedia: () => ({matches: false, addEventListener(type, fn) { motionChange = fn; }}),
   IntersectionObserver: class { constructor(fn) { this.fn = fn; observer = this; } observe() {} },
-  setInterval: (fn) => { tick = fn; return 1; }, clearInterval() {}, setTimeout() {},
+  setInterval: (fn) => { tick = fn; running = true; return 1; }, clearInterval() { running = false; }, setTimeout() {},
   addEventListener() {},
 };
 ctx.Math.random = () => 0.5;
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL('../assets/breakout.js', import.meta.url), 'utf8'), ctx);
 observer.fn([{isIntersecting: true}]);
-assert.ok(tick, 'ticker started');
+assert.ok(tick && running, 'ticker started');
 
 const find = (pred) => created.find(pred);
 find((n) => n.attrs['data-focus'] === 'tok-ns').click();
@@ -74,3 +74,32 @@ const feed = byId.get('feed').all().map(n => n.textContent).join(' | ');
 console.log({meta, flash, feed});
 assert.equal(flash, '+$100');
 assert.match(feed, /\$100 ·/);
+
+// Creator inputs are user-typed: a negative or non-finite goal/share must not print a negative fee or Infinity.
+const fire = (node, type) => { for (const fn of node.listeners[type] ?? []) fn({preventDefault() {}}); };
+byId.get('goal').value = '-1000';
+fire(byId.get('goal'), 'input');
+assert.doesNotMatch(byId.get('consequence').textContent, /-\$|Infinity/);
+byId.get('goal').value = '1e999';
+fire(byId.get('goal'), 'input');
+assert.doesNotMatch(byId.get('consequence').textContent, /Infinity|NaN/);
+byId.get('share').value = '-5';
+fire(byId.get('share'), 'input');
+assert.match(byId.get('consequence').textContent, /get 0% of net/);
+console.log('creator consequence clamps bad goal/share');
+
+// A caller-set amount past what the pool's price can price must not print Infinity shares or a ∞ payout, and must not trade.
+byId.get('mkt-amount').value = '1e308';
+fire(byId.get('mkt-amount'), 'input');
+assert.doesNotMatch(byId.get('mkt-readout').all().map((n) => n.textContent).join(' '), /Infinity|∞/);
+byId.get('mkt-cta').click();
+assert.equal(byId.get('mkt-position').textContent, 'None');
+assert.equal(byId.get('mkt-done').hidden, true);
+console.log('market calculator refuses an unpriceable amount');
+
+// A manual pause must survive a prefers-reduced-motion change event instead of silently restarting the ticker.
+byId.get('feed-toggle').click();
+assert.equal(running, false, 'manual pause stops the ticker');
+motionChange({matches: false});
+assert.equal(running, false, 'motion query change leaves a manual pause alone');
+console.log('manual pause survives a motion preference change');

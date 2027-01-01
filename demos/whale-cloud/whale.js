@@ -1,5 +1,6 @@
 // Procedural humpback (no downloaded model): lofted body, pleats, pectorals, fluke; rest pose nose +x, back +y, length 1; pose() bends it in place.
 import * as THREE from 'three';
+const fin = v => typeof v === 'number' && Number.isFinite(v);
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // body half-girth along the length (u: 0 tail tip .. 1 nose), smooth via Catmull-Rom through hand-set points
 const PROF = [[0, .004], [.05, .016], [.16, .034], [.34, .075], [.52, .108], [.64, .118], [.76, .108], [.88, .087], [.955, .068], [.99, .043], [1, 0]];
@@ -58,6 +59,7 @@ function bodySec(u, phi) {                                          // same cros
   return [h * k, w * k];
 }
 function bodySection(u, phi) {                                      // rest-space surface point (before pose bend)
+  if (!fin(u) || !fin(phi) || u < 0 || u > 1) throw Error('Pass finite surface coordinates with u in [0, 1]');
   const [h, w] = bodySec(u, phi);
   return [u - .5, h, w];
 }
@@ -206,16 +208,16 @@ export function makeWhale(uniforms) {
   }
   function apply(geo, q, time, side = 0) {
     const r = geo.userData.rest, p = geo.attributes.position.array;
-    const spread = side > 0 ? q.finR : q.finL, recovery = time * 1.85 + side * .56;
+    const spread = side > 0 ? q.finR : q.finL, recovery = time * 1.85;
     let lastX, B;
     for (let o = 0; o < r.length; o += 3) {
       let x = r[o], y = r[o + 1], z = r[o + 2];
       if (side) {
         const reach = side * z / FIN_LENGTH;
         const pitch = .91 - .21 * spread + .23 * Math.sin(recovery - reach)
-          + side * (.5 * spread - .33 * q.roll);
+          + .5 * spread - .33 * q.roll;
         const c = Math.cos(pitch), s = side * Math.sin(pitch);
-        x += .154 - side * z * (.45 - .21 * spread + .29 * side);
+        x += .154 - side * z * (.45 - .21 * spread);
         const dy = y * c - z * s;
         z = side * .08 + z * c + y * s;
         y = dy - .042;
@@ -236,7 +238,9 @@ export function makeWhale(uniforms) {
     geo.computeVertexNormals();
   }
   let lastQ = null, lastTime = 0;
+  const poseFields = ['kappa', 'roll', 'tau', 'lat', 'flap', 'finL', 'finR'];
   function mapRest(rest, q = lastQ, time = lastTime) {
+    if (!q || !poseFields.every(k => fin(q[k])) || !fin(time) || !fin(rest?.[0]) || !fin(rest?.[1]) || !fin(rest?.[2])) throw Error('Pass finite pose parameters and rest point');
     let x = rest[0], y = rest[1], z = rest[2];
     const anchor = Math.max(hinge, x), B = bendAt(anchor, q, time, false);
     if (anchor < waveStart) {
@@ -248,7 +252,8 @@ export function makeWhale(uniforms) {
     return [radius * B.sa + dx * B.ca, B.R - radius * B.ca + dx * B.sa, y * B.sn + z * B.cs + q.lat * (x + .5) ** 2];
   }
   function pose(q) {
-    const time = uniforms.clock.value;
+    const time = uniforms?.clock?.value;
+    if (!q || !poseFields.every(k => fin(q[k])) || !fin(time)) throw Error('Pass finite pose parameters and a finite clock');
     lastQ = { ...q }; lastTime = time;
     apply(body, q, time); apply(dorsal, q, time); apply(fluke, q, time);
     apply(pecs[0], q, time, 1); apply(pecs[1], q, time, -1);

@@ -95,12 +95,26 @@ class TestErrorFamilies(unittest.TestCase):
             ])
 
 
+    def test_urls_are_one_family(self):
+        sys.path.insert(0, HERE)
+        from error_families import normalise
+        a = normalise("GET https://api.example.com/v1/items/abc123?token=xyz failed")
+        b = normalise("GET https://api.example.com/v1/items/def456?token=xyz failed")
+        self.assertEqual(a, 'GET <url> failed')
+        self.assertEqual(a, b)
+
     def test_bare_exit_code_keeps_next_line(self):
         sys.path.insert(0, HERE)
         from error_families import normalise
         self.assertEqual(normalise('Exit code 128\nfatal: bad object 0000abc1234 in /home/u/r'), 'Exit code <n> | fatal: bad object <id> in <path>')
         self.assertEqual(normalise('Exit code 1'), 'Exit code <n>')
         self.assertEqual(normalise('defaced at deadbeef42'), 'defaced at <id>')
+
+    def test_text_block_with_non_string_text_is_skipped(self):
+        sys.path.insert(0, HERE)
+        from error_families import normalise
+        self.assertEqual(normalise([{'type': 'text', 'text': None}, {'type': 'text', 'text': 'boom'}]), 'boom')
+        self.assertEqual(normalise([{'type': 'text', 'text': None}]), '')
 
     def test_odd_json_lines_are_skipped(self):
         sys.path.insert(0, HERE)
@@ -110,6 +124,65 @@ class TestErrorFamilies(unittest.TestCase):
             with open(p, 'w') as fh:
                 fh.write('{"message":"tool_use"}\n["is_error"]\n{"timestamp":5,"message":{"content":[{"type":"tool_result","is_error":true,"content":"boom"}]}}\n')
             self.assertEqual(dict(parse(p)), {('5', 'unknown', 'boom'): 1})
+
+    def test_compressed_trailing_bytes_do_not_abort_scan(self):
+        sys.path.insert(0, HERE)
+        from error_families import parse
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = os.path.join(tmp, 'projects', 'demo')
+            os.makedirs(proj)
+            p = os.path.join(proj, 'session.jsonl.zst')
+            rec = {
+                'type': 'user', 'timestamp': '2026-12-01T10:00:00Z',
+                'message': {'role': 'user', 'content': [
+                    {'type': 'tool_result', 'tool_use_id': 'u1', 'is_error': True,
+                     'content': '<tool_use_error>boom at /tmp/x.py exit 1</tool_use_error>'},
+                ]},
+            }
+            payload = subprocess.run(['zstd', '-q'], input=(json.dumps(rec) + '\n').encode(),
+                                     capture_output=True).stdout
+            with open(p, 'wb') as fh:
+                fh.write(payload)
+                fh.write(b'TRAILING GARBAGE')  # valid stream + trailing bytes must not abort the scan
+            self.assertEqual(dict(parse(p)), {('2026-12-01', 'unknown', 'boom at <path> exit <n>'): 1})
+
+    def test_zstd_frames_with_junk_between_raise_instead_of_scanning_short(self):
+        sys.path.insert(0, HERE)
+        from transcript_lines import lines
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, 'session.jsonl.zst')
+            rec = {'type': 'user', 'timestamp': '2026-12-01T10:00:00Z',
+                   'message': {'role': 'user', 'content': [
+                       {'type': 'tool_result', 'tool_use_id': 'u1', 'is_error': True,
+                        'content': 'boom at /tmp/x.py exit 1'}]}}
+            frame = lambda suffix: subprocess.run(
+                ['zstd', '-q', '--no-check'], input=(json.dumps(dict(rec, timestamp=f'2026-12-01T10:00:{suffix}Z')) + '\n').encode(),
+                capture_output=True, check=True).stdout
+            for junk in (b'JU', b'JUNK BETWEEN FRAMES'):
+                with open(p, 'wb') as fh:
+                    fh.write(frame('0001') + junk + frame('0002'))
+                with self.assertRaises(RuntimeError) as cm:
+                    list(lines(p))
+                self.assertIn('zstd failed', str(cm.exception))
+
+    def test_truncated_zstd_stream_raises_instead_of_scanning_short(self):
+        sys.path.insert(0, HERE)
+        from transcript_lines import lines
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, 'session.jsonl.zst')
+            rec = {'type': 'user', 'timestamp': '2026-12-01T10:00:00Z',
+                   'message': {'role': 'user', 'content': [
+                       {'type': 'tool_result', 'tool_use_id': 'u1', 'is_error': True,
+                        'content': 'boom at /tmp/x.py exit 1'}]}}
+            payload = subprocess.run(['zstd', '-q', '--no-check'],
+                                     input=(''.join(json.dumps(dict(rec, timestamp=f'2026-12-01T10:00:{i:04d}Z')) + '\n'
+                                                    for i in range(2000))).encode(),
+                                     capture_output=True).stdout
+            with open(p, 'wb') as fh:
+                fh.write(payload[:len(payload) // 2])  # frame cut mid-stream
+            with self.assertRaises(RuntimeError) as cm:
+                list(lines(p))
+            self.assertIn('zstd failed', str(cm.exception))
 
 
 if __name__ == '__main__':

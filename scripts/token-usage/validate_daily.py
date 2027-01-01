@@ -79,14 +79,31 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
     # 1. dates
     dates = [r["date"] for r in rows]
     start, last = HISTORY_START, data["partial_today"]
-    expect = []
-    d = datetime.date.fromisoformat(start)
-    while d.isoformat() <= last:
-        expect.append(d.isoformat())
-        d += datetime.timedelta(days=1)
-    if dates != expect:
-        missing, extra = sorted(set(expect) - set(dates)), sorted(set(dates) - set(expect))
-        errors.append(f"dates are not {start}..{last} contiguous: missing {missing[:5]}, extra {extra[:5]}, duplicates {len(dates) - len(set(dates))}")
+    try:
+        start_date = datetime.date.fromisoformat(start)
+        last_date = datetime.date.fromisoformat(last)
+    except (TypeError, ValueError):
+        return [f"data.json partial_today is not an ISO date: {last!r}"], []
+    span = (last_date - start_date).days + 1
+    contiguous = span >= 0 and len(dates) == span and all(
+        x == (start_date + datetime.timedelta(days=i)).isoformat() for i, x in enumerate(dates))
+    if not contiguous:
+        actual = set(dates)
+        missing, d = [], start_date
+        while d <= last_date and len(missing) < 5:
+            if d.isoformat() not in actual:
+                missing.append(d.isoformat())
+            d += datetime.timedelta(days=1)
+        extra = []
+        for x in sorted(actual):
+            try:
+                parsed = datetime.date.fromisoformat(x)
+            except (TypeError, ValueError):
+                extra.append(x)
+                continue
+            if not (start_date <= parsed <= last_date) or parsed.isoformat() != x:
+                extra.append(x)
+        errors.append(f"dates are not {start}..{last} contiguous: missing {missing}, extra {extra[:5]}, duplicates {len(dates) - len(actual)}")
     if not data["data_through"].startswith(last):
         errors.append(f"data_through {data['data_through']} is not the last row date {last}")
     partial = [r["date"] for r in rows if r["day_status"] == "partial"]
@@ -144,10 +161,12 @@ def validate(daily_csv, data_json, legacy=False, monthly_csv=None, now=None):
     for name, ds in series.items():
         if not ds:
             continue
-        outside = [x for x in ds if x < dates[0] or x > dates[-1]]
-        if outside and name == "loc.daily":
-            warnings.append(f"loc.daily keeps {len(outside)} days of pre-window history (ignored)")
-        elif outside:
+        before = [x for x in ds if x < dates[0]]
+        after = [x for x in ds if x > dates[-1]]
+        if before and name == "loc.daily":
+            warnings.append(f"loc.daily keeps {len(before)} days of pre-window history (ignored)")
+        outside = after if name == "loc.daily" else before + after
+        if outside:
             errors.append(f"{name} has dates outside the table range: {outside[:5]}")
         if name != "loc.daily" and set(ds) != set(dates):
             gap = sorted(set(dates) - set(ds))
@@ -233,9 +252,11 @@ def main():
         sys.exit(__doc__)
     if monthly_csv is None:
         monthly_csv = os.path.join(os.path.dirname(os.path.abspath(args[0])), "monthly.csv")
+        if not os.path.exists(monthly_csv):
+            monthly_csv = None
     try:
         errors, warnings = validate(args[0], args[1], "--legacy" in sys.argv, monthly_csv)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, csv.Error) as error:
         sys.exit(f"validate_daily: {error}")
     for w in warnings:
         print("WARN", w)

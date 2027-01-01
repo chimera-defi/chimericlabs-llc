@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import sqlite3
 import sys
@@ -65,6 +66,15 @@ class FableFixtures(unittest.TestCase):
         with patch.object(fable, "TR", str(self.tr)):
             counts = fable.named_fable_models(["claude-demo-fable", "claude-fable"], {str(path): {"sonnet-5-5": 3}})
         self.assertEqual(counts, {"sonnet-5-5": 3})
+
+    def test_bare_fable_name_does_not_claim_unrelated_projects(self):
+        project = self.tr / "-home-agents-workspace-ghibli-fable-work"
+        project.mkdir()
+        path = project / "session.jsonl"
+        path.touch()
+        with patch.object(fable, "TR", str(self.tr)):
+            counts = fable.named_fable_models(["fable"], {str(path): {"opus-5-5": 4}})
+        self.assertEqual(counts, {})
 
     def test_merge_reuse_keeps_newer_existing_traffic(self):
         out, data = self.base / "out.json", self.base / "data.json"
@@ -209,6 +219,30 @@ class FableFixtures(unittest.TestCase):
         self.assertNotIn("kepler", snip_text.lower())
         self.assertIn("Another consumer tools", snip_text)
         self.assertEqual(json.loads(saved_text)["note"], "Another consumer memo")
+
+    def test_hardlinked_merge_is_refused_cleanly(self):
+        victim = self.base / "victim.json"
+        victim.write_text('{"keep": 1}')
+        hard = self.base / "hard.json"
+        os.link(victim, hard)
+        with self.assertRaises(SystemExit) as cm:
+            self.run_main(str(self.base / "out.json"), "--merge", str(hard))
+        self.assertIn("refusing hardlinked input", str(cm.exception))
+
+    def test_subagent_parent_is_the_session_file_next_to_the_subagents_dir(self):
+        project = self.tr / "proj"
+        (project / "subagents").mkdir(parents=True)
+        (project / "session.jsonl").write_text(json.dumps(
+            {"type": "assistant", "entrypoint": "cli", "timestamp": "2026-12-01T00:00:00Z",
+             "message": {"model": "claude-opus-5-5"}}) + "\n")
+        (project / "subagents" / "sub.jsonl").write_text(json.dumps(
+            {"type": "assistant", "entrypoint": "sdk-cli", "timestamp": "2026-12-02T00:00:00Z",
+             "message": {"model": "claude-fable"}}) + "\n")
+        with self.env():
+            runs, main_model, nfiles, launches = fable.transcripts()
+            by_model, inv, paths, sub_type, weekly = fable.summarize(runs, main_model)
+        self.assertEqual(inv["Claude opus-5-5 session, via Agent tool"], 1)
+        self.assertNotIn("Claude parent not mirrored session, via Agent tool", inv)
 
     def test_masked_removes_nested_keys_naming_paused_consumer(self):
         out = fable.masked({"kepler_sent_to": [["x", 1]], "ok": {"Kepler": "x", "keep": "Kepler text"}})

@@ -67,6 +67,43 @@ class Sweep(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, {}))
 
+    def test_commit_metadata_cannot_inject_rows_or_counts(self):
+        with tempfile.TemporaryDirectory() as t:
+            git(t, "init", "-q", "-b", "main")
+            open(os.path.join(t, "a.py"), "w").write("a\n")
+            git(t, "add", ".")
+            msg = ("legit\n\nx\x1fEND\n999\t0\tsrc/injected.py\n\x1e" + "f" * 40
+                   + "\x1f\x1fchimera\x1fc@x\x1f2026-01-01T00:00:00+00:00\x1ffake\x1fbody\x1fEND\n1\t0\tsrc/fake.py\n")
+            git(t, "commit", "-q", "-m", msg)
+            cache = {}
+            rows = list(commit_sweep.sweep_store(os.path.join(t, ".git"), t, cache))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(len(cache), 1)
+            self.assertEqual((rows[0][0][7], rows[0][0][11]), (1, 1))
+
+    def test_unreadable_checkout_is_reported(self):
+        with tempfile.TemporaryDirectory() as t:
+            os.makedirs(os.path.join(t, "bad", ".git"))
+            env = dict(os.environ, HOME=t)
+            p = subprocess.run([sys.executable, "-I", commit_sweep.__file__, os.path.join(t, "out.csv"),
+                                "--roots", t, "--strict"], capture_output=True, text=True, env=env)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("WARNING skipped unreadable repo", p.stderr)
+
+    def test_bad_cli_inputs_are_reported_cleanly(self):
+        with tempfile.TemporaryDirectory() as t:
+            env = dict(os.environ, HOME=t)
+            # OUT_CSV that is a directory: the write fails, with a clean message, not a traceback
+            p = subprocess.run([sys.executable, "-I", commit_sweep.__file__, t, "--roots", t],
+                               capture_output=True, text=True, env=env)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertNotIn("Traceback", p.stderr)
+            self.assertIn("commit_sweep:", p.stderr)
+            # a --roots entry that is not a directory: reported instead of silently ignored
+            p = subprocess.run([sys.executable, "-I", commit_sweep.__file__, os.path.join(t, "out.csv"),
+                                 "--roots", os.path.join(t, "missing")], capture_output=True, text=True, env=env)
+            self.assertIn("is not a directory", p.stderr)
+
     def test_cache_version_stays_when_cli_changes(self):
         import importlib.util, pathlib
         with tempfile.TemporaryDirectory() as t:
@@ -112,6 +149,13 @@ class Sweep(unittest.TestCase):
             with mock.patch.object(build_daily, "HISTORY_START", "2026-10-02"):
                 day = build_daily.load_commits(path, "2026-10-02", "2026-10-02")["2026-10-02"]
             self.assertEqual((day["commits_landed"], day["commits_all_refs"]), (1, 2))
+
+    def test_empty_commits_csv_reports_instead_of_traceback(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = os.path.join(t, "commits.csv")
+            open(path, "w").close()
+            with self.assertRaises(ValueError):
+                build_daily.load_commits(path, "2026-10-02", "2026-10-02")
 
 
 def commit_row(sha, d, added, removed, files=1, tools="", on_main=1, merge=False, scope="operator", project="p"):
@@ -196,6 +240,14 @@ class Daily(unittest.TestCase):
             self.assertEqual(int(row["commits_landed"]), sum(int(row[c]) for c in build_daily.LANE_COLUMNS))
             self.assertEqual(int(row["code_added"]), sum(int(row[c]) for c in build_daily.CODE_LANE_COLUMNS))
 
+    def test_daily_through_sets_the_table_end_even_before_partial_today(self):
+        out = os.path.join(self.t, "through.csv")
+        with mock.patch.dict(os.environ, {"DAILY_THROUGH": "2026-10-02"}):
+            build_daily.sys.argv = ["x", self.c, self.j, out]
+            build_daily.main()
+        last = list(csv.DictReader(open(out)))[-1]
+        self.assertEqual((last["date"], last["day_status"]), ("2026-10-02", "partial"))
+
     def test_lane_columns_follow_trailers_and_author(self):
         r = self.rows
         self.assertEqual((r["2026-10-01"]["commits_landed_deepseek"], r["2026-10-01"]["commits_landed_unattributed"],
@@ -265,15 +317,43 @@ class Daily(unittest.TestCase):
         json.dump(d, open(self.j, "w"))
         self.assertTrue(any("page total 99999" in e for e in validate_daily.validate(self.o, self.j)[0]))
 
+    def test_default_monthly_is_optional_but_explicit_missing_fails(self):
+        os.remove(self.m)
+        with mock.patch.object(sys, "argv", ["validate_daily.py", self.o, self.j, "--legacy"]):
+            with self.assertRaises(SystemExit) as cm:
+                validate_daily.main()
+        self.assertEqual(cm.exception.code, 0)
+        with mock.patch.object(sys, "argv", ["validate_daily.py", self.o, self.j, "--legacy", "--monthly", self.m]):
+            with self.assertRaises(SystemExit) as cm:
+                validate_daily.main()
+        self.assertEqual(cm.exception.code, 1)
+
     def test_monthly_is_exact_sum(self):
         m = {r["month"]: r for r in csv.DictReader(open(self.m))}
         self.assertEqual(sorted(m), ["2026-09", "2026-10"])
-        self.assertEqual((m["2026-10"]["commits_landed"], m["2026-10"]["days"], m["2026-09"]["days"]), ("4", "3", "1"))
+        self.assertEqual((m["2026-10"]["commits_landed"], m["2026-10"]["days"], m["2026-09"]["days"]), ("4", "2", "1"))  # Oct 3 is partial: summed, not counted
         self.assertEqual(validate_daily.validate(self.o, self.j, legacy=True, monthly_csv=self.m)[0], [])
         rows = list(csv.reader(open(self.m)))
         rows[1][1] = "999"
         csv.writer(open(self.m, "w", newline="")).writerows(rows)
         self.assertTrue(any("monthly 2026-09" in e for e in validate_daily.validate(self.o, self.j, legacy=True, monthly_csv=self.m)[0]))
+
+    def test_monthly_days_count_complete_days_in_december(self):
+        def dec(complete, partial=False):
+            rows = [dict.fromkeys(build_daily.MONTHLY_COLUMNS, 0) for _ in range(complete)]
+            for i, r in enumerate(rows, 1):
+                r.update(date=f"2026-12-{i:02d}", day_status="complete", commits_landed=1)
+            if partial:
+                rows.append(dict.fromkeys(build_daily.MONTHLY_COLUMNS, 0))
+                rows[-1].update(date=f"2026-12-{complete + 1:02d}", day_status="partial", commits_landed=1)
+            return rows
+        # Dec 31 still filling: 30 complete days, partial day summed but not counted (never 31)
+        got = build_daily.monthly(dec(30, partial=True))["2026-12"]
+        self.assertEqual((got["days"], got["commits_landed"]), (30, 31))
+        # Dec 30 still filling: 29 complete days
+        self.assertEqual(build_daily.monthly(dec(29, partial=True))["2026-12"]["days"], 29)
+        # December complete: all 31 days counted
+        self.assertEqual(build_daily.monthly(dec(31))["2026-12"]["days"], 31)
 
     def test_validate_catches_disagreement(self):
         d = json.load(open(self.j)); d["commits"] = d["commits"][:-1]; d["rows"][0][2] = 999
@@ -292,6 +372,17 @@ class Daily(unittest.TestCase):
         change(rows[0], rows)
         with open(self.o, "w", newline="") as fh:
             csv.writer(fh).writerows(rows)
+
+    def test_validate_rejects_loc_daily_after_the_table_range(self):
+        d = json.load(open(self.j))
+        d["loc"]["daily"] = [
+            {"date": "2026-09-29", "actor": "all", "added": 1, "removed": 1},
+            {"date": "2026-10-04", "actor": "all", "added": 1, "removed": 1},
+        ]
+        json.dump(d, open(self.j, "w"))
+        errors, warnings = validate_daily.validate(self.o, self.j, legacy=True)
+        self.assertTrue(any("loc.daily" in e and "2026-10-04" in e for e in errors), errors)
+        self.assertTrue(any("pre-window" in w and "1 days" in w for w in warnings), warnings)
 
     def test_validate_rejects_invalid_day_status_before_the_last_row(self):
         def change(header, rows):
@@ -340,6 +431,12 @@ class Daily(unittest.TestCase):
             csv.writer(fh).writerows(rows)
         errs = validate_daily.validate(self.o, self.j, legacy=True, monthly_csv=self.m)[0]
         self.assertTrue(any("duplicate" in e and "2026-10" in e for e in errs), errs)
+
+    def test_validate_rejects_malformed_partial_today(self):
+        d = json.load(open(self.j)); d["partial_today"] = "not-a-date"
+        json.dump(d, open(self.j, "w"))
+        errs = validate_daily.validate(self.o, self.j, legacy=True)[0]
+        self.assertTrue(any("partial_today" in e for e in errs), errs)
 
     def test_validate_uses_the_build_provider_mapping_for_token_status(self):
         with open(self.j) as fh:
@@ -702,6 +799,25 @@ class DelegateYield(unittest.TestCase):
             self.assertIn(branch_sha, got)  # merged lane work is found through the merge's second parent
             self.assertIn(other_sha, got)   # unmerged lanes with the same exclusion are one rev-list job
             self.assertNotIn(base_sha, got)
+
+    def test_swarm_branch_shas_refuses_worktree_gitfile_behind_symlinked_work_dir(self):
+        with tempfile.TemporaryDirectory() as t:
+            repo = os.path.join(t, "outside", "repo")
+            os.makedirs(repo)
+            git(repo, "init", "-q", "-b", "main")
+            open(os.path.join(repo, "a.txt"), "w").write("a\n")
+            git(repo, "add", "."); git(repo, "commit", "-q", "-m", "base")
+            git(repo, "checkout", "-q", "-b", "lane/demo-swarm")
+            open(os.path.join(repo, "b.txt"), "w").write("b\n")
+            git(repo, "add", "."); git(repo, "commit", "-q", "-m", "branch work")
+            work = os.path.join(t, "outside", "work")
+            os.makedirs(os.path.join(work, "job"))
+            with open(os.path.join(work, "job", ".git"), "w") as fh:
+                fh.write(f"gitdir: {repo}/.git/worktrees/job\n")
+            os.makedirs(os.path.join(repo, ".git", "worktrees", "job"))
+            swarm = os.path.join(t, "swarm"); os.mkdir(swarm)
+            os.symlink(work, os.path.join(swarm, "work"), target_is_directory=True)
+            self.assertEqual(delegate_yield.swarm_branch_shas(swarm), set())
 
     def test_unattributed_share_check_pass_and_fail(self):
         cols = ["lane", "model", "week", "swarm_commits", "unattributed_swarm_commits", "unattributed_share"]

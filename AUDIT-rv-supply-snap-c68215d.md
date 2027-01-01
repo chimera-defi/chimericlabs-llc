@@ -1,0 +1,13 @@
+# Review: c68215d snapshot_weekly fail-closed (branch lane/rv-supply-chimericlabs-llc-scripts-token-usage-snap-b6d8a2-20261227-swarm)
+
+Was the asked thing done? Yes: load() now reads --csv/--sync-from through safe_write.read_rows and exits with clean `snapshot_weekly:` messages instead of tracebacks. Bug shown on base (2d4821dd1f) end-to-end: `python3 -I scripts/token-usage/snapshot_weekly.py --csv <dir>` -> IsADirectoryError traceback; chmod-000 -> PermissionError traceback; missing date column -> KeyError 'date' traceback at main's `{r["date"]: r}`; invalid utf-8 -> UnicodeDecodeError traceback. New code exits rc=1 with `snapshot_weekly: unreadable ...` / `has a row without a date`.
+
+Grid old vs new (driver bypassing main's pre-check to model swap-after-check): directory/unreadable/bad-utf8 traceback->clean exit; missing-date-column KeyError->clean exit; empty-date row old kept row keyed "" and proceeded, new exits fail-closed; symlink/hardlink/symlinked-parent swapped after the early check old read through (fail-open, rows=1) new refuses clean exit. Unchanged: missing/empty/header-only file -> [], valid rows, short row with date present, nul-byte row, symlink/hardlink at check time (already clean on base via main's check_input).
+
+Defect found and fixed here (commit f882648b8594517c961046fd9613aa0bf82a1997): csv.Error (field larger than 131072-char limit) is neither OSError nor ValueError, so load() still tracebacked `_csv.Error` on unreadable CSV input, contradicting the commit's headline; added csv.Error to the except tuple. Sibling codex_daily_split.py:81 catches the same (OSError, ValueError) set; fixed only snapshot_weekly per commit scope.
+
+No new tests in the commit; existing test_snapshot_weekly.py (4 tests) passes on base and new; tests/test_security.py snapshot_weekly tests (2) pass. Whole suite before land: `uv run python -m pytest tests scripts -q` -> 329 passed, 57 subtests passed. Node .mjs tests not run (Python-only diff, unrelated to share/cards). No address/host/user/key file names added by the diff.
+
+Commands run: uv run python scripts/token-usage/test_snapshot_weekly.py; uv run python -m pytest tests/test_security.py -k snapshot_weekly -q; uv run python -m pytest tests scripts -q; end-to-end snapshot_weekly.py --csv on each broken case (old via git-show base copy in /tmp/rev, new in-repo).
+
+VERDICT: land — the asked fail-closed behaviour is implemented and verified on the broken cases; the one real leftover (csv.Error traceback) is fixed in f882648 on this branch, whole suite green.

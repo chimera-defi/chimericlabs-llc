@@ -36,8 +36,8 @@ class Metadata(HTMLParser):
         elif tag == "meta":
             key = attrs.get("name") or attrs.get("property")
             if key:
-                self.meta[key] = attrs.get("content", "")
-        elif tag == "link" and "canonical" in attrs.get("rel", "").split():
+                self.meta[key.lower()] = attrs.get("content", "")
+        elif tag == "link" and "canonical" in attrs.get("rel", "").lower().split():
             self.url = attrs.get("href", "")
     def handle_endtag(self, tag):
         if tag == "title":
@@ -54,8 +54,10 @@ class Metadata(HTMLParser):
                   "url": self.url, "description": self.meta["description"],
                   "inLanguage": "en"}
         if kind == "Article":
-            result.update(headline=self.headline, image=self.meta["og:image"],
-                          publisher=ORG, author=ORG)
+            result.update(headline=self.headline, publisher=ORG, author=ORG)
+            og_image = self.meta.get("og:image")
+            if og_image:
+                result["image"] = og_image
             if self.meta.get("article:published_time"):
                 result["datePublished"] = self.meta["article:published_time"]
             if self.meta.get("article:modified_time"):
@@ -63,7 +65,8 @@ class Metadata(HTMLParser):
         else:
             result["name"] = self.headline if kind == "CollectionPage" else ORG["name"]
         if kind == "WebSite":
-            result = {"@context": result.pop("@context"), "@graph": [result, ORG]}
+            home_org = dict(ORG, sameAs=["https://github.com/chimera-defi"], logo="https://chimericlabs.xyz/assets/cards/home.jpg")
+            result = {"@context": result.pop("@context"), "@graph": [result, home_org]}
         return result
 
     def link(self):
@@ -133,7 +136,13 @@ def check_or_apply(apply):
             payload = json.dumps(expected, ensure_ascii=False).replace("<", r"\u003c")
             block = f'<script type="application/ld+json" id="seo-ld">{payload}</script>'
             close = HEAD_END.search(source).group()
-            updated = LD.sub(lambda _, block=block: block, head, count=1) if LD.search(head) else head + block + "\n"
+            first = LD.search(head)
+            if first:
+                stripped = LD.sub("", head)
+                pos = first.start()
+                updated = stripped[:pos] + block + stripped[pos:]
+            else:
+                updated = head + block + "\n"
             write(path, updated + close + tail)
         else:
             matches = LD.findall(head)
@@ -147,7 +156,10 @@ def check_or_apply(apply):
                 errors.append(f"{path.relative_to(ROOT)}: missing or incorrect seo-ld")
     listing = "\n".join(["# ChimericLabs", "", f"> {studio['index.html'].meta['description']}",
                          "", "## Research", "", *articles, "", "## Studio", "",
-                         studio["index.html"].link(), studio["portfolio.html"].link(), ""])
+                         studio["index.html"].link(), studio["portfolio.html"].link(), "",
+                         "## Feeds", "", "- [Sitemap](https://chimericlabs.xyz/sitemap.xml)",
+                         "- [Feed](https://chimericlabs.xyz/feed.xml)",
+                         "- [Full text](https://chimericlabs.xyz/llms-full.txt)", ""])
     if apply:
         write(llms, listing)
         write(sitemap, xml.replace("</urlset>", entries + "</urlset>", 1))

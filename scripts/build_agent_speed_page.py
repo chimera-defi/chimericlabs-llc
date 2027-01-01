@@ -5,6 +5,8 @@
 Python 3 standard library only.
 """
 import argparse
+import datetime as dt
+import html
 import json
 import random
 import re
@@ -12,6 +14,7 @@ import statistics
 import sys
 from pathlib import Path
 
+import swarm_window as sw
 from safe_write import check_input
 from share import inside_root, write_inside
 
@@ -19,8 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "research" / "agent-swarm-speed"
 SHARE = re.compile(r'<!-- share:(meta|bar)( video)? -->.*?<!-- /share:\1 -->\n?|<script type="application/ld\+json" id="seo-ld">.*?</script>\n?', re.DOTALL)
 FULL = ("bench2", "bench3")  # the two halves of the 24-task run
-DATA = json.loads(check_input(DIR / "data.json").read_text(encoding="utf-8"))
-RUNS = [dict(zip(DATA["run_columns"], r)) for r in DATA["runs"]]
+try:
+    DATA = json.loads(check_input(DIR / "data.json").read_text(encoding="utf-8"))
+    RUNS = [dict(zip(DATA["run_columns"], r)) for r in DATA["runs"]]
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f"research/agent-swarm-speed/data.json: {error}")
 
 
 def arm(name, batches=FULL):
@@ -37,16 +43,56 @@ def change(a, b, key):
     return 100 * total(pairs), 100 * boot[100], 100 * boot[3899]
 
 
+MODELS = {"deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "intellect-4-free": "INTELLECT-4", "claude-haiku-5-5-medium": "Claude Haiku",
+          "swe-2-1": "SWE", "swe-2-1-max": "SWE Max", "particle-1": "Particle 1", "not recorded": "model not recorded"}
+
+
+def providers(rows=None):
+    """Live jobs by provider and model over the pages' shared window (swarm_window.py)."""
+    rows = sw.table("swarm_daily.csv") if rows is None else rows
+    first, last = map(dt.date.fromisoformat, sw.window(rows))
+    total = {}
+    for r in rows:
+        if str(first) <= r["date"] <= str(last):
+            t = total.setdefault((r["provider"], MODELS.get(r["model"], r["model"])), [0, 0])
+            t[0] += int(r["jobs"])
+            t[1] += int(r["good_jobs"])
+    line = lambda k, j, g: f'<tr><th scope="row">{html.escape(k[0])}, {html.escape(k[1])}</th><td><b>{100 * g / j:.0f}%</b></td><td>{j:,}</td></tr>'
+    ranked = sorted(((k, j, g) for k, (j, g) in total.items() if j), key=lambda x: (-x[1], x[0]))
+    head = '<thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>\n'
+    big = "\n".join(line(*x) for x in ranked if x[1] >= 100)
+    small = [line(*x) for x in ranked if x[1] < 100]
+    span = f"{first.day} {first:%b} to {last.day} {last:%b}"
+    out = f'<table class="versus"><caption>Providers on live jobs, {span}. Each got a different mix of work, so this is not a ranking.</caption>{head}{big}</tbody></table>'
+    if small:
+        out += f'\n<details><summary>{len(small)} with under 100 jobs</summary>\n<table class="versus"><caption>Providers with few jobs, {span}.</caption>{head}' + "\n".join(small) + "</tbody></table></details>"
+    return out
+
+
 def batch_line(batch):
     """The live A/B of the "batch your tool calls" line; the range is a normal 95% range for the gap."""
     a, b = batch["with"], batch["without"]
-    p, q = a["ok"] / a["jobs"], b["ok"] / b["jobs"]
-    half = 1.96 * (p * (1 - p) / a["jobs"] + q * (1 - q) / b["jobs"]) ** 0.5
+    jobs_a, jobs_b = int(a["jobs"]), int(b["jobs"])
+    ok_a, ok_b = int(a["ok"]), int(b["ok"])
+    seconds_a, seconds_b = float(a["seconds"]), float(b["seconds"])
+    merged_a, merged_b = int(a["merged"]), int(b["merged"])
+    if min(jobs_a, jobs_b) <= 0:
+        raise ValueError("batch jobs must be positive")
+    for arm, jobs_n, ok_n, merged_n in (("with", jobs_a, ok_a, merged_a), ("without", jobs_b, ok_b, merged_b)):
+        if not 0 <= ok_n <= jobs_n:
+            raise ValueError(f"batch {arm} ok count out of range")
+        if not 0 <= merged_n <= jobs_n:
+            raise ValueError(f"batch {arm} merged count out of range")
+    for raw, n in ((a["jobs"], jobs_a), (a["ok"], ok_a), (a["merged"], merged_a), (b["jobs"], jobs_b), (b["ok"], ok_b), (b["merged"], merged_b)):
+        if float(raw) != n:
+            raise ValueError("batch counts must be whole numbers")
+    p, q = ok_a / jobs_a, ok_b / jobs_b
+    half = 1.96 * (p * (1 - p) / jobs_a + q * (1 - q) / jobs_b) ** 0.5
     return (f'Skip a “batch your tool calls” line. We tried it on live build jobs, picked at random to get it or not. '
-            f'With the line, {100 * p:.0f}% succeeded ({a["jobs"]} jobs). Without it, {100 * q:.0f}% did ({b["jobs"]} jobs). '
+            f'With the line, {100 * p:.0f}% succeeded ({jobs_a} jobs). Without it, {100 * q:.0f}% did ({jobs_b} jobs). '
             f'On success, the 95% range puts the line {100 * (q - p - half):.0f} to {100 * (q - p + half):.0f} points worse. '
-            f'Jobs with it averaged {a["seconds"]} seconds, against {b["seconds"]} without. '
-            f'We merged the work of {100 * a["merged"] / a["jobs"]:.0f}% with it and {100 * b["merged"] / b["jobs"]:.0f}% without. '
+            f'Jobs with it averaged {seconds_a:.0f} seconds, against {seconds_b:.0f} without. '
+            f'We merged the work of {100 * merged_a / jobs_a:.0f}% with it and {100 * merged_b / jobs_b:.0f}% without. '
             'We removed the line.')
 
 
@@ -352,8 +398,8 @@ def build():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Making a coding-agent swarm faster and cheaper</title>
-<meta name="description" content="Turn reasoning effort down to low. On {n} real bug fixes it cut list cost by {spread(saved["cost"])}, and nothing else we tried clearly beat it.">
+<title>Making a coding-agent swarm faster and cheaper, measured — ChimericLabs</title>
+<meta name="description" content="Turn reasoning effort down to low: on {n} real bug fixes it cut list cost by {spread(saved["cost"])} and passed {low_ok} of {len(lows) * n} attempts, and nothing else we tried clearly beat it.">
 <link rel="canonical" href="https://chimericlabs.xyz/research/agent-swarm-speed/">
 <link rel="stylesheet" href="../../design-system/styles.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -424,7 +470,13 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <section class="hero-top" aria-labelledby="page-title">
 <span class="ds-kicker">Lab notes · <time datetime="2026-12-25">25 Dec 2026</time></span>
 <h1 class="ds-h1" id="page-title">Making a coding-agent swarm faster and cheaper</h1>
+<p class="ds-lede">For anyone running a coding-agent swarm and picking its settings.</p>
 <p class="lead">Turn reasoning effort down to low. Nothing else we tried clearly beat it.</p>
+<ul class="plain">
+<li><b>Low effort cut list cost by {spread(saved["cost"])}</b> on the same {n} bugs. Quality held: it passed {low_ok} of {len(lows) * n} attempts.</li>
+<li><b>Keep reasoning on.</b> Reasoning off passed {sum(r["ok"] for r in off.values())} of {len(off)}. Low effort passed all {len(off_low)} of the same tasks.</li>
+<li><b>Other agents and trims earned no switch.</b> With the cache header on, none of five setups beat low effort.</li>
+</ul>
 <nav class="toc" aria-label="Contents"><ul>
 <li><a href="#effort">Low effort</a></li>
 <li><a href="#setups">Other agents</a></li>
@@ -438,7 +490,9 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 {bars("List cost per 1,000 bug fixes", [
     ("Default effort", "One run", f"${base_cost:.2f}", 100, False),
     ("Low effort", f"Average of six runs, ${min(cost):.2f} to ${max(cost):.2f}", f"${avg(cost):.2f}", 100 * avg(cost) / base_cost, True)])}
+<details><summary>How the test ran</summary>
 <p>We gave agents the same {n} real Python bugs. Hidden tests decided each fix.</p>
+</details>
 </section>
 <section class="part" id="effort"><h2>Low effort: {spread(saved["cost"])} cheaper</h2>
 {bars("Average time per bug fix", [
@@ -481,24 +535,21 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p>A plain size cap, tested side by side: the same 8 bug fixes at default effort, with tool output cut to 16 kB and without. With the cap on, it cut {cap["capped"]} of {cap["tool_results"]} tool results, on {cap["capped_tasks"]} tasks. Passes: {cap_pass} with the cap, {cap_base_pass} without. List cost {pct(cap_cost[0])} (95% range {pct(cap_cost[1])} to {pct(cap_cost[2])}). New input tokens {pct(cap_input[0])} ({pct(cap_input[1])} to {pct(cap_input[2])}). Time {pct(cap_wall[0])} ({pct(cap_wall[1])} to {pct(cap_wall[2])}). The cap touched so few results that the cost and time drops are more likely run-to-run noise than the cut itself.</p>
 </section>
 <section class="part" id="now"><h2>What our swarm runs now</h2>
-<p>Checked 27 Dec. These are settings on live jobs, so some come from tests not shown above.</p>
+<p>Checked 31 Dec. These are settings on live jobs, so some come from tests not shown above.</p>
 <table class="versus"><caption>Settings we kept, dropped or are still testing.</caption><thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">Why</th></tr></thead><tbody>
 <tr><th scope="row">OpenCode 1.19.6, low effort</th><td><b>On</b></td><td>Passed 23 of 24. Default effort cost 49% more and took 48% longer on 8 tasks.</td></tr>
 <tr><th scope="row">OpenCode Code Mode</th><td>Off</td><td>Live jobs: 10 of 16 succeeded, against 80% of 160 without.</td></tr>
-<tr><th scope="row">Spotlight</th><td>Retest</td><td>On for half the builds in 11 public repos, on two providers. No real job measured yet.</td></tr>
+<tr><th scope="row">Spotlight</th><td>Retest</td><td>On for some builds in 10 public repos, on two providers. 13 of 16 succeeded with it, 214 of 232 without.</td></tr>
 <tr><th scope="row">goose, pi, Oppi, omp, Codex CLI, DeepSeek Harness</th><td>Off</td><td>No gain held.</td></tr>
 <tr><th scope="row">“Batch your tool calls” line</th><td>Off</td><td>Fewer builds succeeded with it.</td></tr>
 <tr><th scope="row">Merged briefs</th><td>Off</td><td>Graded 5 of 14 against 13 of 14, then 8 of 14 against 7 of 14.</td></tr>
-<tr><th scope="row">New build frame, repo context pack, job token cap, lighter reviews</th><td>Testing</td><td>Live A/B test. No winner yet.</td></tr>
+<tr><th scope="row">Lighter reviews</th><td><b>On</b></td><td>For low-risk changes. 91% of jobs succeeded with it and without.</td></tr>
+<tr><th scope="row">New build frame</th><td>Off</td><td>82% of jobs succeeded with it, 87% without.</td></tr>
+<tr><th scope="row">Repo context pack</th><td>Off</td><td>87% of jobs succeeded with it, 91% without.</td></tr>
+<tr><th scope="row">Job token cap</th><td>Off</td><td>It never stopped a job.</td></tr>
 <tr><th scope="row">Reasoning off</th><td>Off</td><td>Passed 6 of 12.</td></tr></tbody></table>
-<table class="versus"><caption>Providers on live jobs, 26 Dec 00:00 to 27 Dec 03:41 UTC, as read on 27 Dec 04:50. Each got a different mix of work, so this is not a ranking.</caption><thead><tr><th scope="col">Provider and model</th><th scope="col">Succeeded</th><th scope="col">Jobs</th></tr></thead><tbody>
-<tr><th scope="row">Fireworks, DeepSeek V4.1 Flash on flex, low</th><td><b>90.1%</b></td><td>939</td></tr>
-<tr><th scope="row">Vercel gateway, DeepSeek V4.1 Flash, low</th><td><b>90.6%</b></td><td>880</td></tr>
-<tr><th scope="row">Prime free, INTELLECT-4, low, public repos</th><td><b>78.2%</b></td><td>467</td></tr>
-<tr><th scope="row">Devin, Claude Haiku</th><td><b>70.6%</b></td><td>378</td></tr>
-<tr><th scope="row">Codex, gpt-6.3-astra, medium</th><td><b>76.4%</b></td><td>275</td></tr>
-<tr><th scope="row">Devin, SWE</th><td><b>77.6%</b></td><td>58</td></tr></tbody></table>
-<p>Two are off: Fireworks Spot refused our account tier, and our OpenCode Go quota is used up.</p>
+{providers()}
+<p>Two are off: Fireworks Spot refused our account tier, and Codex has been off since 29 Dec.</p>
 <p><a href="../lane-bench/">What each provider costs per good job</a>.</p>
 </section>
 <section class="part" id="do"><h2>What to do</h2>
@@ -541,7 +592,7 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <p class="verdict"><b>Verdict:</b> run coding agents at low effort and keep reasoning on. Nothing else we tested earned a switch. — Wren, on behalf of ChimericLabs</p>
 </main>
 <div class="ds-wrap ds-related">
-<nav class="ds-row" aria-label="Related pages"><a href="../token-usage/">Where our AI tokens went →</a></nav>
+<nav class="ds-row" aria-label="Related research"><a href="../token-usage/">Where our AI tokens went</a><a href="../lane-bench/">Which provider gets the most good work per dollar</a><a href="../explore/">Cut the swarm data your way</a><a href="../agent-swarm-map/">What happened when we gave our AI agents a job queue</a></nav>
 </div>
 <footer class="site-footer">
 <div class="site-footer-inner">
@@ -583,7 +634,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="fail if the page differs from data.json")
     args = ap.parse_args()
     out = DIR / "index.html"
-    root = ROOT if DIR.absolute().is_relative_to(ROOT.absolute()) else DIR
+    root = ROOT
     if not inside_root(root, out):
         sys.exit("research/agent-swarm-speed/index.html: refusing to read or write outside the repo")
     try:
@@ -591,7 +642,10 @@ def main():
         old = out.read_text(encoding="utf-8") if out.exists() else ""
     except (OSError, ValueError) as error:
         sys.exit(f"research/agent-swarm-speed/index.html: {error}")
-    new = build()
+    try:
+        new = build()
+    except (KeyError, TypeError, IndexError, ZeroDivisionError, AssertionError, ValueError) as error:
+        sys.exit(f"research/agent-swarm-speed/data.json: {error or 'bad data'}")
     if args.check:
         if bare(old) != bare(new):
             sys.exit("research/agent-swarm-speed/index.html differs from data.json: run scripts/build_agent_speed_page.py")

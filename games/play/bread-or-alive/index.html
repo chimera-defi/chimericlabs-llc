@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/games/es/bread-or-alive.js"></script><script src="/games/es.js"></script><script src="/games/load.js"></script>
+<title>Bread or Alive · Hôtel Miette</title>
+<meta name="description" content="Steal the last croissant. A one-minute poolside shootout at Hôtel Miette.">
+<meta name="theme-color" content="#093550">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23fd482b'/%3E%3Cpath fill='%23ffdd7d' d='M6 48Q3 10 32 10T58 48Q36 24 6 48'/%3E%3C/svg%3E">
+<style>@font-face{font-family:Sign;src:url(media/f302a53f1c.woff2) format("woff2");font-weight:900;font-style:italic;font-display:swap}
+@font-face{font-family:House;src:url(media/d2d77b2f4b.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#072640;--navy:#0a3654;--milk:#fff3ce;--chalk:#fffdf0;--gold:#ffca44;--red:#fc4528;--edge:clamp(16px,2.4vmin,44px);--head:calc(env(safe-area-inset-top) + var(--edge));--foot:calc(env(safe-area-inset-bottom) + var(--edge));--left:calc(env(safe-area-inset-left) + var(--edge));--right:calc(env(safe-area-inset-right) + var(--edge));color-scheme:dark;font:700 18px House,Arial,sans-serif;color:var(--chalk);background:#134860}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(154deg,#154965,#071c36);isolation:isolate}
+[hidden],#symbols{display:none!important}
+#pool,#aim,#shade,#race,#stop,#receipt{position:absolute;inset:0;width:100%;height:100%}
+#aim,#shade,#race{pointer-events:none}
+#aim,#race,#receipt,#stop,#pause,#poster,#billing,#progress{display:none}
+#shade{background:linear-gradient(92deg,#061d3adb 0%,#08274993 22%,#091f3814 58%,transparent 84%),linear-gradient(0deg,#052e4b85,transparent 23%);transition:opacity .15s}
+[data-mode=boot] #poster,[data-mode=title] #poster,[data-mode=title] #billing,[data-mode=boot] #progress,[data-mode=fight] #aim,[data-mode=fight] #race,[data-mode=fight] #pause,[data-mode=end] #receipt,[data-mode=pause] #stop,[data-mode=help] #stop{display:block}
+[data-mode=boot] #play,[data-mode=boot] #rules,[data-mode=boot] header,[data-mode=help] #again,[data-mode=title] #pause{display:none}
+[data-mode=fight] #shade{background:linear-gradient(#062a4978,transparent 16%,transparent 76%,#092c5159)}
+[data-mode=finish] #shade{opacity:0}
+[data-mode=fight] #pool{cursor:crosshair}
+[data-mode=fight] #pool:active{cursor:none}
+[data-mode=help] #shade,[data-mode=pause] #shade{background:#041a33b8;backdrop-filter:blur(5px)}
+[data-mode=end] #shade{background:linear-gradient(0deg,#031931f7 0%,#081d37c2 35%,transparent 64%)}
+button{color:inherit;font:inherit;appearance:none;background:none;cursor:pointer;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;min-width:44px;min-height:44px}
+button:focus-visible{outline:3px solid white;outline-offset:6px}
+button:active{scale:.95}
+svg{display:block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+header{position:absolute;top:var(--head);right:var(--right);display:flex;gap:8px;z-index:5}
+header button{border:2px solid #fff3cedd;border-radius:50%;background:#092b49a1;color:#fff4d8;font-size:23px;box-shadow:0 3px #0e294f45}
+header button:hover{background:#073355}
+#poster{position:absolute;left:max(5.3vw,var(--left));width:min(42vw,70vh);top:47.5%;transform:translateY(-50%);text-align:center}
+.title{transform:rotate(-6.8deg);width:100%;position:relative;font-size:min(15.15vw,24.3vh);isolation:isolate}
+#hotel{display:flex;justify-content:center;align-items:center;gap:.56em;color:var(--milk);letter-spacing:.24em;font-size:.13em;text-transform:uppercase;text-shadow:0 .09em .2em #06254880;margin-bottom:.3em}
+#hotel i{width:1.75em;height:.19em;border-top:.07em solid;border-bottom:.036em solid}
+h1,h2,.cta,#score,#points,#seconds,#news,#dunk{font:italic 900 1em/.85 Sign,Impact,sans-serif;text-transform:uppercase}
+h1{font-size:1em;line-height:.76;margin:0;position:relative;letter-spacing:-.042em;-webkit-text-stroke:.048em var(--ink);paint-order:stroke fill;text-shadow:-.009em .012em var(--red),-.021em .026em #ef4023,-.03em .041em #d8281a,-.034em .046em var(--ink),-.047em .057em var(--ink),-.052em .067em var(--ink),-.07em .087em .038em #05254469}
+h1 span{display:block;color:var(--milk);padding-right:.048em}
+h1 span:last-child{color:#ffcb35;padding-left:.087em;transform:translateX(.11em)}
+h1 em{position:absolute;z-index:2;display:grid;place-items:center;left:8.5%;top:46%;font:italic 900 .226em/1 Sign;letter-spacing:-.025em;color:var(--chalk);width:1.54em;aspect-ratio:1;border-radius:100%;background:#fd4827;border:.078em solid var(--milk);box-shadow:0 0 0 .091em var(--ink),-.078em .095em 0 .097em var(--ink);transform:rotate(-11deg);text-shadow:0 .056em #af2f26;-webkit-text-stroke:0}
+#offer{margin-top:min(7.7vh,5.6vw)}
+.tagline{font:italic 900 clamp(22px,min(2.7vw,4.35vh),60px)/1.07 Sign;text-shadow:0 2px 6px #041e39;letter-spacing:-.025em}
+.actions{display:flex;justify-content:center;gap:clamp(16px,1.9vw,38px);align-items:center;margin-top:min(3.1vh,2.4vw)}
+.cta{position:relative;font-size:clamp(26px,min(3.4vw,5.4vh),68px);padding:.29em .92em .37em;gap:.47em;white-space:nowrap;line-height:1;letter-spacing:.006em;background:var(--red);color:var(--chalk);box-shadow:inset 0 .074em 0 #ff8555,inset 0 -.065em 0 #c52a26,0 .108em 0 #9c2831,0 .14em 0 var(--ink),0 .17em 0 var(--ink);border-radius:.19em;transform:skewX(-11deg);transition:background .12s,translate .14s}
+.cta svg{font-size:.77em;transform:skewX(8deg)}
+.cta:hover{background:#ff5932;translate:0 -3px}
+.cta:active{translate:0 3px}
+.link{font-size:clamp(17px,2.8vmin,38px);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px;text-shadow:0 2px 6px #041e39}
+.link:hover{color:var(--gold)}
+#billing{position:absolute;left:calc(5.3vw + min(21vw,35vh));bottom:var(--foot);transform:translateX(-50%);color:var(--milk);font-size:clamp(12px,min(1.35vw,2.2vh),25px);text-align:center;white-space:nowrap;text-shadow:0 2px 4px #062646;text-transform:uppercase;letter-spacing:.114em}
+#billing b{color:var(--gold);font-weight:700}
+#billing i{display:inline-block;width:.3em;aspect-ratio:1;vertical-align:middle;border-radius:100%;background:currentColor;margin:0 .68em}
+#record{position:absolute;bottom:var(--foot);right:var(--right);font-size:clamp(17px,2.55vmin,32px);color:var(--milk);text-shadow:0 2px 4px var(--ink)}
+#progress{width:84%;font-size:clamp(17px,2.54vmin,32px)}
+.line{height:.24em;background:#1f5371;margin-top:.4em;overflow:hidden;transform:skew(-20deg)}
+.line i{width:3%;height:100%;display:block;background:var(--gold);transition:width .2s}
+#ledger,#promo,#timer,#mission,#special,#news,#dunk,#teach,#dashIcon{position:absolute;text-shadow:0 .09em .074em #031633a8,0 .05em .37em #032341ad}
+#ledger{left:var(--left);top:var(--head);color:var(--chalk);display:flex;flex-direction:column;align-items:flex-start}
+#score{font-size:clamp(30px,5.8vmin,75px);letter-spacing:-.026em}
+#life{display:flex;align-items:center;gap:.118em;margin-top:.31em;color:#ff4d43;font-size:clamp(19px,3.8vmin,42px);filter:drop-shadow(0 2px 1px #06203f)}
+#life svg{stroke:var(--chalk);stroke-width:1.65;overflow:visible}
+#life svg.off{color:#193656;opacity:.72}
+#combo{font-size:clamp(16px,2.73vmin,29px);color:var(--gold);margin-top:5px}
+#timer{top:calc(var(--head) - .18em);left:50%;transform:translateX(-50%);text-align:center;min-width:76px;color:var(--milk);padding:.25em .8em .32em;line-height:1;background:#062948e5;clip-path:polygon(0 0,100% 0,92% 100%,8% 100%)}
+#seconds{font-size:clamp(28px,5vmin,65px);font-variant-numeric:tabular-nums}
+.timeBar{height:3px;background:#1a4463;margin-top:3px}
+.timeBar i,#special i{transform-origin:0 0;display:block;width:100%;height:100%;background:var(--gold)}
+#timer.late #seconds{color:#ff8359}
+#promo{bottom:var(--foot);left:var(--left);font:italic 900 clamp(20px,4.09vmin,52px)/1 Sign;text-transform:uppercase}
+#marks{display:flex;gap:.09em;margin-top:.23em;transform:skewX(-16deg)}
+#marks i{display:inline-block;height:.28em;width:.8em;background:#092448ab;box-shadow:inset 0 0 0 1px #fff3cfaa}
+#marks i.paid{background:var(--gold);box-shadow:0 1px #a05b12,inset 0 1px var(--chalk)}
+#mission,#teach,#special,#news,#dunk{left:50%;text-align:center;transform:translateX(-50%)}
+#mission{top:calc(var(--head) + clamp(43px,6.8vmin,88px));font-size:clamp(17px,3vmin,39px);line-height:1.07;background:#082a48c9;padding:.27em .72em .36em;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);white-space:nowrap}
+#mission.final{background:#961e2ae6;color:var(--milk)}
+#special{bottom:var(--foot);font:italic 900 clamp(20px,3.32vmin,43px)/1 Sign;color:#fffbea;text-transform:uppercase;min-width:5.7em;background:#052345b8;padding:.27em .54em;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
+#special i{height:.139em;margin:.19em 0 0;background:#ffd54b}
+#news,#dunk{font-size:clamp(27px,5vmin,68px);top:24%;width:86%;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;color:var(--gold);text-shadow:0 .082em 0 var(--ink),0 4px 12px #03182965;white-space:pre-line}
+#news{rotate:-3deg}
+#news b{font-size:.57em;display:block;color:var(--chalk);margin-top:.31em}
+#dunk{top:44%;font-size:clamp(36px,7.4vmin,77px);color:white;display:none}
+#teach{bottom:calc(var(--foot) + 1.7em);width:65%;font-size:clamp(15px,2.51vmin,32px);color:var(--chalk)}
+#dashIcon{bottom:var(--foot);right:var(--right);font-size:clamp(18px,3.65vmin,45px);display:flex;align-items:center;gap:.21em;text-transform:uppercase}
+#dashIcon svg{color:var(--gold)}
+#sticks{display:none}
+.touch #sticks{display:block}
+.touch #dashIcon,.touch #teach{display:none}
+#steer,#shoot,#dash{position:absolute;width:clamp(80px,13.8vmin,140px);aspect-ratio:1;border-radius:50%;background:#06284660;border:2px solid #fff9d399;bottom:calc(var(--foot) + 44px);display:grid;place-items:center;color:#fff6d8;box-shadow:0 3px 12px #03263b4d}
+#steer{left:calc(var(--left) + 2.51vw)}
+#shoot{right:calc(var(--right) + 2.5vw);background:#bf2d1f87}
+#sticks span{position:absolute;bottom:-1.43em;font-size:clamp(15px,2.44vmin,30px);text-transform:uppercase;text-shadow:0 .07em .1em #052537}
+#sticks i{width:43%;aspect-ratio:1;display:block;border-radius:50%;border:2px solid #ffffffa1;background:#fff2c77a}
+#shoot i{background:#ffc23abf}
+#dash{pointer-events:auto;background:var(--red);border-color:#fff1b1;right:var(--right);bottom:calc(var(--foot) + clamp(138px,15.7vmin + 44px,224px));width:clamp(54px,9.3vmin,86px);font-size:clamp(32px,5vmin,60px)}
+#dash.off,#dashIcon.off{background:#15395294;color:#ffe9b791}
+#stop,#receipt{text-align:center}
+.plate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,90vw);font-size:clamp(17px,min(3.1vh,4.9vw),28px)}
+h2{font-size:clamp(42px,min(10.3vh,12.7vw),126px);color:var(--gold);letter-spacing:-.021em;transform:rotate(-3deg);text-shadow:-.048em .066em var(--red),-.066em .091em var(--ink);-webkit-text-stroke:.065em var(--ink);paint-order:stroke fill;margin:0 0 .29em}
+.plate p{line-height:1.17;margin:.76em auto}
+.plate strong{font-weight:700;color:var(--gold)}
+.control{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffefc455;padding:.38em .1em}
+.control b{color:var(--gold)}
+#receipt .plate{top:auto;bottom:calc(var(--foot) + .42em);transform:translateX(-50%);width:min(96vw,810px)}
+#stars{font-size:.76em;text-transform:uppercase;white-space:pre;letter-spacing:.13em;color:var(--milk);margin-bottom:.9em}
+#receipt h2{margin-bottom:.13em;font-size:clamp(49px,min(9.1vh,12vw),135px)}
+#points{font-size:1.75em;margin-top:.11em}
+#receipt p,#numbers{margin:.44em 0;font-size:.92em;line-height:1.04}
+#tip{color:var(--gold)}
+@media(max-aspect-ratio:92/100){
+ #shade{background:linear-gradient(180deg,#03274be8 0%,#062d52b8 21%,transparent 42%,transparent 60%,#062747ed 93%,#041f3b 100%)}
+ #poster{left:0;top:0;width:100%;height:100%;transform:none}
+ .title{position:absolute;top:calc(var(--head) + .03em);font-size:min(28vw,15vh);left:50%;transform:translateX(-50%) rotate(-7deg);width:2.85em}
+ #offer{position:absolute;bottom:calc(var(--foot) + 33px);width:100%;margin:0}
+ #billing{left:50%;font-size:clamp(11px,3.38vw,16px);letter-spacing:.069em}
+ .actions{margin-top:2.25vh}
+ .cta{font-size:min(8vw,4.9vh)}
+ .tagline{font-size:min(7.65vw,4.5vh)}
+ #record{bottom:calc(var(--foot) + 134px);right:50%;transform:translateX(50%);white-space:nowrap}
+ #promo{font-size:clamp(17px,4.32vw,29px)}
+ #news{top:21%;font-size:clamp(24px,6.84vw,48px)}
+ #mission{top:calc(var(--head) + 68px)}
+ #steer,#shoot{width:clamp(82px,23vw,124px);bottom:calc(var(--foot) + 58px)}
+ #dash{bottom:calc(var(--foot) + clamp(162px,23vw + 73px,204px))}
+ #special{font-size:clamp(17px,4.52vw,28px);left:auto;right:var(--right);transform:none}
+ #receipt p,#numbers{font-size:.88em}
+}
+@media(max-height:520px) and (orientation:landscape){
+ :root{--edge:11px}
+ .title{font-size:min(12vw,22vh)}
+ #poster{top:45%;width:41vw}
+ #offer{margin-top:4.7vh}
+ #billing{left:25.8vw;font-size:min(1.49vw,3vh)}
+ .tagline{font-size:5.27vh}
+ .cta{font-size:6.25vh;min-height:35px}
+ .link{font-size:4.35vh;min-height:35px}
+ .actions{margin-top:2.1vh}
+ .plate{font-size:4.45vh;width:min(78vw,520px)}
+ h2{font-size:10vh;margin-bottom:.21em}
+ .plate p{margin:.45em auto}
+ #receipt h2{font-size:10.76vh}
+ #stars{display:none}
+ #receipt #tip{display:none}
+ #dash{right:calc(var(--right) + 91px);bottom:calc(var(--foot) + 42px)}
+ #news{font-size:6vh;top:25.5%}
+ #mission{top:calc(var(--head) + 36px);font-size:4.1vh}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(min-aspect-ratio:128/100){
+ [data-mode=end][data-won=true] #shade{background:linear-gradient(90deg,#021935f7,#042348ce 37%,transparent 65%)}
+ [data-won=true] #receipt .plate{bottom:auto;left:27%;top:50%;width:48vw;transform:translate(-50%,-50%);font-size:min(3.4vh,2.1vw,36px)}
+ [data-won=true] #receipt h2{font-size:min(12.4vh,7.77vw);max-width:5.8em;line-height:.91;margin:.13em auto .32em}
+ [data-won=true] #receipt #stars{letter-spacing:.087em}
+ [data-won=true] #receipt #points{font-size:2.08em}
+ [data-won=true] #receipt .actions{gap:min(2.4vh,1.36vw)}
+ [data-won=true] #receipt .cta{font-size:min(5.18vh,3.37vw);padding-inline:.61em}
+ [data-won=true] #receipt .link,[data-won=true] #receipt .lockerLink{font-size:min(3.6vh,2.2vw)}
+}
+#locker,#rules,[data-mode=boot] #closet{display:none}
+[data-mode=title] #rules{display:flex;font-size:23px}
+.lockerLink,.back,#unwrap,#dressSet{display:inline-flex;gap:.45em;padding:.6em 1em;color:var(--milk);white-space:nowrap;border:1px solid #fff3ce8c;border-radius:.28em;background:#082441cf;line-height:1;font-size:clamp(17px,3.1vmin,38px)}
+.lockerLink:hover,.back:hover,#dressSet:hover{background:#1b5372}
+.lockerLink strong{padding:.18em .39em;background:var(--gold);border-radius:.7em;color:var(--ink);font-size:.77em}
+#prizes{font-size:.94em}
+#prizes.ready,#unwrap{color:var(--ink);background:var(--gold);border-top:2px solid #ffe391}
+#unwrap:hover,#prizes.ready:hover{background:#ffdf75}
+#careerCue{font-size:clamp(12px,1.96vmin,23px);color:var(--chalk);white-space:pre-line;line-height:1.04;margin-top:.32em;max-width:9em}
+#careerCue b{color:var(--gold)}
+[data-mode=locker] #locker{display:block;position:absolute;inset:0;--rack:clamp(348px,42vw,85vh);--pad:clamp(15px,3.1vw,7.3vh);--font:clamp(16px,min(2.7vh,1.96vw),38px);font-size:var(--font)}
+[data-mode=locker] #shade{background:linear-gradient(90deg,#031c2b77,transparent 71%)}
+.back{position:absolute;left:var(--left);top:var(--head);z-index:3;font-size:1em;padding:.4em .72em}
+.back svg{transform:rotate(180deg)}
+#mirror{position:absolute;left:var(--rack);right:0;top:0;bottom:0;cursor:grab}
+#mirror:active{cursor:grabbing}
+#orbit{position:absolute;bottom:var(--foot);left:50%;transform:translateX(-50%);border-radius:1em;display:flex;align-items:center;padding:.3em .8em;white-space:nowrap;background:#092843aa}
+#orbit svg{font-size:1.34em;margin-right:.36em}
+#newPaint{position:absolute;left:50%;top:15%;width:max-content;max-width:100%;transform:translate(-50%) rotate(-5deg);text-align:center;text-transform:uppercase;letter-spacing:.13em;color:var(--gold);text-shadow:0 2px var(--ink),0 0 .46em var(--ink);font-size:.95em}
+#newPaint b{display:block;font:italic 900 2.67em/.95 Sign;letter-spacing:-.02em;color:var(--milk);-webkit-text-stroke:.13em var(--ink);paint-order:stroke fill}
+#tailor{position:absolute;left:0;top:0;bottom:0;width:var(--rack);display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.1vh,28px);padding:calc(var(--head) + 52px) var(--pad) var(--foot);background:linear-gradient(156deg,#103953 1%,#06233c 54%,#041b32 100%);box-shadow:6px 0 #fbe4a9,10px 0 #f64629,18px 0 42px #041e396b}
+#tailor:before{content:'';position:absolute;left:0;top:0;height:100%;width:100%;pointer-events:none;background:repeating-linear-gradient(124deg,transparent 0 18px,#7bc3e009 19px 20px)}
+#tailor>*{position:relative}
+.lockerHead,#stock,#checkout,#category,#catalogue,#miles{display:flex;align-items:center;justify-content:space-between}
+.lockerHead{align-items:flex-end;text-transform:uppercase}
+.lockerHead small,#rankcard span{font-size:.81em;line-height:1.12;letter-spacing:.132em;color:#9be2e2}
+.lockerHead small i{display:inline-block;background:var(--gold);width:.33em;height:.33em;vertical-align:middle;border-radius:100%;margin:0 .25em}
+.lockerHead strong{display:block;font:italic 900 min(8.35vw,13.3vh)/.91 Sign;letter-spacing:-.035em;color:var(--milk);text-shadow:-.016em .023em #ff4d29}
+#rankcard{text-align:right}
+#rankcard b{display:block;font:italic 900 2.4em/.98 Sign;color:var(--gold)}
+#miles{align-items:stretch;gap:4px}
+#miles span{flex:1;text-align:center;border-top:4px solid #456076;padding-top:.29em;color:#aec4d5;font-size:.95em}
+#miles .earned{border-color:var(--gold);color:var(--gold)}
+#miles .next{border-color:#b4f8d9;color:#b4f8d9}
+#category{border-bottom:1px solid #9ed5de49}
+#category button{flex:1;padding:.46em 0;letter-spacing:.02em;border-bottom:.18em solid transparent;color:#b4cfdf}
+#category button[aria-pressed=true]{color:var(--milk);border-bottom-color:var(--gold)}
+#category button:hover{color:white}
+#catalogue{display:grid;grid-template-columns:repeat(var(--items),minmax(0,1fr));align-self:flex-start;gap:.36em;max-width:100%;width:calc(var(--items)*16%)}
+#catalogue button{position:relative;min-width:0;width:100%;min-height:44px;aspect-ratio:.86;border-radius:.34em;isolation:isolate;border:.12em solid #82bbca63;background:#0d3653;overflow:hidden}
+#catalogue button:before{content:'';position:absolute;inset:-10% -30% 29% -12%;transform:rotate(-15deg);background:linear-gradient(105deg,var(--piece) 0% 40%,var(--accent) 41% 53%,var(--piece) 54%);z-index:-1}
+#catalogue button:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,#fffc 0%,transparent 34%,#fff5 66%,transparent 90%)}
+#catalogue button[aria-pressed=true]{border-color:#ffcc45;outline:2px solid #ffcc45;outline-offset:1px}
+#catalogue button:focus-visible{outline:2px solid white;outline-offset:4px}
+#catalogue button:hover{transform:translateY(-2px)}
+#catalogue svg,#catalogue b{position:absolute;bottom:0;right:2px;height:1.04em;font-size:.87em;filter:drop-shadow(0 1px 2px var(--ink));color:white}
+#catalogue b{left:.19em;right:auto}
+#catalogue svg.on{color:#8cffbc}
+#stock{min-height:3.85em}
+#choice{display:block;font:italic 900 1.97em/1 Sign;letter-spacing:-.02em;text-transform:uppercase;color:var(--milk)}
+#access{font-size:.93em;line-height:1.15;display:block;margin-top:.22em;color:#a6e3e3}
+#dressSet{font-size:.9em}
+#checkout{justify-content:flex-start;gap:1.16em;padding-top:.45em}
+#checkout .cta{font-size:1.68em}
+#unwrap{font-size:1.06em;min-height:2.62em}
+#coming{line-height:1.1;font-size:1em;color:#bfd9e7}
+#coming b{display:block;color:var(--milk);font-weight:700}
+#saving{font-size:.78em;color:var(--gold)}
+@media(max-aspect-ratio:92/100){
+ #rules{position:fixed;top:var(--head);left:var(--left)}
+ #poster{pointer-events:none}
+ #poster button{pointer-events:auto}
+ .lockerLink{font-size:clamp(16px,5vw,25px)}
+ #prizes{font-size:.86em}
+ #receipt .actions{gap:4vw}
+ #receipt .cta{padding:.31em .72em}
+ #careerCue{margin-top:.39em}
+ [data-mode=locker] #locker{--rack:clamp(242px,37.5vh,450px);--font:clamp(15px,min(4.5vw,2.4vh),26px);--pad:max(14px,4.5vw)}
+ [data-mode=locker] #shade{background:linear-gradient(180deg,#06162e47,transparent 22%)}
+ #mirror{inset:0 0 var(--rack)}
+ #orbit{bottom:1.1em;font-size:.85em}
+ #newPaint{top:18%}
+ #tailor{top:auto;width:100%;height:var(--rack);padding:1.05em var(--pad) max(10px,env(safe-area-inset-bottom));gap:.37em;justify-content:space-evenly;box-shadow:0 -4px #fbe4a9,0 -8px #f64629,0 -14px 28px #041e3936}
+ .lockerHead{align-items:center}
+ .lockerHead small{display:none}
+ .lockerHead strong{font-size:2.2em}
+ #rankcard{display:flex;gap:.42em;align-items:center}
+ #rankcard b{font-size:1.77em}
+ #miles span{border-top-width:3px;padding-top:.17em;font-size:.76em}
+ #category button{padding:.2em 0;min-height:39px}
+ #catalogue{gap:.44em}
+ #catalogue button{aspect-ratio:1.06;max-height:7vh}
+ #choice{font-size:1.52em}
+ #stock{min-height:2.88em}
+ #checkout{padding-top:.12em;justify-content:center}
+ #checkout .cta{font-size:1.48em}
+ #unwrap{min-height:44px}
+ #access{font-size:.91em;margin-top:.16em}
+ #saving{position:absolute;top:-2.1em;right:1em;background:var(--ink)}
+}
+@media (max-aspect-ratio:92/100) and (max-height:700px){
+ #tailor{padding-top:.52em;gap:.23em}
+ #catalogue button{min-height:40px}
+ #dressSet,#category button{min-height:34px}
+ #stock{min-height:2.45em}
+ #checkout{padding-top:0}
+ #access{font-size:.83em}
+ #orbit{bottom:.9em}
+ #miles span{padding-top:0;font-size:.75em}
+ #choice{font-size:1.32em}
+}
+@media(max-height:520px) and (orientation:landscape){
+ [data-mode=locker] #locker{--font:clamp(13px,3.55vh,18px);--rack:min(57vw,max(350px,76vh));--pad:2vw}
+ .lockerHead{margin-left:7.6em}
+ .lockerHead small{display:none}
+ .lockerHead strong{font-size:2.78em}
+ #rankcard b{font-size:1.65em}
+ #tailor{padding:var(--head) var(--pad) var(--foot);gap:1.62vh;justify-content:space-evenly}
+ #catalogue button{aspect-ratio:1.15;min-height:39px}
+ #category button{min-height:35px}
+ #stock{min-height:2.7em}
+ #choice{font-size:1.47em}
+ #checkout{padding-top:.18em}
+ #checkout .cta{min-height:40px}
+ #unwrap,#dressSet{min-height:38px}
+ #careerCue{display:none}
+}
+
+#storage{position:absolute;z-index:6;left:var(--left);top:var(--head);max-width:62vw;background:var(--ink);padding:.38em .67em;border-radius:.2em;color:var(--milk);font-size:clamp(14px,2.1vmin,26px);margin:0}
+body:not([data-mode=end]):not([data-mode=title]) #storage{display:none}
+@media(max-aspect-ratio:92/100){
+ #storage{left:50%;transform:translateX(-50%);white-space:nowrap;top:auto;bottom:var(--foot)}
+ [data-mode=title] #storage:not([hidden])~#billing{display:none}
+ [data-mode=end] #storage{top:var(--head);bottom:auto}
+}
+/* Rivet's exhibition run */
+[data-mode=boot] #showRun,#jump{display:none}
+#showRun svg{width:.77em;height:.77em;color:var(--gold)}
+#poster .actions{gap:min(2.6vw,2.1vh)}
+#poster .lockerLink{padding-inline:.73em}
+[data-mode=fight][data-trip=watch] #jump{display:flex;position:absolute;pointer-events:auto;left:50%;bottom:calc(var(--foot) + 1.91em);transform:translateX(-50%) skewX(-11deg);font-size:clamp(23px,3.8vmin,44px);z-index:2}
+[data-trip=watch] :is(#teach,#sticks,#dashIcon){display:none}
+@media (max-aspect-ratio:1/1),(max-width:760px){
+ #poster .actions{gap:min(2.7vw,12px)}
+ #poster .cta{padding-inline:.68em}
+ #poster .lockerLink{font-size:clamp(15px,4.62vw,24px);padding-inline:.61em;gap:.32em}
+}
+@media (max-width:379px){
+ #poster .actions{gap:7px}
+ #poster .lockerLink{font-size:15px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #poster .actions{gap:min(1.7vw,13px)}
+ #poster .cta{padding-inline:.64em}
+ #poster .lockerLink{gap:.31em;padding-inline:.57em;font-size:min(4.75vh,2.32vw)}
+ [data-mode=fight][data-trip=watch] #jump{bottom:calc(var(--foot) + 1.64em);font-size:20px;min-height:36px}
+}
+
+#coach{display:none}
+[data-mode=fight][data-trip=watch] #coach:not(:empty){
+ display:block;position:absolute;bottom:calc(var(--foot) + clamp(89px,14.7vmin,170px));left:50%;
+ transform:translateX(-50%);white-space:nowrap;line-height:1.28;padding:.2em .62em .27em;
+ font-size:clamp(16px,2.4vmin,29px);background:#091e30df;color:#fff4d5;border-left:3px solid var(--gold)
+}
+@media(max-height:520px) and (orientation:landscape){
+ [data-mode=fight][data-trip=watch] #coach:not(:empty){bottom:calc(var(--foot) + 77px);font-size:15px}
+}
+
+header #leaders{display:none;align-items:center;justify-content:center;gap:7px;width:auto;padding:0 15px 0 12px;color:var(--gold);background:#072640e8;border-color:var(--gold);border-radius:1.55em;font:italic 900 clamp(16px,2.54vmin,26px)/1 Sign,sans-serif;text-transform:uppercase}
+body:is([data-mode=title],[data-mode=end]) #leaders{display:flex}
+header #leaders svg{width:1em;height:1em}
+header #leaders:is(:hover,:focus-visible,.won){color:var(--ink);background:var(--gold);box-shadow:0 3px #be5d17}
+header #leaders.won:hover{background:var(--milk)}
+
+@media (max-aspect-ratio:92/100){
+ body[data-mode=title] header #leaders{position:fixed;top:var(--head);height:36px;left:50%;transform:translateX(-50%)}
+ body[data-mode=title] #hotel{display:none}
+ body[data-mode=title] .title{top:calc(var(--head) + 46px);font-size:min(28vw,14vh)}
+}
+
+/* One big button to play again; the locker and the menu sit under it. */
+#receipt .actions{flex-wrap:wrap;justify-content:center}
+#receipt #replay,[data-won=true] #receipt #replay{flex:0 0 min(84vw,380px);min-height:74px;justify-content:center;align-items:center;gap:.5em;font-size:clamp(30px,9vw,42px);border-radius:14px}
+#receipt #replay svg{width:1.15em;height:1.15em}
+@media (max-height:510px){#receipt #replay,[data-won=true] #receipt #replay{flex-basis:min(44vw,300px);min-height:52px;font-size:26px}}
+</style></head>
+<body data-mode="boot">
+<svg aria-hidden="true" id="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="music" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="M15.5 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
+ <symbol id="rest" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.3"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="m6 5 7 7-7 7m9-14 7 7-7 7" stroke-width="3.9"/></symbol>
+ <symbol id="go" viewBox="0 0 24 24"><path d="M4 13h16M13 5l8 8-8 7" stroke-width="3.8"/></symbol>
+ <symbol id="heart" viewBox="0 0 24 24"><path d="M12 22 2 12C-4 3 6-2 12 5 18-2 28 3 22 12Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 1 3 14h7l-2 9L22 9h-8l3-8Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="retry" viewBox="0 0 24 24"><path d="M5 10a8 8 0 1 1 2 8M4 4v7h7" stroke-width="3.3"/></symbol>
+ <symbol id="gift" viewBox="0 0 24 24"><path d="M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C1 8 6 -4 12 8C18 -4 23 8 12 8Z"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/><path d="M7 10V7a5 5 0 0 1 10 0v3" stroke-width="3"/><path d="M12 15v2" stroke="#092440" stroke-width="2.7"/></symbol>
+ <symbol id="done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="4"/></symbol>
+ <symbol id="turn" viewBox="0 0 24 24"><path d="M20 15c7-6-4-8-8-8C-1 7-2 16 11 16m-3-3 4 3-4 3"/></symbol>
+ <symbol id="hanger" viewBox="0 0 24 24"><path d="M9.5 6a2.5 2.5 0 1 1 3.5 2.3Q12 8.7 12 11L2 17v2h20v-2l-10-6"/></symbol>
+ <symbol id="tray" viewBox="0 0 64 48">
+  <path fill="#fcb932" stroke="#b54617" stroke-width="1.6" d="M5 39Q-2 27 9 21 9 12 18 12 19 6 26 8 32 2 39 8 46 5 48 13 56 13 55 21 66 27 59 39 47 28 42 30 35 33 31 30 27 33 22 30 16 28 5 39Z"/>
+  <path d="M26 8 28 23M39 8 36 23M18 12 23 25M48 13 42 25M9 21l8 6M55 21l-8 6" fill="none" stroke="#fff195" stroke-width="3.4"/>
+  <path d="M3 41q5 5 16 4h26q11 0 16-4Z" fill="#fffae5" stroke="none"/>
+ </symbol>
+</svg>
+<canvas id="pool" aria-label="Hôtel Miette swimming pool"></canvas>
+<canvas id="aim" aria-hidden="true"></canvas>
+<div id="shade"></div>
+<header>
+ <button id="leaders" title="High scores (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v5a6 6 0 0 1-12 0ZM6 6H2v1a6 6 0 0 0 5 6m11-7h4v1a6 6 0 0 1-5 6m-5 2v5m-4 0h8"/></svg><span>High scores</span></button>
+ <button id="rules" aria-label="How to play" title="How to play">?</button>
+ <button id="sound" aria-label="Mute" title="Sound (M)"><svg><use href="#music"/></svg></button>
+ <button id="pause" aria-label="Pause" title="Pause (Esc)"><svg><use href="#rest"/></svg></button>
+</header>
+<section id="poster" aria-label="Welcome to the hotel">
+ <div class="title">
+  <div id="hotel"><i></i> Hôtel Miette <i></i></div>
+  <h1 aria-label="Bread or Alive"><span>Bread</span><em>or</em><span>Alive</span></h1>
+ </div>
+ <div id="offer">
+  <div class="tagline">Steal the last croissant.</div>
+  <div class="actions">
+   <button id="play" class="cta" disabled>Play <svg><use href="#go"/></svg></button>
+   <button id="showRun" class="lockerLink" title="Watch a 13-second heist and take over (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2L22 12L5 22Z" fill="currentColor" stroke="none"/></svg> Watch</button>
+   <button id="closet" class="lockerLink"><svg><use href="#hanger"/></svg> Locker <strong id="stash" hidden></strong></button>
+   <div id="progress"><div id="load">Setting the table…</div><div class="line"><i id="bar"></i></div></div>
+  </div>
+ </div>
+</section>
+<p id="storage" hidden>Locker saves last for this visit</p>
+<div id="billing"><b>60 seconds</b><i></i> Six knockouts <i></i> One hungry Baron</div>
+<div id="record" hidden></div>
+
+<section id="race" aria-label="Match">
+ <div id="ledger">
+  <b id="score">0</b>
+  <div id="life" aria-label="Health"><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg></div>
+  <div id="combo"></div>
+  <div id="careerCue"></div>
+ </div>
+ <div id="timer"><span id="seconds">60</span><div class="timeBar"><i></i></div></div>
+ <div id="promo"><span id="status">Rookie</span><div id="marks"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+ <div id="mission"></div>
+ <div id="special" hidden><span></span><i></i></div>
+ <div id="news" role="status" aria-live="polite"></div>
+ <div id="teach"></div>
+ <div id="dunk">Dunked!</div>
+ <div id="coach"></div>
+ <button class="cta" id="jump" title="Enter to take over">Take over <svg><use href="#go"/></svg></button>
+ <div id="arrows" aria-hidden="true"></div>
+ <div id="dashIcon"><svg><use href="#bolt"/></svg><span>Dash</span></div>
+ <div id="sticks"><div id="steer"><i></i><span>Move</span></div><div id="shoot"><i></i><span>Fire</span></div><button id="dash" aria-label="Dash"><svg><use href="#bolt"/></svg></button></div>
+</section>
+<section id="locker" aria-label="Rivet’s locker">
+ <button id="closeLocker" class="back"><svg><use href="#go"/></svg> Menu</button>
+ <div id="mirror">
+  <div id="newPaint" hidden role="status">New paint<b></b></div>
+  <div id="orbit"><svg><use href="#turn"/></svg> Drag to spin</div>
+ </div>
+ <div id="tailor">
+  <div class="lockerHead">
+   <div><small>Hôtel Miette <i></i> Locker</small><strong>Rivet</strong></div>
+   <div id="rankcard"><span>Career KOs</span><b>0</b></div>
+  </div>
+  <div id="miles" aria-label="Outfit milestones"></div>
+  <div id="category" aria-label="Wardrobe categories"></div>
+  <div id="catalogue" aria-label="Choose a piece"></div>
+  <div id="stock" aria-live="polite">
+   <div><strong id="choice"></strong><small id="access"></small></div>
+   <button id="dressSet">Full set</button>
+  </div>
+  <div id="checkout"><button id="startLocker" class="cta">Play <svg><use href="#go"/></svg></button>
+   <button id="unwrap"><svg><use href="#gift"/></svg><span></span></button>
+   <div id="coming"></div>
+  </div>
+  <div id="saving" hidden>Saved for this visit</div>
+ </div>
+</section>
+<section id="stop">
+ <div class="plate">
+  <h2 id="stopTitle">Time out</h2>
+  <div id="guide">
+   <p>Shoot <strong>six rival geese</strong> to draw out the Baron. Take him down and dash into the golden croissant before the breakfast bell.</p>
+   <div class="control"><b id="walkKey">W A S D</b><span id="walkText">Move</span></div>
+   <div class="control"><b id="aimKey">Mouse</b><span id="aimText">Aim and hold to shoot</span></div>
+   <div class="control"><b id="dashKey">Space</b><span id="dashText">Dash to return incoming toast</span></div>
+   <p id="strategy">At 1, 3 and 6 KOs a goose joins your squad. Shoot boxes for ammo or ride into one for a heart. Career KOs earn outfits and free paint boxes.</p>
+  </div>
+  <div class="actions"><button id="continue" class="cta">Resume</button><button id="again" class="link">Restart</button><button id="lobby" class="link">Menu</button></div>
+ </div>
+</section>
+<section id="receipt" aria-live="polite">
+ <div class="plate">
+  <div id="stars">★ &nbsp; HÔTEL MIETTE &nbsp; ★</div>
+  <h2 id="outcome"></h2>
+  <p id="line"></p>
+  <div id="points"></div>
+  <div id="numbers"></div>
+  <p id="tip"></p>
+  <div class="actions"><button class="cta" id="replay"><span>Again</span> <svg><use href="#retry"/></svg></button><button id="prizes" class="lockerLink"><svg><use href="#gift"/></svg><span>Locker</span></button><button id="home" class="link">Menu</button></div>
+ </div>
+</section>
+<script>gameFiles.start({"js":"game.js?v=5d92404e","size":851164,"need":{"6b67defe95.wasm.gz":18093,"a53417bde1.mesh.gz":2051112,"087553e827.mesh.gz":2338310,"98d145480a.mesh.gz":171465,"df4f62cb6f.mesh.gz":167197,"222669eba3.mesh.gz":23802,"08428b1b9f.mesh.gz":164486,"b7daa286a1.mesh.gz":148968},"text":"load","bar":"bar","width":1})</script>
+<!--
+three
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+@fontsource/barlow-condensed
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
+</body></html>

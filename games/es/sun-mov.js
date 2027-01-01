@@ -1,0 +1,51 @@
+self.ES_DICT={
+"exact": {
+"SUN.MOV — The cat who ended the day": "SUN.MOV — El gato que apagó el día",
+"The cat who ended the day": "El gato que apagó el día",
+"One sheet / eight frames": "Una hoja / ocho cuadros",
+"Averaged light · tinted": "Luz promediada · con tinte",
+"Play day": "Ver el día",
+"Light angle": "Ángulo de luz",
+"Show individual slits": "Ver ranuras individuales",
+"Reset": "Reiniciar",
+"Only the light moves.": "Solo se mueve la luz.",
+"Fold a printed transparency into two layers. A row of slits casts thin stripes of sunlight onto a second layer that holds all eight poses.": "Dobla una transparencia impresa en dos capas. Una fila de ranuras proyecta franjas finas de sol sobre una segunda capa que tiene las ocho poses.",
+"Layer spacing": "Separación de capas",
+"Set the gap to zero to stop the film. The default gap is 8 mm.": "Pon la separación en cero para detener la película. La separación normal es de 8 mm.",
+"Fold the 3D model": "Dobla el modelo 3D",
+"Four folds. One sheet.": "Cuatro dobleces. Una hoja.",
+"The two patterned panels line up at 90°. The short sides hold the grille 8 mm above the picture. The orange rays show how the light moves inside the sleeve.": "Los dos paneles con patrón quedan alineados a 90°. Los lados cortos sostienen la rejilla 8 mm sobre la imagen. Los rayos naranjas muestran cómo se mueve la luz dentro de la funda.",
+"Fold": "Doblar",
+"Fold angle": "Ángulo de doblez",
+"Camera orbit": "Girar cámara",
+"Inspect the printed pattern and tolerances": "Revisa el patrón impreso y las tolerancias",
+"One fixed image": "Una imagen fija",
+"The lower layer holds 512 vertical strips in 64 groups of eight. Each strip is 0.32 mm wide. The 64 openings above them are 0.18 mm wide, spaced 2.56 mm apart.": "La capa inferior tiene 512 tiras verticales en 64 grupos de ocho. Cada tira mide 0.32 mm de ancho. Las 64 aberturas de arriba miden 0.18 mm de ancho y están separadas 2.56 mm.",
+"Can it run outdoors?": "¿Funciona al aire libre?",
+"The model traces light from a 0.53° disk through both layers to a screen touching the lower panel. The large preview averages each group of strips and boosts its brightness. The warmth is a display tint.": "El modelo traza la luz desde un disco de 0.53° a través de ambas capas hasta una pantalla que toca el panel inferior. La vista previa grande promedia cada grupo de tiras y aumenta su brillo. El tono cálido es solo un tinte de pantalla.",
+"Sideways misalignment": "Desalineación lateral",
+"Light through upper layer": "Luz a través de la capa superior",
+"Strongest pose in each group": "Pose más fuerte de cada grupo",
+"Real ink, reflections, sky brightness and folds still need a physical test. Try a bold pose first. If the two closest poses overlap, change the alignment or widen the strips.": "La tinta real, los reflejos, el brillo del cielo y los dobleces todavía necesitan una prueba física. Prueba primero una pose bien marcada. Si las dos poses más cercanas se superponen, cambia la alineación o ensancha las tiras.",
+"A pixel-art cat on a roof raises its paw, swats the sun below the skyline and turns the city lights into eyes.": "Un gato de pixel art en un techo levanta la pata, golpea el sol hasta bajarlo del horizonte y convierte las luces de la ciudad en ojos.",
+"Eight decoded poses and the current light position": "Ocho poses decodificadas y la posición actual de la luz",
+"A cross section of one opening in the top layer and the eight thin strips beneath it. The selected strip depends on angle and layer spacing.": "Un corte de una abertura en la capa superior y las ocho tiras finas debajo. La tira seleccionada depende del ángulo y de la separación entre capas.",
+"Orthographic drawing of a single sheet of clear film being folded into two layers": "Dibujo ortográfico de una sola hoja de película transparente que se dobla en dos capas",
+"All eight poses, interleaved into a single striped pattern.": "Las ocho poses, intercaladas en un solo patrón de rayas.",
+"SLIT": "RANURA",
+"LIGHT SHIFT": "DESPLAZAMIENTO DE LUZ",
+"Mix ·": "Mezcla ·",
+"Individual slits · tinted": "Ranuras individuales · con tinte",
+"The layers touch. Moving the light barely changes which strips it reaches.": "Las capas se tocan. Mover la luz casi no cambia las tiras que alcanza.",
+"Less space means the same sweep reaches fewer poses.": "Menos espacio hace que el mismo barrido alcance menos poses.",
+"More space makes the light cross into the next group.": "Más espacio hace que la luz pase al siguiente grupo.",
+"Pause": "Pausa",
+"Unfold": "Desdoblar"
+},
+"patterns": [
+[
+"^Mix · (.+?)%$",
+"Mezcla · $1%"
+]
+]
+};

@@ -54,6 +54,11 @@ except ModuleNotFoundError:
         p = pathlib.Path(path)
         if p.is_symlink():
             raise ValueError(f"refusing symlinked input: {p}")
+        try:
+            if not p.is_dir() and p.stat().st_nlink > 1:
+                raise ValueError(f"refusing hardlinked input: {p}")
+        except OSError:
+            pass
         _refuse(p)
         return p
 
@@ -98,7 +103,25 @@ def inline_asset(path):
     target = (root / path).resolve()
     if not target.is_relative_to(root):
         raise ValueError(f"refusing to inline {path} outside the site")
+    target = check_input(target)
     return target.read_text().strip()
+
+
+def inline_css(path):
+    """A stylesheet with its self-hosted fonts inlined as data URIs, so the copy requests nothing."""
+    import base64 as _base64
+
+    def font_url(match):
+        quote, name = match.group(1), match.group(2)
+        root = ROOT.resolve()
+        target = (root / "assets" / "fonts" / name).resolve()
+        if not target.is_relative_to(root):
+            raise ValueError(f"refusing to inline font {name} outside the site")
+        target = check_input(target)
+        data = _base64.b64encode(target.read_bytes()).decode("ascii")
+        return f'url({quote}data:font/woff2;base64,{data}{quote})'
+
+    return re.sub(r'url\((["\']?)fonts/([^"\')\s]+)\1\)', font_url, inline_asset(path))
 
 
 def build(html, canonical):
@@ -107,7 +130,7 @@ def build(html, canonical):
     html = re.sub(r'<link rel="(?:preconnect|stylesheet)"[^>]*fonts\.g[^>]*>\n?', '', html)
     html = re.sub(r'<link href="https://fonts\.googleapis[^>]*>\n?', '', html)
     html = re.sub(r'<link rel="stylesheet" href="\.\./\.\./([^"]+)">',
-                  lambda m: "<style>\n" + inline_asset(m.group(1)) + "\n</style>", html)
+                  lambda m: "<style>\n" + inline_css(m.group(1)) + "\n</style>", html)
     html = re.sub(r'<script type="module" src="\.\./\.\./([^"]+)"></script>',
                   lambda m: '<script type="module">\n' + inline_asset(m.group(1)) + '\n</script>', html)
     html = re.sub(r'<link rel="icon"[^\n]*>', lambda m: FAVICON, html)

@@ -1,0 +1,87 @@
+CHIMAERA ARCADE
+Twelve games by Chimaera DeFi  /  Free to play
+
+Open Start.html in Chrome. Leave the files together. The games, films,
+art and saves work offline. The optional Spawn links need a
+connection and may ask you to sign in.
+
+BRING IT HOME
+Choose Watch 30s. Pause on a shot you like and press the gold button
+to play that part. It loads the conditions at the start of the chapter.
+Your browser’s Back button brings you to the film. Use the numbered
+buttons below the film to pick a different moment. On a wide screen
+they show the names of the chapters.
+
+The shot with the paw print is the fastest way to change the beginning.
+Pick Brick, slide L4 into the slot and watch the angle of the press.
+The dotted line on the last roof shows the film’s original dent.
+Then run the whole trip and see if you can bring back a different brick.
+
+THE ROUND TRIP
+Start in Low Water. Crush a taxi, jump from its roof to the whale and
+strike the bell. At the lit pier, choose Pass the wave.
+
+For a shorter first trip, open Start.html and choose Play the wave from
+the film. That reuses the recorded 18° ramp, 56% boost and 754 ms bell.
+
+Choose Last Ferry. Hold the plank and release inside the green band.
+Mabel's landing sets the hole in the next wall. Choose Help the dog,
+then Ride the rain in Fetch. Aim for the four rings in Dry Run. Each
+gate uses a hole from the dog’s wall. Choose Watch the jump to go back.
+
+After the dog gets home, select Return to pier. Slide the red brick
+into the brass slot or press Insert the brick. In 1982, it drops onto
+the press and sets the crane angle. Drop the press to ride again.
+
+To compare two routes, choose Bring a brick. Try G2, then L4. Keep
+84% boost on both. Watch where the board lands.
+
+THREE SIDE TRIPS
+• Bring a brick. Choose G2 and Cut a ruby. Tap halfway between
+  the centre and the left edge of the stone. Try L4 at the same spot.
+  Each light that goes out buys her a few steps. Get her past all
+  three and take your light to Sunseed.
+• Catch the five ducklings in Mind the Gap. Take that tug route to
+  Understudy. The crew follows your old steering. You get one tap
+  to spring the net.
+• Warm Hands. Wipe the frost off the window where the glove appears.
+  Send the patch of sunlight to Sunseed. It melts the icing under
+  the strawberry. Drag back and release to roll Pip home.
+
+RACE A PICTURE
+Choose Dry Run, then Race the studios. Try the 6.22 run or the 6.13.
+Each race came from a browser test using the game controls. Hold and
+drag through the four rings to beat it. You can also choose Open race
+and use either picture in Races. Keep a winning picture for a friend.
+
+OTHER WAYS IN
+• Fetch. Change a throw or catch the dog in midair while the film plays.
+• Dry Run. Tap a gate or hold to steer and boost. The 2096 view needs
+  WebGL 2. On software graphics, the game starts in 1996.
+• Tea. Mend a bowl and see where your stroke brings a city to life.
+• One Seed. Cut a cake, then get the ants across the gap you made.
+• One More Take. Time three stunts around GPTina’s filmed walk.
+  Save the three cues to watch them on another copy.
+
+Save the light downloads a tiny JSON file. On another copy, choose
+Bring a brick, then Open a saved brick or light. It also accepts the
+brick from Fetch. You can use Back to leave games without an Arcade
+button. None of the local routes sends scores or saves anywhere.
+
+HOW THE IMAGES WERE MADE
+Low Water progresses from pixel art through low-poly 3D to a harbour
+with 102,453 procedural Gaussian splats. Breakwater.ply contains the
+shoreline. The 18-second film steps the game clock for full detail.
+Last Ferry draws the miniature and a whale of light in WebGL 2. Pocket
+uses 41 baked poses and a live whale. The cabinet is ray-traced in
+Blender Cycles. The needle, brick and handle respond to your input.
+One More Take uses a recorded walk and three playable performances.
+Bring It Home is an edited performance across four games. It combines
+a recorded Low Water playthrough at 1.25× speed, a full-detail render
+of Mabel’s jump, an automated browser run, and a simulated Dry Run
+ride. The smoke, wet reflections, paw, lever and dial are in the games.
+The camera moves and sound mix belong to the film. Bloodshot assembled
+eight shots. The last push into the roof uses a slower game capture.
+Red Dress traces light through a faceted ruby in WebGL 2 or WebAssembly.
+The metal around the glass was rendered in Blender Cycles. Frame rates
+depend on your hardware. The optional races reuse the dog and city.

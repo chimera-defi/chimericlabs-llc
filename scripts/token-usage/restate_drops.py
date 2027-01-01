@@ -4,6 +4,7 @@
 dated on the data-through day, with the old and new counts. Any other failure is left for the real check to report.
 Sentences stay within the page's prose rule (15 words, 2 numbers)."""
 import csv
+import datetime as dt
 import io
 import re
 import subprocess
@@ -25,12 +26,14 @@ if any(int(m[3]) * 2 < int(m[2]) for m in drops if m):   # a drop of more than h
 try:
     with check_input(REPO / 'research/token-usage/daily.csv').open() as f:
         last = max(r['date'] for r in csv.DictReader(f))
+        if dt.date.fromisoformat(last).isoformat() != last:  # the stamp check_data trusts must be a real ISO day, not daily.csv text
+            raise ValueError(f'daily.csv last date is not a calendar date: {last!r}')
     changelog = REPO / 'research/data/changelog.csv'
     if changelog.is_symlink():
         sys.exit('restate_drops: refusing to use a symlinked changelog')
     check_input(changelog)
     existing = changelog.read_text() if changelog.exists() else ''
-except (OSError, ValueError) as error:
+except (OSError, ValueError, KeyError, TypeError, csv.Error) as error:
     sys.exit(f'restate_drops: {error}')
 buf = io.StringIO()
 w = csv.writer(buf, lineterminator='\n')
@@ -38,5 +41,18 @@ for m in drops:
     if not m: continue
     w.writerow([last, 'gaps', f'Restated: commits on {m[1]} fell. Old count {m[2]}, new count {m[3]}.'])
 sep = '' if not existing or existing.endswith('\n') else '\n'
-write_text(changelog, existing + sep + buf.getvalue())
+rows = buf.getvalue()
+first = existing.splitlines()[0] if existing.splitlines() else ''
+try:
+    fields = next(csv.reader([first]), None) or []
+except csv.Error:
+    sys.exit('restate_drops: changelog header unreadable')
+if [f.strip() for f in fields] != ['date', 'section', 'text']:
+    head = io.StringIO()
+    csv.writer(head, lineterminator='\n').writerow(['date', 'section', 'text'])
+    rows = head.getvalue() + rows
+try:
+    write_text(changelog, existing + sep + rows)
+except (OSError, ValueError, csv.Error) as error:
+    sys.exit(f'restate_drops: {error}')
 print(f'restate_drops: added {len(drops)} restated row(s) dated {last}')

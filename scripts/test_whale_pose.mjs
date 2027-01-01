@@ -31,6 +31,7 @@ const poses = [
   {kappa: -.5, roll: .2, tau: -.5, lat: .06, flap: .18, finL: .5, finR: .5},
   {kappa: 0, roll: 0, tau: 0, lat: 0, flap: 0, finL: 0, finR: 0},
   {kappa: .3, roll: -.4, tau: .25, lat: -.05, flap: -.3, finL: .9, finR: .2},
+  {kappa: .4, roll: 0, tau: 0, lat: 0, flap: .2, finL: .6, finR: .6},
 ];
 for (const [ti, q] of poses.entries()) {
   const whale = makeWhale({clock: {value: ti * 2.1}});
@@ -45,10 +46,22 @@ for (const [ti, q] of poses.entries()) {
   const pec0 = whale.meshes[3].geometry.userData.rest, pec1 = whale.meshes[4].geometry.userData.rest;
   const cloud = [];
   for (let o = 0; o < pec1.length; o += 3) cloud.push([pec1[o], pec1[o + 1], pec1[o + 2]]);
+  const mirror = [];
   for (let o = 0; o < pec0.length; o += 3) {
-    let best = 1e9;
-    for (const q2 of cloud) best = Math.min(best, Math.hypot(pec0[o] - q2[0], pec0[o + 1] - q2[1], -pec0[o + 2] - q2[2]));
+    let best = 1e9, bi = 0;
+    for (const [qi, q2] of cloud.entries()) {
+      const d = Math.hypot(pec0[o] - q2[0], pec0[o + 1] - q2[1], -pec0[o + 2] - q2[2]);
+      if (d < best) { best = d; bi = qi * 3; }
+    }
     assert.ok(best < 1e-9, `pec mirror pose ${ti} gap ${best}`);
+    mirror.push(bi);
+  }
+  if (!q.roll && !q.tau && !q.lat && q.finL === q.finR) {
+    const pos0 = whale.meshes[3].geometry.attributes.position.array, pos1 = whale.meshes[4].geometry.attributes.position.array;
+    for (let o = 0, k = 0; o < pos0.length; o += 3, k++) {
+      const bi = mirror[k];
+      assert.ok(Math.hypot(pos0[o] - pos1[bi], pos0[o + 1] - pos1[bi + 1], pos0[o + 2] + pos1[bi + 2]) < 1e-6, `posed pec mirror pose ${ti} vertex ${k}`);
+    }
   }
   assert.ok(whale.meshes.slice(0, 5).every(m => m.geometry.nc > 0), `pose ${ti} normals`);
 }

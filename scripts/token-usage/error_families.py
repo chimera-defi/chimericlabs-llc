@@ -8,6 +8,7 @@ from safe_write import is_inside, write_text  # noqa: E402
 
 TAG_RE = re.compile(r'</?tool_use_error>')
 PATH_RE = re.compile(r'(?<![:\w/])/(?:[\w.@~+-]+/?)+')
+URL_RE = re.compile(r'[a-zA-Z][a-zA-Z0-9+.-]*://[^\s<>"\']+')
 UUID_RE = re.compile(r'\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\b')
 HEX_RE = re.compile(r'\b(?:0x[0-9a-fA-F]+|(?=[0-9a-fA-F]*\d)(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{7,})\b')  # needs a digit, so words like "defaced" stay
 NUM_RE = re.compile(r'\d+')
@@ -15,16 +16,16 @@ EXIT_RE = re.compile(r'Exit code \d+')
 
 
 def normalise(content):
-    """First non-blank error line (two for a bare Exit code), with paths, ids and numbers masked."""
+    """First non-blank error line (two for a bare Exit code), with URLs, paths, ids and numbers masked."""
     if isinstance(content, list):
-        text = '\n'.join(b.get('text', '') for b in content if isinstance(b, dict) and b.get('type') == 'text')
+        text = '\n'.join(b['text'] for b in content if isinstance(b, dict) and b.get('type') == 'text' and isinstance(b.get('text'), str))
     else:
         text = content if isinstance(content, str) else ''
     # Strip wrapper tags first so multiline tags do not mask the first line.
     lines = [ln.strip() for ln in TAG_RE.sub('', text).splitlines() if ln.strip()][:2]
     # Bash errors open with a bare "Exit code N"; the line after it names the failure
     line = ' | '.join(lines) if lines and EXIT_RE.fullmatch(lines[0]) else (lines or [''])[0]
-    for pat, rep in ((PATH_RE, '<path>'), (UUID_RE, '<id>'), (HEX_RE, '<id>'), (NUM_RE, '<n>')):
+    for pat, rep in ((URL_RE, '<url>'), (PATH_RE, '<path>'), (UUID_RE, '<id>'), (HEX_RE, '<id>'), (NUM_RE, '<n>')):
         line = pat.sub(rep, line)
     return re.sub(r'\s+', ' ', line).strip()[:120]
 

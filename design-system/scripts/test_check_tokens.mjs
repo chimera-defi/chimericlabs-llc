@@ -1,8 +1,8 @@
 // Runs check-tokens.mjs on small fixtures: colour literals are caught in every attribute form,
 // and text that is not style (prose, HTML comments) is not.
 // Run: node design-system/scripts/test_check_tokens.mjs
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { linkSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -35,5 +35,48 @@ case_("named colour after a var() inside color-mix", `<style>.a{--b:color-mix(in
 case_("tokens named after a colour inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--${w("r", "e", "d")}), var(--${w("b", "l", "u", "e")}-2))}</style>`, false);
 case_("named colour after a nested var() inside color-mix", `<style>.a{--b:color-mix(in srgb, var(--x, var(--y)), ${w("r", "e", "d")})}</style>`, true);
 case_("named colour inside a nested function argument", `<style>.a{background:color-mix(in srgb, var(--x, ${w("r", "g", "b")}(0 0 0)), ${w("r", "e", "d")})}</style>`, true);
+case_("mixed-case named colours in a declaration and color-mix", `<style>.a{color:${w("R", "e", "d")}}.b{background:color-mix(in srgb, var(--x), ${w("B", "l", "u", "e")})}</style>`, true);
+case_("mixed-case function and named colour inside color-mix", `<style>.a{--b:COLOR-MIX(in srgb, var(--x), ${w("R", "e", "d")})}</style>`, true);
+
+{
+  const dir = mkdtempSync(join(tmpdir(), "check-tokens-"));
+  try {
+    execFileSync("mkfifo", [join(dir, "pipe.css")]);
+    writeFileSync(join(dir, "page.html"), "<p>ok</p>\n");
+    const r = spawnSync(process.execPath, [script, dir], { stdio: "pipe", timeout: 2000 });
+    const ok = r.status === 0;
+    if (!ok) failed++;
+    console.log(`${ok ? "ok" : "FAIL"} non-regular file is skipped`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+{
+  const dir = mkdtempSync(join(tmpdir(), "check-tokens-"));
+  try {
+    const root = join(dir, "root");
+    execFileSync("mkdir", [root]);
+    writeFileSync(join(dir, "outside.css"), `<style>.a{color:${h("ff0000")}}</style>\n`);
+    linkSync(join(dir, "outside.css"), join(root, "leak.css"));
+    const r = spawnSync(process.execPath, [script, root], { stdio: "pipe", timeout: 2000 });
+    const ok = r.status === 0;
+    if (!ok) failed++;
+    console.log(`${ok ? "ok" : "FAIL"} hardlinked file is skipped`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+{
+  const dir = mkdtempSync(join(tmpdir(), "check-tokens-"));
+  try {
+    const root = join(dir, "root");
+    execFileSync("mkdir", [root]);
+    const link = join(dir, "linkroot");
+    execFileSync("ln", ["-s", root, link]);
+    writeFileSync(join(root, "leak.css"), `<style>.a{color:${h("ff0000")}}</style>\n`);
+    const r = spawnSync(process.execPath, [script, link], { stdio: "pipe", timeout: 2000 });
+    const ok = r.status === 0;
+    if (!ok) failed++;
+    console.log(`${ok ? "ok" : "FAIL"} symlinked root is skipped`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
 
 process.exit(failed ? 1 : 0);

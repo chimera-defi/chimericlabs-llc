@@ -17,7 +17,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
 from share import clean_tag
-from safe_write import refuse_symlinked_parent
+from safe_write import _mode, refuse_symlinked_parent
 
 
 ARTICLES = {
@@ -59,7 +59,7 @@ def write_asset(path, data):
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
-        os.chmod(tmp, 0o644)
+        os.chmod(tmp, _mode(path))
         os.replace(tmp, path)
     except BaseException:
         try:
@@ -403,7 +403,7 @@ def _mirror_articles(source, origin, out):
 
 def mirror(source, origin, out):
     out = Path(out)
-    if os.path.realpath(out) != os.path.abspath(out):
+    if out.is_symlink() or os.path.realpath(out) != os.path.abspath(out):
         raise ValueError(f"refusing symlinked output path: {out}")
     # Share downloads across articles, but refresh them on each mirror run.
     _clear_fetch_cache()

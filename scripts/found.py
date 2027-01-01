@@ -8,23 +8,65 @@ from email.utils import format_datetime
 from html import escape
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 sys.path.insert(0, str(Path(__file__).parent))
 from check_orphans import has_meta_refresh, inside_root  # noqa: E402
 from safe_write import check_input, write_text  # noqa: E402
 from seo import HEAD_END, Metadata  # noqa: E402
-from share import attrs, meta_map, pages, write_inside  # noqa: E402
+from share import meta_map, pages, write_inside  # noqa: E402
 BOTS = ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot")
 SM = "http://www.sitemaps.org/schemas/sitemap/0.9"
-CANON = re.compile(r"""<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>""", re.I)
 RSSALT = re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*alternate[^"']*["'])(?=[^>]*type\s*=\s*["']application/rss\+xml["'])[^>]*>""", re.I)
 LDJSON = re.compile(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>""", re.I)
+DATASET_LD = re.compile(r"""<script\b[^>]*\bid\s*=\s*["']?dataset-ld["']?[^>]*>""", re.I)
+DATASET_FILES = {
+    "research/lane-bench": ("data.json", "lane_bench.tsv"),
+    "research/image-model-bench": (
+        "code/concurrency_results.json", "code/film-frames-ledger.json", "code/models.csv", "code/models.json",
+        "code/recheck.json", "code/ref_results.json", "code/results.json", "code/results2.json",
+        "code/results3.json", "code/results4.json", "code/results5.json", "code/results6.json", "code/scores.json",
+    ),
+    "research/video-model-bench": (
+        "code/native_resolution.json", "code/prompts.json", "code/video_results.json", "code/video_scores.json",
+    ),
+    "research/inference-prices": ("../data/prices.csv",),
+    "research/routers": (
+        "../data/prices.csv", "../data/swarm_daily.csv", "../data/swarm_failures.csv", "../meshproof/data.json",
+    ),
+    "research/agent-swarm-map": (
+        "data/commits.js", "data/data.js", "data/flow.js", "data/places.js", "data/replay.js", "data/work.js",
+    ),
+}
+MIME = {".json": "application/json", ".csv": "text/csv", ".tsv": "text/tab-separated-values",
+        ".js": "application/javascript", ".geojson": "application/geo+json", ".ndjson": "application/x-ndjson"}
+def dataset_payload(p, root, url, base, head, name, when):
+    meta = page_meta(head)
+    desc = meta.meta.get("description") or meta.headline or p.stem
+    dist = []
+    for rel in DATASET_FILES.get(p.parent.relative_to(root).as_posix(), ()):
+        target = (p.parent / rel).resolve()
+        if target.is_file() and inside_root(root, target):
+            dist.append({"@type": "DataDownload", "contentUrl": urljoin(url, rel),
+                         "encodingFormat": MIME.get(target.suffix.lower(), "application/octet-stream")})
+    payload = {"@context": "https://schema.org", "@type": "Dataset", "name": meta.headline or p.stem,
+               "description": desc, "url": url,
+               "creator": {"@type": "Organization", "name": name, "url": base}}
+    if when:
+        payload["dateModified"] = when
+    if dist:
+        payload["distribution"] = dist
+    return payload
 def head_of(src):
     parts = HEAD_END.split(src, maxsplit=1)
     return parts[0], (parts[1] if len(parts) > 1 else "")
+def page_meta(head):
+    meta = Metadata(head)
+    meta.meta = {k.lower(): v for k, v in meta.meta.items()}
+    return meta
 def noindex(head):
-    m = re.search(r"""<meta\b[^>]*\bname\s*=\s*["']robots["'][^>]*>""", head, re.I)
-    return bool(m and re.search(r"\bnoindex\b", m.group(0), re.I))
+    return any(re.search(r"\bnoindex\b", v or "", re.I) for k, v in meta_map(head).items() if k.lower() == "robots")
+def canonical(head):
+    return Metadata(head).url
 def page_url(base, root, p):
     return base.rstrip("/") + "/" + p.relative_to(root).as_posix().removesuffix("index.html")
 def repo_root(site_dir):
@@ -53,6 +95,8 @@ def source_rel(repo, url, base):
     if not path or path.endswith("/"):
         path += "index.html"
     path = posixpath.normpath(path)
+    if (repo / path).is_dir():
+        path = posixpath.normpath(posixpath.join(path, "index.html"))
     return path if inside_root(repo, repo / path) else None
 def rss_date(value):
     if not value:
@@ -85,40 +129,46 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
         if url in urls_seen:
             continue
         urls_seen.add(url)
-        canon = Metadata(head).url
+        canon = canonical(head)
         if canon and urljoin(url, canon) != url:
             continue  # canonical points elsewhere: not ours to list
         close = HEAD_END.search(src)
         if not close:
             continue
+        rel = source_rel(repo, url, base)
+        first = last = None
+        if rel:
+            first, last = dates(rel)
+        meta = page_meta(head)
+        modified = meta.meta.get("article:modified_time") or last
         add = ""
-        if not CANON.search(head):
+        if not canon:
             add += f'<link rel="canonical" href="{escape(url)}">\n'
         head2 = head + add
         if not LDJSON.search(head2):
             kind = "Article" if url.removeprefix(base).startswith(prefix) else "WebPage"
             try:
-                payload = Metadata(head2).schema(kind)
+                payload = page_meta(head2).schema(kind)
             except KeyError:
                 payload = {"@context": "https://schema.org", "@type": kind, "url": url}
+            payload["url"] = url  # self-canonical check passed; Metadata can miss a mixed-case rel
             if name != "ChimericLabs" and kind == "Article":  # seo.py's publisher is ours
                 payload["publisher"] = payload["author"] = {"@type": "Organization", "name": name, "url": base}
             if kind == "WebPage":
-                payload["name"] = Metadata(head2).headline or p.stem
+                payload["name"] = page_meta(head2).headline or p.stem
             add += ('<script type="application/ld+json" id="seo-ld">' + json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c") + "</script>\n")
+        if p.parent.relative_to(root).as_posix() in DATASET_FILES and not DATASET_LD.search(head2):
+            payload = dataset_payload(p, root, url, base, head2, name, modified)
+            add += ('<script type="application/ld+json" id="dataset-ld">' + json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c") + "</script>\n")
         if not RSSALT.search(head2):
             add += f'<link rel="alternate" type="application/rss+xml" href="{escape(base + "feed.xml")}">\n'
         if add:
             write_inside(root, p, src.replace(close.group(), add + close.group(), 1))
             head, _ = head_of(src.replace(close.group(), add + close.group(), 1))
-        meta = Metadata(head)
-        title = meta.title or p.stem
+        meta = page_meta(head)
+        title = meta.headline or p.stem
         desc = meta.meta.get("description") or title
         when = meta.meta.get("article:published_time")
-        rel = source_rel(repo, url, base)
-        first = last = None
-        if rel:
-            first, last = dates(rel)
         if url.removeprefix(base).startswith(prefix):  # articles; video and demo pages stay in the sitemap only
             feed.append({"url": url, "title": title, "desc": desc, "when": when or first})
         if url not in have and meta.meta.get("description"):  # no description: not a page to submit
@@ -154,9 +204,10 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
 def feed_xml(base, items, root, name):
     desc = name
     try:
-        meta = Metadata(head_of((root / "index.html").read_text(encoding="utf-8", errors="replace"))[0])
+        index = check_input(root / "index.html")
+        meta = page_meta(head_of(index.read_text(encoding="utf-8", errors="replace"))[0])
         desc = meta.meta.get("description") or desc
-    except OSError:
+    except (OSError, ValueError):
         pass
     body = "".join("<item><title>%s</title><link>%s</link><description>%s</description><guid>%s</guid>%s</item>\n" % (
         escape(i["title"]), escape(i["url"]), escape(i["desc"]), escape(i["url"]),
@@ -164,9 +215,43 @@ def feed_xml(base, items, root, name):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
             f"<title>{escape(name)}</title><link>{escape(base)}</link><description>{escape(desc)}</description>\n"
             f"{body}</channel></rss>\n")
+def _origin(url):
+    try:
+        u = urlsplit(url)
+        port = u.port or (443 if u.scheme.lower() == "https" else 80)
+        return u.scheme.lower(), (u.hostname or "").lower(), port
+    except ValueError:
+        return None
+
+
+def same_origin(url, base):
+    a, b = _origin(url), _origin(base)
+    return a is not None and a == b
+
+
+class _SameOriginRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urljoin(req.full_url, newurl)
+        if not same_origin(target, req.full_url):
+            raise ValueError(f"Refusing redirect outside the source origin: {target}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_opener = build_opener(_SameOriginRedirectHandler())
+
+
+def urlopen(req, timeout=None):
+    return _opener.open(req, timeout=timeout)
+
+
 def fetch(url, ua="found-audit/1.0", timeout=30):
     try:
+        if urlsplit(url).scheme.lower() not in ("http", "https"):
+            raise ValueError(f"Refusing to fetch non-http URL: {url}")
         with urlopen(Request(url, headers={"User-Agent": ua}), timeout=timeout) as r:
+            final = getattr(r, "geturl", lambda: url)()
+            if not same_origin(final, url):
+                raise ValueError(f"Refusing redirect outside the source origin: {final}")
             return r.status, r.read().decode("utf-8", "replace")
     except Exception as e:
         code = getattr(e, "code", None)
@@ -185,19 +270,20 @@ def audit_cmd(base):
     if status != 200:
         return 1
     locs = [n.text.strip() for n in ET.fromstring(text).findall(".//{*}loc") if n.text]
+    locs = [u for u in locs if same_origin(u, base)]
     def one(url):
         st, body = fetch(url)
-        metas = meta_map(body)
+        metas = {}
+        for k, v in meta_map(body).items():
+            metas.setdefault(k.lower(), v)
         t = re.search(r"<title>(.*?)</title>", body, re.S | re.I)
-        c = re.search(r"""<link\b[^>]*rel\s*=\s*["']canonical["'][^>]*>""", body, re.I)
         lds = re.findall(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>(.*?)</script>""", body, re.S | re.I)
         types = ",".join(sorted({m for ld in lds for m in re.findall(r'"@type"\s*:\s*"([^"]+)"', ld)})) or "-"
         h = re.search(r"<h1\b[^>]*>(.*?)</h1>", body, re.S | re.I)
         h1 = re.sub(r"<[^>]+>", " ", h.group(1)) if h else "-"
-        robots = (metas.get("robots") or "").lower()
-        nix = "noindex" if re.search(r"\bnoindex\b", robots) else ""
+        nix = "noindex" if noindex(body) else ""
         desc = metas.get("description") or "-"
-        canon = attrs(c.group(0)).get("href", "-") if c else "-"
+        canon = canonical(head_of(body)[0]) or "-"  # HTMLParser sees unquoted and multi-token rel
         og = metas.get("og:image") or "-"
         title = re.sub(r"<[^>]+>", "", t.group(1)).strip() if t else "-"
         print(f"{st} {url} title={short(title)} desc={short(desc)} canonical={short(canon)} og:image={short(og)} ld={short(types)} h1={short(h1)} {nix}")
@@ -205,7 +291,7 @@ def audit_cmd(base):
     with ThreadPoolExecutor(max_workers=4) as pool:
         rows = list(pool.map(one, locs))
     bad = [url for url, row in zip(locs, rows) if row[0] != 200 or row[4] or not (row[1] and row[2] and row[3])]
-    for name in ("robots.txt", "llms.txt", "feed.xml"):
+    for name in ("robots.txt", "llms.txt", "llms-full.txt", "feed.xml"):
         st, _ = fetch(base + name)
         print(f"{name} {st}")
         if st != 200:
@@ -221,17 +307,21 @@ def audit_cmd(base):
     return 1 if bad else 0
 def ping_cmd(base, key, dry):
     base = base if base.endswith("/") else base + "/"
+    parts = urlsplit(base)
+    netloc = parts.netloc.rsplit("@", 1)[-1]  # userinfo in the base URL never reaches IndexNow
+    base = parts._replace(netloc=netloc).geturl()
     status, text = fetch(base + "sitemap.xml")
     if status != 200:
         print(f"sitemap.xml {status}", file=sys.stderr)
         return 1
     locs = []
     for n in ET.fromstring(text).findall(".//{*}loc"):
-        if n.text and n.text.strip() not in locs:
+        if n.text and n.text.strip() not in locs and same_origin(n.text.strip(), base):
             locs.append(n.text.strip())
     payload = {"host": urlsplit(base).netloc, "key": key, "keyLocation": base + key + ".txt", "urlList": locs[:10000]}
     if dry:
-        print(json.dumps(payload, indent=1))
+        shown = dict(payload, key="<redacted>", keyLocation=base + "<redacted>.txt")
+        print(json.dumps(shown, indent=1))
         return 0
     req = Request("https://api.indexnow.org/indexnow", data=json.dumps(payload).encode(),
                   headers={"Content-Type": "application/json"}, method="POST")

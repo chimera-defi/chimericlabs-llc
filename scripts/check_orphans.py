@@ -18,6 +18,7 @@ from safe_write import is_inside as inside_root
 
 SITE_HOSTS = {"chimericlabs.xyz", "www.chimericlabs.xyz"}
 GH_PAGES_PREFIX = "chimera-defi.github.io/chimericlabs-llc"
+UNLISTED = set()  # test pages shared by URL only, so nothing links to them
 
 
 def split_host_port(netloc):
@@ -43,7 +44,8 @@ class Links(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag in ("a", "area", "link") and a.get("href"):
-            if tag != "link" or a.get("rel") in ("alternate", "next", "prev"):
+            rel = (a.get("rel") or "").split()
+            if tag != "link" or any(token.lower() in ("alternate", "next", "prev") for token in rel):
                 self.found.append(a["href"])
         if tag in ("iframe", "frame") and a.get("src"):
             self.found.append(a["src"])
@@ -120,8 +122,8 @@ def resolve(root, page, href):
     if path == ".." or path.startswith("../"):
         return None
     target = os.path.join(root, path)
-    if os.path.isdir(target) and os.path.exists(os.path.join(target, "index.html")):
-        path += "/index.html"
+    if os.path.isdir(target):
+        path = posixpath.join(path, "index.html")
         target = os.path.join(root, path)
     elif not os.path.exists(target) and os.path.exists(os.path.join(root, path, "index.html")):
         path = posixpath.join(path, "index.html")
@@ -178,7 +180,7 @@ def main():
             print(f"{p}  <-  {', '.join(sorted(linked_from[p])) or '(nothing)'}")
     for page, href in broken:
         print(f"BROKEN: {page} -> {href}")
-    orphans = sorted(pages - seen)
+    orphans = sorted(pages - seen - UNLISTED)
     for p in orphans:
         print(f"ORPHAN: /{p} is not reachable from the home page; link it from research.html")
     print(f"{len(seen)} of {len(pages)} pages reachable from the home page")

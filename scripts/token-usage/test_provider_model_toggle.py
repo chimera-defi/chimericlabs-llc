@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import importlib.util
+import os
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -91,12 +93,49 @@ class ProviderModelToggleTest(unittest.TestCase):
         self.assertIn("const drawProviders=()=>{", stripped)
         self.assertNotIn("drawProviderTotals", stripped)
 
+    def test_nonfinite_tokens_are_ignored(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as handle:
+            handle.write("week,lane,model,tokens\n2026-12-14,devin,SWE 1.6,inf\n")
+            csv_path = handle.name
+        try:
+            self.assertEqual(MODULE.read_delegate(csv_path), ({}, {}))
+        finally:
+            os.unlink(csv_path)
+        data = fixture_data()
+        data["provider_rows"][0][4] = "inf"
+        meta = MODULE.model_meta(
+            data,
+            {"devin": {"SWE 1.6": float("inf")}},
+            {"devin": {"2026-12-14": {"SWE 1.6": float("inf")}}},
+        )
+        self.assertNotIn("devin", meta)
+
+    def test_oversized_integer_tokens_are_ignored(self):
+        self.assertIsNone(MODULE._finite(10**400))
+        data = fixture_data()
+        data["provider_rows"][0][1] = 10**400
+        data["models"]["claude"]["weekly"][0]["raw"] = [10**400, 0]
+        meta = MODULE.model_meta(data, {"devin": {"SWE 1.6": 10**400}}, {"devin": {"2026-12-14": {"SWE 1.6": 10**400}}})
+        self.assertEqual(meta, {})
+
     def test_delegate_total_fallback_leaves_unknown_share_unallocated(self):
         data = fixture_data()
         data["models"] = {}
         meta = MODULE.model_meta(data, {"devin": {"SWE 1.6": 300}}, {})
         self.assertEqual(meta["devin"]["groups"], ["SWE 1.6"])
         self.assertEqual(meta["devin"]["shares"], [0.75])
+
+    def test_malformed_model_containers_fall_back_to_delegate(self):
+        data = fixture_data()
+        data["models"] = ["not", "a", "mapping"]
+        meta = MODULE.model_meta(data, {"devin": {"SWE 1.6": 300}}, {})
+        self.assertEqual(meta["devin"]["shares"], [0.75])
+        self.assertNotIn("claude", meta)
+        data["models"] = {"claude": ["not", "a", "series"]}
+        meta = MODULE.model_meta(data, {"devin": {"SWE 1.6": 300}}, {})
+        self.assertEqual(meta["devin"]["shares"], [0.75])
+        self.assertNotIn("claude", meta)
+        self.assertEqual(MODULE.model_meta(["not", "a", "mapping"]), {})
 
 
 if __name__ == "__main__":

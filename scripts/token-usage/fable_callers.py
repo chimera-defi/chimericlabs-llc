@@ -115,6 +115,21 @@ def transcripts():
     return runs, main_model, len(files), launches
 
 
+def parent_model(main_model, f):
+    """Main model of the session whose subagents dir holds f: the session file sits next to the subagents dir."""
+    sub = os.path.dirname(f)
+    if os.path.basename(sub) != "subagents":
+        return main_model.get(f.split("/subagents/")[0] + ".jsonl")
+    pardir = os.path.dirname(sub)
+    cands = [k for k in main_model if os.path.dirname(k) == pardir]
+    if len(cands) == 1:
+        return main_model[cands[0]]
+    for k in cands:
+        if os.path.basename(k) == "session.jsonl":
+            return main_model[k]
+    return main_model.get(f.split("/subagents/")[0] + ".jsonl")
+
+
 def summarize(runs, main_model):
     by_model = collections.defaultdict(lambda: {"runs": 0, "messages": 0, "subagent_runs": 0, "main_sessions": 0})
     inv = collections.Counter(); path = collections.Counter(); sub_type = collections.Counter(); weekly = collections.defaultdict(collections.Counter)
@@ -129,7 +144,7 @@ def summarize(runs, main_model):
                 weekly[(a0 - datetime.timedelta(days=a0.weekday())).isoformat()][k] += 1
         if "fable" not in r["counts"]: continue
         if r["sub"]:
-            pm = main_model.get(r["f"].split("/subagents/")[0] + ".jsonl")
+            pm = parent_model(main_model, r["f"])
             inv["Claude %s session, via Agent tool" % (pm or "parent not mirrored")] += 1
             path["Agent tool (subagent)"] += 1
             sub_type[SUBTYPE.get(r["agentType"], "model override on %s" % (r["agentType"] if r["agentType"] in ("general-purpose", "workflow-subagent") else "other agent type"))] += 1
@@ -185,7 +200,7 @@ def named_fable_models(names, counts_by_path):
         return out
     for n in names:
         tail = n.replace("claude-", "", 1)
-        if not tail:
+        if tail in ("", "fable"):  # a bare name would match every project whose path has "fable" in it
             continue
         for entry in entries:
             if tail not in entry:
@@ -358,6 +373,11 @@ def refuse_input(path):
         raise SystemExit(f"fable_callers: {error}")
     if os.path.islink(path):
         raise SystemExit(f"fable_callers: refusing symlinked input: {path}")
+    try:
+        if not os.path.isdir(path) and os.stat(path).st_nlink > 1:
+            raise SystemExit(f"fable_callers: refusing hardlinked input: {path}")
+    except OSError:
+        pass
 
 
 def flag_value(flag):

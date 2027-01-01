@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Regression tests for uncovered site-check and data helpers. Run: python3 -m unittest tests/test_scripts.py"""
 import json
+import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -69,6 +72,29 @@ class BrokenLinkCheck(unittest.TestCase):
             self.assertEqual(p.returncode, 1)
             self.assertIn("index.html -> missing.html", p.stdout)
 
+    def test_directory_link_without_index_fails_as_broken(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text(
+                "<html><head><title>Home</title></head><body><a href='sub'>x</a></body></html>")
+            (root / "sub").mkdir()
+            p = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_orphans.py"), str(root)],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("index.html -> sub", p.stdout)
+
+
+class OrphanLinkRel(unittest.TestCase):
+    def test_link_rel_values_match_case_insensitively_and_by_token(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text("<html><link rel='AlTeRnAtE' href='f.html'></html>")
+            (root / "f.html").write_text("<html><head><title>F</title></head></html>")
+            p = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_orphans.py"), str(root)],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stdout)
+            self.assertIn("2 of 2 pages reachable", p.stdout)
+
 
 class DonutHtml(unittest.TestCase):
     def test_fewer_than_three_slices_do_not_crash(self):
@@ -102,6 +128,16 @@ class BuildGroupsCarried(unittest.TestCase):
                    "first": "2026-01-01", "last": "2026-01-02", "repos": {}}
         self.assertEqual(bp.build_groups([project], {label: {} for label in labels})["experiments"]["n"], 1)
         self.assertEqual(bp.build_groups([project], labels)["experiments"]["n"], 1)
+
+    def test_alias_label_slugifying_to_a_named_key_gets_its_own_group(self):
+        carried = [label for _, label, _ in bp.GROUPS]
+        project = {"label": "skills", "commits_all_refs": 5,
+                   "first": "2026-01-01", "last": "2026-01-02", "repos": {}}
+        groups = bp.build_groups([project], carried)
+        alias = [g for g in groups.values() if g["label"] == "skills"]
+        self.assertEqual(len(alias), 1)
+        self.assertEqual((alias[0]["n"], alias[0]["aliased"]), (5, True))
+        self.assertEqual(groups["skills"]["n"], 0)
 
 
 class ShareAttributes(unittest.TestCase):
@@ -183,6 +219,131 @@ class RefreshLaneBench(unittest.TestCase):
         self.assertEqual(len(bench), 1, "exactly one lane_bench.py call")
         self.assertGreater(bench[0], max(daily), "lane_bench.py must run after the final build_daily.py")
         self.assertIn('"$PAGE/handoff/daily.csv"', lines[bench[0]])
+
+
+class RefreshSymlinkGuards(unittest.TestCase):
+    def test_refresh_refuses_symlinked_generator_public_and_lane_bench_dirs(self):
+        for target in ("public", "research/lane-bench"):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as d:
+                tmp = Path(d)
+                home, src = tmp / "home", tmp / "src"
+                acq, page = src / "dashboard-v3-20261031", src / "dashboard-v5-20261031"
+                home.mkdir(); acq.mkdir(parents=True); page.mkdir(parents=True)
+                marker = tmp / "ran"
+                (acq / "refresh.sh").write_text('#!/usr/bin/env bash\nprintf ran > "$MARKER"\nexit 1\n')
+                (acq / "refresh.sh").chmod(0o755)
+                for name in ("build_v5.py", "check_v5.py", "public_leak_scan.py", "site_shell.py", "codex_daily.py"):
+                    (page / name).write_text("")
+                git = ["git", "-C", str(page), "-c", "user.name=t", "-c", "user.email=t@x"]
+                subprocess.run(git[:3] + ["init", "-q"], check=True)
+                subprocess.run(git + ["add", "-A"], check=True)
+                subprocess.run(git + ["commit", "-qm", "init"], check=True)
+                repo = tmp / "repo"
+                (repo / "scripts/token-usage").mkdir(parents=True)
+                shutil.copy2(ROOT / "scripts/token-usage/refresh.sh", repo / "scripts/token-usage/refresh.sh")
+                outside = tmp / "outside"
+                outside.mkdir()
+                if target == "public":
+                    (page / "public").symlink_to(outside, target_is_directory=True)
+                else:
+                    (repo / "research").mkdir()
+                    (repo / target).symlink_to(outside, target_is_directory=True)
+                env = dict(os.environ, HOME=str(home), TOKEN_USAGE_SRC=str(src), MARKER=str(marker))
+                p = subprocess.run(["bash", str(repo / "scripts/token-usage/refresh.sh")],
+                                   env=env, capture_output=True, text=True)
+                self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertFalse(marker.exists(), "refresh ran before refusing the symlinked directory")
+                self.assertIn("refusing symlinked", p.stderr)
+
+
+    def test_refresh_refuses_hardlinked_generator_output(self):
+        for name in ("index.html", "data.json"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as d:
+                tmp = Path(d)
+                home, src = tmp / "home", tmp / "src"
+                acq, page = src / "dashboard-v3-20261031", src / "dashboard-v5-20261031"
+                home.mkdir(); acq.mkdir(parents=True); page.mkdir(parents=True)
+                marker = tmp / "ran"
+                (acq / "refresh.sh").write_text('#!/usr/bin/env bash\nprintf ran > "$MARKER"\nexit 1\n')
+                (acq / "refresh.sh").chmod(0o755)
+                for script in ("build_v5.py", "check_v5.py", "public_leak_scan.py", "site_shell.py", "codex_daily.py"):
+                    (page / script).write_text("")
+                git = ["git", "-C", str(page), "-c", "user.name=t", "-c", "user.email=t@x"]
+                subprocess.run(git[:3] + ["init", "-q"], check=True)
+                subprocess.run(git + ["add", "-A"], check=True)
+                subprocess.run(git + ["commit", "-qm", "init"], check=True)
+                repo = tmp / "repo"
+                (repo / "scripts/token-usage").mkdir(parents=True)
+                shutil.copy2(ROOT / "scripts/token-usage/refresh.sh", repo / "scripts/token-usage/refresh.sh")
+                (page / "public").mkdir()
+                victim = tmp / "victim"
+                victim.write_text("untouched\n")
+                os.link(victim, page / "public" / name)
+                env = dict(os.environ, HOME=str(home), TOKEN_USAGE_SRC=str(src), MARKER=str(marker))
+                p = subprocess.run(["bash", str(repo / "scripts/token-usage/refresh.sh")],
+                                   env=env, capture_output=True, text=True)
+                self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertFalse(marker.exists(), "refresh ran before refusing the hardlinked output")
+                self.assertIn("refusing hardlinked generator output", p.stderr)
+
+    def test_refresh_refuses_newline_spoofed_symlinked_handoff(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            home, src = tmp / "home", tmp / "src"
+            acq, page = src / "dashboard-v3-20261031", src / "dashboard-v5-20261031"
+            home.mkdir(); acq.mkdir(parents=True); page.mkdir(parents=True)
+            marker = tmp / "ran"
+            (acq / "refresh.sh").write_text('#!/usr/bin/env bash\nprintf ran > "$MARKER"\nexit 1\n')
+            (acq / "refresh.sh").chmod(0o755)
+            for name in ("build_v5.py", "check_v5.py", "public_leak_scan.py", "site_shell.py", "codex_daily.py"):
+                (page / name).write_text("")
+            git = ["git", "-C", str(page), "-c", "user.name=t", "-c", "user.email=t@x"]
+            subprocess.run(git[:3] + ["init", "-q"], check=True)
+            subprocess.run(git + ["add", "-A"], check=True)
+            subprocess.run(git + ["commit", "-qm", "init"], check=True)
+            repo = tmp / "repo"
+            (repo / "scripts/token-usage").mkdir(parents=True)
+            shutil.copy2(ROOT / "scripts/token-usage/refresh.sh", repo / "scripts/token-usage/refresh.sh")
+            real = page / "handoff\n"
+            real.mkdir()
+            (page / "handoff").symlink_to(real, target_is_directory=True)
+            env = dict(os.environ, HOME=str(home), TOKEN_USAGE_SRC=str(src), MARKER=str(marker))
+            p = subprocess.run(["bash", str(repo / "scripts/token-usage/refresh.sh")],
+                               env=env, capture_output=True, text=True)
+            self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertFalse(marker.exists(), "refresh ran before refusing the symlinked handoff dir")
+            self.assertIn("refusing symlinked handoff dir", p.stderr)
+
+
+class DatasetJsonLd(unittest.TestCase):
+    def test_dataset_ld_added_with_only_existing_data_files(self):
+        import found
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            page = root / "research/lane-bench"
+            page.mkdir(parents=True)
+            (page / "data.json").write_text('{"as_of": "2026-12-31"}', encoding="utf-8")
+            (page / "index.html").write_text(
+                '<!doctype html><html><head><title>Lane bench — ChimericLabs</title>'
+                '<meta name="description" content="lane description">'
+                '<meta property="article:modified_time" content="2026-12-30">'
+                '<script type="application/ld+json" id="seo-ld">{"@type":"Article"}</script>'
+                '</head><body></body></html>', encoding="utf-8")
+            found.apply_cmd(root, "https://example.test/", None)
+            found.apply_cmd(root, "https://example.test/", None)
+            text = (page / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(text.count('id="dataset-ld"'), 1)
+            blocks = re.findall(r'<script type="application/ld\+json" id="dataset-ld">(.*?)</script>', text)
+            ld = json.loads(blocks[0])
+            self.assertEqual(ld["@type"], "Dataset")
+            self.assertEqual(ld["name"], "Lane bench")
+            self.assertEqual(ld["description"], "lane description")
+            self.assertEqual(ld["url"], "https://example.test/research/lane-bench/")
+            self.assertEqual(ld["creator"]["name"], "ChimericLabs")
+            self.assertEqual(ld["dateModified"], "2026-12-30")
+            self.assertEqual([d["contentUrl"] for d in ld["distribution"]],
+                             ["https://example.test/research/lane-bench/data.json"])
+            self.assertEqual(ld["distribution"][0]["encodingFormat"], "application/json")
 
 
 if __name__ == "__main__":

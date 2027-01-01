@@ -12,7 +12,9 @@ Python 3 standard library only.
 """
 import argparse
 import csv
+import datetime as dt
 import io
+import re
 import sys
 from pathlib import Path
 
@@ -21,6 +23,17 @@ from safe_write import check_input, write_text  # noqa: E402
 
 SINCE = "2025-10-01"
 PRIVATE = "local_only_no_github_remote"
+
+
+def is_ymd(value):
+    """True for a real calendar date written YYYY-MM-DD, so date columns sort and compare as dates."""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value or ""):
+        return False
+    try:
+        dt.date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 def actor(tools):
@@ -42,6 +55,8 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--through", default="9999-12-31", help="ignore commits after this UTC date")
     args = ap.parse_args()
+    if not is_ymd(args.through):
+        sys.exit(f"--through must be YYYY-MM-DD, got {args.through!r}")
 
     required_prev = ("project", "github_repo", "visibility", "commits_since_2025-10_total",
                      "first_commit_all_history", "last_commit", "commits_all_history_total")
@@ -79,6 +94,8 @@ def main():
                 scoped_rows += 1
                 if any(r.get(c) is None for c in required_scoped):
                     sys.exit(f"{args.scoped}: row {reader.line_num} is missing values")
+                if not is_ymd(r["date_utc"]):
+                    sys.exit(f"{args.scoped}: row {reader.line_num}: date_utc {r['date_utc']!r} is not YYYY-MM-DD")
                 if r["scope"] == "third_party" or r["date_utc"] > args.through:
                     continue
                 s = stats.setdefault(r["project"], {"by": {}, "since": 0, "all": 0, "first": r["date_utc"], "last": r["date_utc"]})
@@ -94,6 +111,10 @@ def main():
     if not scoped_rows:
         sys.exit(f"{args.scoped}: no data rows")
 
+    stub = {project for project in prev if project not in stats}
+    for project in prev:
+        stats.setdefault(project, {"by": {}, "since": 0, "all": 0, "first": "", "last": ""})
+
     rows = []
     for project, s in stats.items():
         if not s["since"] and project not in prev:
@@ -103,6 +124,10 @@ def main():
         for c in count_cols:
             row[c] = s["by"].get(c.removeprefix("commits_since_2025-10_"), 0)
         row.update({"commits_since_2025-10_total": s["since"], "first_commit_all_history": s["first"], "last_commit": s["last"], "commits_all_history_total": s["all"]})
+        if project in stub:
+            row.update({"first_commit_all_history": old.get("first_commit_all_history", ""),
+                        "last_commit": old.get("last_commit", ""),
+                        "commits_all_history_total": old.get("commits_all_history_total", 0)})
         rows.append(row)
         if project not in prev:
             print(f"new project, treated as private: {project} ({s['since']} commits)", file=sys.stderr)
@@ -111,7 +136,10 @@ def main():
     w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n")
     w.writeheader()
     w.writerows(rows)
-    write_text(args.out, buf.getvalue())
+    try:
+        write_text(args.out, buf.getvalue())
+    except (OSError, ValueError) as error:
+        sys.exit(f"{args.out}: {error}")
     print(f"wrote {len(rows)} projects, {sum(r['commits_since_2025-10_total'] for r in rows)} commits since {SINCE}")
 
 

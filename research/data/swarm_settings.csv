@@ -1,0 +1,457 @@
+date,provider,setting,value,jobs
+2026-12-15,DeepSeek paid (Zen),effort,provider default,549
+2026-12-15,Devin,effort,max,80
+2026-12-15,Devin,effort,provider default,2
+2026-12-15,Grok,effort,provider default,2
+2026-12-15,Hy4 Free,effort,provider default,32
+2026-12-15,MiMo Free,effort,provider default,15
+2026-12-15,OpenCode Free,effort,provider default,29
+2026-12-15,Savant + SubQ,effort,provider default,18
+2026-12-16,DeepSeek paid (Zen),effort,provider default,427
+2026-12-16,Devin,effort,max,73
+2026-12-16,Devin,effort,provider default,15
+2026-12-16,Grok,effort,provider default,8
+2026-12-16,Hy4 Free,effort,provider default,8
+2026-12-16,OpenCode Free,effort,provider default,19
+2026-12-16,Savant + SubQ,effort,provider default,63
+2026-12-17,DeepSeek paid (Zen),effort,provider default,484
+2026-12-17,Devin,effort,max,59
+2026-12-17,Devin,effort,provider default,2
+2026-12-17,Grok,effort,provider default,3
+2026-12-17,OpenCode Free,effort,provider default,62
+2026-12-17,Savant + SubQ,effort,provider default,214
+2026-12-18,DeepSeek paid (Zen),effort,provider default,294
+2026-12-18,Devin,effort,max,56
+2026-12-18,Hamster,effort,provider default,1
+2026-12-18,OpenCode Free,effort,provider default,52
+2026-12-18,Savant + SubQ,effort,provider default,76
+2026-12-19,DeepSeek paid (Zen),effort,provider default,37
+2026-12-19,Devin,effort,max,3
+2026-12-19,OpenCode Free,effort,provider default,4
+2026-12-20,Command Code,effort,provider default,12
+2026-12-20,Command Code,speed,standard,9
+2026-12-20,DeepSeek paid (Zen),effort,provider default,145
+2026-12-20,Devin,effort,max,2
+2026-12-20,Devin,speed,standard,2
+2026-12-20,Fireworks,effort,provider default,177
+2026-12-20,Fireworks,speed,flex,7
+2026-12-20,Fireworks,speed,ultra fast,151
+2026-12-20,Hamster,effort,provider default,2
+2026-12-20,Hamster,speed,standard,1
+2026-12-20,OMP,effort,provider default,43
+2026-12-20,OMP,speed,standard,18
+2026-12-20,OMP,speed,ultra fast,1
+2026-12-20,OpenCode Free,effort,provider default,12
+2026-12-20,OpenCode Free,speed,standard,6
+2026-12-20,OpenDesign,effort,provider default,11
+2026-12-20,OpenDesign,speed,standard,8
+2026-12-20,Prime Free,effort,low,7
+2026-12-20,Prime Free,speed,standard,5
+2026-12-20,Prime Paid,effort,low,15
+2026-12-20,Prime Paid,effort,provider default,1
+2026-12-20,Prime Paid,speed,standard,12
+2026-12-20,Savant + SubQ,effort,provider default,36
+2026-12-20,Savant + SubQ,speed,standard,17
+2026-12-20,Vercel,effort,provider default,27
+2026-12-20,Vercel,speed,standard,17
+2026-12-21,Claude API (Haiku),effort,provider default,37
+2026-12-21,Claude API (Haiku),speed,standard,37
+2026-12-21,Command Code,effort,provider default,282
+2026-12-21,Command Code,speed,standard,262
+2026-12-21,DeepSeek paid (Zen),effort,provider default,9
+2026-12-21,DeepSeek paid (Zen),speed,standard,9
+2026-12-21,Devin,effort,max,42
+2026-12-21,Devin,effort,provider default,13
+2026-12-21,Devin,speed,standard,54
+2026-12-21,Fireworks,effort,provider default,155
+2026-12-21,Fireworks,speed,flex,7
+2026-12-21,Fireworks,speed,standard,97
+2026-12-21,Fireworks,speed,ultra fast,52
+2026-12-21,Hamster,effort,provider default,47
+2026-12-21,Hamster,speed,standard,47
+2026-12-21,OMP,effort,provider default,305
+2026-12-21,OMP,speed,standard,292
+2026-12-21,OpenCode Free,effort,provider default,74
+2026-12-21,OpenCode Free,speed,standard,70
+2026-12-21,OpenCode Go,effort,provider default,172
+2026-12-21,OpenCode Go,speed,standard,166
+2026-12-21,OpenDesign,effort,provider default,268
+2026-12-21,OpenDesign,speed,standard,256
+2026-12-21,Prime Free,effort,low,132
+2026-12-21,Prime Free,speed,standard,122
+2026-12-21,Prime Paid,effort,low,43
+2026-12-21,Prime Paid,speed,standard,41
+2026-12-21,Savant + SubQ,effort,provider default,225
+2026-12-21,Savant + SubQ,speed,standard,216
+2026-12-21,Vercel,effort,provider default,222
+2026-12-21,Vercel,speed,standard,207
+2026-12-22,Claude API (Haiku),effort,provider default,213
+2026-12-22,Claude API (Haiku),speed,standard,195
+2026-12-22,Command Code,effort,provider default,550
+2026-12-22,Command Code,speed,fast,1
+2026-12-22,Command Code,speed,standard,497
+2026-12-22,DeepSeek paid (Zen),effort,provider default,42
+2026-12-22,DeepSeek paid (Zen),speed,standard,41
+2026-12-22,Devin,effort,max,77
+2026-12-22,Devin,effort,medium,12
+2026-12-22,Devin,effort,provider default,29
+2026-12-22,Devin,speed,standard,117
+2026-12-22,Fireworks,effort,provider default,559
+2026-12-22,Fireworks,speed,flex,21
+2026-12-22,Fireworks,speed,standard,283
+2026-12-22,Fireworks,speed,ultra fast,272
+2026-12-22,FlyRouter Free,effort,provider default,24
+2026-12-22,FlyRouter Free,speed,standard,18
+2026-12-22,Hamster,effort,provider default,31
+2026-12-22,Hamster,speed,standard,31
+2026-12-22,Hy4 Free,effort,provider default,2
+2026-12-22,Hy4 Free,speed,standard,2
+2026-12-22,OMP,effort,provider default,8
+2026-12-22,OMP,speed,standard,7
+2026-12-22,OpenCode Free,effort,provider default,60
+2026-12-22,OpenCode Free,speed,standard,58
+2026-12-22,OpenCode Go,effort,low,53
+2026-12-22,OpenCode Go,effort,provider default,250
+2026-12-22,OpenCode Go,speed,fast,78
+2026-12-22,OpenCode Go,speed,standard,212
+2026-12-22,OpenDesign,effort,provider default,173
+2026-12-22,OpenDesign,speed,standard,146
+2026-12-22,Prime Free,effort,low,209
+2026-12-22,Prime Free,effort,provider default,1
+2026-12-22,Prime Free,speed,standard,148
+2026-12-22,Prime Paid,effort,low,1
+2026-12-22,Prime Paid,speed,standard,1
+2026-12-22,Savant + SubQ,effort,provider default,324
+2026-12-22,Savant + SubQ,speed,standard,305
+2026-12-22,Vercel,effort,provider default,605
+2026-12-22,Vercel,speed,standard,582
+2026-12-23,DeepSeek paid (Zen),effort,provider default,3
+2026-12-23,DeepSeek paid (Zen),speed,standard,3
+2026-12-23,Devin,effort,max,36
+2026-12-23,Devin,effort,medium,4
+2026-12-23,Devin,effort,provider default,24
+2026-12-23,Devin,speed,standard,64
+2026-12-23,Fireworks,effort,provider default,695
+2026-12-23,Fireworks,speed,flex,13
+2026-12-23,Fireworks,speed,standard,679
+2026-12-23,FlyRouter Free,effort,provider default,21
+2026-12-23,FlyRouter Free,speed,standard,6
+2026-12-23,Hamster,effort,provider default,14
+2026-12-23,Hamster,speed,standard,14
+2026-12-23,OpenCode Free,effort,provider default,71
+2026-12-23,OpenCode Free,speed,standard,57
+2026-12-23,OpenCode Go,effort,provider default,388
+2026-12-23,OpenCode Go,speed,standard,372
+2026-12-23,Prime Free,effort,low,227
+2026-12-23,Prime Free,speed,standard,189
+2026-12-23,Savant + SubQ,effort,provider default,303
+2026-12-23,Savant + SubQ,speed,standard,279
+2026-12-24,DeepSeek paid (Zen),effort,provider default,4
+2026-12-24,DeepSeek paid (Zen),speed,standard,4
+2026-12-24,Devin,effort,max,35
+2026-12-24,Devin,effort,provider default,24
+2026-12-24,Devin,speed,flex,4
+2026-12-24,Devin,speed,standard,55
+2026-12-24,Fireworks,effort,low,260
+2026-12-24,Fireworks,effort,provider default,149
+2026-12-24,Fireworks,speed,flex,378
+2026-12-24,Fireworks,speed,standard,43
+2026-12-24,FlyRouter Free,effort,provider default,13
+2026-12-24,FlyRouter Free,speed,standard,7
+2026-12-24,Hamster,effort,provider default,40
+2026-12-24,Hamster,speed,standard,40
+2026-12-24,OpenCode Free,effort,provider default,131
+2026-12-24,OpenCode Free,speed,flex,1
+2026-12-24,OpenCode Free,speed,standard,127
+2026-12-24,Prime Free,effort,low,121
+2026-12-24,Prime Free,speed,standard,113
+2026-12-24,Savant + SubQ,effort,provider default,38
+2026-12-24,Savant + SubQ,speed,standard,19
+2026-12-24,Vercel,effort,low,191
+2026-12-24,Vercel,effort,provider default,5
+2026-12-24,Vercel,speed,standard,191
+2026-12-25,DeepSeek paid (Zen),effort,low,2
+2026-12-25,DeepSeek paid (Zen),effort,provider default,3
+2026-12-25,DeepSeek paid (Zen),speed,standard,5
+2026-12-25,Devin,effort,max,52
+2026-12-25,Devin,effort,provider default,25
+2026-12-25,Devin,speed,standard,76
+2026-12-25,Fireworks,effort,low,436
+2026-12-25,Fireworks,effort,provider default,11
+2026-12-25,Fireworks,speed,flex,214
+2026-12-25,Fireworks,speed,standard,49
+2026-12-25,Fireworks,speed,ultra fast,189
+2026-12-25,Hamster,effort,provider default,144
+2026-12-25,Hamster,speed,standard,144
+2026-12-25,OpenCode Free,effort,low,15
+2026-12-25,OpenCode Free,effort,provider default,88
+2026-12-25,OpenCode Free,speed,standard,101
+2026-12-25,Prime Free,effort,low,259
+2026-12-25,Prime Free,effort,provider default,2
+2026-12-25,Prime Free,speed,flex,1
+2026-12-25,Prime Free,speed,standard,255
+2026-12-25,Savant + SubQ,effort,provider default,39
+2026-12-25,Savant + SubQ,speed,standard,39
+2026-12-25,Vercel,effort,low,863
+2026-12-25,Vercel,effort,provider default,17
+2026-12-25,Vercel,speed,standard,863
+2026-12-26,Codex,effort,medium,241
+2026-12-26,Codex,speed,standard,241
+2026-12-26,DeepSeek paid (Zen),effort,low,2
+2026-12-26,DeepSeek paid (Zen),speed,standard,2
+2026-12-26,Devin,effort,max,47
+2026-12-26,Devin,effort,medium,350
+2026-12-26,Devin,effort,provider default,19
+2026-12-26,Devin,speed,standard,416
+2026-12-26,Fireworks,effort,low,897
+2026-12-26,Fireworks,effort,provider default,4
+2026-12-26,Fireworks,speed,flex,381
+2026-12-26,Fireworks,speed,standard,413
+2026-12-26,Fireworks,speed,ultra fast,106
+2026-12-26,Hamster,effort,provider default,172
+2026-12-26,Hamster,speed,fast,7
+2026-12-26,Hamster,speed,standard,165
+2026-12-26,Hy4 Free,effort,provider default,22
+2026-12-26,Hy4 Free,speed,standard,22
+2026-12-26,MiMo Free,effort,provider default,4
+2026-12-26,MiMo Free,speed,standard,4
+2026-12-26,OpenCode Free,effort,low,84
+2026-12-26,OpenCode Free,effort,provider default,1
+2026-12-26,OpenCode Free,speed,standard,84
+2026-12-26,Prime Free,effort,low,377
+2026-12-26,Prime Free,effort,provider default,10
+2026-12-26,Prime Free,speed,standard,386
+2026-12-26,Savant + SubQ,effort,provider default,23
+2026-12-26,Savant + SubQ,speed,standard,23
+2026-12-26,Vercel,effort,low,714
+2026-12-26,Vercel,effort,provider default,2
+2026-12-26,Vercel,speed,standard,714
+2026-12-27,Codex,effort,medium,247
+2026-12-27,Codex,speed,standard,247
+2026-12-27,Command Code,effort,low,88
+2026-12-27,Command Code,speed,standard,88
+2026-12-27,Devin,effort,max,46
+2026-12-27,Devin,effort,medium,136
+2026-12-27,Devin,effort,provider default,10
+2026-12-27,Devin,speed,fast,1
+2026-12-27,Devin,speed,standard,191
+2026-12-27,Fireworks,effort,low,826
+2026-12-27,Fireworks,effort,provider default,9
+2026-12-27,Fireworks,speed,flex,836
+2026-12-27,Hamster,effort,provider default,23
+2026-12-27,Hamster,speed,fast,3
+2026-12-27,Hamster,speed,standard,20
+2026-12-27,Hy4 Free,effort,provider default,22
+2026-12-27,Hy4 Free,speed,standard,17
+2026-12-27,MiMo Free,effort,provider default,5
+2026-12-27,MiMo Free,speed,standard,2
+2026-12-27,OpenCode Free,effort,low,74
+2026-12-27,OpenCode Free,effort,provider default,5
+2026-12-27,OpenCode Free,speed,standard,74
+2026-12-27,OpenDesign,effort,low,53
+2026-12-27,OpenDesign,effort,provider default,2
+2026-12-27,OpenDesign,speed,standard,53
+2026-12-27,Prime Free,effort,low,384
+2026-12-27,Prime Free,effort,provider default,17
+2026-12-27,Prime Free,speed,fast,1
+2026-12-27,Prime Free,speed,standard,390
+2026-12-27,Savant + SubQ,effort,provider default,11
+2026-12-27,Savant + SubQ,speed,fast,2
+2026-12-27,Savant + SubQ,speed,standard,9
+2026-12-27,Vercel,effort,low,507
+2026-12-27,Vercel,effort,provider default,8
+2026-12-27,Vercel,speed,standard,507
+2026-12-28,Big Pickle Free,effort,provider default,2
+2026-12-28,Big Pickle Free,speed,standard,2
+2026-12-28,Codex,effort,medium,139
+2026-12-28,Codex,speed,fast,7
+2026-12-28,Codex,speed,standard,132
+2026-12-28,Command Code,effort,low,582
+2026-12-28,Command Code,effort,provider default,25
+2026-12-28,Command Code,speed,standard,582
+2026-12-28,Devin,effort,max,55
+2026-12-28,Devin,effort,medium,60
+2026-12-28,Devin,effort,provider default,6
+2026-12-28,Devin,speed,standard,121
+2026-12-28,Fireworks,effort,low,275
+2026-12-28,Fireworks,effort,provider default,12
+2026-12-28,Fireworks,speed,flex,287
+2026-12-28,Flint Free,effort,provider default,2
+2026-12-28,Flint Free,speed,standard,2
+2026-12-28,Grok,effort,provider default,9
+2026-12-28,Grok,speed,standard,9
+2026-12-28,Hamster,effort,provider default,10
+2026-12-28,Hamster,speed,fast,1
+2026-12-28,Hamster,speed,standard,9
+2026-12-28,Hy4 Free,effort,provider default,25
+2026-12-28,Hy4 Free,speed,standard,24
+2026-12-28,Iceman Free,effort,provider default,2
+2026-12-28,Iceman Free,speed,standard,2
+2026-12-28,MiMo Free,effort,provider default,4
+2026-12-28,MiMo Free,speed,standard,4
+2026-12-28,Muse Ember Free,effort,provider default,2
+2026-12-28,Muse Ember Free,speed,standard,2
+2026-12-28,Nemotron Free,effort,provider default,2
+2026-12-28,Nemotron Free,speed,standard,2
+2026-12-28,Nemotron Super Free,effort,provider default,2
+2026-12-28,Nemotron Super Free,speed,standard,2
+2026-12-28,OMP,effort,low,106
+2026-12-28,OMP,effort,provider default,14
+2026-12-28,OMP,speed,standard,106
+2026-12-28,OpenCode Free,effort,low,71
+2026-12-28,OpenCode Free,effort,provider default,5
+2026-12-28,OpenCode Free,speed,standard,71
+2026-12-28,OpenCode Go,effort,low,148
+2026-12-28,OpenCode Go,effort,provider default,10
+2026-12-28,OpenCode Go,speed,standard,148
+2026-12-28,OpenDesign,effort,low,324
+2026-12-28,OpenDesign,effort,provider default,24
+2026-12-28,OpenDesign,speed,standard,324
+2026-12-28,Prime Free,effort,low,398
+2026-12-28,Prime Free,effort,provider default,6
+2026-12-28,Prime Free,speed,standard,377
+2026-12-28,Savant + SubQ,effort,provider default,6
+2026-12-28,Savant + SubQ,speed,fast,1
+2026-12-28,Savant + SubQ,speed,standard,5
+2026-12-28,Vercel,effort,low,132
+2026-12-28,Vercel,effort,provider default,5
+2026-12-28,Vercel,speed,standard,132
+2026-12-29,Big Pickle Free,effort,provider default,5
+2026-12-29,Big Pickle Free,speed,standard,5
+2026-12-29,Codex,effort,medium,106
+2026-12-29,Codex,speed,fast,9
+2026-12-29,Codex,speed,standard,97
+2026-12-29,Command Code,effort,low,274
+2026-12-29,Command Code,speed,standard,274
+2026-12-29,Devin,effort,max,65
+2026-12-29,Devin,effort,medium,67
+2026-12-29,Devin,effort,provider default,8
+2026-12-29,Devin,speed,standard,140
+2026-12-29,Fireworks,effort,low,353
+2026-12-29,Fireworks,speed,flex,353
+2026-12-29,Flint Free,effort,provider default,9
+2026-12-29,Flint Free,speed,standard,9
+2026-12-29,Grok,effort,provider default,18
+2026-12-29,Grok,speed,standard,18
+2026-12-29,Hamster,effort,provider default,113
+2026-12-29,Hamster,speed,fast,7
+2026-12-29,Hamster,speed,standard,106
+2026-12-29,Hy4 Free,effort,provider default,22
+2026-12-29,Hy4 Free,speed,standard,22
+2026-12-29,Iceman Free,effort,provider default,13
+2026-12-29,Iceman Free,speed,standard,13
+2026-12-29,MiMo Free,effort,provider default,17
+2026-12-29,MiMo Free,speed,standard,17
+2026-12-29,Muse Ember Free,effort,provider default,13
+2026-12-29,Muse Ember Free,speed,standard,13
+2026-12-29,Nemotron Free,effort,provider default,17
+2026-12-29,Nemotron Free,speed,standard,17
+2026-12-29,Nemotron Super Free,effort,provider default,5
+2026-12-29,Nemotron Super Free,speed,standard,5
+2026-12-29,OMP,effort,low,643
+2026-12-29,OMP,speed,fast,1
+2026-12-29,OMP,speed,standard,642
+2026-12-29,OpenCode Free,effort,low,1
+2026-12-29,OpenCode Free,speed,standard,1
+2026-12-29,OpenCode Go,effort,low,250
+2026-12-29,OpenCode Go,speed,standard,250
+2026-12-29,OpenDesign,effort,low,284
+2026-12-29,OpenDesign,speed,standard,284
+2026-12-29,Prime Free,effort,low,443
+2026-12-29,Prime Free,effort,provider default,28
+2026-12-29,Prime Free,speed,standard,471
+2026-12-29,Savant + SubQ,effort,provider default,3
+2026-12-29,Savant + SubQ,speed,fast,1
+2026-12-29,Savant + SubQ,speed,standard,2
+2026-12-29,Vercel,effort,low,144
+2026-12-29,Vercel,speed,standard,144
+2026-12-30,Big Pickle Free,effort,provider default,8
+2026-12-30,Big Pickle Free,speed,standard,8
+2026-12-30,Command Code,effort,low,209
+2026-12-30,Command Code,speed,standard,209
+2026-12-30,Devin,effort,max,46
+2026-12-30,Devin,effort,medium,53
+2026-12-30,Devin,effort,provider default,7
+2026-12-30,Devin,speed,standard,106
+2026-12-30,Fireworks,effort,low,311
+2026-12-30,Fireworks,speed,flex,311
+2026-12-30,Flint Free,effort,provider default,5
+2026-12-30,Flint Free,speed,standard,5
+2026-12-30,Grok,effort,provider default,4
+2026-12-30,Grok,speed,standard,4
+2026-12-30,Hamster,effort,provider default,178
+2026-12-30,Hamster,speed,fast,36
+2026-12-30,Hamster,speed,standard,142
+2026-12-30,Hy4 Free,effort,provider default,1
+2026-12-30,Hy4 Free,speed,standard,1
+2026-12-30,Iceman Free,effort,provider default,51
+2026-12-30,Iceman Free,speed,standard,51
+2026-12-30,MiMo Free,effort,provider default,1
+2026-12-30,MiMo Free,speed,standard,1
+2026-12-30,Muse Ember Free,effort,provider default,17
+2026-12-30,Muse Ember Free,speed,standard,17
+2026-12-30,Nemotron Free,effort,provider default,1
+2026-12-30,Nemotron Free,speed,standard,1
+2026-12-30,Nemotron Super Free,effort,provider default,9
+2026-12-30,Nemotron Super Free,speed,standard,9
+2026-12-30,OMP,effort,low,846
+2026-12-30,OMP,speed,standard,846
+2026-12-30,OpenCode Free,effort,low,4
+2026-12-30,OpenCode Free,speed,standard,4
+2026-12-30,OpenCode Go,effort,low,103
+2026-12-30,OpenCode Go,speed,standard,103
+2026-12-30,Prime Free,effort,low,465
+2026-12-30,Prime Free,effort,provider default,8
+2026-12-30,Prime Free,speed,standard,473
+2026-12-30,Savant + SubQ,effort,provider default,4
+2026-12-30,Savant + SubQ,speed,standard,4
+2026-12-30,Vercel,effort,low,89
+2026-12-30,Vercel,speed,standard,89
+2026-12-31,Big Pickle Free,effort,provider default,18
+2026-12-31,Big Pickle Free,speed,standard,18
+2026-12-31,Command Code,effort,fast,9
+2026-12-31,Command Code,effort,low,227
+2026-12-31,Command Code,speed,fast,9
+2026-12-31,Command Code,speed,standard,227
+2026-12-31,Devin,effort,max,88
+2026-12-31,Devin,effort,medium,211
+2026-12-31,Devin,effort,provider default,2
+2026-12-31,Devin,speed,standard,301
+2026-12-31,Fireworks,effort,fast,10
+2026-12-31,Fireworks,effort,low,462
+2026-12-31,Fireworks,speed,flex,472
+2026-12-31,Flint Free,effort,provider default,9
+2026-12-31,Flint Free,speed,standard,9
+2026-12-31,Grok,effort,provider default,5
+2026-12-31,Grok,speed,standard,5
+2026-12-31,Hamster,effort,provider default,114
+2026-12-31,Hamster,speed,fast,15
+2026-12-31,Hamster,speed,standard,99
+2026-12-31,Hy4 Free,effort,provider default,3
+2026-12-31,Hy4 Free,speed,standard,3
+2026-12-31,Iceman Free,effort,provider default,18
+2026-12-31,Iceman Free,speed,standard,18
+2026-12-31,MiMo Free,effort,provider default,1
+2026-12-31,MiMo Free,speed,standard,1
+2026-12-31,Muse Ember Free,effort,provider default,25
+2026-12-31,Muse Ember Free,speed,standard,25
+2026-12-31,Nemotron Free,effort,provider default,5
+2026-12-31,Nemotron Free,speed,standard,5
+2026-12-31,Nemotron Super Free,effort,provider default,15
+2026-12-31,Nemotron Super Free,speed,standard,15
+2026-12-31,OMP,effort,fast,25
+2026-12-31,OMP,effort,low,972
+2026-12-31,OMP,speed,fast,25
+2026-12-31,OMP,speed,standard,972
+2026-12-31,OpenCode Free,effort,low,2
+2026-12-31,OpenCode Free,speed,standard,2
+2026-12-31,Prime Free,effort,low,448
+2026-12-31,Prime Free,effort,provider default,19
+2026-12-31,Prime Free,speed,standard,467
+2026-12-31,Savant + SubQ,effort,provider default,6
+2026-12-31,Savant + SubQ,speed,fast,3
+2026-12-31,Savant + SubQ,speed,standard,3
+2026-12-31,Vercel,effort,fast,2
+2026-12-31,Vercel,effort,low,134
+2026-12-31,Vercel,speed,fast,2
+2026-12-31,Vercel,speed,standard,134

@@ -13,7 +13,11 @@ ACQ, H = (Path(sys.argv[1]), Path(sys.argv[2])) if len(sys.argv) > 2 else sys.ex
 ACQ_ROOT = ACQ.resolve()
 SUBDIRS = ['.', 'data_refresh', 'ledger', 'commits', 'loc', 'models', 'eth2']
 def safe_source(path):
-    return path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(ACQ_ROOT)
+    try:
+        check_input(path)
+    except ValueError:
+        return False
+    return path.is_file() and path.resolve().is_relative_to(ACQ_ROOT)
 def safe_target(path):
     try:
         check_input(path)
@@ -28,11 +32,14 @@ changed = []
 def merge_dim(old, new):
     """Claude prunes old transcripts, so a fresh export loses early days. Per date keep the larger copy; fresh wins ties."""
     def split(b):
-        rows = list(csv.DictReader(io.StringIO(b.decode()))); out = {}
+        reader = csv.DictReader(io.StringIO(b.decode()))
+        rows = list(reader); out = {}
         for r in rows: out.setdefault(r['date'], []).append(r)
-        return rows[0].keys(), out
+        return reader.fieldnames, out
     def total(rs): return sum(int(r[k]) for r in rs if r['model'] != '<synthetic>' for k in ('input', 'output', 'cache_creation', 'cache_read'))
-    cols, o = split(old); _, n = split(new)
+    cols, o = split(old); ncols, n = split(new)
+    cols = list(dict.fromkeys([*(cols or []), *(ncols or [])]))
+    if not cols: return new
     buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=list(cols), lineterminator='\n'); w.writeheader()
     for d in sorted(set(o) | set(n)):
         pick = o[d] if d in o and (d not in n or total(o[d]) > total(n[d])) else n[d]
@@ -42,15 +49,19 @@ for sub in SUBDIRS:
     for src in sorted((ACQ/sub).glob('*')):
         if not safe_source(src) or src.suffix not in ('.csv', '.txt') or src.name in NEVER or src.name.startswith('mac_codexbar'): continue
         dst = H/RENAME.get(src.name, src.name)
-        if not safe_target(dst) or not dst.exists(): continue
+        if not safe_target(dst) or not dst.is_file(): continue
         data = src.read_bytes()
-        if dst.name == 'claude_daily_dim.csv': data = merge_dim(dst.read_bytes(), data)
+        if dst.name == 'claude_daily_dim.csv':
+            try:
+                data = merge_dim(dst.read_bytes(), data)
+            except (OSError, ValueError, KeyError, TypeError, IndexError, csv.Error) as error:
+                sys.exit(f'sync_handoff: {error}')
         if dst.read_bytes() != data:
             write_bytes(dst, data); changed.append(dst.name)
 extra = [(ACQ/'analysis'/'codex_daily_split.csv', H/'codex_daily_split.csv'),
           (ACQ/'analysis'/'codex_files.csv', H/'codex_session_files.csv')]
 extra += [(src, H/'other_sources'/src.name) for src in sorted((ACQ/'other_sources').glob('*.csv'))]
 for src, dst in extra:
-    if safe_source(src) and safe_target(dst) and dst.exists() and dst.read_bytes() != src.read_bytes():
+    if safe_source(src) and safe_target(dst) and dst.is_file() and dst.read_bytes() != src.read_bytes():
         write_bytes(dst, src.read_bytes()); changed.append(str(dst.relative_to(H)))
 print('synced', len(changed), 'files:', ', '.join(changed))

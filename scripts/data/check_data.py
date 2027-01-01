@@ -41,7 +41,6 @@ def _run():
         for d, r in daily.items():
             if c[d] != [int(r['commits_landed']), int(r['commits_all_refs'])]: fail(f'{d}: commits_daily {c[d]} != daily table {r["commits_landed"]}/{r["commits_all_refs"]}')
     else: fail('commits_daily.csv missing (building export)')
-    if rd(D / 'weekly_limit.csv') != rd(TU / 'weekly_limit.csv'): fail('weekly_limit.csv differs between research/data and research/token-usage')
 
     adv = [r for r in rd(D / 'tokens_daily.csv') if r['source'] == 'advisor' and r['date'] >= str(dt.date.fromisoformat(max(daily)) - dt.timedelta(days=30))]
     if not adv: fail('no advisor rows in the last 30 days: the acquisition step that adds them did not run')
@@ -81,7 +80,7 @@ def _run():
 
     wkl = rd(D / 'weekly_limit.csv')[-1]
     read = utc(wkl['sampled_at']).strftime('%Y-%m-%d %H:%M:%S UTC') if wkl.get('sampled_at') else wkl['date']
-    if f'{wkl["percent_used"]}% used, read {read}' not in page: fail(f'token page weekly limit does not show the last sample with its reading time ({wkl["percent_used"]}%, read {read})')
+    if not (f'{wkl["percent_used"]}% used, read {read}' in page or f'{wkl["percent_used"]}% used. Read {read}' in page): fail(f'token page weekly limit does not show the last sample with its reading time ({wkl["percent_used"]}%, read {read})')
 
     # 3b. events: one file, every row sourced, every plan row cited by URL, every chart-range model or policy event named on the page (tooling rows show on the private build only), partial day marked
     ev = rd(D / 'events.csv')
@@ -110,7 +109,7 @@ def _run():
 def main():
     try:
         _run()
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, csv.Error) as error:
         sys.exit(f"check_data: {error}")
 
 

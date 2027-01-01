@@ -16,7 +16,9 @@ function replayTeams(D) {
 }
 
 // Builds the replay inside root: replay.html's main, with its own header, or a section of the article.
-function mountReplay(root) {
+// `more`, when given, takes everything that is not needed to run it: keys, small charts, weeks, notes; the
+// long ones are shut there. The totals stay under the picture.
+function mountReplay(root, more) {
   'use strict';
   const D = window.REPLAY, $ = function (id) { return document.getElementById('rp-' + id); };
   if (!D) { root.insertAdjacentHTML('beforeend', '<p class="rp-note">The data file did not load.</p>'); return; }
@@ -31,13 +33,16 @@ function mountReplay(root) {
     '<button class="fl-btn" id="rp-fast" type="button" aria-pressed="false">Faster</button><button class="fl-btn" id="rp-all" type="button">Whole period</button></div>';
   const stage = '<div class="rp-stage"><canvas id="rp-swarm" tabindex="0" role="img" aria-label="Dots for groups of agents, clustered by team, joined by message lines"></canvas><div class="rp-tip" id="rp-tip" hidden></div></div>';
   screen.insertAdjacentHTML('beforeend', bar + stage +
-    '<p class="rp-scope small"><strong>All teams.</strong> The charts and totals below stay the same when you pick a team.</p><div class="rp-charts">' + chartBox('Runs and jobs started', 'c-agents') + chartBox('Tokens by provider', 'c-tokens') + chartBox('Provider share', 'c-share') + '</div>' +
+    '<p class="rp-scope small"><strong>All teams.</strong> The charts and totals stay the same when you pick a team.</p><div class="rp-charts">' + chartBox('Runs and jobs started', 'c-agents') + chartBox('Tokens by provider', 'c-tokens') + chartBox('Provider share', 'c-share') + '</div>' +
     '<ul class="rp-stats" id="rp-stats"></ul><p class="rp-source small" id="rp-source"></p>');
+  const note = '<p class="rp-note small rp-about" id="rp-note"></p>';
   root.insertAdjacentHTML('beforeend',
     part('Team key', '<ul class="rp-legend" id="rp-legend"></ul>') +
     part('Chart keys', '<div class="rp-keys" id="rp-keys"></div>') +
-    '<details class="rp-part rp-more" open><summary>Week by week, all teams</summary><div class="rp-scroll scroll"><table class="rp-weeks" id="rp-weeks"></table></div></details>' +
-    part('Notes', '<p class="rp-note small rp-about" id="rp-note"></p>'));
+    '<details class="rp-part rp-more"' + (more ? '' : ' open') + '><summary>Week by week, all teams</summary><div class="rp-scroll scroll"><table class="rp-weeks" id="rp-weeks"></table></div></details>' +
+    (more ? '<details class="rp-part rp-more"><summary>Notes</summary>' + note + '</details>' : part('Notes', note)));
+  const chartGrid = root.querySelector('.rp-charts');
+  if (more) root.querySelectorAll('.rp-scope, .rp-charts, .rp-source, .rp-screen ~ .rp-part').forEach((el) => { more.appendChild(el); });
   // a record with c stands for c groups alike; they follow the others, so the links' indices hold
   const groups = [];
   D.groups.forEach((g) => { for (let i = 0; i < (g.c || 1); i++) groups.push(g); });
@@ -164,7 +169,7 @@ function mountReplay(root) {
   const shownR = new Float32Array(E), shownA = new Float32Array(E);
   const css = function (v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); };
   function fit() {
-    const box = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const box = { width: canvas.clientWidth, height: canvas.clientHeight }, dpr = window.devicePixelRatio || 1;
     if (!box.width) return;                    // its section is shut: the observer calls again when it opens
     W = box.width; H = box.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -297,7 +302,7 @@ function mountReplay(root) {
       const cumulate = function (key) { let s = 0; return day.map((x) => { s += x[key]; return s; }); };
       const cum = cumulate('commits'), cumM = cumulate('merges'), cumF = cumulate('files');
       const total = cum[N - 1];
-      if (!total && !day.some((x) => { return x.other; })) return;
+      if (!total && !day.some((x) => { return x.other || x.merges; })) return;
       const team = repo.team >= 0 && T.research[repo.team] ? one : repo.team;
       const r = { idx: ri, label: repo.label, masked: repo.masked, team: team, day: day,
         total: total, merges: cumM[N - 1], files: cumF[N - 1], cum: cum, cumM: cumM, cumF: cumF, dots: [] };
@@ -489,8 +494,8 @@ function mountReplay(root) {
   function captions() {
     const day = function (d) { return window.DAY.day(d, true); };
     if (mode === 'commits') {
-      $('source').textContent = (hasBranches ? 'By commit date, split between default branch landings and commits unique to other branches. ' : 'Partial snapshot across branches, no breakdown. ') +
-        'Local Git history through ' + day(C.as_of.slice(0, 10)) + '.';
+      $('source').textContent = (hasBranches ? 'Landed counts are non-merge commits on main, copies collapsed. Merges count across all refs; non-merge commits outside main are separate. ' : 'Partial snapshot across branches, no breakdown. ') +
+        'Commit sweep through ' + day(C.as_of.slice(0, 10)) + '.';
       $('note').textContent = 'Up to ' + commitDot + ' commits per dot. Colour shows which team worked most in each repository. Counts measure neither agents nor quality. Each file counts once per day it changed (UTC). Masked repositories show totals only.';
       return;
     }
@@ -504,7 +509,7 @@ function mountReplay(root) {
     if (mode === 'commits') {
       const whole = at >= N, x = whole ? cTotals : cDayTotals[at], lands = hasBranches ? 'landed' : 'commits';
       list = [[fmt(x.commits), whole ? lands : lands + ' that day']];
-      if (hasBranches) list.push([fmt(x.other), 'other branches']);
+      if (hasBranches) list.push([fmt(x.other), 'outside main']);
       list.push([fmt(x.merges), 'merges'], [fmt(x.files), 'file changes']);
       if (!whole) list.push([fmt(cRepos.reduce((s, r) => { return s + r.cum[at]; }, 0)), 'commits so far']);
     } else if (at >= N) {
@@ -555,6 +560,9 @@ function mountReplay(root) {
     if (at >= N) { shownR.fill(0); shownA.fill(0); shownCA.fill(0); seek(0); }
     play();
   });
+  // started by the page, not by the reader: from the first busy day, as the early ones have few dots and no lines
+  const most = Math.max.apply(null, days.map((x) => { return x.msgs; })), busy = days.findIndex((x) => { return x.msgs >= most / 10; });
+  window.replayView = { begin: () => { if (at >= N) { shownR.fill(0); shownA.fill(0); shownCA.fill(0); seek(busy); } play(); } };
   $('fast').addEventListener('click', function () { fast = !fast; this.setAttribute('aria-pressed', fast); });
   $('all').addEventListener('click', () => { seek(N); });
   function setMode(m) {
@@ -562,7 +570,6 @@ function mountReplay(root) {
     $('mode-agents').setAttribute('aria-pressed', m === 'agents');
     $('mode-commits').setAttribute('aria-pressed', m === 'commits');
     $('weeks').closest('details').hidden = m === 'commits';
-    const chartGrid = root.querySelector('.rp-charts');
     if (chartGrid) chartGrid.classList.toggle('rp-charts--one', m === 'commits');
     const lead = document.getElementById('rp-intro-lead'), sub = document.getElementById('rp-intro-sub');
     if (lead && sub) {
@@ -608,7 +615,7 @@ function mountReplay(root) {
       fmt(whole ? r.files : r.cumF[at]) + ' file changes. This dot is ' + fmt(n) + (n === 1 ? ' commit, from ' : ' commits, from ') + short(D.days[dot.born]) + '.';
   }
   function point(ev) {
-    const b = canvas.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, commits = mode === 'commits';
+    const x = ev.offsetX, y = ev.offsetY, commits = mode === 'commits';   // the canvas's own pixels, tilted or not
     hover = commits
       ? nearest(commitDots.length, x, y, (i) => { return commitDots[i].born > at ? 0 : shownCA[i]; }, (i) => { return [view.x + view.k * commitDots[i].x, view.y + view.k * commitDots[i].y, commitDots[i].r * view.k]; })
       : nearest(E, x, y, (g) => { return shownA[g]; }, (g) => { return [px(g), py(g), shownR[g] * view.k]; });

@@ -10,13 +10,15 @@ from safe_write import check_input, write_text
 
 def block():
     """The <style> and <figure> of the donut; the short front page inlines the same block."""
-    pj = json.load(check_input(os.path.join(bp.DATA, 'projects.json')).open())
+    with check_input(os.path.join(bp.DATA, 'projects.json')).open(encoding='utf-8') as fh:
+        pj = json.load(fh)
     groups = bp.build_groups(pj['projects'], pj.get('carried', []))
     total = sum(g['n'] for g in groups.values())
     slices = bp.donut_slices(groups, total)
     figure, css = bp.donut_html(slices, total, pj['data_through'])
     # Slice colours and layout rules come from the building page's own stylesheet, so the two pages cannot differ.
-    page = check_input(bp.DEFAULT_PAGE).open(encoding='utf-8').read()
+    with check_input(bp.DEFAULT_PAGE).open(encoding='utf-8') as fh:
+        page = fh.read()
     palette = ''.join(f'--data-{n}:{v};' for n, v in re.findall(r'--data-(\d+):\s*([^;]+?);', page))
     # Wrapping flex instead of the building page's media query: the public scan bans the at sign, and a figure this size needs no breakpoint.
     layout = '.donut-wrap{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}.article-donut svg{width:190px;flex:0 0 auto;margin:0 auto}.donut-legend{flex:1 1 260px;list-style:none;padding:0;margin:0;display:grid;gap:var(--space-3);font-size:var(--article-type)}.donut-legend li{display:grid;grid-template-columns:var(--space-4) 1fr auto;gap:var(--space-3);align-items:center}.donut-legend .swatch{width:var(--space-4);height:var(--space-4);border-radius:var(--radius-sm)}.donut-n{font-variant-numeric:tabular-nums}.donut-total{font-size:var(--article-heading)!important;font-weight:var(--font-heading-weight)}'
@@ -39,5 +41,8 @@ def block():
 
 
 if __name__ == "__main__":
-    OUT_HTML = sys.argv[1] if len(sys.argv) > 1 else sys.exit('usage: project_donut.py OUT_HTML')
-    write_text(OUT_HTML, block())
+    try:
+        OUT_HTML = sys.argv[1] if len(sys.argv) > 1 else sys.exit('usage: project_donut.py OUT_HTML')
+        write_text(OUT_HTML, block())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        sys.exit(f"project_donut: {type(error).__name__}: {error}")
