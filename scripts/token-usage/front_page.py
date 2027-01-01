@@ -11,6 +11,7 @@ import csv
 import datetime
 import html
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -34,6 +35,17 @@ KINDS = [("cache_read", "Cache re-read", "Context the model had already seen, se
 def day(iso):
     d = datetime.date.fromisoformat(iso[:10])
     return f"{d.day} {d:%b}"
+
+
+def count(value):
+    """Parse a token count from CSV, refusing values that are not finite numbers."""
+    try:
+        n = float(value or 0)
+        if not math.isfinite(n):
+            raise ValueError
+        return int(n)
+    except (ValueError, OverflowError, TypeError):
+        raise ValueError(f"not a finite token count: {value!r}") from None
 
 
 def big(n):
@@ -64,7 +76,7 @@ OTHER_COLUMNS = ("tokens_devin", "tokens_gemini", "tokens_grok", "tokens_subq", 
 def other_tokens(path):
     """Tokens of the providers that have no row of their own on this page."""
     with check_input(path).open(encoding="utf-8", newline="") as f:
-        return sum(int(float(r.get(c) or 0)) for r in csv.DictReader(f) for c in OTHER_COLUMNS)
+        return sum(count(r.get(c)) for r in csv.DictReader(f) for c in OTHER_COLUMNS)
 
 
 def seal_line():
@@ -93,7 +105,7 @@ def deepseek_days(path, column="tokens_deepseek"):
     out = {}
     with check_input(path).open(encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
-            n = int(float(r[column] or 0))
+            n = count(r[column])
             if n:
                 out[r["date"]] = n
     return out
@@ -116,8 +128,8 @@ def weekly_totals(path, claude_from="0000"):
         monday = date - datetime.timedelta(days=date.weekday())
         w = weeks.setdefault(monday, dict.fromkeys([k for k, _, _ in WEEK_COLUMNS] + ["others"], 0))
         for key, _, col in WEEK_COLUMNS:
-            w[key] += int(float(r.get(col) or 0))
-        w["others"] += sum(int(float(r.get(col) or 0)) for col in OTHER_COLUMNS)
+            w[key] += count(r.get(col))
+        w["others"] += sum(count(r.get(col)) for col in OTHER_COLUMNS)
         days[monday] = days.get(monday, 0) + 1
         u = unmeasured.setdefault(monday, {"claude": 0, "codex": 0})
         for key, status in (("claude", "claude_token_status"), ("codex", "codex_token_status")):
@@ -135,7 +147,7 @@ def weekly_totals(path, claude_from="0000"):
         out.append({"week": monday.isoformat(), **v, "gap": monday in gaps or not present,
                     "unmeasured": {k: not present or unmeasured[monday][k] == days[monday] for k in ("claude", "codex")}})
         monday += datetime.timedelta(days=7)
-    early = sum(int(float(r.get("tokens_claude") or 0)) for r in rows if r["date"] < claude_from)
+    early = sum(count(r.get("tokens_claude")) for r in rows if r["date"] < claude_from)
     return {"weeks": out, "last_date": last_date.isoformat(), "claude_early": early,
             "gaps": any(w["gap"] for w in out)}
 
