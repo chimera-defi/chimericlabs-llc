@@ -37,6 +37,9 @@ def git(repo, *args):
 def resolves(repo, rev):
     return subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", rev + "^{commit}"],
                           capture_output=True, text=True).returncode == 0
+def has(repo, rev, path):
+    return subprocess.run(["git", "-C", repo, "cat-file", "-e", f"{rev}:{path}"],
+                          capture_output=True).returncode == 0
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -276,7 +279,10 @@ def main():
     waived = [m.strip().lower() for m in re.findall(r"removes:\s*(.+)", git(a.repo, "log", "--format=%B", f"{a.base}..{a.head}"))]
     out = []
     for path in changed:
-        base, head = parse(a.repo, a.base, path), parse(a.repo, a.head, path)
+        if not has(a.repo, a.base, path):
+            continue  # added since the base has nothing to lose
+        base = parse(a.repo, a.base, path)
+        head = parse(a.repo, a.head, path) if has(a.repo, a.head, path) else Page()  # a page that is gone loses everything
         external = lambda h: h.lower().startswith(("http", "mailto:")) or (h.startswith("//") and h[2:].lower().split("/", 1)[0] not in ("chimericlabs.xyz", "www.chimericlabs.xyz"))
         linked = {norm(t) for h, t in head.links if t and not external(h)}
         gone = sorted(base.titles - head.titles)
