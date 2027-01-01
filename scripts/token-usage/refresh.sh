@@ -11,8 +11,8 @@ PAGE="$SRC/dashboard-v5-20261031"     # generator: build_v5.py, check_v5.py, han
 QUICK=0; [ "${1:-}" = "--quick" ] && QUICK=1
 for d in "$ACQ" "$PAGE"; do [ -d "$d" ] || { echo "missing $d (set TOKEN_USAGE_SRC)"; exit 1; }; done
 SRCR="$(readlink -f "$SRC")"
-[ "$(readlink -f "$ACQ")" = "$SRCR/dashboard-v3-20261031" ] || { echo "refusing acquisition dir outside TOKEN_USAGE_SRC: $ACQ" >&2; exit 1; }
-[ "$(readlink -f "$PAGE")" = "$SRCR/dashboard-v5-20261031" ] || { echo "refusing generator dir outside TOKEN_USAGE_SRC: $PAGE" >&2; exit 1; }
+[ ! -L "$ACQ" ] && [ "$(readlink -f "$ACQ")" = "$SRCR/dashboard-v3-20261031" ] || { echo "refusing acquisition dir outside TOKEN_USAGE_SRC: $ACQ" >&2; exit 1; }
+[ ! -L "$PAGE" ] && [ "$(readlink -f "$PAGE")" = "$SRCR/dashboard-v5-20261031" ] || { echo "refusing generator dir outside TOKEN_USAGE_SRC: $PAGE" >&2; exit 1; }
 hd="$PAGE/handoff"
 [ ! -L "$hd" ] || { echo "refusing symlinked handoff dir: $hd" >&2; exit 1; }
 pub="$PAGE/public"
