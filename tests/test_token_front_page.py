@@ -111,6 +111,19 @@ class TokenFrontPage(unittest.TestCase):
         last = date.fromisoformat(weekly["last_date"])
         assert 0 <= (last - date.fromisoformat(weekly["weeks"][-1]["week"])).days < 7
 
+    def test_a_missing_week_shows_dashes_not_zero_for_unmeasured_providers(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            daily = Path(tmp) / "daily.csv"
+            daily.write_text("date,tokens_claude,tokens_codex,claude_token_status,codex_token_status\n"
+                             "2026-01-05,100,10,measured,measured\n"
+                             "2026-01-19,200,20,measured,measured\n", encoding="utf-8")
+            weekly = front_page.weekly_totals(daily)
+        missing = next(w for w in weekly["weeks"] if w["week"] == "2026-01-12")
+        assert missing["gap"] and missing["unmeasured"] == {"claude": True, "codex": True}
+        html = front_page.weekly_chart(weekly, "0000")
+        assert '<th scope="row">12 Jan</th><td>–</td><td>–</td>' in html
+
     def test_weekly_gap_sentence_is_omitted_when_there_are_no_gaps(self):
         weekly = front_page.weekly_totals(PAGE.with_name("daily.csv"))
         for w in weekly["weeks"]:
