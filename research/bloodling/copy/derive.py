@@ -35,7 +35,7 @@ def derive(data, need):
         f["rl_" + k] = str(v)
         f["w_rl_" + k] = pct(v, rl["of"])
     rlt = data["rlt"]
-    for k in ("once", "think", "base_think"):
+    for k in ("once", "think", "base_think", "ctrl_once", "ctrl_think"):
         f["rlt_" + k] = str(rlt[k])
         f["w_rlt_" + k] = pct(rlt[k], rlt["of"])
     return f
