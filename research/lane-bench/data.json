@@ -1,10 +1,10 @@
 {
- "window": "7 days from 24 to 30 December 2026",
- "as_of": "2026-12-30",
- "start": "2026-12-24T00:00Z",
- "end": "2026-12-30T23:59Z",
+ "window": "7 days from 25 to 31 December 2026",
+ "as_of": "2026-12-31",
+ "start": "2026-12-25T00:00Z",
+ "end": "2026-12-31T23:59Z",
  "notes": [
-  "The window is 7 days from 24 to 30 December 2026 (UTC). Jobs are counted from their start time.",
+  "The window is 7 days from 25 to 31 December 2026 (UTC). Jobs are counted from their start time.",
   "A build counts once per provider, on the day of its first try. So retries do not lower the landed share.",
   "A good job left usable work. A good build leaves a commit or a named report. A good review or scan leaves a written verdict. A good planning job finishes without failing.",
   "A landed build was merged into the project's main branch.",
@@ -33,46 +33,50 @@
   {
    "provider": "Fireworks",
    "kind": "plan",
-   "jobs": 3566,
-   "good_jobs": 3223,
-   "success_pct": 90.4,
-   "cents_per_good_job": 1.798,
-   "good_jobs_per_running_hour": 5.7,
-   "write_tps": 138.3,
-   "tokens_per_s": 52.9,
+   "jobs": 3612,
+   "good_jobs": 3311,
+   "success_pct": 91.7,
+   "cents_per_good_job": 1.609,
+   "good_jobs_per_running_hour": 5.8,
+   "write_tps": 143.4,
+   "tokens_per_s": 56.2,
    "speed_route": "flex",
-   "speed_runs": 927,
-   "build_briefs": 1532,
-   "build_lands": 776,
-   "land_pct": 50.7,
-   "cents_per_landed_build": 7.47,
+   "speed_runs": 712,
+   "build_briefs": 1538,
+   "build_lands": 787,
+   "land_pct": 51.2,
+   "cents_per_landed_build": 6.77,
    "cost_basis": "floor",
    "verdict": "Keep",
    "about_lowest": false,
    "models": [
     {
      "name": "deepseek-v4.1-flash",
-     "jobs": 3566
+     "jobs": 3612
     }
    ],
    "efforts": [
     {
      "name": "low",
-     "jobs": 3358
+     "jobs": 3560
     },
     {
      "name": "provider default",
-     "jobs": 185
+     "jobs": 36
+    },
+    {
+     "name": "fast",
+     "jobs": 10
     }
    ],
    "speeds": [
     {
      "name": "flex",
-     "jobs": 2760
+     "jobs": 2854
     },
     {
      "name": "standard",
-     "jobs": 505
+     "jobs": 462
     },
     {
      "name": "ultra fast",
@@ -125,26 +129,26 @@
   {
    "provider": "Vercel",
    "kind": "plan",
-   "jobs": 2688,
-   "good_jobs": 2454,
-   "success_pct": 91.3,
-   "cents_per_good_job": 0.665,
+   "jobs": 2626,
+   "good_jobs": 2410,
+   "success_pct": 91.8,
+   "cents_per_good_job": 0.673,
    "good_jobs_per_running_hour": 6.2,
-   "write_tps": 164.8,
+   "write_tps": 143.1,
    "tokens_per_s": 51.8,
    "speed_route": "regular",
-   "speed_runs": 1344,
-   "build_briefs": 1101,
-   "build_lands": 605,
-   "land_pct": 55.0,
-   "cents_per_landed_build": 2.7,
+   "speed_runs": 1212,
+   "build_briefs": 1086,
+   "build_lands": 596,
+   "land_pct": 54.9,
+   "cents_per_landed_build": 2.72,
    "cost_basis": "floor",
    "verdict": "Keep",
    "about_lowest": false,
    "models": [
     {
      "name": "deepseek-v4.1-flash",
-     "jobs": 2687
+     "jobs": 2625
     },
     {
      "name": "intellect-4-free",
@@ -154,59 +158,75 @@
    "efforts": [
     {
      "name": "low",
-     "jobs": 2640
+     "jobs": 2583
     },
     {
      "name": "provider default",
-     "jobs": 37
+     "jobs": 32
+    },
+    {
+     "name": "fast",
+     "jobs": 2
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 2640
+     "jobs": 2583
+    },
+    {
+     "name": "fast",
+     "jobs": 2
     }
    ]
   },
   {
    "provider": "Command Code",
    "kind": "plan",
-   "jobs": 1178,
-   "good_jobs": 1092,
-   "success_pct": 92.7,
-   "cents_per_good_job": 0.376,
+   "jobs": 1414,
+   "good_jobs": 1300,
+   "success_pct": 91.9,
+   "cents_per_good_job": 0.365,
    "good_jobs_per_running_hour": 5.4,
-   "write_tps": 107.8,
-   "tokens_per_s": 49.2,
+   "write_tps": 116.8,
+   "tokens_per_s": 53.0,
    "speed_route": "regular",
-   "speed_runs": 240,
-   "build_briefs": 479,
-   "build_lands": 217,
-   "land_pct": 45.3,
-   "cents_per_landed_build": 1.89,
+   "speed_runs": 271,
+   "build_briefs": 600,
+   "build_lands": 271,
+   "land_pct": 45.2,
+   "cents_per_landed_build": 1.75,
    "cost_basis": "even",
    "verdict": "Keep",
    "about_lowest": false,
    "models": [
     {
      "name": "deepseek-v4.1-flash",
-     "jobs": 1178
+     "jobs": 1414
     }
    ],
    "efforts": [
     {
      "name": "low",
-     "jobs": 1153
+     "jobs": 1380
     },
     {
      "name": "provider default",
      "jobs": 25
+    },
+    {
+     "name": "fast",
+     "jobs": 9
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 1153
+     "jobs": 1380
+    },
+    {
+     "name": "fast",
+     "jobs": 9
     }
    ]
   },
@@ -255,32 +275,36 @@
   {
    "provider": "OMP",
    "kind": "plan",
-   "jobs": 1609,
-   "good_jobs": 1509,
-   "success_pct": 93.8,
-   "cents_per_good_job": 0.365,
-   "good_jobs_per_running_hour": 6.7,
+   "jobs": 2606,
+   "good_jobs": 2437,
+   "success_pct": 93.5,
+   "cents_per_good_job": 0.311,
+   "good_jobs_per_running_hour": 6.8,
    "write_tps": 470.3,
-   "tokens_per_s": 98.6,
+   "tokens_per_s": 115.1,
    "speed_route": "regular",
-   "speed_runs": 367,
-   "build_briefs": 670,
-   "build_lands": 273,
-   "land_pct": 40.7,
-   "cents_per_landed_build": 2.02,
+   "speed_runs": 509,
+   "build_briefs": 1151,
+   "build_lands": 499,
+   "land_pct": 43.4,
+   "cents_per_landed_build": 1.52,
    "cost_basis": "used",
    "verdict": "Keep",
-   "about_lowest": false,
+   "about_lowest": true,
    "models": [
     {
      "name": "deepseek-v4.1-flash",
-     "jobs": 1609
+     "jobs": 2606
     }
    ],
    "efforts": [
     {
      "name": "low",
-     "jobs": 1595
+     "jobs": 2567
+    },
+    {
+     "name": "fast",
+     "jobs": 25
     },
     {
      "name": "provider default",
@@ -290,11 +314,11 @@
    "speeds": [
     {
      "name": "standard",
-     "jobs": 1594
+     "jobs": 2566
     },
     {
      "name": "fast",
-     "jobs": 1
+     "jobs": 26
     }
    ]
   },
@@ -343,62 +367,54 @@
   {
    "provider": "Devin",
    "kind": "plan",
-   "jobs": 1134,
-   "good_jobs": 891,
-   "success_pct": 78.6,
-   "cents_per_good_job": 0.845,
-   "good_jobs_per_running_hour": 4.1,
+   "jobs": 1362,
+   "good_jobs": 1040,
+   "success_pct": 76.4,
+   "cents_per_good_job": 0.724,
+   "good_jobs_per_running_hour": 4.3,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 546,
-   "build_lands": 216,
-   "land_pct": 39.6,
-   "cents_per_landed_build": 3.49,
+   "build_briefs": 735,
+   "build_lands": 272,
+   "land_pct": 37.0,
+   "cents_per_landed_build": 2.77,
    "cost_basis": "floor",
    "verdict": "Keep",
    "about_lowest": false,
    "models": [
     {
      "name": "claude-haiku-5-5-medium",
-     "jobs": 674
+     "jobs": 885
     },
     {
      "name": "swe-2-1-max",
-     "jobs": 365
+     "jobs": 409
     },
     {
      "name": "swe-2-1",
-     "jobs": 90
-    },
-    {
-     "name": "deepseek-v4.1-flash",
-     "jobs": 5
+     "jobs": 68
     }
    ],
    "efforts": [
     {
      "name": "medium",
-     "jobs": 666
+     "jobs": 877
     },
     {
      "name": "max",
-     "jobs": 346
+     "jobs": 399
     },
     {
      "name": "provider default",
-     "jobs": 99
+     "jobs": 77
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 1105
-    },
-    {
-     "name": "flex",
-     "jobs": 4
+     "jobs": 1351
     },
     {
      "name": "fast",
@@ -409,18 +425,18 @@
   {
    "provider": "Grok",
    "kind": "plan",
-   "jobs": 31,
+   "jobs": 36,
    "good_jobs": 10,
-   "success_pct": 32.3,
+   "success_pct": 27.8,
    "cents_per_good_job": null,
    "good_jobs_per_running_hour": 3.2,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 21,
+   "build_briefs": 25,
    "build_lands": 2,
-   "land_pct": 9.5,
+   "land_pct": 8.0,
    "cents_per_landed_build": null,
    "cost_basis": null,
    "verdict": "Drop",
@@ -428,35 +444,35 @@
    "models": [
     {
      "name": "grok",
-     "jobs": 10
+     "jobs": 12
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 31
+     "jobs": 36
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 31
+     "jobs": 36
     }
    ]
   },
   {
-   "provider": "DeepSeek paid (Zen)",
+   "provider": "Savant + SubQ",
    "kind": "pay as you go",
-   "jobs": 11,
-   "good_jobs": 0,
-   "success_pct": 0.0,
+   "jobs": 93,
+   "good_jobs": 92,
+   "success_pct": 98.9,
    "cents_per_good_job": null,
-   "good_jobs_per_running_hour": 0.0,
+   "good_jobs_per_running_hour": 70.1,
    "write_tps": null,
-   "tokens_per_s": null,
-   "speed_route": null,
-   "speed_runs": 0,
-   "build_briefs": 2,
+   "tokens_per_s": 260.3,
+   "speed_route": "regular",
+   "speed_runs": 62,
+   "build_briefs": 0,
    "build_lands": 0,
    "land_pct": null,
    "cents_per_landed_build": null,
@@ -465,130 +481,84 @@
    "about_lowest": false,
    "models": [
     {
-     "name": "deepseek-v4.1-flash",
-     "jobs": 11
-    }
-   ],
-   "efforts": [
-    {
-     "name": "provider default",
-     "jobs": 7
-    },
-    {
-     "name": "low",
-     "jobs": 4
-    }
-   ],
-   "speeds": [
-    {
-     "name": "standard",
-     "jobs": 11
-    }
-   ]
-  },
-  {
-   "provider": "Savant + SubQ",
-   "kind": "pay as you go",
-   "jobs": 125,
-   "good_jobs": 100,
-   "success_pct": 80.0,
-   "cents_per_good_job": null,
-   "good_jobs_per_running_hour": 42.9,
-   "write_tps": null,
-   "tokens_per_s": 256.2,
-   "speed_route": "regular",
-   "speed_runs": 78,
-   "build_briefs": 10,
-   "build_lands": 0,
-   "land_pct": 0.0,
-   "cents_per_landed_build": null,
-   "cost_basis": null,
-   "verdict": "Drop",
-   "about_lowest": false,
-   "models": [
-    {
      "name": "subq-plain",
-     "jobs": 76
-    },
-    {
-     "name": "subq-savant-1.4",
-     "jobs": 24
+     "jobs": 62
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 124
+     "jobs": 92
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 101
+     "jobs": 85
     },
     {
      "name": "fast",
-     "jobs": 4
+     "jobs": 7
     }
    ]
   },
   {
    "provider": "Hamster",
    "kind": "trial credit",
-   "jobs": 684,
-   "good_jobs": 589,
-   "success_pct": 86.1,
-   "cents_per_good_job": 4.207,
-   "good_jobs_per_running_hour": 17.2,
+   "jobs": 757,
+   "good_jobs": 661,
+   "success_pct": 87.3,
+   "cents_per_good_job": 3.887,
+   "good_jobs_per_running_hour": 17.8,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 66,
+   "build_briefs": 64,
    "build_lands": 1,
-   "land_pct": 1.5,
-   "cents_per_landed_build": 2271.57,
+   "land_pct": 1.6,
+   "cents_per_landed_build": 2378.62,
    "cost_basis": null,
    "verdict": "Drop",
    "about_lowest": false,
    "models": [
     {
      "name": "particle-1",
-     "jobs": 684
+     "jobs": 757
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 680
+     "jobs": 754
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 626
+     "jobs": 685
     },
     {
      "name": "fast",
-     "jobs": 54
+     "jobs": 69
     }
    ]
   },
   {
    "provider": "Prime Free",
    "kind": "free",
-   "jobs": 2547,
-   "good_jobs": 2068,
+   "jobs": 2878,
+   "good_jobs": 2337,
    "success_pct": 81.2,
    "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 3.9,
+   "good_jobs_per_running_hour": 4.0,
    "write_tps": 196.0,
    "tokens_per_s": 78.0,
    "speed_route": "regular",
-   "speed_runs": 696,
-   "build_briefs": 936,
-   "build_lands": 480,
-   "land_pct": 51.3,
+   "speed_runs": 651,
+   "build_briefs": 1067,
+   "build_lands": 548,
+   "land_pct": 51.4,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Keep",
@@ -596,7 +566,7 @@
    "models": [
     {
      "name": "intellect-4-free",
-     "jobs": 2544
+     "jobs": 2875
     },
     {
      "name": "deepseek-v4.1-flash",
@@ -610,17 +580,17 @@
    "efforts": [
     {
      "name": "low",
-     "jobs": 2447
+     "jobs": 2774
     },
     {
      "name": "provider default",
-     "jobs": 71
+     "jobs": 90
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 2465
+     "jobs": 2819
     },
     {
      "name": "fast",
@@ -635,18 +605,18 @@
   {
    "provider": "OpenCode Free",
    "kind": "free",
-   "jobs": 482,
-   "good_jobs": 305,
-   "success_pct": 63.3,
+   "jobs": 350,
+   "good_jobs": 235,
+   "success_pct": 67.1,
    "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 5.7,
+   "good_jobs_per_running_hour": 6.1,
    "write_tps": null,
    "tokens_per_s": 66.0,
    "speed_route": "regular",
-   "speed_runs": 181,
-   "build_briefs": 176,
-   "build_lands": 75,
-   "land_pct": 42.6,
+   "speed_runs": 96,
+   "build_briefs": 130,
+   "build_lands": 58,
+   "land_pct": 44.6,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Keep",
@@ -654,45 +624,41 @@
    "models": [
     {
      "name": "deepseek-v4.1-flash",
-     "jobs": 482
+     "jobs": 350
     }
    ],
    "efforts": [
     {
      "name": "low",
-     "jobs": 249
+     "jobs": 251
     },
     {
      "name": "provider default",
-     "jobs": 230
+     "jobs": 99
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 462
-    },
-    {
-     "name": "flex",
-     "jobs": 1
+     "jobs": 337
     }
    ]
   },
   {
    "provider": "Hy4 Free",
    "kind": "free",
-   "jobs": 92,
+   "jobs": 95,
    "good_jobs": 60,
-   "success_pct": 65.2,
+   "success_pct": 63.2,
    "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 4.5,
+   "good_jobs_per_running_hour": 4.4,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 29,
+   "build_briefs": 32,
    "build_lands": 11,
-   "land_pct": 37.9,
+   "land_pct": 34.4,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Keep",
@@ -700,79 +666,37 @@
    "models": [
     {
      "name": "hy4-flash-free",
-     "jobs": 92
+     "jobs": 95
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 92
+     "jobs": 95
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 86
-    }
-   ]
-  },
-  {
-   "provider": "FlyRouter Free",
-   "kind": "free",
-   "jobs": 13,
-   "good_jobs": 5,
-   "success_pct": 38.5,
-   "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 6.7,
-   "write_tps": null,
-   "tokens_per_s": null,
-   "speed_route": null,
-   "speed_runs": 0,
-   "build_briefs": 4,
-   "build_lands": 1,
-   "land_pct": null,
-   "cents_per_landed_build": 0.0,
-   "cost_basis": null,
-   "verdict": "Not judged",
-   "about_lowest": false,
-   "models": [
-    {
-     "name": "deepseek-v4.1-flash",
-     "jobs": 12
-    },
-    {
-     "name": "subq-savant-1.4",
-     "jobs": 1
-    }
-   ],
-   "efforts": [
-    {
-     "name": "provider default",
-     "jobs": 13
-    }
-   ],
-   "speeds": [
-    {
-     "name": "standard",
-     "jobs": 7
+     "jobs": 89
     }
    ]
   },
   {
    "provider": "MiMo Free",
    "kind": "free",
-   "jobs": 31,
+   "jobs": 32,
    "good_jobs": 16,
-   "success_pct": 51.6,
+   "success_pct": 50.0,
    "cents_per_good_job": 0.0,
    "good_jobs_per_running_hour": 1.9,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 12,
+   "build_briefs": 13,
    "build_lands": 2,
-   "land_pct": 16.7,
+   "land_pct": 15.4,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Drop",
@@ -780,37 +704,37 @@
    "models": [
     {
      "name": "mimo-v2.6-flash-free",
-     "jobs": 31
+     "jobs": 32
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 31
+     "jobs": 32
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 28
+     "jobs": 29
     }
    ]
   },
   {
    "provider": "Muse Ember Free",
    "kind": "free",
-   "jobs": 32,
-   "good_jobs": 22,
-   "success_pct": 68.8,
+   "jobs": 57,
+   "good_jobs": 43,
+   "success_pct": 75.4,
    "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 5.2,
+   "good_jobs_per_running_hour": 6.3,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 28,
-   "build_lands": 13,
-   "land_pct": 46.4,
+   "build_briefs": 51,
+   "build_lands": 32,
+   "land_pct": 62.7,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Keep",
@@ -818,37 +742,37 @@
    "models": [
     {
      "name": "muse-ember-1.1-free",
-     "jobs": 32
+     "jobs": 57
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 32
+     "jobs": 57
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 32
+     "jobs": 57
     }
    ]
   },
   {
    "provider": "Nemotron Free",
    "kind": "free",
-   "jobs": 20,
-   "good_jobs": 11,
-   "success_pct": 55.0,
+   "jobs": 25,
+   "good_jobs": 15,
+   "success_pct": 60.0,
    "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 1.8,
+   "good_jobs_per_running_hour": 2.1,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 16,
-   "build_lands": 4,
-   "land_pct": 25.0,
+   "build_briefs": 21,
+   "build_lands": 7,
+   "land_pct": 33.3,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Keep",
@@ -856,37 +780,37 @@
    "models": [
     {
      "name": "nemotron-3.5-lightning-free",
-     "jobs": 20
+     "jobs": 25
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 20
+     "jobs": 25
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 20
+     "jobs": 25
     }
    ]
   },
   {
    "provider": "Iceman Free",
    "kind": "free",
-   "jobs": 66,
-   "good_jobs": 51,
-   "success_pct": 77.3,
+   "jobs": 84,
+   "good_jobs": 66,
+   "success_pct": 78.6,
    "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 2.6,
-   "write_tps": null,
+   "good_jobs_per_running_hour": 2.7,
+   "write_tps": 58.7,
    "tokens_per_s": 45.0,
    "speed_route": "regular",
-   "speed_runs": 20,
-   "build_briefs": 52,
-   "build_lands": 21,
-   "land_pct": 40.4,
+   "speed_runs": 24,
+   "build_briefs": 69,
+   "build_lands": 31,
+   "land_pct": 44.9,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Keep",
@@ -894,37 +818,37 @@
    "models": [
     {
      "name": "iceman-free",
-     "jobs": 66
+     "jobs": 84
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 66
+     "jobs": 84
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 66
+     "jobs": 84
     }
    ]
   },
   {
    "provider": "Flint Free",
    "kind": "free",
-   "jobs": 16,
-   "good_jobs": 7,
-   "success_pct": 43.8,
+   "jobs": 25,
+   "good_jobs": 15,
+   "success_pct": 60.0,
    "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 1.2,
+   "good_jobs_per_running_hour": 1.6,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 15,
-   "build_lands": 4,
-   "land_pct": 26.7,
+   "build_briefs": 24,
+   "build_lands": 12,
+   "land_pct": 50.0,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Keep",
@@ -932,37 +856,37 @@
    "models": [
     {
      "name": "flint-v1.1-free",
-     "jobs": 16
+     "jobs": 25
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 16
+     "jobs": 25
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 16
+     "jobs": 25
     }
    ]
   },
   {
    "provider": "Nemotron Super Free",
    "kind": "free",
-   "jobs": 16,
-   "good_jobs": 10,
-   "success_pct": 62.5,
+   "jobs": 31,
+   "good_jobs": 23,
+   "success_pct": 74.2,
    "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 3.1,
+   "good_jobs_per_running_hour": 3.6,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 13,
-   "build_lands": 6,
-   "land_pct": 46.2,
+   "build_briefs": 26,
+   "build_lands": 14,
+   "land_pct": 53.8,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Keep",
@@ -970,37 +894,37 @@
    "models": [
     {
      "name": "nemotron-3.5-super-vl-free",
-     "jobs": 16
+     "jobs": 31
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 16
+     "jobs": 31
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 16
+     "jobs": 31
     }
    ]
   },
   {
    "provider": "Big Pickle Free",
    "kind": "free",
-   "jobs": 15,
-   "good_jobs": 8,
-   "success_pct": 53.3,
+   "jobs": 33,
+   "good_jobs": 21,
+   "success_pct": 63.6,
    "cents_per_good_job": 0.0,
-   "good_jobs_per_running_hour": 2.5,
+   "good_jobs_per_running_hour": 2.7,
    "write_tps": null,
    "tokens_per_s": null,
    "speed_route": null,
    "speed_runs": 0,
-   "build_briefs": 14,
-   "build_lands": 6,
-   "land_pct": 42.9,
+   "build_briefs": 28,
+   "build_lands": 14,
+   "land_pct": 50.0,
    "cents_per_landed_build": 0.0,
    "cost_basis": null,
    "verdict": "Keep",
@@ -1008,19 +932,19 @@
    "models": [
     {
      "name": "big-pickle",
-     "jobs": 15
+     "jobs": 33
     }
    ],
    "efforts": [
     {
      "name": "provider default",
-     "jobs": 15
+     "jobs": 33
     }
    ],
    "speeds": [
     {
      "name": "standard",
-     "jobs": 15
+     "jobs": 33
     }
    ]
   }
@@ -1043,13 +967,13 @@
    "provider": "OMP",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 367,
-   "median_tps": 98.6,
-   "p90_tps": 213.1,
-   "write_n": 357,
+   "n": 509,
+   "median_tps": 115.1,
+   "p90_tps": 231.8,
+   "write_n": 488,
    "write_tps": 470.3,
    "write_p90": 884.1,
-   "first_token_s": 0.7,
+   "first_token_s": 0.65,
    "main": true
   },
   {
@@ -1082,24 +1006,37 @@
    "provider": "Prime Free",
    "tier": "regular",
    "model": "intellect-4-free",
-   "n": 696,
+   "n": 651,
    "median_tps": 78.0,
    "p90_tps": 133.1,
-   "write_n": 339,
+   "write_n": 346,
    "write_tps": 196.0,
-   "write_p90": 221.8,
-   "first_token_s": 0.41,
+   "write_p90": 228.2,
+   "first_token_s": 0.39,
+   "main": true
+  },
+  {
+   "provider": "Fireworks",
+   "tier": "flex",
+   "model": "deepseek-v4.1-flash",
+   "n": 712,
+   "median_tps": 56.2,
+   "p90_tps": 98.1,
+   "write_n": 489,
+   "write_tps": 143.4,
+   "write_p90": 312.9,
+   "first_token_s": 1.51,
    "main": true
   },
   {
    "provider": "Vercel",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 1344,
+   "n": 1212,
    "median_tps": 51.8,
    "p90_tps": 131.5,
-   "write_n": 533,
-   "write_tps": 164.8,
+   "write_n": 474,
+   "write_tps": 143.1,
    "write_p90": 238.9,
    "first_token_s": 0.39,
    "main": true
@@ -1108,49 +1045,49 @@
    "provider": "Fireworks",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 219,
+   "n": 182,
    "median_tps": 51.8,
    "p90_tps": 94.5,
-   "write_n": 73,
+   "write_n": 56,
    "write_tps": 138.6,
    "write_p90": 199.7,
    "first_token_s": 0.95,
    "main": false
   },
   {
-   "provider": "Fireworks",
-   "tier": "flex",
-   "model": "deepseek-v4.1-flash",
-   "n": 927,
-   "median_tps": 52.9,
-   "p90_tps": 96.7,
-   "write_n": 548,
-   "write_tps": 138.3,
-   "write_p90": 298.5,
-   "first_token_s": 1.54,
-   "main": true
-  },
-  {
    "provider": "Command Code",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 240,
-   "median_tps": 49.2,
-   "p90_tps": 72.7,
-   "write_n": 230,
-   "write_tps": 107.8,
+   "n": 271,
+   "median_tps": 53.0,
+   "p90_tps": 76.9,
+   "write_n": 258,
+   "write_tps": 116.8,
    "write_p90": 154.4,
-   "first_token_s": 1.82,
+   "first_token_s": 1.73,
+   "main": true
+  },
+  {
+   "provider": "Iceman Free",
+   "tier": "regular",
+   "model": "iceman-free",
+   "n": 24,
+   "median_tps": 45.0,
+   "p90_tps": 47.7,
+   "write_n": 22,
+   "write_tps": 58.7,
+   "write_p90": 64.3,
+   "first_token_s": 4.57,
    "main": true
   },
   {
    "provider": "Savant + SubQ",
    "tier": "regular",
    "model": "subq-plain",
-   "n": 78,
-   "median_tps": 256.2,
+   "n": 62,
+   "median_tps": 260.3,
    "p90_tps": 280.5,
-   "write_n": 2,
+   "write_n": 0,
    "write_tps": null,
    "write_p90": null,
    "first_token_s": null,
@@ -1160,23 +1097,10 @@
    "provider": "OpenCode Free",
    "tier": "regular",
    "model": "deepseek-v4.1-flash",
-   "n": 181,
+   "n": 96,
    "median_tps": 66.0,
-   "p90_tps": 111.4,
-   "write_n": 14,
-   "write_tps": null,
-   "write_p90": null,
-   "first_token_s": null,
-   "main": true
-  },
-  {
-   "provider": "Iceman Free",
-   "tier": "regular",
-   "model": "iceman-free",
-   "n": 20,
-   "median_tps": 45.0,
-   "p90_tps": 47.7,
-   "write_n": 18,
+   "p90_tps": 109.2,
+   "write_n": 0,
    "write_tps": null,
    "write_p90": null,
    "first_token_s": null,
