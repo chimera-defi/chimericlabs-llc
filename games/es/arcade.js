@@ -125,8 +125,108 @@ self.ES_DICT={
 "Look for the glove on the": "Busca el guante en el",
 "Your bell knocks out": "Tu campana noquea a",
 "Try both samples. Keep the boost at 84% to compare them.": "Prueba las dos muestras. Mantén el impulso en 84% para compararlas.",
-"Play the wave from the film ↗": "Juega la ola de la película ↗"
+"Play the wave from the film ↗": "Juega la ola de la película ↗",
+". Your wave put it there.": ". Tu ola lo puso ahí.",
+"Break the wall": "Rompe el muro",
+". Help the dog through the wall and bring that brick back to change the angle of the next taxi.": ". Ayuda al perro a cruzar el muro y trae ese ladrillo para cambiar el ángulo del próximo taxi.",
+"That ride needs a different file.": "Ese viaje necesita otro archivo.",
+"Finish the crossing and ring the bell first.": "Primero termina el cruce y toca la campana.",
+"Unreachable bell": "Campana inalcanzable",
+"Open a wave or a lit harbour from Low Water.": "Abre una ola o un puerto iluminado de Low Water.",
+"Your wave": "Tu ola",
+"A light pull. Let go early to reach the ferry.": "Un tirón suave. Suelta temprano para llegar al ferry.",
+"The spring is loaded. Give the ferry a head start.": "El resorte está listo. Dale ventaja al ferry.",
+"Enter seven matching digits from the wall. Leading zeroes count.": "Escribe los siete dígitos del muro. Los ceros del principio cuentan.",
+"Choose a valid brick or a completed Light save.": "Elige un ladrillo válido o una partida de Luz terminada.",
+"Drop the press": "Suelta la prensa",
+"The dent you leave is the next game’s ramp.": "La abolladura que dejes será la rampa del próximo juego.",
+"Ride the roof": "Súbete al techo",
+"Open water · 1998": "Mar abierto · 1998",
+"Keep the 18° roof. Choose how fast to leave it.": "Quédate con el techo de 18°. Elige con qué velocidad saltas.",
+"Ring the bell": "Toca la campana",
+"Outer bay · 2026": "Bahía Exterior · 2026",
+"The whale sent a 762 mm wave. Strike on the rise.": "La ballena mandó una ola de 762 mm. Golpea cuando suba.",
+"Launch Mabel": "Lanza a Mabel",
+"The wave loads the plank. Mabel’s landing breaks a brick.": "La ola carga la tabla. Mabel cae y rompe un ladrillo.",
+"Try the wall": "Prueba el muro",
+"Mabel knocked out L4. Find a way through.": "Mabel tiró el L4. Busca por dónde pasar.",
+"Steer through the holes in the wall. Watch for L4.": "Pasa por los huecos del muro. Busca el L4.",
+"Try the jump": "Prueba el salto",
+"Your ride opened L6. Take the last jump through L4.": "Tu viaje abrió el L6. Da el último salto por el L4.",
+"Slide the brick": "Desliza el ladrillo",
+"The dog brought back L4. Drop it into the slot.": "El perro trajo el L4. Ponlo en la ranura.",
+"The dots mark your first roof. Drop the press at 31°.": "Los puntos marcan tu primer techo. Suelta la prensa a 31°.",
+"This trip needs a successful bell strike. Choose a Light save.": "Este viaje necesita una campana bien tocada. Elige una partida de Luz.",
+"Water": "Agua",
+"Crane": "Grúa",
+"Whale": "Ballena",
+"Bell": "Campana",
+"Wall": "Muro",
+"Rain": "Lluvia",
+"Brick": "Ladrillo",
+"Again": "Otra vez"
 },
-"patterns": []
+"patterns": [
+[
+"^Look for the glove on the right\\. Your wave put it there\\.$",
+"Busca el guante a la derecha. Tu ola lo dejó ahí."
+],
+[
+"^Look for the glove on the left\\. Your wave put it there\\.$",
+"Busca el guante a la izquierda. Tu ola lo dejó ahí."
+],
+[
+"^Watch (\\d+)s$",
+"Ver $1 s"
+],
+[
+"^Your bell knocks out (.+?)\\. Help the dog through the wall and bring that brick back to change the angle of the next taxi\\.$",
+"Tu campana deja fuera a $1. Ayuda al perro a cruzar la pared y trae ese ladrillo de vuelta para cambiar el ángulo del próximo taxi."
+],
+[
+"^(.+?)\\. Help the dog through the wall and bring that brick back to change the angle of the next taxi\\.$",
+"$1. Ayuda al perro a cruzar la pared y trae ese ladrillo de vuelta para cambiar el ángulo del próximo taxi."
+],
+[
+"^Your bell rang at (.+?) ms\\. Try the same wave in three places\\.$",
+"Tu campana sonó a los $1 ms. Prueba la misma ola en tres lugares."
+],
+[
+"^Look for the glove on the (.+?)\\. Your wave put it there\\.$",
+"Busca el guante en $1. Tu ola lo dejó ahí."
+],
+[
+"^(.+?) ms\\. Try the same wave in three places\\.$",
+"$1 ms. Prueba la misma ola en tres lugares."
+],
+[
+"^Insert (.+?) and set the crane to (.+?) degrees$",
+"Inserta $1 y pon la grúa a $2 grados"
+],
+[
+"^(.+?) and set the crane to (.+?) degrees$",
+"$1 y pon la grúa a $2 grados"
+],
+[
+"^(.+?)\\. Your wave put it there\\.$",
+"$1. Tu ola lo dejó ahí."
+],
+[
+"^Jump to (.+?)$",
+"Salta a $1"
+],
+[
+"^(.+?) degrees$",
+"$1 grados"
+],
+[
+"^Watch (.+?)s$",
+"Mira $1s"
+],
+[
+"^Play (.+?)$",
+"Jugar $1"
+]
+]
 };
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target=_blank]');if(a&&a.origin===location.origin&&document.documentElement.lang==='es'){const u=new URL(a.href);u.searchParams.set('lang','es');a.href=u}},true);

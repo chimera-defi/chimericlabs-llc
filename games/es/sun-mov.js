@@ -42,5 +42,10 @@ self.ES_DICT={
 "Pause": "Pausa",
 "Unfold": "Desdoblar"
 },
-"patterns": []
+"patterns": [
+[
+"^Mix · (.+?)%$",
+"Mezcla · $1%"
+]
+]
 };
