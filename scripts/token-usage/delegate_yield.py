@@ -617,6 +617,8 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
     repos = sorted({mapping[p] for p in projects if p in mapping and _safe_repo(mapping[p])})
     list_cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_list.json")
     list_cache = _load_json(list_cache_path)
+    if not isinstance(list_cache, dict):
+        list_cache = {}
     if list_cache.get("ver") != PR_LIST_CACHE_VERSION or list_cache.get("start") != START or not isinstance(list_cache.get("repos"), dict):
         list_cache = {"ver": PR_LIST_CACHE_VERSION, "start": START, "repos": {}}
     repo_cache = list_cache["repos"]
@@ -641,6 +643,8 @@ def prs_into(acc, commits_csv, handoff, id_lane, branch_lane, sha_lane, sha_mode
         todo.append((repo, pr.get("number"), dt, lane, model))
     cache_path = os.path.join(HOME, ".cache", "delegate_yield_pr_commits.json")
     cache = _load_json(cache_path)
+    if not isinstance(cache, dict):
+        cache = {}
     def commits_lane(repo, num):
         if not _safe_repo(repo) or not re.fullmatch(r"\d{1,10}", str(num or "")):
             return None, None, []

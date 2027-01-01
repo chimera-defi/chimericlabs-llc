@@ -150,6 +150,31 @@ class DelegateYieldPass(unittest.TestCase):
             self.assertEqual(acc[("DeepSeek", "", "2026-12-21")]["prs"], 1)
             self.assertNotIn(("DeepSeek", "", "2026-12-14"), acc)
 
+    def test_pr_caches_with_non_object_json_do_not_crash(self):
+        with tempfile.TemporaryDirectory() as t:
+            commits, handoff, home = (os.path.join(t, n) for n in ("commits.csv", "handoff", "home"))
+            os.mkdir(handoff); os.makedirs(os.path.join(home, ".cache"))
+            for name in ("delegate_yield_pr_list.json", "delegate_yield_pr_commits.json"):
+                with open(os.path.join(home, ".cache", name), "w") as fh:
+                    fh.write("[]")
+            write_commits(commits, [commit_row("abcdef123456", "2026-12-15")])
+            with open(os.path.join(handoff, "commits_by_project.csv"), "w", newline="") as fh:
+                csv.writer(fh).writerows([["project", "github_repo"], ["p", "octo/repo"]])
+            pr = {"number": 7, "mergedAt": "2026-12-16T00:00:00Z", "headRefName": "lane/task-swarm", "headRefOid": ""}
+            commit = {"sha": "abcdef1234560000", "commit": {"message": "Co-Authored-By: DeepSeek V4.1 Flash <x@y>",
+                                                             "author": {"name": "a", "email": "a@b"}}}
+            def fake_run(cmd, *args, **kwargs):
+                payload = [pr] if cmd[:3] == ["gh", "pr", "list"] else [commit]
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(payload), stderr="")
+            acc = defaultdict(delegate_yield.blank)
+            with mock.patch.object(delegate_yield, "HOME", home), \
+                    mock.patch.object(delegate_yield.subprocess, "run", side_effect=fake_run):
+                delegate_yield.prs_into(acc, commits, handoff, {}, {}, {})
+            self.assertEqual(acc[("DeepSeek", "DeepSeek V4.1 Flash", "2026-12-14")]["prs"], 1)
+            for name in ("delegate_yield_pr_list.json", "delegate_yield_pr_commits.json"):
+                with open(os.path.join(home, ".cache", name), encoding="utf-8") as fh:
+                    self.assertIsInstance(json.load(fh), dict)
+
     def test_missing_codex_sessions_is_unknown_not_zero(self):
         with tempfile.TemporaryDirectory() as t:
             handoff, home = os.path.join(t, "handoff"), os.path.join(t, "home")
