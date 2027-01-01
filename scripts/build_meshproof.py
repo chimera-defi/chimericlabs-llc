@@ -790,10 +790,12 @@ def lane_findings():
         return 0 if value in ('', '-') else int(value)
     work = {(r.get('lane') or '').strip(): r for r in rows if (r.get('kind') or '').strip() == 'work'}
     review = {(r.get('lane') or '').strip(): r for r in rows if (r.get('kind') or '').strip() == 'rv'}
-    top_lane = max(work, key=lambda lane: num(work[lane], 'landed'))
-    top = work[top_lane]
-    lines = [f'<li>{esc(LANE_LABELS.get(top_lane, top_lane))} landed the most work briefs, {num(top, "landed"):,}. '
-             f'Of its runs that finished, failed or timed out, {(top.get("done_pct") or "").strip()}% finished.</li>']
+    lines = []
+    if work:
+        top_lane = max(work, key=lambda lane: num(work[lane], 'landed'))
+        top = work[top_lane]
+        lines.append(f'<li>{esc(LANE_LABELS.get(top_lane, top_lane))} landed the most work briefs, {num(top, "landed"):,}. '
+                     f'Of its runs that finished, failed or timed out, {(top.get("done_pct") or "").strip()}% finished.</li>')
     free = [work[lane] for lane in ('free', 'hy4free', 'mimofree') if lane in work]
     timeouts = sum(num(r, 'timeouts') for r in free)
     starts = sum(num(r, 'starts') for r in free)

@@ -322,6 +322,8 @@ class ArticleMirror(HTMLParser):
             )
 
     def handle_startendtag(self, tag, attrs):
+        if self.skipping and tag == self.skipping:
+            return
         self.handle_starttag(tag, attrs)
         if tag == "style" and not self.skipping and not self.raw_text:
             self.raw_text = tag
