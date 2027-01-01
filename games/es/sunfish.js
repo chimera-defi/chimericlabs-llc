@@ -16,7 +16,7 @@ self.ES_DICT={
 "Turn until the key glows blue": "Gira hasta que la llave brille azul",
 "Watch the key": "Mira la llave",
 "Still sealed": "Aún sellado",
-"Wind again": "Otra vez el viento",
+"Wind again": "Da cuerda otra vez",
 "Three worlds awake": "Tres mundos despiertos",
 "Hold anywhere, then let go on blue": "Mantén presionado y suelta en azul",
 "Space": "Espacio",
