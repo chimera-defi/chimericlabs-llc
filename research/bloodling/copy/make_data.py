@@ -15,6 +15,7 @@ old = here / "data.json"
 kept = json.loads(check_input(old).read_text()) if old.exists() else {}
 rl = kept.get("rl")
 rlt = kept.get("rlt")
+others = kept.get("others")
 posts = kept.get("posts") or [{"label": x, "url": None} for x in ("Launch post", "Follow-up post", "X article")]
 repo = pathlib.Path(sys.argv[1])
 read = lambda f: (repo / f).read_text()
@@ -97,6 +98,7 @@ data = {
     "rl_started": "28 December",
     "rl": rl,
     "rlt": rlt,
+    "others": others,
     "posts": posts,
     "n": n,
     "passes": passes,
