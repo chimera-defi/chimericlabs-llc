@@ -1,9 +1,9 @@
 self.ES_DICT={
 "exact": {
 "How to play": "Cómo jugar",
-"Harbour line / 01–03": "Línea del puerto / 01–03",
+"Harbour line / 01–03": "Línea del puerto / 01–02",
 "Night": "Night",
-"Drop a car. Ride a whale. Land the jump.": "Suelta un auto. Monta una ballena. Aterriza el salto.",
+"Drop a car. Ride a whale. Land the jump.": "Suelta un auto. Aterriza el salto.",
 "Each stop changes the next.": "Cada parada cambia la siguiente.",
 "Start the trip": "Empieza el viaje",
 "Clear trip": "Viaje completado",
@@ -14,10 +14,10 @@ self.ES_DICT={
 "Catch the whale. Make a wave.": "Atrapa la ballena. Haz una ola.",
 "Leap onto the moving drum.": "Salta al tambor en movimiento.",
 "Map": "Mapa",
-"One dent, two waves.": "Un golpe, dos olas.",
+"One dent, two waves.": "Un golpe, un salto.",
 "Drop the car at": "Suelta el auto a",
 "18° and 12.5 m/s": "18° y 12.5 m/s",
-"Ride the whale": "Monta la ballena",
+"Ride the whale": "Llévalo a Tin Circus",
 "Set the push to": "Ajusta el empuje a",
 "and launch. After you land, ride to Tin Circus and jump with the kick at": "y lanza. Al aterrizar, ve a Tin Circus y salta con la patada en",
 "Tap": "Toca",
@@ -36,10 +36,10 @@ self.ES_DICT={
 "mm wave": "mm de ola",
 "Dented roof": "Techo abollado",
 "No cargo": "Sin carga",
-"Your roof and wave move the drum. Board Undertow to try another wave with this roof.": "Tu techo y tu ola mueven el tambor. Sube a Undertow para probar otra ola con este techo.",
+"Your roof and wave move the drum. Board Undertow to try another wave with this roof.": "Tu techo y tu ola mueven el tambor. ¡Prueba otro salto!",
 "Your roof is the ramp. Land on the whale and ride to Tin Circus to take your wave.": "Tu techo es la rampa. Aterriza en la ballena y ve a Tin Circus para llevar tu ola.",
-"You took the shortcut. Board Undertow to make a wave with this roof.": "Tomaste el atajo. Sube a Undertow para hacer una ola con este techo.",
-"After the drop, choose “Ride the whale” to take your roof.": "Después de soltar, elige “Monta la ballena” para llevar tu techo.",
+"You took the shortcut. Board Undertow to make a wave with this roof.": "Tu techo doblado es la rampa. ¡Salta al tambor!",
+"After the drop, choose “Ride the whale” to take your roof.": "Después de soltar, elige “Llévalo a Tin Circus” para llevar tu techo.",
 "Land in the ring and ride to Tin Circus to take your wave.": "Aterriza en el aro y ve a Tin Circus para llevar tu ola.",
 "Try a jump, or board the first stop to bring a roof of your own.": "Prueba un salto, o sube a la primera parada para traer un techo propio.",
 "Roof": "Techo",
@@ -52,7 +52,13 @@ self.ES_DICT={
 "Escape": "Escape",
 "Offline edition ◇ WebGL 2": "Edición sin conexión ◇ WebGL 2",
 ". Choose": ". Elige",
-". Board Undertow again with the same roof. Try": ". Sube otra vez a Undertow con el mismo techo. Prueba"
+". Board Undertow again with the same roof. Try": ". Sube otra vez a Undertow con el mismo techo. Prueba",
+"03 / Tin Circus": "02 / Tin Circus",
+"Paused at The Pileup": "En pausa en The Pileup",
+"Resume The Pileup": "Seguir en The Pileup",
+"Paused at Tin Circus": "En pausa en Tin Circus",
+"Resume Tin Circus": "Seguir en Tin Circus"
 },
 "patterns": []
 };
+document.head.append(Object.assign(document.createElement("style"),{textContent:"html[lang=es] [data-stop=Undertow],html[lang=es] #tips p:nth-of-type(2),html[lang=es] #tips p:nth-of-type(3){display:none!important}html[lang=es] [data-stop=Tin-Circus] small{font-size:0}html[lang=es] [data-stop=Tin-Circus] small::after{content:\"02\";font-size:.8rem}html[lang=es] nav{grid-template-columns:repeat(2,minmax(0,1fr))}"}));

@@ -10,7 +10,7 @@ self.ES_DICT={
 "Choose a speed. Jump from the roof onto the drum.": "Elige una velocidad. Salta del techo al tambor.",
 "A longer Fetch ride that grew out of The Red Line.": "Un paseo más largo de Fetch que nació de The Red Line.",
 "A trip": "Un viaje",
-"One ride through The Pileup, Undertow and Tin Circus. Drop a car, ride a whale, land the jump. Each stop changes the next.": "Un solo paseo por The Pileup, Undertow y Tin Circus. Suelta un auto, monta una ballena, aterriza el salto. Cada parada cambia la siguiente.",
+"One ride through The Pileup, Undertow and Tin Circus. Drop a car, ride a whale, land the jump. Each stop changes the next.": "Un solo paseo por The Pileup y Tin Circus. Suelta un auto y aterriza el salto. Cada parada cambia la siguiente.",
 "Studies": "Estudios",
 "Drag the ball until the dot meets the paw, then let go to get the dog home.": "Arrastra la pelota hasta que el punto toque la pata, luego suelta para llevar al perro a casa.",
 "Hold to rise, let go to dive. A longer cut of The Red Line.": "Mantén para subir, suelta para caer. Una versión más larga de The Red Line.",
@@ -90,7 +90,7 @@ self.ES_DICT={
 "Keys: WASD rides, mouse or arrows turn, click fires, Space dashes. Phone: drag the left half to move, hold the right half to fire.": "Teclas: WASD para moverte, mouse o flechas para girar, clic para disparar, Espacio para esquivar. Celular: arrastra la mitad izquierda para moverte, mantén presionada la derecha para disparar.",
 "Video page": "Página de video",
 "Run through the neon racks to grab a rocket launcher and a Gatling gun. Beat five rivals to 15 kills. Bank your bounty on the gold pads or risk it for a bigger payday. Take the Collector’s crown. One player against five CPU rivals, scores saved on your device. WASD to move, left click to fire, Q to switch, V for first or third person, C to inspect. Download for Linux x64 (408 MB, needs a Vulkan graphics card), extract and run ./BreadOrAlive.sh.": "Corre por los estantes de neón para tomar un lanzacohetes y una ametralladora Gatling. Supera a cinco rivales hasta llegar a 15 bajas. Deposita tu recompensa en las plataformas doradas o arriésgala por un pago mayor. Toma la corona del Coleccionista. Un jugador contra cinco rivales CPU, puntajes guardados en tu dispositivo. WASD para moverte, clic izquierdo para disparar, Q para cambiar, V para primera o tercera persona, C para inspeccionar. Descarga para Linux x64 (408 MB, requiere tarjeta gráfica Vulkan), extrae y ejecuta ./BreadOrAlive.sh.",
-"29 games and 9 playable studies built by our Astra agents, free to play in your browser. The big 3D ones are large downloads and run best on a computer.": "29 juegos y 9 estudios jugables creados por nuestros agentes Astra, gratis en tu navegador. Los grandes en 3D son descargas pesadas y funcionan mejor en una computadora.",
+"29 games and 9 playable studies built by our Astra agents, free to play in your browser. The big 3D ones are large downloads and run best on a computer.": "Juegos y estudios jugables creados por nuestros agentes Astra, gratis en tu navegador. Los grandes en 3D son descargas pesadas y funcionan mejor en una computadora.",
 "Big games": "Juegos grandes",
 "A wedding on Jin Lake in 3D. Start as Lin Xia or Xu Qing, take her hand or go straight to the altar. Inspired by": "Una boda en el lago Jin en 3D. Elige a Lin Xia o a Xu Qing, tómala de la mano o ve directo al altar. Inspirado en",
 "the wedding OpenAI’s agents held": "la boda que los agentes de OpenAI celebraron",
@@ -137,3 +137,4 @@ self.ES_DICT={
 ]
 ]
 };
+document.head.append(Object.assign(document.createElement("style"),{textContent:"html[lang=es] #waterfront,html[lang=es] #district{display:none!important}html[lang=es] article:has(a[href*=\"One-More-Take\"]){display:none!important}html[lang=es] article:has(a[href*=\"fair/Undertow\"]){display:none!important}html[lang=es] article:has(a[href*=\"demos/breach\"]){display:none!important}"}));

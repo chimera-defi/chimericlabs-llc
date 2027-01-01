@@ -11,7 +11,7 @@ self.ES_DICT={
 "Race the studios ↗": "Corre contra los estudios ↗",
 "03 / The last bell": "03 / La última campana",
 "The collection": "La colección",
-"12 games · Pick a scene": "12 juegos · Elige una escena",
+"12 games · Pick a scene": "11 juegos · Elige una escena",
 "Where next?": "¿A dónde ahora?",
 "At the bridge": "En el puente",
 "The bridge is opening. Your wave lifts the tug under five falling ducks.": "El puente se está abriendo. Tu ola levanta al remolcador bajo cinco patos que caen.",
@@ -157,7 +157,6 @@ self.ES_DICT={
 "The dog brought back L4. Drop it into the slot.": "El perro trajo el L4. Ponlo en la ranura.",
 "The dots mark your first roof. Drop the press at 31°.": "Los puntos marcan tu primer techo. Suelta la prensa a 31°.",
 "This trip needs a successful bell strike. Choose a Light save.": "Este viaje necesita una campana bien tocada. Elige una partida de Luz.",
-"Water": "Agua",
 "Crane": "Grúa",
 "Whale": "Ballena",
 "Bell": "Campana",
@@ -230,3 +229,5 @@ self.ES_DICT={
 ]
 };
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target=_blank]');if(a&&a.origin===location.origin&&document.documentElement.lang==='es'){const u=new URL(a.href);u.searchParams.set('lang','es');a.href=u}},true);
+document.head.append(Object.assign(document.createElement("style"),{textContent:"html[lang=es] #shelf [data-game=take]{display:none!important}"}));
+{const f=()=>{if(document.documentElement.lang==='es'&&location.hash==='#take')location.hash='water'};addEventListener('hashchange',f);document.addEventListener('DOMContentLoaded',f)}

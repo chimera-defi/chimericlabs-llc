@@ -110,3 +110,4 @@ self.ES_DICT={
 ]
 ]
 };
+document.head.append(Object.assign(document.createElement("style"),{textContent:"html[lang=es] #ferry{display:none!important}"}));
