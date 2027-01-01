@@ -53,6 +53,7 @@ const tr=s=>{
  m=o===undefined?s:s.match(/^\s*/)[0]+o+s.match(/\s*$/)[0];
  if(memo.size<6000)memo.set(s,m);return m;
 };
+self.ES_TR=tr;
 for(const C of [self.CanvasRenderingContext2D,self.OffscreenCanvasRenderingContext2D]){if(!C)continue;for(const n of ['fillText','strokeText','measureText']){const f=C.prototype[n];C.prototype[n]=function(s,...a){return f.call(this,tr(String(s)),...a)}}}
 const ATT=['title','aria-label','placeholder','alt'];
 const walk=n=>{

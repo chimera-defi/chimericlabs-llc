@@ -29,11 +29,11 @@ self.ES_DICT={
 "Light": "Luz",
 "Rewind": "Rebobinar",
 "Pause": "Pausa",
-"Cut the outer line and the 21 white apertures. Leave the yellow windows intact.": "Corta la línea exterior y las 21 aberturas blancas. No cortes las ventanas amarillas.",
 "Fold at the dashed and dotted joins, M for mountain and V for valley. Make each corner 90 degrees.": "Dobla por las líneas punteadas: M es pliegue hacia arriba y V es pliegue hacia abajo. Haz cada esquina de 90 grados.",
 "Stand it on its base. Try a distant, level light from 45 degrees to each side. Use a white wall behind it.": "Ponlo de pie sobre su base. Prueba una luz lejana y a la misma altura, a 45 grados de cada lado. Usa una pared blanca detrás.",
 "100 mm scale bar / print at actual size": "Regla de 100 mm / imprime en tamaño real",
-"21 white": "21 blancas"
+"THE LANDLORD / ONE SHEET CITY": "EL CASERO / CIUDAD DE UNA HOJA",
+"CUT TEST 01 / 240 mm": "PRUEBA DE CORTE 01 / 240 mm"
 },
 "patterns": [
 [
@@ -49,12 +49,8 @@ self.ES_DICT={
 "Casero $1%"
 ],
 [
-"^Shadow width · City (.+?)% / Landlord (.+?)%$",
-"Ancho de sombra · Ciudad $1% / The Landlord $2%"
-],
-[
-"^(.+?)% / Landlord (.+?)%$",
-"$1% / The Landlord $2%"
+"^Cut the outer line and the (\\d+) white apertures\\. Leave the yellow windows intact\\.$",
+"Corta la línea exterior y las $1 aberturas blancas. No cortes las ventanas amarillas."
 ],
 [
 "^Light (.+?)$",
