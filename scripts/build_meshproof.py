@@ -773,10 +773,12 @@ def lane_bench_rows(kind):
     for r in rows:
         lane = (r.get('lane') or '').strip()
         label = esc(LANE_LABELS.get(lane, lane))
-        starts = int((r.get('starts') or '0').strip())
-        if starts < 20:
+        starts_value = (r.get('starts') or '0').strip()
+        starts = None if starts_value == '-' else int(starts_value)
+        if starts is not None and starts < 20:
             label += ' <span class="small">n &lt; 20</span>'
-        lines.append(f'<tr><th scope="row">{label}</th><td>{starts:,}</td><td>{pct(r.get("done_pct"))}</td>'
+        start_cell = f'{starts:,}' if starts is not None else 'n/a'
+        lines.append(f'<tr><th scope="row">{label}</th><td>{start_cell}</td><td>{pct(r.get("done_pct"))}</td>'
                      f'<td>{pct(r.get("commit_pct"))}</td><td>{integer(r.get("landed"))}</td>'
                      f'<td>{minutes(r.get("median_s"))}</td><td>{minutes(r.get("p90_s"))}</td></tr>')
     return lines
