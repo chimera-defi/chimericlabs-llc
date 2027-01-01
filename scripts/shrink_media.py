@@ -13,6 +13,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 CAP_HD = 1.2e6    # bits/s for 1080p and taller
@@ -37,9 +38,15 @@ def cache_key(path):
 
 
 def copy_into(src, dst):
-    tmp = dst.with_name(dst.name + ".cachetmp")
-    shutil.copyfile(src, tmp)
-    os.replace(tmp, dst)
+    fd, tmp_name = tempfile.mkstemp(dir=dst.parent, prefix=dst.name + ".", suffix=".cachetmp")
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        shutil.copyfile(src, tmp)
+        os.replace(tmp, dst)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def shrink_one(path, site, cache_dir=None):
