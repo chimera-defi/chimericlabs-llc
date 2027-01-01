@@ -958,6 +958,7 @@ self.ES_DICT={
 "Lantern Court": "Patio de los Faroles",
 "This browser has no WebGPU, or the page did not come over https.": "Este navegador no tiene WebGPU, o la página no llegó por https.",
 "The browser found no graphics card that it can use.": "El navegador no encontró ninguna tarjeta gráfica que pueda usar.",
+"Between Our Hands needs WebGPU or WebGL 2. Open the file in a browser with hardware acceleration, or use the Linux edition.": "Between Our Hands necesita WebGPU o WebGL 2. Abre el archivo en un navegador con aceleración de hardware o usa la edición para Linux.",
 "Camera": "Cámara",
 "Lamps": "Lámparas",
 "Unknown view": "Vista desconocida",
