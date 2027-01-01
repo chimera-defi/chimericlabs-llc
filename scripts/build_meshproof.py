@@ -770,7 +770,7 @@ def lane_bench_rows(kind):
     lines = []
     for r in rows:
         lane = (r.get('lane') or '').strip()
-        label = esc(LANE_LABELS[lane])
+        label = esc(LANE_LABELS.get(lane, lane))
         starts = int((r.get('starts') or '0').strip())
         if starts < 20:
             label += ' <span class="small">n &lt; 20</span>'
@@ -790,22 +790,23 @@ def lane_findings():
     review = {(r.get('lane') or '').strip(): r for r in rows if (r.get('kind') or '').strip() == 'rv'}
     top_lane = max(work, key=lambda lane: num(work[lane], 'landed'))
     top = work[top_lane]
-    lines = [f'<li>{esc(LANE_LABELS[top_lane])} landed the most work briefs, {num(top, "landed"):,}. '
+    lines = [f'<li>{esc(LANE_LABELS.get(top_lane, top_lane))} landed the most work briefs, {num(top, "landed"):,}. '
              f'Of its runs that finished, failed or timed out, {(top.get("done_pct") or "").strip()}% finished.</li>']
     free = [work[lane] for lane in ('free', 'hy4free', 'mimofree') if lane in work]
     timeouts = sum(num(r, 'timeouts') for r in free)
     starts = sum(num(r, 'starts') for r in free)
-    lines.append(f'<li>The free lanes timed out on {100 * timeouts / starts:.1f}% of work starts. '
-                 f'That was {timeouts:,} of {starts:,}.</li>')
+    if starts:
+        lines.append(f'<li>The free lanes timed out on {100 * timeouts / starts:.1f}% of work starts. '
+                     f'That was {timeouts:,} of {starts:,}.</li>')
     def quota(lane):
-        w, r = work[lane], review[lane]
+        w, r = work.get(lane, {}), review.get(lane, {})
         return (num(w, 'quota') + num(r, 'quota'), num(w, 'starts') + num(r, 'starts'),
                 num(w, 'starts'), num(r, 'starts'))
-    q, total, ws, rs = quota('grok')
-    starts_text = f'all {q} starts' if q == total else f'{q} of {total:,} starts'
-    lines.append(f'<li>Grok bounced on quota on {starts_text} ({ws:,} work, {rs:,} review).</li>')
-    q, total, ws, rs = quota('devin')
-    lines.append(f'<li>Devin bounced on quota on {q} of {total:,} starts ({ws:,} work, {rs:,} review).</li>')
+    for lane in ('grok', 'devin'):
+        q, total, ws, rs = quota(lane)
+        if total:
+            starts_text = f'all {q} starts' if q == total else f'{q} of {total:,} starts'
+            lines.append(f'<li>{LANE_LABELS[lane]} bounced on quota on {starts_text} ({ws:,} work, {rs:,} review).</li>')
     return lines
 
 
