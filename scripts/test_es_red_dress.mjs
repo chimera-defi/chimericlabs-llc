@@ -7,6 +7,7 @@ import vm from 'node:vm';
 test('Red Dress translates its static and dynamic Spanish strings', () => {
   const ctx = { URLSearchParams, location: { search: '?lang=es', pathname: '/games/play/arcade/Red-Dress.html' }, sessionStorage: { getItem: () => null, setItem: () => {} }, document: { documentElement: { lang: '' } }, addEventListener: () => {}, console };
   ctx.self = ctx;
+  ctx.top = {};
   ctx.MutationObserver = class { constructor(cb) { ctx.observer = cb; } observe() {} };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync('games/es/arcade-Red-Dress.js', 'utf8'), ctx);
