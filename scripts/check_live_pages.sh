@@ -4,6 +4,7 @@
 # Usage: scripts/check_live_pages.sh SITE_DIR BASE_URL
 set -uo pipefail
 site=${1:?site dir}; base=${2:?base url}; base=${base%/}
+while [ "$site" != / ] && [ "${site%/}" != "$site" ]; do site=${site%/}; done
 # Unique per run and attempt, so a re-dispatch of the same commit skips the cached copy too.
 bust=${GITHUB_RUN_ID:-$(date +%s)}-${GITHUB_RUN_ATTEMPT:-1}
 jobs=${CHECK_JOBS:-8}
@@ -63,7 +64,16 @@ if [ ${#pages[@]} -eq 0 ]; then echo "check_live_pages: no .html pages in $site"
 # A page name goes raw into the request URL, so only name-shaped paths may be fetched.
 unsafe=$(printf '%s\n' "${pages[@]}" | grep -Ev '^[A-Za-z0-9][A-Za-z0-9 ._/-]*$'; printf '%s\n' "${pages[@]}" | grep -E '(^|/)\.\.(/|$)')
 if [ -n "$unsafe" ]; then echo "check_live_pages: unsafe page name" >&2; exit 2; fi
-if [ -d "$site" ]; then for page in "${pages[@]}"; do [ -L "$site/$page" ] && { echo "check_live_pages: symlinked page $page" >&2; exit 2; }; done; fi
+if [ -d "$site" ]; then
+  for page in "${pages[@]}"; do
+    p=$site
+    IFS=/ read -ra parts <<< "$page"
+    for part in "${parts[@]}"; do
+      p=$p/$part
+      [ -L "$p" ] && { echo "check_live_pages: symlinked page $page" >&2; exit 2; }
+    done
+  done
+fi
 mapfile -t bad < <(check "${pages[@]}")
 # Two batch retries 20 s apart, in case the CDN is still catching up.
 for _ in 1 2; do
