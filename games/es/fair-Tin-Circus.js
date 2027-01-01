@@ -22,6 +22,7 @@ self.ES_DICT={
 "Early crest": "Cresta temprana",
 "Open wake file": "Abrir archivo de ola",
 "Still water": "Agua quieta",
+"Still water ▾": "Agua quieta ▾",
 "Roof profile, rear to front": "Perfil del techo, de atrás hacia adelante",
 "Impact speed": "Velocidad de impacto",
 "Roof code": "Código del techo",
@@ -79,6 +80,7 @@ self.ES_DICT={
 "42% launch": "42% de impulso",
 "72% launch": "72% de impulso",
 "Choose a roof file saved by The Pileup.": "Elige un archivo de techo guardado en The Pileup.",
+"Choose the nine water heights from BREACH.": "Elige las nueve alturas de agua de BREACH.",
 "Check all five groups and try again.": "Revisa los cinco grupos y prueba otra vez.",
 "This code is out of range.": "Este código no es válido.",
 "Hit the rim.": "Le diste al borde.",
@@ -96,16 +98,104 @@ self.ES_DICT={
 "No se pudo iniciar la vista 3D. $1"
 ],
 [
+"^Couldn’t open the crossing\\. Check the link\\.$",
+"No se pudo abrir el cruce. Revisa el enlace."
+],
+[
+"^Couldn’t open the crossing\\. Choose a roof file saved by The Pileup\\.$",
+"No se pudo abrir el cruce. Elige un archivo de techo guardado en The Pileup."
+],
+[
+"^Couldn’t open the crossing\\. Choose the nine water heights from BREACH\\.$",
+"No se pudo abrir el cruce. Elige las nueve alturas de agua de BREACH."
+],
+[
 "^Couldn’t open the crossing\\. (.+?)$",
 "No se pudo abrir el cruce. $1"
+],
+[
+"^Couldn’t open it\\. Choose a roof or wake file\\.$",
+"No se pudo abrir. Elige un archivo de techo u ola."
+],
+[
+"^Couldn’t open it\\. Choose a small roof or wake file\\.$",
+"No se pudo abrir. Elige un archivo pequeño de techo u ola."
+],
+[
+"^Couldn’t open it\\. Choose a roof file saved by The Pileup\\.$",
+"No se pudo abrir. Elige un archivo de techo guardado en The Pileup."
+],
+[
+"^Couldn’t open it\\. Choose the nine water heights from BREACH\\.$",
+"No se pudo abrir. Elige las nueve alturas de agua de BREACH."
 ],
 [
 "^Couldn’t open it\\. (.+?)$",
 "No se pudo abrir. $1"
 ],
 [
-"^Peak (.+?) mm$",
-"Pico $1 mm"
+"^Peak (.+?) mm( ▾)?$",
+"Pico $1 mm$2"
+],
+[
+"^Contact (.+)$",
+"Contacto $1"
+],
+[
+"^Lift (.+)$",
+"Levantar $1"
+],
+[
+"^Try (.+?)° at (.+?) m/s$",
+"Prueba $1° a $2 m/s"
+],
+[
+"^Try (.+?)°$",
+"Prueba $1°"
+],
+[
+"^Hit the rim\\. ([\\d.]+) m\\. Change the wake\\.$",
+"Le diste al borde. $1 m. Cambia la ola."
+],
+[
+"^Hit the rim\\. ([\\d.]+) m\\. Kick harder to clear it\\.$",
+"Le diste al borde. $1 m. Patea más fuerte para pasarlo."
+],
+[
+"^Caught! ([\\d.]+) m\\. Change the wake\\.$",
+"¡Atrapado! $1 m. Cambia la ola."
+],
+[
+"^Caught! ([\\d.]+) m\\. Can you do it with less kick\\?$",
+"¡Atrapado! $1 m. ¿Puedes lograrlo con menos patada?"
+],
+[
+"^Caught! ([\\d.]+) m\\. Bring a roof to reach the drum\\.$",
+"¡Atrapado! $1 m. Trae un techo para llegar al tambor."
+],
+[
+"^Short\\. ([\\d.]+) m\\. Change the wake\\.$",
+"Corto. $1 m. Cambia la ola."
+],
+[
+"^Short\\. ([\\d.]+) m\\. Try more kick\\.$",
+"Corto. $1 m. Prueba con más patada."
+],
+[
+"^Short\\. ([\\d.]+) m\\. Bring a roof to reach the drum\\.$",
+"Corto. $1 m. Trae un techo para llegar al tambor."
+],
+[
+"^Too far\\. ([\\d.]+) m\\. Change the wake\\.$",
+"Demasiado lejos. $1 m. Cambia la ola."
+],
+[
+"^Too far\\. ([\\d.]+) m\\. Ease off the kick\\.$",
+"Demasiado lejos. $1 m. Patea más suave."
+],
+[
+"^Too far\\. ([\\d.]+) m\\. Bring a roof to reach the drum\\.$",
+"Demasiado lejos. $1 m. Trae un techo para llegar al tambor."
 ]
 ]
 };
