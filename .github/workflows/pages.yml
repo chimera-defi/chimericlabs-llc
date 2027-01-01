@@ -84,10 +84,18 @@ jobs:
           name: page-hashes
           path: page-hashes.txt
 
+      - name: Restore re-encoded media cache
+        uses: actions/cache@v4
+        with:
+          path: .pages-media-cache
+          key: pages-media-${{ hashFiles('scripts/shrink_media.py') }}-${{ github.run_id }}
+          restore-keys: |
+            pages-media-${{ hashFiles('scripts/shrink_media.py') }}-
+
       - name: Shrink large media copies in the site artifact
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
-          python3 scripts/shrink_media.py _site
+          python3 scripts/shrink_media.py _site --cache-dir .pages-media-cache
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
