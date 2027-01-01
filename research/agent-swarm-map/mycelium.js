@@ -458,6 +458,22 @@
     return { team: team, linkedTeams: count, messages: messages };
   }
 
+  // silences of `gap` days between two groups up to day `last`: how many there were, and how many ended in a message
+  function quietSpells(links, last, gap) {
+    var pairs = {}, back = 0, spells = 0;
+    links.forEach(function (l) {
+      if (l[0] > last || l[1] === l[2]) return;
+      var key = Math.min(l[1], l[2]) + ',' + Math.max(l[1], l[2]);
+      (pairs[key] || (pairs[key] = [])).push(l[0]);
+    });
+    Object.keys(pairs).forEach(function (key) {
+      var d = pairs[key].sort(function (a, b) { return a - b; });
+      for (var i = 1; i < d.length; i++) if (d[i] - d[i - 1] - 1 >= gap) { back++; spells++; }
+      if (last - d[d.length - 1] >= gap) spells++;
+    });
+    return { back: back, spells: spells };
+  }
+
   function rectHitsCircle(box, c) {
     var x = box[0], y = box[1], w = box[2], h = box[3];
     var nx = Math.max(x - w / 2, Math.min(c[0], x + w / 2));
@@ -527,7 +543,7 @@
 
   var api = { SPENT: SPENT, decayFactor: decayFactor, threadWeight: threadWeight, thickness: thickness,
     threadsAt: threadsAt, buildNet: buildNet, routePoints: routePoints, partialPath: partialPath, placeLabels: placeLabels,
-    focusStats: focusStats, hashSeed: hashSeed };
+    focusStats: focusStats, quietSpells: quietSpells, hashSeed: hashSeed };
   root.Mycelium = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -555,6 +571,11 @@
     var canvas = $('canvas'), ctx = canvas.getContext('2d'), stage = canvas.parentNode;
     var panel = $('focus');
     var days = D.days, N = days.length, HALF = 3, at = N - 1, viewAt = at, playing = false, frame = 0, stepAt = 0, stepFrom = at;
+    var note = document.getElementById('myc-quiet');
+    var q = quietSpells(D.links, N - 1, 3);
+    var said = { quietBack: q.back.toLocaleString('en-US'), quietSpells: q.spells.toLocaleString('en-US'), quietDays: N, quietTo: root.DAY.day(days[N - 1]) };
+    Object.keys(said).forEach(function (k) { note.querySelector('[data-f="' + k + '"]').textContent = said[k]; });
+    note.hidden = false;
     var dusk = matchMedia('(prefers-color-scheme: dark)');
     var calm = matchMedia('(prefers-reduced-motion: reduce)');
     var css = function (name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); };
