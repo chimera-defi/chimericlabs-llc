@@ -211,11 +211,12 @@ def block_answer():
         cost = [q['price']['in'] * LONG + q['price']['out'] for q in (p, next(q for q in ps if q['name'] == 'OpenRouter'))]
         return cost[0] / cost[1]
     long = sorted((p for p in ps if long_ratio(p) < 1), key=long_ratio)
+    beat = f'only {names(f'{esc(p["name"])} ({times(long_ratio(p))})' for p in long)} beat' if long else 'none beat'
     yield f"""<p class="art-lede">For anyone choosing where to buy AI model calls.</p>
 <p class="art-answer">{esc(lo['name'])} was the cheapest of {len(ps)} services we priced, at {times(ratio(lo))} OpenRouter's rate for {esc(price_model())}.</p>
 <ul>
 <li><b>Dearest:</b> {esc(hi['name'])} at {times(ratio(hi))}{variant}.</li>
-<li><b>Long prompts:</b> at {count_word(LONG)} input tokens per output token, only {names(f'{esc(p["name"])} ({times(long_ratio(p))})' for p in long)} beat OpenRouter.</li>
+<li><b>Long prompts:</b> at {count_word(LONG)} input tokens per output token, {beat} OpenRouter.</li>
 <li><b>Router or provider:</b> a router puts one API in front of many models and hosts; a provider runs the models.</li>
 </ul>"""
 
@@ -244,6 +245,7 @@ def block_chart():
         cls = 'bar base' if p['name'] == 'OpenRouter' else 'bar'
         return f'<tr><th scope="row">{esc(p["name"])}{kind}</th><td>{bar(ratio(p), top, cls)}</td><td>{link(pr["src"], rates(pr["in"], pr["out"]))}</td></tr>\n'
     long = sorted((p for p in ps if long_ratio(p) < 1), key=long_ratio)
+    beat = f'only {names(f'{esc(p["name"])} ({times(long_ratio(p))})' for p in long)} beat' if long else 'none beat'
     pairs = [(p['price']['in'], p['price']['out']) for p in ps]
     common = max(pairs, key=pairs.count)
     group = [p for p in ps if (p['price']['in'], p['price']['out']) == common]
@@ -254,7 +256,7 @@ def block_chart():
 <h2>What inference costs today</h2>
 <ul>
 <li><b>Cheapest:</b> {names(f'{esc(p["name"])} at {times(ratio(p))}' for p in ps[:3])}.</li>
-<li><b>Long prompts:</b> at {count_word(LONG)} input tokens per output token, only {names(f'{esc(p["name"])} ({times(long_ratio(p))})' for p in long)} beat OpenRouter.</li>{moved}
+<li><b>Long prompts:</b> at {count_word(LONG)} input tokens per output token, {beat} OpenRouter.</li>{moved}
 </ul>
 <p>{count_word(len(group), True)} services charge the same {rates(*common)}, which is {times(ratio(group[0]))} OpenRouter's rate.</p>
 <table class="bars"><caption>{esc(price_model())} price as a multiple of OpenRouter's. Each multiple adds one input rate and one output rate. OpenRouter's rate is the one on its model list, from its host with the lowest input price. Read {day(max(p['price']['date'] for p in ps))}.</caption><thead><tr><th scope="col">Service</th><th scope="col">Multiple of OpenRouter</th><th scope="col">In / out, USD per 1M</th></tr></thead>
