@@ -54,7 +54,7 @@ class TokenFrontPage(unittest.TestCase):
         claude = {"2026-09-15": 100_000_000_000, end: 2_000_000_000}  # live values move daily
         days = {"claude_days": claude, "codex_days": {end: 1_000_000_000}}
         text = front_page.regions(d, {"2026-12-15": 2_000_000_000, end: 9_000_000_000, after.isoformat(): 500_000_000}, **days)["how-much"]
-        assert f"<small>15 Dec to {after.day} Dec 2026</small></th><td><b>11.5B</b>" in text
+        assert f"<small>15 Dec to {after.day} {after:%b} {after.year}</small></th><td><b>11.5B</b>" in text
         assert "Of Claude, Codex and DeepSeek, DeepSeek used the most in the last seven full days: 9.0B." in text  # only the day inside the window
         assert "Of Claude, Codex and DeepSeek, Claude used the most" in front_page.regions(d, {end: 1}, **days)["how-much"]
 
