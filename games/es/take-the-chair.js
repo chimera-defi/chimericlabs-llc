@@ -112,6 +112,7 @@ self.ES_DICT={
 "Loading your frame…": "Cargando tu cuadro…",
 "Film is still loading": "El video aún se está cargando",
 "Frame changed": "Cuadro cambiado",
+"Steer into the crew. Smash cars for fuel.": "Recoge a tu equipo. Choca autos para tener turbo.",
 "Boost up the ramp and land on the cable car.": "Acelera por la rampa y aterriza en el cable car.",
 "Drift and release to swing your crew into a gong.": "Derrapa y suelta para lanzar a tu equipo contra un gong.",
 "Hold Space or the bolt to catch the ferry.": "Mantén Espacio o el rayo para alcanzar el ferry.",
