@@ -16,13 +16,14 @@ const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x,
 const text = readFileSync(new URL("../tokens/nocturne-base.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").match(/--color-text:\s*(#[0-9a-fA-F]{6})\b/)?.[1]?.toLowerCase();
 if (!text) throw new Error("missing or invalid --color-text in nocturne-base.css");
 const [bg, surface] = ["bg", "surface"].map(hex);
+const inputBorder = mix(text, surface, 0.45); // the input's own surface background sits under its border
 const pairs = [
   ["card-meta text 60% on surface", mix(text, surface, 0.6), surface, 4.5],
   ["card-kicker / tag-outline accent-300 on surface", hex("accent-300"), surface, 4.5],
   ["pressed button accent-300 on bg", hex("accent-300"), bg, 4.5],
   ["btn-primary accent-400 on surface", hex("accent-400"), surface, 4.5],
-  ["input border text 45% on surface", mix(text, surface, 0.45), surface, 3],
-  ["input border text 45% on bg", mix(text, bg, 0.45), bg, 3],
+  ["input border text 45% on surface", inputBorder, surface, 3],
+  ["input border text 45% on bg", inputBorder, bg, 3],
 ];
 
 let failed = 0;
