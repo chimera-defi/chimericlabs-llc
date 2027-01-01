@@ -11,6 +11,7 @@ while [ "$_w" != "$HOME" ] && [ "$_w" != "/" ]; do
   [ -L "$_w" ] && { echo "land.sh: refusing symlinked worktree path: $_w" >&2; exit 1; }
   _w=$(dirname "$_w")
 done
+[ -L "$HOME" ] && { echo "land.sh: refusing symlinked HOME: $HOME" >&2; exit 1; }
 git -C "$MAIN" fetch -q origin main:refs/remotes/origin/main
 BASE=refs/remotes/origin/main
 if git -C "$MAIN" ls-remote --exit-code --heads origin "refs/heads/$BR" >/dev/null 2>&1; then
