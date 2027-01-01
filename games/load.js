@@ -2,7 +2,7 @@
 // games/split.py writes the gameFiles.start() call. GAME_FILES is set only in a saved offline copy.
 {
 const S=self.GAME_FILES,got={},blobs={},later={},all={},me=document.currentScript?.src;
-const FILE=/[0-9a-f]{10}\.(?:webp|jpg|png|mp3|hdr|bin|woff2)/g;
+const FILE=/[0-9a-f]{10}\.(?:webp|jpg|png|mp3|hdr|bin|woff2|mesh\.gz|wasm\.gz)/g;
 const MIME={webp:'image/webp',jpg:'image/jpeg',png:'image/png',mp3:'audio/mpeg',js:'text/javascript',woff2:'font/woff2'};
 const ext=n=>n.split('?')[0].split('.').pop(),wait=ms=>new Promise(r=>setTimeout(r,ms));
 let base='media/',opt={},size=0,have=0,last='';
@@ -89,11 +89,11 @@ self.gameFiles={
   return 'self.GAME_FILES='+JSON.stringify(all)+';\n'+loader+'\n'+game;
  },
  // Text with our file addresses swapped for the files themselves, after save().
- inline:s=>s.replace(/(?:\.\.\/)?media\/([0-9a-f]{10}\.\w+)/g,(m,n)=>all[n]||m),
+ inline:s=>s.replace(/(?:\.\.\/)?media\/([0-9a-f]{10}(?:\.[a-z0-9]+)+)/g,(m,n)=>all[n]||m),
  async start(o){
   opt=o;base=o.base||base;
   const jobs=[[o.js,o.size],...Object.entries(o.need)];size=jobs.reduce((t,j)=>t+j[1],0);
-  const paint=setInterval(tick,120);tick();
+  let paint=setInterval(tick,120);tick();
   let code;
   const one=async([n,len])=>{if(n===o.js?code:got[n])return;const b=await get(n===o.js?n:base+n,len,k=>{have+=k});if(n===o.js)code=b;else got[n]=b};
   const dom=new Promise(r=>document.readyState==='loading'?addEventListener('DOMContentLoaded',r,{once:true}):r());
@@ -101,7 +101,7 @@ self.gameFiles={
    const bad=(await Promise.allSettled(jobs.map(one))).some(r=>r.status==='rejected');
    if(!bad)break;
    clearInterval(paint);await dom;say(es()?'Se cortó la conexión. Toca para seguir cargando.':'The connection dropped. Tap to keep loading.');
-   await new Promise(r=>{for(const e of ['pointerdown','keydown','online'])addEventListener(e,r,{once:true})});tick();
+   await new Promise(r=>{for(const e of ['pointerdown','keydown','online'])addEventListener(e,r,{once:true})});paint=setInterval(tick,120);tick();
   }
   clearInterval(paint);await dom;tick();
   const s=document.createElement('script');s.src=URL.createObjectURL(new Blob([code],{type:MIME.js}));code=null;
