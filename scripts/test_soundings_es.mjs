@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 globalThis.self = globalThis;
+globalThis.top = {};
 globalThis.location = {search: '?lang=es', pathname: '/games/play/soundings/index.html', hash: ''};
 globalThis.sessionStorage = {getItem: () => null, setItem() {}};
 globalThis.addEventListener = () => {};

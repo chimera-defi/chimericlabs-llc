@@ -16,6 +16,7 @@ test('games index Spanish translates level labels and Copied', () => {
   );
   let onLoad;
   globalThis.self = globalThis;
+  globalThis.top = {};
   globalThis.location = { search: '?lang=es' };
   globalThis.sessionStorage = { getItem: () => null, setItem() {} };
   globalThis.innerWidth = 390;
