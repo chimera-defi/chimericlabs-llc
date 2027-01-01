@@ -23,6 +23,7 @@ self.ES_DICT={
 "Orbit": "Órbita",
 "Block": "Bloque",
 "Off": "Apagado",
+"OFF": "OFF",
 "A red train crosses a city above water. Its twin follows the back of a whale. Select a district with a tap or use the district control below.": "Un tren rojo cruza una ciudad sobre el agua. Su gemelo sigue el lomo de una ballena. Elige un distrito con un toque o usa el control de distritos de abajo.",
 "Exchange the projections": "Intercambia las proyecciones",
 "Up to three letters or numbers": "Hasta tres letras o números",
@@ -46,7 +47,7 @@ self.ES_DICT={
 "lights ·": "luces ·",
 "Ready for a new secret.": "Listo para un nuevo secreto.",
 "Original": "Original",
-"Play": "Ver"
+"Play": "Jugar"
 },
 "patterns": [
 [
