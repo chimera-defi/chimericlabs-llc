@@ -41,7 +41,9 @@ self.ES_DICT={
 "of 3 lights out": "de 3 luces apagadas",
 "That ride needs a different file.": "Ese viaje necesita otro archivo.",
 "Crane angle": "Ángulo de la grúa",
-"She’s free · Your light melts icing": "Está libre · Tu luz derrite el hielo"
+"She’s free · Your light melts icing": "Está libre · Tu luz derrite el hielo",
+"Unknown brick": "Ladrillo desconocido",
+"Open in a browser with WebAssembly or WebGL 2.": "Abre esto en un navegador con WebAssembly o WebGL 2."
 },
 "patterns": [
 [
