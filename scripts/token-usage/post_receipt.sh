@@ -4,7 +4,8 @@
 set -euo pipefail
 TO="${1:?recipient}"; U=token-usage-refresh.service
 case "$TO" in ''|-*|*[!A-Za-z0-9._-]*) echo "post_receipt: refusing recipient: $TO" >&2; exit 1;; esac
-case "$(systemctl --user show "$U" -p ActiveState --value)" in inactive|failed) ;; *) echo "refresh still running: no receipt"; exit 0;; esac
+ACT=$(systemctl --user show "$U" -p ActiveState --value) || { echo "post_receipt: cannot read $U state" >&2; exit 1; }
+case "$ACT" in inactive|failed) ;; *) echo "refresh still running: no receipt"; exit 0;; esac
 ID=$(systemctl --user show "$U" -p InvocationID --value); [ -n "$ID" ] || { echo "no run recorded"; exit 1; }
 RES=$(systemctl --user show "$U" -p Result --value); WHEN=$(systemctl --user show "$U" -p ExecMainStartTimestamp --value)
 LOG=$(journalctl --user "_SYSTEMD_INVOCATION_ID=$ID" -o cat --no-pager 2>/dev/null || true)
