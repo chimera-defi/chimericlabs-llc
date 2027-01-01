@@ -212,13 +212,12 @@ def block_answer():
         return cost[0] / cost[1]
     long = sorted((p for p in ps if long_ratio(p) < 1), key=long_ratio)
     yield f"""<p class="art-lede">For anyone choosing where to buy AI model calls.</p>
-<p class="art-answer">{esc(lo['name'])} was the cheapest of {len(ps)} services we priced, at {times(ratio(lo))} OpenRouter's rate for {esc(price_model())}. {esc(hi['name'])} was the dearest, at {times(ratio(hi))}{variant}.</p>
+<p class="art-answer">{esc(lo['name'])} was the cheapest of {len(ps)} services we priced, at {times(ratio(lo))} OpenRouter's rate for {esc(price_model())}.</p>
 <ul>
-<li><b>Cheapest:</b> {esc(lo['name'])} at {times(ratio(lo))} OpenRouter's rate for {esc(price_model())}.</li>
 <li><b>Dearest:</b> {esc(hi['name'])} at {times(ratio(hi))}{variant}.</li>
 <li><b>Long prompts:</b> at {count_word(LONG)} input tokens per output token, only {names(f'{esc(p["name"])} ({times(long_ratio(p))})' for p in long)} beat OpenRouter.</li>
-</ul>
-<details><summary>Two words</summary><p>A <b>router</b> puts one API in front of many models and hosts. A <b>provider</b> runs the models.</p></details>"""
+<li><b>Two words:</b> a router puts one API in front of many models and hosts; a provider runs the models.</li>
+</ul>"""
 
 
 def surplus_range():
