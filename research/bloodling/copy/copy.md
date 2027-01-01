@@ -1,4 +1,4 @@
-<!-- allow-numbers: 45 139 184 85 3,070 7,058 31 2026 1,456 0 1 2 3 4 6 18 29 35 36 47 51 46 55 60 63 66 75 78 91 96 98 100 110 122 172 190 182 253 300 456 5.0 2.5 3.5 3999 5.3 4.1 -->
+<!-- allow-numbers: 2027 33 130 167 1,137 60 2,956 5,582 45 139 184 85 3,070 7,058 31 2026 1,456 0 1 2 3 4 6 18 29 35 36 47 51 46 55 60 63 66 75 78 91 96 98 100 110 122 172 190 182 253 300 456 5.0 2.5 3.5 3999 5.3 4.1 -->
 
 <!-- block: title -->
 How we taught an open model a new language
@@ -22,7 +22,7 @@ With the manual and time to think
 After training, no manual
 
 <!-- block: chart_note -->
-We call the trained model Bloodling. {{close}} test tasks are close to training material. On the other {{apart}} it goes {{apart_before}} to {{apart_after}}. Scores as of 31 December 2026.
+We call the trained model Bloodling. {{close}} test tasks are close to training material. On the other {{apart}} it goes {{apart_before}} to {{apart_after}}. Scores as of 1 January 2027.
 
 <!-- block: toc_title -->
 Contents
@@ -277,10 +277,10 @@ Learn by trial and reward
 Now it writes its own answers. Reward is 1 if every test passes, otherwise 0.
 
 <!-- block: s9_did -->
-We ran RL on whole programs, continuing from round 4. As a control, we also trained round 4 the ordinary way on the answers from the RL run that passed: 1,456 examples, 78 updates. It stopped at its time limit of 36 hours, after step 78. The 300 problems are public ones, kept aside to score these runs. A second RL run, also from round 4, let the model think before it answered.
+We ran RL on whole programs, continuing from round 4. As a control, we also trained round 4 the ordinary way on the answers from the RL run that passed: 1,456 examples, 78 updates. It stopped at its time limit of 36 hours, after step 78. The 300 problems are public ones, kept aside to score these runs. A second RL run, also from round 4, let the model think before it answered. We then trained round 4 the ordinary way on that run's passing answers: 1,137 examples, 60 updates. So the plain run used answers the RL run had found.
 
 <!-- block: s9_learned -->
-Check RL against plain training on its passing answers. In the first run plain training won the main test. The run with thinking scored far higher, but we cannot yet say reinforcement learning is why.
+Check RL against plain training on its passing answers. In the first run plain training won the main test. With thinking, plain training on the passing answers got most of the gain.
 
 <!-- block: rl_1 -->
 Write a program
@@ -307,7 +307,7 @@ After the first RL run
 Plain training on the first RL run's passing answers
 
 <!-- block: rl_status -->
-In the first run, plain training did more than the reinforcement learning. The run with thinking has no matching plain-training run scored yet. One run of each.
+In the first run, plain training did more than the reinforcement learning. With thinking, plain training got most of the gain. RL scored higher, but with one run of each the lead is not clear.
 
 <!-- block: rlt_chart -->
 The run with thinking: whole programs solved out of 300, no manual
@@ -315,11 +315,17 @@ The run with thinking: whole programs solved out of 300, no manual
 <!-- block: rlt_base_once -->
 After round 4, answering at once
 
+<!-- block: rlt_ctrl_once -->
+Plain training on that run's passing answers, answering at once
+
 <!-- block: rlt_once -->
 After RL with thinking, answering at once
 
 <!-- block: rlt_base_think -->
 After round 4, thinking first
+
+<!-- block: rlt_ctrl_think -->
+Plain training on that run's passing answers, thinking first
 
 <!-- block: rlt_think -->
 After RL with thinking, thinking first
@@ -335,6 +341,7 @@ Other scores
 - Small functions, of 122: 98 before, 96 after RL, 91 after plain training.
 - Python, of 100: 60 before, 63 after RL, 66 after plain training.
 - Run with thinking: reply tokens per solved problem are 3,070 answering at once and 7,058 thinking first. 45 of its 300 thinking answers hit the length limit.
+- Plain training on that run's answers: 2,956 tokens per solved problem answering at once and 5,582 thinking first. 33 of its 300 thinking answers hit the limit.
 
 <!-- block: wrong_title -->
 What went wrong, and what we changed
