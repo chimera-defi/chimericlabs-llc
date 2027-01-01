@@ -69,6 +69,7 @@ self.ES_DICT={
 "Pixel view keeps the throw smooth. You can restore 3D in the menu.": "La vista pixelada hace el lanzamiento más fluido. Puedes volver al 3D en el menú.",
 "Use pixel art": "Usar pixel art",
 "Use live 3D": "Usar 3D en vivo",
+"Live 3D needs WebGL 2. The pixel view uses the same throw.": "El 3D en vivo necesita WebGL 2. La vista pixelada usa el mismo lanzamiento.",
 "Use 42% wake": "Usar 42% de estela",
 "Use 72% wake": "Usar 72% de estela",
 "Brick": "Ladrillo",

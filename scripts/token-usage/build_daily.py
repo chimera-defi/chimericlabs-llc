@@ -221,6 +221,11 @@ def local_delegate_tokens():
 def load_tokens(data, out):
     claude_days, codex_days, recovered_only = set(), set(), {}
     delegate_from_data = set()
+    start = data["coverage"]["token_start"]
+    try:
+        start = datetime.date.fromisoformat(start).isoformat()
+    except (TypeError, ValueError):
+        raise ValueError(f"data.json coverage.token_start is not an ISO date: {start!r}") from None
     for row in data["rows"]:
         d, prov = row[0], row[1]
         if d not in out:
@@ -235,7 +240,6 @@ def load_tokens(data, out):
             codex_days.add(d)
         elif col in DELEGATE_COLUMNS:
             delegate_from_data.add(col)
-    start = data["coverage"]["token_start"]
     if set(DELEGATE_COLUMNS) - delegate_from_data:
         for (col, d), t in local_delegate_tokens().items():
             if col in delegate_from_data or d not in out or d < start:

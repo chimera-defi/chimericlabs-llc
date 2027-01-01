@@ -41,6 +41,7 @@ const sandbox = {
   requestAnimationFrame() {},
 };
 sandbox.self = sandbox;
+sandbox.top = {};
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 for (const file of ['games/es/a-light-for-you.js', 'games/es.js']) {

@@ -96,6 +96,23 @@ class BuildingPageCharts(unittest.TestCase):
             self.assertEqual(len(pcts), len(data["donut"]))
             self.assertAlmostEqual(sum(pcts), 100.0, places=6)
 
+    def test_token_dates_from_data_are_escaped_in_the_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            tok = json.loads(pathlib.Path(bp.TOKENS).read_text(encoding="utf-8"))
+            tok["claude_measured"]["from"] = "<img src=x onerror=alert(2)>"
+            tok_path = pathlib.Path(d) / "data.json"
+            tok_path.write_text(json.dumps(tok), encoding="utf-8")
+            page = pathlib.Path(d) / "page.html"
+            charts = pathlib.Path(d) / "charts-data.json"
+            with patch.object(bp, "TOKENS", str(tok_path)), patch.object(bp, "CHARTS_DATA", str(charts)), \
+                    patch.object(sys, "argv", [
+                        "build_building_page.py", "--page", str(page),
+                        "--data", str(ROOT / "research" / "data")]):
+                bp.main()
+            out = page.read_text(encoding="utf-8")
+            self.assertNotIn("<img src=x onerror=alert(2)>", out)
+            self.assertIn("&lt;img src=x onerror=alert(2)&gt;", out)
+
     def test_named_group_marked_aliased_is_not_counted_twice(self):
         groups = {
             "eth2": {"key": "eth2", "label": "eth2-quickstart", "n": 90, "aliased": True},
