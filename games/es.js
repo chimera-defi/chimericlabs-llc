@@ -14,9 +14,9 @@ const pats=[];for(const [r,s] of D.patterns){try{pats.push([new RegExp(r,'i'),s]
 const memo=new Map();
 function one(t){
  if(ex[t]!==undefined)return ex[t];
- const caps=t===t.toUpperCase(),u=up[t.toUpperCase()];
- if(u!==undefined)return caps?u.toUpperCase():u;
- for(const [r,s] of pats)if(r.test(t)){const o=t.replace(r,s);return caps?o.toUpperCase():o}
+ const caps=t===t.toUpperCase(),low=t===t.toLowerCase(),u=up[t.toUpperCase()];
+ if(u!==undefined)return caps?u.toUpperCase():low?u.toLowerCase():u;
+ for(const [r,s] of pats)if(r.test(t)){const o=t.replace(r,s);return caps?o.toUpperCase():low?o.toLowerCase():o}
 }
 function tr(s){
  if(typeof s!=='string'||!/[A-Za-z]{2}/.test(s))return s;
