@@ -89,6 +89,11 @@ def main():
     for r in rows:
         if 'last_ts' not in r or 'file' not in r:
             sys.exit('codex_daily_split: analysis/codex_files.csv needs file and last_ts columns')
+        for col in ('last_total', 'first_total'):
+            try:
+                int(r[col] or 0)
+            except (KeyError, ValueError):
+                sys.exit(f'codex_daily_split: analysis/codex_files.csv needs numeric {col}')
         if r['last_ts'][:10] >= since:
             keep.setdefault(r['file'], r)
     paths = {}
@@ -134,7 +139,13 @@ def main():
     for (day, m), x in sorted(totals.items()):
         w.writerow([day, m, len(x[5]), x[0], x[1], x[2], x[3], x[4]])
     write_text('analysis/codex_daily_split.csv', buf.getvalue())
-    fixed = by_day(rows, sess, [r['date'] for r in read_rows('codex_daily_corrected.csv')])
+    try:
+        corr = read_rows('codex_daily_corrected.csv')
+    except (OSError, ValueError, csv.Error) as error:
+        sys.exit(f'codex_daily_split: {error}')
+    if any('date' not in r for r in corr):
+        sys.exit('codex_daily_split: codex_daily_corrected.csv needs a date column')
+    fixed = by_day(rows, sess, [r['date'] for r in corr])
     write_text('codex_daily_corrected.csv', '\n'.join(','.join(map(str, r)) for r in [['date', 'own_tokens_corrected', 'raw_final_cumulative'], *fixed]) + '\n')
     print(len(sess), 'sessions')
 
