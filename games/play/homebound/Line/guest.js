@@ -54,7 +54,7 @@
     if (!passport || typeof passport !== "object" || Array.isArray(passport)) passport = { visited: [], stamps: [], hands: 0 };
     if (!Array.isArray(passport.visited)) passport.visited = [];
     if (!Array.isArray(passport.stamps)) passport.stamps = [];
-    if (typeof passport.hands !== "number" || !Number.isFinite(passport.hands)) passport.hands = 0;
+    if (!Number.isInteger(passport.hands) || passport.hands < 0 || passport.hands > 31) passport.hands = 0;
     const release = captureList();
     const doors = define_DESTINATIONS_default;
     const destinations = doors.filter((d) => d.id !== arrival.route);
@@ -63,7 +63,7 @@
       if (!value) return;
       if (here === "city") passport.city = value;
       if (here === "jin" && value.ticket) passport.ticket = value.ticket;
-      if (here === "hands") passport.hands |= value.hands || 0;
+      if (here === "hands") { const h = value.hands; passport.hands |= Number.isInteger(h) && h >= 0 && h <= 31 ? h : 0; }
       send("checkpoint", { value });
     }
     function visit(id) {
