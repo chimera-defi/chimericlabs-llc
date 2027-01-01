@@ -25,6 +25,7 @@ test('games index Spanish translates level labels and Copied', () => {
   globalThis.MutationObserver = class { observe() {} };
   globalThis.document = {
     title: 'Games — ChimericLabs',
+    head: { append() {} },
     documentElement: { nodeType: 1, nodeName: 'HTML', lang: 'en', childNodes: nodes, getAttribute: () => null },
     body: { appendChild() {} },
     createElement: () => ({
