@@ -105,8 +105,12 @@ self.ES_DICT={
 "No se pudo abrir. $1"
 ],
 [
-"^Peak (.+?) mm$",
-"Pico $1 mm"
+"^Peak (.+?) mm( ▾)?$",
+"Pico $1 mm$2"
+],
+[
+"^Still water( ▾)?$",
+"Agua quieta$1"
 ]
 ]
 };
