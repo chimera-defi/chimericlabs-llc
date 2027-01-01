@@ -733,7 +733,7 @@ def set_costs(out, daily=None):
     return (min(r["date"] for r in daily), max(r["date"] for r in daily)) if daily else None
 def cost_heading(span):
     day = lambda iso: f"{int(iso[8:])} {datetime.date.fromisoformat(iso):%b}"
-    return f"Swarm cost, {day(span[0])} to {day(span[1])}" if span else "Cost"
+    return f"Run cost, {day(span[0])} to {day(span[1])}" if span else "Cost"
 def recost(csv_path, page):
     """Rewrite the cost column of the published delegate_yield.csv and of the two yield tables on the data page."""
     daily = sw.table("swarm_daily.csv")
@@ -747,7 +747,7 @@ def recost(csv_path, page):
     by_key = {(r["lane"], r["model"] or "n/a", r["week"]): r["cost_usd"] for r in out}
     def table_of(ident, key):
         def one(m):
-            head = re.sub(r"<th>(?:Cost|Swarm cost[^<]*)(?=<th>)", lambda _: "<th>" + cost_heading(span), m.group(1))
+            head = re.sub(r"<th>(?:Cost|Run cost[^<]*|Swarm cost[^<]*)(?=<th>)", lambda _: "<th>" + cost_heading(span), m.group(1))
             body = m.group(2).split("<tr>")
             for i, tr in enumerate(body[1:], 1):
                 c = tr.split("<td>")[1:]
