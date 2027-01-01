@@ -94,11 +94,10 @@ def half_hdr(data):
 def shrink(data, ext, quality=None):
     """Re-encode a picture when that saves at least a tenth."""
     if ext == "jpg":
-        new = ffmpeg(data, ext, "jpg", "-pix_fmt", "yuvj444p", "-q:v", str(quality or 3))
+        new, new_ext = ffmpeg(data, ext, "jpg", "-pix_fmt", "yuvj444p", "-q:v", str(quality or 3)), ext
     else:
-        new = ffmpeg(data, ext, "webp", "-quality", str(quality or 82), "-compression_level", "6")
-        ext = "webp"
-    return (new, ext) if len(new) < .9 * len(data) else (data, ext)
+        new, new_ext = ffmpeg(data, ext, "webp", "-quality", str(quality or 82), "-compression_level", "6"), "webp"
+    return (new, new_ext) if len(new) < .9 * len(data) else (data, ext)
 
 
 def pack_glb(glb):
