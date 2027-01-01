@@ -11,8 +11,8 @@ Environment=PATH=%h/.local/bin:%h/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
 ExecStartPre=/usr/bin/git -C %h/workspace/chimericlabs-data-refresh-src pull --ff-only
 # refresh_pages.sh runs land.sh under %t/token-usage-refresh.lock, then agent-swarm-map/weekly.sh.
 ExecStart=/bin/bash %h/workspace/chimericlabs-data-refresh-src/scripts/refresh_pages.sh
-# A full run takes about 5 min since the 12-13 speed fixes (28 min before): 3600 catches a hang in 1 h. Revert if a slow host day kills it.
-TimeoutStartSec=7200
+# Token half plus map half. On a loaded host the map extract alone took 76 min (1 Jan), and a 2 h limit killed the run.
+TimeoutStartSec=21600
 # Two audit scripts hold a week of transcripts in memory (11G and 10G, measured 2026-11-25; the 14:11 run peaked at 22.7G with file cache). Cap so the host keeps its RAM; MemoryHigh reclaims cache first, MemoryMax stops the job.
 MemoryHigh=12G
 MemoryMax=16G
