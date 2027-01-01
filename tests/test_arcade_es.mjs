@@ -13,7 +13,10 @@ function click(base, origin, protocol, href) {
   globalThis.document = {
     addEventListener: (type, handler) => handlers.push(handler),
     documentElement: { lang: 'es' },
+    head: { append() {} },
+    createElement: () => ({}),
   };
+  globalThis.addEventListener = () => {};
   globalThis.location = { origin, protocol };
   new Function(source)();
   const target = new URL(href, base);
