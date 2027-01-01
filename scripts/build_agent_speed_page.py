@@ -470,7 +470,13 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 <section class="hero-top" aria-labelledby="page-title">
 <span class="ds-kicker">Lab notes · <time datetime="2026-12-25">25 Dec 2026</time></span>
 <h1 class="ds-h1" id="page-title">Making a coding-agent swarm faster and cheaper</h1>
+<p class="ds-lede">For anyone running a coding-agent swarm and picking its settings.</p>
 <p class="lead">Turn reasoning effort down to low. Nothing else we tried clearly beat it.</p>
+<ul class="plain">
+<li><b>Low effort cut list cost by {spread(saved["cost"])}</b> on the same {n} bugs. Quality held: it passed {low_ok} of {len(lows) * n} attempts.</li>
+<li><b>Keep reasoning on.</b> Reasoning off passed {sum(r["ok"] for r in off.values())} of {len(off)}. Low effort passed all {len(off_low)} of the same tasks.</li>
+<li><b>Other agents and trims earned no switch.</b> With the cache header on, none of five setups beat low effort.</li>
+</ul>
 <nav class="toc" aria-label="Contents"><ul>
 <li><a href="#effort">Low effort</a></li>
 <li><a href="#setups">Other agents</a></li>
@@ -484,7 +490,9 @@ main p code, main li code {{ overflow-wrap: anywhere; }}
 {bars("List cost per 1,000 bug fixes", [
     ("Default effort", "One run", f"${base_cost:.2f}", 100, False),
     ("Low effort", f"Average of six runs, ${min(cost):.2f} to ${max(cost):.2f}", f"${avg(cost):.2f}", 100 * avg(cost) / base_cost, True)])}
+<details><summary>How the test ran</summary>
 <p>We gave agents the same {n} real Python bugs. Hidden tests decided each fix.</p>
+</details>
 </section>
 <section class="part" id="effort"><h2>Low effort: {spread(saved["cost"])} cheaper</h2>
 {bars("Average time per bug fix", [
