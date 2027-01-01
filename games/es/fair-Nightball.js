@@ -15,7 +15,7 @@ self.ES_DICT={
 "12 returns until the eclipse": "12 devoluciones hasta el eclipse",
 "Tap your half as the sun arrives": "Toca tu mitad cuando llegue el sol",
 "The sun fell": "Cayó el sol",
-"Serve": "Saque",
+"Serve": "Saca",
 "Play solo": "Jugar solo",
 "Tap!": "¡Toca!",
 "Space!": "¡Espacio!",
@@ -35,7 +35,7 @@ self.ES_DICT={
 "ms on your first catch": "ms en tu primera atrapada",
 "Return the sun once. Pause to ride SKYSPINE.": "Devuelve el sol una vez. Pausa para subir a SKYSPINE.",
 "’s turn": ": su turno",
-"Two windows": "Dos ventanas",
+"Two windows": "2 ventanas",
 "F for Pepper · J for Mochi": "F para Pepper · J para Mochi",
 "2 players": "2 jugadores",
 "Keep it up together": "Manténganla en el aire juntos",
@@ -53,6 +53,10 @@ self.ES_DICT={
 "Light all 12 windows for the eclipse": "Enciende las 12 ventanas para el eclipse"
 },
 "patterns": [
+[
+"^1 returns?$",
+"1 devolución"
+],
 [
 "^Space now!$",
 "¡Espacio ahora!"
@@ -84,10 +88,6 @@ self.ES_DICT={
 [
 "^([FJ]) now!$",
 "¡$1 ahora!"
-],
-[
-"^1 return$",
-"1 devolución"
 ],
 [
 "^Light all (\\d+) windows for the eclipse$",
