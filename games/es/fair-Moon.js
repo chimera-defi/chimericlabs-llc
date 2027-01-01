@@ -2,9 +2,10 @@ self.ES_DICT={
 "exact": {
 "Act I": "Acto I",
 "First night": "Primera noche",
-"Moon": "Moon",
-"on a": "on a",
-"String": "String",
+"Moon on a String": "Luna en un hilo",
+"Moon": "Luna",
+"on a": "en un",
+"String": "hilo",
 "Wings": "Bastidores",
 "Pull the red cord": "Jala el cordón rojo",
 "Lift the moon to the star. Let go to jump.": "Sube la luna hasta la estrella. Suelta para saltar.",
