@@ -147,6 +147,25 @@ class PageInventory(unittest.TestCase):
         self.assertNotIn("commits by project", out.stdout)
         self.assertEqual(out.returncode, 0)
 
+    def test_a_page_that_is_gone_loses_everything_unless_waived(self):
+        base = self.commit(BASE)
+        page = Path(self.repo) / "research" / "x" / "index.html"
+        page.unlink()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "drop the page")
+        out = run(self.repo, base, self.git("rev-parse", "HEAD").strip())
+        self.assertIn("LOST TITLE", out.stdout)
+        self.assertIn("LOST BLOCK", out.stdout)
+        self.assertEqual(out.returncode, 1)
+        page.write_text("<html><body><h2>Method</h2></body></html>")
+        base2 = self.commit(BASE)
+        page.unlink()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "drop it\n\nremoves: research/x")
+        out = run(self.repo, base2, self.git("rev-parse", "HEAD").strip())
+        self.assertEqual(out.stdout.strip(), "0 finding(s) across 1 changed page(s)")
+        self.assertEqual(out.returncode, 0)
+
 
 class RedirectConfinement(unittest.TestCase):
     @classmethod
