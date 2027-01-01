@@ -29,6 +29,12 @@ def fetch():
             ["gh", "api", f"users/{OWNER}/repos?type=owner&sort=updated&per_page=100&page={page}"]))
         if not isinstance(chunk, list) or not all(isinstance(r, dict) and all(k in r for k in FIELDS + ("fork", "size")) for r in chunk):
             raise ValueError(f"GitHub returned an unexpected payload on page {page}")
+        for r in chunk:
+            if not (isinstance(r.get("name"), str) and isinstance(r.get("html_url"), str)
+                    and isinstance(r.get("archived"), bool) and isinstance(r.get("fork"), bool)
+                    and isinstance(r.get("size"), int) and not isinstance(r.get("size"), bool)
+                    and isinstance(r.get("id"), int) and not isinstance(r.get("id"), bool)):
+                raise ValueError(f"GitHub returned an unexpected payload on page {page}")
         rows += chunk
         if len(chunk) < 100: break
         page += 1
