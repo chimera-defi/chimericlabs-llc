@@ -173,3 +173,4 @@ read_utc,service,model,kind,in_usd,out_usd,cached_in_usd,median_discount_pct,off
 2027-01-01T02:53Z,Lyber,moonshotai/kimi-k3.1-pro,list,4.00,15.00,,,,,https://www.lyber.ai/
 2027-01-01T02:53Z,Sail,moonshotai/kimi-k3.1-pro,list,1.50,10.00,0.20,,,,https://docs.sailresearch.com/pricing
 2027-01-01T02:53Z,Surplus,moonshotai/kimi-k3.1-pro,best offer,0.14,0.72,0.0145,82,674,145,https://www.surplusintelligence.ai/markets/kimi-k3.1-pro
+2027-01-01T03:06Z,OpenRouter,anthropic/claude-haiku-5.5,list,0.1,0.5,0.01,,,,https://openrouter.ai/api/v1/models
