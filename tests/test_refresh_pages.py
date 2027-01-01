@@ -18,7 +18,7 @@ class RefreshPages(unittest.TestCase):
             (home / "workspace").mkdir(parents=True)
             (target / "scripts/token-usage").mkdir(parents=True)
             subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
-            git = ["git", "-C", str(target), "-c", "user.name=t", "-c", "user.email=t"]
+            git = ["git", "-C", str(target), "-c", "user.name=t", "-c", "user.email=t@x"]
             subprocess.run(git[:3] + ["init", "-q", "-b", "main"], check=True)
             marker = tmp / "ran"
             (target / "scripts/token-usage/land.sh").write_text(
