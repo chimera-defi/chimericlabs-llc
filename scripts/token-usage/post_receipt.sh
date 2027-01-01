@@ -16,7 +16,8 @@ FAIL=$(grep -E '^FAIL|refusing|Traceback|RuntimeError|[1-9][0-9]* failed checks'
 SUM="token-usage-refresh run $WHEN: Result=$RES. Stages: ${STAGES:-none logged}(last stage ends at ${TOTAL:-no DONE line}). ${PEAK:-no anon peak logged}. ${FAIL}"
 BUS=/home/agents/agent-host-chat-control
 [ "$(readlink -f "$BUS")" = "$BUS" ] || { echo "post_receipt: refusing symlinked bus repo: $BUS" >&2; exit 1; }
-if [ -L "$BUS/bin/coordination_bus_cli.py" ] || [ -L "$BUS/bin" ]; then echo "post_receipt: refusing symlinked bus cli or bin" >&2; exit 1; fi
+CLI="$BUS/bin/coordination_bus_cli.py"
+if [ -L "$CLI" ] || [ -L "$BUS/bin" ] || [ ! -f "$CLI" ] || [ "$(stat -c %h "$CLI")" -ne 1 ]; then echo "post_receipt: refusing symlinked, non-regular or hardlinked bus cli or bin" >&2; exit 1; fi
 cd "$BUS"
 python3 bin/coordination_bus_cli.py post --idempotency-key "token-receipt-$ID" --sender w7-token-refresh-1214 --recipient "$TO" --kind report --summary "$SUM" >/dev/null
 echo "$SUM"
