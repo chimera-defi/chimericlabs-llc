@@ -1,7 +1,7 @@
 {
   "schema": "token-usage-v5",
   "updated": "2027-01-01",
-  "all_branch_commits": 15691,
+  "all_branch_commits": 67959,
   "row_fields": [
     "date",
     "provider",
@@ -62609,7 +62609,7 @@
       },
       "mcp": {
         "first": "2026-08-24",
-        "last": "2026-12-27"
+        "last": "2027-01-01"
       }
     },
     "invocations_by_model": {
@@ -62926,10 +62926,10 @@
     },
     "other_paths": {
       "bus_posts_naming_fable_model": 1,
-      "mcp_coordination_post_calls": 6577,
       "launch_commands_naming_fable": {
         "claude": 8
-      }
+      },
+      "mcp_post_calls": 6577
     }
   }
 }

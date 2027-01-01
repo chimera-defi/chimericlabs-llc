@@ -188,7 +188,7 @@ def bus():
     mcp_posts = c.execute("select count(*) from usage_events where tool='coordination_post' and event_type='request_completed'").fetchone()[0]
     return {"range": rng[:2], "messages": rng[2], "sent": sent, "received": recv, "to_fable_named": sum(to_fable.values()), "to_fable_named_recipients": len(to_fable),
                 "to_fable_named_by_sender": to_fable_sender, "to_fable_named_range": fable_rng, "summaries_naming_fable_model": named,
-                "mcp_range": mcp, "mcp_coordination_post_calls": mcp_posts}, set(to_fable)
+                "mcp_range": mcp, "mcp_post_calls": mcp_posts}, set(to_fable)
 
 
 def named_fable_models(names, counts_by_path):
@@ -312,7 +312,7 @@ def snippet(b, mcp):
             % (fb.get("runs", 0), ob.get("runs", 0), fb.get("subagent_runs", 0),
                round(100 * fb.get("subagent_runs", 0) / max(fb.get("runs", 1), 1)), round(100 * dict(b["fable_invokers"]).get("Claude opus-5-5 session, via Agent tool", 0) / max(fb.get("subagent_runs", 1), 1)), format(tf["messages"], ","), real_txt, fable_txt))
     cov_vals = [e(v) for v in (cv["transcripts"]["first"], cv["transcripts"]["last"], cv["transcripts"]["fable_first"], cv["transcripts"]["fable_last"],
-                              cv["bus"]["first"], cv["bus"]["last"], cv["mcp"]["first"], cv["mcp"]["last"])]
+                              cv["bus"]["first"], cv["bus"]["last"], mcp["first"], mcp["last"])]
     cov = ('<p id="traffic-coverage"><small>Coverage: Claude transcripts %s..%s (Fable seen %s..%s); bus messages %s..%s; MCP calls %s..%s. '
            'Assistant messages: Fable %s, Opus 5.5 %s. Not counted: Fable as advisor (no separate transcript), laptop Claude. '
            'A bus name containing “fable” does not mean the session ran Fable.</small></p>'
@@ -334,6 +334,30 @@ def masked(value):
     if isinstance(value, str):
         return re.sub(r"kepler", "Another consumer", value, flags=re.IGNORECASE)
     return value
+
+
+SAFE_SENDERS = {"Other", "ChatGPT", "Claude sessions", "Scheduled jobs", "Agent Host", "Codex", "Claude launchers",
+                "Another consumer", "Orchestrator agent", "Bus followers", "ChatGPT/Codex research roles"}
+
+
+def sender_label(name):
+    return name if name in SAFE_SENDERS else klass(name)
+
+
+def mask_senders(block):
+    def rows(value):
+        if not isinstance(value, list):
+            return value
+        return [[sender_label(r[0]), *r[1:]] if isinstance(r, list) and r else r for r in value]
+    bus = block.get("bus")
+    if isinstance(bus, dict):
+        for key in ("sent", "received"):
+            if key in bus:
+                bus[key] = rows(bus[key])
+    t = block.get("bus_to_fable_named")
+    if isinstance(t, dict) and "by_sender" in t:
+        t["by_sender"] = rows(t["by_sender"])
+    return block
 
 
 def build():
@@ -360,7 +384,7 @@ def build():
         "bus_to_fable_named": {"messages": b["to_fable_named"], "recipients": b["to_fable_named_recipients"], "by_sender": ser(b["to_fable_named_by_sender"]),
                                 "first": b["to_fable_named_range"][0], "last": b["to_fable_named_range"][1],
                                 "real_model_of_those_sessions_messages": ser(named)},
-        "other_paths": {"bus_posts_naming_fable_model": b["summaries_naming_fable_model"], "mcp_coordination_post_calls": b["mcp_coordination_post_calls"],
+        "other_paths": {"bus_posts_naming_fable_model": b["summaries_naming_fable_model"], "mcp_post_calls": b["mcp_post_calls"],
                          "launch_commands_naming_fable": dict(launch)},
     }
     return masked(block)
@@ -391,21 +415,25 @@ def main():
         refuse_input(merge)
     if ("--reuse" in sys.argv or "--reuse-json" in sys.argv) and os.path.exists(out):
         refuse_input(out)
-        block = masked(load_json(out))  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
-    else: block = build(); write_text(out, json.dumps(block, indent=1))
+        block = mask_senders(masked(load_json(out)))  # refresh.sh step 6b: step 5 wrote OUT (this run or, with the weekly gate, this week), do not scan again; --reuse-json is the name #392 used
+    else: block = mask_senders(build()); write_text(out, json.dumps(block, indent=1))
     merged = None
     if merge:
         merged = masked(load_json(merge))
         old = merged.get("traffic")
         if isinstance(old, dict) and str(old.get("built") or "") > str(block.get("built") or ""):
-            block = masked(old)
-    if "--snippet" in sys.argv:
-        if merged is not None:
-            m = merged["mcp"]["summary"]
-        else:
+            block = mask_senders(masked(old))
+    m = None
+    if "--snippet" in sys.argv or merge:
+        if merge and isinstance(merged.get("mcp"), dict) and isinstance(merged["mcp"].get("summary"), dict):
+            m = masked(merged["mcp"]["summary"])
+        elif "--snippet" in sys.argv:
             mcp_data = flag_value("--mcp-data") if "--mcp-data" in sys.argv else sys.exit('fable_callers: --snippet needs --merge or --mcp-data DATA.json')
             refuse_input(mcp_data)
             m = masked(load_json(mcp_data)["mcp"]["summary"])
+    if m and isinstance(block.get("coverage"), dict):
+        block["coverage"]["mcp"] = {"first": m.get("first"), "last": m.get("last")}
+    if "--snippet" in sys.argv:
         write_text(flag_value("--snippet"), snippet(block, m))
     if merge:
         merged["traffic"] = block
