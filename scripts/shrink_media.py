@@ -3,9 +3,14 @@
 
 Only the copy in the site directory is rewritten; repository sources are untouched.
 A file is re-encoded when its video bitrate is above the cap for its resolution.
+With --cache-dir, re-encoded outputs are cached by source content hash and encode
+settings so unchanged media is copied from the cache instead of re-encoded.
 """
+import argparse
 import concurrent.futures
+import hashlib
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -15,11 +20,35 @@ CAP_SD = 1.0e6    # bits/s below that
 RATIO = 1.25      # leave files already within RATIO of the cap
 
 
+def settings_id():
+    return f"v1-h264-veryfast-t2-hd{int(CAP_HD)}-sd{int(CAP_SD)}-r{RATIO}-aac96k-faststart"
+
+
 def bitrate(path, seconds):
     return path.stat().st_size * 8 / seconds if seconds else 0
 
 
-def shrink_one(path, site):
+def cache_key(path):
+    h = hashlib.sha256(settings_id().encode())
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def copy_into(src, dst):
+    tmp = dst.with_name(dst.name + ".cachetmp")
+    shutil.copyfile(src, tmp)
+    os.replace(tmp, dst)
+
+
+def shrink_one(path, site, cache_dir=None):
+    cached = None
+    if cache_dir is not None:
+        cached = Path(cache_dir) / (cache_key(path) + path.suffix)
+        if cached.exists():
+            copy_into(cached, path)
+            return "cached"
     probe = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0",
          "-show_entries", "stream=height", "-show_entries", "format=duration",
@@ -30,10 +59,10 @@ def shrink_one(path, site):
         height = int(lines[0])
         seconds = float(lines[1])
     except (ValueError, IndexError):
-        return False
+        return None
     cap = CAP_HD if height > 720 else CAP_SD
     if bitrate(path, seconds) <= cap * RATIO:
-        return False
+        return None
     tmp = path.with_name(path.name + ".reencode" + path.suffix)
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(path),
            "-c:v", "libx264", "-preset", "veryfast", "-threads", "2",
@@ -45,23 +74,32 @@ def shrink_one(path, site):
         if tmp.exists():
             tmp.unlink()
         print(f"shrink_media: left {path} unchanged", flush=True)
-        return False
+        return None
     os.replace(tmp, path)
-    return True
+    if cache_dir is not None:
+        Path(cache_dir).mkdir(parents=True, exist_ok=True)
+        copy_into(path, cached)
+    return "encoded"
 
 
-def main(site):
-    site = Path(site)
-    if subprocess.run(["sh", "-c", "command -v ffmpeg"], capture_output=True).returncode:
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("site", nargs="?", default="_site")
+    ap.add_argument("--cache-dir", default=os.environ.get("SHRINK_MEDIA_CACHE"))
+    args = ap.parse_args(argv)
+    site = Path(args.site)
+    if not shutil.which("ffmpeg"):
         print("shrink_media: ffmpeg not found, leaving media as is")
         return 0
     files = sorted(site.rglob("*.mp4"))
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-        results = list(ex.map(lambda p: shrink_one(p, site), files))
-    done = sum(1 for r in results if r)
-    print(f"shrink_media: re-encoded {done} of {len(files)} media files in {site}", flush=True)
+        results = list(ex.map(lambda p: shrink_one(p, site, args.cache_dir), files))
+    done = sum(1 for r in results if r == "encoded")
+    hits = sum(1 for r in results if r == "cached")
+    print(f"shrink_media: re-encoded {done} of {len(files)} media files in {site}"
+          + (f" ({hits} from cache)" if args.cache_dir else ""), flush=True)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "_site"))
+    sys.exit(main())
