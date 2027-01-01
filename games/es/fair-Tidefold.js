@@ -7,7 +7,7 @@ self.ES_DICT={
 "Drop the paper boat to the keeper below.": "Suelta el barquito de papel al guardián de abajo.",
 "Steer to Pip": "Dirige hacia Pip",
 "Drag or hold ← →": "Arrastra o mantén ← →",
-"Replay": "Jugar otra vez",
+"Replay": "Ver repetición",
 "Next harbor": "Siguiente puerto",
 "Resume": "Continuar",
 "Unfolding the harbor…": "Desplegando el puerto…",

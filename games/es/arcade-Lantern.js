@@ -52,7 +52,13 @@ self.ES_DICT={
 "The jump": "El salto",
 "Tap the train for the jump": "Toca el tren para saltar",
 "This frame took too long. Try another moment.": "Este cuadro tardó demasiado. Prueba con otro momento.",
-"Race": "Carrera"
+"Race": "Carrera",
+"Take the jump here": "Haz el salto aquí",
+"Take over this scene here": "Juega esta escena",
+"Take the board here": "Súbete a la tabla aquí",
+"Open the save here": "Abre la partida guardada aquí",
+"Break G2 here": "Rompe G2 aquí",
+"Try the new gap here": "Prueba el nuevo hueco aquí"
 },
 "patterns": [
 [

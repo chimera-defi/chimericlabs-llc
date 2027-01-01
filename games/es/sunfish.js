@@ -20,7 +20,18 @@ self.ES_DICT={
 "Three worlds awake": "Tres mundos despiertos",
 "Hold anywhere, then let go on blue": "Mantén presionado y suelta en azul",
 "Space": "Espacio",
-"Escape": "Salir"
+"Escape": "Salir",
+"Let go!. The opening is wide enough": "¡Suelta! La abertura ya es lo bastante grande",
+"Turn the key. Turn until the key glows blue": "Gira la llave. Gira hasta que la llave brille azul",
+"Keep holding. Wait for both rings to open": "Sigue presionando. Espera a que se abran los dos anillos",
+"Keep holding. Watch the key": "Sigue presionando. Mira la llave",
+"Still sealed. Let go when the key turns blue": "Aún sellado. Suelta cuando la llave se ponga azul",
+"Let go!. Hold anywhere, then let go on blue": "¡Suelta! Mantén presionado y suelta en azul",
+"Turn the key. Hold anywhere, then let go on blue": "Gira la llave. Mantén presionado y suelta en azul",
+"Keep holding. Hold anywhere, then let go on blue": "Sigue presionando. Mantén presionado y suelta en azul",
+"Still sealed. Hold anywhere, then let go on blue": "Aún sellado. Mantén presionado y suelta en azul",
+"Hold to wind. Let go when the key turns blue": "Mantén presionado para dar cuerda. Suelta cuando la llave se ponga azul",
+"Hold to wind. Hold anywhere, then let go on blue": "Mantén presionado para dar cuerda. Mantén presionado y suelta en azul"
 },
 "patterns": [
 [
