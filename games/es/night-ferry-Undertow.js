@@ -296,7 +296,7 @@ self.ES_DICT={
 "Salta $1 / $2% de impulso"
 ],
 [
-"^(.+?) m from centre$",
+"^(-?[\\d.]+) m from centre$",
 "$1 m del centro"
 ],
 [
