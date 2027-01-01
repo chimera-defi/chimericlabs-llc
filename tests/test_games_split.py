@@ -30,14 +30,14 @@ def checkerboard_png(w=300, h=300):
 class GamesSplitShrink(unittest.TestCase):
     def test_unsaved_reencode_keeps_png_extension(self):
         split = load_split()
+        split.ffmpeg = lambda data, *args: data  # saves nothing; CI has no ffmpeg
         data = checkerboard_png()
-        out, ext = split.shrink(data, "png")
-        if out == data:
-            self.assertEqual(ext, "png")
-            self.assertTrue(out.startswith(b"\x89PNG\r\n\x1a\n"))
-        else:
-            self.assertEqual(ext, "webp")
-            self.assertTrue(out.startswith(b"RIFF") and out[8:12] == b"WEBP")
+        self.assertEqual(split.shrink(data, "png"), (data, "png"))
+
+    def test_saved_reencode_is_labelled_webp(self):
+        split = load_split()
+        split.ffmpeg = lambda data, *args: b"RIFF"
+        self.assertEqual(split.shrink(checkerboard_png(), "png"), (b"RIFF", "webp"))
 
 
 if __name__ == "__main__":
