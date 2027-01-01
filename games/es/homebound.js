@@ -97,9 +97,14 @@ self.ES_DICT={
 "Could not start. Try reopening the file in a current browser.": "No se pudo iniciar. Abre el archivo otra vez en un navegador actual.",
 "Beat": "Supera",
 "Ghost": "Fantasma",
-"LAST PIER": "ÚLTIMO MUELLE"
-},
+"LAST PIER": "ÚLTIMO MUELLE",
+"Missed the last pane": "Fallaste el último cristal",
+"Let go earlier": "Suéltalo antes",
+"Hold a little longer": "Aguanta un poco más"},
+
 "patterns": [
+["^Won by (.+)$", "Ganaste por $1"],
+["^Behind by (.+)$", "Quedaste atrás por $1"],
 [
 "^Ride (.+?) / Catch (.+?)$",
 "Monta $1 / Atrapa $2"

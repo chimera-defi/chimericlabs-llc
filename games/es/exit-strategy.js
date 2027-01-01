@@ -889,6 +889,8 @@ self.ES_DICT={exact:{
 "Reach all six desks to turn Kite gold.":"Llega a los seis escritorios y Kite será dorada.",
 "Win a game at the fair to turn Kite gold.":"Gana un juego en la feria y Kite será dorada.",
 "Find Blue":"Busca a Blue",
+"Find Blue ›":"Busca a Blue ›",
+"2 players. Share the screen in a two-player race.":"2 jugadores. Compartan la pantalla en una carrera de dos.",
 "Boost under the whale to win gold tail fins.":"Pasa con turbo bajo la ballena y gana aletas de oro.",
 "Screen a film to meet Kite, a paper tern.":"Mira una peli y conoce a Kite, un ave de papel.",
 "Row into Reed Inlet to meet Kite, a paper tern.":"Rema entre los juncos y conoce a Kite, un ave de papel.",
@@ -1070,4 +1072,8 @@ self.ES_DICT={exact:{
 ["^Your turn · (.+)$", "Tu turno  ·  $1"],
 ["^Slide (\\d+)(.*)$", "Lámina $1$2"],
 ["^Desk (\\d+)$", "Escritorio $1"],
+["^Poached (.+)!$", "¡Te llevaste a $1!"],
+["^Protected · ([\\d.]+)s$", "Protegido · $1 s"],
+["^(\\d+) of (\\d+) gongs$", "$1 de $2 gongs"],
+["^Find Blue(.*)$", "Busca a Blue$1"],
 ]};

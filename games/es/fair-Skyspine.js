@@ -97,6 +97,8 @@ self.ES_DICT={
 "rings. You found": "aros. Encontraste",
 "Time ran out. Each ring refills your clock and boost.": "Se acabó el tiempo. Cada aro recarga tu reloj y tu impulso.",
 "Personal best.": "Tu mejor marca.",
+"Rings": "Aros",
+"Flips": "Giros",
 "Film rides are unranked.": "Las carreras de película no cuentan para el récord.",
 "Gold takes 12 rings in": "Oro: 12 aros en",
 "Silver takes 8 rings in": "Plata: 8 aros en",
@@ -198,6 +200,18 @@ self.ES_DICT={
 "WebGL 2 is unavailable": "WebGL 2 no está disponible"
 },
 "patterns": [
+["^Bronze on ([^.]+?)\\. Personal best\\. Film rides are unranked\\.$", "Medalla de bronce en $1. ¡Tu mejor marca! Las carreras de película no cuentan para el récord."],
+["^Bronze on ([^.]+?)\\. Film rides are unranked\\.$", "Medalla de bronce en $1. Las carreras de película no cuentan para el récord."],
+["^Bronze on ([^.]+?)\\. Personal best\\.$", "Medalla de bronce en $1. ¡Tu mejor marca!"],
+["^Bronze on ([^.]+?)\\.$", "Medalla de bronce en $1."],
+["^Silver on ([^.]+?)\\. Personal best\\. Film rides are unranked\\.$", "Medalla de plata en $1. ¡Tu mejor marca! Las carreras de película no cuentan para el récord."],
+["^Silver on ([^.]+?)\\. Film rides are unranked\\.$", "Medalla de plata en $1. Las carreras de película no cuentan para el récord."],
+["^Silver on ([^.]+?)\\. Personal best\\.$", "Medalla de plata en $1. ¡Tu mejor marca!"],
+["^Silver on ([^.]+?)\\.$", "Medalla de plata en $1."],
+["^Gold on ([^.]+?)\\. Personal best\\. Film rides are unranked\\.$", "Medalla de oro en $1. ¡Tu mejor marca! Las carreras de película no cuentan para el récord."],
+["^Gold on ([^.]+?)\\. Film rides are unranked\\.$", "Medalla de oro en $1. Las carreras de película no cuentan para el récord."],
+["^Gold on ([^.]+?)\\. Personal best\\.$", "Medalla de oro en $1. ¡Tu mejor marca!"],
+["^Gold on ([^.]+?)\\.$", "Medalla de oro en $1."],
 [
 "^Get (\\d+) rings before the last turn\\. Each ring adds time and boost\\. Clear the red barriers and ride through the sun\\.$",
 "Consigue $1 aros antes de la última curva. Cada aro te da más tiempo e impulso. Salta las barreras rojas y atraviesa el sol."
