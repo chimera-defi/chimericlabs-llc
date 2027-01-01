@@ -137,6 +137,13 @@ class ProviderModelToggleTest(unittest.TestCase):
         self.assertNotIn("claude", meta)
         self.assertEqual(MODULE.model_meta(["not", "a", "mapping"]), {})
 
+    def test_non_list_model_groups_fall_back_to_delegate(self):
+        data = fixture_data()
+        data["models"] = {"claude": {"groups": 5, "weekly": []}}
+        meta = MODULE.model_meta(data, {"devin": {"SWE 1.6": 300}}, {})
+        self.assertEqual(meta["devin"]["shares"], [0.75])
+        self.assertNotIn("claude", meta)
+
 
 if __name__ == "__main__":
     unittest.main()
