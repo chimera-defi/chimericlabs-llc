@@ -95,7 +95,13 @@ main p code, main li code { overflow-wrap: anywhere; }
 <section class="hero-top" aria-labelledby="page-title">
 <span class="ds-kicker">Lab notes · <time datetime="2026-12-25">25 Dec 2026</time></span>
 <h1 class="ds-h1" id="page-title">Making a coding-agent swarm faster and cheaper</h1>
+<p class="ds-lede">For anyone running a coding-agent swarm and picking its settings.</p>
 <p class="lead">Turn reasoning effort down to low. Nothing else we tried clearly beat it.</p>
+<ul class="plain">
+<li><b>Low effort cut list cost by 22–37%</b> on the same 24 bugs. Quality held: it passed 138 of 144 attempts.</li>
+<li><b>Keep reasoning on.</b> Reasoning off passed 6 of 12. Low effort passed all 12 of the same tasks.</li>
+<li><b>Other agents and trims earned no switch.</b> With the cache header on, none of five setups beat low effort.</li>
+</ul>
 <nav class="toc" aria-label="Contents"><ul>
 <li><a href="#effort">Low effort</a></li>
 <li><a href="#setups">Other agents</a></li>
@@ -109,7 +115,9 @@ main p code, main li code { overflow-wrap: anywhere; }
 <table class="bars"><caption>List cost per 1,000 bug fixes</caption><tbody>
 <tr><th scope="row">Default effort<small>One run</small></th><td><b>$6.99</b><span class="bar" style="--share:100.0%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Low effort<small>Average of six runs, $4.38 to $5.46</small></th><td><b>$4.80</b><span class="bar on" style="--share:68.7%" aria-hidden="true"></span></td></tr></tbody></table>
+<details><summary>How the test ran</summary>
 <p>We gave agents the same 24 real Python bugs. Hidden tests decided each fix.</p>
+</details>
 </section>
 <section class="part" id="effort"><h2>Low effort: 22–37% cheaper</h2>
 <table class="bars"><caption>Average time per bug fix</caption><tbody>

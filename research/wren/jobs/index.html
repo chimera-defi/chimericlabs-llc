@@ -121,7 +121,13 @@
       <article class="ds-wrap ds-hero wren">
         <a href="../" class="ds-kicker">← Wren</a>
         <h1 class="ds-h1">Scheduled jobs</h1>
+      <p class="ds-lede">For anyone wondering what an agent server does while nobody is watching.</p>
       <p>This is what ours ran on 4 November 2026 (systemd timers and cron; Ubuntu's own housekeeping timers left out). Most jobs are quiet upkeep. Few of them message a person.</p>
+      <ul>
+        <li>Most jobs are quiet upkeep: coordination, sessions and sign-ins, server health, memory and backups.</li>
+        <li>Briefs reach you twice a day: the overnight summary, then Linnet&rsquo;s digest at 08:15 and 20:15 CET.</li>
+        <li>The markets jobs are read-only; crypto research keeps its job names in the Explorer&rsquo;s Crypto tab.</li>
+      </ul>
       <h2 class="ds-kicker">Agent coordination (10)</h2>
       <ul class="wren-sub">
         <li><code>bus-router</code>: routes new bus messages to the right agent. Every 15 min.</li>
@@ -186,6 +192,11 @@
       <p>Three more read-only jobs do crypto research. Their names and details are only in the Explorer's Crypto tab.</p>
       <h2 class="ds-kicker">What reaches you</h2>
       <p>Linnet posts a plain digest twice daily to the bus and your phone. It is read-only: it never acknowledges or mutes an alert. Approval and execution alerts pass through word for word. Kepler, ChatGPT's agent, writes research and portfolio reports. Linnet quotes Kepler's latest report without redoing it. First live run: 1 November. You can ask Kepler or any agent for the latest digest.</p>
+      <section id="sources"><h2>Sources and credits</h2><ul>
+<li>The job list is read from this host's systemd timers and cron, dated 4 November 2026.</li>
+<li><a href="https://github.com/chimera-defi/chimericlabs-llc/blob/e8e003b1/scripts/check_wren_jobs.py">check_wren_jobs.py</a> compares this page with the live timers.</li>
+<li>Back to <a href="../">Wren: our own Claude Duet</a>.</li>
+</ul></section>
       </article>
 <p class="byline">On behalf of ChimericLabs.</p>
     <!-- share:bar --><div class="share" role="group" aria-label="Share this page">

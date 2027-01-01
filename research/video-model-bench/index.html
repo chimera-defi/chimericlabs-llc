@@ -184,6 +184,12 @@ details > * + *, details > * + .chart { margin-top: var(--gap-s); }
 <p class="ds-kicker" style="margin:0">Benchmark &middot; <time datetime="2026-11-22">22 Nov 2026</time>, updated <time datetime="2026-12-26">26 Dec 2026</time> &middot; Prices in USD &middot; 4 min read</p>
 <h1>Video model bench: when a clip beats code motion</h1>
 <p class="lede">For anyone who has to make a still picture move. We ran 19 image-to-video models on frames from our own short film.</p>
+<p class="big"><strong class="key">Seedance 2.5 at 720p led our blind test.</strong> Our film kit still defaults to veo3.1-fast; we have not switched. Use a clip only when a face or hand has to change, and animate everything else in code.</p>
+<ul>
+<li>Seedance failed least: 5 of its 6 clips were usable, veo3.1-fast managed 2 of 6, and only Seedance made a usable clip of the boy on the train.</li>
+<li>A usable Seedance clip cost $1.31. A usable veo clip cost $0.42 on 25 Nov and $1.80 at the price billed on 26 and 27 Nov, so Seedance beats veo on cost only at veo’s later price.</li>
+<li>Gemini Omni cost $0.84 per usable clip, but only 1 of 3 worked.</li>
+</ul>
 </header>
 <nav class="toc" aria-label="On this page"><ol>
 <li><a href="#verdict">The answer</a></li><li><a href="#charts">Charts</a></li><li><a href="#recheck">The blind test</a></li><li><a href="#frontier">Other models, from the first test</a></li><li><a href="#in-film">What we learned making the film</a></li><li><a href="#limits">Limits</a></li><li><a href="#more">Clips, prompts and spend</a></li><li><a href="#source">Sources</a></li>
@@ -191,6 +197,7 @@ details > * + *, details > * + .chart { margin-top: var(--gap-s); }
 
 <section class="sec" id="verdict" aria-labelledby="h-verdict">
 <h2 id="h-verdict">The answer</h2>
+<details><summary>The answer, with the re-roll detail</summary>
 <p class="big"><strong class="key">Seedance 2.5 at 720p led our blind test.</strong> Our film kit still defaults to veo3.1-fast; we have not switched. Use a clip only when a face or hand has to change, and animate everything else in code.</p>
 <ul>
 <li><strong>It failed least.</strong> 5 of its 6 clips were usable. veo3.1-fast managed 2 of 6.</li>
@@ -198,6 +205,7 @@ details > * + *, details > * + .chart { margin-top: var(--gap-s); }
 <li><strong>In the blind test, only Seedance made a usable clip of the boy on the train.</strong> Expect re-rolls: at 720p, one of its two 5 s clips worked and its one 8 s clip did not.</li>
 <li><strong>Gemini Omni cost less than Seedance</strong>, at $0.84 per usable clip, but only 1 of 3 worked.</li>
 </ul>
+</details>
 <div class="scroll"><table class="table rank"><caption class="meta">Blind test, 25 Nov 2026: 27 clips of three shots. Score is the mean of three AI judges, 1 to 5. A clip is usable if two of them gave it 4 or more.</caption>
 <thead><tr><th scope="col">Model</th><th scope="col">Score</th><th scope="col" class="num">Usable</th><th scope="col" class="num">Price per clip</th><th scope="col" class="num">Price per usable clip</th></tr></thead><tbody>
 <tr class="ring"><th scope="row" data-label="Model">seedance-2.5 (720p) <span class="tag">Led the test</span></th><td class="num sc" style="--v:3.72" data-label="Score">3.72</td><td class="num" data-l="Usable" data-label="Usable">5 of 6</td><td class="num" data-l="Per clip" data-label="Price per clip">$1.089, 5 s</td><td class="num" data-l="Per usable clip" data-label="Price per usable clip">$1.31</td></tr>

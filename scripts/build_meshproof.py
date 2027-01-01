@@ -207,8 +207,18 @@ def block_answer():
     ps = sorted((p for p in data['projects'] if p.get('price')), key=ratio)
     lo, hi = ps[0], ps[-1]
     variant = f', for an {esc(hi["price"]["variant"])}' if hi['price'].get('variant') else ''
-    yield f"""<p class="art-lede">For anyone choosing where to buy AI model calls. {esc(lo['name'])} was the cheapest of {len(ps)} services we priced, at {times(ratio(lo))} OpenRouter's rate for {esc(price_model())}. {esc(hi['name'])} was the dearest, at {times(ratio(hi))}{variant}.</p>
-<p>A <b>router</b> puts one API in front of many models and hosts. A <b>provider</b> runs the models.</p>"""
+    def long_ratio(p):
+        cost = [q['price']['in'] * LONG + q['price']['out'] for q in (p, next(q for q in ps if q['name'] == 'OpenRouter'))]
+        return cost[0] / cost[1]
+    long = sorted((p for p in ps if long_ratio(p) < 1), key=long_ratio)
+    yield f"""<p class="art-lede">For anyone choosing where to buy AI model calls.</p>
+<p class="art-answer">{esc(lo['name'])} was the cheapest of {len(ps)} services we priced, at {times(ratio(lo))} OpenRouter's rate for {esc(price_model())}. {esc(hi['name'])} was the dearest, at {times(ratio(hi))}{variant}.</p>
+<ul>
+<li><b>Cheapest:</b> {esc(lo['name'])} at {times(ratio(lo))} OpenRouter's rate for {esc(price_model())}.</li>
+<li><b>Dearest:</b> {esc(hi['name'])} at {times(ratio(hi))}{variant}.</li>
+<li><b>Long prompts:</b> at {count_word(LONG)} input tokens per output token, only {names(f'{esc(p["name"])} ({times(long_ratio(p))})' for p in long)} beat OpenRouter.</li>
+</ul>
+<details><summary>Two words</summary><p>A <b>router</b> puts one API in front of many models and hosts. A <b>provider</b> runs the models.</p></details>"""
 
 
 def surplus_range():
