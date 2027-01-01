@@ -167,13 +167,18 @@ def url_of(root, p):
     return f"{SITE}/{rel}"
 
 
+def page_slug(rel):
+    slug = re.sub(r"(^|/)index\.html$|\.html$", "", rel).replace("/", "-")
+    return slug if slug not in (".", "..") else "page"
+
+
 def card_rel(root, p):
     """Where a page's card lives, relative to the site root; a watch page keeps its own beside it."""
     rel = p.relative_to(root).as_posix()
     if rel.startswith("watch/"):
         return pathlib.PurePosixPath(rel).parent.as_posix() + "/card.jpg"
-    slug = re.sub(r"(^|/)index\.html$|\.html$", "", rel).replace("/", "-") or "home"
-    return f"assets/cards/{slug or 'home'}.jpg"
+    slug = page_slug(rel) or "home"
+    return f"assets/cards/{slug}.jpg"
 
 
 def local_asset(root, p, url):
@@ -366,7 +371,7 @@ def put_bars(src, page_bar, vbars):
 
 
 def watch_dir(root, p, v):
-    return root / "watch" / re.sub(r"(^|/)index\.html$|\.html$", "", p.relative_to(root).as_posix()).replace("/", "-") / stem(v)
+    return root / "watch" / page_slug(p.relative_to(root).as_posix()) / stem(v)
 
 
 def dim(value, default):
