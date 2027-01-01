@@ -142,7 +142,7 @@ export function foldSplits(rows, state, keep = 4) {
   const size = MEASURE[state.m].add ? measureValue : sampleSize;
   const names = aggregate(rows, { ...state, r: state.s, s: '' }).groups.map(g => g.row)
     .map(n => [n, size(state.m, rows.filter(r => r[state.s] === n)) ?? 0]).sort((a, b) => b[1] - a[1]).map(([n]) => n);
-  if (names.length <= keep + 1) return { rows, names };
+  if (names.length <= keep) return { rows, names };
   const top = names.filter(n => n !== 'Other').slice(0, keep);
   return { rows: rows.map(r => (top.includes(r[state.s]) ? r : { ...r, [state.s]: 'Other' })), names: [...top, 'Other'] };
 }
