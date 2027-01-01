@@ -38,6 +38,7 @@ const live = {
   resetView() { params.cam = 'orbit'; },
   ride: {state: () => ({mode: 'cruise', hot: false, cueOn: false}), setInput() {}, jump() {}},
 };
+els.out.clientWidth = 360; els.out.clientHeight = 248;
 const {mountUI} = await import('../demos/whale-cloud/ui.js');
 mountUI(live);
 const hint = () => els.hint.textContent;
@@ -62,4 +63,16 @@ key('g');
 assert.equal(params.cam, 'fly', 'G enters Fly');
 key('g', true);
 assert.equal(params.cam, 'fly', 'holding G does not toggle Fly again');
-console.log('ui hint follows the active camera mode and shortcuts ignore key repeat');
+els.sun.onclick();
+const ptr = (type, id, x, y) => {
+  let prevented = false;
+  for (const fn of els.out.listeners[type] ?? []) fn({ pointerId: id, clientX: x, clientY: y, preventDefault() { prevented = true; } });
+  return prevented;
+};
+ptr('pointerdown', 1, 100, 100);
+ptr('pointerdown', 2, 180, 100);
+ptr('pointerup', 2, 180, 100);
+assert.equal(ptr('pointermove', 1, 110, 100), true, 'the remaining finger still drags the sun after a pinch');
+assert.equal(params.azimuth, 10, 'the remaining finger moves the sun after a pinch');
+ptr('pointerup', 1, 110, 100);
+console.log('ui hint follows the active camera mode, shortcuts ignore key repeat, and sun drag survives a pinch');

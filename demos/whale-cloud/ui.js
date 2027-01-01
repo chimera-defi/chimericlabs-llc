@@ -75,7 +75,7 @@ export const mountUI = live => {
   let sunDrag = false;
   canvas.addEventListener('pointerdown', e => { points.set(e.pointerId, e); sunDrag = sun && points.size === 1; }, true);
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    canvas.addEventListener(type, e => { points.delete(e.pointerId); if (!points.size) sunDrag = false; }, true);
+    canvas.addEventListener(type, e => { points.delete(e.pointerId); sunDrag = sun && points.size === 1; }, true);
   canvas.addEventListener('pointermove', e => {
     const prev = points.get(e.pointerId);
     if (!prev) return;
