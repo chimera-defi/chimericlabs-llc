@@ -228,6 +228,6 @@ self.ES_DICT={
 ]
 ]
 };
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target=_blank]');if(a&&a.origin===location.origin&&document.documentElement.lang==='es'){const u=new URL(a.href);u.searchParams.set('lang','es');a.href=u}},true);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target=_blank]');if(!a||a.origin!==location.origin||document.documentElement.lang!=='es')return;const u=new URL(a.href);if(u.protocol!==location.protocol)return;u.searchParams.set('lang','es');a.href=u},true);
 document.head.append(Object.assign(document.createElement("style"),{textContent:"html[lang=es] #shelf [data-game=take]{display:none!important}"}));
 {const f=()=>{if(document.documentElement.lang==='es'&&location.hash==='#take')location.hash='water'};addEventListener('hashchange',f);document.addEventListener('DOMContentLoaded',f)}
