@@ -216,7 +216,7 @@ def block_answer():
 <ul>
 <li><b>Dearest:</b> {esc(hi['name'])} at {times(ratio(hi))}{variant}.</li>
 <li><b>Long prompts:</b> at {count_word(LONG)} input tokens per output token, only {names(f'{esc(p["name"])} ({times(long_ratio(p))})' for p in long)} beat OpenRouter.</li>
-<li><b>Two words:</b> a router puts one API in front of many models and hosts; a provider runs the models.</li>
+<li><b>Router or provider:</b> a router puts one API in front of many models and hosts; a provider runs the models.</li>
 </ul>"""
 
 
