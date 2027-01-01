@@ -29,7 +29,7 @@ jobs:
           enable-cache: true
 
       - name: Python tests
-        run: uvx --with pytest --with pillow python -m pytest -q -p no:cacheprovider tests scripts
+        run: uvx --with pytest --with pillow --with numpy python -m pytest -q -p no:cacheprovider tests scripts
 
       - name: Portfolio inventory survives GitHub API failures
         run: node scripts/test_portfolio.mjs
