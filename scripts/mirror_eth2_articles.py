@@ -322,9 +322,9 @@ class ArticleMirror(HTMLParser):
             )
 
     def handle_startendtag(self, tag, attrs):
-        if tag in ("script", "noscript"):
-            return
         self.handle_starttag(tag, attrs)
+        if tag == "style" and not self.skipping and not self.raw_text:
+            self.raw_text = tag
 
     def handle_endtag(self, tag):
         if self.skipping:
@@ -353,7 +353,7 @@ class ArticleMirror(HTMLParser):
         if self.skipping:
             return
         # Dropped comments and tags must not let a stray "<" join the next text into a tag.
-        if self.cdata_elem == "style" and not self.raw_text:
+        if self.raw_text == "style" or (self.cdata_elem == "style" and not self.raw_text):
             data = restyle(re.sub(r"<(?=[A-Za-z!/?])", "< ", data))  # svg <style> is markup to a browser
         else:
             data = data.replace("<", "&lt;")
