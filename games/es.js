@@ -4,6 +4,9 @@ const q=new URLSearchParams(location.search).get('lang');
 try{if(q)sessionStorage.setItem('lang',q)}catch(e){}
 let lang=q;try{lang=q||sessionStorage.getItem('lang')}catch(e){}
 if(lang==='es'){
+// Children browse in Spanish: the two grown-up games lead on to the next ride or back to the list.
+if(/\/Undertow(\.html)?$/.test(location.pathname))location.replace('Tin-Circus.html'+location.hash);
+if(/\/One-More-Take(\.html)?$/.test(location.pathname))location.replace('/games/');
 const D=self.ES_DICT||{exact:{},patterns:[]};
 const ex=Object.assign(Object.create(null),D.exact),up=Object.create(null);
 for(const k in ex)up[k.toUpperCase()]=ex[k];
