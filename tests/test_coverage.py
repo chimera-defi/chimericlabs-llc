@@ -49,6 +49,14 @@ class BuildingPageCharts(unittest.TestCase):
         self.assertIn("from 0 to 0", out)
         self.assertIn("bars-bar", out)
 
+    def test_monthly_html_uses_the_largest_step_when_commits_outgrow_every_step(self):
+        # 400000 commits a month passed seven times the largest 50000 grid step,
+        # which made the step search raise StopIteration instead of drawing.
+        out = bp.monthly_html([("2026-01", 400000, 31, 31), ("2026-02", 420000, 28, 28)], bp.BEFORE_AI)
+        self.assertIn("from 400,000 to 420,000", out)
+        self.assertIn("bars-bar", out)
+        self.assertEqual(out.count('class="bars-grid"'), 10)  # 0 to 450,000 in 50,000 steps
+
     def test_monthly_series_sums_projects_and_uses_real_month_length(self):
         with tempfile.TemporaryDirectory() as d:
             p = pathlib.Path(d) / "monthly.csv"

@@ -50,3 +50,12 @@ for (const bad of [NaN, Infinity, -Infinity]) {
   assert.ok(Number.isFinite(v), `covK=${bad} leaked into deckTopAt: ${v}`);
 }
 console.log('clouds deckTopAt follows covK and ignores a non-finite cover');
+// setBlobs read a non-array list with for..of and threw before validating any blob.
+for (const bad of [7, {a: 1}, 'x', null, undefined, 0]) {
+  clouds.setBlobs(bad, [[0, 0, 0, 0]]);
+  assert.equal(u.nBlob.value, 0, `setBlobs(${JSON.stringify(bad)}) must leave no blobs`);
+}
+clouds.setBlobs([{p: [1, 2, 3], r: 2, a: 1}, null, 'x'], null);
+assert.equal(u.nBlob.value, 1, 'one well-formed blob survives a mixed list');
+assert.deepEqual([u.blobA.value[0].x, u.blobA.value[0].y, u.blobA.value[0].z, u.blobA.value[0].w], [1, 2, 3, 2]);
+console.log('clouds setBlobs ignores a non-array list');

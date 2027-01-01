@@ -362,6 +362,25 @@ class EndToEnd(unittest.TestCase):
             self.assertIn("00c4ff", doc)  # the > inside the SVG data URI does not end the tag
             self.assertIn("</svg>", doc)
 
+    def test_watch_page_refuses_a_video_asset_that_leaves_the_site(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            esc = ('<video controls poster="posters/a.png" aria-label="Clip one">'
+                   '<source src="../../../outside/v.mp4" type="video/mp4"></video>')
+            p = write(root, "research/deep/index.html", PAGE.format(title="Deep", desc="d", body=esc))
+            info = share.page_info(root, p)
+            (v,) = share.videos(info["src"])
+            with self.assertRaises(SystemExit) as cm:
+                share.watch_page(root, p, info, v)
+            self.assertIn("leaves the site", str(cm.exception))
+            esc_track = VIDEO.replace('src="captions/en.vtt"', 'src="../../../outside/en.vtt"')
+            p2 = write(root, "research/deep/b.html", PAGE.format(title="B", desc="d", body=esc_track))
+            info2 = share.page_info(root, p2)
+            (v2,) = share.videos(info2["src"])
+            with self.assertRaises(SystemExit) as cm2:
+                share.watch_page(root, p2, info2, v2)
+            self.assertIn("leaves the site", str(cm2.exception))
+
 
 class Check(unittest.TestCase):
     def applied(self, root):
