@@ -102,6 +102,7 @@ document.head.append(Object.assign(document.createElement('style'), {textContent
 #kidArrow.good b{background:#0c6a45}
 @keyframes kidBob{from{margin-top:-6px}to{margin-top:6px}}
 .kids .od-dollar{display:none}
+.kids #brake{font-size:13px}
 .kid #mission,.kid #tip,.kid #brake,.kid #gap,.kid #lesson,.kid #playFrame{display:none!important}
 #kidHow{position:fixed;inset:0;z-index:60;border:0;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:#071a2af2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer;font-family:Barlow,Arial,sans-serif}
 #kidHow div{position:relative;height:min(calc(100dvh - 210px),calc((100vw - 28px)*1.5));aspect-ratio:2/3;border-radius:22px;overflow:hidden;border:4px solid #fff;box-sizing:border-box;background-size:cover;container-type:size}
