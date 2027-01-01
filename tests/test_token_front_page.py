@@ -81,6 +81,16 @@ class TokenFrontPage(unittest.TestCase):
             daily.write_text("date,tokens_deepseek\n2026-12-15,2000000000.0\n2026-12-16,0\n", encoding="utf-8")
             assert front_page.deepseek_days(daily) == {"2026-12-15": 2_000_000_000}
 
+    def test_non_finite_token_count_is_refused_cleanly(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            daily = Path(tmp) / "daily.csv"
+            daily.write_text("date,tokens_deepseek\n2026-12-15,inf\n", encoding="utf-8")
+            p = subprocess.run([sys.executable, str(ROOT / "scripts/token-usage/front_page.py"),
+                                "--daily", str(daily), "--check"], capture_output=True, text=True)
+            assert p.returncode != 0 and "Traceback" not in p.stderr
+            assert "not a finite token count" in p.stderr
+
     def test_weekly_sums_match_daily_columns(self):
         import csv
         weekly = front_page.weekly_totals(PAGE.with_name("daily.csv"))
