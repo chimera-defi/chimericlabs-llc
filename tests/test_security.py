@@ -228,6 +228,28 @@ class ShareOutput(unittest.TestCase):
         finally:
             d.cleanup()
 
+    def test_dotdot_named_page_watch_dir_stays_under_watch(self):
+        d = tempfile.TemporaryDirectory()
+        root = pathlib.Path(d.name) / "site"
+        (root / "assets" / "cards").mkdir(parents=True)
+        (root / "assets" / "cards" / "page.jpg").write_bytes(GIF)
+        (root / "watch" / "page" / "scripts").mkdir(parents=True)
+        (root / "watch" / "page" / "scripts" / "card.jpg").write_bytes(GIF)
+        victim = root / "scripts" / "index.html"
+        victim.parent.mkdir()
+        victim.write_text(PAGE)
+        page = root / "...html"
+        page.write_text(
+            '<html><head><title>Evil</title></head><body><main><h2 id="v">Clip</h2>'
+            '<video poster="p.png" aria-label="Clip"><source src="films/scripts.mp4" type="video/mp4"></video>'
+            '</main></body></html>')
+        try:
+            share.apply(root)
+            self.assertEqual(victim.read_text(), PAGE)
+            self.assertIn("<title>Clip", (root / "watch" / "page" / "scripts" / "index.html").read_text())
+        finally:
+            d.cleanup()
+
 
 class MirrorRestyle(unittest.TestCase):
     def test_colours_become_tokens_but_class_names_keep_matching(self):
