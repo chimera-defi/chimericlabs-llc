@@ -27,7 +27,7 @@ self.ES_DICT={
 "No sun. Pull harder on dry icing.": "Sin sol. Jala más fuerte: está seco.",
 "Melted icing steers the berry.": "El glaseado derretido guía la fresa.",
 "Your tea melted the icing. Pull back to roll.": "Tu té derritió el glaseado. Jala para rodar.",
-"Roll Pip home. Bright grooves pull harder.": "Lleva a Pip a casa. Lo brillante jala más.",
+"Roll Pip home. Bright grooves pull harder.": "Lleva a Pip a casa. Los brillantes jalan más fuerte.",
 ". Pip saved you a slice.": ". Pip te guardó una rebanada.",
 "Pull more to the left.": "Jala más a la izquierda."
 },
