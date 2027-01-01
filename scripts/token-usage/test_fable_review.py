@@ -87,6 +87,35 @@ class FableReview(unittest.TestCase):
             self.assertNotIn("TOPSECRET_TOKEN_12345", posted.read_text())
             self.assertFalse((home / ".config/crss/fable-ledger.md").exists())
 
+    def test_bad_recipient_is_refused_before_claude_or_bus(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            home = root / "home"
+            (home / ".config/crss").mkdir(parents=True)
+            bus = root / "bus"
+            (bus / "bin").mkdir(parents=True)
+            posted = root / "posted.jsonl"
+            (bus / "bin/coordination_bus_cli.py").write_text(
+                "import json, sys\nopen(%r, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n" % str(posted))
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            claude = bin_dir / "claude"
+            claude.write_text("#!/usr/bin/env bash\ntouch %s\n" % (root / "called"))
+            claude.chmod(0o755)
+            script = root / "fable_review.sh"
+            text = SCRIPT.read_text()
+            marker = "BUS=/home/agents/agent-host-chat-control"
+            self.assertIn(marker, text)
+            script.write_text(text.replace(marker, "BUS=%s" % bus))
+            script.chmod(0o755)
+            env = dict(os.environ, HOME=str(home), PATH="%s:%s" % (bin_dir, os.environ["PATH"]))
+            for bad in ("-x", "evil*recipient --sender other", "a b"):
+                proc = subprocess.run([str(script), bad], env=env, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+                self.assertIn("refusing recipient", proc.stderr)
+            self.assertFalse((root / "called").exists())
+            self.assertFalse(posted.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

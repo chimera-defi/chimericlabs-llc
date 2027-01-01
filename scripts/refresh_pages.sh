@@ -19,7 +19,6 @@ refuse_symlink_path "$SRC"
 if [ "$PART" = all ]; then   # a failed half does not stop the other
   rc=0; bash "$0" tokens || rc=$?; bash "$0" map || rc=$?; exit "$rc"
 fi
-
 if [ "$PART" != map ]; then
   [ -d "$SRC" ] || gh repo clone "$GH" "$SRC"
   git -C "$SRC" pull -q --ff-only

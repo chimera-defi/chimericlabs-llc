@@ -18,6 +18,7 @@ export function surfaceFrame(THREE, whale, pointAt, time, u, phi) {
 }
 
 export function makeHoverboard(THREE, whale, pointAt) {
+  if (!THREE || typeof THREE.Group !== 'function' || !whale || typeof whale.surfacePoint !== 'function' || typeof pointAt !== 'function') throw Error('Pass THREE, a whale with surfacePoint and pointAt')
   const deck = new THREE.Group()
   deck.name = 'hoverboard'
   const clamp = v => Math.min(1, Math.max(0, v))

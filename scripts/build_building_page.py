@@ -472,19 +472,19 @@ def _main():
         f'<tr><th scope="row">Claude</th><td>{d30_claude:.1f}</td><td>{d7_claude:.1f}</td></tr>',
         f'<tr><th scope="row">Codex</th><td>{d30_codex:.1f}</td><td>{d7_codex:.1f}</td></tr>',
         '</tbody></table>',
-        f'<p>Claude is counted from {claude_first} to {last_day}.</p>',
-        f'<p>Codex is counted from {codex_first} to {last_day}.</p>',
-        f'<p>The last day is partial. The token count runs to {counted_to[11:16]} UTC.</p>',
+        f'<p>Claude is counted from {html.escape(str(claude_first))} to {html.escape(str(last_day))}.</p>',
+        f'<p>Codex is counted from {html.escape(str(codex_first))} to {html.escape(str(last_day))}.</p>',
+        f'<p>The last day is partial. The token count runs to {html.escape(str(counted_to)[11:16])} UTC.</p>',
         '<p><a href="../token-usage/">Read the full token usage study.</a></p>',
         ('<details><summary>What the token totals include</summary><p>All figures are raw tokens. '
          'They include cache reads, which are re-reads.</p>'
          f'<p>The Claude total leaves out {early / 1e9:.1f} billion tokens of recovered records. '
-         f'Those date from before {claude_from}.</p></details>'),
+         f'Those date from before {html.escape(str(claude_from))}.</p></details>'),
     ])
     method = "\n".join([
         "<li><strong>What is counted:</strong> commits in every git repo on this server.</li>",
         "<li>Every branch, remote and tag counts. A commit found in several copies counts once.</li>",
-        f"<li>The count runs from {since} to {html.escape(str(data_through))}.</li>",
+        f"<li>The count runs from {html.escape(str(since))} to {html.escape(str(data_through))}.</li>",
         "<li>Outside authors are left out. Merge and pull-request branch commits count.</li>",
         "<li>The same sweep feeds <a href=\"../token-usage/\">the token study</a>.</li>",
         "<li>Private repos are unnamed. They sit under “Trading tools” or “Other private work”.</li>",

@@ -38,4 +38,12 @@ def derive(data, need):
     for k in ("once", "think", "base_think", "ctrl_once", "ctrl_think"):
         f["rlt_" + k] = str(rlt[k])
         f["w_rlt_" + k] = pct(rlt[k], rlt["of"])
+    o = data.get("others") or {}
+    for k in ("manual_before", "manual_after", "tasks_of", "tasks_before", "tasks_after", "tasks_control",
+              "new_of", "new_before", "new_after", "new_control", "fun_of", "fun_before", "fun_after", "fun_control",
+              "py_of", "py_before", "py_after", "py_control", "think_of", "think_cut", "ctrl_of", "ctrl_cut",
+              "rl_examples", "rl_updates", "rl_hours", "rl_step", "rl_of", "rlt_examples", "rlt_updates"):
+        if k in o: f["o_" + k] = "{:,}".format(o[k]) if o[k] >= 1000 else str(o[k])
+    for k in ("think_once", "think_think", "ctrl_once", "ctrl_think"):
+        if k in o: f["o_" + k] = "{:,}".format(o[k])
     return f

@@ -314,6 +314,38 @@ class RefreshSymlinkGuards(unittest.TestCase):
             self.assertFalse(marker.exists(), "refresh ran before refusing the symlinked handoff dir")
             self.assertIn("refusing symlinked handoff dir", p.stderr)
 
+    def test_refresh_refuses_newline_spoofed_symlinked_acq_and_page(self):
+        for target, message in (("acq", "refusing acquisition dir"), ("page", "refusing generator dir")):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as d:
+                tmp = Path(d)
+                home, src = tmp / "home", tmp / "src"
+                acq, page = src / "dashboard-v3-20261031", src / "dashboard-v5-20261031"
+                home.mkdir(); src.mkdir()
+                marker = tmp / "ran"
+                if target == "acq":
+                    real = src / "dashboard-v3-20261031\n"
+                    real.mkdir()
+                    (real / "refresh.sh").write_text('#!/usr/bin/env bash\nprintf ran > "$MARKER"\nexit 1\n')
+                    (real / "refresh.sh").chmod(0o755)
+                    acq.symlink_to(real, target_is_directory=True)
+                    page.mkdir()
+                else:
+                    real = src / "dashboard-v5-20261031\n"
+                    real.mkdir()
+                    page.symlink_to(real, target_is_directory=True)
+                    acq.mkdir()
+                    (acq / "refresh.sh").write_text('#!/usr/bin/env bash\nprintf ran > "$MARKER"\nexit 1\n')
+                    (acq / "refresh.sh").chmod(0o755)
+                repo = tmp / "repo"
+                (repo / "scripts/token-usage").mkdir(parents=True)
+                shutil.copy2(ROOT / "scripts/token-usage/refresh.sh", repo / "scripts/token-usage/refresh.sh")
+                env = dict(os.environ, HOME=str(home), TOKEN_USAGE_SRC=str(src), MARKER=str(marker))
+                p = subprocess.run(["bash", str(repo / "scripts/token-usage/refresh.sh")],
+                                   env=env, capture_output=True, text=True)
+                self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertFalse(marker.exists(), "refresh ran before refusing the symlinked source dir")
+                self.assertIn(message, p.stderr)
+
 
 class DatasetJsonLd(unittest.TestCase):
     def test_dataset_ld_added_with_only_existing_data_files(self):

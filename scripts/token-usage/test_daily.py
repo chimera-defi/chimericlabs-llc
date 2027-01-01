@@ -294,6 +294,12 @@ class Daily(unittest.TestCase):
             build_daily.load_tokens(data, out)
             self.assertEqual(out["2026-10-03"]["tokens_devin"], 999)
 
+    def test_malformed_token_start_is_rejected(self):
+        data = {"coverage": {"token_start": "not-a-date"}, "rows": []}
+        out = {"2026-10-02": dict.fromkeys(build_daily.COLUMNS[2:], 0)}
+        with self.assertRaisesRegex(ValueError, "token_start"):
+            build_daily.load_tokens(data, out)
+
     def test_validate_catches_broken_mapping(self):
         rows = list(csv.reader(open(self.o)))
         header = rows[0]

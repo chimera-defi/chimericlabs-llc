@@ -44,12 +44,12 @@ for (const k of [1, .5, -1]) {
     assert.ok(Math.abs(clouds.deckTopAt(x, z) - want) < 1e-9, `covK=${k} at ${x},${z}: ${clouds.deckTopAt(x, z)} != ${want}`);
   }
 }
-for (const bad of [NaN, Infinity, -Infinity]) {
+for (const bad of [NaN, Infinity, -Infinity, -2.5]) {
   u.covK.value = bad;
   const v = clouds.deckTopAt(0, 0);
   assert.ok(Number.isFinite(v), `covK=${bad} leaked into deckTopAt: ${v}`);
 }
-console.log('clouds deckTopAt follows covK and ignores a non-finite cover');
+console.log('clouds deckTopAt follows covK and ignores an invalid cover');
 // setBlobs read a non-array list with for..of and threw before validating any blob.
 for (const bad of [7, {a: 1}, 'x', null, undefined, 0]) {
   clouds.setBlobs(bad, [[0, 0, 0, 0]]);

@@ -250,9 +250,11 @@ def model_meta(data, delegate=None, delegate_weeks=None):
         series = weekly_models.get(provider)
         if not isinstance(series, dict):
             series = {}
-        groups = series.get("groups") or []
+        groups = series.get("groups")
+        if not isinstance(groups, list):
+            groups = []
         weekly = {}
-        if isinstance(groups, list) and isinstance(series.get("weekly"), list):
+        if isinstance(series.get("weekly"), list):
             for week in series["weekly"]:
                 if not isinstance(week, dict) or not week.get("week_start"):
                     continue

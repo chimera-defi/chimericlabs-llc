@@ -277,7 +277,7 @@ Learn by trial and reward
 Now it writes its own answers. Reward is 1 if every test passes, otherwise 0.
 
 <!-- block: s9_did -->
-We ran RL on whole programs, continuing from round 4. As a control, we also trained round 4 the ordinary way on the answers from the RL run that passed: 1,456 examples, 78 updates. It stopped at its time limit of 36 hours, after step 78. The 300 problems are public ones, kept aside to score these runs. A second RL run, also from round 4, let the model think before it answered. We then trained round 4 the ordinary way on that run's passing answers: 1,137 examples, 60 updates. So the plain run used answers the RL run had found.
+We ran RL on whole programs, continuing from round 4. As a control, we also trained round 4 the ordinary way on the answers from the RL run that passed: {{o_rl_examples}} examples, {{o_rl_updates}} updates. It stopped at its time limit of {{o_rl_hours}} hours, after step {{o_rl_step}}. The {{o_rl_of}} problems are public ones, kept aside to score these runs. A second RL run, also from round 4, let the model think before it answered. We then trained round 4 the ordinary way on that run's passing answers: {{o_rlt_examples}} examples, {{o_rlt_updates}} updates. So the plain run used answers the RL run had found.
 
 <!-- block: s9_learned -->
 Check RL against plain training on its passing answers. In the first run plain training won the main test. With thinking, plain training on the passing answers got most of the gain.
@@ -335,13 +335,13 @@ Other scores
 
 <!-- block: rl_others -->
 - The next five lines are about the first RL run.
-- With the manual, on the first 100 of those problems: 29 before, 35 after RL. The control was not run this way.
-- Tasks RL practised on, of 253: 172 before, 190 after RL, 182 after plain training.
-- New tasks of the same kind, of 75: 47 before, 51 after RL, 46 after plain training.
-- Small functions, of 122: 98 before, 96 after RL, 91 after plain training.
-- Python, of 100: 60 before, 63 after RL, 66 after plain training.
-- Run with thinking: reply tokens per solved problem are 3,070 answering at once and 7,058 thinking first. 45 of its 300 thinking answers hit the length limit.
-- Plain training on that run's answers: 2,956 tokens per solved problem answering at once and 5,582 thinking first. 33 of its 300 thinking answers hit the limit.
+- With the manual, on the first 100 of those problems: {{o_manual_before}} before, {{o_manual_after}} after RL. The control was not run this way.
+- Tasks RL practised on, of {{o_tasks_of}}: {{o_tasks_before}} before, {{o_tasks_after}} after RL, {{o_tasks_control}} after plain training.
+- New tasks of the same kind, of {{o_new_of}}: {{o_new_before}} before, {{o_new_after}} after RL, {{o_new_control}} after plain training.
+- Small functions, of {{o_fun_of}}: {{o_fun_before}} before, {{o_fun_after}} after RL, {{o_fun_control}} after plain training.
+- Python, of {{o_py_of}}: {{o_py_before}} before, {{o_py_after}} after RL, {{o_py_control}} after plain training.
+- Run with thinking: reply tokens per solved problem are {{o_think_once}} answering at once and {{o_think_think}} thinking first. {{o_think_cut}} of its {{o_think_of}} thinking answers hit the length limit.
+- Plain training on that run's answers: {{o_ctrl_once}} tokens per solved problem answering at once and {{o_ctrl_think}} thinking first. {{o_ctrl_cut}} of its {{o_ctrl_of}} thinking answers hit the limit.
 
 <!-- block: wrong_title -->
 What went wrong, and what we changed
