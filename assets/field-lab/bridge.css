@@ -19,17 +19,24 @@ html:root {
   --space-1: 2.8px; --space-2: 5.6px; --space-3: 8.4px; --space-4: 11.2px; --space-6: 16.8px; --space-8: 22.4px;
   --radius-sm: 2px; --radius-md: 0px; --radius-lg: 4px;
   --shadow-sm: 0 0 0 1px var(--line); --shadow-md: 0 0 0 1px var(--line); --shadow-lg: 0 0 0 1px var(--ink);
-  /* Chart series, dark enough for light paper. */
+}
+/* Chart series follow tokens.css theme forcing: OS, data-theme=light, data-theme=dark. */
+html:root:not([data-theme="dark"]), [data-theme="light"] {
   --data-claude: #94570f; --data-codex: #2563a8; --data-codex-old: #4f7fb8; --data-grok: #1f756d; --data-pipeline: #7a4fa8;
   --data-haiku: #94570f; --data-sonnet: #a8433a; --data-luna: #3f6fae; --data-sol: #3b52b0; --data-astra: #7a4fa8;
   --data-effort-low: #758a81; --data-effort-medium: #4f6b61; --data-effort-high: #0c1a16;
 }
 @media (prefers-color-scheme: dark) {
-  html:root {
+  html:root:not([data-theme="light"]) {
     --data-claude: #e0a872; --data-codex: #7fb0e6; --data-codex-old: #b9d3f0; --data-grok: #8fc7c0; --data-pipeline: #c7a2ea;
     --data-haiku: #e0a872; --data-sonnet: #e58a7c; --data-luna: #a9c8ee; --data-sol: #7f9fe8; --data-astra: #c7a2ea;
     --data-effort-low: #5e766c; --data-effort-medium: #9db1a8; --data-effort-high: #e6efea;
   }
+}
+[data-theme="dark"] {
+  --data-claude: #e0a872; --data-codex: #7fb0e6; --data-codex-old: #b9d3f0; --data-grok: #8fc7c0; --data-pipeline: #c7a2ea;
+  --data-haiku: #e0a872; --data-sonnet: #e58a7c; --data-luna: #a9c8ee; --data-sol: #7f9fe8; --data-astra: #c7a2ea;
+  --data-effort-low: #5e766c; --data-effort-medium: #9db1a8; --data-effort-high: #e6efea;
 }
 /* The shared header and footer keep Field Lab spacing. */
 .site-header, .site-footer { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 32px; --space-8: 64px; }

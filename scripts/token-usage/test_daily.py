@@ -981,6 +981,16 @@ work\tmimofree\t5\t0\t0\t1\t0\t0\t0\t-\t0\t-\t-
             lane_bench.main()
         return open(out_html, encoding="utf-8").read(), json.load(open(out_json, encoding="utf-8"))
 
+    def test_malformed_numeric_cells_stop_the_build(self):
+        with tempfile.TemporaryDirectory() as t:
+            tsv = os.path.join(t, "LANE_BENCH.tsv")
+            with open(tsv, "w", encoding="utf-8") as fh:
+                fh.write(self.TSV.replace("work\tdevin\t10\t2\t0\t0\t8\t0\t20\t50\t1\t120", "work\tdevin\t10\t2\t0\t0\t8\t0\t20\t50\t1\tbad"))
+            with self.assertRaisesRegex(ValueError, "median_s is not a number"):
+                lane_bench.read_work(tsv)
+            with self.assertRaisesRegex(ValueError, "not a number"):
+                lane_bench.num("oops")
+
     def test_missing_success_column_stops_the_build(self):
         with tempfile.TemporaryDirectory() as t:
             tsv = os.path.join(t, "LANE_BENCH.tsv")

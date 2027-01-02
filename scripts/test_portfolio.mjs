@@ -41,4 +41,5 @@ assert(grid.includes('&lt;script&gt;alert(1)&lt;/script&gt;'),'description is es
 assert(!grid.includes('<script>'),'no raw script tag');
 assert(!grid.includes('<img')&&!grid.includes('<svg'),'no raw markup from name or language');
 assert(!grid.includes('href="javascript:'),'non-GitHub URL is dropped');
+assert(!grid.includes('href=""'),'unsafe URL leaves no link to the current page');
 console.log('ok');
