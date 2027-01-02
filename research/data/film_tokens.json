@@ -231,16 +231,24 @@
       "cache_read": 157878,
       "weighted": 54434.8,
       "records": 4
+    },
+    "2027-01-01": {
+      "fresh_input": 166,
+      "output": 32067,
+      "cache_write": 109247,
+      "cache_read": 7081626,
+      "weighted": 849642.6,
+      "records": 83
     }
   },
   "groups": {
     "film": {
-      "fresh_input": 31530,
-      "output": 13000890,
-      "cache_write": 56860897,
-      "cache_read": 1556446536,
-      "weighted": 150038804.95,
-      "records": 14313
+      "fresh_input": 31696,
+      "output": 13032957,
+      "cache_write": 56970144,
+      "cache_read": 1563528162,
+      "weighted": 150888447.55,
+      "records": 14396
     },
     "ghibli": {
       "fresh_input": 8072,
@@ -260,14 +268,14 @@
     }
   },
   "overall": {
-    "fresh_input": 39602,
-    "output": 16244931,
-    "cache_write": 74093758,
-    "cache_read": 1922418014,
-    "weighted": 193723714.35,
-    "records": 17874
+    "fresh_input": 39768,
+    "output": 16276998,
+    "cache_write": 74203005,
+    "cache_read": 1929499640,
+    "weighted": 194573356.95,
+    "records": 17957
   },
-  "records": 17874,
+  "records": 17957,
   "first_day": "2026-11-20",
-  "last_day": "2026-12-31"
+  "last_day": "2027-01-01"
 }

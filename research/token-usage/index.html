@@ -103,17 +103,17 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 </header>
 <main class="ds-wrap">
 <section class="hero-top" aria-labelledby="page-title">
-<span class="ds-kicker"><!-- gen:kicker -->Lab notes · Data to 1 Jan 2027<!-- /gen:kicker --></span>
+<span class="ds-kicker"><!-- gen:kicker -->Lab notes · Data to 2 Jan 2027<!-- /gen:kicker --></span>
 <h1 class="ds-h1" id="page-title">Where our AI tokens went</h1>
 <p class="who">For anyone running AI agents who wants to use fewer tokens.</p>
 <p class="lead">Long sessions and repeated context are the biggest places to cut.</p>
 <!-- gen:lead-chart --><ul>
-<li>We used <b>173.7B tokens</b> across all providers, to 1 Jan 2027. A token is a small piece of text. <a href="#hero">By provider and project</a>.</li>
+<li>We used <b>178.9B tokens</b> across all providers, to 2 Jan 2027. A token is a small piece of text. <a href="#hero">By provider and project</a>.</li>
 <li><b>94.5%</b> of Claude tokens were cache re-reads: old context, sent again.</li>
 <li>In one audited week, <b>60.2%</b> of weighted tokens (weighted by price) came after a session's second hour.</li>
 </ul>
 <table class="bars"><caption>Share of Claude tokens. The three overlap, so they do not add up to 100%.</caption><tbody>
-<tr><th scope="row">Cache re-reads<small>Raw tokens, to 1 Jan 2027</small></th><td><b>94.5%</b><span class="bar" style="--share:94.5%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Cache re-reads<small>Raw tokens, to 2 Jan 2027</small></th><td><b>94.5%</b><span class="bar" style="--share:94.5%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">After a session&#x27;s second hour<small>Weighted tokens, 24 Oct to 31 Oct 2026</small></th><td><b>60.2%</b><span class="bar" style="--share:60.2%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Subagents, the helpers a session starts<small>Weighted tokens, 24 Oct to 31 Oct 2026</small></th><td><b>33.4%</b><span class="bar" style="--share:33.4%" aria-hidden="true"></span></td></tr></tbody></table>
 <p>A session is one chat with an agent. Raw counts every token once. Weighted counts each token by its estimated relative price.</p>
@@ -128,7 +128,7 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <li><a href="#sources">Sources</a></li>
 </ul></nav>
 </section>
-<section class="part" id="hero"><!-- gen:how-much --><h2>How much did we use? At least 173.7B tokens</h2>
+<section class="part" id="hero"><!-- gen:how-much --><h2>How much did we use? At least 178.9B tokens</h2>
 <div class="week-chart">
 <div class="wc-grid" style="--rows:5">
 <div class="wc-y" aria-hidden="true"><span>50B</span><span>40B</span><span>30B</span><span>20B</span><span>10B</span><span>0</span></div>
@@ -165,12 +165,12 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <div class="wc-col" title="Week of 7 Dec 2026: Claude 3.9B, Codex 1.1B, DeepSeek 0, Others 0.9M"><span style="height:7.866%;background:var(--data-claude)" aria-hidden="true"></span><span style="height:2.181%;background:var(--data-codex)" aria-hidden="true"></span><span style="height:0.002%;background:var(--ds-muted)" aria-hidden="true"></span></div>
 <div class="wc-col" title="Week of 14 Dec 2026: Claude 8.4B, Codex 1.4B, DeepSeek 8.5B, Others 1.5B"><span style="height:16.719%;background:var(--data-claude)" aria-hidden="true"></span><span style="height:2.768%;background:var(--data-codex)" aria-hidden="true"></span><span style="height:16.936%;background:var(--data-pipeline)" aria-hidden="true"></span><span style="height:3.010%;background:var(--ds-muted)" aria-hidden="true"></span></div>
 <div class="wc-col" title="Week of 21 Dec 2026: Claude 14.6B, Codex 1.3B, DeepSeek 24.6B, Others 5.2B"><span style="height:29.117%;background:var(--data-claude)" aria-hidden="true"></span><span style="height:2.577%;background:var(--data-codex)" aria-hidden="true"></span><span style="height:49.226%;background:var(--data-pipeline)" aria-hidden="true"></span><span style="height:10.338%;background:var(--ds-muted)" aria-hidden="true"></span></div>
-<div class="wc-col" title="Week of 28 Dec 2026: Claude 5.1B, Codex 9.9B, DeepSeek 9.6B, Others 2.8B"><span style="height:10.232%;background:var(--data-claude)" aria-hidden="true"></span><span style="height:19.705%;background:var(--data-codex)" aria-hidden="true"></span><span style="height:19.214%;background:var(--data-pipeline)" aria-hidden="true"></span><span style="height:5.650%;background:var(--ds-muted)" aria-hidden="true"></span></div>
+<div class="wc-col" title="Week of 28 Dec 2026: Claude 5.9B, Codex 10.9B, DeepSeek 12.2B, Others 3.5B"><span style="height:11.898%;background:var(--data-claude)" aria-hidden="true"></span><span style="height:21.811%;background:var(--data-codex)" aria-hidden="true"></span><span style="height:24.355%;background:var(--data-pipeline)" aria-hidden="true"></span><span style="height:7.067%;background:var(--ds-muted)" aria-hidden="true"></span></div>
 </div></div>
 <div></div><div class="wc-x" aria-hidden="true"><span>May 2026</span><span>Dec 2026</span></div>
 </div>
 <ul class="weekly-legend"><li><i style="background:var(--data-claude)"></i>Claude</li><li><i style="background:var(--data-codex)"></i>Codex</li><li><i style="background:var(--data-pipeline)"></i>DeepSeek</li><li><i style="background:var(--ds-muted)"></i>Others</li></ul>
-<p class="wc-caption">Each bar is one week, Monday to Sunday, split by provider. The last week is partial (to 1 Jan). Empty stretches mean Claude or Codex logs are missing. Claude days before 10 Jul are recovered records (0.7B). They are not in the totals below.</p>
+<p class="wc-caption">Each bar is one week, Monday to Sunday, split by provider. The last week is partial (to 2 Jan). Empty stretches mean Claude or Codex logs are missing. Claude days before 10 Jul are recovered records (0.7B). They are not in the totals below.</p>
 <details class="week-table"><summary>Weekly values</summary><table><thead><tr><th scope="col">Week</th><th scope="col">Claude</th><th scope="col">Codex</th><th scope="col">DeepSeek</th><th scope="col">Others</th><th scope="col">Total</th></tr></thead><tbody>
 <tr><th scope="row">18 May 2026</th><td>43.8M</td><td>8.6M</td><td>0</td><td>2.3M</td><td>54.8M</td></tr>
 <tr><th scope="row">25 May</th><td>0.5B</td><td>2.6M</td><td>0</td><td>0.5B</td><td>0.9B</td></tr>
@@ -204,26 +204,26 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <tr><th scope="row">7 Dec</th><td>3.9B</td><td>1.1B</td><td>0</td><td>0.9M</td><td>5.0B</td></tr>
 <tr><th scope="row">14 Dec</th><td>8.4B</td><td>1.4B</td><td>8.5B</td><td>1.5B</td><td>19.7B</td></tr>
 <tr><th scope="row">21 Dec</th><td>14.6B</td><td>1.3B</td><td>24.6B</td><td>5.2B</td><td>45.6B</td></tr>
-<tr><th scope="row">28 Dec (partial)</th><td>5.1B</td><td>9.9B</td><td>9.6B</td><td>2.8B</td><td>27.4B</td></tr>
+<tr><th scope="row">28 Dec (partial)</th><td>5.9B</td><td>10.9B</td><td>12.2B</td><td>3.5B</td><td>32.6B</td></tr>
 </tbody></table></details></div>
 <table class="bars"><caption>Raw tokens in our own logs; each bar is a share of the all-provider total</caption><tbody>
-<tr><th scope="row">Claude<small>10 Jul to 1 Jan 2027</small></th><td><b>75.7B</b><span class="bar" style="--share:43.6%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">Codex<small>24 May to 1 Jan 2027</small></th><td><b>45.0B</b><span class="bar codex" style="--share:25.9%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">DeepSeek<small>15 Dec to 1 Jan 2027</small></th><td><b>42.7B</b><span class="bar deepseek" style="--share:24.6%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">Others<small>Devin, SubQ and free models</small></th><td><b>10.3B</b><span class="bar other" style="--share:5.9%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">All providers</th><td><b>173.7B</b><span class="bar all" style="--share:100.0%" aria-hidden="true"></span></td></tr></tbody></table>
-<p>Of Claude, Codex and DeepSeek, DeepSeek used the most in the last seven full days: 16.7B. Claude used 12.2B. Codex used 11.0B.</p>
+<tr><th scope="row">Claude<small>10 Jul to 2 Jan 2027</small></th><td><b>76.6B</b><span class="bar" style="--share:42.8%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Codex<small>24 May to 2 Jan 2027</small></th><td><b>46.1B</b><span class="bar codex" style="--share:25.8%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">DeepSeek<small>15 Dec to 2 Jan 2027</small></th><td><b>45.3B</b><span class="bar deepseek" style="--share:25.3%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">Others<small>Devin, SubQ and free models</small></th><td><b>11.0B</b><span class="bar other" style="--share:6.1%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">All providers</th><td><b>178.9B</b><span class="bar all" style="--share:100.0%" aria-hidden="true"></span></td></tr></tbody></table>
+<p>Of Claude, Codex and DeepSeek, DeepSeek used the most in the last seven full days: 16.8B. Codex used 12.1B. Claude used 10.6B.</p>
 <p>The daily counts are in <a href="daily.csv">daily.csv</a>. The <a href="data.html#hero">data page</a> splits the others out by provider.</p>
-<table class="bars"><caption>Claude raw tokens by project: 72.6B where the logs name a project</caption><tbody>
-<tr><th scope="row">Session tooling</th><td><b>11.6B</b><span class="bar" style="--share:15.9%" aria-hidden="true"></span></td></tr>
+<table class="bars"><caption>Claude raw tokens by project: 73.4B where the logs name a project</caption><tbody>
+<tr><th scope="row">Session tooling</th><td><b>11.6B</b><span class="bar" style="--share:15.8%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">MCP tooling</th><td><b>2.9B</b><span class="bar" style="--share:4.0%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">35 projects, grouped (topic withheld)</th><td><b>2.6B</b><span class="bar" style="--share:3.6%" aria-hidden="true"></span></td></tr>
+<tr><th scope="row">36 projects, grouped (topic withheld)</th><td><b>2.6B</b><span class="bar" style="--share:3.6%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Orchestrator</th><td><b>2.6B</b><span class="bar" style="--share:3.5%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Chief of staff</th><td><b>1.1B</b><span class="bar" style="--share:1.6%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Bus follower</th><td><b>0.8B</b><span class="bar" style="--share:1.2%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Benchmarks</th><td><b>0.6B</b><span class="bar" style="--share:0.8%" aria-hidden="true"></span></td></tr>
 <tr><th scope="row">Usage audit</th><td><b>0.3B</b><span class="bar" style="--share:0.3%" aria-hidden="true"></span></td></tr>
-<tr><th scope="row">Other projects (802)</th><td><b>50.2B</b><span class="bar" style="--share:69.1%" aria-hidden="true"></span></td></tr></tbody></table>
+<tr><th scope="row">Other projects (803)</th><td><b>50.9B</b><span class="bar" style="--share:69.3%" aria-hidden="true"></span></td></tr></tbody></table>
 <p>Only Claude logs record a project. Commits, which are saved code changes, cover every agent. So the chart below counts those.</p>
 <style>:root{--data-1:var(--data-codex);--data-2:var(--data-pipeline);--data-3:var(--data-grok);--data-4:var(--data-claude);--data-5:var(--data-sol);--data-6:var(--data-sonnet);--data-7:color-mix(in srgb, var(--data-grok) 45%, var(--data-claude));--data-8:color-mix(in srgb, var(--data-sonnet) 50%, var(--data-pipeline));--data-9:#6cbf84;--data-10:#2a8f9c;--data-11:var(--data-frontier);--data-12:#d9b95c;--article-type:calc(var(--space-1) * 5);--article-small:calc(var(--space-1) * 4.65);--article-heading:calc(var(--space-1) * 7.5);}.donut-wrap{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center}.article-donut svg{width:190px;flex:0 0 auto;margin:0 auto}.donut-legend{flex:1 1 260px;list-style:none;padding:0;margin:0;display:grid;gap:var(--space-3);font-size:var(--article-type)}.donut-legend li{display:grid;grid-template-columns:var(--space-4) 1fr auto;gap:var(--space-3);align-items:center}.donut-legend .swatch{width:var(--space-4);height:var(--space-4);border-radius:var(--radius-sm)}.donut-n{font-variant-numeric:tabular-nums}.donut-total{font-size:var(--article-heading)!important;font-weight:var(--font-heading-weight)}.article-donut .chart-small{font-size:var(--article-small,14px)}.article-donut .donut-legend .swatch{display:block}.article-donut .donut-legend li,.article-donut .donut-legend p{margin:0;line-height:1.25}.article-donut .donut-n{color:var(--muted)}.article-donut h3{margin:0 0 8px}.article-donut{margin:var(--space-8) 0 0}.article-donut svg text{fill:var(--color-text)}.slice-1 { stroke: var(--data-1); } .slice-bg-1 { background: var(--data-1); }
 .slice-2 { stroke: var(--data-2); } .slice-bg-2 { background: var(--data-2); }
@@ -238,38 +238,38 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 .slice-11 { stroke: var(--data-effort-low); } .slice-bg-11 { background: var(--data-effort-low); }</style><figure class="article-chart article-donut">
 <h3>Commits by project since October 2025, merged or not</h3>
 <div class="donut-wrap">
-<svg viewBox="0 0 200 200" role="img" aria-label="Commits by project since October 2025, 68.0K in all, merged or not. Largest: Other private work 49.0%, Claudefolio 18.4%, Wallet Radar 6.2%."><title>Commits by project</title>
+<svg viewBox="0 0 200 200" role="img" aria-label="Commits by project since October 2025, 70.1K in all, merged or not. Largest: Other private work 49.9%, Claudefolio 17.8%, Wallet Radar 6.0%."><title>Commits by project</title>
 <g transform="rotate(-90 100 100)">
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-1" pathLength="1000" stroke-dasharray="181 819" stroke-dashoffset="0"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-2" pathLength="1000" stroke-dasharray="59 941" stroke-dashoffset="-184"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-3" pathLength="1000" stroke-dasharray="47 953" stroke-dashoffset="-246"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-4" pathLength="1000" stroke-dasharray="46 954" stroke-dashoffset="-296"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-5" pathLength="1000" stroke-dasharray="32 968" stroke-dashoffset="-345"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-6" pathLength="1000" stroke-dasharray="29 971" stroke-dashoffset="-380"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-7" pathLength="1000" stroke-dasharray="28 972" stroke-dashoffset="-412"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-8" pathLength="1000" stroke-dasharray="22 978" stroke-dashoffset="-443"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-9" pathLength="1000" stroke-dasharray="13 987" stroke-dashoffset="-468"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-10" pathLength="1000" stroke-dasharray="23 977" stroke-dashoffset="-484"></circle>
-<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-11" pathLength="1000" stroke-dasharray="487 513" stroke-dashoffset="-510"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-1" pathLength="1000" stroke-dasharray="175 825" stroke-dashoffset="0"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-2" pathLength="1000" stroke-dasharray="57 943" stroke-dashoffset="-178"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-3" pathLength="1000" stroke-dasharray="47 953" stroke-dashoffset="-238"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-4" pathLength="1000" stroke-dasharray="46 954" stroke-dashoffset="-288"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-5" pathLength="1000" stroke-dasharray="30 970" stroke-dashoffset="-337"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-6" pathLength="1000" stroke-dasharray="28 972" stroke-dashoffset="-370"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-7" pathLength="1000" stroke-dasharray="28 972" stroke-dashoffset="-401"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-8" pathLength="1000" stroke-dasharray="22 978" stroke-dashoffset="-432"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-9" pathLength="1000" stroke-dasharray="13 987" stroke-dashoffset="-457"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-10" pathLength="1000" stroke-dasharray="25 975" stroke-dashoffset="-473"></circle>
+<circle cx="100" cy="100" r="70" fill="none" stroke-width="36" class="slice slice-11" pathLength="1000" stroke-dasharray="496 504" stroke-dashoffset="-501"></circle>
 </g>
-<text x="100" y="96" text-anchor="middle" class="donut-total">68.0K</text>
+<text x="100" y="96" text-anchor="middle" class="donut-total">70.1K</text>
 <text x="100" y="118" text-anchor="middle" class="chart-small">commits</text>
 </svg>
 <ol class="donut-legend">
-<li><i class="swatch slice-bg-1" aria-hidden="true"></i><span>Claudefolio</span><span class="donut-n"><span title="12,498">12.5K</span> · 18.4%</span></li>
-<li><i class="swatch slice-bg-2" aria-hidden="true"></i><span>Wallet Radar</span><span class="donut-n"><span title="4,188">4.2K</span> · 6.2%</span></li>
-<li><i class="swatch slice-bg-3" aria-hidden="true"></i><span>This site</span><span class="donut-n"><span title="3,398">3.4K</span> · 5.0%</span></li>
-<li><i class="swatch slice-bg-4" aria-hidden="true"></i><span>Trading tools</span><span class="donut-n"><span title="3,368">3.4K</span> · 4.9%</span></li>
-<li><i class="swatch slice-bg-5" aria-hidden="true"></i><span>Agent skills</span><span class="donut-n"><span title="2,396">2.4K</span> · 3.5%</span></li>
-<li><i class="swatch slice-bg-6" aria-hidden="true"></i><span>crss</span><span class="donut-n"><span title="2,179">2.2K</span> · 3.2%</span></li>
-<li><i class="swatch slice-bg-7" aria-hidden="true"></i><span>DispatchBench</span><span class="donut-n"><span title="2,094">2.1K</span> · 3.1%</span></li>
-<li><i class="swatch slice-bg-8" aria-hidden="true"></i><span>Staking tools</span><span class="donut-n"><span title="1,695">1.7K</span> · 2.5%</span></li>
+<li><i class="swatch slice-bg-1" aria-hidden="true"></i><span>Claudefolio</span><span class="donut-n"><span title="12,471">12.5K</span> · 17.8%</span></li>
+<li><i class="swatch slice-bg-2" aria-hidden="true"></i><span>Wallet Radar</span><span class="donut-n"><span title="4,215">4.2K</span> · 6.0%</span></li>
+<li><i class="swatch slice-bg-3" aria-hidden="true"></i><span>This site</span><span class="donut-n"><span title="3,538">3.5K</span> · 5.0%</span></li>
+<li><i class="swatch slice-bg-4" aria-hidden="true"></i><span>Trading tools</span><span class="donut-n"><span title="3,378">3.4K</span> · 4.8%</span></li>
+<li><i class="swatch slice-bg-5" aria-hidden="true"></i><span>Agent skills</span><span class="donut-n"><span title="2,364">2.4K</span> · 3.4%</span></li>
+<li><i class="swatch slice-bg-6" aria-hidden="true"></i><span>crss</span><span class="donut-n"><span title="2,192">2.2K</span> · 3.1%</span></li>
+<li><i class="swatch slice-bg-7" aria-hidden="true"></i><span>DispatchBench</span><span class="donut-n"><span title="2,160">2.2K</span> · 3.1%</span></li>
+<li><i class="swatch slice-bg-8" aria-hidden="true"></i><span>Staking tools</span><span class="donut-n"><span title="1,740">1.7K</span> · 2.5%</span></li>
 <li><i class="swatch slice-bg-9" aria-hidden="true"></i><span>Experiments monorepo</span><span class="donut-n"><span title="1,092">1.1K</span> · 1.6%</span></li>
-<li><i class="swatch slice-bg-10" aria-hidden="true"></i><span>Other public</span><span class="donut-n"><span title="1,776">1.8K</span> · 2.6%</span></li>
-<li><i class="swatch slice-bg-11" aria-hidden="true"></i><span>Other private work</span><span class="donut-n"><span title="33,275">33.3K</span> · 49.0%</span></li>
+<li><i class="swatch slice-bg-10" aria-hidden="true"></i><span>Other public</span><span class="donut-n"><span title="1,970">2.0K</span> · 2.8%</span></li>
+<li><i class="swatch slice-bg-11" aria-hidden="true"></i><span>Other private work</span><span class="donut-n"><span title="35,013">35.0K</span> · 49.9%</span></li>
 </ol>
 </div>
-<figcaption>Data through 2027-01-01. Private repos are not named; they sit in “Trading tools” or “Other private work”.</figcaption>
+<figcaption>Data through 2027-01-02. Private repos are not named; they sit in “Trading tools” or “Other private work”.</figcaption>
 </figure>
 <!-- /gen:how-much --></section>
 <section class="part" id="composition"><!-- gen:what-kind --><h2>What kind of tokens? 94.5% are cache re-reads</h2>
@@ -309,9 +309,9 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 <li>The data page's daily weighted figures are simpler: output and cache writes count as 1.</li>
 </ul></details>
 <details><summary>Why the full tables show three Claude totals</summary><ul class="plain">
-<li>75.7B is the total used here. Each day takes the higher of two counts. They are a one-off audit and the daily ledger.</li>
-<li>72.6B is the ledger alone. It splits every token by kind, so the kind shares use it.</li>
-<li>76.5B is the daily chart. It adds 0.7B recovered from older logs. The all-provider total leaves those out.</li>
+<li>76.6B is the total used here. Each day takes the higher of two counts. They are a one-off audit and the daily ledger.</li>
+<li>73.4B is the ledger alone. It splits every token by kind, so the kind shares use it.</li>
+<li>77.3B is the daily chart. It adds 0.7B recovered from older logs. The all-provider total leaves those out.</li>
 </ul></details>
 <details><summary>Did agents look at sealed test data?</summary>
 <p class="seal-line">Agents looked at Claudefolio's sealed test data <b>285</b> times, 215 of them without approval and 79 used in a live call. <a href="../claudefolio/">See the seal ledger</a>.</p>
