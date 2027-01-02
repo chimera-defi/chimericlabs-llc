@@ -20,7 +20,7 @@ details>summary{cursor:pointer;color:var(--color-neutral-300)}
 .callout,.winner{background:var(--color-surface);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-sm)}
 /* charts */
 .chart{background:var(--color-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
-.chart text{fill:var(--color-neutral-500);font-size:11px}
+.chart text{fill:var(--color-neutral-500);font-size:var(--font-size-label)}
 .chart .grid{stroke:var(--data-grid)}
 .pt-claude{fill:var(--data-claude)}.pt-codex{fill:var(--data-codex)}.pt-codex56{fill:var(--data-codex-old)}.pt-grok{fill:var(--data-grok)}.pt-pipeline{fill:var(--data-pipeline)}
 .frontier{stroke:var(--data-frontier);stroke-dasharray:5 4;fill:none}
