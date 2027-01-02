@@ -16,7 +16,7 @@ def num(v):
     v = (v or "").strip()
     if not v or v == "-": return None
     try: return float(v)
-    except ValueError: return None
+    except ValueError: raise ValueError(f"not a number: {v!r}") from None
 
 def as_of_for(tsv_path):
     md = os.path.join(os.path.dirname(os.path.abspath(tsv_path)), "LANE_BENCH.md")
@@ -44,7 +44,10 @@ def read_work(path):
                 if not math.isfinite(f) or f < 0 or f != int(f):
                     raise ValueError(f"{path}: lane {lane!r} field {k} must be a whole non-negative number, got {s!r}")
                 return int(f)
-            median = num(r.get("median_s"))
+            median_raw = (r.get("median_s") or "").strip()
+            try: median = num(median_raw)
+            except ValueError:
+                raise ValueError(f"{path}: lane {lane!r} field median_s is not a number: {median_raw!r}") from None
             if median is not None and (not math.isfinite(median) or median < 0):
                 raise ValueError(f"{path}: lane {lane!r} field median_s must not be negative, got {r.get('median_s')!r}")
             ok, timeouts, fails = count("success"), count("timeouts"), count("fails")
