@@ -1,0 +1,10 @@
+## Review: f0a176c8ce..e07caef2f6 (branch lane/rv-merged-sw-chimericlabs-llc-18f19b-swarm)
+
+Was the asked thing done: Yes. The diff hardens `assets/share.js` copy-button setup (requires `writeText`, requires `data-copy`, quiet on denied write), hardens `Mind-the-Gap.html` canvas setup (finite positive viewport, positive finite DPR, non-null 2d contexts, no-op draw/worldX fallback), and adds `min="0"` to the breakout goal input. No address, host, user or key file is added to production code; `https://chimericlabs.xyz/` is added only as a test fixture URL in `scripts/test_share_button.mjs`.
+
+Defect found and fixed: commit e07caef2 set `f=F` (offscreen canvas context) and `V` (visible canvas context) only for `createPattern`, so `draw` painted the offscreen canvas instead of the visible one (blank game). Fixed in 9ad69461 by setting `f=V` after pattern setup. Verified with an instrumented harness: fixed "draw context is visible canvas" (exit 0), e07caef2 "draw context is NOT visible canvas" (exit 1).
+
+Tests run (whole files): `node scripts/test_mind_the_gap.mjs`, `node scripts/test_share_button.mjs`, `node scripts/test_breakout_feed.mjs`, `node scripts/test_games_load.mjs`, `node scripts/test_motion.mjs`, `node scripts/test_lesson.mjs` — all pass. New tests on base f0a176c8ce: both fail (share: unhandled NotAllowedError; Mind: null setTransform), so the fixed bugs are real. Changed guard cases: base showed the copy button with no `writeText` and rejected on denied write; base threw on missing 2d context and negative DPR; fixed versions guard those.
+Not run: full Python/Node suite via `boxrun` (not installed on this host); no Python files changed.
+
+VERDICT: fix — rendering defect in e07caef2 fixed in 9ad69461 (branch lane/rv-merged-sw-chimericlabs-llc-18f19b-swarm); commands: node scripts/test_mind_the_gap.mjs; node scripts/test_share_button.mjs; node scripts/test_breakout_feed.mjs; node scripts/test_games_load.mjs; node scripts/test_motion.mjs; node scripts/test_lesson.mjs; base runs of both new tests; /tmp/check_ctx.mjs on fixed vs e07caef2.
