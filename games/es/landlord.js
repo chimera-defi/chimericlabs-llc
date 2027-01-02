@@ -1,7 +1,7 @@
 self.ES_DICT={
 "exact": {
-"The landlord · A city in one sheet": "The Landlord · Una ciudad en una hoja",
-"The landlord": "The Landlord",
+"The landlord · A city in one sheet": "El casero · Una ciudad en una hoja",
+"The landlord": "El casero",
 "One sheet": "Una hoja",
 "City No. 1": "Ciudad n.º 1",
 "Every evening, the landlord comes to collect.": "Todas las tardes, el casero viene a cobrar.",
