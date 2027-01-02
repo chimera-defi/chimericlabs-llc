@@ -1031,6 +1031,15 @@ work\tmimofree\t5\t0\t0\t1\t0\t0\t0\t-\t0\t-\t-
         self.assertEqual(pages[0][0], pages[1][0])
         self.assertEqual(pages[0][1], pages[1][1])
 
+    def test_non_numeric_median_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as t:
+            tsv = os.path.join(t, "LANE_BENCH.tsv")
+            for bad in ("abc", "12O"):
+                with open(tsv, "w", encoding="utf-8") as fh:
+                    fh.write(self.TSV.replace("\tsavant\t10\t6\t0\t1\t1\t0\t75\t50\t2\t300\t400", "\tsavant\t10\t6\t0\t1\t1\t0\t75\t50\t2\t" + bad + "\t400"))
+                with self.assertRaisesRegex(ValueError, "median_s is not a number"):
+                    lane_bench.read_work(tsv)
+
 
 if __name__ == "__main__":
     unittest.main()
