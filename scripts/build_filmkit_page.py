@@ -132,7 +132,8 @@ def build(text, data):
                 not isinstance(c, dict) or not isinstance(c.get("label"), str)
                 or not isinstance(c.get("text"), str) for c in creds):
             sys.exit("films.json: credits must be a list of label and text strings")
-        credits = "".join(f'<p class="small">{txt(c["label"])}: {c["text"]}</p>\n' for c in creds)
+        credits = ("".join(f'<p class="small">{txt(c["label"])}: {c["text"]}</p>\n' for c in creds) if creds else
+                   "".join(f'<p class="small">{txt(f["title"])}: {f["credits"]}</p>\n' for f in films))
     else:
         credits = "".join(f'<p class="small">{txt(f["title"])}: {f["credits"]}</p>\n' for f in films)
     body += ('<footer>\n<h2 id="credits">Credits</h2>\n' + credits
