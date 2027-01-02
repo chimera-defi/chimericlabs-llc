@@ -348,6 +348,16 @@ class LaneBench(unittest.TestCase):
                 self.assertFalse((self.dir / "swarm_daily.csv").exists())
                 link.unlink()
 
+    def test_dangling_symlinked_meter_and_quota_inputs_are_refused(self):
+        for name in ("METERS.md", "QUOTA_LOG.tsv"):
+            with self.subTest(name=name):
+                link = self.dir / name
+                link.symlink_to(self.dir / "missing.txt")
+                with self.assertRaises(ValueError):
+                    self.export()
+                self.assertFalse((self.dir / "swarm_daily.csv").exists())
+                link.unlink()
+
     def test_unknown_lane_with_ten_jobs_keeps_published_tables(self):
         for i in range(10):
             self.job("mystery", "build", success=1, landed=0, hour=i)
