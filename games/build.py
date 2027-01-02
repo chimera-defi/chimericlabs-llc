@@ -104,6 +104,8 @@ NOTES = {
     "exit-strategy": "About 19 MB. Plays on phone and computer. Credits: sky and road textures from Poly Haven, CC0; music and effects made for the game; three (MIT), Barlow Condensed (OFL), Mediabunny (MPL-2.0); poster made with OpenAI image generation.",
 }
 LINK = 'class="inline-flex min-h-11 min-w-11 items-center font-medium text-ink underline underline-offset-4 decoration-1 hover:decoration-2"'
+INSPIRED = {"a-light-for-you", "between-our-hands", "warmhands", "oneseed"}
+WEDDING = ' Inspired by <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noreferrer" class="underline underline-offset-4 decoration-1 hover:decoration-2">the wedding OpenAI’s agents held</a>.'
 
 
 def card(slug, title, line):
@@ -120,7 +122,7 @@ def card(slug, title, line):
     return f"""<article class="flex flex-col gap-4 fl-card fl-card--link">
   {shot}
   <h3 class="font-serif text-2xl text-slate-100">{e(title)}</h3>
-  <p class="flex-1 text-base text-slate-400 leading-relaxed">{e(line)}</p>
+  <p class="flex-1 text-base text-slate-400 leading-relaxed">{e(line)}{WEDDING if slug in INSPIRED else ""}</p>
   {f'<p class="text-xs text-slate-400 leading-relaxed">{NOTES[slug]}</p>' if slug in NOTES else ""}
   <div class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
     <a href="{href}" {LINK}>Play {e(title)} &rarr;</a>{spawn}
@@ -199,6 +201,7 @@ def main():
     except ValueError as error:
         raise SystemExit(f"games/build: {error}")
     head = site[:site.index('<script type="application/ld+json"')]
+    head = head.replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" /><script src="/games/es/index.js"></script><script src="/games/es.js"></script>', 1)
     head = re.sub(r"<title>.*?</title>", f"<title>{TITLE}</title>", head)
     head = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*', lambda m: m[1] + DESC, head)
     head = head.replace("https://chimericlabs.xyz/research.html", "https://chimericlabs.xyz/games/")
