@@ -441,12 +441,17 @@ const renderMarkets = () => keepFocus(() => {
     marketList.append(card);
   }
 });
-const renderTrade = () => {
+const quoteTrade = () => {
   const m = MARKETS.find((item) => item.id === state.marketId);
   const price = state.side === "yes" ? m.yes : 100 - m.yes;
-  const amount = Math.max(0, cash(mktAmount.value));
-  const shares = price ? amount / (price / 100) : 0;
-  const quote = Number.isFinite(shares) ? shares : 0;
+  const requested = Math.max(0, cash(mktAmount.value));
+  const shares = price ? requested / (price / 100) : 0;
+  // An amount whose shares overflow is unpriceable, so quote none of it.
+  const valid = Number.isFinite(shares);
+  return { m, price, amount: valid ? requested : 0, shares: valid ? shares : 0 };
+};
+const renderTrade = () => {
+  const { m, price, amount, shares: quote } = quoteTrade();
   $("#mkt-title").textContent = m.artist;
   $("#mkt-question").textContent = m.question;
   $("#mkt-yes").textContent = `Yes · ${m.yes}¢`;
@@ -480,10 +485,7 @@ for (const node of document.querySelectorAll("[data-add-mkt]")) {
 }
 mktAmount.addEventListener("input", () => { mktDone.hidden = true; renderTrade(); });
 $("#mkt-cta").addEventListener("click", () => {
-  const m = MARKETS.find((item) => item.id === state.marketId);
-  const price = state.side === "yes" ? m.yes : 100 - m.yes;
-  const amount = Math.max(0, cash(mktAmount.value));
-  const shares = price ? amount / (price / 100) : 0;
+  const { m, price, amount, shares } = quoteTrade();
   const pos = state.positions[m.id] || { yes: 0, no: 0 };
   const next = pos[state.side] + shares;
   if (!amount || !price || !Number.isFinite(shares) || !Number.isFinite(next)) return;
