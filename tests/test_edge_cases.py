@@ -488,6 +488,28 @@ class BuildAndParseEdgeCases(unittest.TestCase):
             self.assertIn('id="x"', out)
             self.assertIn("One", out)
 
+    def test_filmkit_falsy_wrong_type_credits_exit_cleanly(self):
+        import json
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            film = {"id": "x", "title": "X", "seconds": 1, "aspect": "1:1", "w": 1, "h": 1,
+                    "poster": "p.jpg", "mp4": "m.mp4", "line": "L", "credits": "C"}
+            (root / "p.jpg").write_text("x")
+            (root / "m.mp4").write_text("x")
+            page = ('<head><meta name="description" content="old"></head><body>'
+                    '<!-- gen:toc -->x<!-- /gen:toc --><!-- gen:count -->x<!-- /gen:count -->'
+                    '<!-- gen:films -->x<!-- /gen:films --></body>')
+            (root / "index.html").write_text(page)
+            for creds in ({}, 0, False, "", None):
+                (root / "films.json").write_text(json.dumps({"description": "d", "films": [film], "credits": creds}))
+                with mock.patch.object(bf, "ROOT", root), mock.patch.object(bf, "DIR", root), \
+                        mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                    with self.assertRaises(SystemExit) as cm:
+                        bf.main()
+                    self.assertIn("credits must be a list", str(cm.exception))
+
 
 class RetryEdgeCases(unittest.TestCase):
     def test_mirror_refreshes_articles_between_runs(self):

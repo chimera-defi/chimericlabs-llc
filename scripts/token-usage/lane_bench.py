@@ -49,7 +49,7 @@ def read_work(path):
             except ValueError:
                 raise ValueError(f"{path}: lane {lane!r} field median_s is not a number: {median_raw!r}") from None
             if median is not None and (not math.isfinite(median) or median < 0):
-                raise ValueError(f"{path}: lane {lane!r} field median_s must not be negative, got {r.get('median_s')!r}")
+                raise ValueError(f"{path}: lane {lane!r} field median_s must be a non-negative finite number, got {r.get('median_s')!r}")
             ok, timeouts, fails = count("success"), count("timeouts"), count("fails")
             starts_raw = (r.get("starts") or "").strip()
             if starts_raw not in ("", "-") and ok + timeouts + fails > count("starts"):
