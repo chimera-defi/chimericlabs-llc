@@ -231,8 +231,11 @@ def group_metrics(con, name, billing, lanes, j, a, u, strict, notes, readings):
     basis = most = None
     if billing == "plan":
         usd, periods = plan_cost(con, lanes[0], a, u, strict)
-        usd, basis, most = plan_basis(con, lanes, a, u, usd, notes, readings)
-        costed = j
+        if periods:  # no price row in force: the cost is unknown, not zero (strict refused a full-size group above)
+            usd, basis, most = plan_basis(con, lanes, a, u, usd, notes, readings)
+            costed = j
+        else:
+            costed = []
     elif billing in ("unmetered", "unpriced"):  # paid, but the cost is not recorded per job: leave it blank, never 0
         usd, periods, costed = 0.0, None, []
     else:
