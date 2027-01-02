@@ -53,5 +53,19 @@ class MissingDonePct(unittest.TestCase):
         self.assertEqual(lines, ["<li>DeepSeek landed the most work briefs, 5.</li>"])
 
 
+class BlankLaneCells(unittest.TestCase):
+    def test_lane_row_with_blank_cells_renders_na(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "research/lane-bench/lane_bench.tsv"
+            path.parent.mkdir(parents=True)
+            path.write_text("kind\tlane\tstarts\tok\ttimeouts\tfails\tquota\tdone_pct\tcommit_pct\tlanded\tmedian_s\tp90_s\n"
+                            "work\tfree\t\t0\t0\t0\t0\t\t\t\t\t\n", encoding="utf-8")
+            with mock.patch.object(bm, "repo", Path(tmp)):
+                rows = bm.lane_bench_rows("work")
+        self.assertEqual(len(rows), 1)
+        self.assertIn("<td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td>", rows[0])
+        self.assertNotIn("n &lt; 20", rows[0])
+
+
 if __name__ == "__main__":
     unittest.main()
