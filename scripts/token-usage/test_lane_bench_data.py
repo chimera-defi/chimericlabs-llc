@@ -361,6 +361,17 @@ class LaneBench(unittest.TestCase):
         fw = self.rows_and_notes()[0]["Fireworks"]
         self.assertEqual((fw["cents_per_good_job"], fw["cost_basis"]), (None, None))
 
+    def test_plan_with_no_price_and_few_jobs_has_blank_cost_not_zero(self):
+        self.con.execute("DELETE FROM jobs WHERE lane='fireworks'")
+        self.con.execute("DELETE FROM lane_hist")
+        for i in range(3):
+            self.job("fireworks", "build", success=1, landed=1, hour=i)
+        priv = self.dir / "private.json"
+        self.assertEqual(self.run_main("--private", str(priv)), 0)
+        fw = {p["id"]: p for p in json.loads(priv.read_text())["providers"]}["fireworks"]
+        self.assertEqual((fw["cost_usd"], fw["cents_per_good_job"], fw["cents_per_landed_build"], fw["cost_jobs"]),
+                         (None, None, None, 0))
+
     def test_private_object_has_every_group_and_left_out(self):
         priv = self.dir / "private.json"
         for i in range(3):  # a small group and a private-only group (no public row)
