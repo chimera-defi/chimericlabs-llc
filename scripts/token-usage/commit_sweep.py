@@ -57,7 +57,7 @@ CODE = re.compile(r"\.(py|js|jsx|ts|tsx|go|rs|sol|sh|bash|rb|java|kt|c|h|cc|cpp|
 
 # Scope: who wrote it. third_party = upstream authors in forks and vendored clones; dropped from every series.
 OPERATOR = re.compile(r"^(chimera|root$)", re.IGNORECASE)
-AGENT_AUTHOR = re.compile(r"^(Claude$|Claude (Sonnet|Opus|Haiku|Fable)|GPT|Codex|Cursor Agent|Devin|OpenClaw|Agent Host|Worktree Recovery|Fable|Opus|Sonnet|Haiku)", re.IGNORECASE)
+AGENT_AUTHOR = re.compile(r"^(Claude$|Claude (Sonnet|Opus|Haiku|Fable)|Claude Code|Claude Agent|GPT|Codex|Cursor Agent|Devin|OpenClaw|Agent Host|Worktree Recovery|Fable|Opus|Sonnet|Haiku|DeepSeek|Gemini|Grok|SubQ|MiMo|HY4|opencode)", re.IGNORECASE)
 
 
 def category(path):
@@ -100,7 +100,8 @@ def tools_from_author(author):
         t.add("claude")
     if re.search(r"^(GPT|Codex)", author, re.IGNORECASE):
         t.add("codex")
-    for name, pat in (("cursor", r"^Cursor"), ("devin", r"^Devin"), ("openclaw", r"^OpenClaw")):
+    for name, pat in (("cursor", r"^Cursor"), ("devin", r"^Devin"), ("openclaw", r"^OpenClaw"),
+                      ("other_agent", r"^(DeepSeek|Gemini|Grok|SubQ|MiMo|HY4|opencode)")):
         if re.search(pat, author, re.IGNORECASE):
             t.add(name)
     return t
