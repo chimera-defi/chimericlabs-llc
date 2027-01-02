@@ -51,4 +51,11 @@ const huge = boot({height: Infinity});
 assert.equal(huge.canvas.height, 0, 'non-finite viewport leaves the canvas size alone');
 assert.doesNotThrow(() => huge.view.draw({}, 0));
 
+for (const [width, height] of [[0.1, 800], [400, 0.1], [1, 1e308]]) {
+  const tiny = boot({width, height});
+  assert.equal(tiny.canvas.width, 0, 'sub-pixel viewport leaves the canvas size alone');
+  assert.ok(Number.isFinite(tiny.view.worldX(100)), 'sub-pixel viewport keeps pointer mapping finite');
+  assert.doesNotThrow(() => tiny.view.draw({}, 0));
+}
+
 console.log('Mind the Gap canvas setup guards bad ratios, sizes and a missing 2d context');
