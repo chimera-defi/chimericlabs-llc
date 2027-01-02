@@ -98,8 +98,7 @@ def run(apply):
 
 
 def check_or_apply(apply):
-    paths = [p for p in sorted(ROOT.glob("research/*/index.html")) + [ROOT / "research/wren/jobs/index.html"]
-             if inside_root(ROOT, p)]
+    paths = [p for p in sorted(ROOT.glob("research/**/index.html")) if inside_root(ROOT, p)]
     llms = ROOT / "llms.txt"
     sitemap = ROOT / "sitemap.xml"
     robots = ROOT / "robots.txt"

@@ -43,6 +43,22 @@ class EmptyAndMalformedInput(unittest.TestCase):
             parser.close()
             self.assertEqual("".join(parser.output), "<p>ok</p>")
 
+    def test_project_donut_reports_overflowing_count_without_traceback(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            shutil.copytree(SCRIPTS, root / "scripts")
+            (root / "research" / "data").mkdir(parents=True)
+            (root / "research" / "building").mkdir(parents=True)
+            shutil.copy2(REPO / "research" / "building" / "index.html", root / "research" / "building" / "index.html")
+            pj = json.loads((REPO / "research" / "data" / "projects.json").read_text(encoding="utf-8"))
+            pj["projects"][0]["commits_all_refs"] = 10 ** 400
+            (root / "research" / "data" / "projects.json").write_text(json.dumps(pj), encoding="utf-8")
+            p = subprocess.run([sys.executable, "-I", str(root / "scripts" / "token-usage" / "project_donut.py"),
+                                str(root / "out.html")], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("project_donut: OverflowError", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
     def test_nonadditive_daily_empty_series_keeps_the_old_output(self):
         columns = {
             "grok_requests_daily.csv": "date,requests,prompt_tokens,cached_prompt_subset,completion_tokens",
@@ -139,6 +155,19 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertEqual((hdir / "claude_daily_dim.csv").read_text(), hdr + "2026-01-01,m,1,2,3,4\n")
             self.assertEqual((hdir / "zz_report.txt").read_text(), "new\n")
+
+    def test_last7_out_of_range_data_through_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as d:
+            hand = pathlib.Path(d) / "handoff"
+            hand.mkdir()
+            (hand / "data_through.txt").write_text("0001-01-01\n")
+            (hand / "claude_daily_dim.csv").write_text("date,model,input,output,cache_creation,cache_read\n")
+            (hand / "codex_daily_split.csv").write_text("date,fresh_input,cached_input,output\n")
+            (hand / "codex_daily_corrected.csv").write_text("date,own_tokens_corrected\n")
+            p = run("token-usage/last7.py", str(hand))
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("last7: data_through.txt is not a usable ISO date", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
 
     def test_last7_oversized_csv_field_exits_cleanly(self):
         with tempfile.TemporaryDirectory() as d:
