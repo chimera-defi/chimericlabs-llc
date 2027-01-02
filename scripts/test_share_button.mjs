@@ -11,13 +11,17 @@ function load(clipboard) {
     hidden: true, dataset: {copy: 'https://chimericlabs.xyz/'}, textContent: 'Copy link', listeners: {},
     addEventListener(type, fn) { this.listeners[type] = fn; },
   };
+  const timeouts = new Map();
+  let nextTimer = 0;
   const ctx = {
     navigator: {clipboard},
     document: {querySelectorAll: (sel) => (sel === '[data-copy]' ? [button] : [])},
-    setTimeout: () => 1,
+    setTimeout: (fn) => { timeouts.set(++nextTimer, fn); return nextTimer; },
+    clearTimeout: (id) => timeouts.delete(id),
   };
   vm.createContext(ctx);
   vm.runInContext(source, ctx);
+  button.timeouts = timeouts;
   return button;
 }
 
@@ -33,5 +37,9 @@ const working = load({writeText: async () => {}});
 assert.equal(working.hidden, false);
 await working.listeners.click();
 assert.equal(working.textContent, 'Copied');
+await working.listeners.click();
+const firstTimer = [...working.timeouts.keys()][0];
+await working.listeners.click();
+assert.equal(working.timeouts.has(firstTimer), false, 'a second copy cancels the earlier label reset timer');
 
 console.log('share copy button checks writeText and keeps a denied clipboard write quiet');
