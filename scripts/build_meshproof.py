@@ -648,6 +648,7 @@ def block_price_lede():
     lead = next(r for r in rows if r['model'] == LEAD)
     off = below(lead['offerUSD'], lead['listUSD'])
     cheaper = [r for r in rows if below(r['offerUSD'], r['listUSD']) > 0]
+    gap = f' The gap was {below(cheaper[-1]["offerUSD"], cheaper[-1]["listUSD"]):.0f}% to {below(cheaper[0]["offerUSD"], cheaper[0]["listUSD"]):.0f}%.' if cheaper else ''
     offer, listed = sum(lead['offerUSD']), sum(lead['listUSD'])
     yield f"""<div>
 <span class="ds-kicker">Research · 12 Dec 2026 · updated {day(data['catalogUTC'][:10])}</span>
@@ -655,7 +656,7 @@ def block_price_lede():
 <p class="ds-lede">For anyone choosing where to buy AI model calls.</p>
 <p class="ds-lede">The best Surplus offer for {model_name(LEAD)} was {off:.0f}% below OpenRouter’s list price on {day(data['catalogUTC'][:10])}.</p>
 <ul class="lede-points">
-<li>The best offer was cheaper on {len(cheaper)} of the {len(rows)} models we checked. The gap was {below(cheaper[-1]['offerUSD'], cheaper[-1]['listUSD']):.0f}% to {below(cheaper[0]['offerUSD'], cheaper[0]['listUSD']):.0f}%.</li>
+<li>The best offer was cheaper on {len(cheaper)} of the {len(rows)} models we checked.{gap}</li>
 <li>For {model_name(LEAD)} the median offer was {lead['medianDiscountPct']:.0f}% below list.</li>
 <li>We have no head-to-head test of answer quality on these routes.</li>
 </ul>
