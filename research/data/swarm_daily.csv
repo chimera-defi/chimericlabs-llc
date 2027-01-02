@@ -148,7 +148,7 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-21,Claude API (Haiku),pay as you go,claude-haiku-5-5,build,25,20,25,12,118.3,23,40760931,0,553385,4.35279,metered
 2026-12-21,Claude API (Haiku),pay as you go,claude-haiku-5-5,review,8,5,0,0,14.1,7,4547776,0,120764,0.55579,metered
 2026-12-21,Claude API (Haiku),pay as you go,claude-haiku-5-5,scan,5,5,0,0,36.7,5,15586050,0,393783,1.7555,metered
-2026-12-21,Command Code,plan,deepseek-v4.1-flash,build,202,169,193,81,2864.3,124,18778664,346878976,1012377,0.22308,plan (even spread)
+2026-12-21,Command Code,plan,deepseek-v4.1-flash,build,202,169,193,82,2864.3,124,18778664,346878976,1012377,0.22308,plan (even spread)
 2026-12-21,Command Code,plan,deepseek-v4.1-flash,plan,4,4,0,0,54.5,3,1038761,7158016,41980,0.005,plan (even spread)
 2026-12-21,Command Code,plan,deepseek-v4.1-flash,review,68,54,0,0,1027.9,44,7548960,113432832,421321,0.07372,plan (even spread)
 2026-12-21,Command Code,plan,deepseek-v4.1-flash,scan,17,16,0,0,293.0,12,2694190,49050624,178182,0.03153,plan (even spread)
@@ -561,15 +561,15 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-29,Vercel,plan,deepseek-v4.1-flash,review,68,64,0,0,757.1,66,4505419,115769216,379363,0.43119,plan (share used)
 2026-12-29,Vercel,plan,deepseek-v4.1-flash,scan,7,6,0,0,5.5,7,202111,1775872,16226,0.00713,plan (share used)
 2026-12-30,Big Pickle Free,free,big-pickle,build,8,6,8,4,123.2,7,791857,15211776,61290,0.0,free
-2026-12-30,Command Code,plan,deepseek-v4.1-flash,build,84,82,83,42,839.6,83,4712384,84561920,477244,0.23892,plan (share used)
+2026-12-30,Command Code,plan,deepseek-v4.1-flash,build,84,82,83,43,839.6,83,4712384,84561920,477244,0.23892,plan (share used)
 2026-12-30,Command Code,plan,deepseek-v4.1-flash,plan,1,0,0,0,21.6,1,171931,7867392,18638,0.02145,plan (share used)
 2026-12-30,Command Code,plan,deepseek-v4.1-flash,review,105,99,0,0,1044.1,103,6661281,126851840,539928,0.35685,plan (share used)
 2026-12-30,Command Code,plan,deepseek-v4.1-flash,scan,19,19,0,0,57.9,19,775632,11007232,61123,0.03153,plan (share used)
-2026-12-30,Devin,plan,claude-haiku-5-5-medium,build,29,29,24,12,103.7,29,174006,33285286,464054,0.06539,plan (even spread)
+2026-12-30,Devin,plan,claude-haiku-5-5-medium,build,29,29,24,13,103.7,29,174006,33285286,464054,0.06539,plan (even spread)
 2026-12-30,Devin,plan,claude-haiku-5-5-medium,review,21,19,0,0,35.4,18,107722,13083543,196439,0.02581,plan (even spread)
 2026-12-30,Devin,plan,claude-haiku-5-5-medium,scan,3,3,0,0,5.3,3,17980,3360917,44481,0.0066,plan (even spread)
 2026-12-30,Devin,plan,swe-2-1,review,7,5,0,0,124.6,6,1517882,25197376,138042,0.05176,plan (even spread)
-2026-12-30,Devin,plan,swe-2-1-max,build,31,19,26,11,874.8,26,7418612,189329664,947934,0.38113,plan (even spread)
+2026-12-30,Devin,plan,swe-2-1-max,build,31,19,26,12,874.8,26,7418612,189329664,947934,0.38113,plan (even spread)
 2026-12-30,Devin,plan,swe-2-1-max,review,6,3,0,0,49.2,4,507893,5060064,77924,0.01088,plan (even spread)
 2026-12-30,Devin,plan,swe-2-1-max,scan,9,7,0,0,222.9,8,1567699,63028032,298413,0.12509,plan (even spread)
 2026-12-30,Fireworks,plan,deepseek-v4.1-flash,build,135,127,134,70,1634.6,132,28663659,251115122,943987,1.67086,plan (even spread)
@@ -590,7 +590,7 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-30,Nemotron Free,free,nemotron-3.5-lightning-free,build,1,0,1,0,1.4,1,0,0,0,0.0,free
 2026-12-30,Nemotron Super Free,free,nemotron-3.5-super-vl-free,build,7,5,7,4,87.6,7,733404,11321296,35602,0.0,free
 2026-12-30,Nemotron Super Free,free,nemotron-3.5-super-vl-free,review,2,2,0,0,32.8,2,281604,3373408,14204,0.0,free
-2026-12-30,OMP,plan,deepseek-v4.1-flash,build,359,348,354,148,2825.5,358,17500175,491642390,2387345,0.95571,plan (share used)
+2026-12-30,OMP,plan,deepseek-v4.1-flash,build,359,348,354,149,2825.5,358,17500175,491642390,2387345,0.95571,plan (share used)
 2026-12-30,OMP,plan,deepseek-v4.1-flash,plan,6,4,0,0,50.3,6,376684,17482853,61419,0.03348,plan (share used)
 2026-12-30,OMP,plan,deepseek-v4.1-flash,review,446,412,0,0,3180.2,431,19261093,411995006,2014995,0.80949,plan (share used)
 2026-12-30,OMP,plan,deepseek-v4.1-flash,scan,35,35,0,0,76.2,35,1098366,16406818,108128,0.03291,plan (share used)
@@ -611,20 +611,20 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-31,Big Pickle Free,free,big-pickle,build,14,10,14,8,214.4,13,799899,13098176,72879,0.0,free
 2026-12-31,Big Pickle Free,free,big-pickle,plan,1,0,0,0,1.1,1,0,0,0,0.0,free
 2026-12-31,Big Pickle Free,free,big-pickle,review,3,3,0,0,54.9,3,246919,3952128,19453,0.0,free
-2026-12-31,Command Code,plan,deepseek-v4.1-flash,build,123,101,121,54,1353.0,115,7853375,152262144,646876,0.37989,plan (share used)
-2026-12-31,Command Code,plan,deepseek-v4.1-flash,plan,3,2,0,0,33.8,3,249821,9537792,20489,0.02318,plan (share used)
-2026-12-31,Command Code,plan,deepseek-v4.1-flash,review,100,97,0,0,939.8,97,5523172,89335808,403617,0.22511,plan (share used)
-2026-12-31,Command Code,plan,deepseek-v4.1-flash,scan,10,8,0,0,52.8,10,539025,5655296,37008,0.01473,plan (share used)
-2026-12-31,Devin,plan,claude-haiku-5-5-medium,build,181,132,156,51,868.7,158,923620,157612446,2742991,0.1929,plan (even spread)
+2026-12-31,Command Code,plan,deepseek-v4.1-flash,build,123,101,121,57,1353.0,115,7853375,152262144,646876,0.40147,plan (share used)
+2026-12-31,Command Code,plan,deepseek-v4.1-flash,plan,3,2,0,0,33.8,3,249821,9537792,20489,0.02449,plan (share used)
+2026-12-31,Command Code,plan,deepseek-v4.1-flash,review,100,97,0,0,939.8,97,5523172,89335808,403617,0.2379,plan (share used)
+2026-12-31,Command Code,plan,deepseek-v4.1-flash,scan,10,8,0,0,52.8,10,539025,5655296,37008,0.01556,plan (share used)
+2026-12-31,Devin,plan,claude-haiku-5-5-medium,build,181,132,156,54,868.7,158,923620,157612446,2742991,0.1929,plan (even spread)
 2026-12-31,Devin,plan,claude-haiku-5-5-medium,plan,3,0,0,0,17.6,3,17494,2916524,36919,0.00355,plan (even spread)
 2026-12-31,Devin,plan,claude-haiku-5-5-medium,review,13,12,0,0,32.6,12,69858,6990977,177350,0.00866,plan (even spread)
 2026-12-31,Devin,plan,claude-haiku-5-5-medium,scan,14,12,0,0,55.8,12,70344,12470607,189680,0.01523,plan (even spread)
 2026-12-31,Devin,plan,swe-2-1,review,2,2,0,0,21.9,2,227662,7869216,40762,0.00973,plan (even spread)
-2026-12-31,Devin,plan,swe-2-1-max,build,83,28,63,14,1817.0,65,13969005,319151218,1818242,0.40061,plan (even spread)
+2026-12-31,Devin,plan,swe-2-1-max,build,83,28,63,15,1817.0,65,13969005,319151218,1818242,0.40061,plan (even spread)
 2026-12-31,Devin,plan,swe-2-1-max,plan,1,0,0,0,34.4,1,171862,5350560,30910,0.00664,plan (even spread)
 2026-12-31,Devin,plan,swe-2-1-max,review,1,1,0,0,14.0,1,91766,3111168,23646,0.00386,plan (even spread)
 2026-12-31,Devin,plan,swe-2-1-max,scan,3,0,0,0,47.2,2,485110,20755232,65721,0.02548,plan (even spread)
-2026-12-31,Fireworks,plan,deepseek-v4.1-flash,build,224,187,212,89,2349.7,212,23964515,259117840,1226795,1.4909,plan (even spread)
+2026-12-31,Fireworks,plan,deepseek-v4.1-flash,build,224,187,212,100,2349.7,212,23964515,259117840,1226795,1.4909,plan (even spread)
 2026-12-31,Fireworks,plan,deepseek-v4.1-flash,review,208,204,0,0,1910.4,205,18405844,183352176,750791,1.06195,plan (even spread)
 2026-12-31,Fireworks,plan,deepseek-v4.1-flash,scan,40,36,0,0,119.2,37,3585247,18020164,98631,0.11382,plan (even spread)
 2026-12-31,Flint Free,free,flint-v1.1-free,build,9,8,9,8,201.1,9,2935721,57824384,516335,0.0,free
@@ -642,17 +642,63 @@ date,provider,billing,model,job_type,jobs,good_jobs,builds,landed_builds,run_min
 2026-12-31,Nemotron Super Free,free,nemotron-3.5-super-vl-free,build,13,12,13,8,185.2,13,1106321,11323904,67965,0.0,free
 2026-12-31,Nemotron Super Free,free,nemotron-3.5-super-vl-free,plan,1,0,0,0,1.1,1,0,0,0,0.0,free
 2026-12-31,Nemotron Super Free,free,nemotron-3.5-super-vl-free,review,1,1,0,0,8.7,1,91350,1148928,5231,0.0,free
-2026-12-31,OMP,plan,deepseek-v4.1-flash,build,497,443,481,225,4185.1,472,27157123,592784160,2616950,1.19161,plan (share used)
+2026-12-31,OMP,plan,deepseek-v4.1-flash,build,497,443,481,232,4185.1,472,27157123,592784160,2616950,1.19161,plan (share used)
 2026-12-31,OMP,plan,deepseek-v4.1-flash,plan,1,0,0,0,2.3,1,20795,51968,1641,0.00014,plan (share used)
 2026-12-31,OMP,plan,deepseek-v4.1-flash,review,454,443,0,0,3478.8,445,19425638,366820397,1564903,0.74229,plan (share used)
 2026-12-31,OMP,plan,deepseek-v4.1-flash,scan,45,42,0,0,258.9,45,2678371,64200215,224483,0.12844,plan (share used)
 2026-12-31,OpenCode Free,free,deepseek-v4.1-flash,build,1,0,1,0,2.0,1,0,0,0,0.0,free
 2026-12-31,OpenCode Free,free,deepseek-v4.1-flash,review,1,0,0,0,2.6,1,0,0,0,0.0,free
-2026-12-31,Prime Free,free,intellect-4-free,build,189,128,175,79,2577.3,184,15441603,697225728,1354127,0.0,free
+2026-12-31,Prime Free,free,intellect-4-free,build,189,128,175,84,2577.3,184,15441603,697225728,1354127,0.0,free
 2026-12-31,Prime Free,free,intellect-4-free,plan,1,1,0,0,10.1,1,86524,5222144,7791,0.0,free
 2026-12-31,Prime Free,free,intellect-4-free,review,269,220,0,0,2850.6,260,11376352,374141952,1425361,0.0,free
 2026-12-31,Prime Free,free,intellect-4-free,scan,8,4,0,0,85.0,7,546767,22969600,42997,0.0,free
 2026-12-31,Savant + SubQ,pay as you go,not recorded,review,6,6,0,0,4.1,0,0,0,0,,not recorded
-2026-12-31,Vercel,plan,deepseek-v4.1-flash,build,65,57,65,33,604.9,62,2623493,55487104,267500,0.34722,plan (even spread)
+2026-12-31,Vercel,plan,deepseek-v4.1-flash,build,65,57,65,34,604.9,62,2623493,55487104,267500,0.34722,plan (even spread)
 2026-12-31,Vercel,plan,deepseek-v4.1-flash,review,62,61,0,0,554.2,60,2282155,46472064,220873,0.2913,plan (even spread)
 2026-12-31,Vercel,plan,deepseek-v4.1-flash,scan,9,9,0,0,25.9,9,296157,4406784,29689,0.02815,plan (even spread)
+2027-01-01,Big Pickle Free,free,big-pickle,build,3,2,3,1,35.4,3,201586,3010048,12652,0.0,free
+2027-01-01,Command Code,plan,deepseek-v4.1-flash,build,14,12,14,4,134.7,14,985130,15348992,77259,0.1505,plan (even spread)
+2027-01-01,Command Code,plan,deepseek-v4.1-flash,review,22,22,0,0,210.2,22,1017146,14874880,81004,0.14648,plan (even spread)
+2027-01-01,Command Code,plan,deepseek-v4.1-flash,scan,10,9,0,0,18.9,10,343819,3599872,19784,0.03635,plan (even spread)
+2027-01-01,Devin,plan,claude-haiku-5-5-medium,build,60,48,46,23,320.6,52,303820,76423620,1371437,0.09524,plan (even spread)
+2027-01-01,Devin,plan,claude-haiku-5-5-medium,plan,1,1,0,0,2.3,1,5814,316094,3796,0.0004,plan (even spread)
+2027-01-01,Devin,plan,claude-haiku-5-5-medium,review,15,12,0,0,29.9,11,64141,10560146,216613,0.01322,plan (even spread)
+2027-01-01,Devin,plan,claude-haiku-5-5-medium,scan,6,4,0,0,25.3,5,29138,3285261,38104,0.00409,plan (even spread)
+2027-01-01,Devin,plan,deepseek-v4.1-flash,build,1,0,0,0,7.8,1,131951,2499680,13742,0.00323,plan (even spread)
+2027-01-01,Devin,plan,swe-2-1,review,3,3,0,0,38.3,3,397839,11146368,65396,0.01416,plan (even spread)
+2027-01-01,Devin,plan,swe-2-1-max,build,59,12,41,4,1106.8,49,10814872,301604000,1350312,0.38265,plan (even spread)
+2027-01-01,Devin,plan,swe-2-1-max,plan,3,1,0,0,58.5,2,410268,18594816,108833,0.02331,plan (even spread)
+2027-01-01,Devin,plan,swe-2-1-max,review,16,7,0,0,270.2,16,2509955,103851264,551877,0.13038,plan (even spread)
+2027-01-01,Devin,plan,swe-2-1-max,scan,1,0,0,0,2.0,0,0,0,0,0.0,plan (even spread)
+2027-01-01,Fireworks,plan,deepseek-v4.1-flash,build,276,260,270,137,2699.0,272,33298801,471328566,1733054,1.6166,plan (share used)
+2027-01-01,Fireworks,plan,deepseek-v4.1-flash,plan,2,1,0,0,22.7,2,663219,9880838,26726,0.03375,plan (share used)
+2027-01-01,Fireworks,plan,deepseek-v4.1-flash,review,373,361,0,0,3467.2,363,32393327,366033598,1381493,1.27642,plan (share used)
+2027-01-01,Fireworks,plan,deepseek-v4.1-flash,scan,89,84,0,0,210.7,86,5147312,46432351,258184,0.1655,plan (share used)
+2027-01-01,Flint Free,free,flint-v1.1-free,build,9,6,9,2,188.9,9,5121567,76165376,608270,0.0,free
+2027-01-01,Grok,plan,grok,review,1,0,0,0,0.1,0,0,0,0,,not recorded
+2027-01-01,Grok,plan,not recorded,build,3,0,3,0,0.3,0,0,0,0,,not recorded
+2027-01-01,Hamster,trial credit,particle-1,review,30,30,0,0,69.4,0,0,0,0,0.243,trial credit
+2027-01-01,Hy4 Free,free,hy4-flash-free,build,4,0,4,0,23.4,4,232661,5147648,10712,0.0,free
+2027-01-01,Hy4 Free,free,hy4-flash-free,review,5,4,0,0,71.6,5,332994,7080448,31137,0.0,free
+2027-01-01,Hy4 Free,free,hy4-flash-free,scan,10,9,0,0,41.7,9,715851,11564032,30166,0.0,free
+2027-01-01,Iceman Free,free,iceman-free,build,11,9,11,5,185.0,11,830281,15512576,85644,0.0,free
+2027-01-01,MiMo Free,free,mimo-v2.6-flash-free,build,3,1,3,1,60.6,2,81249,1628032,8051,0.0,free
+2027-01-01,MiMo Free,free,mimo-v2.6-flash-free,review,16,11,0,0,316.2,10,509171,13437888,74690,0.0,free
+2027-01-01,Muse Ember Free,free,muse-ember-1.1-free,build,5,4,5,2,48.5,5,407244,12426168,43147,0.0,free
+2027-01-01,Muse Ember Free,free,muse-ember-1.1-free,review,2,1,0,0,5.8,2,62542,1105160,10493,0.0,free
+2027-01-01,Nemotron Free,free,nemotron-3.5-lightning-free,build,10,8,9,2,111.8,10,1350053,33230208,100508,0.0,free
+2027-01-01,Nemotron Free,free,nemotron-3.5-lightning-free,review,1,1,0,0,6.0,1,46053,728640,4730,0.0,free
+2027-01-01,Nemotron Super Free,free,nemotron-3.5-super-vl-free,build,12,10,12,4,132.7,11,1291229,22861056,77199,0.0,free
+2027-01-01,Nemotron Super Free,free,nemotron-3.5-super-vl-free,review,1,1,0,0,1.5,1,41836,73984,1761,0.0,free
+2027-01-01,OMP,plan,deepseek-v4.1-flash,build,462,439,442,221,3650.0,459,33676787,845944214,2985882,1.51744,plan (share used)
+2027-01-01,OMP,plan,deepseek-v4.1-flash,plan,3,2,0,0,13.3,3,113284,3574016,16426,0.00637,plan (share used)
+2027-01-01,OMP,plan,deepseek-v4.1-flash,review,526,513,0,0,3909.6,512,28933683,532159206,1979639,0.96807,plan (share used)
+2027-01-01,OMP,plan,deepseek-v4.1-flash,scan,81,80,0,0,118.3,80,3302710,46516391,284767,0.08614,plan (share used)
+2027-01-01,OpenCode Free,free,deepseek-v4.1-flash,review,1,0,0,0,2.5,1,0,0,0,0.0,free
+2027-01-01,Prime Free,free,intellect-4-free,build,118,94,112,46,1708.0,116,12182445,549383168,1029192,0.0,free
+2027-01-01,Prime Free,free,intellect-4-free,review,218,185,0,0,2790.1,201,10369643,340741888,1224219,0.0,free
+2027-01-01,Prime Free,free,intellect-4-free,scan,5,5,0,0,62.7,5,460905,23955456,41223,0.0,free
+2027-01-01,Savant + SubQ,pay as you go,not recorded,review,11,11,0,0,13.8,0,0,0,0,,not recorded
+2027-01-01,Vercel,plan,deepseek-v4.1-flash,build,50,46,50,19,452.2,49,2573832,53437184,239094,0.33695,plan (even spread)
+2027-01-01,Vercel,plan,deepseek-v4.1-flash,review,64,63,0,0,583.1,63,2844007,43278080,213739,0.27756,plan (even spread)
+2027-01-01,Vercel,plan,deepseek-v4.1-flash,scan,19,19,0,0,34.2,19,635533,8018048,53966,0.05216,plan (even spread)

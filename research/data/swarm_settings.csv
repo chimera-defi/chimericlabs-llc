@@ -455,3 +455,45 @@ date,provider,setting,value,jobs
 2026-12-31,Vercel,effort,low,134
 2026-12-31,Vercel,speed,fast,2
 2026-12-31,Vercel,speed,standard,134
+2027-01-01,Big Pickle Free,effort,provider default,3
+2027-01-01,Big Pickle Free,speed,standard,3
+2027-01-01,Command Code,effort,low,46
+2027-01-01,Command Code,speed,standard,46
+2027-01-01,Devin,effort,max,80
+2027-01-01,Devin,effort,medium,82
+2027-01-01,Devin,effort,provider default,3
+2027-01-01,Devin,speed,standard,165
+2027-01-01,Fireworks,effort,low,740
+2027-01-01,Fireworks,speed,flex,739
+2027-01-01,Fireworks,speed,standard,1
+2027-01-01,Flint Free,effort,provider default,9
+2027-01-01,Flint Free,speed,standard,9
+2027-01-01,Grok,effort,provider default,4
+2027-01-01,Grok,speed,standard,4
+2027-01-01,Hamster,effort,provider default,30
+2027-01-01,Hamster,speed,standard,30
+2027-01-01,Hy4 Free,effort,provider default,19
+2027-01-01,Hy4 Free,speed,standard,19
+2027-01-01,Iceman Free,effort,provider default,11
+2027-01-01,Iceman Free,speed,standard,11
+2027-01-01,MiMo Free,effort,provider default,19
+2027-01-01,MiMo Free,speed,standard,19
+2027-01-01,Muse Ember Free,effort,provider default,7
+2027-01-01,Muse Ember Free,speed,standard,7
+2027-01-01,Nemotron Free,effort,provider default,11
+2027-01-01,Nemotron Free,speed,standard,11
+2027-01-01,Nemotron Super Free,effort,provider default,13
+2027-01-01,Nemotron Super Free,speed,standard,13
+2027-01-01,OMP,effort,low,1072
+2027-01-01,OMP,speed,flex,1
+2027-01-01,OMP,speed,standard,1071
+2027-01-01,OpenCode Free,effort,low,1
+2027-01-01,OpenCode Free,speed,standard,1
+2027-01-01,Prime Free,effort,low,333
+2027-01-01,Prime Free,effort,provider default,8
+2027-01-01,Prime Free,speed,standard,341
+2027-01-01,Savant + SubQ,effort,provider default,11
+2027-01-01,Savant + SubQ,speed,fast,3
+2027-01-01,Savant + SubQ,speed,standard,8
+2027-01-01,Vercel,effort,low,133
+2027-01-01,Vercel,speed,standard,133

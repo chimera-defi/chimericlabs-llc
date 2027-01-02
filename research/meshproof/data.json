@@ -66,8 +66,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://blockrun.ai/api/v1/models",
     "currency": "USD"
    },
@@ -147,8 +147,8 @@
    "price": {
     "in": 0.3,
     "out": 8.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://openrouter.ai/api/v1/models",
     "currency": "USD"
    },
@@ -172,9 +172,9 @@
    "checked": "2026-12-15",
    "price": {
     "in": 0.14,
-    "out": 0.72,
-    "date": "2027-01-01",
-    "time": "02:53",
+    "out": 0.71,
+    "date": "2027-01-02",
+    "time": "00:46",
     "src": "https://www.surplusintelligence.ai/markets/kimi-k3.1-pro",
     "currency": "USD"
    },
@@ -201,8 +201,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://api.venice.ai/api/v1/models",
     "currency": "USD"
    },
@@ -323,8 +323,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -462,8 +462,8 @@
    "price": {
     "in": 1.5,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -488,8 +488,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://ai-gateway.vercel.sh/v1/models",
     "currency": "USD"
    },
@@ -571,8 +571,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -647,8 +647,8 @@
    "price": {
     "in": 1.03,
     "out": 5.15,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -840,10 +840,10 @@
    ],
    "checked": "2026-12-12",
    "price": {
-    "in": 0.798,
+    "in": 0.79,
     "out": 1.6,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1156,10 +1156,10 @@
    ],
    "checked": "2026-12-15",
    "price": {
-    "in": 0.704,
-    "out": 3.52,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "in": 0.718,
+    "out": 3.59,
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1216,8 +1216,8 @@
    "price": {
     "in": 1.4,
     "out": 7.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1239,8 +1239,8 @@
    "price": {
     "in": 2.5,
     "out": 14.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1263,8 +1263,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1289,8 +1289,8 @@
    "price": {
     "in": 1.8,
     "out": 9.0,
-    "date": "2027-01-01",
-    "time": "02:53",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmgateway.io/models/kimi-k3.1-pro",
     "currency": "USD"
    },
@@ -1330,8 +1330,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1424,8 +1424,8 @@
    "price": {
     "in": 1.41,
     "out": 7.09,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1479,8 +1479,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1502,8 +1502,8 @@
    "price": {
     "in": 2.5,
     "out": 14.0,
-    "date": "2027-01-01",
-    "time": "02:53",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://www.morphllm.com/pricing.md",
     "currency": "USD"
    },
@@ -1526,8 +1526,8 @@
    "price": {
     "in": 1.5,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:53",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://docs.sailresearch.com/pricing",
     "currency": "USD"
    },
@@ -1550,8 +1550,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1574,8 +1574,8 @@
    "price": {
     "in": 2.0,
     "out": 10.0,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://llmscape.com/models/moonshotai/kimi-k3.1-pro/",
     "currency": "USD"
    },
@@ -1813,8 +1813,8 @@
     "variant": "uncensored version",
     "in": 4.0,
     "out": 15.0,
-    "date": "2027-01-01",
-    "time": "02:53",
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://www.lyber.ai/",
     "currency": "USD"
    },
@@ -1954,10 +1954,10 @@
    ],
    "checked": "2026-12-15",
    "price": {
-    "in": 0.245,
-    "out": 1.23,
-    "date": "2027-01-01",
-    "time": "02:52",
+    "in": 0.304,
+    "out": 1.52,
+    "date": "2027-01-02",
+    "time": "00:45",
     "src": "https://opencheap.si/llms.txt",
     "currency": "USD"
    },
@@ -2407,11 +2407,18 @@
      0.14,
      0.72
     ]
+   },
+   {
+    "utc": "2027-01-02T00:46Z",
+    "usd": [
+     0.14,
+     0.71
+    ]
    }
   ]
  },
  "catalog": "https://openrouter.ai/api/v1/models",
- "catalogUTC": "2027-01-01 02:53",
+ "catalogUTC": "2027-01-02 00:46",
  "prices": [
   {
    "model": "anthropic/claude-opus-5.5",
@@ -2549,11 +2556,11 @@
    ],
    "offerUSD": [
     0.14,
-    0.72
+    0.71
    ],
-   "medianDiscountPct": 82.0,
-   "offers": 674,
-   "sellers": 145
+   "medianDiscountPct": 80.0,
+   "offers": 710,
+   "sellers": 131
   },
   {
    "model": "qwen/qwen4-35b-a3b",
