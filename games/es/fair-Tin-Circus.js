@@ -110,6 +110,26 @@ self.ES_DICT={
 "No se pudo abrir el cruce. Elige las nueve alturas de agua de BREACH."
 ],
 [
+"^Couldn’t open the crossing\\. That link is too long\\.$",
+"No se pudo abrir el cruce. Ese enlace es demasiado largo."
+],
+[
+"^Couldn’t open the crossing\\. Check the link and try again\\.$",
+"No se pudo abrir el cruce. Revisa el enlace e inténtalo de nuevo."
+],
+[
+"^Couldn’t open the crossing\\. No roof or wake in this link\\.$",
+"No se pudo abrir el cruce. No hay techo ni ola en este enlace."
+],
+[
+"^Couldn’t open the crossing\\. No catch is possible with this roof\\. Try another one\\.$",
+"No se pudo abrir el cruce. Con este techo no se puede aterrizar. Prueba otro."
+],
+[
+"^Couldn’t open the crossing\\. Use another roof for still water\\.$",
+"No se pudo abrir el cruce. Usa otro techo para agua quieta."
+],
+[
 "^Couldn’t open the crossing\\. (.+?)$",
 "No se pudo abrir el cruce. $1"
 ],
@@ -128,6 +148,14 @@ self.ES_DICT={
 [
 "^Couldn’t open it\\. Choose the nine water heights from BREACH\\.$",
 "No se pudo abrir. Elige las nueve alturas de agua de BREACH."
+],
+[
+"^Couldn’t open it\\. No catch is possible with this roof\\. Try another one\\.$",
+"No se pudo abrir. Con este techo no se puede aterrizar. Prueba otro."
+],
+[
+"^Couldn’t open it\\. Use another roof for still water\\.$",
+"No se pudo abrir. Usa otro techo para agua quieta."
 ],
 [
 "^Couldn’t open it\\. (.+?)$",
