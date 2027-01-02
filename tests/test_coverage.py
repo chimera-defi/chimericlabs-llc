@@ -366,6 +366,15 @@ class WrenJobs(unittest.TestCase):
         with patch.object(cwj.subprocess, "run", side_effect=fake_run):
             self.assertEqual(cwj.host_jobs(), {"backup", "paper-track", "a"})
 
+    def test_host_jobs_records_each_chained_script_and_ignores_comments(self):
+        def fake_run(cmd, **kw):
+            if cmd[:2] == ["systemctl", "--user"]:
+                return SimpleNamespace(stdout="")
+            return SimpleNamespace(stdout="0 1 * * * /u/a.sh && /u/b.sh\n"
+                                   "0 2 * * * /u/c.sh # /u/comment.py\n")
+        with patch.object(cwj.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(cwj.host_jobs(), {"a", "b", "c"})
+
     def test_page_jobs_checks_counts_and_missing_crypto_defaults_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = pathlib.Path(tmp) / "jobs.html"
