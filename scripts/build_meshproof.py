@@ -805,8 +805,9 @@ def lane_findings():
     if work:
         top_lane = max(work, key=lambda lane: num(work[lane], 'landed'))
         top = work[top_lane]
-        lines.append(f'<li>{esc(LANE_LABELS.get(top_lane, top_lane))} landed the most work briefs, {num(top, "landed"):,}. '
-                     f'Of its runs that finished, failed or timed out, {(top.get("done_pct") or "").strip()}% finished.</li>')
+        done = (top.get("done_pct") or "").strip()
+        finished = f' Of its runs that finished, failed or timed out, {done}% finished.' if done not in ('', '-') else ''
+        lines.append(f'<li>{esc(LANE_LABELS.get(top_lane, top_lane))} landed the most work briefs, {num(top, "landed"):,}.{finished}</li>')
     free = [work[lane] for lane in ('free', 'hy4free', 'mimofree') if lane in work]
     timeouts = sum(num(r, 'timeouts') for r in free)
     starts = sum(num(r, 'starts') for r in free)
