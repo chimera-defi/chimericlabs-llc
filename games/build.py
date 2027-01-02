@@ -190,6 +190,8 @@ def main():
     try:
         if out.stat().st_nlink > 1:
             raise SystemExit(f"games/build: refusing hardlinked output {out}")
+        if out.exists() and not out.is_file():
+            raise SystemExit(f"games/build: refusing non-regular output {out}")
     except OSError:
         pass
     try:
