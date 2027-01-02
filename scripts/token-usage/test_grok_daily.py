@@ -61,6 +61,14 @@ class GrokDaily(unittest.TestCase):
         self.assertNotIn("s1", text)
         self.assertNotIn("loop_index", text)
 
+    def test_timestamp_that_overflows_utc_is_skipped_like_other_bad_timestamps(self):
+        rows = self.run_log([
+            event("9999-12-31T23:00:00-02:00", 10, 2, 3),
+            event("0001-01-01T00:00:00+02:00", 10, 2, 3),
+            event("2026-11-17T01:00:00Z", 10, 2, 3),
+        ])
+        self.assertEqual(rows[1:], [["2026-11-17", "1", "10", "2", "3"]])
+
     def test_rerun_does_not_double_count(self):
         events = [event("2026-11-17T01:00:00Z", 10, 2, 3)]
         first = self.run_log(events)

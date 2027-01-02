@@ -70,7 +70,7 @@ def scan(path):
                 continue
             try:
                 date = day(event['ts'])
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 continue
             row = days[date]
             row[0] += 1
