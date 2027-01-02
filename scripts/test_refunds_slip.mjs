@@ -31,6 +31,10 @@ function canvas() {
 }
 
 function receipt(gameCode, roundNo, focus) {
+  return receiptFrom({ gameCode, roundNo, focus });
+}
+
+function receiptFrom(globals) {
   const els = new Map();
   const el = id => {
     if (!els.has(id)) {
@@ -56,8 +60,10 @@ function receipt(gameCode, roundNo, focus) {
     performance: { now: () => 0 },
     requestAnimationFrame: () => 0, cancelAnimationFrame() {},
     setTimeout, clearTimeout,
-    gameCode, roundNo, focus,
   };
+  for (const [name, desc] of Object.entries(Object.getOwnPropertyDescriptors(globals))) {
+    Object.defineProperty(sandbox, name, { ...desc, configurable: true });
+  }
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(src, sandbox);
@@ -70,5 +76,14 @@ assert.ok(!hostile.includes('<script>'));
 assert.match(hostile, /RECEIPT 00008/);
 const normal = receipt(7, 2);
 assert.match(normal, /RECEIPT 00007-3/);
+
+let reads = 0;
+const toctou = {
+  get gameCode() { return reads++ < 2 ? 1 : '<script>alert(2)</script>'; },
+  roundNo: 2,
+};
+const racing = receiptFrom(toctou);
+assert.ok(!racing.includes('<script>'));
+assert.match(racing, /RECEIPT 00001-3/);
 
 console.log('refunds receipt id validation ok');
