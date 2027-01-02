@@ -35,6 +35,7 @@ class Text(HTMLParser):
         self.buffer = []         # inline text of the current block
         self.prefix = ""         # "- " for a list item, "# " marks for a heading
         self.closed = False      # an element just ended
+        self.pre = False         # preformatted text keeps its own line breaks
 
     # -- helpers ---------------------------------------------------------
     def drop(self):
@@ -76,7 +77,9 @@ class Text(HTMLParser):
         elif tag == "br":
             self.newline()
         elif tag == "pre":
-            self.out.append("\n")
+            self.flush()
+            self.newline()
+            self.pre = True
         elif tag in LEVEL:
             self.prefix = "#" * LEVEL[tag] + " "
         elif tag == "li":
@@ -91,6 +94,14 @@ class Text(HTMLParser):
         else:
             open_tag, drop = self.stack[-1]
         if self.drop():
+            return
+        if tag == "pre":
+            text = "".join(self.buffer).removeprefix("\n").rstrip()
+            self.buffer = []
+            if text:
+                self.out.append(text)
+            self.pre = False
+            self.newline()
             return
         if tag == "tr" and self.cells is not None:
             self.newline()
@@ -131,7 +142,7 @@ class Text(HTMLParser):
             return
         into = self.cell if self.cell is not None else self.buffer
         # labels set apart only by CSS ("<b>Step 1 of 8</b>What was claimed")
-        if self.closed and (data[:1].isupper() or data[:1].isdigit()) and into and into[-1][-1:].isalnum():
+        if self.closed and not self.pre and (data[:1].isupper() or data[:1].isdigit()) and into and into[-1][-1:].isalnum():
             into.append(" ")
         self.closed = False
         into.append(data)
