@@ -175,6 +175,23 @@ class EmptyAndMalformedInput(unittest.TestCase):
             self.assertIn("negative input", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
 
+    def test_last7_keeps_partial_day_when_codex_has_no_row(self):
+        with tempfile.TemporaryDirectory() as d:
+            hand = pathlib.Path(d) / "handoff"
+            hand.mkdir()
+            (hand / "data_through.txt").write_text("2026-12-28T05:00:00Z\n")
+            rows = ["date,model,input,output,cache_creation,cache_read"] + [
+                f"2026-12-{day},claude-sonnet-5-5,10,2,3,4" for day in range(21, 29)]
+            (hand / "claude_daily_dim.csv").write_text("\n".join(rows) + "\n")
+            (hand / "codex_daily_split.csv").write_text("date,fresh_input,cached_input,output\n")
+            corrected = ["date,own_tokens_corrected"] + [f"2026-12-{day},0" for day in range(21, 28)]
+            (hand / "codex_daily_corrected.csv").write_text("\n".join(corrected) + "\n")
+            p = run("token-usage/last7.py", str(hand))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            lines = (hand / "last7_daily.csv").read_text().splitlines()
+            self.assertEqual(len(lines), 9)
+            self.assertEqual(lines[-1], "2026-12-28,partial (data through 05:00Z),10,2,3,4,15,0,0,0,0")
+
     def test_restate_drops_refuses_non_date_daily_max(self):
         # daily.csv is handoff input and its max date becomes the changelog stamp unchecked: a
         # formula-looking date must stop the run before changelog.csv is touched, a real ISO day must not.
