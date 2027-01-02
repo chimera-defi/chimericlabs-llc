@@ -295,6 +295,13 @@ def main():
             if parsed_through < datetime.date.fromisoformat(HISTORY_START):
                 raise ValueError(f"DAILY_THROUGH {through} is before the commit series {HISTORY_START}")
         last = through if through else data["partial_today"]
+        if not through:
+            try:
+                parsed_last = datetime.date.fromisoformat(last)
+            except (TypeError, ValueError):
+                raise ValueError(f"partial_today must be a UTC date, got {last!r}") from None
+            if parsed_last < datetime.date.fromisoformat(HISTORY_START):
+                raise ValueError(f"partial_today {last} is before the commit series {HISTORY_START}")
         table = load_commits(commits_csv, start, last)
         load_tokens(data, table)
         buf = io.StringIO()
