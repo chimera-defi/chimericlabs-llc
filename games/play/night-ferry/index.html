@@ -194,10 +194,10 @@ iframe { display:block; border:0; width:100%; height:100% }
 <script>(() => {
   // ../worlds/breach/src/Surface.mjs
   function check(pkt, key, id, max2) {
-    if (!pkt || Object.getPrototypeOf(pkt) !== Object.prototype || Object.keys(pkt).sort().join(",") !== ["v", "id", key].sort().join(",") || pkt.v !== 1 || pkt.id !== id || !Array.isArray(pkt[key]) || pkt[key].length !== 9 || !Array.from(pkt[key]).every((y) => Number.isInteger(y) && y >= 0 && y <= max2)) throw Error("That ride needs a different file.");
-    return { v: 1, id, [key]: pkt[key].slice() };
+    if (!pkt || Object.getPrototypeOf(pkt) !== Object.prototype || Object.keys(pkt).sort().join(",") !== ["v", "id", key].sort().join(",") || pkt.v !== 1 || (id instanceof RegExp ? typeof pkt.id !== "string" || !id.test(pkt.id) : pkt.id !== id) || !Array.isArray(pkt[key]) || pkt[key].length !== 9 || !Array.from(pkt[key]).every((y) => Number.isInteger(y) && y >= 0 && y <= max2)) throw Error("That ride needs a different file.");
+    return { v: 1, id: pkt.id, [key]: pkt[key].slice() };
   }
-  var roof = (pkt) => check(pkt, "roof_mm", "impact-01", 2100);
+  var roof = (pkt) => check(pkt, "roof_mm", /^[a-zA-Z0-9-]{1,32}$/, 2100);
   var wake = (pkt) => check(pkt, "wake_mm", "breach-01", 900);
   var { sin, cos, hypot, exp, abs, atan2, sqrt, round, max, min, PI } = Math;
 
