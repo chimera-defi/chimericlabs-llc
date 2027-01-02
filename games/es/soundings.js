@@ -32,6 +32,12 @@ self.ES_DICT={
 "Aim lower. The paw marks the next brick.": "Apunta más abajo. La huella marca el siguiente ladrillo.",
 "Fell short.": "Se quedó corto.",
 "Move closer to the middle of the fin.": "Acércate más al centro de la aleta.",
+"Fell short. Move closer to the middle of the fin.": "Se quedó corto. Acércate más al centro de la aleta.",
+"Through an old gap. Aim lower. The paw marks the next brick.": "Por un hueco viejo. Apunta más abajo. La huella marca el siguiente ladrillo.",
+"Off the rail. Aim higher for G2.": "Fuera del riel. Apunta más alto para G2.",
+"Off the rail. Bring the dot toward the paw.": "Fuera del riel. Acerca el punto a la huella.",
+"Past the wall. Aim higher for G2.": "Pasó el muro. Apunta más alto para G2.",
+"Past the wall. Bring the dot toward the paw.": "Pasó el muro. Acerca el punto a la huella.",
 "Off the rail.": "Fuera del riel.",
 "Aim higher for G2.": "Apunta más alto para G2.",
 "Bring the dot toward the paw.": "Acerca el punto a la huella.",
@@ -148,6 +154,10 @@ self.ES_DICT={
 "Apunta a la pata en G2. $1 por ciento de estela."
 ],
 [
+"^Home at last\\. ([A-Z]\\d+) opened the gap\\. The dog got through\\.$",
+"En casa por fin. $1 abrió el hueco. El perro pasó."
+],
+[
 "^(.+?) opened the gap\\. The dog got through\\.$",
 "$1 abrió el hueco. El perro pasó."
 ],
@@ -158,6 +168,30 @@ self.ES_DICT={
 [
 "^(.+?) mm wake is under the fin\\.$",
 "La estela de $1 mm está bajo la aleta."
+],
+[
+"^(.+?) broke\\. (.+?) held\\. Aim down and right for the paw\\.$",
+"$1 se rompió. $2 aguantó. Apunta abajo a la derecha, hacia la huella."
+],
+[
+"^(.+?) broke\\. (.+?) held\\. Aim down and left for the paw\\.$",
+"$1 se rompió. $2 aguantó. Apunta abajo a la izquierda, hacia la huella."
+],
+[
+"^(.+?) broke\\. (.+?) held\\. Aim down for the paw\\.$",
+"$1 se rompió. $2 aguantó. Apunta abajo, hacia la huella."
+],
+[
+"^(.+?) broke\\. (.+?) held\\. Aim right for the paw\\.$",
+"$1 se rompió. $2 aguantó. Apunta a la derecha, hacia la huella."
+],
+[
+"^(.+?) broke\\. (.+?) held\\. Aim left for the paw\\.$",
+"$1 se rompió. $2 aguantó. Apunta a la izquierda, hacia la huella."
+],
+[
+"^(.+?) broke\\. (.+?) held\\. Aim for the paw on G2\\.$",
+"$1 se rompió. $2 aguantó. Apunta a la huella en G2."
 ],
 [
 "^(.+?) broke\\. (.+?) held\\.$",
