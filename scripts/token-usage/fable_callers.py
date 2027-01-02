@@ -22,6 +22,7 @@ import os
 import re
 import shlex
 import sqlite3
+import stat
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -398,10 +399,13 @@ def refuse_input(path):
     if os.path.islink(path):
         raise SystemExit(f"fable_callers: refusing symlinked input: {path}")
     try:
-        if not os.path.isdir(path) and os.stat(path).st_nlink > 1:
-            raise SystemExit(f"fable_callers: refusing hardlinked input: {path}")
+        st = os.stat(path)
     except OSError:
-        pass
+        return
+    if not stat.S_ISREG(st.st_mode):
+        raise SystemExit(f"fable_callers: refusing non-regular input: {path}")
+    if st.st_nlink > 1:
+        raise SystemExit(f"fable_callers: refusing hardlinked input: {path}")
 
 
 def flag_value(flag):

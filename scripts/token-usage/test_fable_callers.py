@@ -229,6 +229,13 @@ class FableFixtures(unittest.TestCase):
             self.run_main(str(self.base / "out.json"), "--merge", str(hard))
         self.assertIn("refusing hardlinked input", str(cm.exception))
 
+    def test_nonregular_merge_is_refused_cleanly(self):
+        fifo = self.base / "fifo.json"
+        os.mkfifo(fifo)
+        with self.assertRaises(SystemExit) as cm:
+            self.run_main(str(self.base / "out.json"), "--merge", str(fifo))
+        self.assertIn("refusing non-regular input", str(cm.exception))
+
     def test_subagent_parent_is_the_session_file_next_to_the_subagents_dir(self):
         project = self.tr / "proj"
         (project / "subagents").mkdir(parents=True)
