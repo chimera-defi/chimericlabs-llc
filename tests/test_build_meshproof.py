@@ -67,5 +67,16 @@ class BlankLaneCells(unittest.TestCase):
         self.assertNotIn("n &lt; 20", rows[0])
 
 
+class NoCheaperOffers(unittest.TestCase):
+    def test_price_lede_renders_when_no_offer_beats_list(self):
+        data = copy.deepcopy(bm.data)
+        for r in data["prices"] + data["crossovers"]:
+            r["offerUSD"] = list(r["listUSD"])
+        with mock.patch.object(bm, "data", data):
+            lede = "\n".join(bm.block_price_lede())
+        self.assertIn("cheaper on 0 of the", lede)
+        self.assertNotIn("The gap was", lede)
+
+
 if __name__ == "__main__":
     unittest.main()
