@@ -156,7 +156,8 @@ def check_or_apply(apply):
                 valid = False
             if not valid:
                 errors.append(f"{path.relative_to(ROOT)}: missing or incorrect seo-ld")
-    listing = "\n".join(["# ChimericLabs", "", f"> {studio['index.html'].meta['description']}",
+    blurb = re.sub(r"\s+", " ", studio['index.html'].meta['description']).strip()
+    listing = "\n".join(["# ChimericLabs", "", f"> {blurb}",
                          "", "## Research", "", *articles, "", "## Studio", "",
                          studio["index.html"].link(), studio["portfolio.html"].link(), "",
                          "## Feeds", "", "- [Sitemap](https://chimericlabs.xyz/sitemap.xml)",
