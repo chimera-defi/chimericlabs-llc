@@ -144,11 +144,12 @@ def plan_readings(path, go_log, until):
     """{(lane, window): [(time, used fraction)]} from the hand-read file and the hourly OpenCode Go log
     ("12-22 01:00Z", then the 5-hour, weekly and monthly percent, tab separated; it has no year)."""
     out = {}
-    for line in check_input(path).read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+    path, go_log = check_input(path), check_input(go_log)
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
         m = re.match(r"(\w+) (\w+)=([\d.]+) at=(\S+) (\S+)$", line)
         if m:
             out.setdefault((m[1], m[2]), []).append((parse(f"{m[4]}T{m[5]}"), float(m[3]) / 100))
-    for line in check_input(go_log).read_text(encoding="utf-8").splitlines() if go_log.is_file() else []:
+    for line in go_log.read_text(encoding="utf-8").splitlines() if go_log.is_file() else []:
         m = re.match(r"(\d\d-\d\d) (\d\d:\d\dZ)\t[\d.]+\t([\d.]+)\t([\d.]+)\t", line)
         if m:
             at = parse(f"{until.year}-{m[1]}T{m[2]}")
@@ -163,7 +164,8 @@ def meter_notes(path):
     """{lane: [(window, used fraction, read at, allowance start)]} from the swarm's hand-read meter lines:
     "lane weekly=40 reset_weekly=2026-01-08T00:00Z at=2026-01-05 12:00Z". No file: no evidence."""
     out = {}
-    for line in check_input(path).read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+    path = check_input(path)
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
         at = re.search(r"\bat=(\d{4}-\d\d-\d\d)[ T](\d\d:\d\dZ)", line)
         if line.startswith("#") or not at:
             continue

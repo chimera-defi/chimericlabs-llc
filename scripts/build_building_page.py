@@ -364,7 +364,7 @@ def _main():
     since_month = month_year(since)
     with check_input(os.path.join(args.data, "meta.json")).open(encoding="utf-8") as fh:
         swept = json.load(fh)["commits"]["generated_at"]
-    part_day = f" The last day runs to {swept[11:16]} UTC." if swept[:10] == data_through else ""
+    part_day = f" The last day runs to {html.escape(str(swept[11:16]))} UTC." if swept[:10] == data_through else ""
     carried = {c["label"]: c for c in pj.get("carried", [])}
     groups = build_groups(pj["projects"], carried)
     total = sum(g["n"] for g in groups.values())

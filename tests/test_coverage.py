@@ -113,6 +113,24 @@ class BuildingPageCharts(unittest.TestCase):
             self.assertNotIn("<img src=x onerror=alert(2)>", out)
             self.assertIn("&lt;img src=x onerror=alert(2)&gt;", out)
 
+    def test_meta_generated_at_time_is_escaped_in_the_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            data = pathlib.Path(d) / "data"
+            shutil.copytree(ROOT / "research" / "data", data)
+            through = json.loads((data / "projects.json").read_text(encoding="utf-8"))["data_through"]
+            meta_path = data / "meta.json"
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            meta["commits"]["generated_at"] = f"{through}T<img src=x onerror=alert(1)>"
+            meta_path.write_text(json.dumps(meta), encoding="utf-8")
+            page = pathlib.Path(d) / "page.html"
+            charts = pathlib.Path(d) / "charts-data.json"
+            with patch.object(bp, "CHARTS_DATA", str(charts)), patch.object(sys, "argv", [
+                    "build_building_page.py", "--page", str(page), "--data", str(data)]):
+                bp.main()
+            out = page.read_text(encoding="utf-8")
+            self.assertNotIn("<img src=x", out)
+            self.assertIn("&lt;img ", out)
+
     def test_named_group_marked_aliased_is_not_counted_twice(self):
         groups = {
             "eth2": {"key": "eth2", "label": "eth2-quickstart", "n": 90, "aliased": True},
