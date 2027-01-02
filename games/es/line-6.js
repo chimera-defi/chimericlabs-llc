@@ -1,6 +1,7 @@
 self.ES_DICT={
 "exact": {
 "Line 6 · Pacific": "Línea 6 · Pacífico",
+"The 6:03 to the Pacific": "El 6:03 al Pacífico",
 "Two views / One secret": "Dos vistas / Un secreto",
 "Pause": "Pausa",
 "City": "Ciudad",
