@@ -325,6 +325,16 @@ class MirrorSanitizer(unittest.TestCase):
             self.assertNotIn("alert(3)", out)
             self.assertIn("<p>ok</p>", out)
 
+    def test_raw_text_nested_in_noscript_does_not_swallow_the_page(self):
+        from mirror_eth2_articles import ArticleMirror
+        for inner in ("style", "script"):
+            with self.subTest(inner=inner), tempfile.TemporaryDirectory() as d:
+                parser = ArticleMirror("https://example.test", "https://example.test", "x", pathlib.Path(d) / "assets")
+                parser.feed(f'<main><noscript><{inner}></noscript><p>ok</p></main>')
+                parser.close()
+                out = "".join(parser.output)
+                self.assertIn("<p>ok</p></main>", out)
+
     def test_drops_comments_a_browser_closes_early(self):
         from mirror_eth2_articles import ArticleMirror
         with tempfile.TemporaryDirectory() as d:

@@ -238,8 +238,11 @@ class ArticleMirror(HTMLParser):
 
     def set_cdata_mode(self, elem, **kwargs):
         # Inside a raw-text element a browser never opens a script or style mode, but Python 3.11 would.
-        if not getattr(self, "raw_text", None):
-            super().set_cdata_mode(elem, **kwargs)
+        if getattr(self, "raw_text", None) or self.skipping == "noscript":
+            return
+        if self.skipping == "script" and elem != "script":
+            return
+        super().set_cdata_mode(elem, **kwargs)
 
     def rewrite_url(self, match):
         name, equals, double, single, bare = match.groups()
