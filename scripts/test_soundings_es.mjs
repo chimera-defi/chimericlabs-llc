@@ -25,5 +25,7 @@ ctx.fillText('Live 3D needs WebGL 2. The pixel view uses the same throw.', 0, 0)
 assert.equal(ctx.last, 'El 3D en vivo necesita WebGL 2. La vista pixelada usa el mismo lanzamiento.');
 ctx.fillText('Aim right for the paw.', 0, 0);
 assert.equal(ctx.last, 'Apunta a la derecha, hacia la huella.');
+ctx.fillText('Off the rail. Aim higher for G2.', 0, 0);
+assert.equal(ctx.last, 'Fuera del riel. Apunta más alto para G2.');
 
 console.log('ok');
