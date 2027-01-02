@@ -31,7 +31,9 @@
 .lesson .bar { height: .75rem; margin-top: var(--space-1); background: var(--hairline); }
 .lesson .bar i { display: block; height: 100%; background: var(--accent); }
 .lesson .bar.alt i { background: var(--ink-2); }
-.lesson details > summary { display: flex; align-items: center; min-height: 44px; padding: 0; cursor: pointer; font-weight: 700; }
+.lesson details > summary { display: list-item; list-style: revert; min-height: 44px; padding: 9px 0; cursor: pointer; font-weight: 700; }
+.lesson details > summary::-webkit-details-marker { display: revert; }
+.lesson details > summary::before { content: none; display: none; }
 .lesson .chk summary + p, .lesson .place summary + p { margin-top: var(--space-2); }
 .lesson details details { margin-top: var(--space-2); }
 .lesson .map { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); }
