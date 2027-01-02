@@ -12,6 +12,10 @@ def block():
     """The <style> and <figure> of the donut; the short front page inlines the same block."""
     with check_input(os.path.join(bp.DATA, 'projects.json')).open(encoding='utf-8') as fh:
         pj = json.load(fh)
+    for p in pj['projects']:
+        v = p['commits_all_refs']
+        if type(v) is not int or v < 0:
+            raise ValueError(f"commits_all_refs must be a whole non-negative count, got {v!r}")
     groups = bp.build_groups(pj['projects'], pj.get('carried', []))
     total = sum(g['n'] for g in groups.values())
     slices = bp.donut_slices(groups, total)
