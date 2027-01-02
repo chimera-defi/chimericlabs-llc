@@ -80,8 +80,12 @@ def load(text):
         if (not isinstance(repo, dict) or not isinstance(repo.get("name"), str)
                 or not isinstance(repo.get("html_url"), str) or not isinstance(repo.get("archived"), bool)
                 or not isinstance(repo.get("id"), int) or isinstance(repo.get("id"), bool)
+                or not (repo.get("description") is None or isinstance(repo.get("description"), str))
+                or not (repo.get("language") is None or isinstance(repo.get("language"), str))
+                or not isinstance(repo.get("stargazers_count"), int) or isinstance(repo.get("stargazers_count"), bool)
+                or not isinstance(repo.get("updated_at"), str)
                 or bad_size or bad_fork):
-            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url, archived, an integer id and valid size/fork")
+            sys.exit(f"portfolio.html: repo-snapshot entry {i} needs name, html_url, archived, an integer id, description, language, stargazers_count, updated_at and valid size/fork")
     return snap
 
 def matched(pattern, text, name, label):
