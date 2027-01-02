@@ -22,7 +22,8 @@ class BuildLlmsFull(unittest.TestCase):
                 '<!-- share:bar --><div class="share">Share on X</div><!-- /share:bar -->'
                 "<script>var x=1;</script><footer>ChimericLabs LLC</footer>"
                 "<h1>Demo</h1><p><b>Step 1 of 8</b>What was claimed</p><table><tr><th>A</th><th>B</th></tr>"
-                "<tr><td>1</td><td>2</td></tr></table></body></html>", encoding="utf-8")
+                "<tr><td>1</td><td>2</td></tr></table><pre><code>{\n  \"a\": 1\n}</code></pre></body></html>",
+                encoding="utf-8")
             (root / "research" / "moved").mkdir()
             (root / "research" / "moved" / "index.html").write_text(
                 '<html><head><title>Moved: Demo</title><meta name="robots" content="noindex">'
@@ -39,6 +40,7 @@ class BuildLlmsFull(unittest.TestCase):
             self.assertIn("Step 1 of 8 What was claimed", out)
             self.assertIn("A | B", out)
             self.assertIn("1 | 2", out)
+            self.assertIn('{\n  "a": 1\n}', out)
             self.assertNotIn("Share on X", out)
             self.assertNotIn("ChimericLabs LLC", out)
             self.assertNotIn("var x=1", out)
