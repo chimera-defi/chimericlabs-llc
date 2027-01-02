@@ -765,25 +765,26 @@ def lane_bench_rows(kind):
     rows = [r for r in rows if (r.get('kind') or '').strip() == key]
     def order(r):
         done = (r.get('done_pct') or '').strip()
-        return (done == '-', -float(done) if done != '-' else 0.0)
+        missing = done in ('', '-')
+        return (missing, 0.0 if missing else -float(done))
     rows.sort(key=order)
     def pct(value):
         value = (value or '').strip()
-        return 'n/a' if value == '-' else f'{value}%'
+        return 'n/a' if value in ('', '-') else f'{value}%'
     def integer(value):
         value = (value or '').strip()
-        return 'n/a' if value == '-' else f'{int(value):,}'
+        return 'n/a' if value in ('', '-') else f'{int(value):,}'
     def minutes(value):
         value = (value or '').strip()
-        if value == '-':
+        if value in ('', '-'):
             return 'n/a'
         return f'{(Decimal(value) / Decimal(60)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP):.1f}'
     lines = []
     for r in rows:
         lane = (r.get('lane') or '').strip()
         label = esc(LANE_LABELS.get(lane, lane))
-        starts_value = (r.get('starts') or '0').strip()
-        starts = None if starts_value == '-' else int(starts_value)
+        starts_value = (r.get('starts') or '').strip()
+        starts = None if starts_value in ('', '-') else int(starts_value)
         if starts is not None and starts < 20:
             label += ' <span class="small">n &lt; 20</span>'
         start_cell = f'{starts:,}' if starts is not None else 'n/a'
