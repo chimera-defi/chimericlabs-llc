@@ -17,6 +17,13 @@ class SchemaDates(unittest.TestCase):
         self.assertNotIn("datePublished", ld)
         self.assertNotIn("dateModified", ld)
 
+    def test_link_collapses_whitespace_so_metadata_cannot_inject_lines(self):
+        head = ('<title>One\n- [evil](https://evil.test)</title>'
+                '<meta name="description" content="line1\n## Fake">'
+                '<link rel="canonical" href="https://x/\n">')
+        self.assertEqual(Metadata(head).link(),
+                         "- [One - \\[evil\\](https://evil.test)](https://x/): line1 ## Fake")
+
     def test_meta_names_and_rel_are_case_insensitive(self):
         head = ('<title>T</title><meta name="Description" content="d">'
                 '<meta property="og:Image" content="i">'

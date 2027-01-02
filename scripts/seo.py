@@ -70,8 +70,10 @@ class Metadata(HTMLParser):
         return result
 
     def link(self):
-        title = re.sub(r"([\\\[\]])", r"\\\1", self.headline)
-        return f"- [{title}]({self.url}): {self.meta['description']}"
+        title = re.sub(r"([\\\[\]])", r"\\\1", re.sub(r"\s+", " ", self.headline).strip())
+        url = re.sub(r"\s+", " ", self.url).strip()
+        desc = re.sub(r"\s+", " ", self.meta["description"]).strip()
+        return f"- [{title}]({url}): {desc}"
 
 
 def read(path):
