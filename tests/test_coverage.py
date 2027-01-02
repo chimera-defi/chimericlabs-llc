@@ -392,6 +392,15 @@ class WrenJobs(unittest.TestCase):
             names, bad, crypto = cwj.page_jobs(str(p))
             self.assertEqual((names, bad, crypto), ({"a"}, [], 1))
 
+    def test_page_jobs_refuses_non_regular_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fifo = pathlib.Path(tmp) / "jobs.html"
+            os.mkfifo(fifo)
+            with patch.object(cwj, "PAGE", str(fifo)), patch.object(cwj, "host_jobs", return_value=set()):
+                with self.assertRaises(SystemExit) as cm:
+                    cwj.main()
+                self.assertIn("non-regular", str(cm.exception))
+
     def test_main_matches_and_reports_differences(self):
         with tempfile.TemporaryDirectory() as tmp:
             page = pathlib.Path(tmp) / "jobs.html"
