@@ -67,10 +67,10 @@ body {
 /* Pill CTA: rounded, with an arrow disc that turns 45deg on hover.
  *   <a class="fl-btn fl-btn--pill fl-btn--primary">See the experiments <span class="fl-btn__arrow" aria-hidden="true">&nearr;</span></a> */
 .fl-btn--pill { border-radius: var(--radius-pill); padding: 0 6px 0 20px; gap: 14px; }
-.fl-btn--pill:hover { transform: none; box-shadow: none; background: var(--ink); color: var(--bg); }
+.fl-btn--pill:not(:disabled):hover { transform: none; box-shadow: none; background: var(--ink); color: var(--bg); }
 .fl-btn__arrow { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--bg); display: inline-grid; place-items: center; font: 500 16px/1 var(--f-mono); transition: transform .25s var(--ease); }
-.fl-btn--pill:hover .fl-btn__arrow { transform: rotate(45deg); }
-.fl-btn--pill.fl-btn--primary:hover .fl-btn__arrow { background: var(--accent); color: var(--on-accent); }
+.fl-btn--pill:not(:disabled):hover .fl-btn__arrow { transform: rotate(45deg); }
+.fl-btn--pill.fl-btn--primary:not(:disabled):hover .fl-btn__arrow { background: var(--accent); color: var(--on-accent); }
 
 /* ---- 4. Surfaces ---------------------------------------------------- */
 /* Card: a square plate on the page. Panel: a heavier plate with a stamp. */

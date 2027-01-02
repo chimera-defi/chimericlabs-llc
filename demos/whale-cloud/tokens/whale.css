@@ -9,6 +9,6 @@
   :root {
     --bg: #fff7ed; --panel: rgba(255, 247, 237, .92); --ink: #321f2a; --muted: #61434d; --accent: #983b19;
     --line: rgba(80, 36, 24, .2); --btn: rgba(255, 255, 255, .48); --btn-hover: #fff;
-    --on-accent: #fff; --shadow: rgba(54, 25, 30, .18);
+    --on-accent: #fff; --track: rgba(80, 36, 24, .24); --shadow: rgba(54, 25, 30, .18);
   }
 }

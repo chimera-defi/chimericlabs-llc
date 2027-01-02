@@ -879,6 +879,9 @@
           const description = repo.description || "";
           const name = escapeHtml(repo.name);
           const href = escapeHtml(safeHref(repo.html_url));
+          const link = href
+            ? `<a href="${href}" target="_blank" rel="noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-end text-ink underline underline-offset-4 decoration-1 hover:decoration-2">GitHub →</a>`
+            : "";
 
           return `
             <article class="flex flex-col gap-3 fl-card fl-card--link p-5">
@@ -890,7 +893,7 @@
               <div class="flex flex-wrap gap-2">${tagMarkup}</div>
               <div class="flex items-center justify-between gap-3 border-t border-line pt-3 text-xs text-slate-500">
                 <span class="leading-snug">★ ${escapeHtml(repo.stargazers_count)} · Updated ${escapeHtml(formatDate(repo.updated_at))}</span>
-                <a href="${href}" target="_blank" rel="noreferrer" class="inline-flex min-h-11 min-w-11 items-center justify-end text-ink underline underline-offset-4 decoration-1 hover:decoration-2">GitHub →</a>
+                ${link}
               </div>
             </article>
           `;

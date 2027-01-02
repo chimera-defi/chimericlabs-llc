@@ -42,6 +42,22 @@ test('arcade es adds lang to same-origin target=_blank links', () => {
   );
 });
 
+test('arcade es translates the brick return heading', () => {
+  globalThis.self = {};
+  globalThis.addEventListener = () => {};
+  globalThis.document = {
+    addEventListener: () => {},
+    head: { append() {} },
+    createElement: () => ({}),
+  };
+  new Function(fs.readFileSync(path.join(root, 'games/es/arcade.js'), 'utf8'))();
+  const page = fs.readFileSync(path.join(root, 'games/play/arcade/index.html'), 'utf8');
+  const heading = page.match(/<h2 id="stampTitle">([\s\S]*?)<\/h2>/)[1];
+  const parts = heading.replace(/<[^>]+>/g, '\n').split('\n').map(s => s.trim()).filter(Boolean);
+  assert.deepEqual(parts, ['Back at', 'the', 'pier.']);
+  assert.equal(parts.map(part => globalThis.self.ES_DICT.exact[part]).join(' '), 'De vuelta en el muelle.');
+});
+
 test('arcade es leaves opaque-scheme links untouched on file pages', () => {
   assert.equal(
     click('file:///tmp/arcade/index.html', 'null', 'file:', 'javascript:alert(1)'),

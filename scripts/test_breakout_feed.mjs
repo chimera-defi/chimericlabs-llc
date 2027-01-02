@@ -92,6 +92,8 @@ console.log('creator consequence clamps bad goal/share');
 byId.get('mkt-amount').value = '1e308';
 fire(byId.get('mkt-amount'), 'input');
 assert.doesNotMatch(byId.get('mkt-readout').all().map((n) => n.textContent).join(' '), /Infinity|∞/);
+assert.equal(byId.get('mkt-cta').textContent, 'Simulate Yes · $0');
+assert.match(byId.get('mkt-readout').all().map((n) => n.textContent).join(' '), /To artist \(1%\) \$0\.00/);
 byId.get('mkt-cta').click();
 assert.equal(byId.get('mkt-position').textContent, 'None');
 assert.equal(byId.get('mkt-done').hidden, true);
