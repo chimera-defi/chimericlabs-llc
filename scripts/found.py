@@ -12,9 +12,20 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 sys.path.insert(0, str(Path(__file__).parent))
 from check_orphans import has_meta_refresh, inside_root  # noqa: E402
 from safe_write import check_input, write_text  # noqa: E402
-from seo import HEAD_END, Metadata  # noqa: E402
+from seo import Metadata  # noqa: E402
 from share import meta_map, pages, write_inside  # noqa: E402
 BOTS = ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot")
+HEAD_REGION = re.compile(r'''<!--.*?(?:-->|\Z)|<script\b(?:[^>'"]|'[^']*'|"[^"]*")*>.*?(?:</script\s*>|\Z)|<style\b(?:[^>'"]|'[^']*'|"[^"]*")*>.*?(?:</style\s*>|\Z)|</head\s*>''', re.S | re.I)
+def head_close(src):
+    for m in HEAD_REGION.finditer(src):
+        if m.group(0).lstrip()[:6].lower() == "</head":
+            return m
+    return None
+def head_of(src):
+    m = head_close(src)
+    if m is None:
+        return src, ""
+    return src[:m.start()], src[m.end():]
 SM = "http://www.sitemaps.org/schemas/sitemap/0.9"
 RSSALT = re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*["'][^"']*alternate[^"']*["'])(?=[^>]*type\s*=\s*["']application/rss\+xml["'])[^>]*>""", re.I)
 LDJSON = re.compile(r"""<script\b[^>]*type\s*=\s*["']application/ld\+json["'][^>]*>""", re.I)
@@ -56,9 +67,7 @@ def dataset_payload(p, root, url, base, head, name, when):
     if dist:
         payload["distribution"] = dist
     return payload
-def head_of(src):
-    parts = HEAD_END.split(src, maxsplit=1)
-    return parts[0], (parts[1] if len(parts) > 1 else "")
+
 def page_meta(head):
     meta = Metadata(head)
     meta.meta = {k.lower(): v for k, v in meta.meta.items()}
@@ -132,7 +141,7 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
         canon = canonical(head)
         if canon and urljoin(url, canon) != url:
             continue  # canonical points elsewhere: not ours to list
-        close = HEAD_END.search(src)
+        close = head_close(src)
         if not close:
             continue
         rel = source_rel(repo, url, base)
@@ -163,8 +172,9 @@ def apply_cmd(site_dir, base, repo_arg, name="ChimericLabs", prefix="research/")
         if not RSSALT.search(head2):
             add += f'<link rel="alternate" type="application/rss+xml" href="{escape(base + "feed.xml")}">\n'
         if add:
-            write_inside(root, p, src.replace(close.group(), add + close.group(), 1))
-            head, _ = head_of(src.replace(close.group(), add + close.group(), 1))
+            marked = src[:close.start()] + add + close.group() + src[close.end():]
+            write_inside(root, p, marked)
+            head, _ = head_of(marked)
         meta = page_meta(head)
         title = meta.headline or p.stem
         desc = meta.meta.get("description") or title
