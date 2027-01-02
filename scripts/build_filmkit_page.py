@@ -154,7 +154,7 @@ def main():
     page = DIR / "index.html"
     try:
         data = json.loads(check_input(DIR / "films.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         sys.exit(f"films.json: {error}")
     if not isinstance(data, dict) or not isinstance(data.get("description"), str) or not isinstance(data.get("films"), list):
         sys.exit("films.json: expected a description string and a films list")

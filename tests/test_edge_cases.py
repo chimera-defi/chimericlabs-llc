@@ -402,6 +402,18 @@ class BuildAndParseEdgeCases(unittest.TestCase):
                 self.assertIn("missing", str(cm.exception))
                 self.assertIn("title", str(cm.exception))
 
+    def test_filmkit_deeply_nested_films_json_exits_cleanly(self):
+        import build_filmkit_page as bf
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "films.json").write_text("[" * 10000 + "]" * 10000)
+            (root / "index.html").write_text("<html></html>")
+            with mock.patch.object(bf, "DIR", root), mock.patch.object(sys, "argv", ["build_filmkit_page.py"]):
+                with self.assertRaises(SystemExit) as cm:
+                    bf.main()
+                self.assertIn("films.json:", str(cm.exception))
+
     def test_filmkit_invalid_media_path_exits_cleanly(self):
         import json
         import build_filmkit_page as bf
