@@ -248,6 +248,14 @@ class Daily(unittest.TestCase):
         last = list(csv.DictReader(open(out)))[-1]
         self.assertEqual((last["date"], last["day_status"]), ("2026-10-02", "partial"))
 
+    def test_daily_through_non_canonical_date_is_normalized(self):
+        out = os.path.join(self.t, "through.csv")
+        with mock.patch.dict(os.environ, {"DAILY_THROUGH": "20261002"}):
+            build_daily.sys.argv = ["x", self.c, self.j, out]
+            build_daily.main()
+        last = list(csv.DictReader(open(out)))[-1]
+        self.assertEqual((last["date"], last["day_status"]), ("2026-10-02", "partial"))
+
     def test_lane_columns_follow_trailers_and_author(self):
         r = self.rows
         self.assertEqual((r["2026-10-01"]["commits_landed_deepseek"], r["2026-10-01"]["commits_landed_unattributed"],
