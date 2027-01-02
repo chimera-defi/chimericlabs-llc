@@ -1,5 +1,9 @@
 """Run: python3 -m unittest scripts/test_seo.py"""
+import pathlib
+import tempfile
 import unittest
+from unittest import mock
+import seo
 from seo import Metadata
 
 HEAD = ('<title>T</title><meta name="description" content="d"><meta property="og:image" content="i">'
@@ -32,6 +36,25 @@ class SchemaDates(unittest.TestCase):
         self.assertEqual(meta.schema("Article")["description"], "d")
         self.assertEqual(meta.schema("Article")["image"], "i")
         self.assertEqual(meta.schema("Article")["url"], "https://x/")
+
+    def test_nested_research_pages_get_and_check_seo_ld(self):
+        head = ('<html><head><title>Nested — ChimericLabs</title><meta name="description" content="d">'
+                '<link rel="canonical" href="https://chimericlabs.xyz/research/a/b/">'
+                '<meta property="og:image" content="i"></head><body></body></html>')
+        plain = head.replace('Nested — ChimericLabs', 'Page').replace('/research/a/b/', '/')
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            for rel in ("index.html", "research.html", "portfolio.html"):
+                (root / rel).write_text(plain)
+            (root / "research" / "a" / "b").mkdir(parents=True)
+            (root / "research" / "a" / "b" / "index.html").write_text(head)
+            (root / "sitemap.xml").write_text("<urlset></urlset>")
+            (root / "robots.txt").write_text("")
+            with mock.patch.object(seo, "ROOT", root):
+                self.assertEqual(seo.run(False), 1)
+                self.assertEqual(seo.run(True), 0)
+                self.assertEqual(seo.run(False), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

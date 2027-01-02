@@ -23,11 +23,11 @@ except (OSError, ValueError) as error:
     sys.exit(f'last7: {error}')
 try:
     t = datetime.fromisoformat(through)
-except ValueError:
-    sys.exit(f'last7: data_through.txt is not an ISO date: {through[:60]!r}')
-t = t.replace(tzinfo=UTC) if t.tzinfo is None else t.astimezone(UTC)
-today = t.date()
-days = [(today - timedelta(days=n)).isoformat() for n in range(7, 0, -1)]
+    t = t.replace(tzinfo=UTC) if t.tzinfo is None else t.astimezone(UTC)
+    today = t.date()
+    days = [(today - timedelta(days=n)).isoformat() for n in range(7, 0, -1)]
+except (ValueError, OverflowError) as error:
+    sys.exit(f'last7: data_through.txt is not a usable ISO date: {through[:60]!r} ({error})')
 partial = today.isoformat()
 
 
