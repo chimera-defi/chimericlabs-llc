@@ -118,6 +118,7 @@ self.ES_DICT={
 "In frame ·": "En cuadro ·",
 "1 Mooring rope": "1 Cuerda de amarre",
 "Aligned ·": "Alineada ·",
+"Aligned": "Alineada",
 "2 Film strip": "2 Tira de película",
 "Take the picture": "Toma la foto",
 "Pull the rope right": "Jala la cuerda a la derecha",
@@ -154,6 +155,38 @@ self.ES_DICT={
 [
 "^Picture · Auto$",
 "Imagen · Automática"
+],
+[
+"^WEDDING REEL / (\\d+)$",
+"CARRETE DE BODA / $1"
+],
+[
+"^NEGATIVE / (\\d+)$",
+"NEGATIVO / $1"
+],
+[
+"^Keepsake · (.+) / Change$",
+"Recuerdo · $1 / Cambiar"
+],
+[
+"^Carry (.+) aboard$",
+"Llevar $1 a bordo"
+],
+[
+"^Brick (.+) · Bell (\\d+)$",
+"Ladrillo $1 · Campana $2"
+],
+[
+"^(.+ / )?THE SAVED SEAT$",
+"$1EL ASIENTO GUARDADO"
+],
+[
+"^(.+ / )?THE OLD TICKET$",
+"$1EL BOLETO VIEJO"
+],
+[
+"^(.+ / )?THE MENDED AWNING$",
+"$1EL TOLDO REMENDADO"
 ]
 ]
 };
