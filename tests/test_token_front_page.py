@@ -36,6 +36,12 @@ class TokenFrontPage(unittest.TestCase):
         assert '<figure class="article-chart article-donut">' in section
         assert "Commits by project since October 2025" in section
 
+    def test_donut_aria_label_keeps_the_exact_total(self):
+        block = front_page.project_donut.block()
+        aria = re.search(r'aria-label="([^"]*)"', block).group(1)
+        assert re.search(r'\d{1,3}(?:,\d{3})+ in all', aria), aria
+        assert re.search(r'class="donut-total">\d+\.\dK<', block)
+
     def test_numbers_follow_the_data_and_sections_keep_their_ids(self):
         d = copy.deepcopy(DATA)
         d["audit"]["subagent"]["percent"] = 12.3

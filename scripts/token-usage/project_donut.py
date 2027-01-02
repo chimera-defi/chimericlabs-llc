@@ -27,7 +27,9 @@ def block():
     # The page keeps big counts compact (check_v5); inline svg needs no xmlns.
     def short_num(s):
         n = int(s.replace(',', ''))
-        return f'{n / 1000:.1f}K' if n < 1_000_000 else f'{n / 1e6:.1f}M'
+        if n < 999_950:
+            return f'{n / 1000:.1f}K'
+        return f'{n / 1e6:.1f}M'
     def compact(m):
         return f'<span title="{m[0]}">{short_num(m[0])}</span>'  # exact count in the tooltip, as elsewhere on the page
     figure = figure.replace(' xmlns="http://www.w3.org/2000/svg"', '')
@@ -35,7 +37,7 @@ def block():
     def shorten(m):
         return short_num(m[0])
     svg_end = figure.index('</svg>')
-    figure = (re.sub(r'\d{1,3}(?:,\d{3})+', shorten, figure[:svg_end]) +  # a span is not valid inside svg text
+    figure = (re.sub(r'>([^<]*)<', lambda m: '>' + re.sub(r'\d{1,3}(?:,\d{3})+', shorten, m[1]) + '<', figure[:svg_end]) +  # text only: attributes keep the exact count
               re.sub(r'>([^<]*)<', lambda m: '>' + re.sub(r'\d{1,3}(?:,\d{3})+', compact, m[1]) + '<', figure[svg_end:]))
     return f'<style>{rule}{css}</style>{figure}\n'
 
