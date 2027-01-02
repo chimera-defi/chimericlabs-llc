@@ -284,6 +284,28 @@ class PortfolioInventory(unittest.TestCase):
                 pi.main("--check")
             self.assertIn("size/fork", str(cm.exception))
 
+    def test_check_rejects_mistyped_snapshot_repo_fields(self):
+        bad = [("updated_at", None), ("updated_at", 20261201), ("stargazers_count", "0"),
+               ("description", 5), ("language", ["x"])]
+        for field, value in bad:
+            with self.subTest(field=field, value=value), tempfile.TemporaryDirectory() as tmp:
+                repo = {k: self._row(1)[k] for k in pi.FIELDS}
+                if value is None:
+                    del repo[field]
+                else:
+                    repo[field] = value
+                snap = {"as_of": "2026-12-01", "repos": [repo]}
+                root = pathlib.Path(tmp)
+                (root / "portfolio.html").write_text(
+                    '<html><body><!--inventory-list-->' + pi.noscript([repo])
+                    + '<!--/inventory-list--><script type="application/json" id="repo-snapshot">'
+                    + json.dumps(snap) + '</script></body></html>')
+                (root / "index.html").write_text(
+                    '<div class="band-ro">1</div>\n<div class="fl-label band-cap">Original public repos on GitHub</div>')
+                with in_dir(root), self.assertRaises(SystemExit) as cm:
+                    pi.main("--check")
+                self.assertIn("updated_at", str(cm.exception))
+
     def test_main_write_check_unknown_mode_and_markers(self):
         repos = [{k: self._row(1)[k] for k in pi.FIELDS}]
         with tempfile.TemporaryDirectory() as tmp:
