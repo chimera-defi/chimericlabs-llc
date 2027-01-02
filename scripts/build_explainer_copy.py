@@ -100,10 +100,11 @@ def shared_pictures(a, b):
 def inline_asset(path):
     """Read a stylesheet or module named by a source page, but never outside the site."""
     root = ROOT.resolve()
-    target = (root / path).resolve()
+    candidate = root / path
+    check_input(candidate)
+    target = candidate.resolve()
     if not target.is_relative_to(root):
         raise ValueError(f"refusing to inline {path} outside the site")
-    target = check_input(target)
     return target.read_text().strip()
 
 
@@ -114,10 +115,11 @@ def inline_css(path):
     def font_url(match):
         quote, name = match.group(1), match.group(2)
         root = ROOT.resolve()
-        target = (root / "assets" / "fonts" / name).resolve()
+        candidate = root / "assets" / "fonts" / name
+        check_input(candidate)
+        target = candidate.resolve()
         if not target.is_relative_to(root):
             raise ValueError(f"refusing to inline font {name} outside the site")
-        target = check_input(target)
         data = _base64.b64encode(target.read_bytes()).decode("ascii")
         return f'url({quote}data:font/woff2;base64,{data}{quote})'
 
