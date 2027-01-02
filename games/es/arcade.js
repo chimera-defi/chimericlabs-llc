@@ -35,6 +35,8 @@ self.ES_DICT={
 "Take the brick the dog brought back to the crane. Its position sets the angle of your taxi.": "Lleva a la grúa el ladrillo que trajo el perro. Su posición fija el ángulo de tu taxi.",
 "Earn a brick →": "Gana un ladrillo →",
 "Back at": "De vuelta en",
+"the": "el",
+"pier.": "muelle.",
 "Slide the brick into the slot to tilt the crane.": "Desliza el ladrillo en la ranura para inclinar la grúa.",
 "Return code": "Código de retorno",
 "Try G2 · 4424020": "Prueba G2 · 4424020",
