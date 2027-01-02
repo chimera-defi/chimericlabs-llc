@@ -701,6 +701,15 @@ def block_quotes():
     early = sorted((r for r in table('prices.csv') if r['service'] == 'Surplus' and r['model'] == 'anthropic/claude-opus-5.5'),
                    key=lambda r: r['read_utc'])[:2]
     short = lambda x: x if len(x) <= 5 else f'{float(x):.3g}'
+    if len(early) >= 2:
+        note = (f"On {short_day(early[0]['read_utc'][:10])} at {early[0]['read_utc'][11:16]} UTC the best Opus 5.5 offer was "
+                f"{short(early[0]['in_usd'])} / {short(early[0]['out_usd'])}. By {early[1]['read_utc'][11:16]} UTC it was "
+                f"{short(early[1]['in_usd'])} / {short(early[1]['out_usd'])}.")
+    elif early:
+        note = (f"On {short_day(early[0]['read_utc'][:10])} at {early[0]['read_utc'][11:16]} UTC the best Opus 5.5 offer was "
+                f"{short(early[0]['in_usd'])} / {short(early[0]['out_usd'])}.")
+    else:
+        note = ''
     yield f"""<div>
 <h2 class="ds-title">What do the routers charge?</h2>
 <p class="ds-lede">Each pair shows the input rate and output rate in USD per million tokens. Input tokens are the prompt. Output tokens are the reply. We matched model names at the base rate for uncached text, before fees.</p>
@@ -720,7 +729,7 @@ def block_quotes():
 <tbody>
 {moves}</tbody>
 </table>
-<p class="ds-muted">On {short_day(early[0]['read_utc'][:10])} at {early[0]['read_utc'][11:16]} UTC the best Opus 5.5 offer was {short(early[0]['in_usd'])} / {short(early[0]['out_usd'])}. By {early[1]['read_utc'][11:16]} UTC it was {short(early[1]['in_usd'])} / {short(early[1]['out_usd'])}. <a href="../data/prices.csv">Every price read</a> (CSV).</p>
+<p class="ds-muted">{note}{' ' if note else ''}<a href="../data/prices.csv">Every price read</a> (CSV).</p>
 </div>"""
 
 
