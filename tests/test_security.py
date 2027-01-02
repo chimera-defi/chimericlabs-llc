@@ -636,6 +636,10 @@ class LocalFileBoundaries(unittest.TestCase):
                 write_text(loop / "sub" / "pwn.txt", "PWNED")
             with self.assertRaisesRegex(ValueError, "symlinked directory"):
                 check_input(loop / "sub" / "data.csv")
+            with self.assertRaisesRegex(ValueError, "symlinked directory"):
+                write_text(loop / ".." / "pwn.txt", "PWNED")
+            with self.assertRaisesRegex(ValueError, "symlinked directory"):
+                check_input(loop / ".." / "data.csv")
 
     def test_is_inside_refuses_hardlinked_file_outside_root(self):
         from safe_write import is_inside

@@ -30,7 +30,10 @@ def refuse_symlinked_parent(path):
     if os.path.realpath(raw_parent) != parent:
         raise ValueError(f"refusing to write through symlinked directory: {parent}")
     # realpath returns a symlink loop unchanged; lstat each prefix to catch loops too.
-    for prefix in (Path(parent), *Path(parent).parents):
+    written = Path(raw_parent)
+    prefixes = [Path(parent), *Path(parent).parents,
+                *(Path(*written.parts[:i]) for i in range(1, len(written.parts) + 1))]
+    for prefix in prefixes:
         if prefix.is_symlink():
             raise ValueError(f"refusing to write through symlinked directory: {parent}")
 
