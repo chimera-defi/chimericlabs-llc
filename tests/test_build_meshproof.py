@@ -41,5 +41,17 @@ class MissingStarts(unittest.TestCase):
         self.assertNotIn("n &lt; 20", rows[0])
 
 
+class MissingDonePct(unittest.TestCase):
+    def test_lane_findings_omits_finished_clause_when_done_pct_is_dash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "research/lane-bench/lane_bench.tsv"
+            path.parent.mkdir(parents=True)
+            path.write_text("kind\tlane\tstarts\tok\ttimeouts\tfails\tquota\tdone_pct\tcommit_pct\tlanded\tmedian_s\tp90_s\n"
+                            "work\tdeepseek\t25\t0\t0\t0\t0\t-\t-\t5\t-\t-\n", encoding="utf-8")
+            with mock.patch.object(bm, "repo", Path(tmp)):
+                lines = bm.lane_findings()
+        self.assertEqual(lines, ["<li>DeepSeek landed the most work briefs, 5.</li>"])
+
+
 if __name__ == "__main__":
     unittest.main()
