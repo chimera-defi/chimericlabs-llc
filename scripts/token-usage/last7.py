@@ -79,8 +79,8 @@ for d in days:
 head = ['date', 'complete_day', 'claude_fresh_input', 'claude_output', 'claude_cache_write', 'claude_cache_read', 'claude_weighted', 'codex_fresh_input', 'codex_output', 'codex_cached_input', 'codex_total_own']
 rows = []
 for d in days + [partial]:
-    c, x = claude.get(d), codex.get(d, {'fresh_input': 0, 'cached_input': 0, 'output': 0} if d in days else None)
-    if c is None or x is None: continue
+    c, x = claude.get(d), codex.get(d, {'fresh_input': 0, 'cached_input': 0, 'output': 0})
+    if c is None: continue
     flag = 'yes' if d in days else f'partial (data through {t:%H:%M}Z)'
     rows.append([d, flag, c['fresh_input'], c['output'], c['cache_write'], c['cache_read'], round(c['weighted']),
                  x['fresh_input'], x['output'], x['cached_input'], x['fresh_input'] + x['cached_input'] + x['output']])
