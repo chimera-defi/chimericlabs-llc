@@ -89,6 +89,8 @@ def main():
     for r in rows:
         if 'last_ts' not in r or 'file' not in r:
             sys.exit('codex_daily_split: analysis/codex_files.csv needs file and last_ts columns')
+        if not r['file'] or not isinstance(r['last_ts'], str) or not r['last_ts']:
+            sys.exit('codex_daily_split: analysis/codex_files.csv needs non-empty file and last_ts values')
         for col in ('last_total', 'first_total'):
             try:
                 int(r[col] or 0)
