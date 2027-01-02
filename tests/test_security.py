@@ -1095,5 +1095,25 @@ class FoundSitemapBoundary(unittest.TestCase):
         self.assertIn("https://example.test/k.txt", posts[0])
 
 
+class ExplainerCopySymlinkInput(unittest.TestCase):
+    def test_refuses_symlinked_stylesheet_and_font_inside_site(self):
+        import build_explainer_copy as bec
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "assets" / "fonts").mkdir(parents=True)
+            (root / "assets" / "real.css").write_text("body{src:url(fonts/f.woff2)}")
+            (root / "assets" / "share.css").symlink_to("real.css")
+            (root / "assets" / "fonts" / "real.woff2").write_bytes(b"font")
+            (root / "assets" / "fonts" / "f.woff2").symlink_to("real.woff2")
+            old, bec.ROOT = bec.ROOT, root
+            try:
+                with self.assertRaisesRegex(ValueError, "symlinked input"):
+                    bec.inline_css("assets/share.css")
+                with self.assertRaisesRegex(ValueError, "symlinked input"):
+                    bec.inline_css("assets/real.css")
+            finally:
+                bec.ROOT = old
+
+
 if __name__ == "__main__":
     unittest.main()
