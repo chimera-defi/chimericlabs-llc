@@ -12,6 +12,7 @@ Python 3 standard library only.
 """
 import os
 import re
+import stat
 import subprocess
 import sys
 
@@ -52,7 +53,10 @@ def host_jobs():
 
 
 def page_jobs(path):
-    with check_input(path).open(encoding="utf-8") as fh:
+    path = check_input(path)
+    if not stat.S_ISREG(path.stat().st_mode):
+        raise ValueError(f"refusing non-regular input: {path}")
+    with path.open(encoding="utf-8") as fh:
         html = fh.read()
     names = re.findall(r"<code>([\w.-]+)</code>", html)
     groups = re.findall(r"<h2[^>]*>([^<(]+)\((\d+)\)</h2>(.*?)(?=<h2|</article>)", html, re.S)
