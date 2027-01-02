@@ -388,14 +388,15 @@ function exposure(a){
 }
 function prepareSlip(){
  if(slipMask)return;
- const A=typeof focus==='number'?focus:90;
+ const A=typeof focus==='number'&&Number.isFinite(focus)?focus:90;
  slipFrames=[0,A-43,A-28,A-16,A-12,A-10,A-8,A];
  slipMask=new Uint8Array(512*144);
  for(let k=0;k<8;k++){
   let pose=exposure(slipFrames[k]);
   for(let j=0;j<pose.length;j++)slipMask[8*j+k]=pose[j];
  }
- slipId=typeof gameCode==='number'?String(gameCode).padStart(5,'0')+'-'+(roundNo+1):'00008';
+ const codeOk=typeof gameCode==='number'&&Number.isFinite(gameCode),roundOk=typeof roundNo==='number'&&Number.isFinite(roundNo);
+ slipId=codeOk&&roundOk?String(gameCode).padStart(5,'0')+'-'+(roundNo+1):'00008';
  $('slipTitle').textContent='Order '+slipId+'   /   8 exposures';
 }
 function resetSlip(){
