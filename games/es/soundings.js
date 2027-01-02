@@ -150,10 +150,6 @@ self.ES_DICT={
 "$1. En el blanco. Suelta para lanzar."
 ],
 [
-"^Aim for the paw at G2\\. (.+?) percent wake\\.$",
-"Apunta a la pata en G2. $1 por ciento de estela."
-],
-[
 "^Home at last\\. ([A-Z]\\d+) opened the gap\\. The dog got through\\.$",
 "En casa por fin. $1 abrió el hueco. El perro pasó."
 ],
