@@ -39,15 +39,20 @@ def host_jobs():
             continue
         if re.match(r"^\s*[A-Za-z_][A-Za-z0-9_]*\s*=", line):
             continue
-        scripts = re.findall(r"([\w.-]+)\.(?:sh|py)\b", line)
+        # One job per chained command; the first script in each command is the job, not its arguments or comments.
+        command = re.split(r"(?<!\S)#", line, maxsplit=1)[0]
+        scripts = []
+        for part in re.split(r"&&|\|\||[;|]", command):
+            names = re.findall(r"([\w.-]+)\.(?:sh|py)\b", part)
+            if names:
+                scripts.append(names[0])
         if not scripts:
             if "crypto" in line.lower():
                 jobs.add("crypto-cron")
                 continue
             sys.exit("cron line with no .sh/.py script name, add it to CRON_NAMES")
-        # Classify by the job's own script name only: arguments and comments are not jobs.
-        script = scripts[0]
-        jobs.add("crypto-cron" if "crypto" in script.lower() else CRON_NAMES.get(script, script))
+        for script in scripts:
+            jobs.add("crypto-cron" if "crypto" in script.lower() else CRON_NAMES.get(script, script))
     return jobs
 
 
